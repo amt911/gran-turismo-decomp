@@ -76,32 +76,6 @@ void func_08B1EA48(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Compares the two lists `first` (a0) and `second` (a1): 0x08B1F4E8/0x08B1F6D8 prepare the second, then the loop walks
-// both through 0x08B1F67C and 0x08B1F4F4, and 0x08B1F5DC reports; returns the last 0x08B1F5DC result.
-void func_08B1F1C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 size = call(rt, ctx, 0x08B1F4E8u, {second});
-    call(rt, ctx, 0x08B1F6D8u, {second, 0u, size});
-    for (;;) {
-        const u32 p = call(rt, ctx, 0x08B1F67Cu, {first, frame.at(0u)});
-        const u32 q = call(rt, ctx, 0x08B1F67Cu, {p, frame.at(4u)});
-        const u32 slot = word(rt, frame.at(0u));
-        if ((call(rt, ctx, 0x08B1F4F4u, {first, p, slot}) & 0xFFu) == 0u) continue;
-        if (q != 0u) {
-            call(rt, ctx, 0x08B1F5DCu, {first, p, q, slot, slot + 1u});
-            continue;
-        }
-        const u32 slot4 = word(rt, frame.at(4u));
-        const u32 done = call(rt, ctx, 0x08B1F5DCu, {p, 0u, second, slot4, slot4 + 1u});
-        if ((done & 0xFFu) == 0u) continue;
-        const u32 last_slot = word(rt, frame.at(0u));
-        call(rt, ctx, 0x08B1F5DCu, {first, p, second, last_slot, last_slot + 1u});
-        break;
-    }
-}
-
 // Steps the cursor `self` (a0): 0x08B34D40(self + 8, out) (a1 = out), stores self + 4 to *out, calls 0x08B34D80(self + 8)
 // and returns the word at self.
 void func_08B1F67C(Runtime &rt, AllegrexContext &ctx) {
@@ -158,7 +132,6 @@ void func_08B21A98(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B1E390u, gt::game::st_08B1E390::func_08B1E390, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1EA48u, gt::game::st_08B1E390::func_08B1EA48, gt::ReturnKind::Word);
-GT_DECOMP(0x08B1F1C4u, gt::game::st_08B1E390::func_08B1F1C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1F67Cu, gt::game::st_08B1E390::func_08B1F67C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1FDD0u, gt::game::st_08B1E390::func_08B1FDD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1FE04u, gt::game::st_08B1E390::func_08B1FE04, gt::ReturnKind::Word);

@@ -103,21 +103,6 @@ void func_08B0A52C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, answer);
 }
 
-// (self, mode, a2, a3): object = 0x08B0A5F0(self, mode ^ 2); when non-null, answers its virtual +0xF0(object, mode == 2 ? a2 : -1, a3)
-// (also left in v1), else 0.
-void func_08B0A6E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 1) ^ 2u;
-    const u32 third = argument(ctx, 3);
-    const u32 middle = mode == 0u ? argument(ctx, 2) : 0xFFFFFFFFu;
-    u32 answer = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = call(rt, ctx, 0x08B0A5F0u, {argument(ctx, 0), mode});
-        if (object != 0u) answer = call_virtual(rt, ctx, object, 0xF0u, {object, middle, third});
-    }
-    give_pair(ctx, answer, answer);
-}
-
 // (self, mode): under the mutex 0x08D473E8, calls the virtuals of the object at word(word(self)+0x110): +0x14 for mode 2,
 // and for mode 5 +0x18 then +0x14 when the first answered 5; unlocks.
 void func_08B0A79C(Runtime &rt, AllegrexContext &ctx) {
@@ -246,7 +231,6 @@ GT_DECOMP(0x08B09D50u, gt::game::st_08B09D50::func_08B09D50, gt::ReturnKind::Wor
 GT_DECOMP(0x08B09DE4u, gt::game::st_08B09D50::func_08B09DE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A13Cu, gt::game::st_08B09D50::func_08B0A13C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A52Cu, gt::game::st_08B09D50::func_08B0A52C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0A6E0u, gt::game::st_08B09D50::func_08B0A6E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A79Cu, gt::game::st_08B09D50::func_08B0A79C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0AC14u, gt::game::st_08B09D50::func_08B0AC14, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0B294u, gt::game::st_08B09D50::func_08B0B294, gt::ReturnKind::Word);

@@ -514,6 +514,75 @@ void func_08B27C28(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
+// func_08B3141C(self = a0, selector = a1, first = a2, second = a3, third = t0): dispatches on selector through the table at
+// 0x08C93B08 (0 and 1, 4, 5, 6 and anything from 11 up: func_08B30A6C(self, selector, first, second, third)). 2: when the
+// byte self + 6 is set the shared step runs; otherwise with word (self + 0x10000) + 0x963C not negative, second == 8 and
+// third's two words equal to +0x9638/+0x963C it runs too, else func_08B2FBEC(self, first, 0, 0). The shared step (the byte
+// self + 7): when it is set it is the answer; when clear func_08B2FE44(self, first, 0, 0) runs and the byte is read again,
+// zero ends in the same tail jump. 3, 8, 10: func_08B2F5D0 and func_08B31150 with (self, first), then a tail jump to
+// func_08B3120C(self). 7: func_08B2FA04(self, first), func_08B3120C(self), func_08B31328(self, first), then the tail jump.
+// 9: a tail jump to func_08B2F70C(self, 8).
+void func_08B3141C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 selector = ctx.gpr[5];
+    const u32 first = ctx.gpr[6];
+    const u32 second = ctx.gpr[7];
+    const u32 third = ctx.gpr[8];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[20] = second;
+    ctx.gpr[19] = third;
+    ctx.gpr[18] = first;
+    ctx.gpr[17] = selector;
+    ctx.gpr[16] = self;
+    // The step at 0x08B314E4: `flag` is self's byte +7.
+    const auto common_step = [&](u32 flag) {
+        if (flag == 0u) {
+            call_set(rt, ctx, 0x08B2FE44u, {self, first, 0u, 0u});
+            flag = byte_u(rt, self + 7u);
+        }
+        if (flag == 0u) {
+            tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
+            return;
+        }
+        ctx.gpr[2] = flag;
+    };
+    switch (selector) {
+    case 2u: {
+        if (byte_u(rt, self + 6u) == 0u) {
+            const u32 base = self + 0x10000u;
+            const u32 stored = word(rt, base + 0x963Cu);
+            if (signed_of(stored) < 0 || second != 8u || word(rt, third) != word(rt, base + 0x9638u) ||
+                word(rt, third + 4u) != stored) {
+                tail_call(ctx, 0x08B2FBECu, {self, first, 0u, 0u});
+                return;
+            }
+        }
+        common_step(byte_u(rt, self + 7u));
+        return;
+    }
+    case 3u:
+    case 8u:
+    case 10u:
+        call_set(rt, ctx, 0x08B2F5D0u, {self, first});
+        call_set(rt, ctx, 0x08B31150u, {self, first});
+        tail_call(ctx, 0x08B3120Cu, {self});
+        return;
+    case 7u:
+        call_set(rt, ctx, 0x08B2FA04u, {self, first});
+        call_set(rt, ctx, 0x08B3120Cu, {self});
+        call_set(rt, ctx, 0x08B31328u, {self, first});
+        tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
+        return;
+    case 9u:
+        tail_call(ctx, 0x08B2F70Cu, {self, 8u});
+        return;
+    default:
+        tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
+        return;
+    }
+}
+
 // func_08C6F818(self = a0, other = a1): the same record update as func_08C72614 with `other`'s string as the piece: when
 // the byte frame +0 is set, other's length (word -0xC of its data) is compared with self's record count (word +8 at self +
 // self's length): when it is smaller the piece is formatted into a stack buffer of count + 0x1E bytes (func_08C5F3E4, the
@@ -884,6 +953,7 @@ NEW24(0x08C3548Cu, func_08C3548C, Word);
 NEW24(0x08C72614u, func_08C72614, Word);
 NEW24(0x08C75FF8u, func_08C75FF8, Word);
 NEW24(0x08B27C28u, func_08B27C28, Word);
+NEW24(0x08B3141Cu, func_08B3141C, Word);
 NEW24(0x08C6F818u, func_08C6F818, Word);
 NEW24(0x08B5853Cu, func_08B5853C, Word);
 NEW24(0x08C55FDCu, func_08C55FDC, Word);

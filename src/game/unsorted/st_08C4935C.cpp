@@ -96,46 +96,6 @@ void func_08C49480(Runtime &rt, AllegrexContext &ctx) {
     } while (count >= 2);
 }
 
-// Partial sort of halfword indices, smallest key first: makes a heap of [first, middle), lets each smaller element of [middle, last)
-// replace its top, then sorts it with 0x08C49480. The fourth argument is the comparer {column, table}.
-void func_08C49524(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    const u32 comparer = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x60u);
-    const s32 count = signed_of(middle - first) >> 1;
-    const u32 column = word(rt, comparer);
-    const u32 table = word(rt, comparer + 4u);
-    put(rt, frame.at(0xCu), table);
-    put(rt, frame.at(0x8u), column);
-    if (count >= 2) {
-        const s32 parent = (count - 2) / 2;
-        u32 cursor = first + static_cast<u32>(parent) * 2u;
-        for (s32 hole = parent; hole >= 0; --hole, cursor -= 2u) {
-            const u32 value = static_cast<u32>(s16_at(rt, cursor));
-            call(rt, ctx, 0x08C4935Cu, {first, static_cast<u32>(hole), static_cast<u32>(count), value, frame.at(0x8u)});
-        }
-    }
-    for (u32 cursor = middle; cursor < last; cursor += 2u) {
-        const s32 index = s16_at(rt, cursor);
-        const s32 head = s16_at(rt, first);
-        const u32 rows = word(rt, table);
-        const float key = float_at(rt, rows + static_cast<u32>(index) * 240u + column * 4u + 0x98u);
-        const float head_key = float_at(rt, rows + static_cast<u32>(head) * 240u + column * 4u + 0x98u);
-        if (key < head_key) {
-            const u32 value = static_cast<u32>(s16_at(rt, cursor));
-            put(rt, frame.at(4u), table);
-            put(rt, frame.at(0u), column);
-            put16(rt, cursor, static_cast<u32>(head));
-            call(rt, ctx, 0x08C4935Cu, {first, 0u, static_cast<u32>(count), value, frame.at(0u)});
-        }
-    }
-    put(rt, frame.at(0x10u), column);
-    put(rt, frame.at(0x14u), table);
-    call(rt, ctx, 0x08C49480u, {first, middle, frame.at(0x10u)});
-}
-
 // Copies the 0x54-byte records of [first, last) to the destination (a null destination is skipped) and returns the destination's end.
 void func_08C49E50(Runtime &rt, AllegrexContext &ctx) {
     u32 source = argument(ctx, 0);
@@ -173,46 +133,6 @@ void func_08C49F24(Runtime &rt, AllegrexContext &ctx) {
         put16(rt, destination + 4u, z);
     }
     give(ctx, destination);
-}
-
-// Reserves room for `count` 16-bit elements in the vector {begin, end, capacity end}: moves them to a new block and frees the old one.
-// A negative count goes to the length error 0x08B5ADDC.
-void func_08C4A4AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    u32 source = vector;
-    u32 count = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (signed_of(count) < 0) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08CB4AECu});
-        // Should the error return, the original reads on through whatever it left in the argument registers.
-        source = argument(ctx, 0);
-        count = argument(ctx, 1);
-    }
-    const u32 capacity_end = word(rt, source + 8u);
-    const u32 begin = word(rt, source);
-    if (!(static_cast<u32>(signed_of(capacity_end - begin) >> 1) < count)) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 end = word(rt, source + 4u);
-    const s32 size = signed_of(end - begin) >> 1;
-    u32 block = 0u;
-    u32 bytes = 0u;
-    if (count != 0u) {
-        bytes = count * 2u;
-        block = call(rt, ctx, guest::malloc, {bytes});
-    }
-    call(rt, ctx, 0x08C499C0u, {begin, end, block, frame.at(0u)});
-    const u32 old_begin = word(rt, vector);
-    const u32 old_end = word(rt, vector + 4u);
-    call(rt, ctx, 0x08C499B0u, {old_begin, old_end, frame.at(1u)});
-    const u32 old_block = word(rt, vector);
-    if (old_block != 0u) call(rt, ctx, guest::free, {old_block});
-    const u32 new_end = block + static_cast<u32>(size) * 2u;
-    put(rt, vector + 8u, block + bytes);
-    put(rt, vector + 4u, new_end);
-    put(rt, vector, block);
-    give(ctx, new_end);
 }
 
 // Copies the 0x18-byte records of [first, last) to the destination (a null destination is skipped) and returns its end.
@@ -533,45 +453,14 @@ void func_08C4E6B0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, handle) + 8u);
 }
 
-// lower_bound in a tree keyed by strings (length at data - 0xC): `map` has its header node at +4 and the root at +8, `key` points to the string.
-// Returns the first node not less than the key, or the header.
-void func_08C4EF88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 map = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    u32 node = word(rt, map + 8u);
-    u32 bound = map + 4u;
-    if (node != 0u) {
-        const u32 text = word(rt, key);
-        do {
-            const u32 node_length = word(rt, word(rt, node + 0x10u) - 0xCu);
-            const u32 length = word(rt, text - 0xCu);
-            const u32 shorter = length < node_length ? length : node_length;
-            s32 order = signed_of(node_length - length);
-            const s32 compared = signed_of(call(rt, ctx, guest::memcmp, {word(rt, node + 0x10u), text, shorter}));
-            if (compared != 0) order = compared;
-            if (order < 0) {
-                node = word(rt, node + 0xCu);
-            } else {
-                bound = node;
-                node = word(rt, node + 8u);
-            }
-        } while (node != 0u);
-    }
-    give(ctx, bound);
-}
-
 } // namespace st_08C4935C
 } // namespace gt::game
 
 GT_DECOMP(0x08C4935Cu, gt::game::st_08C4935C::func_08C4935C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C49480u, gt::game::st_08C4935C::func_08C49480, gt::ReturnKind::Word);
-GT_DECOMP(0x08C49524u, gt::game::st_08C4935C::func_08C49524, gt::ReturnKind::Word);
 GT_DECOMP(0x08C49E50u, gt::game::st_08C4935C::func_08C49E50, gt::ReturnKind::Word);
 GT_DECOMP(0x08C49F24u, gt::game::st_08C4935C::func_08C49F24, gt::ReturnKind::Word);
-GT_DECOMP(0x08C4A4ACu, gt::game::st_08C4935C::func_08C4A4AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4AD94u, gt::game::st_08C4935C::func_08C4AD94, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4DF20u, gt::game::st_08C4935C::func_08C4DF20, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4E448u, gt::game::st_08C4935C::func_08C4E448, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4E6B0u, gt::game::st_08C4935C::func_08C4E6B0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C4EF88u, gt::game::st_08C4935C::func_08C4EF88, gt::ReturnKind::Word);

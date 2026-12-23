@@ -107,43 +107,6 @@ void func_08AD4388(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, word(rt, word(rt, object) + 0x6Cu), {object});
 }
 
-// Feeds the motion of the object (a0): its target at +0x10 receives +0x1C * +0x20 and +0x1C * +0x24 (0x08AE0520, 0x08AE0620),
-// the virtual at 0x08CDFA84 with 0.25 * +0x14, and finally tail-calls 0x08AE06B8(target, +0x18).
-void func_08AD56AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 target = word(rt, self + 0x10u);
-    const float scale = float_at(rt, self + 0x1Cu);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08AE0520u, {target}, {scale * float_at(rt, self + 0x20u)});
-        call(rt, ctx, 0x08AE0620u, {target}, {scale * float_at(rt, self + 0x24u)});
-        const u32 hook = word(rt, 0x08CDFA84u);
-        call(rt, ctx, hook, {target}, {float_at(rt, self + 0x14u) * float_of(0x3E800000u)});
-        call(rt, ctx, 0x08AE06B8u, {target}, {float_at(rt, self + 0x18u)});
-    }
-    tail_call(ctx, 0x08AE06B8u, {target});
-}
-
-// Reserves room for count (a1) entries of stride (a2) bytes (count padded to a multiple of four) in the object (a0): runs
-// 0x08C3E138(object, count, stride), 0x08B2AE10(object + 0x1C, stride), 0x08B2B5E0(bytes), then tail-calls
-// 0x08B2B760(object, answer, bytes, padded).
-void func_08AD6854(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 stride = argument(ctx, 2);
-    const u32 padded = (count + 3u) & ~3u;
-    const u32 bytes = stride * padded;
-    u32 answer = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08C3E138u, {self, count, stride});
-        call(rt, ctx, 0x08B2AE10u, {self + 0x1Cu, stride});
-        answer = call(rt, ctx, 0x08B2B5E0u, {bytes});
-        give(ctx, answer);
-    }
-    tail_call(ctx, 0x08B2B760u, {self, answer, bytes, padded});
-}
-
 // Builds the table at the object (a0): this[0] = 1.0f, the halfwords +4 = count (a1) and +6 = half (a2), 0x08AD6854(this + 8, 0x38,
 // count), clears +0x34..+0x3C; for a count above 0x1FFFFFFF calls 0x08B5A9C8; allocates count * 8 bytes at +0x34 / +0x38 /
 // +0x3C, runs 0x08C3E1CC(block, count, frame + 8, frame) and 0x08B2AE10 on the six blocks from +0x40 to +0x90.
@@ -174,24 +137,6 @@ void func_08AD6AB8(Runtime &rt, AllegrexContext &ctx) {
     for (u32 offset = 0x50u; offset <= 0x90u; offset += 0x10u) call(rt, ctx, 0x08B2AE10u, {self + offset, count});
 }
 
-// Normalises the vector (f12, f13, f14) of the object (a0): 0x08B847A8(a0, f12, sqrt(f13 * f14), f12 / f13) -- the float
-// arguments being f13 / f14, f13 * f14 and f12 -- then tail-calls 0x08AD77F0(a0, f12, sqrt(f13 * f14), result).
-void func_08AD78C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float x = float_argument(ctx, 0);
-    const float y = float_argument(ctx, 1);
-    const float z = float_argument(ctx, 2);
-    const float product = psp_mul(y, z);
-    const float length = std::sqrt(product);
-    float result = 0.0f;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        result = call_float(rt, ctx, 0x08B847A8u, {self}, {y / z, product, x});
-    }
-    (void)call_full(rt, ctx, 0x08AD77F0u, {self}, {x, length, result});
-    tail_call(ctx, 0x08AD77F0u, {self});
-}
-
 // Calls 0x08AD7E28(a0, a1, a2, a3 & 0xFF), then tail-calls 0x08AD7EB0 with the same four arguments.
 void func_08AD800C(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = argument(ctx, 0);
@@ -205,22 +150,6 @@ void func_08AD800C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AD7EB0u, {first, second, third, fourth});
 }
 
-// a0 = self, a1 = table, a2 = index (8-byte entries), a3 = argument: copies entry words +0xC and +0x10 to self+0x28 and
-// self+0x24, runs 0x08AD7CA0(self + 4, entry) and 0x08AD7CA0(self + 0x14, entry), then tail-calls 0x08AD8308(self, a3).
-void func_08AD8334(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 table = argument(ctx, 1);
-    const u32 entry = table + argument(ctx, 2) * 8u;
-    const u32 argument_value = argument(ctx, 3);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self + 0x28u, word(rt, entry + 0xCu));
-        put(rt, self + 0x24u, word(rt, entry + 0x10u));
-        for (u32 i = 0u; i < 2u; ++i) call(rt, ctx, 0x08AD7CA0u, {self + 4u + i * 0x10u, entry});
-    }
-    tail_call(ctx, 0x08AD8308u, {self, argument_value});
-}
-
 } // namespace st_08AD11E4
 } // namespace gt::game
 
@@ -229,9 +158,5 @@ GT_DECOMP(0x08AD31E0u, gt::game::st_08AD11E4::func_08AD31E0, gt::ReturnKind::Wor
 GT_DECOMP(0x08AD3CB0u, gt::game::st_08AD11E4::func_08AD3CB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD430Cu, gt::game::st_08AD11E4::func_08AD430C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD4388u, gt::game::st_08AD11E4::func_08AD4388, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD56ACu, gt::game::st_08AD11E4::func_08AD56AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD6854u, gt::game::st_08AD11E4::func_08AD6854, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD6AB8u, gt::game::st_08AD11E4::func_08AD6AB8, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD78C8u, gt::game::st_08AD11E4::func_08AD78C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD800Cu, gt::game::st_08AD11E4::func_08AD800C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD8334u, gt::game::st_08AD11E4::func_08AD8334, gt::ReturnKind::Word);

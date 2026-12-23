@@ -8,19 +8,6 @@ namespace st_08A9A048 {
 
 using namespace gt::game::structured;
 
-// Appends the entry for range (the range's count is (end - first) / 4) to the object keyed by *range, then creates an integer
-// object (0x08A85B1C) for the owner; answers the owner.
-void func_08A9A048(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 range = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first = word(rt, range + 0x14u);
-    const u32 last = word(rt, range + 0x18u);
-    call(rt, ctx, 0x08A98CDCu, {range, word(rt, range), 0u, static_cast<u32>(signed_of(last - first) >> 2)});
-    call(rt, ctx, 0x08A85B1Cu, {owner, given(ctx)});
-    give(ctx, owner);
-}
-
 // Prepares the object at source + 0x14 (0x08C2F2E4) and stores argument in self through 0x08A76ABC; answers self.
 void func_08A9A948(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -152,24 +139,6 @@ void func_08A9C778(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, called);
 }
 
-// Copies the current singleton (0x08A9DCB0(0)) into self (0x08A5BAB8), then answers the singleton when its byte +0x7C is
-// nonzero, otherwise answers 0x08A9C340(singleton).
-void func_08A9DD70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = call(rt, ctx, 0x08A9DCB0u, {0u});
-    put(rt, frame.at(0u), first);
-    call(rt, ctx, 0x08A5BAB8u, {self, frame.at(0u)});
-    const u32 probe = call(rt, ctx, 0x08A9DCB0u, {0u});
-    if (u8_at(rt, probe + 0x7Cu) != 0u) {
-        give(ctx, probe);
-        return;
-    }
-    const u32 made = call(rt, ctx, 0x08A9DCB0u, {0u});
-    call(rt, ctx, 0x08A9C340u, {made});
-    give(ctx, probe);  // a callee returning its v0 untouched gets the probe the asm left there
-}
-
 // Calls 0x08BEED1C on the object at self + 0x20 and answers a2 (the third argument).
 void func_08A9E32C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -182,7 +151,6 @@ void func_08A9E32C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A9A048
 } // namespace gt::game
 
-GT_DECOMP(0x08A9A048u, gt::game::st_08A9A048::func_08A9A048, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9A948u, gt::game::st_08A9A048::func_08A9A948, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9A994u, gt::game::st_08A9A048::func_08A9A994, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9AA30u, gt::game::st_08A9A048::func_08A9AA30, gt::ReturnKind::Word);
@@ -190,5 +158,4 @@ GT_DECOMP(0x08A9BED4u, gt::game::st_08A9A048::func_08A9BED4, gt::ReturnKind::Wor
 GT_DECOMP(0x08A9C650u, gt::game::st_08A9A048::func_08A9C650, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9C70Cu, gt::game::st_08A9A048::func_08A9C70C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9C778u, gt::game::st_08A9A048::func_08A9C778, gt::ReturnKind::Word);
-GT_DECOMP(0x08A9DD70u, gt::game::st_08A9A048::func_08A9DD70, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9E32Cu, gt::game::st_08A9A048::func_08A9E32C, gt::ReturnKind::Word);

@@ -102,81 +102,6 @@ void func_08ACFA08(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x3E80u);
 }
 
-// Sizes every named resource (a1, 8 name pointers), loads them (through a temporary area when memory allows) and
-// creates one object per loaded name at self (a0) +0x74+4*i. Ends in the unlock tail call.
-void func_08AD0C9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 names = argument(ctx, 1);
-    u32 lock;
-    {
-        GuestFrame frame(ctx, 0x140u);
-        const u32 pointers = frame.at(0x0u);
-        const u32 sizes = frame.at(0x20u);
-        const u32 vtable = word(rt, self);
-        put(rt, frame.at(0x100u), self + 4u);
-        call_pointer(rt, ctx, word(rt, vtable + 0x6Cu), {self, names});
-        call(rt, ctx, 0x08B34888u, {word(rt, frame.at(0x100u))});
-        for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
-            put(rt, pointers + offset, 0u);
-            put(rt, sizes + offset, 0u);
-        }
-
-        u32 total = 0u;
-        for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
-            const u32 name = word(rt, names + offset);
-            if (name == 0u) break;
-            if (s8_at(rt, name) == 0) continue;
-            call(rt, ctx, 0x08B0EC60u, {frame.at(0x80u), name});
-            for (u32 i = 0u; i < 0x24u; ++i) put(rt, frame.at(0x40u) + i * 4u, word(rt, frame.at(0x80u) + i * 4u));
-            if (word(rt, frame.at(0x40u)) != 0u) continue;
-            const u32 size = (word(rt, frame.at(0x50u)) + 0x7Fu) & ~0x7Fu;
-            put(rt, sizes + offset, size);
-            total = total + size + 0x80u;
-        }
-
-        if (total != 0u) {
-            const u32 saved = call(rt, ctx, 0x08B2E0B0u);
-            const u32 available = call(rt, ctx, 0x08B35418u);
-            u32 reserve = 0u;
-            if (total < available) {
-                const u32 spare = (available - total) >> 1;
-                if (spare != 0u) reserve = call(rt, ctx, guest::malloc, {spare});
-            }
-            for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
-                const u32 name = word(rt, names + offset);
-                if (name == 0u) break;
-                if (s8_at(rt, name) == 0) continue;
-                const u32 size = word(rt, sizes + offset);
-                if (size != 0u) {
-                    const u32 pointer = call(rt, ctx, 0x08B15490u, {size, 1u});
-                    put(rt, pointers + offset, pointer);
-                }
-            }
-            call(rt, ctx, guest::free, {reserve});
-            call(rt, ctx, 0x08B2E0A4u, {saved});
-        }
-
-        u32 object = self;
-        for (u32 offset = 0u; offset != 0x20u; offset += 4u, object += 4u) {
-            const u32 name = word(rt, names + offset);
-            put(rt, object + 0x74u, 0u);
-            if (name == 0u) break;
-            if (s8_at(rt, name) == 0) continue;
-            const u32 size = word(rt, sizes + offset);
-            if (size == 0u) continue;
-            call(rt, ctx, 0x08B10170u, {frame.at(0xC0u), name, word(rt, pointers + offset), size, 1u});
-            for (u32 i = 0u; i < 0x24u; ++i) put(rt, frame.at(0x40u) + i * 4u, word(rt, frame.at(0xC0u) + i * 4u));
-            const u32 created = word(rt, frame.at(0x60u));
-            put(rt, object + 0x74u, created);
-            if (call(rt, ctx, 0x08AF6CE8u, {created}) == 0u) continue;
-            call(rt, ctx, 0x08AF771Cu, {created, 0u});
-            call(rt, ctx, 0x08AF7B0Cu, {created, 0xFFFFFFFFu});
-        }
-        lock = word(rt, frame.at(0x100u));
-    }
-    tail_call(ctx, 0x08B34B24u, {lock});
-}
-
 // Walks the count (+4) entries of the 0x20-byte records at word(a0) asking guest::strcmp(key, entry +0x10); on the
 // first match calls 0x08AB93B4(entry), clears the entry's +0x10 byte and returns 1, else 0.
 void func_08AD343C(Runtime &rt, AllegrexContext &ctx) {
@@ -259,7 +184,6 @@ GT_DECOMP(0x08ACD404u, gt::game::st_08ACD404::func_08ACD404, gt::ReturnKind::Wor
 GT_DECOMP(0x08ACE5CCu, gt::game::st_08ACD404::func_08ACE5CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACE6E0u, gt::game::st_08ACD404::func_08ACE6E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACFA08u, gt::game::st_08ACD404::func_08ACFA08, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD0C9Cu, gt::game::st_08ACD404::func_08AD0C9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD343Cu, gt::game::st_08ACD404::func_08AD343C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD3A8Cu, gt::game::st_08ACD404::func_08AD3A8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD5CE8u, gt::game::st_08ACD404::func_08AD5CE8, gt::ReturnKind::Word);

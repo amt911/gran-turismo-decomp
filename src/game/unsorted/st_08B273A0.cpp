@@ -138,18 +138,6 @@ void func_08B2B434(Runtime &rt, AllegrexContext &ctx) {
     if (phase == 0u && priority == 0xFFFFu) tail_call(ctx, 0x08B28BE0u, {0x08D68CC8u});
 }
 
-// If self+0x40 is non-zero, tail-calls 0x08B7A3BC(word(self+0x44), word(self+0x48), 8, 0x08B2B8D0,
-// self) after clearing self+0x40; returns word(self+0x40).
-void func_08B2BB44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    give(ctx, word(rt, self + 0x40u));
-    if (given(ctx) == 0u) return;
-    const u32 arg0 = word(rt, self + 0x44u);
-    const u32 arg1 = word(rt, self + 0x48u);
-    put(rt, self + 0x40u, 0u);
-    tail_call(ctx, 0x08B7A3BCu, {arg0, arg1, 8u, 0x08B2B8D0u, self});
-}
-
 // Binary search over 12-byte entries at 0x08D68DC0 (count word at 0x08D68D88) for key: returns
 // mid when key >= entry[+4] and key < entry[+8], otherwise ~lo (-1 when empty).
 void func_08B2E13C(Runtime &rt, AllegrexContext &ctx) {
@@ -188,5 +176,4 @@ GT_DECOMP(0x08B28D94u, gt::game::st_08B273A0::func_08B28D94, gt::ReturnKind::Wor
 GT_DECOMP(0x08B2B118u, gt::game::st_08B273A0::func_08B2B118, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2B37Cu, gt::game::st_08B273A0::func_08B2B37C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2B434u, gt::game::st_08B273A0::func_08B2B434, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2BB44u, gt::game::st_08B273A0::func_08B2BB44, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2E13Cu, gt::game::st_08B273A0::func_08B2E13C, gt::ReturnKind::Word);

@@ -255,6 +255,96 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, kGuListPointer, command + 0x10u);
     ctx.gpr[2] = command;
 }
+// 0x08B96B54 (a0 = self, a1 plus a2..t3 = six words of variadic arguments): copies a2..t3 to the frame at +0x428, passes that
+// block to func_08B373EC and func_08B93CD8 (the block's pointers), then appends to self's list through func_08B96974 or
+// func_08B9432C and advances self+4 by 4; the last step releases the temporary through func_08B60804 / func_08B93554 when its
+// key is not the static record at 0x08D75298.
+void func_08B96B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x440u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x41Cu}, {18u, 0x418u}, {17u, 0x414u}, {16u, 0x410u}});
+    const u32 self = ctx.gpr[4];
+    const u32 temp = frame.at(0xCu);
+    const u32 slot = frame.at(4u);
+    const u32 block = frame.at(0x428u);
+    put(rt, block, ctx.gpr[6]);
+    put(rt, block + 4u, ctx.gpr[7]);
+    put(rt, block + 8u, ctx.gpr[8]);
+    put(rt, block + 0xCu, ctx.gpr[9]);
+    put(rt, block + 0x10u, ctx.gpr[10]);
+    put(rt, block + 0x14u, ctx.gpr[11]);
+    put(rt, frame.at(8u), block);
+    ctx.gpr[4] = temp;
+    ctx.gpr[6] = block;
+    call_here(rt, ctx, 0x08B373ECu);
+    ctx.gpr[5] = temp;
+    ctx.gpr[4] = slot;
+    ctx.gpr[6] = frame.at(1u);
+    call_here(rt, ctx, 0x08B93CD8u);
+    // Append the block to self's list (self + 4 is the cursor, self + 8 the end).
+    const u32 cursor = word(rt, self + 4u);
+    const u32 end = word(rt, self + 8u);
+    ctx.gpr[4] = self;
+    ctx.gpr[5] = cursor;
+    ctx.gpr[6] = slot;
+    if (cursor != end) {
+        ctx.gpr[4] = cursor;
+        ctx.gpr[5] = slot;
+        u32 next = cursor;
+        if (cursor != 0u) {
+            call_here(rt, ctx, 0x08B9432Cu);
+            next = word(rt, self + 4u);
+        }
+        put(rt, self + 4u, next + 4u);
+    } else {
+        call_here(rt, ctx, 0x08B96974u);
+    }
+    // Release the temporary unless it is the static record at 0x08D75298.
+    const u32 entry = word(rt, frame.at(4u));
+    const u32 record = entry - 0xCu;
+    ctx.gpr[2] = 0x08D75298u;
+    if (record != 0x08D75298u) {
+        ctx.gpr[4] = entry - 4u;
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        call_here(rt, ctx, 0x08B60804u);
+        ctx.gpr[4] = record;
+        ctx.gpr[5] = frame.at(0u);
+        if (static_cast<s32>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B93554u);
+    }
+}
+
+void func_088AB5D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4], first = ctx.gpr[5], second = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x70u);
+    SavedRegisters saved(rt, ctx, frame, {{19u, 0x5Cu}, {18u, 0x58u}, {16u, 0x50u}, {31u, 0x60u}, {17u, 0x54u}});
+    ctx.gpr[19] = first;
+    ctx.gpr[18] = second;
+    ctx.gpr[16] = self;
+    u32 flags = word(rt, self + 0x10u);
+    u32 count = word(rt, self + 0x14u);
+    const u32 object = word(rt, self + 0x1Cu);
+    ctx.gpr[17] = object;
+    if (static_cast<s32>(count) < 0) {
+        const float span_x = float_at(rt, self) + float_at(rt, self + 0x8u);
+        const float span_y = float_at(rt, self + 0x4u) + float_at(rt, self + 0xCu);
+        const float top = float_at(rt, self + 0x18u) + 1.0f;
+        put(rt, frame.at(0x48u), 0xFFFFFFFFu);
+        put_float(rt, frame.at(0x8u), psp_mul(span_x, 0.5f));
+        put_float(rt, frame.at(0xCu), top);
+        put_float(rt, frame.at(0x10u), psp_mul(span_y, 0.5f));
+        put(rt, frame.at(0x44u), 0u);
+        if (call_set(rt, ctx, 0x088FAB84u, {object, frame.at(0x14u), frame.at(0x8u)}) == 0u) return;
+        flags = word(rt, frame.at(0x44u));
+        count = word(rt, frame.at(0x48u));
+    }
+    ctx.fpr[15] = float_at(rt, self + 0xCu);
+    ctx.fpr[12] = float_at(rt, self);
+    ctx.fpr[13] = float_at(rt, self + 0x4u);
+    ctx.fpr[14] = float_at(rt, self + 0x8u);
+    put(rt, frame.at(0x4u), count);
+    put(rt, frame.at(0x0u), flags);
+    call_set(rt, ctx, 0x088FACE8u, {object, frame.at(0x0u), first, second});
+}
+
 // 0x088AB5D0 (a0 = the object, a1 and a2 = two values for the second call): with the object's word +0x14 below zero a box is centred first — its floats at
 // +0 and +8 added and halved into frame +8, +4 and +0xC added and halved into frame +0x10, and +0x18 plus 1.0 into frame +0xC, with -1 at frame +0x48 and 0 at
 // frame +0x44 — and 0x088FAB84(object's word +0x1C, sp + 0x14, sp + 8) is asked; a zero answer ends the function, otherwise its frame +0x44 word is kept and
@@ -314,4 +404,6 @@ HOT270(0x08A17014u, func_08A17014, Word);
 HOT270(0x08AF8750u, func_08AF8750, Word);
 HOT270(0x08B40950u, func_08B40950, Word);
 HOT270(0x08B556C0u, func_08B556C0, Word);
+HOT270(0x08B96B54u, func_08B96B54, Word);
+HOT270(0x088AB5D0u, func_088AB5D0, Word);
 HOT270(0x088CFCD4u, func_088CFCD4, Word);

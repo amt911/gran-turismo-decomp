@@ -617,6 +617,49 @@ u32 blend_pair(u32 pixel, s32 weight) {
 }
 } // namespace
 
+// Loop on the record at self + 0x164: refreshes it (0x08B344E0), reads the flags at self + 0x304..0x306, probes 0x08C7ADA8 while
+// the flag at 0x305 is set and the one at 0x306 is clear, and calls 0x08B3457C. Leaves the loop when the 0x306 flag is set; otherwise
+// 0x08ACE7A8 (idle and zero flag clear) or 0x08B2E2B8. Tail-jumps to 0x08ACE768 after the loop.
+void func_08ACE898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 record = self + 0x164u;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        for (;;) {
+            ctx.gpr[4] = record;
+            call_here(rt, ctx, 0x08B344E0u);
+            const u32 enabled = load8(self + 0x305u);
+            u32 stop = load8(self + 0x306u) & 0xFFu;
+            const u32 zero_flag = load8(self + 0x304u) & 0xFFu;
+            u32 idle = 1u;
+            if (enabled == 0u) {
+                stop = 1u;
+            } else {
+                ctx.gpr[4] = self + 0x1C0u;
+                idle = 1u;
+                if (stop == 0u) {
+                    call_here(rt, ctx, 0x08C7ADA8u);
+                    idle = ctx.gpr[2] < 1u ? 1u : 0u;
+                }
+            }
+            ctx.gpr[4] = record;
+            call_here(rt, ctx, 0x08B3457Cu);
+            ctx.gpr[4] = 0x1388u;
+            if (stop != 0u) {
+                ctx.gpr[4] = self;
+                break;
+            }
+            if (idle == 0u && zero_flag == 0u) {
+                ctx.gpr[4] = self;
+                call_here(rt, ctx, 0x08ACE7A8u);
+            } else {
+                call_here(rt, ctx, 0x08B2E2B8u);
+            }
+        }
+    }
+    jump(ctx, 0x08ACE768u);
+}
+
 void func_08AF7148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     if (load8(self + 0x17u) == 0u) {
@@ -637,6 +680,16 @@ void func_08AF7148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     store8(self + 0x17u, 0u);
 }
+// Loads the block at self + 0x8FC through 0x08B344E0, then scans the 16 slots at self + 0x9B8 (stride 0x98) for the first free one:
+// it fills the slot's header from the 4-byte record a1 (0x08C7AF00) and, for a non-negative result, fills the slot at self + 0x9D0
+// through 0x08B7C830. The block is then passed to 0x08B3457C.
+// 0x08B2FA04: 0x08B344E0 runs on self+0x8FC first. Then the first empty of the 15 slots at self+0x9B8 (stride 0x98; a slot is empty when
+// the words at +8 and +0xC are both zero) takes the 4-byte value at a1 (word at +8), the bytes a1[4] and a1[5] (+0xC and +0xD) and its
+// number j + 1 (+0x10). 0x08C7AF00 runs on a1 and a buffer at sp; when its result is not negative, 0x08B7C830 copies the buffer into the
+// slot's data (self+0x9D0 + 0x98 j, length 0x80). Only the first empty slot is handled. The function returns the result of 0x08B3457C
+// on self+0x8FC.
+void func_08B2FA04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0xA0u); G[19] = G[4] + 0x8FCu; G[16] = G[4]; G[4] = G[19]; G[18] = G[5]; G[17] = G[16] + 0x9D0u; call_here(rt, ctx, 0x08B344E0u); G[7] = 1u; G[4] = 0x10u; G[6] = G[16] + 0x9B8u; for (;;) { G[2] = word(rt, G[16] + 0x9C0u); G[3] = word(rt, G[16] + 0x9C4u); G[2] |= G[3]; G[16] += 0x98u; if (G[2] == 0u) { G[2] = (load8(G[18]) | (load8(G[18] + 1u) << 8) | (load8(G[18] + 2u) << 16) | (load8(G[18] + 3u) << 24)); G[4] = G[18]; G[5] = frame.at(0u); put(rt, G[6] + 8u, G[2]); G[3] = load8(G[18] + 4u); store8(G[6] + 0xCu, G[3]); G[2] = load8(G[18] + 5u); put(rt, G[6] + 0x10u, G[7]); store8(G[6] + 0xDu, G[2]); call_here(rt, ctx, 0x08C7AF00u); if (static_cast<std::int32_t>(G[2]) >= 0) { G[4] = G[17]; G[5] = frame.at(0u); G[6] = 0x80u; call_here(rt, ctx, 0x08B7C830u); } break; } G[7] += 1u; G[6] += 0x98u; G[17] += 0x98u; if (G[7] == G[4]) break; } G[4] = G[19]; call_here(rt, ctx, 0x08B3457Cu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
+
 // Hands out a0's buffer in chunks: while the total a2 is not used up, copies the chunk through 0x08B79A88 from the list at self + 0x20
 // (offset self + 0x28, length self + 0x24), advances the buffer, and calls the handler at self[0] +0x14 when the chunk reaches the
 // end. Returns a2 when it runs out, or the handler's negative answer.
@@ -906,7 +959,9 @@ HOT216(0x08A6B920u, func_08A6B920, Word);
 // HOT216(0x08A7D418u, func_08A7D418, Word);  // no comparable synthetic case yet
 // HOT216(0x08A83758u, func_08A83758, Word);  // no comparable synthetic case yet
 // HOT216(0x08A882A0u, func_08A882A0, Word);  // no comparable synthetic case yet
+HOT216(0x08ACE898u, func_08ACE898, Word);
 HOT216(0x08AF7148u, func_08AF7148, Word);
+HOT216(0x08B2FA04u, func_08B2FA04, Word);
 HOT216(0x08B3E1A8u, func_08B3E1A8, Word);
 HOT216(0x08B4655Cu, func_08B4655C, Word);
 // HOT216(0x08B47708u, func_08B47708, Word);  // no comparable synthetic case yet

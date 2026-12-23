@@ -131,6 +131,53 @@ void func_08918998(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CC5A98u;
     ctx.gpr[3] = 0x08CC5A80u;
 }
+// 0x08AAECB0 (a0 = dest, a1 = source): writes dest's header (0x08D74FD0 + 0xC), then walks the chain of the source: 0x08AAE358 fills a
+// cell, and when the cell holds a block it recurses (0x08AAECB0) on the next cell and releases the blocks (0x08B89054, 0x08B60804 and
+// 0x08B8542C when the header is not the empty one); the second pass is 0x08AAE224. Returns dest in v0.
+void func_08AAECB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 dest = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 empty = 0x08D74FD0u;
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegisters saved(rt, ctx, frame, {{19u, 0x2Cu}, {17u, 0x24u}, {18u, 0x28u}, {16u, 0x20u}, {20u, 0x30u}, {21u, 0x34u}, {31u, 0x38u}});
+    ctx.gpr[19] = empty;
+    ctx.gpr[20] = source;
+    ctx.gpr[18] = dest;
+    put(rt, dest, empty + 0xCu);
+    call_set(rt, ctx, 0x08AAE358u, {frame.at(0x10u), ctx.gpr[5]});
+    const u32 first = word(rt, frame.at(0x10u));
+    ctx.gpr[16] = first;
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
+    if (first != 0) {
+        const u32 tail = frame.at(0x8u);
+        call_set(rt, ctx, 0x08AAE358u, {tail, source});
+        const u32 r = word(rt, frame.at(0x8u));
+        if (r == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB39A4u});
+        call_set(rt, ctx, 0x08AAECB0u, {frame.at(0xCu), r});
+        call_set(rt, ctx, 0x08B89054u, {dest, frame.at(0xCu)});
+        const u32 block = word(rt, frame.at(0xCu));
+        const u32 header = block - 0xCu;
+        ctx.gpr[4] = block - 4u;
+        if (header != empty) {
+            const u32 count = call_set(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu});
+            ctx.gpr[4] = header;
+            if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0x1u)});
+        }
+        call_set(rt, ctx, 0x08A5B9ECu, {tail});
+        call_set(rt, ctx, 0x08BEED1Cu, {dest, 0x08CB39C8u, 2u});
+    }
+    ctx.gpr[16] = frame.at(0x4u);
+    call_set(rt, ctx, 0x08AAE224u, {frame.at(0x4u), source});
+    call_set(rt, ctx, 0x08B89054u, {dest, frame.at(0x4u)});
+    const u32 block2 = word(rt, frame.at(0x4u));
+    const u32 header2 = block2 - 0xCu;
+    if (header2 != empty) {
+        const u32 count2 = call_set(rt, ctx, 0x08B60804u, {block2 - 4u, 0xFFFFFFFFu});
+        if (static_cast<s32>(count2) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header2, frame.at(0x0u)});
+    }
+    ctx.gpr[2] = dest;
+}
+
 // 0x089185DC (a0 = object): the same as 0x08918998 (vtable, sub-object part, vtable and +0xC of the object), then the object is passed
 // as the argument of the tail call 0x08B64654.
 void func_089185DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -190,5 +237,6 @@ void func_08A95220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT306(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_306::name, gt::ReturnKind::kind)
 HOT306(0x08918998u, func_08918998, Word);
+HOT306(0x08AAECB0u, func_08AAECB0, Word);
 HOT306(0x089185DCu, func_089185DC, Word);
 // HOT306(0x08A95220u, func_08A95220, Word);  // no comparable synthetic case yet

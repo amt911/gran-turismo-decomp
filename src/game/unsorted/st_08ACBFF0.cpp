@@ -83,38 +83,6 @@ void func_08ACDC90(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, record + 0x4F5u, 0u);
 }
 
-// Loops on the record at self(a0) + 0x164: locks it (0x08B344E0), reads flags +0x305 (enabled), +0x306 (stop), +0x304
-// (zero flag), probes 0x08C7ADA8(self + 0x1C0) while enabled and not stopping, unlocks (0x08B3457C). When stop is set,
-// tail-calls 0x08ACE768(self). Otherwise calls 0x08ACE7A8(self) if the probe answered >= 1 and the zero flag is clear,
-// else 0x08B2E2B8(0x1388), and loops.
-void func_08ACE898(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record = self + 0x164u;
-    for (;;) {
-        call(rt, ctx, 0x08B344E0u, {record});
-        const u32 enabled = u8_at(rt, self + 0x305u);
-        u32 stop = u8_at(rt, self + 0x306u);
-        const u32 zero_flag = u8_at(rt, self + 0x304u);
-        u32 idle = 1u;
-        if (enabled == 0u) {
-            stop = 1u;
-        } else if (stop == 0u) {
-            call(rt, ctx, 0x08C7ADA8u, {self + 0x1C0u});
-            idle = given(ctx) < 1u ? 1u : 0u;
-        }
-        call(rt, ctx, 0x08B3457Cu, {record});
-        if (stop != 0u) {
-            tail_call(ctx, 0x08ACE768u, {self});
-            return;
-        }
-        if (idle == 0u && zero_flag == 0u) {
-            call(rt, ctx, 0x08ACE7A8u, {self});
-        } else {
-            call(rt, ctx, 0x08B2E2B8u, {0x1388u});
-        }
-    }
-}
-
 // Object self (a1): sets byte +0xD4, builds a record {0, 0x08ACDBF4, self, 0x2800}, gets an id via 0x08B2E314(3, 0) ->
 // 0x08B2E134 and stores 0x08B1B92C(&record, &flags, id, 0) at self + 0xD0.
 void func_08ACEA1C(Runtime &rt, AllegrexContext &ctx) {
@@ -262,7 +230,6 @@ GT_DECOMP(0x08ACCCB4u, gt::game::st_08ACBFF0::func_08ACCCB4, gt::ReturnKind::Wor
 GT_DECOMP(0x08ACD55Cu, gt::game::st_08ACBFF0::func_08ACD55C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACD7F4u, gt::game::st_08ACBFF0::func_08ACD7F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACDC90u, gt::game::st_08ACBFF0::func_08ACDC90, gt::ReturnKind::Word);
-GT_DECOMP(0x08ACE898u, gt::game::st_08ACBFF0::func_08ACE898, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACEA1Cu, gt::game::st_08ACBFF0::func_08ACEA1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACECFCu, gt::game::st_08ACBFF0::func_08ACECFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD04ACu, gt::game::st_08ACBFF0::func_08AD04AC, gt::ReturnKind::Word);

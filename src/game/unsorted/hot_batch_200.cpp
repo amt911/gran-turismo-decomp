@@ -928,6 +928,94 @@ void func_08B48944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
+// 0x08B4C1F0: a0 = 2x2 matrix out: halves the two angles in f12/f13 and has 0x08B498AC write each one's sine and
+// cosine into the frame (sine at +0/+8, cosine at +4/+0xC), then stores sin(a)*cos(b), cos(a)*sin(b), sin(a)*sin(b)
+// and cos(b)*cos(a) at out+0/+4/+8/+0xC.
+void func_08B4C1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 out = G[4];
+    GuestFrame frame(ctx, 0x30u);
+    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
+    put_float(rt, frame.at(0x24u), ctx.fpr[21]);
+    const float half = 0.5f;
+    ctx.fpr[12] = ctx.fpr[12] * half;
+    ctx.fpr[21] = ctx.fpr[13];
+    G[4] = frame.at(0u);
+    G[5] = frame.at(4u);
+    call_here(rt, ctx, 0x08B498ACu);
+    ctx.fpr[12] = ctx.fpr[21] * half;
+    G[4] = frame.at(8u);
+    G[5] = frame.at(0xCu);
+    call_here(rt, ctx, 0x08B498ACu);
+    const float sine_a = float_at(rt, frame.at(0u));
+    const float cosine_a = float_at(rt, frame.at(4u));
+    const float sine_b = float_at(rt, frame.at(8u));
+    const float cosine_b = float_at(rt, frame.at(0xCu));
+    put_float(rt, out + 0u, sine_a * cosine_b);
+    put_float(rt, out + 4u, cosine_a * sine_b);
+    put_float(rt, out + 8u, sine_a * sine_b);
+    put_float(rt, out + 0xCu, cosine_a * cosine_b);
+    ctx.fpr[21] = float_at(rt, frame.at(0x24u));
+    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
+}
+
+// 0x08B4C3DC: a0 = 2x2 matrix out: the same two half-angle sine/cosine pairs through 0x08B498AC as 0x08B4C1F0, but
+// stores sin(a)*sin(b), sin(a)*cos(b), sin(b)*cos(a) and cos(b)*cos(a) at out+0/+4/+8/+0xC.
+void func_08B4C3DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 out = G[4];
+    GuestFrame frame(ctx, 0x30u);
+    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
+    put_float(rt, frame.at(0x24u), ctx.fpr[21]);
+    const float half = 0.5f;
+    ctx.fpr[12] = ctx.fpr[12] * half;
+    ctx.fpr[21] = ctx.fpr[13];
+    G[4] = frame.at(0u);
+    G[5] = frame.at(4u);
+    call_here(rt, ctx, 0x08B498ACu);
+    ctx.fpr[12] = ctx.fpr[21] * half;
+    G[4] = frame.at(8u);
+    G[5] = frame.at(0xCu);
+    call_here(rt, ctx, 0x08B498ACu);
+    const float sine_a = float_at(rt, frame.at(0u));
+    const float cosine_a = float_at(rt, frame.at(4u));
+    const float sine_b = float_at(rt, frame.at(8u));
+    const float cosine_b = float_at(rt, frame.at(0xCu));
+    put_float(rt, out + 0u, sine_a * sine_b);
+    put_float(rt, out + 4u, sine_a * cosine_b);
+    put_float(rt, out + 8u, sine_b * cosine_a);
+    put_float(rt, out + 0xCu, cosine_b * cosine_a);
+    ctx.fpr[21] = float_at(rt, frame.at(0x24u));
+    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
+}
+
+// 0x08B4C5C8: a0 = 2x2 matrix out: the same two half-angle sine/cosine pairs through 0x08B498AC as 0x08B4C1F0, but
+// stores sin(a)*cos(b), sin(a)*sin(b), sin(b)*cos(a) and cos(b)*cos(a) at out+0/+4/+8/+0xC.
+void func_08B4C5C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 out = G[4];
+    GuestFrame frame(ctx, 0x30u);
+    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
+    put_float(rt, frame.at(0x24u), ctx.fpr[21]);
+    const float half = 0.5f;
+    ctx.fpr[12] = ctx.fpr[12] * half;
+    ctx.fpr[21] = ctx.fpr[13];
+    G[4] = frame.at(0u);
+    G[5] = frame.at(4u);
+    call_here(rt, ctx, 0x08B498ACu);
+    ctx.fpr[12] = ctx.fpr[21] * half;
+    G[4] = frame.at(8u);
+    G[5] = frame.at(0xCu);
+    call_here(rt, ctx, 0x08B498ACu);
+    const float sine_a = float_at(rt, frame.at(0u));
+    const float cosine_a = float_at(rt, frame.at(4u));
+    const float sine_b = float_at(rt, frame.at(8u));
+    const float cosine_b = float_at(rt, frame.at(0xCu));
+    put_float(rt, out + 0u, sine_a * cosine_b);
+    put_float(rt, out + 4u, sine_a * sine_b);
+    put_float(rt, out + 8u, sine_b * cosine_a);
+    put_float(rt, out + 0xCu, cosine_b * cosine_a);
+    ctx.fpr[21] = float_at(rt, frame.at(0x24u));
+    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
+}
+
 // 0x08B54E98: a0 = object, a1 = count: zeroes the seven words of each 0x1C-byte record after the 0x10-byte header,
 // clears the header words and calls 0x08B54810(self), then links the node at +0x14 with the words at +0 and +4.
 void func_08B54E98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1277,6 +1365,9 @@ HOT200(0x08AEA178u, func_08AEA178, Word);
 HOT200(0x08B28090u, func_08B28090, Word);
 HOT200(0x08B416B0u, func_08B416B0, Word);
 HOT200(0x08B48944u, func_08B48944, Word);
+HOT200(0x08B4C1F0u, func_08B4C1F0, Word);
+HOT200(0x08B4C3DCu, func_08B4C3DC, Word);
+HOT200(0x08B4C5C8u, func_08B4C5C8, Word);
 HOT200(0x08B54E98u, func_08B54E98, Word);
 HOT200(0x08B552ECu, func_08B552EC, Word);
 HOT200(0x08B6197Cu, func_08B6197C, Word);

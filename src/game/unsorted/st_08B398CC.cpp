@@ -29,67 +29,6 @@ static void swap_handle(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 held_at
 
 } // namespace
 
-// (out, source, state_holder): builds the two-word handle at out and advances the state; state 0 makes a fresh payload from
-// source+0xC, state 2 builds one from source and, when the next state is 3 and byte +0xD of *source is set, a second payload
-// from the spare pair; any other state clears the handle. Returns out.
-void func_08B398CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 state_holder = argument(ctx, 2);
-    const u32 basic_table = 0x08CDA8F8u;
-    const u32 derived_table = 0x08CDA908u;
-    GuestFrame frame(ctx, 0x50u);
-    const u32 held_at = frame.at(0x1Cu);
-    const u32 spare_at = frame.at(0x18u);
-    put(rt, held_at, 0u);
-    put(rt, spare_at, derived_table);
-
-    const u32 state = word(rt, state_holder);
-    if (state == 0u) {
-        const u32 created = call(rt, ctx, 0x08B62344u, {0x24u});
-        call(rt, ctx, 0x08B39484u, {created, source + 0xCu});
-        put(rt, frame.at(0x10u), basic_table);
-        put(rt, frame.at(0x14u), created);
-        if (created != 0u) put(rt, created + 4u, word(rt, created + 4u) + 1u);
-        put(rt, frame.at(0x10u), derived_table);
-        swap_handle(rt, ctx, frame.at(0x10u), held_at);
-        put(rt, state_holder, call(rt, ctx, 0x08B39148u, {source}));
-    } else if (state == 2u) {
-        const u32 kept = call(rt, ctx, 0x08B1EB40u, {word(rt, source)});
-        put(rt, state_holder, call(rt, ctx, 0x08B39148u, {source}));
-        call(rt, ctx, 0x08B396D4u, {frame.at(8u), source, state_holder});
-        swap_handle(rt, ctx, frame.at(8u), held_at);
-        if (word(rt, state_holder) == 3u) {
-            const u32 object = word(rt, source);
-            if (u8_at(rt, object + 0xDu) != 0u) {
-                const u32 created = call(rt, ctx, 0x08B62344u, {0x24u});
-                call(rt, ctx, 0x08B39548u, {created, 4u, kept, spare_at});
-                put(rt, frame.at(0u), basic_table);
-                put(rt, frame.at(4u), created);
-                if (created != 0u) put(rt, created + 4u, word(rt, created + 4u) + 1u);
-                put(rt, frame.at(0u), derived_table);
-                swap_handle(rt, ctx, frame.at(0u), held_at);
-            }
-            put(rt, state_holder, call(rt, ctx, 0x08B39148u, {source}));
-        } else {
-            put(rt, state_holder, call(rt, ctx, 0x08B388D4u, {0x08CB5600u}));
-            put(rt, out, derived_table);
-            put(rt, out + 4u, 0u);
-            call(rt, ctx, 0x08C50CCCu, {spare_at});
-            give(ctx, out);
-            return;
-        }
-    }
-
-    const u32 held = word(rt, held_at);
-    put(rt, out, basic_table);
-    put(rt, out + 4u, held);
-    if (held != 0u) put(rt, held + 4u, word(rt, held + 4u) + 1u);
-    put(rt, out, derived_table);
-    call(rt, ctx, 0x08C50CCCu, {spare_at});
-    give(ctx, out);
-}
-
 // (self): when word +0x58 is set calls 0x08B2CE7C(word +0x5C, that word); then when word +4 is set tail-calls
 // 0x08B2CE7C(word +0x5C, that word); otherwise returns word +4.
 void func_08B3E5F8(Runtime &rt, AllegrexContext &ctx) {
@@ -202,7 +141,6 @@ void func_08B402AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B398CC
 } // namespace gt::game
 
-GT_DECOMP(0x08B398CCu, gt::game::st_08B398CC::func_08B398CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3E5F8u, gt::game::st_08B398CC::func_08B3E5F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3E65Cu, gt::game::st_08B398CC::func_08B3E65C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3E6BCu, gt::game::st_08B398CC::func_08B3E6BC, gt::ReturnKind::Word);

@@ -22,127 +22,6 @@ static void release_string_093(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 
 } // namespace
 
-// Builds one record per item of the list that the source object (*holder_slot) provides: a header text, a label chosen by
-// the item's kind, and its two numbers; each record is pushed into a vector, then stored in `destination`. (count <= 0: nothing.)
-void func_08A4BCF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 holder_slot = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x90u);
-    if (count <= 0) return;
-
-    const u32 source = word(rt, holder_slot);
-    if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CAED38u});
-    const u32 list = frame.at(0x40u);
-    call_virtual(rt, ctx, source, 0x0Cu, {list, source});
-
-    const s32 total = signed_of(call(rt, ctx, 0x08B0F82Cu, {word(rt, list)}));
-    if (total > 0) {
-        const u32 entries = call(rt, ctx, 0x08B6461Cu, {static_cast<u32>(total) * 0x40u});
-        call(rt, ctx, 0x08B0F838u, {word(rt, list), entries, static_cast<u32>(total)});
-        const u32 result = frame.at(0x44u);
-        call(rt, ctx, 0x08A98A70u, {result});
-
-        const u32 record = frame.at(0x48u);
-        const u32 label = frame.at(0x4Cu);
-        u32 entry = entries;
-        for (s32 index = 0; index != total; ++index, entry += 0x40u) {
-            call(rt, ctx, 0x08A6BA44u, {record});
-            const u32 name_field = call(rt, ctx, 0x08A6BBE8u, {record, 0x08CAF034u});
-            const u32 name_text = frame.at(0x38u);
-            call(rt, ctx, 0x08B85EB8u, {name_text, entry + 0x0Cu, frame.at(0x0Au)});
-            const u32 name = frame.at(0x3Cu);
-            call(rt, ctx, 0x08A6D2D4u, {name, name_text});
-            if (name_field != name) call(rt, ctx, guest::holder_reset, {name_field, word(rt, name)});
-            call(rt, ctx, guest::holder_destroy, {name});
-            release_string_093(rt, ctx, word(rt, name_text), frame.at(0x05u));
-
-            call(rt, ctx, 0x08A6D2D4u, {label, 0x08CFF348u});
-            u32 kind_string, literal_allocator, text, value, allocator;
-            switch (word(rt, entry)) {
-            case 2u:
-                kind_string = 0x08CAF044u;
-                literal_allocator = frame.at(0x08u);
-                text = frame.at(0x28u);
-                value = frame.at(0x2Cu);
-                allocator = frame.at(0x03u);
-                break;
-            case 3u:
-                kind_string = 0x08CAF050u;
-                literal_allocator = frame.at(0x07u);
-                text = frame.at(0x20u);
-                value = frame.at(0x24u);
-                allocator = frame.at(0x02u);
-                break;
-            case 1u:
-                kind_string = 0x08CAF03Cu;
-                literal_allocator = frame.at(0x09u);
-                text = frame.at(0x30u);
-                value = frame.at(0x34u);
-                allocator = frame.at(0x04u);
-                break;
-            default:
-                kind_string = 0x08CAF05Cu;
-                literal_allocator = frame.at(0x06u);
-                text = frame.at(0x18u);
-                value = frame.at(0x1Cu);
-                allocator = frame.at(0x01u);
-                break;
-            }
-            call(rt, ctx, 0x08B85EB8u, {text, kind_string, literal_allocator});
-            call(rt, ctx, 0x08A6D2D4u, {value, text});
-            call(rt, ctx, guest::holder_reset, {label, word(rt, value)});
-            call(rt, ctx, guest::holder_destroy, {value});
-            release_string_093(rt, ctx, word(rt, text), allocator);
-
-            const u32 label_field = call(rt, ctx, 0x08A6BBE8u, {record, 0x08CAEFE0u});
-            if (label_field != label) call(rt, ctx, guest::holder_reset, {label_field, word(rt, label)});
-
-            // 0x08A83160 takes its 64-bit number in a2:a3.
-            const u32 second_field = call(rt, ctx, 0x08A6BBE8u, {record, 0x08CAF004u});
-            const u32 second_number = frame.at(0x14u);
-            call(rt, ctx, 0x08A83160u, {second_number, 0u, word(rt, entry + 8u), 0u});
-            if (second_field != second_number) {
-                call(rt, ctx, guest::holder_reset, {second_field, word(rt, second_number)});
-            }
-            call(rt, ctx, guest::holder_destroy, {second_number});
-
-            const u32 first_field = call(rt, ctx, 0x08A6BBE8u, {record, 0x08CAEFF4u});
-            const u32 first_number = frame.at(0x10u);
-            call(rt, ctx, 0x08A83160u, {first_number, 0u, word(rt, entry + 4u), 0u});
-            if (first_field != first_number) {
-                call(rt, ctx, guest::holder_reset, {first_field, word(rt, first_number)});
-            }
-            call(rt, ctx, guest::holder_destroy, {first_number});
-
-            // Push a copy of the record into the vector at holder + 0x14 (end at +4, capacity at +8).
-            const u32 holder = word(rt, result);
-            if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF064u});
-            const u32 vector = holder + 0x14u;
-            const u32 element = frame.at(0x0Cu);
-            call(rt, ctx, 0x08A76ABCu, {element, record});
-            const u32 end = word(rt, vector + 4u);
-            if (end == word(rt, vector + 8u)) {
-                call(rt, ctx, 0x08B8A03Cu, {vector, word(rt, holder + 0x18u), element});
-            } else if (end != 0u) {
-                call(rt, ctx, 0x08A76ABCu, {end, element});
-                put(rt, vector + 4u, word(rt, vector + 4u) + 4u);
-            } else {
-                put(rt, vector + 4u, 4u);
-            }
-            call(rt, ctx, guest::holder_destroy, {element});
-            call(rt, ctx, guest::holder_destroy, {label});
-            call(rt, ctx, guest::holder_destroy, {record});
-        }
-
-        if (entries != 0u) call(rt, ctx, 0x08B61FC0u, {entries});
-        give(ctx, result);
-        if (destination != result) call(rt, ctx, guest::holder_reset, {destination, word(rt, result)});
-        call(rt, ctx, guest::holder_destroy, {result});
-    }
-    release_string_093(rt, ctx, word(rt, list), frame.at(0x00u));
-}
-
 // With count > 0, asks the source object (*holder_slot) for a string, turns the 64-bit value 0x08B0EA60 reads from it into
 // a new object and stores that in `destination`.
 void func_08A4C1E0(Runtime &rt, AllegrexContext &ctx) {
@@ -323,7 +202,6 @@ void func_08A4E58C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A4BCF0
 } // namespace gt::game
 
-GT_DECOMP(0x08A4BCF0u, gt::game::st_08A4BCF0::func_08A4BCF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4C1E0u, gt::game::st_08A4BCF0::func_08A4C1E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4C40Cu, gt::game::st_08A4BCF0::func_08A4C40C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4C9A4u, gt::game::st_08A4BCF0::func_08A4C9A4, gt::ReturnKind::Word);

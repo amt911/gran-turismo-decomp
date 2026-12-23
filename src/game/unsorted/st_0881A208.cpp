@@ -130,33 +130,6 @@ void func_0881B758(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// For every row (0x22 bytes, pointer at table + 0x30, row count at table + 0) and each of its 32 entries with a flag nibble set, counts
-// those that 0x0881A8C0 does not know yet and, when `limit` is zero, records them with 0x0881B758. Returns the count.
-void func_0881B820(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 table = argument(ctx, 1);
-    const u32 limit = argument(ctx, 2) & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    const s32 rows = s32_at(rt, table);
-    u32 count = 0u;
-    for (s32 row = 0; row < rows; ++row) {
-        const u32 offset = static_cast<u32>(row) * 0x22u;
-        for (u32 entry = 0u; entry < 0x20u; ++entry) {
-            const u32 record = word(rt, table + 0x30u) + offset;
-            if ((u8_at(rt, record + entry + 2u) & 0xFu) == 0u) continue;
-            const u32 key = u16_at(rt, record);
-            // A nonzero answer ends the row.
-            if (call(rt, ctx, 0x0892C810u, {0x08C98F20u, record, key, 0u}) != 0u) break;
-            // a1 is left as the previous call left it.
-            const s32 known = signed_of(call(rt, ctx, 0x0881A8C0u, {self, argument(ctx, 1), key, 0u, entry}));
-            if (known > 0) continue;
-            ++count;
-            if (limit == 0u) call(rt, ctx, 0x0881B758u, {self, argument(ctx, 1), key, 0u, entry});
-        }
-    }
-    give(ctx, count);
-}
-
 // Removes one of `key` from `self`: decrements the slot's byte at extra + 2 and the totals, and on the last one removes the favorite
 // and runs 0x0881AC4C and 0x0881AC30. Returns 1 if there was one to remove, else 0.
 void func_0881B9B4(Runtime &rt, AllegrexContext &ctx) {
@@ -256,7 +229,6 @@ GT_DECOMP(0x0881A208u, gt::game::st_0881A208::func_0881A208, gt::ReturnKind::Wor
 GT_DECOMP(0x0881A664u, gt::game::st_0881A208::func_0881A664, gt::ReturnKind::Word);
 GT_DECOMP(0x0881B324u, gt::game::st_0881A208::func_0881B324, gt::ReturnKind::Word);
 GT_DECOMP(0x0881B758u, gt::game::st_0881A208::func_0881B758, gt::ReturnKind::Word);
-GT_DECOMP(0x0881B820u, gt::game::st_0881A208::func_0881B820, gt::ReturnKind::Word);
 GT_DECOMP(0x0881B9B4u, gt::game::st_0881A208::func_0881B9B4, gt::ReturnKind::Word);
 GT_DECOMP(0x0881BAC0u, gt::game::st_0881A208::func_0881BAC0, gt::ReturnKind::Word);
 GT_DECOMP(0x0881BDD8u, gt::game::st_0881A208::func_0881BDD8, gt::ReturnKind::Word);

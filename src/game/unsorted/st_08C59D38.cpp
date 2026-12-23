@@ -72,21 +72,6 @@ static void format_in_c_locale_210(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Calls virtual +0x1C of the object (a0) on a copy of the record at a1; a2, the signed byte a3 and t0.. are passed on.
-void func_08C59D38(Runtime &rt, AllegrexContext &ctx) {
-    call_on_record_210(rt, ctx, 0x1Cu, argument(ctx, 5), argument(ctx, 6));
-}
-
-// Calls virtual +0x20 of the object (a0) on a copy of the record at a1; a2, the signed byte a3 and t0.. are passed on.
-void func_08C59D8C(Runtime &rt, AllegrexContext &ctx) {
-    call_on_record_210(rt, ctx, 0x20u, argument(ctx, 5), argument(ctx, 6));
-}
-
-// Calls virtual +0x24 of the object (a0) on a copy of the record at a1; a2, the signed byte a3 and t0 are passed on.
-void func_08C59DE0(Runtime &rt, AllegrexContext &ctx) {
-    call_on_record_210(rt, ctx, 0x24u, argument(ctx, 5), argument(ctx, 6));
-}
-
 // Calls 0x08C5942C(t1, signed byte a3, a1, a2, t2, *t3 + t2), then stores its result minus t1 at *t3 and returns it.
 void func_08C59E34(Runtime &rt, AllegrexContext &ctx) {
     const u32 base = argument(ctx, 5);
@@ -118,142 +103,6 @@ void func_08C5F858(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C5F3E4u,
          {argument(ctx, 3), mode, argument(ctx, 4), argument(ctx, 5), value, word(rt, slot), 1u});
     put(rt, slot, value);
-}
-
-// Parses from the stream range [*a1, *a2) with the facet of the locale in a3 (flags at t0); returns the new position pair
-// and sets flag 2 when "left is at its end" equals "right is at its end".
-void func_08C61010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 left_range = argument(ctx, 1);
-    const u32 right_range = argument(ctx, 2);
-    const u32 format = argument(ctx, 3);
-    const u32 flags = argument(ctx, 4);
-    const u32 extra_argument = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x70u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu}, {30u, 0x60u}, {31u, 0x64u}});
-    const u32 left_stream = word(rt, left_range);
-    const u32 right_stream = word(rt, right_range);
-    const u32 left_position = word(rt, left_range + 4u);
-    const u32 right_position = word(rt, right_range + 4u);
-    const u32 id = call(rt, ctx, 0x08B5C2B0u, {0x08D77478u});
-    const u32 facets = word(rt, format + 0x6Cu);
-    const u32 count = word(rt, facets + 8u);
-    const u32 entries = word(rt, facets + 4u);
-    const u32 entry = id < count ? word(rt, entries + id * 4u) : 0u;
-
-    // The values the "facet missing" path goes on with, should 0x08B5A9FC return.
-    u32 stream = format;
-    u32 current = self;
-    u32 left_char = extra_argument;
-    u32 right_char = right_position;
-    if (entry == 0u) {
-        give_pair(ctx, 0u, entries);
-        call(rt, ctx, 0x08B5A9FCu, {id});
-        right_char = peek_210(rt, ctx, right_stream, given_high(ctx));
-    } else {
-        const u32 facet = word(rt, entry + 8u);
-        const u32 method = word(rt, facet + 0x10u);
-        put(rt, frame.at(0x14u), left_position);
-        put(rt, frame.at(0x10u), left_stream);
-        put(rt, frame.at(0xCu), right_position);
-        put(rt, frame.at(8u), right_stream);
-        const GuestResult parsed = call_full(rt, ctx, 0x08C5FBACu,
-                                             {self, frame.at(0x10u), frame.at(8u), format, flags, extra_argument, method});
-        stream = parsed.v0;
-        current = parsed.v1;
-        left_char = 0xFFFFFFFFu;
-        if (stream != 0u) {
-            left_char = current;
-            if (current == 0xFFFFFFFFu) {
-                left_char = peek_210(rt, ctx, stream, word(rt, stream + 8u));
-                current = left_char;
-                if (left_char == 0xFFFFFFFFu) stream = 0u;
-            }
-        }
-        if (right_stream == 0u) {
-            right_char = 0xFFFFFFFFu;
-        } else if (right_position == 0xFFFFFFFFu) {
-            right_char = peek_210(rt, ctx, right_stream, word(rt, right_stream + 8u));
-        }
-    }
-
-    if ((left_char == 0xFFFFFFFFu) == (right_char == 0xFFFFFFFFu)) put(rt, flags, word(rt, flags) | 2u);
-    give_pair(ctx, stream, current);
-}
-
-// Converts the ranges at a1 and a2 (0x08C637BC if the byte a3 is set, else 0x08C61C54) into a temporary shared string,
-// passes its text on to 0x08B61A80 with t2 and t1, releases it and returns the converter's pair.
-void func_08C64BB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first_range = argument(ctx, 1);
-    const u32 second_range = argument(ctx, 2);
-    const u32 wide = argument(ctx, 3) & 0xFFu;
-    const u32 format = argument(ctx, 4);
-    const u32 flags = argument(ctx, 5);
-    const u32 last_value = argument(ctx, 6);
-    GuestFrame frame(ctx, 0x60u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u}, {31u, 0x58u}});
-    const u32 first_position = word(rt, first_range + 4u);
-    const u32 first_stream = word(rt, first_range);
-    const u32 second_stream = word(rt, second_range);
-    const u32 second_position = word(rt, second_range + 4u);
-    put(rt, frame.at(0x1Cu), first_stream);
-    put(rt, frame.at(0x20u), first_position);
-    put(rt, frame.at(0x18u), second_position);
-    put(rt, frame.at(0x14u), second_stream);
-    put(rt, frame.at(8u), 0x08D77498u + 0xCu);
-    const u32 converter = wide != 0u ? 0x08C637BCu : 0x08C61C54u;
-    const GuestResult converted = call_full(rt, ctx, converter,
-                                            {self, frame.at(0x1Cu), frame.at(0x14u), format, flags, frame.at(8u)});
-    put(rt, frame.at(0x1Cu), converted.v0);
-    put(rt, frame.at(0x20u), converted.v1);
-    const u32 text = word(rt, frame.at(8u));
-    put(rt, frame.at(4u), call(rt, ctx, 0x08B5C230u));
-    call(rt, ctx, 0x08B61A80u, {text, last_value, flags, frame.at(4u)});
-    const u32 data = word(rt, frame.at(8u));
-    const u32 stream = word(rt, frame.at(0x1Cu));
-    const u32 position = word(rt, frame.at(0x20u));
-    put(rt, frame.at(0xCu), stream);
-    put(rt, frame.at(0x10u), position);
-    release_string_210(rt, ctx, data, frame.at(0u));
-    give_pair(ctx, word(rt, frame.at(0xCu)), word(rt, frame.at(0x10u)));
-}
-
-// Converts the ranges at a1 and a2 with 0x08C684A4 into a temporary shared string, passes its text on to 0x08B61BD8 with
-// t1 and t0, releases it and returns the converter's pair.
-void func_08C69534(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first_range = argument(ctx, 1);
-    const u32 second_range = argument(ctx, 2);
-    const u32 format = argument(ctx, 3);
-    const u32 flags = argument(ctx, 4);
-    const u32 last_value = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x70u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu}, {31u, 0x60u}});
-    const u32 second_stream = word(rt, second_range);
-    const u32 first_position = word(rt, first_range + 4u);
-    const u32 first_stream = word(rt, first_range);
-    const u32 second_position = word(rt, second_range + 4u);
-    put(rt, frame.at(0x20u), first_position);
-    put(rt, frame.at(0x18u), second_position);
-    put(rt, frame.at(0x1Cu), first_stream);
-    put(rt, frame.at(0x14u), second_stream);
-    put(rt, frame.at(8u), 0x08D77498u + 0xCu);
-    call(rt, ctx, 0x08C75840u, {frame.at(8u), 0x20u, 0x08D77498u + 0xCu});
-    const GuestResult converted = call_full(rt, ctx, 0x08C684A4u,
-                                            {self, frame.at(0x1Cu), frame.at(0x14u), format, flags, frame.at(8u)});
-    put(rt, frame.at(0x1Cu), converted.v0);
-    put(rt, frame.at(0x20u), converted.v1);
-    const u32 text = word(rt, frame.at(8u));
-    put(rt, frame.at(4u), call(rt, ctx, 0x08B5C230u));
-    call(rt, ctx, 0x08B61BD8u, {text, last_value, flags, frame.at(4u)});
-    const u32 data = word(rt, frame.at(8u));
-    const u32 stream = word(rt, frame.at(0x1Cu));
-    const u32 position = word(rt, frame.at(0x20u));
-    put(rt, frame.at(0xCu), stream);
-    put(rt, frame.at(0x10u), position);
-    release_string_210(rt, ctx, data, frame.at(0u));
-    give_pair(ctx, word(rt, frame.at(0xCu)), word(rt, frame.at(0x10u)));
 }
 
 // Locale-aware comparison (-1, 0, 1) of the ranges [a1, a2) and [a3, t0) with the collator in a0: both are copied into
@@ -305,15 +154,9 @@ void func_08C6F354(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C59D38
 } // namespace gt::game
 
-GT_DECOMP(0x08C59D38u, gt::game::st_08C59D38::func_08C59D38, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C59D8Cu, gt::game::st_08C59D38::func_08C59D8C, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C59DE0u, gt::game::st_08C59D38::func_08C59DE0, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C59E34u, gt::game::st_08C59D38::func_08C59E34, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5A2B4u, gt::game::st_08C59D38::func_08C5A2B4, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C5F858u, gt::game::st_08C59D38::func_08C5F858, gt::ReturnKind::Word);
-GT_DECOMP(0x08C61010u, gt::game::st_08C59D38::func_08C61010, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C64BB4u, gt::game::st_08C59D38::func_08C64BB4, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C69534u, gt::game::st_08C59D38::func_08C69534, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6EE0Cu, gt::game::st_08C59D38::func_08C6EE0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6F250u, gt::game::st_08C59D38::func_08C6F250, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6F354u, gt::game::st_08C59D38::func_08C6F354, gt::ReturnKind::Word);

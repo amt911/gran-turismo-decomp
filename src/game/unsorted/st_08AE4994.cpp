@@ -133,113 +133,6 @@ void func_08AE5C60(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Creates a voice group from the record 0x08ADBE98(kind, mode) finds: builds a parameter block on the stack, lets
-// 0x08AE70C0 allocate the result, starts each of its voices and fills in the result. Returns it, or 0.
-// a0 = object, a1 = context, a2 = kind, a3 = mode, t0 = first, t1 = count, t2 = second, t3 = third.
-void func_08AE7618(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 context = argument(ctx, 1);
-    const u32 kind = argument(ctx, 2);
-    const u32 mode = argument(ctx, 3);
-    const u32 first = argument(ctx, 4);
-    const u32 count = argument(ctx, 5);
-    const u32 second = argument(ctx, 6);
-    const u32 third = argument(ctx, 7);
-    GuestFrame frame(ctx, 0xA0u);
-    const u32 record = call(rt, ctx, 0x08ADBE98u, {kind, mode, frame.at(0x60u), mode});
-    if (record == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    u32 source_step = 0u;  // added to the record's word index for every voice
-    u32 layer_step = 1u;   // added to the block's word +0x1C for every voice
-    s32 value;             // the block's word +0x20
-    s32 voices;
-    if ((word(rt, record) & 1u) != 0u) {
-        voices = s8_at(rt, record + 9u);
-        value = 1;
-        source_step = 1u;
-        layer_step = 0u;
-    } else if (s8_at(rt, record + 8u) == 4) {
-        value = s8_at(rt, record + 9u);
-        voices = 1;
-    } else {
-        voices = s8_at(rt, record + 9u);
-        value = voices;
-    }
-
-    const u32 node = word(rt, object + 0x10u);
-    put(rt, frame.at(4u), first);
-    put(rt, frame.at(0u), word(rt, node + 8u));
-    if (signed_of(count) >= 0x80) {
-        put(rt, frame.at(8u), count | 0x08000000u);
-    } else if (signed_of(count) <= 0) {
-        put(rt, frame.at(8u), 0u);
-    } else {
-        put(rt, frame.at(8u), (kind << 16) | count | 0x04000000u);
-    }
-    put(rt, frame.at(0xCu), second);
-    put(rt, frame.at(0x10u), third);
-    put(rt, frame.at(0x14u), static_cast<u32>(s16_at(rt, node + 0x20u)));
-    const u32 type = static_cast<u32>(s8_at(rt, record + 8u));
-    put(rt, frame.at(0x20u), static_cast<u32>(value));
-    put(rt, frame.at(0x18u), type);
-    put(rt, frame.at(0x24u), word(rt, record + 0x10u));
-    put(rt, frame.at(0x28u), word(rt, record + 0x14u));
-    put(rt, frame.at(0x30u), word(rt, record + 0x1Cu));
-    const u32 loop_value = word(rt, record + 0x20u);
-    put(rt, frame.at(0x34u), loop_value);
-    put(rt, frame.at(0x38u), word(rt, record + 0x24u));
-    const u32 field_28 = word(rt, record + 0x28u);
-    put(rt, frame.at(0x40u), 0u);
-    put(rt, frame.at(0x3Cu), field_28);
-    const u32 looked_up = word(rt, frame.at(0x60u));
-    const u32 field_2C = word(rt, record + 0x2Cu);
-    put(rt, frame.at(0x48u), looked_up);
-    put(rt, frame.at(0x44u), field_2C);
-    put(rt, frame.at(0x4Cu), static_cast<u32>(s16_at(rt, node + 0x22u)));
-    if ((u8_at(rt, node + 0x11u) & 0x10u) != 0u) {
-        put(rt, frame.at(0x3Cu), loop_value);
-        put(rt, frame.at(0x38u), 0u);
-    }
-    if ((u8_at(rt, node + 0x11u) & 0x20u) != 0u) {
-        put(rt, frame.at(0x3Cu), 0xFFFFFFFFu);
-        put(rt, frame.at(0x38u), 0xFFFFFFFFu);
-    }
-    put(rt, frame.at(0x50u), bit_field(u8_at(rt, node + 0x11u), 6u, 1u));
-
-    const u32 result = call(rt, ctx, 0x08AE70C0u, {object, context, kind, static_cast<u32>(voices), frame.at(0u)});
-    if (result == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, result + 0x3Cu, word(rt, frame.at(0x30u)));
-    u32 layer = 0u;
-    u32 source = 0u;
-    for (s32 i = 0; i < voices; ++i) {
-        const u32 voice = result + 0x38u + static_cast<u32>(i) * 2u;
-        put(rt, frame.at(0x1Cu), layer);
-        put(rt, frame.at(0x2Cu), word(rt, record + 0x30u + source * 4u));
-        layer += layer_step;
-        source += source_step;
-        call(rt, ctx, 0x08AEF874u, {static_cast<u32>(s16_at(rt, voice)), 0u, frame.at(0u), 0u});
-        call(rt, ctx, 0x08AEF874u, {static_cast<u32>(s16_at(rt, voice)), 7u, 0u, 0u});
-    }
-    put16(rt, result + 0x48u, u16_at(rt, record + 0x18u));
-    put16(rt, result + 0x4Au, u16_at(rt, record + 0x1Au));
-    const s32 samples = signed_of(word(rt, record + 0xCu) << 12);
-    put16(rt, result + 0x4Cu, static_cast<u32>(samples / 44100));
-    if ((word(rt, record) & 4u) != 0u) {
-        const u32 converted = call(rt, ctx, 0x08ADCEC4u, {kind, mode, result + 0x30u});
-        put(rt, result + 0x2Cu, converted);
-    }
-    put(rt, result + 0x54u, word(rt, frame.at(0x38u)));
-    const u32 loop_end = word(rt, frame.at(0x3Cu));
-    put(rt, result + 0x28u, record);
-    put(rt, result + 0x58u, loop_end);
-    give(ctx, result);
-}
-
 // Stops the voices of the matching groups in the chain at a0+0x1C. a1 = query {kind, key, release}: the group's word +8
 // (shifted by 24 unless kind is 6) must equal key; with release set each voice is also freed and its slot set to -1.
 void func_08AE7E28(Runtime &rt, AllegrexContext &ctx) {
@@ -435,7 +328,6 @@ GT_DECOMP(0x08AE4AFCu, gt::game::st_08AE4994::func_08AE4AFC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AE577Cu, gt::game::st_08AE4994::func_08AE577C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5BFCu, gt::game::st_08AE4994::func_08AE5BFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5C60u, gt::game::st_08AE4994::func_08AE5C60, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE7618u, gt::game::st_08AE4994::func_08AE7618, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE7E28u, gt::game::st_08AE4994::func_08AE7E28, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE8204u, gt::game::st_08AE4994::func_08AE8204, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE850Cu, gt::game::st_08AE4994::func_08AE850C, gt::ReturnKind::Word);

@@ -116,35 +116,6 @@ void func_08A44F5C(Runtime &rt, AllegrexContext &ctx) {
     compare_records_091(rt, ctx, true);
 }
 
-// Builds a list with one object per string that 0x08B36284 lists (0x08B36278 gives their number) and stores it in the
-// holder `output`.
-void func_08A4A960(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 scratch = frame.at(0u), parser_scratch = frame.at(1u), text = frame.at(4u);
-    const u32 item = frame.at(8u), list = frame.at(0xCu);
-    const u32 count = call(rt, ctx, 0x08B36278u);
-    const u32 names = call(rt, ctx, 0x08B36284u);
-    call(rt, ctx, 0x08A98C1Cu, {list, count});
-    if (signed_of(count) > 0) {
-        u32 index = 0u;
-        do {
-            const u32 elements = word(rt, word(rt, list) + 0x14u);
-            const u32 name = word(rt, names + index * 4u);
-            const u32 destination = elements + index * 4u;
-            call(rt, ctx, 0x08B85EB8u, {text, name, parser_scratch});
-            call(rt, ctx, 0x08A6D2D4u, {item, text});
-            ++index;
-            if (destination != item) call(rt, ctx, guest::holder_reset, {destination, word(rt, item)});
-            call(rt, ctx, guest::holder_destroy, {item});
-            release_string_091(rt, ctx, word(rt, text), scratch);
-        } while (count != index);
-    }
-    give(ctx, output);
-    if (output != list) call(rt, ctx, guest::holder_reset, {output, word(rt, list)});
-    call(rt, ctx, guest::holder_destroy, {list});
-}
-
 // (output holder, argument count, arguments): parses the first argument's string into a 0x3C-byte record and stores a
 // table of six of its values (five from the record and a zero).
 void func_08A4ABE4(Runtime &rt, AllegrexContext &ctx) {
@@ -244,6 +215,5 @@ void func_08A4AFB4(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A4484Cu, gt::game::st_08A4484C::func_08A4484C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A44E1Cu, gt::game::st_08A4484C::func_08A44E1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A44F5Cu, gt::game::st_08A4484C::func_08A44F5C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4A960u, gt::game::st_08A4484C::func_08A4A960, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4ABE4u, gt::game::st_08A4484C::func_08A4ABE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4AFB4u, gt::game::st_08A4484C::func_08A4AFB4, gt::ReturnKind::Void);

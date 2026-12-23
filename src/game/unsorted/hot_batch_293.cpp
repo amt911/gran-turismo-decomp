@@ -16,6 +16,9 @@ namespace {
 
 using namespace gt::game::hot;
 
+// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
+constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
+
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
@@ -76,6 +79,112 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
+// 0x08C34990 (a0 = the owner, a1 = a flag, a2 = a node, a3 = a text holder; v0 = the 0x1C-byte object): the mark starts at 1 (flag set, the node being the
+// owner's +4 list head, or the node's word +0x14 below the holder's word +4, comparing unsigned) and falls to 0 when the holder's word +4 is below it, or, with
+// both equal, when 0x08B36170(the holder's text head, the node's +0x10 head, the shorter length) — or the difference of the lengths when it answers zero — is
+// not below zero. 0x08A5BC20(0x1C, 4) makes a 0x1C-byte object whose +0x10 part takes the text (0x08B88F44(part, holder)) and the holder's words +4 / +8 go
+// to the part's; the object goes to 0x08B5F2B8(mark, object, node, owner + 4) and the owner's word +0x14 counts it.
+void func_08C34990(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4], flag = ctx.gpr[5], node = ctx.gpr[6], holder = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame,
+                         {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {31u, 0x2Cu}, {17u, 0x14u}, {16u, 0x10u}});
+    ctx.gpr[22] = 1u;
+    const u32 link = self + 0x4u;
+    ctx.gpr[21] = link;
+    ctx.gpr[20] = node;
+    ctx.gpr[19] = self;
+    ctx.gpr[18] = holder;
+    if (flag == 0u && node != link) {
+        const u32 other = word(rt, holder + 0x4u);
+        const u32 own = word(rt, node + 0x14u);
+        if (!(other < own)) {
+            if (own < other) {
+                ctx.gpr[22] = 0u;
+            } else {
+                const u32 first_head = word(rt, holder);
+                const u32 second_head = word(rt, node + 0x10u);
+                const u32 first_length = word(rt, first_head - 0xCu);
+                const u32 second_length = word(rt, second_head - 0xCu);
+                ctx.gpr[16] = first_length;
+                put(rt, frame.at(0x0u), first_length);
+                put(rt, frame.at(0x4u), second_length);
+                const u32 difference = first_length - second_length;
+                const u32 shorter = second_length < first_length ? second_length : first_length;
+                const u32 compared = call_set(rt, ctx, 0x08B36170u, {first_head, second_head, shorter});
+                const u32 verdict = compared != 0u ? compared : difference;
+                ctx.gpr[16] = verdict;
+                if (!(static_cast<s32>(verdict) < 0)) ctx.gpr[22] = 0u;
+            }
+        }
+    }
+    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x1Cu, 4u});
+    const u32 part = made + 0x10u;
+    ctx.gpr[16] = part;
+    ctx.gpr[17] = made;
+    if (part != 0u) {
+        call_set(rt, ctx, 0x08B88F44u, {part, holder});
+        put(rt, part + 0x4u, word(rt, holder + 0x4u));
+        put(rt, part + 0x8u, word(rt, holder + 0x8u));
+    }
+    call_set(rt, ctx, 0x08B5F2B8u, {ctx.gpr[22], made, node, link});
+    put(rt, self + 0x14u, word(rt, self + 0x14u) + 1u);
+    ctx.gpr[2] = made;
+}
+// 0x0881B820 (a0 = the owner, a1 = a table: its row count at +0 and 0x22-byte rows from +0x30, a2 = a limit byte): for each row and each
+// of its 32 entries whose flag nibble (byte +2 of the entry) is set, 0x0892C810 is asked first, with the row's key (the half at the row
+// start); a zero answer then goes to 0x0881A8C0, and a not-positive answer counts the entry, with a zero limit also sending it to
+// 0x0881B758. A nonzero answer from 0x0892C810 ends the row. Returns the count.
+void func_0881B820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 table = ctx.gpr[5];
+    const u32 limit = ctx.gpr[6] & 0xFFu;
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegisters saved(rt, ctx, frame,
+                         {{21u, 0x24u}, {20u, 0x20u}, {31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
+    ctx.gpr[21] = self;
+    ctx.gpr[20] = table;
+    ctx.gpr[6] = limit;
+    const u32 rows = word(rt, table);
+    put(rt, frame.at(0x0u), rows);
+    u32 counter = 0u;
+    put(rt, frame.at(0x4u), counter);
+    put(rt, frame.at(0x8u), limit);
+    if (static_cast<s32>(rows) > 0) {
+        ctx.gpr[22] = high_half(0x08C98F20u);
+        ctx.gpr[23] = 0x20u;
+        u32 row = 0u;
+        u32 offset = 0u;
+        do {
+            ctx.gpr[30] = row;
+            ctx.gpr[19] = offset;
+            u32 entry = 0u;
+            do {
+                ctx.gpr[18] = entry;
+                const u32 base = word(rt, table + 0x30u) + offset;
+                const u32 flags = static_cast<u32>(load8(base + entry + 0x2u)) & 0xFu;
+                if (static_cast<s32>(flags) > 0) {
+                    const u32 key = static_cast<u32>(load16(base));
+                    ctx.gpr[16] = key;
+                    ctx.gpr[17] = 0u;
+                    const u32 answer = call_set(rt, ctx, 0x0892C810u, {0x08C98F20u, base, key, 0u});
+                    if (answer != 0u) break;
+                    const u32 verdict = call_set(rt, ctx, 0x0881A8C0u, {self, base, key, 0u, entry});
+                    if (static_cast<s32>(verdict) <= 0) {
+                        counter += 1u;
+                        put(rt, frame.at(0x4u), counter);
+                        if (word(rt, frame.at(0x8u)) == 0u) call_set(rt, ctx, 0x0881B758u, {self, base, key, 0u, entry});
+                    }
+                }
+                ++entry;
+            } while (entry != 0x20u);
+            ++row;
+            offset += 0x22u;
+        } while (row != rows);
+    }
+    ctx.gpr[2] = counter;
+}
+
 // 0x088E7ABC (a0 = the owner, whose +0 is an object with a count (0x088D9F80) and an item source (0x088DCD28)): sets the owner's +0x14..+0x2C
 // words and 20 words from +0x30 to 0x481907FF. Then for each item i below the count, a nonzero item gets +0x50(0), +0x74(1), +0x5C for i < 2,
 // and +0x50(1), +0x74(0), +0x60 and 0x088E7A04(owner, i) for the rest. Returns 0.
@@ -132,4 +241,6 @@ void func_088E7ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT293(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_293::name, gt::ReturnKind::kind)
+HOT293(0x08C34990u, func_08C34990, Word);
+HOT293(0x0881B820u, func_0881B820, Word);
 HOT293(0x088E7ABCu, func_088E7ABC, Word);

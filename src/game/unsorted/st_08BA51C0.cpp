@@ -143,27 +143,6 @@ void func_08BA7880(Runtime &rt, AllegrexContext &ctx) {
     fill_pairs_140(rt, ctx);
 }
 
-// Erases [a1, a2) from the pair vector a0 (end pointer at +4): assigns the following pairs down, destroys the leftover ones
-// with 0x08BA7C74 and moves the end back. Returns a1.
-void func_08BA7D2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    const u32 from = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    u32 destination = position;
-    const s32 count = signed_of(word(rt, vector + 4u) - from) >> 3;
-    u32 source = from;
-    for (s32 index = 0; index < count; ++index) {
-        assign_pair_140(rt, ctx, destination, source);
-        source += 8u;
-        destination += 8u;
-    }
-    call(rt, ctx, 0x08BA7C74u, {destination, word(rt, vector + 4u), frame.at(0u)});
-    const u32 removed = (from - position) & ~7u;
-    put(rt, vector + 4u, word(rt, vector + 4u) - removed);
-    give(ctx, position);
-}
-
 // Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
 void func_08BA7F84(Runtime &rt, AllegrexContext &ctx) {
     copy_construct_pairs_140(rt, ctx);
@@ -202,7 +181,6 @@ GT_DECOMP(0x08BA61DCu, gt::game::st_08BA51C0::func_08BA61DC, gt::ReturnKind::Wor
 GT_DECOMP(0x08BA6544u, gt::game::st_08BA51C0::func_08BA6544, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA7770u, gt::game::st_08BA51C0::func_08BA7770, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA7880u, gt::game::st_08BA51C0::func_08BA7880, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA7D2Cu, gt::game::st_08BA51C0::func_08BA7D2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA7F84u, gt::game::st_08BA51C0::func_08BA7F84, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA8074u, gt::game::st_08BA51C0::func_08BA8074, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA9158u, gt::game::st_08BA51C0::func_08BA9158, gt::ReturnKind::Word);

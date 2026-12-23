@@ -388,6 +388,52 @@ void func_08AC864C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AEC01Cu, {0x08AC8928u});
 }
 
+// Builds a text: from a table entry chosen by the value's kind, or from the default name.
+void func_0883C5BC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    const s32 count = s32(ctx.gpr[5]);
+    const u32 value = ctx.gpr[6];
+    const u32 w0 = word(rt, 0x08C8832Cu);
+    const u32 w4 = word(rt, 0x08C8832Cu + 4u);
+    const u32 w8 = word(rt, 0x08C8832Cu + 8u);
+    const u32 wc = word(rt, 0x08C8832Cu + 0xCu);
+    const u32 w10 = word(rt, 0x08C8832Cu + 0x10u);
+    gt::GuestFrame frame(ctx, 0x1D0u);
+    put(rt, frame.at(0x14u), w0);
+    put(rt, frame.at(0x18u), w4);
+    put(rt, frame.at(0x1Cu), w8);
+    put(rt, frame.at(0x20u), wc);
+    put(rt, frame.at(0x24u), w10);
+    ctx.gpr[2] = 0x08C8832Cu;
+    if (count <= 0) return;
+    call(rt, ctx, 0x0893600Cu, {frame.at(0x28u)});
+    const u32 low = call(rt, ctx, 0x0883B848u, {value});
+    const u32 high = ctx.gpr[3];
+    call(rt, ctx, 0x08935B10u, {frame.at(0x28u), ctx.gpr[5], low, high});
+    if (call(rt, ctx, 0x08932944u, {frame.at(0x28u)}) == 0u) {
+        call(rt, ctx, 0x08B85EB8u, {frame.at(0xCu), 0x08C9C45Cu, frame.at(3u)});
+        call(rt, ctx, 0x08A6D2D4u, {frame.at(0x10u), frame.at(0xCu)});
+        if (out != frame.at(0x10u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0x10u))});
+        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
+        const u32 data = word(rt, frame.at(0xCu));
+        if (data - 0xCu != 0x08D74FD0u) {
+            if (s32(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {data - 0xCu, frame.at(1u)});
+        }
+    } else {
+        const u32 kind = call(rt, ctx, 0x08932890u, {frame.at(0x28u)});
+        const u32 name = word(rt, frame.at(0u) + (kind << 2u) + 0x14u);
+        call(rt, ctx, 0x08B85EB8u, {frame.at(4u), name, frame.at(2u)});
+        call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
+        if (out != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(8u))});
+        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
+        const u32 data = word(rt, frame.at(4u));
+        if (data - 0xCu != 0x08D74FD0u) {
+            if (s32(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {data - 0xCu, frame.at(0u)});
+        }
+    }
+    call(rt, ctx, 0x08932448u, {frame.at(0x28u)});
+}
+
 // A control value of the current car, by the device kind and the wanted input (f0).
 void func_08957930(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -607,6 +653,7 @@ SHAPE21(0x08A92F60u, func_08A92F60, Word);
 SHAPE21(0x08B67100u, func_08B67100, Float);
 SHAPE21(0x08A0F1B4u, func_08A0F1B4, Word);
 SHAPE21(0x08AC864Cu, func_08AC864C, Word);
+SHAPE21(0x0883C5BCu, func_0883C5BC, Word);
 SHAPE21(0x08957930u, func_08957930, Float);
 SHAPE21(0x08A1C704u, func_08A1C704, Word);
 SHAPE21(0x088171E4u, func_088171E4, Word);

@@ -233,32 +233,6 @@ void func_08BE5F04(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Erase of 0x60-byte records in the vector a0 (end at +4): assigns [a2, end) onto a1, finishes with 0x08BE59D4 and
-// pulls the end back by the erased bytes. Returns a1.
-void func_08BE6244(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    // (end - source) / 0x60: an exact division by 3 of the count of 0x20-byte units
-    const s32 count = signed_of(static_cast<u32>(signed_of(word(rt, self + 4u) - source) >> 5) * 0xAAAAAAABu);
-    u32 to = destination;
-    if (count > 0) {
-        u32 from = source;
-        for (s32 i = 0; i != count; ++i) {
-            copy_record_head_148(rt, to, from);
-            assign_member_148(rt, ctx, to + 0x20u, from + 0x20u);
-            assign_member_148(rt, ctx, to + 0x40u, from + 0x40u);
-            from += 0x60u;
-            to += 0x60u;
-        }
-    }
-    call(rt, ctx, 0x08BE59D4u, {to, word(rt, self + 4u), frame.at(0u)});
-    const u32 erased = (source - destination) & ~0x1Fu;
-    put(rt, self + 4u, word(rt, self + 4u) - erased);
-    give(ctx, destination);
-}
-
 // Uninitialised copy of the 0x30-byte records [a0, a1) to a2, giving each the vtable 0x08CCDE00 (a null destination is
 // skipped). Returns the end of the destination.
 void func_08BE64BC(Runtime &rt, AllegrexContext &ctx) {
@@ -324,7 +298,6 @@ GT_DECOMP(0x08BE449Cu, gt::game::st_08BE09C0::func_08BE449C, gt::ReturnKind::Wor
 GT_DECOMP(0x08BE45C4u, gt::game::st_08BE09C0::func_08BE45C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE5CB8u, gt::game::st_08BE09C0::func_08BE5CB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE5F04u, gt::game::st_08BE09C0::func_08BE5F04, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE6244u, gt::game::st_08BE09C0::func_08BE6244, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE64BCu, gt::game::st_08BE09C0::func_08BE64BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE6A8Cu, gt::game::st_08BE09C0::func_08BE6A8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE7730u, gt::game::st_08BE09C0::func_08BE7730, gt::ReturnKind::Word);

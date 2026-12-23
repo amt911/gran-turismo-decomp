@@ -759,6 +759,30 @@ void func_08A59DC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
+// 0x08A7677C: when the object at self+8 exists, a2 = 0x08B35F60(a1) and the method at its vtable slot 0x108 is the
+// tail-call target, entered with (object, a1, a2). Without an object it returns with the registers unchanged.
+void func_08A7677C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 arg = ctx.gpr[5];
+    u32 target = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16, 0u}, {17, 4u}, {18, 8u}});
+        const u32 owner = word(rt, self + 8u);
+        if (owner != 0u) {
+            const u32 vtable = word(rt, owner);
+            ctx.gpr[4] = arg;
+            call_here(rt, ctx, 0x08B35F60u);
+            ctx.gpr[6] = ctx.gpr[2];
+            ctx.gpr[2] = word(rt, vtable + 0x108u);
+            target = ctx.gpr[2];
+            ctx.gpr[4] = owner;
+            ctx.gpr[5] = arg;
+        }
+    }
+    if (target != 0u) jump(ctx, target);
+}
+
 // 0x08AAD510: 0x08AACE40(self, 0), 0x08B28DC4(self+0x84) and 0x08C345A8(self+0x68, word at self+0x70). When self is set
 // and differs from self+0x68, 26 backwards steps of 4 bytes from self+0x64 each call 0x08A69D68.
 void func_08AAD510(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[5] = 0u; G[17] = G[4]; call_here(rt, ctx, 0x08AACE40u); G[16] = G[17] + 0x68u; G[4] = G[17] + 0x84u; call_here(rt, ctx, 0x08B28DC4u); G[5] = word(rt, G[16] + 8u); G[4] = G[16]; call_here(rt, ctx, 0x08C345A8u); if (G[17] != 0u && G[17] != G[16]) { G[17] = 0x1Au; G[16] -= 4u; do { G[17] -= 1u; G[4] = G[16]; call_here(rt, ctx, 0x08A69D68u); G[16] -= 4u; } while (G[17] != 0u); } } G[16] = s0; G[17] = s1; }
@@ -782,6 +806,34 @@ void func_08AC77B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Object a1: sets its flag byte +0xE8 and, through setup_record (flags 0x800, table 0x08ACD7E8, arg -2), stores the
 // result at +0xE4.
 void func_08ACE96C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[2] = 1u; G[3] = 0x800u; G[4] = 3u; G[16] = G[5]; store8(G[5] + 0xE8u, G[2]); G[5] = 0xFFFFFFFEu; G[2] = 0x08ACD7E8u; put(rt, frame.at(4u), G[3]); put(rt, frame.at(0xCu), G[16]); put(rt, frame.at(8u), G[2]); put(rt, frame.at(0u), 0u); call_here(rt, ctx, 0x08B2E314u); G[4] = G[2]; call_here(rt, ctx, 0x08B2E134u); G[6] = G[2]; G[4] = frame.at(8u); G[5] = frame.at(0u); G[7] = 0u; call_here(rt, ctx, 0x08B1B92Cu); put(rt, G[16] + 0xE4u, G[2]); } G[16] = s0; }
+// Record a0 (pointer at +0, counter at +4): when the pointer and the out-slot a1 are both set, stores pointer + counter
+// through a1 and calls 0x08B36018 with it; then adds a2 to the counter.
+void func_08AD8F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 s0 = G[16];
+    const u32 s1 = G[17];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 out = G[5];
+        const u32 record = G[4];
+        G[16] = record;
+        G[17] = G[6];
+        const u32 base = word(rt, record);
+        G[4] = base;
+        G[5] = 0u;
+        G[7] = out;
+        if (base != 0u && out != 0u) {
+            G[2] = base + word(rt, record + 4u);
+            put(rt, out, G[2]);
+            G[4] = G[2];
+            call_here(rt, ctx, 0x08B36018u);
+        }
+        G[2] = word(rt, record + 4u) + G[17];
+        put(rt, record + 4u, G[2]);
+    }
+    G[16] = s0;
+    G[17] = s1;
+}
+
 // Index a0: below 0x20 stores a1 at 0x08D40674 + 4 * a0 + 0x234. Otherwise, when the flag word at 0x08CDFB3C is odd,
 // calls 0x08AD83B8(word at 0x08CDFB40, 0x08C90FE4, 0x2C9, 0x08C9101C).
 void func_08ADEA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1220,10 +1272,12 @@ HOT193(0x08A15534u, func_08A15534, Word);
 // HOT193(0x08A39B70u, func_08A39B70, Word);  // no comparable synthetic case yet
 HOT193(0x08A59DC4u, func_08A59DC4, Word);
 // HOT193(0x08AAD510u, func_08AAD510, Word);  // no comparable synthetic case yet
+HOT193(0x08A7677Cu, func_08A7677C, Word);
 HOT193(0x08ABAD70u, func_08ABAD70, Word);
 // HOT193(0x08AC38ACu, func_08AC38AC, Word);  // no comparable synthetic case yet
 // HOT193(0x08AC77B0u, func_08AC77B0, Word);  // no comparable synthetic case yet
 // HOT193(0x08ACE96Cu, func_08ACE96C, Word);  // no comparable synthetic case yet
+HOT193(0x08AD8F88u, func_08AD8F88, Word);
 HOT193(0x08ADEA5Cu, func_08ADEA5C, Word);
 HOT193(0x08AE3BE8u, func_08AE3BE8, Word);
 HOT193(0x08AFAAACu, func_08AFAAAC, Word);

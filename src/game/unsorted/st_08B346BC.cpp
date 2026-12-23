@@ -238,42 +238,6 @@ void func_08B37B44(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, total);
 }
 
-// Depth-first walk of a graph: marks node `index` (argument 2) in the bit set (argument 1) and recurses into each unmarked
-// target of its edge list (table at argument 0 + 4) whose type is, or converts to, the one at 0x08D694D8.
-void func_08B37C24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 graph = argument(ctx, 0);
-    const u32 visited = argument(ctx, 1);
-    const s32 index = signed_of(argument(ctx, 2));
-    GuestFrame frame(ctx, 0x20u);
-    const u32 mark = word(rt, visited) + static_cast<u32>(index / 8);
-    put8(rt, mark, (1u << (static_cast<u32>(index % 8) & 31u)) | u8_at(rt, mark));
-    const u32 table = word(rt, graph + 4u);
-    u32 edge = word(rt, table + static_cast<u32>(index) * 4u);
-    give(ctx, table);
-    for (; edge != 0u; edge = word(rt, edge + 0xCu)) {
-        const u32 type = word(rt, edge + 4u);
-        const u32 wanted = word(rt, 0x08D694D8u);
-        if (type != wanted) {
-            if (type == 0u || wanted == 0u) {
-                give(ctx, wanted);
-                continue;
-            }
-            const u32 type_id = call_virtual(rt, ctx, type, 8u, {type});
-            const u32 wanted_type = word(rt, 0x08D694D8u);
-            if (type_id != call_virtual(rt, ctx, wanted_type, 8u, {wanted_type})) continue;
-            const u32 source = word(rt, edge + 4u);
-            if (call_virtual(rt, ctx, source, 0xCu, {source, word(rt, 0x08D694D8u)}) == 0u) continue;
-        }
-        const s32 target = s32_at(rt, edge + 8u);
-        const u32 byte = u8_at(rt, word(rt, visited) + static_cast<u32>(target / 8));
-        const s32 bit = target % 8;
-        give(ctx, static_cast<u32>(bit));
-        if (((byte >> (static_cast<u32>(bit) & 31u)) & 1u) == 0u) {
-            call(rt, ctx, 0x08B37C24u, {graph, visited, static_cast<u32>(target)});
-        }
-    }
-}
-
 // Pushes a new 16-byte node onto bucket `argument 1` of the table at argument 0 + 4: it holds the handle's (argument 3)
 // object, with a use added, the value (argument 2) and the old head.
 void func_08B380C4(Runtime &rt, AllegrexContext &ctx) {
@@ -394,7 +358,6 @@ GT_DECOMP(0x08B35598u, gt::game::st_08B346BC::func_08B35598, gt::ReturnKind::Wor
 GT_DECOMP(0x08B376B4u, gt::game::st_08B346BC::func_08B376B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B37954u, gt::game::st_08B346BC::func_08B37954, gt::ReturnKind::Word);
 GT_DECOMP(0x08B37B44u, gt::game::st_08B346BC::func_08B37B44, gt::ReturnKind::Word);
-GT_DECOMP(0x08B37C24u, gt::game::st_08B346BC::func_08B37C24, gt::ReturnKind::Word);
 GT_DECOMP(0x08B380C4u, gt::game::st_08B346BC::func_08B380C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B396D4u, gt::game::st_08B346BC::func_08B396D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3A1C4u, gt::game::st_08B346BC::func_08B3A1C4, gt::ReturnKind::Word);

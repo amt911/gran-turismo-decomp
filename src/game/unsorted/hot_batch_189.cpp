@@ -1132,6 +1132,51 @@ void func_08A89DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(0u), allocated);
     call_set(rt, ctx, 0x08A76AB4u, {self, frame.at(0u)});
 }
+// 0x08A8C628: calls the vtable entry +8 of the object at a1 with a0 = a1 and a1 = word(a0 + 0x78); then calls 0x08A5BB7C
+// with the string 0x08CB1CC0 when word(a0 + 0x30) is null; tail-jumps to 0x08A907CC with a0 = that word and a1 = the original a1.
+void func_08A8C628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
+        const u32 self = G[4];
+        const u32 arg = G[5];
+        G[5] = word(rt, self + 0x78u);
+        G[4] = arg;
+        call_here(rt, ctx, word(rt, word(rt, arg) + 8u));
+        const u32 next = word(rt, self + 0x30u);
+        if (next == 0u) {
+            G[4] = 0x08CB1CC0u;
+            call_here(rt, ctx, 0x08A5BB7Cu);
+        }
+        G[4] = next;
+        G[5] = arg;
+    }
+    jump(ctx, 0x08A907CCu);
+}
+
+// 0x08AA0CAC: a1 == 0 calls 0x08B77D5C(0). a1 == 1 takes the object at word(a2) (0x08A5BB7C with 0x08CB28D0 when it is null),
+// calls its vtable entry +0x3C on it, then passes that result to 0x08B77D5C. v0 is 1 unless the last call left another value.
+void func_08AA0CAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
+    if (G[5] == 0u) {
+        G[4] = 0u;
+        call_here(rt, ctx, 0x08B77D5Cu);
+    }
+    G[2] = 1u;
+    if (G[5] == 1u) {
+        const u32 object = word(rt, G[6]);
+        if (object == 0u) {
+            G[4] = 0x08CB28D0u;
+            call_here(rt, ctx, 0x08A5BB7Cu);
+        }
+        G[4] = object;
+        call_here(rt, ctx, word(rt, word(rt, object) + 0x3Cu));
+        G[4] = G[2];
+        call_here(rt, ctx, 0x08B77D5Cu);
+    }
+}
+
 // 0x08AA6178: calls 0x08AA5E90(a0, word(word(a1) - 0xC)), then tail-jumps to 0x08AA5D2C with a0 = the original a0, a1 = word(a1)
 // and a2 = word(word(a1) - 0xC) when that a2 is non-zero. Otherwise it returns with v0 = 0.
 // 0x08A89DA8: allocates a 0x18-byte object filled with 4 (0x08A5BC20), builds it with 0x08A89D64(allocated, second), then hands it to
@@ -1206,6 +1251,26 @@ void func_08AD6BD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x28u, 0u);
     put(rt, self + 0x2Cu, 0u);
 }
+// 0x08AD8754: calls 0x08AD85F0(a0, a1, 0x08C9089C, 0x08C908A0) again and again, a0 = each result, while the byte at the result is
+// not zero and the byte at a1 is zero. Leaves v0 = the last result and v1 = the byte at it (or at a1 when the loop ends on a1).
+void func_08AD8754(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
+    const u32 needle = G[5];
+    G[5] = needle;
+    for (;;) {
+        G[6] = 0x08C9089Cu;
+        G[7] = 0x08C908A0u;
+        call_here(rt, ctx, 0x08AD85F0u);
+        G[3] = signed_byte(rt, G[2]);
+        G[4] = G[2];
+        if (G[3] == 0u) break;
+        G[3] = signed_byte(rt, needle);
+        G[5] = needle;
+        if (G[3] != 0u) break;
+    }
+}
+
 // 0x08AD8D54: for a1 in 2..12 calls 0x08AEB808(a0, a1), sets bit (a1 & 31) in the signed half at a0, stores it back and calls
 // 0x08AEB82C(a0, a1); v0 is that call's result. Out of range: returns with v0 = 0 and no call.
 void func_08AD8D54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2188,10 +2253,13 @@ HOT189(0x08A6B5E0u, func_08A6B5E0, Word);
 HOT189(0x08A7107Cu, func_08A7107C, Word);
 HOT189(0x08A89DA8u, func_08A89DA8, Word);
 // HOT189(0x08AA6178u, func_08AA6178, Word);  // no comparable synthetic case yet
+HOT189(0x08A8C628u, func_08A8C628, Word);
+HOT189(0x08AA0CACu, func_08AA0CAC, Word);
 HOT189(0x08AB836Cu, func_08AB836C, Word);
 // HOT189(0x08AC7428u, func_08AC7428, Word);  // no comparable synthetic case yet
 HOT189(0x08AD6C34u, func_08AD6C34, Word);
 HOT189(0x08AD6BD4u, func_08AD6BD4, Word);
+HOT189(0x08AD8754u, func_08AD8754, Word);
 HOT189(0x08AD8D54u, func_08AD8D54, Word);
 HOT189(0x08ADAEECu, func_08ADAEEC, Word);
 HOT189(0x08ADB33Cu, func_08ADB33C, Word);

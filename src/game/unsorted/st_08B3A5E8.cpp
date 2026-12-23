@@ -8,21 +8,6 @@ namespace st_08B3A5E8 {
 
 using namespace gt::game::structured;
 
-// Printf-style report: a0 is unused, a1..t3 are the values. Hands their stack copy to 0x08B3DF80 with the message at
-// 0x08CB563C, then to the hook at 0x08D694F0 if one is installed.
-void func_08B3A5E8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    for (u32 n = 1u; n < 8u; ++n) put(rt, frame.at(0x20u + n * 4u), argument(ctx, n));
-    const u32 values = frame.at(0x24u);
-    call(rt, ctx, 0x08B3DF80u, {0x08CB563Cu, values, 2u, 0u});
-    const u32 hook = word(rt, 0x08D694F0u);
-    if (hook != 0u) {
-        call_pointer(rt, ctx, hook, {0x08CB563Cu, values, 0u});
-    } else {
-        give(ctx, hook);
-    }
-}
-
 // Runs 0x08B3DF80(a0, a1, 1, 0), then continues in the hook at 0x08D694EC with (a0, a1, 0) if one is installed.
 void func_08B3A6AC(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = argument(ctx, 0);
@@ -226,7 +211,6 @@ void func_08B40A74(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B3A5E8
 } // namespace gt::game
 
-GT_DECOMP(0x08B3A5E8u, gt::game::st_08B3A5E8::func_08B3A5E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3A6ACu, gt::game::st_08B3A5E8::func_08B3A6AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3DFD0u, gt::game::st_08B3A5E8::func_08B3DFD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3E670u, gt::game::st_08B3A5E8::func_08B3E670, gt::ReturnKind::Word);

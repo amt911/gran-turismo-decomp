@@ -120,6 +120,41 @@ void func_08926140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float doubled = ctx.fpr[0] + ctx.fpr[0];
     ctx.fpr[0] = doubled * std::bit_cast<float>(0x42652EE1u);
 }
+// 0x08B59118 (a0 = the object, a1 = a bit mask): clears the mask's bits in the word at object + 0x6C. For each bit of the mask
+// that was set, from the highest down, calls the handler word at 0x08CE0E50 - 4 * (leading zeros of the rest) with a0 = the
+// object and a1 = the handler. Answers the leading-zero count of the last bits (32 after the last bit). Nothing to clear: no call,
+// v0 untouched.
+void func_08B59118(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    auto clz = [](std::uint32_t x) { return x == 0u ? 32u : static_cast<std::uint32_t>(__builtin_clz(x)); };
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    const u32 object = ctx.gpr[4];
+    const u32 mask = ctx.gpr[5];
+    const u32 flags = word(rt, object + 0x6Cu);
+    ctx.gpr[3] = flags;
+    ctx.gpr[18] = object;
+    u32 bits = flags & mask;
+    ctx.gpr[16] = bits;
+    if (bits == 0u) return;
+    put(rt, object + 0x6Cu, ~mask & flags);
+    ctx.gpr[17] = 0x08CE0E54u;
+    u32 shift = clz(bits);
+    do {
+        const u32 entry = ctx.gpr[17] - (shift << 2);
+        const u32 handler = word(rt, entry - 4u);
+        ctx.gpr[3] = entry;
+        ctx.gpr[2] = bits << (shift & 31u);
+        bits = ctx.gpr[2] << 1;
+        ctx.gpr[16] = bits;
+        ctx.gpr[17] = entry - 4u;
+        ctx.gpr[4] = object;
+        ctx.gpr[5] = handler;
+        call_here(rt, ctx, handler);
+        shift = clz(bits);
+    } while (bits != 0u);
+    ctx.gpr[2] = shift;
+}
+
 // 0x08949D40 (a0 = a record: +0x8 the object, +0xC the sub-object): f0 = 0.0, then for the sub-object's kind byte (+0x270, below
 // 12; the jump table at 0x08C8B3B8 gives the handler) the float: 0x08949D78 takes object +0x600, 0x08949D80 object +0x5FC,
 // 0x08949D88 (object +0x5FC + object +0x600) * 0.5, 0x08949DA4 object +0x600 + (sub-object +0x278) * (object +0x5FC - object +0x600).
@@ -217,6 +252,7 @@ void func_08B56E20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT263(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_263::name, gt::ReturnKind::kind)
 HOT263(0x08918BB8u, func_08918BB8, Word);
 HOT263(0x08926140u, func_08926140, Float);
+HOT263(0x08B59118u, func_08B59118, Word);
 HOT263(0x08949D40u, func_08949D40, Float);
 HOT263(0x08B2F774u, func_08B2F774, Word);
 HOT263(0x0890AD68u, func_0890AD68, Word);

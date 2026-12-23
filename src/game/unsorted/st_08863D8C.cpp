@@ -71,37 +71,6 @@ void func_088661B8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, call(rt, ctx, 0x088978B4u, {frame.at(0u)}));
 }
 
-// (a, b, record, source, outs): under the lock 0x08CE2DCC resolves `a` in `record`; with the flag +8 the source's
-// value is refined by both outputs (48 bytes apart) when +9 is set; with only +9 a fresh local is resolved into both.
-void func_08866510(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a = argument(ctx, 0);
-    const u32 record = argument(ctx, 2);
-    const u32 source = argument(ctx, 3);
-    u32 outputs = argument(ctx, 4);
-    constexpr u32 kLock = 0x08CE2DCCu;
-    GuestFrame frame(ctx, 0x30u);
-    (void)call(rt, ctx, guest::heap_lock, {kLock});
-    const u32 lock = call(rt, ctx, 0x088666E8u, {kLock});
-    const u32 resolved = call(rt, ctx, 0x088666F0u, {record, a, lock});
-    if (s8_at(rt, record + 8u) != 0) {
-        u32 value = call(rt, ctx, 0x088A7308u, {source, resolved});
-        if (s8_at(rt, record + 9u) != 0) {
-            const u64 id = call_wide(rt, ctx, 0x088A5EE0u, {source});
-            for (u32 i = 0u; i < 2u; ++i) {
-                value = call(rt, ctx, 0x08897F60u, {outputs + i * 0x30u, value, static_cast<u32>(id), static_cast<u32>(id >> 32)});
-            }
-        }
-    } else if (s8_at(rt, record + 9u) != 0) {
-        (void)call(rt, ctx, 0x088A79ACu, {frame.at(0u), 0u});
-        const u32 value = call(rt, ctx, 0x088A7308u, {frame.at(0u), resolved});
-        for (u32 i = 0u; i < 2u; ++i) {
-            (void)call(rt, ctx, 0x088972BCu, {outputs + i * 0x30u, value});
-        }
-        (void)call(rt, ctx, 0x088A7548u, {frame.at(0u)});
-    }
-    give(ctx, call(rt, ctx, guest::heap_unlock, {kLock}));
-}
-
 // Writes five floats of the table at 0x08CE2DF4 through the pointers a1..t1 (v0 = the first float, f0 = the fourth).
 void func_08866980(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, 0x08CE2DF4u));
@@ -134,7 +103,6 @@ void func_0886724C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08865F04u, gt::game::st_08863D8C::func_08865F04, gt::ReturnKind::Void);
 GT_DECOMP(0x088661B8u, gt::game::st_08863D8C::func_088661B8, gt::ReturnKind::Void);
-GT_DECOMP(0x08866510u, gt::game::st_08863D8C::func_08866510, gt::ReturnKind::Void);
 GT_DECOMP(0x08866980u, gt::game::st_08863D8C::func_08866980, gt::ReturnKind::Void);
 GT_DECOMP(0x08866FA8u, gt::game::st_08863D8C::func_08866FA8, gt::ReturnKind::Void);
 GT_DECOMP(0x0886724Cu, gt::game::st_08863D8C::func_0886724C, gt::ReturnKind::Word);

@@ -33,69 +33,6 @@ static u32 slot_release_431(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Allocates a string representation for `length` characters (argument 0), given the old capacity (argument 1): the capacity
-// at least doubles when it grows, and large blocks are rounded up to whole pages. Returns the block.
-void func_08B93B20(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 max_length = 0x3FFFFFFCu;
-    u32 length = argument(ctx, 0);
-    const u32 old_capacity = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (max_length < length) call(rt, ctx, 0x08B5ADDCu, {0x08C9F670u});
-    if (old_capacity < length && length < old_capacity * 2u) length = old_capacity * 2u;
-    const u32 size = length + 0x1Du;
-    u32 request = length + 0xDu;
-    if (size >= 0x1001u && old_capacity < length) {
-        length += 0x1000u - (size & 0xFFFu);
-        request = length + 0xDu;
-        if (max_length < length) {
-            length = max_length;
-            request = 0x40000009u;
-        }
-    }
-    u32 block = 0u;
-    give(ctx, 0u);
-    if (request != 0u) block = call(rt, ctx, guest::malloc, {request});
-    put(rt, block + 4u, length);
-}
-
-// Looks up the string at [argument 1] in the binary tree of the container (argument 0: header node at +4, root at +8; node
-// text at +0x10, its length at text-0xC). Returns the matching node, or the header when the key is not there.
-void func_08B93D94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = argument(ctx, 0), key_reference = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 header = container + 4u;
-    u32 found = header;
-    u32 node = word(rt, container + 8u);
-    if (node != 0u) {
-        const u32 key = word(rt, key_reference);
-        do {
-            const u32 node_length = word(rt, word(rt, node + 0x10u) - 0xCu);
-            const u32 key_length = word(rt, key - 0xCu);
-            const u32 shorter = key_length < node_length ? key_length : node_length;
-            u32 order = call(rt, ctx, guest::memcmp, {word(rt, node + 0x10u), key, shorter});
-            if (order == 0u) order = node_length - key_length;
-            if (signed_of(order) < 0) {
-                node = word(rt, node + 0xCu);
-            } else {
-                found = node;
-                node = word(rt, node + 8u);
-            }
-        } while (node != 0u);
-    }
-    u32 result = header;
-    if (found != header) {
-        const u32 key = word(rt, key_reference);
-        const u32 key_length = word(rt, key - 0xCu);
-        const u32 text = word(rt, found + 0x10u);
-        const u32 node_length = word(rt, text - 0xCu);
-        const u32 shorter = node_length < key_length ? node_length : key_length;
-        u32 order = call(rt, ctx, guest::memcmp, {key, word(rt, found + 0x10u), shorter});
-        if (order == 0u) order = key_length - node_length;
-        if (signed_of(order) >= 0) result = found;
-    }
-    give(ctx, result);
-}
-
 // Calls 0x08B943A0 on the object (offset, argument 2, count), then writes `count` bytes from `source` (argument 3) at
 // [object] + offset. Returns the object.
 void func_08B94540(Runtime &rt, AllegrexContext &ctx) {
@@ -112,48 +49,6 @@ void func_08B94540(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     give(ctx, object);
-}
-
-// Appends `count` characters at `chars` to the string (argument 0; length at text-0xC, capacity -8, shares -4), making room
-// first when it is too small or shared. `chars` may point into the string itself. Returns the string.
-void func_08B952A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 string = argument(ctx, 0);
-    u32 chars = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    if (count != 0u) {
-        u32 text = word(rt, string);
-        const u32 length = word(rt, text - 0xCu);
-        u32 capacity;
-        if (0x3FFFFFFCu - length < count) {
-            capacity = call(rt, ctx, 0x08B5ADDCu, {0x08C9F710u});
-        } else {
-            capacity = word(rt, text - 8u);
-        }
-        const u32 total = count + length;
-        if (capacity < total || s32_at(rt, text - 4u) > 0) {
-            if (chars < text || text + length < chars) {
-                call(rt, ctx, 0x08B951FCu, {string, total});
-                text = word(rt, string);
-            } else {
-                const u32 offset = chars - text;
-                call(rt, ctx, 0x08B951FCu, {string, total});
-                text = word(rt, string);
-                chars = text + offset;
-            }
-        }
-        const u32 end = text + word(rt, text - 0xCu);
-        if (count == 1u) {
-            put8(rt, end, u8_at(rt, chars));
-        } else {
-            call(rt, ctx, guest::memcpy, {end, chars, count});
-        }
-        text = word(rt, string);
-        put(rt, text - 4u, 0u);
-        put(rt, text - 0xCu, total);
-        put8(rt, text + total, u8_at(rt, 0x08CBF760u));
-    }
-    give(ctx, string);
 }
 
 // Once-only setup of the static object at 0x08D752A8, behind the guard byte at 0x08D750F0. Returns the object.
@@ -291,10 +186,7 @@ void func_08B9FCD0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B93B20
 } // namespace gt::game
 
-GT_DECOMP(0x08B93B20u, gt::game::st_08B93B20::func_08B93B20, gt::ReturnKind::Word);
-GT_DECOMP(0x08B93D94u, gt::game::st_08B93B20::func_08B93D94, gt::ReturnKind::Word);
 GT_DECOMP(0x08B94540u, gt::game::st_08B93B20::func_08B94540, gt::ReturnKind::Word);
-GT_DECOMP(0x08B952A8u, gt::game::st_08B93B20::func_08B952A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B95E40u, gt::game::st_08B93B20::func_08B95E40, gt::ReturnKind::Word);
 GT_DECOMP(0x08B975B8u, gt::game::st_08B93B20::func_08B975B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B97DE0u, gt::game::st_08B93B20::func_08B97DE0, gt::ReturnKind::Word);

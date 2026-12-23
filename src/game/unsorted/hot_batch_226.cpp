@@ -26,6 +26,20 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
+// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee
+// does not take stays as the caller had it; v0 / v1 / f0 afterwards are the callee's.
+u32 call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result.v0;
+}
+
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating one (32 + its number).
 struct SavedSlot {
     unsigned reg;
@@ -199,6 +213,52 @@ void owner_rebuild(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, cons
 void func_08A5F0A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     owner_rebuild(rt, ctx, {0x08CB00E8u, 0x08A5E0C8u, 0x08A5DD38u, 0x08A5D8E0u, 0x08CB00F0u, 0x08C8EA94u, 0x08C1F298u});
 }
+// 0x08BE9C90 (a0 = the owner, a1 = a flag, a2 = a node, a3 = a text holder; v0 = the 0x18-byte object): with the flag clear and the node
+// not the owner's list head +4, the texts at [a3] and [node +0x10] (their headers 0xC bytes back) are compared by 0x08B36170 (the shorter
+// length as the limit), and the difference of the lengths decides the mark (below zero marks 1). An object of 0x18 bytes is made; its +0x10
+// part takes the text (0x08B88F44(part, a3), then the holder's word +4 copied to part +4); 0x08B5F2B8(mark, object, node, owner + 4) and the
+// owner's word +0x14 counts it.
+void func_08BE9C90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 owner = ctx.gpr[4], flag = ctx.gpr[5], node = ctx.gpr[6], holder = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {31u, 0x2Cu}, {22u, 0x28u}, {17u, 0x14u}, {16u, 0x10u}});
+    const u32 link = owner + 0x4u;
+    ctx.gpr[21] = node;
+    ctx.gpr[20] = link;
+    ctx.gpr[19] = holder;
+    ctx.gpr[18] = owner;
+    bool mark = true;
+    if (flag == 0u) {
+        ctx.gpr[22] = 0u;
+        if (node != link) {
+            const u32 first_head = word(rt, holder);
+            const u32 second_head = word(rt, node + 0x10u);
+            const u32 first_length = word(rt, first_head - 0xCu);
+            const u32 second_length = word(rt, second_head - 0xCu);
+            ctx.gpr[16] = first_length;
+            put(rt, frame.at(0x0u), first_length);
+            put(rt, frame.at(0x4u), second_length);
+            const u32 difference = first_length - second_length;
+            const u32 shorter = second_length < first_length ? second_length : first_length;
+            const u32 compared = call_set(rt, ctx, 0x08B36170u, {first_head, second_head, shorter});
+            const u32 verdict = compared != 0u ? compared : difference;
+            ctx.gpr[16] = verdict;
+            if (static_cast<s32>(verdict) >= 0) mark = false;
+        }
+    }
+    if (mark) ctx.gpr[22] = 1u;
+    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
+    const u32 part = made + 0x10u;
+    ctx.gpr[17] = made;
+    ctx.gpr[16] = part;
+    if (part != 0u) {
+        call_set(rt, ctx, 0x08B88F44u, {part, holder});
+        put(rt, part + 0x4u, word(rt, holder + 0x4u));
+    }
+    call_set(rt, ctx, 0x08B5F2B8u, {ctx.gpr[22], made, node, link});
+    put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
+    ctx.gpr[2] = made;
+}
 // The failure call of the original (0x08A5BB7C) with the address of a message in a0, taken when a pointer it needs is null.
 void fail_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 message) {
     ctx.gpr[4] = message;
@@ -341,6 +401,132 @@ void func_08A96EC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08AB102C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     owner_rebuild(rt, ctx, {0x08CB3AE0u, 0x08AB03ECu, 0x08AB00E8u, 0x08AAFD0Cu, 0x08CB3AE8u, 0x08C90018u, 0x08C377C8u});
 }
+// 0x08C0DDF8 (a0 = the owner, a1 = a flag, a2 = a node, a3 = a text holder): the same text-list pattern as 0x08BE9C90 (see there for the steps).
+void func_08C0DDF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 owner = ctx.gpr[4], flag = ctx.gpr[5], node = ctx.gpr[6], holder = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {31u, 0x2Cu}, {22u, 0x28u}, {17u, 0x14u}, {16u, 0x10u}});
+    const u32 link = owner + 0x4u;
+    ctx.gpr[21] = node;
+    ctx.gpr[20] = link;
+    ctx.gpr[19] = holder;
+    ctx.gpr[18] = owner;
+    bool mark = true;
+    if (flag == 0u) {
+        ctx.gpr[22] = 0u;
+        if (node != link) {
+            const u32 first_head = word(rt, holder);
+            const u32 second_head = word(rt, node + 0x10u);
+            const u32 first_length = word(rt, first_head - 0xCu);
+            const u32 second_length = word(rt, second_head - 0xCu);
+            ctx.gpr[16] = first_length;
+            put(rt, frame.at(0x0u), first_length);
+            put(rt, frame.at(0x4u), second_length);
+            const u32 difference = first_length - second_length;
+            const u32 shorter = second_length < first_length ? second_length : first_length;
+            const u32 compared = call_set(rt, ctx, 0x08B36170u, {first_head, second_head, shorter});
+            const u32 verdict = compared != 0u ? compared : difference;
+            ctx.gpr[16] = verdict;
+            if (static_cast<s32>(verdict) >= 0) mark = false;
+        }
+    }
+    if (mark) ctx.gpr[22] = 1u;
+    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
+    const u32 part = made + 0x10u;
+    ctx.gpr[17] = made;
+    ctx.gpr[16] = part;
+    if (part != 0u) {
+        call_set(rt, ctx, 0x08B88F44u, {part, holder});
+        put(rt, part + 0x4u, word(rt, holder + 0x4u));
+    }
+    call_set(rt, ctx, 0x08B5F2B8u, {ctx.gpr[22], made, node, link});
+    put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
+    ctx.gpr[2] = made;
+}
+// 0x08C2FC7C (a0 = the owner, a1 = a flag, a2 = a node, a3 = a text holder): the same text-list pattern as 0x08BE9C90 (see there for the steps).
+void func_08C2FC7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 owner = ctx.gpr[4], flag = ctx.gpr[5], node = ctx.gpr[6], holder = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {31u, 0x2Cu}, {22u, 0x28u}, {17u, 0x14u}, {16u, 0x10u}});
+    const u32 link = owner + 0x4u;
+    ctx.gpr[21] = node;
+    ctx.gpr[20] = link;
+    ctx.gpr[19] = holder;
+    ctx.gpr[18] = owner;
+    bool mark = true;
+    if (flag == 0u) {
+        ctx.gpr[22] = 0u;
+        if (node != link) {
+            const u32 first_head = word(rt, holder);
+            const u32 second_head = word(rt, node + 0x10u);
+            const u32 first_length = word(rt, first_head - 0xCu);
+            const u32 second_length = word(rt, second_head - 0xCu);
+            ctx.gpr[16] = first_length;
+            put(rt, frame.at(0x0u), first_length);
+            put(rt, frame.at(0x4u), second_length);
+            const u32 difference = first_length - second_length;
+            const u32 shorter = second_length < first_length ? second_length : first_length;
+            const u32 compared = call_set(rt, ctx, 0x08B36170u, {first_head, second_head, shorter});
+            const u32 verdict = compared != 0u ? compared : difference;
+            ctx.gpr[16] = verdict;
+            if (static_cast<s32>(verdict) >= 0) mark = false;
+        }
+    }
+    if (mark) ctx.gpr[22] = 1u;
+    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
+    const u32 part = made + 0x10u;
+    ctx.gpr[17] = made;
+    ctx.gpr[16] = part;
+    if (part != 0u) {
+        call_set(rt, ctx, 0x08B88F44u, {part, holder});
+        put(rt, part + 0x4u, word(rt, holder + 0x4u));
+    }
+    call_set(rt, ctx, 0x08B5F2B8u, {ctx.gpr[22], made, node, link});
+    put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
+    ctx.gpr[2] = made;
+}
+// 0x08C339E8 (a0 = the owner, a1 = a flag, a2 = a node, a3 = a text holder): the same text-list pattern as 0x08BE9C90 (see there for the steps).
+void func_08C339E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 owner = ctx.gpr[4], flag = ctx.gpr[5], node = ctx.gpr[6], holder = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {31u, 0x2Cu}, {22u, 0x28u}, {17u, 0x14u}, {16u, 0x10u}});
+    const u32 link = owner + 0x4u;
+    ctx.gpr[21] = node;
+    ctx.gpr[20] = link;
+    ctx.gpr[19] = holder;
+    ctx.gpr[18] = owner;
+    bool mark = true;
+    if (flag == 0u) {
+        ctx.gpr[22] = 0u;
+        if (node != link) {
+            const u32 first_head = word(rt, holder);
+            const u32 second_head = word(rt, node + 0x10u);
+            const u32 first_length = word(rt, first_head - 0xCu);
+            const u32 second_length = word(rt, second_head - 0xCu);
+            ctx.gpr[16] = first_length;
+            put(rt, frame.at(0x0u), first_length);
+            put(rt, frame.at(0x4u), second_length);
+            const u32 difference = first_length - second_length;
+            const u32 shorter = second_length < first_length ? second_length : first_length;
+            const u32 compared = call_set(rt, ctx, 0x08B36170u, {first_head, second_head, shorter});
+            const u32 verdict = compared != 0u ? compared : difference;
+            ctx.gpr[16] = verdict;
+            if (static_cast<s32>(verdict) >= 0) mark = false;
+        }
+    }
+    if (mark) ctx.gpr[22] = 1u;
+    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
+    const u32 part = made + 0x10u;
+    ctx.gpr[17] = made;
+    ctx.gpr[16] = part;
+    if (part != 0u) {
+        call_set(rt, ctx, 0x08B88F44u, {part, holder});
+        put(rt, part + 0x4u, word(rt, holder + 0x4u));
+    }
+    call_set(rt, ctx, 0x08B5F2B8u, {ctx.gpr[22], made, node, link});
+    put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
+    ctx.gpr[2] = made;
+}
 // Shape of 0x08BD2378, 0x08BD5108, 0x08BE2D10 and 0x08BE38CC: *a0 becomes `vtable` (given), then the object at a0+0x10 (`obj`) is torn
 // down. If its counter (+0x2C) is 0: 0x08B34B24 on it, then its pending pointer (+0x34, with the word at +0x38 as its own vtable
 // argument) is released through the vtable, then 0x08B28BE0 and 0x08B64654 on it. Otherwise the counter is decremented, and when it
@@ -440,6 +626,7 @@ void func_08BE2D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT226(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_226::name, gt::ReturnKind::kind)
 HOT226(0x08A5F0A4u, func_08A5F0A4, Word);
+HOT226(0x08BE9C90u, func_08BE9C90, Word);
 // HOT226(0x08BC97C8u, func_08BC97C8, Word);  // no comparable synthetic case yet
 HOT226(0x08A608E4u, func_08A608E4, Word);
 HOT226(0x08A7414Cu, func_08A7414C, Word);
@@ -447,6 +634,9 @@ HOT226(0x08A841F4u, func_08A841F4, Word);
 HOT226(0x08A86910u, func_08A86910, Word);
 HOT226(0x08A96EC0u, func_08A96EC0, Word);
 HOT226(0x08AB102Cu, func_08AB102C, Word);
+HOT226(0x08C0DDF8u, func_08C0DDF8, Word);
+HOT226(0x08C2FC7Cu, func_08C2FC7C, Word);
+HOT226(0x08C339E8u, func_08C339E8, Word);
 // HOT226(0x08BD2378u, func_08BD2378, Word);  // no comparable synthetic case yet
 // HOT226(0x08BD5108u, func_08BD5108, Word);  // no comparable synthetic case yet
 HOT226(0x08BE2D10u, func_08BE2D10, Word);

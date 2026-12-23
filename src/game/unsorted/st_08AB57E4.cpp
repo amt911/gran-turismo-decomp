@@ -118,29 +118,6 @@ void func_08AB85F0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AB836Cu, {self});
 }
 
-// (record, object): when object is non-null and its +0xA8 is zero, resets the record's byte +0xC, copies object's +0xC8
-// and +0xB8 into record+4/+8, calls 0x08ABB984(record, 0) and sets byte +0xD (v0 = 1); then tail-calls the handler at
-// record+0x1C with the word at record+0x20 and object.
-void func_08AB91D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (object != 0u && word(rt, object + 0xA8u) == 0u) {
-            const u32 first = word(rt, object + 0xC8u);
-            const u32 second = word(rt, object + 0xB8u);
-            put8(rt, record + 0xCu, 0u);
-            put(rt, record + 4u, first);
-            put(rt, record + 8u, second);
-            call(rt, ctx, 0x08ABB984u, {record, 0u});
-            put8(rt, record + 0xDu, 1u);
-            give(ctx, 1u);
-        }
-    }
-    const u32 handler = word(rt, record + 0x1Cu);
-    if (handler != 0u) tail_call(ctx, handler, {word(rt, record + 0x20u), object});
-}
-
 // (a0, a1): 0x08AD3C38(a0) gives a value that is handed to the tail-called 0x08AD3CB0(value, a1).
 void func_08ABA410(Runtime &rt, AllegrexContext &ctx) {
     const u32 argument_1 = argument(ctx, 1);
@@ -150,47 +127,6 @@ void func_08ABA410(Runtime &rt, AllegrexContext &ctx) {
         value = call(rt, ctx, 0x08AD3C38u, {argument(ctx, 0)});
     }
     tail_call(ctx, 0x08AD3CB0u, {value, argument_1});
-}
-
-// (container): drains the container's work list (node at +0x44, lock at +0x14) while byte +0x4C is set: takes a node off
-// (clearing +0x48 when empty), runs its virtual +0x38 hook, 0x08ABA914(node) and the node's +0x14 callback with its
-// +0x18 link; returns 0 once the flag is clear.
-void func_08ABAC94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 base = container + 0x14u;
-    if (u8_at(rt, container + 0x4Cu) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    for (;;) {
-        call(rt, ctx, 0x08B28C44u, {base});
-        call(rt, ctx, 0x08B34888u, {base});
-        const u32 node = word(rt, container + 0x44u);
-        if (node != 0u) {
-            const u32 link = word(rt, node + 4u);
-            put(rt, container + 0x44u, link);
-            if (link == 0u) put(rt, container + 0x48u, 0u);
-        }
-        call(rt, ctx, 0x08B34B24u, {base});
-        if (node == 0u) {
-            const u32 pending = u8_at(rt, container + 0x4Cu);
-            if (pending == 0u) {
-                give(ctx, pending);
-                return;
-            }
-            continue;
-        }
-        const u32 map = word(rt, node + 8u);
-        const u32 holder = word(rt, map);
-        call_virtual(rt, ctx, holder, 0x38u, {holder, map});
-        call(rt, ctx, 0x08B34888u, {base});
-        const u32 callback = word(rt, node + 0x14u);
-        const u32 link = word(rt, node + 0x18u);
-        call(rt, ctx, 0x08ABA914u, {node});
-        call(rt, ctx, 0x08B34B24u, {base});
-        if (callback != 0u) call_pointer(rt, ctx, callback, {link});
-    }
 }
 
 // (self, record, value, flag; f12/f13 = floats): when word(record+4) is zero, 0x08AD3BA4(value, f12, f13) gives a value
@@ -259,8 +195,6 @@ GT_DECOMP(0x08AB57E4u, gt::game::st_08AB57E4::func_08AB57E4, gt::ReturnKind::Wor
 GT_DECOMP(0x08AB6414u, gt::game::st_08AB57E4::func_08AB6414, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB6564u, gt::game::st_08AB57E4::func_08AB6564, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB85F0u, gt::game::st_08AB57E4::func_08AB85F0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB91D8u, gt::game::st_08AB57E4::func_08AB91D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABA410u, gt::game::st_08AB57E4::func_08ABA410, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABAC94u, gt::game::st_08AB57E4::func_08ABAC94, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABAF40u, gt::game::st_08AB57E4::func_08ABAF40, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABAFCCu, gt::game::st_08AB57E4::func_08ABAFCC, gt::ReturnKind::Word);

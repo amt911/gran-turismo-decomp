@@ -81,6 +81,10 @@ private:
     float fpr_[12];
 };
 
+u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
+    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
+}
+
 } // namespace
 
 #define G ctx.gpr
@@ -246,6 +250,118 @@ void func_089AAB80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, self + 0xE4u, fx);
     call_here(rt, ctx, 0x08B3457Cu);
 }
+// 0x08AAE4E4 (a0 = a value, a1 = a list header: finish at +4, end at +8): recursive insertion into the list. Two temporaries (sp+0xC and
+// sp+8) are built from the value by 0x08AAE358; the first one's result decides: when it is not null, the second one's result (null fails
+// through 0x08A5BB7C with the literal 0x08CB39A4) is inserted into the list by this function, and its temporary is released (0x08A5B9EC).
+// Then the value is copied into a third temporary (sp+4, through 0x08AAE20C), which is pushed at the finish pointer (0x08AAE214; when the
+// finish is the end, 0x08C3548C reallocates instead) and the finish moves on by one word; the temporary is released last.
+void func_08AAE4E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 value = ctx.gpr[4];
+    const u32 list = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
+    const u32 tmp_first = frame.at(0xCu);
+    const u32 tmp_second = frame.at(0x8u);
+    const u32 tmp_third = frame.at(0x4u);
+    const u32 slot = frame.at(0x0u);
+
+    ctx.gpr[4] = tmp_first;
+    ctx.gpr[5] = value;
+    call_here(rt, ctx, 0x08AAE358u);
+    const u32 first = word(rt, tmp_first);
+    ctx.gpr[4] = tmp_first;
+    call_here(rt, ctx, 0x08A5B9ECu);
+
+    if (first != 0u) {
+        ctx.gpr[4] = tmp_second;
+        ctx.gpr[5] = value;
+        call_here(rt, ctx, 0x08AAE358u);
+        const u32 second = word(rt, tmp_second);
+        ctx.gpr[4] = 0x08CB39A4u;
+        if (second == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+        ctx.gpr[4] = second;
+        ctx.gpr[5] = list;
+        call_here(rt, ctx, 0x08AAE4E4u);
+        ctx.gpr[4] = tmp_second;
+        call_here(rt, ctx, 0x08A5B9ECu);
+    }
+
+    put(rt, slot, value);
+    ctx.gpr[4] = tmp_third;
+    ctx.gpr[5] = slot;
+    call_here(rt, ctx, 0x08AAE20Cu);
+
+    const u32 finish = word(rt, list + 4u);
+    const u32 end = word(rt, list + 8u);
+    ctx.gpr[4] = list;
+    ctx.gpr[5] = finish;
+    ctx.gpr[6] = tmp_third;
+    if (finish == end) {
+        call_here(rt, ctx, 0x08C3548Cu);
+    } else {
+        ctx.gpr[4] = finish;
+        ctx.gpr[5] = tmp_third;
+        u32 next = finish;
+        if (finish != 0u) {
+            call_here(rt, ctx, 0x08AAE214u);
+            next = word(rt, list + 4u);
+        }
+        put(rt, list + 4u, next + 4u);
+    }
+    ctx.gpr[4] = tmp_third;
+    call_here(rt, ctx, 0x08A5B9ECu);
+}
+// 0x08B19030 (a0 = the object): finds the object's entry in the list at 0x08D688FC (next at +4, text at +8). The object's own 0x08B18FA8
+// result is returned when it is not zero. Otherwise key = 0x08B35F60(object), and for each entry with n = 0x08B35F60(text): when n is below
+// the key it does not match; when equal, it matches if 0x08B35FD8(text, object) is zero; when above, it matches if the byte before
+// text + n - key is ':' and 0x08B35FD8(text + n - key, object) is zero. The matching entry is returned, 0 when none does.
+void func_08B19030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
+    ctx.gpr[4] = self;
+    call_here(rt, ctx, 0x08B18FA8u);
+    if (ctx.gpr[2] == 0u) {
+        u32 result = 0u;
+        const u32 head = word(rt, 0x08D688FCu);
+        ctx.gpr[4] = self;
+        call_here(rt, ctx, 0x08B35F60u);
+        const u32 key = ctx.gpr[2];
+        if (head != 0u) {
+            u32 node = head;
+            while (true) {
+                const u32 text = word(rt, node + 8u);
+                ctx.gpr[4] = text;
+                call_here(rt, ctx, 0x08B35F60u);
+                const u32 n = ctx.gpr[2];
+                bool found = false;
+                if (n >= key) {
+                    if (n == key) {
+                        ctx.gpr[4] = text;
+                        ctx.gpr[5] = self;
+                        call_here(rt, ctx, 0x08B35FD8u);
+                        found = ctx.gpr[2] == 0u;
+                    } else {
+                        const u32 at = text + n - key;
+                        if (signed_byte(rt, at - 1u) == 0x3Au) {
+                            ctx.gpr[4] = at;
+                            ctx.gpr[5] = self;
+                            call_here(rt, ctx, 0x08B35FD8u);
+                            found = ctx.gpr[2] == 0u;
+                        }
+                    }
+                }
+                if (found) {
+                    result = node;
+                    break;
+                }
+                node = word(rt, node + 4u);
+                if (node == 0u) break;
+            }
+        }
+        ctx.gpr[2] = result;
+    }
+}
 // 0x08B78F3C (a0 = self, a1 = the handle): a seek position. 0x08B796C4() reads the handle; when its word at +0x38 is
 // null, 0x08B796C4() is called again and its result goes to 0x08B78430. The handle's word at +0x28 is the position: null
 // writes 0x1D into *self and returns -1. Otherwise 0x08B7807C(handle) prepares it and the flags at +0xC decide: with
@@ -318,5 +434,7 @@ HOT279(0x08C1B84Cu, func_08C1B84C, Word);
 // HOT279(0x08890D80u, func_08890D80, Word);  // no comparable synthetic case yet
 HOT279(0x0899D908u, func_0899D908, Word);
 HOT279(0x089AAB80u, func_089AAB80, Word);
+HOT279(0x08AAE4E4u, func_08AAE4E4, Word);
+HOT279(0x08B19030u, func_08B19030, Word);
 HOT279(0x08B78F3Cu, func_08B78F3C, Word);
 // HOT279(0x08C01094u, func_08C01094, Word);  // no comparable synthetic case yet

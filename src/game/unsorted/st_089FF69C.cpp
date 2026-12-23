@@ -127,44 +127,6 @@ void func_089FFA1C(Runtime &rt, AllegrexContext &ctx) {
     call_setter_081(rt, ctx, 0x089FF65Cu, 0x08A0FD80u, 0x1C4u, 0x08CA8A30u);
 }
 
-// Writes to a0 the rectangle (x, y, width, height) that joins the origin-anchored zero box with the boxes of the node list at
-// a1 + 0xF4. Returns a0.
-void func_08A00D00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 bounds = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, bounds, 0u);
-    put(rt, bounds + 4u, 0u);
-    put(rt, bounds + 8u, 0u);
-    put(rt, bounds + 0xCu, 0u);
-    for (u32 node = word(rt, owner + 0xF4u); node != 0u; node = call(rt, ctx, 0x08968A38u, {node})) {
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        put(rt, frame.at(8u), 0u);
-        put(rt, frame.at(0xCu), 0u);
-        call(rt, ctx, 0x0896A35Cu, {node, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu)});
-        const float x = float_at(rt, bounds);
-        const float box_x = float_at(rt, frame.at(0u));
-        const float box_y = float_at(rt, frame.at(4u));
-        const float box_width = float_at(rt, frame.at(8u));
-        const float box_height = float_at(rt, frame.at(0xCu));
-        const float left = x < box_x ? x : box_x;
-        const float box_right = box_x + box_width;
-        const float box_bottom = box_y + box_height;
-        const float y = float_at(rt, bounds + 4u);
-        const float top = y < box_y ? y : box_y;
-        float right = x + float_at(rt, bounds + 8u);
-        if (right < box_right) right = box_right;
-        float bottom = y + float_at(rt, bounds + 0xCu);
-        if (bottom < box_bottom) bottom = box_bottom;
-        put_float(rt, bounds, left);
-        put_float(rt, bounds + 8u, right - left);
-        put_float(rt, bounds + 4u, top);
-        put_float(rt, bounds + 0xCu, bottom - top);
-    }
-    give(ctx, bounds);
-}
-
 // Script binding: when a2 > 0, passes the value at a3 to 0x08A003F8 on the object of script a1.
 void func_08A014DC(Runtime &rt, AllegrexContext &ctx) {
     const u32 script = argument(ctx, 1);
@@ -278,7 +240,6 @@ void func_08A03C80(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x089FF69Cu, gt::game::st_089FF69C::func_089FF69C, gt::ReturnKind::Word);
 GT_DECOMP(0x089FF904u, gt::game::st_089FF69C::func_089FF904, gt::ReturnKind::Word);
 GT_DECOMP(0x089FFA1Cu, gt::game::st_089FF69C::func_089FFA1C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A00D00u, gt::game::st_089FF69C::func_08A00D00, gt::ReturnKind::Word);
 GT_DECOMP(0x08A014DCu, gt::game::st_089FF69C::func_08A014DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A01780u, gt::game::st_089FF69C::func_08A01780, gt::ReturnKind::Word);
 GT_DECOMP(0x08A01EE8u, gt::game::st_089FF69C::func_08A01EE8, gt::ReturnKind::Word);

@@ -8,45 +8,6 @@ namespace st_08A50250 {
 
 using namespace gt::game::structured;
 
-// Registers a handler (a1) under the name at 0x80460008 (a null a1 is ignored): 0x08B0C5C0(a1, 0, 0x80460008, 0). Answers 0.
-void func_08A50250(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handler = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    give(ctx, 0x80460008u);
-    if (handler == 0u) return;
-    call(rt, ctx, 0x08B0C5C0u, {handler, 0u, 0x80460008u, 0u});
-    give(ctx, 0u);
-}
-
-// Dispatches on the 16-bit field at a1 + 4: zero calls 0x08A4F73C on the object's +0x10 (or its +8 when that is null);
-// otherwise 0x08A50F48 on its +0xC child (0x20 when there is none), or 0x08A4F5C0 then 0x08A4F73C on its +8 object.
-void func_08A50288(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 kind = u16_at(rt, argument(ctx, 1) + 4u);
-    if (kind == 0u) {
-        const u32 inner = word(rt, self + 0x10u);
-        if (inner != 0u) {
-            call(rt, ctx, 0x08A4F73Cu, {inner});
-            return;
-        }
-        call(rt, ctx, 0x08A4F73Cu, {word(rt, self + 8u)});
-        return;
-    }
-    const u32 child = word(rt, self + 0xCu);
-    if (child != 0u) {
-        call(rt, ctx, 0x08A50F48u, {child});
-        return;
-    }
-    const u32 packed = call(rt, ctx, 0x08A4F5C0u, {0x20u});
-    const u32 owner = word(rt, self + 8u);
-    put16(rt, frame.at(0x14u), self);
-    put(rt, frame.at(0u), packed);
-    put16(rt, frame.at(4u), u16_at(rt, frame.at(0x14u)));
-    put(rt, frame.at(0x10u), packed);
-    call(rt, ctx, 0x08A4F73Cu, {owner, frame.at(0u), packed});
-}
-
 // Resets a0's +0x10 to its +8 and, with a key a1, walks the list at a0 + 0x14 (sentinel a0 + 0x18, payload at node + 0x10):
 // the first payload whose first word 0x08B35FD8 compares equal to the key is stored at +0x10. Answers 1.
 void func_08A506B8(Runtime &rt, AllegrexContext &ctx) {
@@ -372,8 +333,6 @@ void func_08A54718(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A50250
 } // namespace gt::game
 
-GT_DECOMP(0x08A50250u, gt::game::st_08A50250::func_08A50250, gt::ReturnKind::Word);
-GT_DECOMP(0x08A50288u, gt::game::st_08A50250::func_08A50288, gt::ReturnKind::Word);
 GT_DECOMP(0x08A506B8u, gt::game::st_08A50250::func_08A506B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A50CB0u, gt::game::st_08A50250::func_08A50CB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A50F70u, gt::game::st_08A50250::func_08A50F70, gt::ReturnKind::Word);

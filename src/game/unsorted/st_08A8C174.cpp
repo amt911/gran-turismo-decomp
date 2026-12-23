@@ -22,20 +22,6 @@ void func_08A8C5D0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A90644u, {object, first, second});
 }
 
-// self = a0, arg = a1. Calls virtual +8 of the object at arg with (arg, word(self+0x78)), then takes word(self+0x30)
-// (reports 0x08CB1CC0 when null) and tail-calls 0x08A907CC(object, arg).
-void func_08A8C628(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 arg = argument(ctx, 1);
-    const u32 next = word(rt, self + 0x30u);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_virtual(rt, ctx, arg, 8u, {arg, word(rt, self + 0x78u)});
-        if (next == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1CC0u});
-    }
-    tail_call(ctx, 0x08A907CCu, {next, arg});
-}
-
 // self = a0. Builds a temporary holder at frame+0 with 0x08A76AB4(temp, 0x08CF6ED8); when self is not that holder,
 // 0x08A5BAD8(self, word(temp)) resets it; then destroys the temporary (0x08A5B9EC).
 void func_08A8C6E4(Runtime &rt, AllegrexContext &ctx) {
@@ -124,33 +110,6 @@ void func_08A8D308(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// self = a0, value = a1. Appends value to the vector at object+0x1C (object = word(self+0x30), reporting 0x08CB1E08
-// when null) and returns the old element count (end - begin) / 4.
-void func_08A907CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 slot = frame.at(0u);
-    put(rt, slot, value);
-    const u32 probe = word(rt, self + 0x30u);
-    if (probe == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1E08u});
-    const u32 begin = word(rt, probe + 0x1Cu);
-    const u32 range_end = word(rt, probe + 0x20u);
-    const u32 count = static_cast<u32>(static_cast<s32>(range_end - begin) >> 2);
-    const u32 object = word(rt, self + 0x30u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1E08u});
-    const u32 vec = object + 0x1Cu;
-    const u32 storage_end = word(rt, vec + 4u);
-    const u32 capacity = word(rt, vec + 8u);
-    if (storage_end == capacity) {
-        call(rt, ctx, 0x08C2C09Cu, {vec, storage_end, slot});
-    } else {
-        if (storage_end != 0u) put(rt, storage_end, word(rt, slot));
-        put(rt, vec + 4u, storage_end + 4u);
-    }
-    give(ctx, count);
-}
-
 // self = a0. When the object at self+0x30 (reporting 0x08CB1E08 when null) has a non-empty range at +0x1C/+0x20, makes
 // a 0x3C-byte block (0x08A5BC20 with 4), initialises it (0x08AB50FC), copies its holder into self+0x30 via a stack
 // slot, and releases the slot. Then weak-releases the owner at self+0x14 (0x08A5B930) and clears it.
@@ -184,8 +143,6 @@ void func_08A90888(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A8C5D0u, gt::game::st_08A8C174::func_08A8C5D0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A8C628u, gt::game::st_08A8C174::func_08A8C628, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8C6E4u, gt::game::st_08A8C174::func_08A8C6E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8D308u, gt::game::st_08A8C174::func_08A8D308, gt::ReturnKind::Word);
-GT_DECOMP(0x08A907CCu, gt::game::st_08A8C174::func_08A907CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A90888u, gt::game::st_08A8C174::func_08A90888, gt::ReturnKind::Word);

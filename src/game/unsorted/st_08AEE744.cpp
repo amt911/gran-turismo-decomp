@@ -56,72 +56,6 @@ void func_08AEE744(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Reads `length` bytes at `offset` of the file in *handle_slot into `buffer`, retrying (and reopening the file `path` when the drive
-// allows it) until all of it arrives or *stop turns non-zero.
-void func_08AEE934(Runtime &rt, AllegrexContext &ctx) {
-    const u32 path = argument(ctx, 0);
-    const u32 handle_slot = argument(ctx, 1);
-    const u32 offset = argument(ctx, 2);
-    const u32 buffer = argument(ctx, 3);
-    const u32 length = argument(ctx, 4);
-    const u32 stop = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 stopped = word(rt, stop);
-    const bool has_data = signed_of(length) > 0;
-    give(ctx, has_data ? 1u : 0u);
-    if (stopped != 0u) return;
-    for (;;) {
-        if (call(rt, ctx, 0x08AEE5A0u, {path}) != 0u) {
-            if (call(rt, ctx, 0x08AEE608u) == 0u) return;
-        }
-        const u32 handle = word(rt, handle_slot);
-        u32 moved = call(rt, ctx, 0x08C7A880u, {handle, 0u, offset, static_cast<u32>(signed_of(offset) >> 31), 0u});
-        if (signed_of(given_high(ctx)) >= 0) {
-            if (!has_data) {
-                moved = 0u;
-                give(ctx, 0u);
-            } else {
-                u32 done = 0u;
-                for (;;) {
-                    const u32 got = call(rt, ctx, 0x08C7A830u, {handle, buffer + done, length - done});
-                    done += got;
-                    if (signed_of(got) < 0) {
-                        moved = got;
-                        break;
-                    }
-                    if (signed_of(done) >= signed_of(length)) {
-                        moved = done;
-                        give(ctx, length - done);
-                        break;
-                    }
-                }
-            }
-        }
-        if (moved == length) return;
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-            call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xC28u, 0x08C92524u, path, moved});
-        }
-        bool reopened = false;
-        if (signed_of(moved) < 0) {
-            if (call(rt, ctx, 0x08AEE5C8u, {path}) != 0u) {
-                call(rt, ctx, 0x08AEE8C0u, {path, word(rt, handle_slot), stop});
-                call(rt, ctx, 0x08C7A988u, {10000u});
-                const u32 old_handle = word(rt, handle_slot);
-                put(rt, handle_slot, 0xFFFFFFFFu);
-                call(rt, ctx, 0x08AEE744u, {path, handle_slot, frame.at(0u), stop});
-                if ((word(rt, 0x08CDFB3Cu) & 4u) != 0u) {
-                    call(rt, ctx, 0x08AD8464u, {0x08C92510u, old_handle, word(rt, handle_slot)});
-                }
-                reopened = true;
-            }
-        }
-        if (!reopened) call(rt, ctx, 0x08AEE6E0u, {stop});
-        const u32 stop_now = word(rt, stop);
-        give(ctx, stop_now);
-        if (stop_now != 0u) return;
-    }
-}
-
 // Updates `target` from `record`: when byte +0x14 of the record is set it builds a key in the stack frame and applies it in two steps,
 // otherwise 0x08AF23C0 does the whole job.
 void func_08AF23FC(Runtime &rt, AllegrexContext &ctx) {
@@ -271,64 +205,12 @@ void func_08AF5D60(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Fills out[i] (0x20 bytes: quaternion, position, flag) for the object's nodes: the `count` overrides (0x1C bytes: node, pose) first,
-// then the node's own pose for every node not overridden. The override bitmap holds 256 nodes.
-void func_08AF623C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 overrides = argument(ctx, 2);
-    const u32 count = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    if (word(rt, object + 0x9Cu) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, 0x08C3FBF0u, {frame.at(0x10u), 0u});
-    if (overrides != 0u) {
-        const u32 end = overrides + count * 28u;
-        for (u32 entry = overrides; entry != end; entry += 0x1Cu) {
-            const u32 id = word(rt, entry);
-            const u32 mask_at = frame.at(0x10u) + static_cast<u32>(signed_of(id) >> 5) * 4u;
-            const u32 nodes = word(rt, object + 0x9Cu);
-            put(rt, mask_at, word(rt, mask_at) | 1u << (id & 31u));
-            call(rt, ctx, 0x08AF5CE4u, {out + id * 32u, nodes + id * 128u, entry + 4u});
-        }
-    }
-    const u32 size = u16_at(rt, object + 0x98u) * 128u;
-    const u32 nodes = word(rt, object + 0x9Cu);
-    const u32 end = nodes + size;
-    give(ctx, size);
-    u32 pose = out;
-    s32 index = 0;
-    for (u32 node = nodes; node != end; node += 0x80u, pose += 0x20u, ++index) {
-        const u32 mask = word(rt, frame.at(0x10u) + static_cast<u32>(index >> 5) * 4u);
-        if ((mask >> (index & 31) & 1u) != 0u) {
-            give(ctx, 0u);
-            continue;
-        }
-        give(ctx, 1u);
-        call(rt, ctx, 0x08AF56D8u, {frame.at(0u), node + 0x40u, node + 0x5Cu, u8_at(rt, node + 0xCu)});
-        const u32 x = word(rt, frame.at(0u)), y = word(rt, frame.at(4u)), z = word(rt, frame.at(8u)), w = word(rt, frame.at(0xCu));
-        put(rt, pose, x);
-        put(rt, pose + 4u, y);
-        put(rt, pose + 8u, z);
-        put(rt, pose + 0xCu, w);
-        put(rt, pose + 0x10u, word(rt, node + 0x50u));
-        put(rt, pose + 0x14u, word(rt, node + 0x54u));
-        const u32 position_z = word(rt, node + 0x58u);
-        put8(rt, pose + 0x1Cu, 0u);
-        put(rt, pose + 0x18u, position_z);
-    }
-}
-
 } // namespace st_08AEE744
 } // namespace gt::game
 
 GT_DECOMP(0x08AEE744u, gt::game::st_08AEE744::func_08AEE744, gt::ReturnKind::Word);
-GT_DECOMP(0x08AEE934u, gt::game::st_08AEE744::func_08AEE934, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF23FCu, gt::game::st_08AEE744::func_08AF23FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF4478u, gt::game::st_08AEE744::func_08AF4478, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF5A4Cu, gt::game::st_08AEE744::func_08AF5A4C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF5BF0u, gt::game::st_08AEE744::func_08AF5BF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF5D60u, gt::game::st_08AEE744::func_08AF5D60, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF623Cu, gt::game::st_08AEE744::func_08AF623C, gt::ReturnKind::Word);

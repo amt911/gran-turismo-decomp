@@ -44,93 +44,6 @@ void func_08940218(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0895BB58u, {self, value});
 }
 
-// Sets up the state (self+8) from the parameter table (self+0xC) at a scale (f12) capped by the table's float +0x1360:
-// scaled vectors, a clamped rate and its angle, the four records of 0x08955300 and two more scaled floats.
-void func_08940610(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float requested = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 table = word(rt, self + 0xCu);
-    float scale = float_at(rt, table + 0x1360u);
-    const u32 state = word(rt, self + 8u);
-    if (!(scale < requested)) scale = requested;
-    put(rt, state + 0x6F8u, 0u);
-    put(rt, state + 0x6F0u, 0u);
-    put(rt, state + 0x6F4u, 0u);
-    put(rt, state + 0x6E4u, 0u);
-    put(rt, state + 0x6E8u, 0u);
-    put(rt, state + 0x6ECu, 0u);
-    for (u32 axis = 0u; axis < 3u; ++axis) {
-        put_float(rt, state + 0x6CCu + axis * 4u, psp_mul(scale, float_at(rt, state + 0x1Cu + axis * 4u)));
-    }
-    put(rt, state + 0x6D8u, word(rt, state + 0x704u));
-    const u32 group = table + 0x270u;
-    put_float(rt, state + 0x6DCu, scale);
-    call(rt, ctx, 0x0894020Cu, {self}, {scale});
-    const u32 handle = call(rt, ctx, 0x0895DD80u, {self, 0u}, {scale});
-    call(rt, ctx, 0x0895DCACu, {self, handle});
-
-    const u32 kind = u8_at(rt, state + 0x5F8u);
-    const float ratio = float_at(rt, table + 0x2F0u + kind * 4u);
-    put_float(rt, state + 0x5F0u, 1.0f);
-    put_float(rt, state + 0x590u, psp_mul(scale, ratio));
-    call(rt, ctx, 0x0895BBD8u, {group, state + 0x590u, state + 0x5F0u});
-
-    // Keep the rate between the table's two limits (rpm, turned into radians per second).
-    const float per_rpm = float_of(0x3DD67750u);
-    const u32 lower_rpm = u16_at(rt, table + 0x23Eu);
-    float rate = float_at(rt, state + 0x590u);
-    const float lower = static_cast<float>(signed_of(lower_rpm)) * per_rpm;
-    if (rate < lower) {
-        rate = lower;
-        put_float(rt, state + 0x590u, lower);
-    } else {
-        const float upper = static_cast<float>(signed_of(u16_at(rt, table + 0x23Cu))) * per_rpm;
-        if (upper < rate) {
-            rate = upper;
-            put_float(rt, state + 0x590u, upper);
-        }
-    }
-    put8(rt, state + 0x57Au, 0u);
-    const u32 rpm = static_cast<u32>(gt::trunc_word(psp_mul(rate, 60.0f) / float_of(0x40C90FDBu)));
-    put16(rt, state + 0x58Eu, rpm);
-    if (!(float_at(rt, table + 0x26Cu) == 0.0f)) {
-        put16(rt, state + 0x588u, rpm);
-        if (0.0f < float_at(rt, table + 0x258u)) put16(rt, state + 0x58Au, rpm);
-        const u32 current = static_cast<u32>(s16_at(rt, state + 0x58Eu));
-        const float curve = call_float(rt, ctx, 0x0894C240u, {table + 0x170u, current, current, frame.at(0u)});
-        const u32 current_half = u16_at(rt, state + 0x58Eu);
-        put_float(rt, state + 0x5A4u, curve);
-        put_float(rt, state + 0x584u, 1.0f);
-        put16(rt, state + 0x58Cu, current_half);
-        put_float(rt, state + 0x5A0u, 0.0f);
-        put_float(rt, state + 0x59Cu, 1.0f);
-        put8(rt, state + 0x57Bu, 0u);
-    }
-    put8(rt, state + 0x5F9u, 1u);
-    put_float(rt, state + 0x5ECu, 1.0f);
-    put8(rt, state + 0x732u, 0xFFFFFFFFu);
-    put_float(rt, state + 0x6C4u, scale);
-    put(rt, state + 0x6C8u, 0u);
-    put8(rt, state + 0x733u, 0u);
-    for (u32 index = 0u; index < 4u; ++index) {
-        const u32 record = call(rt, ctx, 0x08955300u, {self, index});
-        put_float(rt, record + 0x30u, scale);
-        put_float(rt, record + 0x34u, scale);
-    }
-    for (u32 index = 0u; index < 2u; ++index) {
-        const u32 overridden = u8_at(rt, group + 4u);
-        float value = float_at(rt, group + 0xB0u + index * 4u);
-        if (overridden != 0u) value = float_at(rt, group + u8_at(rt, group + 2u) * 4u + 0xB0u);
-        put_float(rt, state + 0x5FCu + index * 4u, psp_mul(scale, value));
-    }
-    const u32 layout = u8_at(rt, table + 0x52u);
-    give(ctx, 8u);
-    if (layout == 8u) call(rt, ctx, 0x08954AECu, {self});
-    call(rt, ctx, 0x08957B30u, {self});
-    call(rt, ctx, 0x0895F41Cu, {self});
-}
-
 // Converts two byte arrays (t0, t1; a3 entries) into floats at a1 (byte * 0x3E8E38E4) and a2 (byte * 0.2 * pi / 180), then
 // continues into 0x08946734(a0, count, first output, second output, 0, 0).
 void func_0894161C(Runtime &rt, AllegrexContext &ctx) {
@@ -148,42 +61,6 @@ void func_0894161C(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, first);
     }
     tail_call(ctx, 0x08946734u, {argument(ctx, 0), count, first_output, second_output, 0u, 0u});
-}
-
-// Scales the float at +0x4A8 of the 0x268-byte slots of the object (a0): slots 0-2 for mode (a1) 0, 3-5 for mode 1, else all
-// six; zero floats are left alone. Byte +0x13E2 then says whether the floats at +0x4B0 and +0xBE8 differ.
-void func_08942548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 mode = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    s32 first = 0;
-    s32 end = 3;
-    if (mode == 1u) {
-        first = 3;
-        end = 6;
-    } else if (mode != 0u) {
-        end = 6;
-    }
-    u32 slot = object + static_cast<u32>(first) * 0x268u + 0x4A0u;
-    for (s32 index = first; index != end; ++index, slot += 0x268u) {
-        const float stored = float_at(rt, slot + 8u);
-        give(ctx, static_cast<u32>(index >> 31));
-        if (stored == 0.0f) continue;
-        const u32 pair = static_cast<u32>(index / 3);
-        const float half = float_at(rt, object + 0x13D0u + pair * 4u) * 0.5f;
-        const float input = half + float_at(rt, object + 0x3A4u + pair * 116u);
-        give(ctx, object + pair * 116u);
-        const float mixed = call_float(rt, ctx, 0x08946C58u, {object, pair * 2u}, {input});
-        const float before = float_at(rt, slot + 8u);
-        const float factor = call_float(rt, ctx, 0x089467ACu, {slot + 0x22Cu}, {mixed});
-        put_float(rt, slot + 8u, psp_mul(before, factor));
-    }
-    const bool equal = float_at(rt, object + 0x4B0u) == float_at(rt, object + 0xBE8u);
-    put8(rt, object + 0x13E2u, 0u);
-    if (!equal) {
-        put8(rt, object + 0x13E2u, 1u);
-        give(ctx, 1u);
-    }
 }
 
 // Whether the object (a0) allows the action kind (a1, 1-6) given the flags of its record at +8: 0 or 1, 6 for a kind of 0 or
@@ -258,35 +135,6 @@ void func_08947C74(Runtime &rt, AllegrexContext &ctx) {
     }
     call(rt, ctx, 0x08947B44u, {self}, {sum});
     give_float(ctx, amount);
-}
-
-// A signed limit for the object (a0): a magnitude from the state's (+8) speed, capped by twice a curve value of the record
-// that 0x0894268C picks, with the sign of the state's float +0x520.
-void func_089481FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 state = word(rt, object + 8u);
-    const u32 table = word(rt, object + 0xCu);
-    const float input = float_at(rt, state + 0x520u);
-    const float speed = float_at(rt, state + 0x6C4u);
-    const float response = call_float(rt, ctx, 0x08B49F68u, {object}, {input});
-    float magnitude = speed * response;
-    magnitude = magnitude / float_at(rt, table + 0x18u);
-    magnitude = magnitude * float_at(rt, state + 0x6C4u);
-    if (magnitude < 0.0f) magnitude = -magnitude;
-
-    const u32 side = 0.0f < float_at(rt, state + 0x520u) ? 1u : 0u;
-    const u32 wheel = call(rt, ctx, 0x08955300u, {object, side});
-    const u32 target = call(rt, ctx, 0x0894268Cu, {table, side, u8_at(rt, wheel + 0xE9u)});
-    float slip = float_at(rt, state + 0x520u) * 1.5f;
-    if (slip < 0.0f) slip = -slip;
-    const float curve = call_float(rt, ctx, 0x089467ACu, {target + 0x6Cu}, {slip});
-    float bound = curve * float_at(rt, target);
-    bound = bound + bound;
-    if (bound < 0.0f) bound = -bound;
-    if (bound < magnitude) magnitude = bound;
-    if (float_at(rt, state + 0x520u) < 0.0f) magnitude = -magnitude;
-    give_float(ctx, magnitude);
 }
 
 // Runs 0x089494D4(object, a1) into a stack record and then 0x08949730(byte +0x155, record, a3, t0), with the object's
@@ -383,13 +231,10 @@ void func_0894C178(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089401ACu, gt::game::st_089401AC::func_089401AC, gt::ReturnKind::Float);
 GT_DECOMP(0x08940218u, gt::game::st_089401AC::func_08940218, gt::ReturnKind::Word);
-GT_DECOMP(0x08940610u, gt::game::st_089401AC::func_08940610, gt::ReturnKind::Word);
 GT_DECOMP(0x0894161Cu, gt::game::st_089401AC::func_0894161C, gt::ReturnKind::Word);
-GT_DECOMP(0x08942548u, gt::game::st_089401AC::func_08942548, gt::ReturnKind::Word);
 GT_DECOMP(0x089445D8u, gt::game::st_089401AC::func_089445D8, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x089448D4u, gt::game::st_089401AC::func_089448D4, gt::ReturnKind::Float);
 GT_DECOMP(0x08947C74u, gt::game::st_089401AC::func_08947C74, gt::ReturnKind::Float);
-GT_DECOMP(0x089481FCu, gt::game::st_089401AC::func_089481FC, gt::ReturnKind::Float);
 GT_DECOMP(0x089498F4u, gt::game::st_089401AC::func_089498F4, gt::ReturnKind::Word);
 GT_DECOMP(0x0894AA7Cu, gt::game::st_089401AC::func_0894AA7C, gt::ReturnKind::Word);
 GT_DECOMP(0x0894C178u, gt::game::st_089401AC::func_0894C178, gt::ReturnKind::Float);

@@ -141,12 +141,69 @@ void func_08A6DD60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #undef store8
 #undef store16
 
+// 0x08A781D4 (a0 = a destination list node, a1 = a source list node): returns the destination when they are the same. Otherwise it releases the
+// destination's +0x10 block (func_08A5B8B0 first, then func_08C25BFC / func_08A5BC54 on it), copies the source's +0xC, and rebuilds the
+// destination's +0x10 as a new 0x240-byte block (func_08A5BC20) when the source has a +0x10 node, linking the copied nodes' +0x8 and +0xC chains.
+// Returns the destination.
+void func_08A781D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 dst = ctx.gpr[4], src = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
+    ctx.gpr[18] = dst;
+    ctx.gpr[17] = src;
+    if (dst == src) {
+        ctx.gpr[2] = dst;
+        return;
+    }
+    call_set(rt, ctx, 0x08A5B8B0u, {dst});
+    put(rt, dst + 0xCu, word(rt, src + 0xCu));
+    const u32 old = word(rt, dst + 0x10u);
+    ctx.gpr[16] = old;
+    if (old != 0u) {
+        call_set(rt, ctx, 0x08C25BFCu, {old, word(rt, old + 8u)});
+        call_set(rt, ctx, 0x08A5BC54u, {old, 0x240u, 4u});
+    }
+    const u32 src_next = word(rt, src + 0x10u);
+    if (src_next == 0u) {
+        put(rt, dst + 0x10u, 0u);
+        ctx.gpr[2] = dst;
+        return;
+    }
+    const u32 node = call_set(rt, ctx, 0x08A5BC20u, {0x240u, 4u});
+    ctx.gpr[16] = node;
+    ctx.gpr[17] = src_next;
+    put(rt, node + 8u, 0u);
+    const u32 self = node + 4u;
+    put(rt, node + 0x14u, 0u);
+    put(rt, node + 4u, 0u);
+    put(rt, node + 0xCu, self);
+    put(rt, node + 0x10u, self);
+    const u32 link = word(rt, src_next + 8u);
+    if (link == 0u) {
+        put(rt, dst + 0x10u, node);
+        ctx.gpr[2] = dst;
+        return;
+    }
+    const u32 chain = call_set(rt, ctx, 0x08C2605Cu, {node, link, self});
+    put(rt, node + 8u, chain);
+    u32 tail = chain;
+    while (word(rt, tail + 8u) != 0u) tail = word(rt, tail + 8u);
+    put(rt, node + 0xCu, tail);
+    u32 last = chain;
+    while (word(rt, last + 0xCu) != 0u) last = word(rt, last + 0xCu);
+    put(rt, node + 0x10u, last);
+    put(rt, node + 0x14u, word(rt, src_next + 0x14u));
+    put(rt, dst + 0x10u, node);
+    ctx.gpr[2] = dst;
+}
+
 } // namespace hot_batch_248
 } // namespace gt::game
 
 #define HOT248(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_248::name, gt::ReturnKind::kind)
 // HOT248(0x08BDD458u, func_08BDD458, Word);  // no comparable synthetic case yet
 HOT248(0x08C5693Cu, func_08C5693C, Word);
+HOT248(0x08A781D4u, func_08A781D4, Word);
 // HOT248(0x08842804u, func_08842804, Word);  // no comparable synthetic case yet
 // HOT248(0x0881F0D8u, func_0881F0D8, Word);  // no comparable synthetic case yet
 // HOT248(0x0896E8F0u, func_0896E8F0, Word);  // no comparable synthetic case yet

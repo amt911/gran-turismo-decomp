@@ -37,6 +37,150 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
+// 0x0897EBCC: script-binding setup on the object in a0 (helper object, release calls, then name/handler registrations).
+void func_0897EBCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0x1Cu), G[31]);
+    put(rt, frame.at(0x18u), G[18]);
+    put(rt, frame.at(0x10u), G[16]);
+    put(rt, frame.at(0x14u), G[17]);
+    const std::uint32_t self = G[4];
+    G[18] = self;
+    const auto invoke = [&](std::uint32_t target) { call_here(rt, ctx, target); };
+    const auto bind_to = [&](std::uint32_t target, std::uint32_t name, std::uint32_t handler) {
+        G[4] = self;
+        G[5] = name;
+        G[6] = handler;
+        invoke(target);
+    };
+    const auto bind = [&](std::uint32_t name, std::uint32_t handler) { bind_to(0x08B87108u, name, handler); };
+    const auto bind2 = [&](std::uint32_t name, std::uint32_t f6, std::uint32_t f7) {
+        G[4] = self;
+        G[5] = name;
+        G[6] = f6;
+        G[7] = f7;
+        invoke(0x08B878E8u);
+    };
+    const auto bind_d51 = [&](std::uint32_t name, std::uint32_t f6) {
+        G[4] = self;
+        G[5] = name;
+        G[6] = f6;
+        G[7] = 0u;
+        invoke(0x08B8D51Cu);
+    };
+    const auto bind_ee = [&](std::uint32_t name, std::uint32_t f7) {
+        G[4] = self;
+        G[5] = name;
+        G[6] = 0u;
+        G[7] = f7;
+        invoke(0x08BEEBB4u);
+    };
+    // A word pair at src is stored in the frame slot: a2 points at the slot, a3 gets the first word.
+    const auto pair_arg = [&](std::uint32_t target, std::uint32_t name, std::uint32_t slot, std::uint32_t src) {
+        G[4] = self;
+        G[5] = name;
+        G[7] = word(rt, src);
+        G[8] = word(rt, src + 4u);
+        put(rt, frame.at(slot), G[7]);
+        put(rt, frame.at(slot + 4u), G[8]);
+        G[6] = frame.at(slot);
+        invoke(target);
+    };
+    // Two word pairs go into two frame slots; a2 and a3 point at them.
+    const auto pair_slots = [&](std::uint32_t target, std::uint32_t name, std::uint32_t slot_a, std::uint32_t src_a,
+                                std::uint32_t slot_b, std::uint32_t src_b) {
+        G[4] = self;
+        G[5] = name;
+        G[6] = frame.at(slot_a);
+        G[7] = frame.at(slot_b);
+        put(rt, frame.at(slot_a), word(rt, src_a));
+        put(rt, frame.at(slot_a + 4u), word(rt, src_a + 4u));
+        put(rt, frame.at(slot_b), word(rt, src_b));
+        put(rt, frame.at(slot_b + 4u), word(rt, src_b + 4u));
+        invoke(target);
+    };
+
+    // The helper object: its vtable +0x108 fills frame+4.
+    G[5] = 0x08CA3400u;
+    G[6] = frame.at(1u);
+    G[16] = frame.at(4u);
+    G[2] = word(rt, self);
+    G[4] = G[16];
+    G[17] = word(rt, G[2] + 0x108u);
+    invoke(0x08B85EB8u);
+    G[5] = G[16];
+    G[4] = self;
+    invoke(G[17]);
+
+    G[2] = 0x08D74FD0u;
+    G[3] = word(rt, frame.at(0x4u));
+    G[5] = 0xFFFFFFFFu;
+    G[16] = G[3] - 0xCu;
+    G[4] = G[3] - 4u;
+    if (G[16] != G[2]) {
+        invoke(0x08B60804u);
+        G[4] = G[16];
+        G[5] = frame.at(0x0u);
+        if (static_cast<std::int32_t>(G[2]) <= 0) invoke(0x08B8542Cu);
+    }
+    invoke(0x08965B18u);
+    G[16] = G[2];
+    G[4] = G[2];
+    if (G[2] != 0u) invoke(0x08A5BA08u);
+    G[2] = word(rt, self + 0x38u);
+    G[4] = G[2];
+    if (G[2] != 0u) invoke(0x08A5B930u);
+    put(rt, self + 0x38u, G[16]);
+
+    // Registrations, in the order of the original (name in CA/CB/CF rodata, handler in the image).
+    bind_to(0x08B8850Cu, 0x08CF6F14u, 0x0898307Cu);
+    bind(0x08CA3498u, 0x0897E9E0u);
+    bind(0x08CA34A0u, 0x0897E994u);
+    bind_ee(0x08CA34A8u, 0x0897F474u);
+    bind2(0x08CA34ACu, 0x0897FDE0u, 0x0897F54Cu);
+    bind2(0x08CA34B4u, 0x0897E2D0u, 0x0897E2D8u);
+    bind2(0x08CA34BCu, 0x0897FEBCu, 0x0897FEBCu);
+    bind2(0x08CA33C8u, 0x0897FFA4u, 0x0897FFA4u);
+    bind(0x08CA34C8u, 0x0897E948u);
+    bind(0x08CA34D4u, 0x0897E8DCu);
+    bind2(0x08CA34E0u, 0x089800E8u, 0x089800E8u);
+    bind2(0x08CA34F0u, 0x089801B4u, 0x089801B4u);
+    bind2(0x08CA3500u, 0x08980280u, 0x08980280u);
+    bind2(0x08CA350Cu, 0x0898037Cu, 0x0898037Cu);
+    bind(0x08CA3518u, 0x08980470u);
+    bind2(0x08CA3524u, 0x089804F8u, 0x089804F8u);
+    bind2(0x08CA352Cu, 0x0898060Cu, 0x0898060Cu);
+    bind2(0x08CA3534u, 0x0898071Cu, 0x0898071Cu);
+    bind2(0x08CA353Cu, 0x08980870u, 0x08980870u);
+    bind2(0x08CA354Cu, 0x0898097Cu, 0x0898097Cu);
+    bind2(0x08CA3560u, 0x08980A84u, 0x08980A84u);
+    bind2(0x08CA3574u, 0x08980B8Cu, 0x08980B8Cu);
+    bind2(0x08CA3580u, 0x08980C94u, 0x08980C94u);
+    bind2(0x08CA358Cu, 0x08980D9Cu, 0x08980D9Cu);
+    bind2(0x08CA3598u, 0x08980E98u, 0x08980E98u);
+    bind2(0x08CA35A0u, 0x08980F94u, 0x08980F94u);
+    bind2(0x08CA35A8u, 0x08981120u, 0x08981120u);
+    bind2(0x08CA35B0u, 0x08981230u, 0x08981230u);
+    bind2(0x08CA35C4u, 0x08981334u, 0x08981334u);
+    bind2(0x08CA35D8u, 0x08981438u, 0x08981438u);
+    bind2(0x08CA35E8u, 0x0898152Cu, 0x0898152Cu);
+    bind2(0x08CA35F8u, 0x08981620u, 0x08981620u);
+    bind2(0x08CA3600u, 0x08981718u, 0x08981718u);
+    bind2(0x08CA3608u, 0x08981810u, 0x08981810u);
+    bind2(0x08CA3618u, 0x08981904u, 0x08981904u);
+    bind2(0x08CA3628u, 0x08981A28u, 0x08981A28u);
+    bind2(0x08CA3638u, 0x08981B28u, 0x08981B28u);
+    bind2(0x08CA3648u, 0x08981C1Cu, 0x08981C1Cu);
+    bind2(0x08CA3658u, 0x08981D40u, 0x08981D40u);
+    bind2(0x08CA3668u, 0x08981E40u, 0x08981E40u);
+    bind2(0x08CA3674u, 0x08981F34u, 0x08981F34u);
+    bind2(0x08CA3684u, 0x0898203Cu, 0x0898203Cu);
+    bind(0x08CA3690u, 0x0897E884u);
+    G[18] = word(rt, frame.at(0x18u));
+    G[16] = word(rt, frame.at(0x10u));
+    G[17] = word(rt, frame.at(0x14u));
+}
+
 // 0x089E8CF4: script-binding setup on the object in a0 (helper object, release calls, then name/handler registrations
 // and word pairs copied into frame slots, 0x089E/0x089F handlers).
 void func_089E8CF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -204,6 +348,7 @@ void func_088EC42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT314(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_314::name, gt::ReturnKind::kind)
 // HOT314(0x089B25B4u, func_089B25B4, Word);  // no comparable synthetic case yet
+HOT314(0x0897EBCCu, func_0897EBCC, Word);
 HOT314(0x089E8CF4u, func_089E8CF4, Word);
 HOT314(0x0896C088u, func_0896C088, Word);
 // HOT314(0x089CB2B4u, func_089CB2B4, Word);  // no comparable synthetic case yet

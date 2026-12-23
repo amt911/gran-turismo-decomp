@@ -48,27 +48,6 @@ void func_08A81F80(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {slot});
 }
 
-// With a2 == 1: 0x08A82F70 fills the frame slot with a handle; the object *a3 gets its vtable +0x40 method called and
-// 0x08A82C24(handle, -, result, vtable) follows; the slot is released. Otherwise v0 = 1.
-void func_08A82FB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 2);
-    const u32 cell = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 scratch = frame.at(0u);
-    give(ctx, 1u);
-    if (mode == 1u) {
-        call(rt, ctx, 0x08A82F70u, {scratch});
-        const u32 handle = word(rt, scratch);
-        if (handle == 0u) call(rt, ctx, guest::null_object_check, {0x08CB16C0u});
-        const u32 inner = word(rt, cell);
-        if (inner == 0u) call(rt, ctx, guest::null_object_check, {0x08CB168Cu});
-        const u32 vtable = word(rt, inner);
-        const u32 result = call(rt, ctx, word(rt, vtable + 0x40u), {inner});
-        call(rt, ctx, 0x08A82C24u, {handle, 0u, result, vtable});
-        call(rt, ctx, guest::holder_destroy, {scratch});
-    }
-}
-
 // Bumps the 64-bit counter at self + 0x18 / +0x1C, passes (carry, old low, old high) to 0x08A83160 over the frame
 // temporary, then resets the holder `target` and drops the temporary.
 void func_08A83DD4(Runtime &rt, AllegrexContext &ctx) {
@@ -223,7 +202,6 @@ void func_08A86E70(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A81EB4u, gt::game::st_08A81EB4::func_08A81EB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A81F80u, gt::game::st_08A81EB4::func_08A81F80, gt::ReturnKind::Word);
-GT_DECOMP(0x08A82FB0u, gt::game::st_08A81EB4::func_08A82FB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A83DD4u, gt::game::st_08A81EB4::func_08A83DD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A83E98u, gt::game::st_08A81EB4::func_08A83E98, gt::ReturnKind::Word);
 GT_DECOMP(0x08A84048u, gt::game::st_08A81EB4::func_08A84048, gt::ReturnKind::Word);

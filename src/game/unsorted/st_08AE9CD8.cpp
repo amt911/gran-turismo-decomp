@@ -8,65 +8,6 @@ namespace st_08AE9CD8 {
 
 using namespace gt::game::structured;
 
-// (group, index, column, key, sub, t1, t2, flag): finds (0x08AE991C when sub and flag == 0 and key >= 0, else 0x08AE9798) and fills
-// the 56-byte table entry (pointer at 0x08D40A3C) for the header at 0x08D40AC4 + (group*32 + column)*16; -1 when the index is negative.
-void func_08AE9CD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 group = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 column = argument(ctx, 2);
-    const u32 key = argument(ctx, 3);
-    const u32 sub_id = argument(ctx, 4);
-    const u32 extra5 = argument(ctx, 5);
-    const u32 extra6 = argument(ctx, 6);
-    const u32 flag = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 header = ((group * 32u) + column) * 16u + 0x08D40AC4u;
-    u32 sub = sub_id;
-    if (flag != 0u || signed_of(key) < 0) sub = 0u;
-    u32 found;
-    if (sub != 0u) {
-        found = call(rt, ctx, 0x08AE991Cu, {header, key, sub, extra5, extra6});
-    } else {
-        found = call(rt, ctx, 0x08AE9798u, {header, key, column, extra5, extra6});
-    }
-    if (signed_of(found) < 0) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    const u32 table = word(rt, 0x08D40A3Cu);
-    u32 entry = table + (found * 8u - found) * 8u;
-    const u32 id = word(rt, entry);
-    if (signed_of(word(rt, header + 4u)) < signed_of(id + 1u)) put(rt, header + 0xCu, word(rt, header));
-    else put(rt, header + 0xCu, id + 1u);
-    u32 flags = u8_at(rt, entry + 4u);
-    u32 merged = flags | 1u;
-    if ((flags & 1u) != 0u) {
-        const u32 function = word(rt, entry + 0x10u);
-        if (function != 0u) {
-            s32 replacement = -1;
-            if (sub != 0u) replacement = signed_of(call(rt, ctx, 0x08AE9798u, {header, key}));
-            call_pointer(rt, ctx, function, {word(rt, entry), word(rt, entry + 0x14u), replacement >= 0 ? 1u : 0u});
-            if (replacement >= 0) entry = word(rt, 0x08D40A3Cu) + (static_cast<u32>(replacement) * 8u - static_cast<u32>(replacement)) * 8u;
-            flags = u8_at(rt, entry + 4u);
-            merged = flags | 1u;
-        }
-    }
-    put8(rt, entry + 4u, merged);
-    put(rt, entry + 0x28u, 0u);
-    put(rt, entry + 0x2Cu, 0u);
-    put(rt, entry + 0x30u, 0u);
-    put(rt, entry + 0x34u, 0u);
-    put16(rt, entry + 6u, key);
-    put(rt, entry + 8u, sub);
-    put(rt, entry + 0x18u, group);
-    put16(rt, entry + 0x20u, index);
-    put16(rt, entry + 0x22u, flag);
-    put(rt, entry + 0xCu, 0u);
-    put(rt, entry + 0x10u, 0u);
-    put(rt, entry + 0x14u, 0u);
-    give(ctx, word(rt, entry));
-}
-
 // (self, object): lets the object's virtual +0xC fill a 0x20-byte buffer and run 0x08B507B8 on it, calls its virtual +0x10 for a float,
 // copies eight floats from frame +0x40 to frame +0, runs 0x08B4A6A0 and 0x08B4A8D4, and stores frame +0x10..+0x18 into self. v0 = self.
 void func_08AF4CEC(Runtime &rt, AllegrexContext &ctx) {
@@ -225,7 +166,6 @@ void func_08AFA208(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AE9CD8
 } // namespace gt::game
 
-GT_DECOMP(0x08AE9CD8u, gt::game::st_08AE9CD8::func_08AE9CD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF4CECu, gt::game::st_08AE9CD8::func_08AF4CEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF6D2Cu, gt::game::st_08AE9CD8::func_08AF6D2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF6DCCu, gt::game::st_08AE9CD8::func_08AF6DCC, gt::ReturnKind::Word);

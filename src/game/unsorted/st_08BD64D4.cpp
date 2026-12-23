@@ -314,54 +314,6 @@ void func_08BDA784(Runtime &rt, AllegrexContext &ctx) {
     put(rt, slot + 4u, value);
 }
 
-// Heap sift: in the heap of a2 pairs at a0, walks the hole at index a1 down along the larger child (by string), then pushes
-// the pair at a3 up from there with 0x08BDA784. t0 is a comparator byte.
-void func_08BDA87C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = argument(ctx, 0);
-    const u32 top = argument(ctx, 1);
-    const u32 size = argument(ctx, 2);
-    const u32 pair = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    u32 child = top * 2u + 2u;
-    u32 hole = top;
-    const u32 value = word(rt, pair + 4u);
-    const u32 key = word(rt, pair);
-    put8(rt, frame.at(0x10u), argument(ctx, 4));
-    put(rt, frame.at(4u), value);
-    put(rt, frame.at(0u), key);
-    // The node last read. It only travels on as the comparator byte, which nothing reads.
-    u32 node = 0u;
-    while (signed_of(child) < signed_of(size)) {
-        node = base + child * 8u;
-        u32 child_key = word(rt, node);
-        const u32 left_key = word(rt, node - 8u);
-        u32 pick = child;
-        const s32 order = signed_of(call(rt, ctx, guest::strcmp, {child_key, left_key}));
-        const u32 target = base + hole * 8u;
-        if (order < 0) {
-            pick = child - 1u;
-            node = base + pick * 8u;
-            child_key = word(rt, node);
-        }
-        const u32 child_value = word(rt, node + 4u);
-        child = pick * 2u + 2u;
-        put(rt, target + 4u, child_value);
-        hole = pick;
-        put(rt, target, child_key);
-    }
-    if (size == child) {
-        // A last node with a left child only.
-        const u32 end = base + size * 8u;
-        const u32 last_value = word(rt, end - 4u);
-        const u32 last_key = word(rt, end - 8u);
-        const u32 target = base + hole * 8u;
-        put(rt, target + 4u, last_value);
-        hole = size - 1u;
-        put(rt, target, last_key);
-    }
-    call(rt, ctx, 0x08BDA784u, {base, hole, top, frame.at(0u), node});
-}
-
 } // namespace st_08BD64D4
 } // namespace gt::game
 
@@ -374,4 +326,3 @@ GT_DECOMP(0x08BD75B4u, gt::game::st_08BD64D4::func_08BD75B4, gt::ReturnKind::Wor
 GT_DECOMP(0x08BDA574u, gt::game::st_08BD64D4::func_08BDA574, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDA64Cu, gt::game::st_08BD64D4::func_08BDA64C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDA784u, gt::game::st_08BD64D4::func_08BDA784, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDA87Cu, gt::game::st_08BD64D4::func_08BDA87C, gt::ReturnKind::Word);

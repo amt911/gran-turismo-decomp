@@ -160,95 +160,6 @@ void func_08B17D00(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Reads the directory `name` (argument 1) into up to `capacity` (argument 3) 64-byte entries at argument 2 (null: only counts);
-// argument 4 set also parses the value of each entry that is not type 3. Error at +0 and count at +0x10 of argument 0.
-void func_08B18534(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 entries = argument(ctx, 2);
-    const u32 capacity = argument(ctx, 3);
-    const bool parse_values = (argument(ctx, 4) & 0xFFu) != 0u;
-    GuestFrame frame(ctx, 0x330u);
-    const u32 result = frame.at(0u);      // copy of the parse result
-    const u32 builder = frame.at(0x40u);  // {buffer, capacity, length}, the 0x100-byte buffer follows
-    const u32 record = frame.at(0x150u);  // type at +0, value at +8, name at +0x58
-    const u32 entry_name = frame.at(0x1A8u);
-    const u32 parsed = frame.at(0x2B0u);
-
-    call(rt, ctx, 0x08B0CE58u, {self});
-    const u32 handle = call(rt, ctx, 0x08C7A850u, {name});
-    if (signed_of(handle) < 0) {
-        put(rt, self, call(rt, ctx, 0x08B1830Cu, {handle}));
-        give(ctx, self);
-        return;
-    }
-    const u32 count = entries != 0u ? capacity : 0xFFFFFFFFu;
-    put(rt, self + 0x10u, count);
-    put(rt, self + 0x14u, 0u);
-    if (count != 0u) {
-        u32 index = 0u;
-        do {
-            put(rt, frame.at(0x2A8u), 0u);
-            const u32 status = call(rt, ctx, 0x08C7A858u, {handle, record});
-            if (signed_of(status) < 0) {
-                put(rt, self, call(rt, ctx, 0x08B1830Cu, {status}));
-                break;
-            }
-            if (status == 0u) {
-                put(rt, self + 0x10u, index);
-                put(rt, self + 0x14u, 0u);
-                break;
-            }
-            // Two names are skipped without counting.
-            if (call(rt, ctx, guest::strcmp, {entry_name, 0x08CB4C0Cu}) == 0u) continue;
-            if (call(rt, ctx, guest::strcmp, {entry_name, 0x08CB4C10u}) == 0u) continue;
-            if (entries != 0u) {
-                const u32 entry = entries + index * 64u;
-                const u32 type = word(rt, record) & 0xF000u;
-                put(rt, entry, 0u);
-                if (type == 0x1000u) {
-                    put(rt, entry, 3u);
-                } else if (type == 0x2000u) {
-                    put(rt, entry, 1u);
-                }
-                const u32 size = word(rt, frame.at(0x158u));
-                put(rt, entry + 8u, size);
-                put(rt, entry + 4u, size);
-                call(rt, ctx, 0x08B7C830u, {entry + 0xCu, entry_name, 0x33u});
-                if (parse_values && word(rt, entry) != 3u) {
-                    put(rt, builder + 4u, 0x100u);
-                    put(rt, builder, frame.at(0x4Cu));
-                    put(rt, builder + 8u, 0u);
-                    put8(rt, frame.at(0x4Cu), 0u);
-                    call(rt, ctx, 0x08B1CBFCu, {builder, name});
-                    call(rt, ctx, 0x08B1CD8Cu, {builder, 0x08CB4C14u});
-                    call(rt, ctx, 0x08B1CD8Cu, {builder, entry + 0xCu});
-                    call(rt, ctx, 0x08B1837Cu, {parsed, word(rt, builder)});
-                    copy_words_121(rt, parsed, result, 15u);
-                    if (word(rt, result) != 0u) {
-                        put(rt, entry + 8u, 0u);
-                        put(rt, entry, 0u);
-                        put(rt, entry + 4u, 0u);
-                    } else {
-                        const u32 attributes = word(rt, result + 8u);
-                        const u32 parsed_size = word(rt, result + 0x10u);
-                        put(rt, entry, 1u);
-                        put(rt, entry + 8u, parsed_size);
-                        if ((attributes & 1u) != 0u) {
-                            const u32 parsed_value = word(rt, result + 0x18u);
-                            put(rt, entry, 2u);
-                            put(rt, entry + 4u, parsed_value);
-                        }
-                    }
-                }
-            }
-            ++index;
-        } while (index < count);
-    }
-    call(rt, ctx, 0x08C7A860u, {handle});
-    give(ctx, self);
-}
-
 // Static constructor / destructor entry of the array of 0x130-byte objects in [0x08D63C88, 0x08D68888): mode (argument 0) 1
 // constructs them and 0 destroys them in reverse, only for priority (argument 1) 0xFFFF.
 void func_08B187E4(Runtime &rt, AllegrexContext &ctx) {
@@ -357,7 +268,6 @@ GT_DECOMP(0x08B16BB0u, gt::game::st_08B166F8::func_08B16BB0, gt::ReturnKind::Wor
 GT_DECOMP(0x08B16DA4u, gt::game::st_08B166F8::func_08B16DA4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B17698u, gt::game::st_08B166F8::func_08B17698, gt::ReturnKind::Word);
 GT_DECOMP(0x08B17D00u, gt::game::st_08B166F8::func_08B17D00, gt::ReturnKind::Word);
-GT_DECOMP(0x08B18534u, gt::game::st_08B166F8::func_08B18534, gt::ReturnKind::Word);
 GT_DECOMP(0x08B187E4u, gt::game::st_08B166F8::func_08B187E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B195ECu, gt::game::st_08B166F8::func_08B195EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1AC90u, gt::game::st_08B166F8::func_08B1AC90, gt::ReturnKind::Word);

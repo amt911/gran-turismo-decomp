@@ -8,41 +8,6 @@ namespace st_08B904D8 {
 
 using namespace gt::game::structured;
 
-// reserve(vector, count) for 16-byte elements (begin, end, capacity end): moves the elements to a new block of `count` if the
-// capacity is smaller. More than 0x0FFFFFFF elements raises the length error.
-void func_08B904D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (0x0FFFFFFFu < count) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08C9F59Cu});  // throws
-        return;
-    }
-    const u32 begin = word(rt, self);
-    if (static_cast<u32>(signed_of(word(rt, self + 8u) - begin) >> 4) >= count) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 end = word(rt, self + 4u);
-    const u32 used = static_cast<u32>(signed_of(end - begin) >> 4);
-    u32 block = 0u;
-    u32 bytes = 0u;
-    if (count != 0u) {
-        bytes = count * 16u;
-        block = call(rt, ctx, guest::malloc, {bytes});
-    }
-    call(rt, ctx, 0x08B9045Cu, {begin, end, block, frame.at(0u)});
-    const u32 old_begin = word(rt, self);
-    const u32 old_end = word(rt, self + 4u);
-    call(rt, ctx, 0x08B8FE44u, {old_begin, old_end, frame.at(1u)});
-    const u32 old_block = word(rt, self);
-    if (old_block != 0u) call(rt, ctx, guest::free, {old_block});
-    put(rt, self + 8u, block + bytes);
-    put(rt, self + 4u, block + used * 16u);
-    put(rt, self, block);
-    give(ctx, block + used * 16u);
-}
-
 // Heap push (sift up) of (float key, signed tag) pairs: from index `hole` towards `top`, parents smaller than *value move
 // down, then *value is stored. Arguments: base, hole, top, value.
 void func_08B92790(Runtime &rt, AllegrexContext &ctx) {
@@ -223,7 +188,6 @@ void func_08B943A0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B904D8
 } // namespace gt::game
 
-GT_DECOMP(0x08B904D8u, gt::game::st_08B904D8::func_08B904D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B92790u, gt::game::st_08B904D8::func_08B92790, gt::ReturnKind::Word);
 GT_DECOMP(0x08B92850u, gt::game::st_08B904D8::func_08B92850, gt::ReturnKind::Word);
 GT_DECOMP(0x08B92E58u, gt::game::st_08B904D8::func_08B92E58, gt::ReturnKind::Word);

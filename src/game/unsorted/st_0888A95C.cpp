@@ -37,37 +37,6 @@ void func_0888B5CC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0u)});
 }
 
-// Builds an 0x13 record with a 64-bit tick count and a millisecond duration (a3 / 1000.0f), converts the ticks to seconds through 0x08B6EF68 and
-// posts the record via 0x088936A4(word(self+0x18)).
-void func_0888B980(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 low = argument(ctx, 1);
-    const u32 high = argument(ctx, 2);
-    const s32 milliseconds = signed_of(argument(ctx, 3));
-    const u32 extra = argument(ctx, 4);
-    GuestFrame frame(ctx, 0xB0u);
-    const float length = static_cast<float>(milliseconds) / 1000.0f;
-    const u32 source = word(rt, self + 4u);
-    put(rt, frame.at(0x10u), extra);
-    put(rt, frame.at(0xCu), high);
-    put(rt, frame.at(8u), low);
-    put(rt, frame.at(0u), 0x13u);
-    put_float(rt, frame.at(0x14u), length);
-    const GuestResult count = call_full(rt, ctx, 0x088D9C70u, {source, low, high, static_cast<u32>(milliseconds), extra});
-    float ticks;
-    if (static_cast<s32>(call(rt, ctx, 0x08B6EE4Cu, {count.v0, count.v1, 0u, 0u})) > 0) {
-        ticks = call_float(rt, ctx, 0x08B6EF68u, {count.v0, count.v1});
-    } else {
-        const u32 half_low = count.v0 >> 1 | count.v1 << 31;
-        const u32 half_high = count.v1 >> 1;
-        ticks = call_float(rt, ctx, 0x08B6EF68u, {half_low, half_high}) * 2.0f;
-    }
-    const float seconds = ticks / 1000.0f;
-    const u32 sink = word(rt, self + 0x18u);
-    put_float(rt, frame.at(0x18u), seconds);
-    call(rt, ctx, 0x088936A4u, {sink, frame.at(0u)});
-}
-
 // Calls 0x088D7744(word(self+4), 1), then posts a record {0x15, first at +8, second at +0xC} through 0x088936A4(word(self+0x18)).
 void func_0888BA60(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -169,7 +138,6 @@ void func_0888D20C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x0888A95Cu, gt::game::st_0888A95C::func_0888A95C, gt::ReturnKind::Word);
 GT_DECOMP(0x0888B5CCu, gt::game::st_0888A95C::func_0888B5CC, gt::ReturnKind::Word);
-GT_DECOMP(0x0888B980u, gt::game::st_0888A95C::func_0888B980, gt::ReturnKind::Word);
 GT_DECOMP(0x0888BA60u, gt::game::st_0888A95C::func_0888BA60, gt::ReturnKind::Word);
 GT_DECOMP(0x0888BF70u, gt::game::st_0888A95C::func_0888BF70, gt::ReturnKind::Word);
 GT_DECOMP(0x0888CFCCu, gt::game::st_0888A95C::func_0888CFCC, gt::ReturnKind::Word);

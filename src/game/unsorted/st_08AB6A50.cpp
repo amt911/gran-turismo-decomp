@@ -73,34 +73,6 @@ void func_08AB70EC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C3BBB8u, {vector, end, element});
 }
 
-// Compares the string at self + 0x14 with the one 0x08AB7004 gives for self, and formats a message into `output`:
-// 0x08CB428C with both strings when they differ, 0x08CB42A0 with one when they are equal.
-void func_08AB7260(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08AB7004u, {frame.at(0xCu), self});
-    const u32 current = word(rt, self + 0x14u);
-    const u32 other = word(rt, frame.at(0xCu));
-    const u32 current_length = word(rt, current - 0xCu);
-    const u32 other_length = word(rt, other - 0xCu);
-    const u32 shorter = other_length < current_length ? other_length : current_length;
-    u32 difference = current_length - other_length;
-    const u32 compared = call(rt, ctx, guest::memcmp, {current, other, shorter});
-    if (compared != 0u) difference = compared;
-    release_string_105(rt, ctx, other, frame.at(2u));
-    if (difference != 0u) {
-        call(rt, ctx, 0x08AB6F7Cu, {frame.at(8u), self});
-        const u32 value = word(rt, self + 0x14u);
-        call(rt, ctx, 0x08A767ECu, {output, 0x08CB428Cu, word(rt, frame.at(8u)), value});
-        release_string_105(rt, ctx, word(rt, frame.at(8u)), frame.at(1u));
-    } else {
-        call(rt, ctx, 0x08AB6F7Cu, {frame.at(4u), self});
-        call(rt, ctx, 0x08A767ECu, {output, 0x08CB42A0u, word(rt, frame.at(4u))});
-        release_string_105(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-    }
-}
-
 // Sets the 32-byte record and 4-byte tag of `key` in a table of up to 32 entries of 0xA4 bytes (count at +0x1480),
 // adding the entry when it is new. Returns 1, or 0 when the table is full.
 void func_08AB8104(Runtime &rt, AllegrexContext &ctx) {
@@ -394,7 +366,6 @@ void func_08AC0F08(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08AB6A50u, gt::game::st_08AB6A50::func_08AB6A50, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08AB70ECu, gt::game::st_08AB6A50::func_08AB70EC, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB7260u, gt::game::st_08AB6A50::func_08AB7260, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB8104u, gt::game::st_08AB6A50::func_08AB8104, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB930Cu, gt::game::st_08AB6A50::func_08AB930C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB9D48u, gt::game::st_08AB6A50::func_08AB9D48, gt::ReturnKind::Word);

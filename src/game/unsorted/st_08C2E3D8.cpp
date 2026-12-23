@@ -218,37 +218,6 @@ void func_08C2F6A4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {shared});
 }
 
-// Inserts a new node with the text of `holder` next to `node` in the list of `owner` and returns it. `left` is forced by
-// `force`, by the end node, or by the text comparing lower. Arguments: owner, force, node, holder.
-void func_08C2FC7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 force = argument(ctx, 1);
-    const u32 node = argument(ctx, 2);
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 end = owner + 4u;
-    u32 left = 1u;
-    if (force == 0u && node != end) {
-        const u32 text = word(rt, holder);
-        const u32 other = word(rt, node + 0x10u);
-        const u32 length = word(rt, text - 0xCu);
-        const u32 other_length = word(rt, other - 0xCu);
-        const u32 shorter = other_length < length ? other_length : length;
-        u32 order = call(rt, ctx, guest::memcmp, {text, other, shorter});
-        if (order == 0u) order = length - other_length;
-        if (signed_of(order) >= 0) left = 0u;
-    }
-    const u32 made = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    const u32 value = made + 0x10u;
-    if (value != 0u) {
-        call(rt, ctx, 0x08B88F44u, {value, holder});
-        put(rt, value + 4u, word(rt, holder + 4u));
-    }
-    call(rt, ctx, 0x08B5F2B8u, {left, made, node, end});
-    put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
-    give(ctx, made);
-}
-
 // Releases the library strings held in the 4-byte entries [first, last).
 void func_08C309E8(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = argument(ctx, 0);
@@ -333,6 +302,5 @@ GT_DECOMP(0x08C2EA68u, gt::game::st_08C2E3D8::func_08C2EA68, gt::ReturnKind::Wor
 GT_DECOMP(0x08C2ECE8u, gt::game::st_08C2E3D8::func_08C2ECE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2EDC4u, gt::game::st_08C2E3D8::func_08C2EDC4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2F6A4u, gt::game::st_08C2E3D8::func_08C2F6A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2FC7Cu, gt::game::st_08C2E3D8::func_08C2FC7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C309E8u, gt::game::st_08C2E3D8::func_08C309E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C32D1Cu, gt::game::st_08C2E3D8::func_08C32D1C, gt::ReturnKind::Word);

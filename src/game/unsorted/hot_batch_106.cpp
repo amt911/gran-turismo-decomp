@@ -35,6 +35,8 @@ inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContex
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
 inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
+// The value `lui` leaves for an address built by a relocated lui/addiu (or lui/load/store) pair: the high half, rounded up when the low half is negative.
+inline constexpr std::uint32_t lui_of(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
 inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
@@ -62,6 +64,124 @@ void func_08B565F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = ctx.gpr[4];
     put(rt, kGuFlags, ctx.gpr[2]);
     tail_call(ctx, 0x08B56530u, {kGuCommandBlock});
+}
+
+// func_08B53898(prim, uv_matrix, count, uvs): takes count 16-byte vertices from the top of the state block's vertex area
+// (+0x60 moves down), each one's texture coordinates are (u, v) of `uvs` (8 bytes each) transformed by two rows of
+// uv_matrix (12-byte stride: vdot.t with C100 and C010, z = the float at +0x2C4, the last lane 0 / 1), written with
+// svl / svr; then the GE commands BASE, VADDR, VTYPE 0x19C and PRIM(prim & 7, count) go to the display list. count 0
+// does nothing.
+void func_08B53898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    namespace v = gt::vfpu;
+    const std::uint32_t prim = ctx.gpr[4], uv_matrix = ctx.gpr[5], count = ctx.gpr[6];
+    std::uint32_t uvs = ctx.gpr[7];
+    ctx.gpr[9] = count;
+    ctx.gpr[6] = prim;  // the beqz's delay slot
+    if (count == 0u) return;
+    ctx.gpr[8] = lui_of(kGuState);
+    ctx.gpr[2] = kGuState;
+    ctx.gpr[4] = word(rt, kGuState + 0x60u);
+    ctx.gpr[3] = count << 4;
+    const std::uint32_t vertices = ctx.gpr[4] - ctx.gpr[3];
+    ctx.gpr[10] = vertices;
+    put(rt, kGuState + 0x60u, vertices);
+    v::unary(ctx, 0u, 0x01u, 0x00u, 4u);              // vmov.q C010, C000
+    v::load_scalar(rt, ctx, 0x02u, kGuState + 0x2C4u); // lv.s S020
+    v::load_scalar(rt, ctx, 0x00u, uv_matrix);
+    v::load_scalar(rt, ctx, 0x20u, uv_matrix + 0xCu);
+    v::load_scalar(rt, ctx, 0x40u, uv_matrix + 0x18u);
+    v::vector_init(ctx, 0x62u, 1u, false);             // vzero.s S023
+    v::load_scalar(rt, ctx, 0x01u, uv_matrix + 4u);
+    v::vector_init(ctx, 0x43u, 1u, true);              // vone.s S032
+    v::load_scalar(rt, ctx, 0x21u, uv_matrix + 0x10u);
+    v::load_scalar(rt, ctx, 0x41u, uv_matrix + 0x1Cu);
+    v::unary(ctx, 0u, 0x04u, 0x00u, 4u);              // vmov.q C100, C000 (the blez's delay slot)
+    if (static_cast<std::int32_t>(count) > 0) {
+        ctx.gpr[2] = vertices;
+        ctx.gpr[3] = 0u;
+        do {
+            v::unary(ctx, 0u, 0x00u, 0x03u, 4u);      // vmov.q C000, C030
+            v::load_scalar(rt, ctx, 0x00u, uvs);
+            v::load_scalar(rt, ctx, 0x20u, uvs + 4u);
+            ctx.gpr[3] += 1u;
+            uvs += 8u;
+            v::unary(ctx, 0u, 0x03u, 0x00u, 4u);      // vmov.q C030, C000
+            v::dot(ctx, 0x22u, 0x04u, 0x03u, 3u);     // vdot.t S021, C100, C030
+            v::dot(ctx, 0x42u, 0x01u, 0x03u, 3u);     // vdot.t S022, C010, C030
+            v::store_quad_left(rt, ctx, 0x02u, ctx.gpr[2] + 0xCu);
+            v::store_quad_right(rt, ctx, 0x02u, ctx.gpr[2]);
+            ctx.gpr[2] += 0x10u;  // the bne's delay slot
+        } while (count != ctx.gpr[3]);
+    }
+    ctx.gpr[7] = uvs;
+    ctx.gpr[8] = kGuState;
+    const std::uint32_t list = word(rt, kGuListPointer);
+    ctx.gpr[7] = list;
+    ctx.gpr[4] = 0x10000000u | ((vertices >> 24) & 0xFFu) << 16;
+    ctx.gpr[5] = 0x01000000u | (vertices & 0x00FFFFFFu);
+    ctx.gpr[6] = 0x12000000u | 0x19Cu;
+    ctx.gpr[3] = 0x04000000u | (prim & 7u) << 16 | (count & 0xFFFFu);
+    ctx.gpr[2] = list + 0x10u;
+    put(rt, list, ctx.gpr[4]);
+    put(rt, list + 4u, ctx.gpr[5]);
+    put(rt, list + 8u, ctx.gpr[6]);
+    put(rt, list + 0xCu, ctx.gpr[3]);
+    put(rt, kGuListPointer, ctx.gpr[2]);
+}
+
+// func_08B55218(f12..f19): saves VFPU M400 in a frame; C400 = (f12..f15 as C010) x (the vector at the state block's
+// +0x170, prefix X, Y, X, Y) + (+0x180, same prefix); func_08B59118(state, 0xBFD) runs with (f16..f19) turned into
+// 16.16 integers (vf2in 16, in the jal's delay slot); both results are packed to halfwords (vi2s), four of their words
+// go to a1 / a2 / a3 / t0 (mfv), M400 is restored and it tail-calls func_08B552EC.
+void func_08B55218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    namespace v = gt::vfpu;
+    using B = v::Binary;
+    {
+        GuestFrame frame(ctx, 0x50u);
+        ctx.gpr[10] = std::bit_cast<std::uint32_t>(ctx.fpr[12]);
+        ctx.gpr[11] = std::bit_cast<std::uint32_t>(ctx.fpr[13]);
+        ctx.gpr[12] = std::bit_cast<std::uint32_t>(ctx.fpr[14]);
+        ctx.gpr[13] = std::bit_cast<std::uint32_t>(ctx.fpr[15]);
+        v::move_to(ctx, ctx.gpr[10], 0x01u);
+        v::move_to(ctx, ctx.gpr[11], 0x21u);
+        v::move_to(ctx, ctx.gpr[12], 0x41u);
+        v::move_to(ctx, ctx.gpr[13], 0x61u);
+        ctx.gpr[6] = std::bit_cast<std::uint32_t>(ctx.fpr[16]);
+        v::store_quad(rt, ctx, 0x13u, frame.at(0x40u));   // sv.q C430
+        ctx.gpr[7] = std::bit_cast<std::uint32_t>(ctx.fpr[17]);
+        ctx.gpr[8] = std::bit_cast<std::uint32_t>(ctx.fpr[18]);
+        v::store_quad(rt, ctx, 0x12u, frame.at(0x30u));   // sv.q C420
+        ctx.gpr[9] = std::bit_cast<std::uint32_t>(ctx.fpr[19]);
+        v::store_quad(rt, ctx, 0x11u, frame.at(0x20u));   // sv.q C410
+        v::store_quad(rt, ctx, 0x10u, frame.at(0x10u));   // sv.q C400
+        v::load_quad(rt, ctx, 0x10u, kGuState + 0x170u);  // lv.q C400
+        v::load_quad(rt, ctx, 0x00u, kGuState + 0x180u);  // lv.q C000
+        v::prefix(ctx, 1u, 0x44u);                         // vpfxt X, Y, X, Y
+        v::binary(ctx, B::Mul, 0x10u, 0x01u, 0x10u, 4u);   // vmul.q C400, C010, C400
+        v::move_to(ctx, ctx.gpr[6], 0x01u);
+        v::move_to(ctx, ctx.gpr[7], 0x21u);
+        v::move_to(ctx, ctx.gpr[8], 0x41u);
+        v::move_to(ctx, ctx.gpr[9], 0x61u);
+        v::prefix(ctx, 1u, 0x44u);                         // vpfxt X, Y, X, Y
+        v::binary(ctx, B::Add, 0x10u, 0x10u, 0x00u, 4u);   // vadd.q C400, C400, C000
+        v::float_to_int(ctx, 16u, 0x11u, 0x01u, 16u, 4u);  // vf2in.q C410, C010, 16 (the jal's delay slot)
+        (void)call_set(rt, ctx, 0x08B59118u, {kGuState, 0xBFDu});
+        ctx.gpr[4] = kGuState;
+        v::pack_ints(ctx, 3u, 0x11u, 0x11u, 4u);           // vi2s.q C410, C410
+        v::float_to_int(ctx, 16u, 0x10u, 0x10u, 16u, 4u);  // vf2in.q C400, C400, 16
+        v::unary(ctx, 0u, 0x13u, 0x11u, 4u);               // vmov.q C430, C410
+        ctx.gpr[7] = ctx.vfpu_scalar_bits(0x11u);          // mfv a3, S410
+        ctx.gpr[8] = ctx.vfpu_scalar_bits(0x33u);          // mfv t0, S431
+        v::pack_ints(ctx, 3u, 0x10u, 0x10u, 4u);           // vi2s.q C400, C400
+        v::load_quad(rt, ctx, 0x13u, frame.at(0x40u));
+        v::load_quad(rt, ctx, 0x11u, frame.at(0x20u));
+        v::unary(ctx, 0u, 0x12u, 0x10u, 4u);               // vmov.q C420, C400
+        ctx.gpr[5] = ctx.vfpu_scalar_bits(0x10u);          // mfv a1, S400
+        v::load_quad(rt, ctx, 0x10u, frame.at(0x10u));
+        ctx.gpr[6] = ctx.vfpu_scalar_bits(0x32u);          // mfv a2, S421
+        v::load_quad(rt, ctx, 0x12u, frame.at(0x30u));
+    }
+    tail_call(ctx, 0x08B552ECu, {});
 }
 
 // The end both paths of func_08B53D2C share: BASE, VADDR, VTYPE and PRIM(prim & 7, count) for `vertices` go to the
@@ -372,6 +492,8 @@ void func_08BABCB0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
 // HOT106REGS
 HOT106(0x08B565F8u, func_08B565F8, Word);
+HOT106(0x08B53898u, func_08B53898, Word);
+HOT106(0x08B55218u, func_08B55218, Word);
 HOT106(0x08B57AB8u, func_08B57AB8, Word);
 HOT106(0x08B53978u, func_08B53978, Word);
 HOT106(0x089641DCu, func_089641DC, Word);

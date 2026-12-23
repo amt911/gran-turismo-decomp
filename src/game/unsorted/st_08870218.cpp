@@ -43,102 +43,6 @@ void func_08870218(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
-// Rotates the object at self+0xC by three angles in degrees (f13, then f14, then f12) and puts back its four floats at +0x30.
-void func_0887051C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float angle_12 = float_argument(ctx, 0);
-    const float angle_13 = float_argument(ctx, 1);
-    const float angle_14 = float_argument(ctx, 2);
-    const float radians_per_degree = float_of(0x3C8EFA35u);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = word(rt, self + 0xCu);
-    const u32 x = word(rt, object + 0x30u);
-    const u32 y = word(rt, object + 0x34u);
-    const u32 z = word(rt, object + 0x38u);
-    const u32 w = word(rt, object + 0x3Cu);
-    call(rt, ctx, 0x08B4F174u, {object}, {angle_13 * radians_per_degree});
-    call(rt, ctx, 0x08B4F47Cu, {word(rt, self + 0xCu)}, {angle_14 * radians_per_degree});
-    call(rt, ctx, 0x08B4F2E4u, {word(rt, self + 0xCu)}, {angle_12 * radians_per_degree});
-    const u32 target = word(rt, self + 0xCu);
-    put(rt, target + 0x30u, x);
-    put(rt, target + 0x34u, y);
-    put(rt, target + 0x38u, z);
-    put(rt, target + 0x3Cu, w);
-    give(ctx, target);
-}
-
-// Per-frame update of the record at self+0xC with the owner at self+8: applies its three pending values and its pending block,
-// then advances the angle at record+0x90 by (object's virtual +0x1C) * 0x0886B0F8(owner) * record[0x94] and rotates by it.
-void func_088705D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 record = word(rt, self + 0xCu);
-    const u32 owner = word(rt, self + 8u);
-    const u32 values = frame.at(0u);
-    for (u32 i = 0u; i < 3u; ++i) {
-        const u32 entry = record + 0xCu * i;
-        if (u8_at(rt, entry + 0x98u) == 0u) continue;
-        const u32 name = word(rt, entry + 0xA0u);
-        float value = float_at(rt, entry + 0x9Cu);
-        if (call(rt, ctx, 0x0886CBE8u, {owner, values, name}) != 0u) value = value + float_at(rt, values + 0x30u + 4u * i);
-        put_float(rt, record + 0x30u + 4u * i, value);
-        put8(rt, entry + 0x98u, 0u);
-    }
-    const u32 text = word(rt, record + 0x88u);
-    if (word(rt, text - 0xCu) != 0u) {
-        const u32 block = frame.at(0x40u);
-        if (call(rt, ctx, 0x0886CBE8u, {owner, block, text}) != 0u) {
-            if (u8_at(rt, record + 0x8Cu) != 0u) {
-                const u32 x = word(rt, block + 0x30u);
-                const u32 y = word(rt, block + 0x34u);
-                const u32 z = word(rt, block + 0x38u);
-                const u32 w = word(rt, block + 0x3Cu);
-                put(rt, record + 0x30u, x);
-                put(rt, record + 0x34u, y);
-                put(rt, record + 0x38u, z);
-                put(rt, record + 0x3Cu, w);
-                call(rt, ctx, 0x08B4E9D4u, {record, record + 0x40u});
-            } else {
-                call(rt, ctx, 0x08B4E9CCu, {record, block, record + 0x40u});
-            }
-        }
-    }
-    const float step = call_float(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object});
-    const float factor = call_float(rt, ctx, 0x0886B0F8u, {word(rt, self + 8u)});
-    const float amount = psp_mul(step, factor);
-    give(ctx, self + 0xCu);
-    const u32 current = word(rt, self + 0xCu);
-    const float rate = float_at(rt, current + 0x94u);
-    float angle = float_at(rt, current + 0x90u);
-    if (!(rate == 0.0f)) {
-        angle = angle + psp_mul(amount, rate);
-        put_float(rt, current + 0x90u, angle);
-        if (angle <= -180.0f) {
-            do {
-                angle = angle + 360.0f;
-            } while (angle <= -180.0f);
-            put_float(rt, current + 0x90u, angle);
-        }
-        if (180.0f < angle) {
-            do {
-                angle = angle - 360.0f;
-            } while (180.0f < angle);
-            put_float(rt, current + 0x90u, angle);
-        }
-    }
-    if (angle == 0.0f) return;
-    const u32 x = word(rt, current + 0x30u);
-    const u32 y = word(rt, current + 0x34u);
-    const u32 z = word(rt, current + 0x38u);
-    const u32 w = word(rt, current + 0x3Cu);
-    call(rt, ctx, 0x08B4F174u, {current}, {float_at(rt, current + 0x90u) * float_of(0x3C8EFA35u)});
-    put(rt, current + 0x30u, x);
-    put(rt, current + 0x34u, y);
-    put(rt, current + 0x38u, z);
-    put(rt, current + 0x3Cu, w);
-}
-
 // Destructor of a node: releases the object at self+0x10 (virtual +0, with the one at self+0xC), clears both links and continues
 // in the base destructor 0x08B64654.
 void func_08871338(Runtime &rt, AllegrexContext &ctx) {
@@ -200,30 +104,6 @@ void func_088713A4(Runtime &rt, AllegrexContext &ctx) {
     }
     give(ctx, table);
     tail_call(ctx, target, {child});
-}
-
-// Passes three sums of floats of the object at self+0xC, each converted by 0x08B70F28, to 0x08B96B54 on the output (a1) under
-// the keys 0x08C9F858, 0x08C9F868 and 0x08C9F878.
-void func_08871614(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    u32 low = 0u;
-    u32 high = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 source = word(rt, self + 0xCu);
-        const float x = float_at(rt, source + 4u) + float_at(rt, source + 0x1Cu);
-        const float y = float_at(rt, source + 0x28u) + float_at(rt, source + 0x40u);
-        const float z = float_at(rt, source + 0x4Cu) + float_at(rt, source + 0x64u);
-        const GuestResult first = call_full(rt, ctx, 0x08B70F28u, {}, {x});
-        call(rt, ctx, 0x08B96B54u, {output, 0x08C9F858u, first.v0, first.v1});
-        const GuestResult second = call_full(rt, ctx, 0x08B70F28u, {}, {y});
-        call(rt, ctx, 0x08B96B54u, {output, 0x08C9F868u, second.v0, second.v1});
-        const GuestResult third = call_full(rt, ctx, 0x08B70F28u, {}, {z});
-        low = third.v0;
-        high = third.v1;
-    }
-    tail_call(ctx, 0x08B96B54u, {output, 0x08C9F878u, low, high});
 }
 
 // Initialises the node in the slot at a0: gives it a new 0x70-byte object of three parts, and sets up once the shared static
@@ -407,11 +287,8 @@ void func_08873FA4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08870218u, gt::game::st_08870218::func_08870218, gt::ReturnKind::Word);
-GT_DECOMP(0x0887051Cu, gt::game::st_08870218::func_0887051C, gt::ReturnKind::Word);
-GT_DECOMP(0x088705D4u, gt::game::st_08870218::func_088705D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08871338u, gt::game::st_08870218::func_08871338, gt::ReturnKind::Word);
 GT_DECOMP(0x088713A4u, gt::game::st_08870218::func_088713A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08871614u, gt::game::st_08870218::func_08871614, gt::ReturnKind::Word);
 GT_DECOMP(0x08871908u, gt::game::st_08870218::func_08871908, gt::ReturnKind::Word);
 GT_DECOMP(0x08872150u, gt::game::st_08870218::func_08872150, gt::ReturnKind::Word);
 GT_DECOMP(0x088726B8u, gt::game::st_08870218::func_088726B8, gt::ReturnKind::Word);

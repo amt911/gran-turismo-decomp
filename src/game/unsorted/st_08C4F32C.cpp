@@ -51,40 +51,6 @@ static u32 scaled_to_unsigned_208(float scale, u32 factor) {
 
 } // namespace
 
-// reserve(vector {begin, end, capacity end}, wanted) for 16-byte elements: moves them to new storage when the capacity is
-// below `wanted`; more than 0x0FFFFFFF elements raises the length error.
-void func_08C4F32C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 wanted = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (0x0FFFFFFFu < wanted) call(rt, ctx, 0x08B5ADDCu, {0x08CB538Cu});
-    const u32 begin = word(rt, vector);
-    const u32 capacity = static_cast<u32>(signed_of(word(rt, vector + 8u) - begin) >> 4);
-    if (!(capacity < wanted)) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 end = word(rt, vector + 4u);
-    const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
-    u32 storage = 0u;
-    u32 bytes = 0u;
-    if (wanted != 0u) {
-        bytes = wanted * 16u;
-        storage = call(rt, ctx, guest::malloc, {bytes});
-    }
-    call(rt, ctx, 0x08C4F268u, {begin, end, storage, frame.at(0u)});
-    const u32 old_begin = word(rt, vector);
-    const u32 old_end = word(rt, vector + 4u);
-    call(rt, ctx, 0x08C4F218u, {old_begin, old_end, frame.at(1u)});
-    const u32 old_storage = word(rt, vector);
-    if (old_storage != 0u) call(rt, ctx, guest::free, {old_storage});
-    const u32 new_end = storage + size * 16u;
-    put(rt, vector + 8u, storage + bytes);
-    put(rt, vector + 4u, new_end);
-    put(rt, vector, storage);
-    give(ctx, new_end);
-}
-
 // filter.accepts(subject): looks up a value for the subject (0x08B1AC1C) and returns the flag at +0x14 when it lies in one of
 // the [low, high] ranges of the vector at +8, the flag inverted when in none; 0 when there is no value.
 void func_08C4F70C(Runtime &rt, AllegrexContext &ctx) {
@@ -130,34 +96,6 @@ void func_08C4FC50(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// The same walk over a ring: (object, count, source, visitor, bounds {limit, span}). Positions at or past `limit` are moved
-// up by `span`, both for the index and for the chosen value passed to visitor(object, position, target).
-void func_08C4FD6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 visitor = argument(ctx, 3);
-    const u32 bounds = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 span = word(rt, bounds + 4u);
-    const u32 limit = word(rt, bounds);
-    const u32 linear_count = count < limit ? count : count - span;
-    const u32 rounds = linear_count - 1u;
-    if (rounds == 0u) {
-        give(ctx, count - span);
-        return;
-    }
-    u32 second_argument = linear_count;  // a1 as the source function finds it: afterwards, what the visitor left there
-    for (u32 index = rounds; index != 0u; --index) {
-        const u32 position = wrapped_208(index, limit, span);
-        const float scale = call_float(rt, ctx, 0x08B1EF70u, {source, second_argument});
-        const u32 chosen = scaled_to_unsigned_208(scale, index + 1u);
-        call(rt, ctx, visitor, {object, position, wrapped_208(chosen, limit, span)});
-        second_argument = argument(ctx, 1);
-    }
-    give(ctx, 0u < limit ? 1u : 0u);
-}
-
 // decrypt(data, length, stream_a, stream_b): in place, whole big-endian words first and then single bytes, each one
 // (value ^ 0x08B1EEF0(stream_a)) - 0x08B3A37C(stream_b).
 void func_08C4FF60(Runtime &rt, AllegrexContext &ctx) {
@@ -184,75 +122,6 @@ void func_08C4FF60(Runtime &rt, AllegrexContext &ctx) {
         put8(rt, cursor, (value ^ mask) - step);
         ++cursor;
     } while (end != cursor);
-}
-
-// visit(object, count, source, visitor): first draws a temporary table of count - 1 halfwords from the source, then calls
-// visitor(object, index, table[index - 1]) for index 1 .. count - 1 and frees the table.
-void func_08C50034(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 visitor = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 size = count - 1u;
-    u32 bytes = 0u;
-    u32 table = 0u;
-    if (size != 0u) {
-        bytes = size * 2u;
-        table = call(rt, ctx, guest::malloc, {bytes});
-    }
-    put16(rt, frame.at(2u), 0u);
-    call(rt, ctx, 0x08C4FD44u, {table, size, frame.at(2u), frame.at(1u)});
-    const u32 table_end = bytes + table;
-    fill_table_208(rt, ctx, table, size, source, count);
-    give(ctx, count < 2u ? 1u : 0u);
-    if (!(count < 2u)) {
-        u32 entry = table;
-        for (u32 index = 1u; index != count; ++index, entry += 2u) {
-            const u32 value = u16_at(rt, entry);
-            give(ctx, entry);
-            call(rt, ctx, visitor, {object, index, value});
-        }
-    }
-    call(rt, ctx, 0x08C4FC40u, {table, table_end, frame.at(0u)});
-    if (table != 0u) call(rt, ctx, guest::free, {table});
-}
-
-// The table walk of 0x08C50034 over a ring: (object, count, source, visitor, bounds {limit, span}); index and table value at
-// or past `limit` are moved up by `span` before visitor(object, position, target).
-void func_08C501E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 visitor = argument(ctx, 3);
-    const u32 bounds = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 limit = word(rt, bounds);
-    const u32 span = word(rt, bounds + 4u);
-    const u32 linear_count = count < limit ? count : count - span;
-    const u32 size = linear_count - 1u;
-    u32 bytes = 0u;
-    u32 table = 0u;
-    if (size != 0u) {
-        bytes = size * 2u;
-        table = call(rt, ctx, guest::malloc, {bytes});
-    }
-    put16(rt, frame.at(2u), 0u);
-    call(rt, ctx, 0x08C4FD44u, {table, size, frame.at(2u), frame.at(1u)});
-    const u32 table_end = bytes + table;
-    fill_table_208(rt, ctx, table, size, source, linear_count);
-    give(ctx, linear_count < 2u ? 1u : 0u);
-    if (!(linear_count < 2u)) {
-        u32 entry = table;
-        for (u32 index = 1u; index != linear_count; ++index, entry += 2u) {
-            const u32 value = u16_at(rt, entry);
-            const u32 position = wrapped_208(index, limit, span);
-            give(ctx, value + span);
-            call(rt, ctx, visitor, {object, position, wrapped_208(value, limit, span)});
-        }
-    }
-    call(rt, ctx, 0x08C4FC40u, {table, table_end, frame.at(0u)});
-    if (table != 0u) call(rt, ctx, guest::free, {table});
 }
 
 // uninitialized_copy(first, last, destination) of 16-byte records {string data, length, two bytes, word}; returns the end of
@@ -349,13 +218,9 @@ void func_08C51360(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C4F32C
 } // namespace gt::game
 
-GT_DECOMP(0x08C4F32Cu, gt::game::st_08C4F32C::func_08C4F32C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4F70Cu, gt::game::st_08C4F32C::func_08C4F70C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4FC50u, gt::game::st_08C4F32C::func_08C4FC50, gt::ReturnKind::Word);
-GT_DECOMP(0x08C4FD6Cu, gt::game::st_08C4F32C::func_08C4FD6C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4FF60u, gt::game::st_08C4F32C::func_08C4FF60, gt::ReturnKind::Word);
-GT_DECOMP(0x08C50034u, gt::game::st_08C4F32C::func_08C50034, gt::ReturnKind::Word);
-GT_DECOMP(0x08C501E0u, gt::game::st_08C4F32C::func_08C501E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C50794u, gt::game::st_08C4F32C::func_08C50794, gt::ReturnKind::Word);
 GT_DECOMP(0x08C50DA8u, gt::game::st_08C4F32C::func_08C50DA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C51360u, gt::game::st_08C4F32C::func_08C51360, gt::ReturnKind::Word);

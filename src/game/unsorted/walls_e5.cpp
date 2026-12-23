@@ -190,6 +190,185 @@ void func_088D81C4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x088DD144 ----
+// Byte offset of a car's 760-byte record.
+u32 car_offset(u32 index) { return ((index << 7) - (index << 5) - index) << 3; }
+
+void func_088DD144(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    u32 kind_word = ctx.gpr[6];
+    const u32 hidden = ctx.gpr[7] & 0xFFu;
+    const u32 quiet = ctx.gpr[8] & 0xFFu;
+    GuestFrame frame(ctx, 0xA0u);
+    const float saved_f20 = ctx.fpr[20];
+    const u32 car = word(rt, self + 0xC0u) + car_offset(index);
+    call(rt, ctx, 0x088E7F1Cu, {car});
+    if (call(rt, ctx, 0x088E8920u, {car, hidden}) == 0u) return;
+
+    const u32 text = self + 4u;
+    u32 mode = call(rt, ctx, 0x088D6358u, {text});
+    const u32 entry = call(rt, ctx, 0x088F8D58u, {word(rt, self + 0x14Cu), index});
+    const u32 is_one = (word(rt, car + 0x1Cu) == 1u) ? 1u : 0u;
+    u32 flag = 1u;
+    if (call(rt, ctx, 0x088D62FCu, {text}) != 0u) {
+        flag = byte_at(rt, word(rt, self + 0x130u) + 0x18u) != 0u ? 1u : 0u;
+    }
+    if (is_one != 0u) {
+        const u32 extra = word(rt, self + 0x640u);
+        if (extra != 0u) {
+            const u32 low = call(rt, ctx, 0x088E4860u, {extra, index});
+            if ((low | ctx.gpr[3]) != 0u) flag = 1u;
+        }
+    }
+    const u32 info = frame.at(0x24u);
+    const u32 info2 = frame.at(0x30u);
+    call(rt, ctx, 0x088D2F9Cu, {info});
+    s32 laps = 0;
+    if (is_one == 0u || flag != 0u) {
+        mode = call(rt, ctx, 0x088D6358u, {text});
+        if (mode == 2u) {
+            const u32 answer = call(rt, ctx, 0x088D62FCu, {text});
+            mode = 2u;
+            if (answer == 1u) mode = call(rt, ctx, 0x088DB2C8u, {self, index}) == 0u ? 1u : 2u;
+        }
+        if (mode == 0u || mode == 10u || mode == 13u || mode == 14u) {
+            call(rt, ctx, 0x088E8A44u, {car, 1u});
+        } else if (mode == 2u) {
+            call(rt, ctx, 0x088E8A44u, {car, 3u});
+            kind_word = call(rt, ctx, 0x088E7F14u, {car});
+        } else {
+            call(rt, ctx, 0x088E8A44u, {car, 7u});
+        }
+        call(rt, ctx, 0x088D414Cu, {frame.at(0u), word(rt, self + 0x620u), kind_word, mode});
+        call(rt, ctx, 0x088D2FC8u, {info, frame.at(0u)});
+        laps = static_cast<s32>(word(rt, frame.at(0x40u)));
+        call(rt, ctx, 0x088E7FA4u, {car, info, info2});
+    } else {
+        call(rt, ctx, 0x088E7FECu, {car, info, info2});
+    }
+    call(rt, ctx, 0x088E8CC0u, {car});
+    put_byte(rt, word(rt, self + 0x598u) + (index << 3), 1u);
+    if (hidden == 0u) {
+        call_slot(rt, ctx, word(rt, self + 0x148u), 0x24u, {word(rt, self + 0x148u), index});
+    }
+    const u32 screen = word(rt, self + 0x130u);
+    const u32 cars = word(rt, self + 0xC0u);
+    const u32 view = word(rt, self + 0x148u);
+    const s32 other = static_cast<std::int8_t>(byte_at(rt, index + screen + 0x54u));
+    const u32 view_table = word(rt, view);
+    const u32 other_state = word(rt, car_offset(static_cast<u32>(other)) + cars + 0x1Cu);
+    const u32 pick = call(rt, ctx, 0x088DD0E4u, {self, index});
+    const u32 other_one = (other_state == 1u) ? 1u : 0u;
+    const u32 show = word(rt, view_table + 0x30u);
+    ctx.gpr[3] = show;
+    call(rt, ctx, show, {view, index, info, info2, other_one, pick, entry, word(rt, self + 0x5D0u)});
+
+    if (mode != 12u && laps > 0) {
+        // 0x088DD418 loads the speed into f12 for this method too: a float argument, whoever implements the slot.
+        const u32 board = word(rt, self + 0x14Cu);
+        const u32 board_table = word(rt, board);
+        const u32 lap_limit = word(rt, board_table + 0x34u);
+        const float shown_speed = float_at(rt, frame.at(0x3Cu));
+        ctx.gpr[3] = board_table;
+        const GuestResult asked = call_guest(rt, ctx, lap_limit, {board, index}, {shown_speed});
+        ctx.gpr[2] = asked.v0;
+        ctx.gpr[3] = asked.v1;
+        ctx.fpr[0] = asked.f0;
+        const s32 limit = static_cast<s32>(asked.v0);
+        if (0 < limit) laps = limit < laps ? limit : laps;
+        const float speed = psp_mul(static_cast<float>(laps), std::bit_cast<float>(0x3E8E38E4u));
+        const u32 target = word(rt, self + 0x148u);
+        const u32 table = word(rt, target);
+        const u32 function = word(rt, table + 0x44u);
+        ctx.gpr[3] = table;
+        ctx.gpr[2] = function;
+        const GuestResult result = call_guest(rt, ctx, function, {target, index}, {speed});
+        ctx.gpr[2] = result.v0;
+        ctx.gpr[3] = result.v1;
+        ctx.fpr[0] = result.f0;
+    }
+    const u32 found = call(rt, ctx, 0x088F8D58u, {word(rt, self + 0x14Cu), index});
+    if (found != 0u) put(rt, found + 0x10u, 0u);
+    u32 sound = word(rt, car + 0xCu);
+    call(rt, ctx, 0x088DA704u, {self, index});
+    call(rt, ctx, 0x088DA74Cu, {self, index});
+    if (static_cast<s32>(word(rt, car + 0x1FCu)) < -1) {
+        call_slot(rt, ctx, sound, 0x60u, {sound});
+        call(rt, ctx, 0x088DA964u, {self, index});
+    }
+    const u32 timer = word(rt, self + 0x618u);
+    const u32 clock = call(rt, ctx, 0x088FE518u, {word(rt, self + 0x14u)});
+    const float level = float_at(rt, frame.at(0x3Cu));
+    ctx.fpr[20] = level;
+    u32 running = 1u;
+    if (call(rt, ctx, 0x088D62FCu, {text}) != 1u) {
+        running = call(rt, ctx, 0x088D62FCu, {text}) == 2u ? 1u : 0u;
+    }
+    {
+        const GuestResult result = call_guest(rt, ctx, 0x088E9054u, {car, timer, clock, running}, {level});
+        ctx.gpr[2] = result.v0;
+        ctx.gpr[3] = result.v1;
+        ctx.fpr[0] = result.f0;
+    }
+    ctx.fpr[20] = saved_f20;
+
+    u32 panel = 0u;
+    if (hidden == 0u) {
+        call_slot(rt, ctx, word(rt, self + 0x14Cu), 0x08u, {word(rt, self + 0x14Cu), index});
+        const u32 overlay = word(rt, self + 0x5CCu);
+        if (overlay != 0u) {
+            call_slot(rt, ctx, overlay, 0x14u, {overlay, index});
+            panel = word(rt, self + 0x5CCu);
+        }
+    } else {
+        panel = word(rt, self + 0x5CCu);
+    }
+    if (panel != 0u) {
+        u32 state = call(rt, ctx, 0x088D4CB8u, {text});
+        const u32 target = call(rt, ctx, 0x088DA588u, {self, index});
+        if (is_one != 0u || target == 0u || call_slot(rt, ctx, target, 0x58u, {target}) == 0u) state = 0u;
+        const u32 overlay = word(rt, self + 0x5CCu);
+        call_slot(rt, ctx, overlay, 0x28u, {overlay, index, state});
+        const u32 again = word(rt, self + 0x5CCu);
+        call_slot(rt, ctx, again, 0x20u, {again, index});
+    }
+    const u32 clock_owner = word(rt, self + 0x14u);
+    const u32 count = call(rt, ctx, 0x088DAA84u, {self});
+    call(rt, ctx, 0x088E8C88u, {car, clock_owner, index, count});
+    if (call(rt, ctx, 0x088D5D34u, {text}) != 0xFFFFFFFFu) {
+        const u32 low = call(rt, ctx, 0x088D9C70u, {self});
+        const u32 high = ctx.gpr[3];
+        ctx.gpr[4] = car;
+        ctx.gpr[6] = low;
+        ctx.gpr[7] = high;
+        call(rt, ctx, 0x088E84B8u, {car, ctx.gpr[5], low, high});
+    }
+    const u32 marker = word(rt, self + 0x134u);
+    if (marker != 0u && hidden == 0u) {
+        const u32 table = word(rt, marker);
+        const u32 function = word(rt, table + 0x10u);
+        ctx.gpr[2] = table;
+        ctx.gpr[3] = function;
+        call(rt, ctx, function, {marker, index, is_one, word(rt, car + 0xCu), entry});
+    }
+    u32 driver = call(rt, ctx, 0x088DA588u, {self, index});
+    if (driver != 0u && call(rt, ctx, 0x088DC858u, {self, index}) == 0u &&
+        call_slot(rt, ctx, driver, 0x58u, {driver}) != 0u) {
+        const u32 audio = call(rt, ctx, 0x088CBFD4u, {});
+        call(rt, ctx, 0x088CB3A4u, {audio});
+    }
+    const u32 done = call(rt, ctx, 0x088DA0BCu, {self});
+    ctx.gpr[3] = quiet;
+    if (done == 0u) return;
+    if (quiet != 0u) return;
+    const u32 view_now = word(rt, self + 0x148u);
+    const u32 table = word(rt, view_now);
+    const u32 state_one = (word(rt, car + 0x1Cu) == 1u) ? 1u : 0u;
+    const u32 function = word(rt, table + 0x3Cu);
+    ctx.gpr[2] = table;
+    ctx.gpr[3] = function;
+    call(rt, ctx, function, {view_now, index, state_one, driver});
+}
 
 void func_08862438(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -589,6 +768,7 @@ void func_0897BC08(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 GT_DECOMP(0x088D81C4u, gt::game::walls_e5::func_088D81C4, gt::ReturnKind::Word);
+GT_DECOMP(0x088DD144u, gt::game::walls_e5::func_088DD144, gt::ReturnKind::Word);
 GT_DECOMP(0x08862438u, gt::game::walls_e5::func_08862438, gt::ReturnKind::Word);
 GT_DECOMP(0x08874C04u, gt::game::walls_e5::func_08874C04, gt::ReturnKind::Word);
 GT_DECOMP(0x0897BC08u, gt::game::walls_e5::func_0897BC08, gt::ReturnKind::Word);

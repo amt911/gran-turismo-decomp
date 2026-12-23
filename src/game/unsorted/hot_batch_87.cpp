@@ -596,6 +596,65 @@ void func_0881D450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x088A7548u, {record});
 }
 
+// func_08C4A4AC(this, n): a vector of 16-bit elements (this[0] = begin, this[4] = end, this[8] = end of the capacity) grown to hold n: a negative n only calls func_08B5ADDC(D_08CB4AEC) (the length error; the original goes on with a0 clobbered, read from the asm only).
+// With the capacity (this[2] - this[0]) >> 1 below n (unsigned) a new block is allocated (func_08B35DA0(2 n), nothing for n = 0), the elements are moved into it (func_08C499C0(begin, end, block, sp)), the old range is destroyed (func_08C499B0(this[0], this[1], sp + 1))
+// and the old block freed (func_08B35254(this[0]), when set); this[0] = block, this[4] = block + 2 size, this[8] = block + 2 n. v0 = block + 2 size (0 without growth).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): n < 0 (the `bgez a1` at 0x08C4A4CC calls func_08B5ADDC with the original going on with a0 clobbered), n = 0 (`beqz a1` at 0x08C4A508), a vector that already holds enough (the `beqz v0` at 0x08C4A4F4 returns 0) and a non-null old block (the free func_08B35254, `beqz a0` at 0x08C4A548) never ran: every compared case grew an empty vector.
+void func_08C4A4AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], count = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegs saved(ctx);
+    ctx.gpr[16] = self;
+    if (signed_of(count) < 0) {
+        ctx.gpr[4] = 0x08CB4AECu;
+        (void)call_keep(rt, ctx, 0x08B5ADDCu, {0x08CB4AECu});
+        return;
+    }
+    const std::uint32_t begin = word(rt, self), end_of_storage = word(rt, self + 8u);
+    ctx.gpr[17] = begin;
+    const std::uint32_t capacity = static_cast<std::uint32_t>(signed_of(end_of_storage - begin) >> 1);
+    const std::uint32_t grow = capacity < count ? 1u : 0u;
+    ctx.gpr[2] = grow;
+    ctx.gpr[19] = 0u;
+    if (grow == 0u) return;
+    const std::uint32_t end = word(rt, self + 4u);
+    ctx.gpr[18] = end;
+    ctx.gpr[20] = 0u;
+    ctx.gpr[2] = end - begin;
+    const std::uint32_t size = static_cast<std::uint32_t>(signed_of(end - begin) >> 1);
+    std::uint32_t block = 0u, bytes = 0u;
+    ctx.gpr[21] = size;
+    if (count != 0u) {
+        bytes = count << 1;
+        ctx.gpr[20] = bytes;
+        ctx.gpr[4] = bytes;
+        block = call_keep(rt, ctx, 0x08B35DA0u, {bytes});
+        ctx.gpr[19] = block;
+    }
+    ctx.gpr[4] = begin;
+    ctx.gpr[5] = end;
+    ctx.gpr[6] = block;
+    ctx.gpr[7] = frame.at(0u);
+    (void)call_keep(rt, ctx, 0x08C499C0u, {begin, end, block, frame.at(0u)});
+    const std::uint32_t old_begin = word(rt, self), old_end = word(rt, self + 4u);
+    ctx.gpr[4] = old_begin;
+    ctx.gpr[5] = old_end;
+    ctx.gpr[6] = frame.at(1u);
+    (void)call_keep(rt, ctx, 0x08C499B0u, {old_begin, old_end, frame.at(1u)});
+    const std::uint32_t old_block = word(rt, self);
+    ctx.gpr[4] = old_block;
+    ctx.gpr[2] = size << 1;
+    if (old_block != 0u) {
+        (void)call_keep(rt, ctx, 0x08B35254u, {old_block});
+        ctx.gpr[2] = size << 1;
+    }
+    ctx.gpr[3] = block + bytes;
+    put(rt, self + 8u, block + bytes);
+    ctx.gpr[2] = block + (size << 1);
+    put(rt, self + 4u, block + (size << 1));
+    put(rt, self, block);
+}
+
 // func_089E6520(this): func_08A02218(this); the words at byte offsets 0x1D4, 0x19C, 0x1A0, 0x1AC, 0x1B0, 0x1BC, 0x1C4 and 0x1CC = -1 and at 0x1B8, 0x1C8, 0x1C0 = 0 (0x1D0 = 0 in the delay slot of the next call); m = func_089BD4DC(this), with m set func_08B855E0(this + 0x1E0, m + 0x128);
 // then three string lookups: t = func_08A69B3C(sp + 8, D_08CA7A1C), func_08A7BFD0(this, this + 0x184, t), func_08A69D68(t); the same with sp + 4 / D_08CA7A2C / this + 0x188 and sp / D_08CA7A3C / this + 0x18C. v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null m = func_089BD4DC(this) (the `beqz v0` at 0x089E6584 skips func_08B855E0) never ran.
@@ -674,4 +733,5 @@ HOT87N(0x088A23ECu, func_088A23EC, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BD787Cu, func_08BD787C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BCFEF8u, func_08BCFEF8, Word);
 HOT87(0x0881D450u, func_0881D450, Word);
+HOT87(0x08C4A4ACu, func_08C4A4AC, Word);
 HOT87(0x089E6520u, func_089E6520, Word);

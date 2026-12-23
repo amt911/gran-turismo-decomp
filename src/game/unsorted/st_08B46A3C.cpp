@@ -230,47 +230,6 @@ void func_08B48A74(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Multiplies the 3x3 matrix at a1 (stored by columns) by the vector at a2 and writes the vector to a0.
-void func_08B4AB04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 matrix = argument(ctx, 1);
-    const u32 vector = argument(ctx, 2);
-    for (u32 row = 0u; row < 3u; ++row) {
-        const u32 offset = row * 4u;
-        const float sum = float_at(rt, matrix + offset) * float_at(rt, vector) +
-                          float_at(rt, matrix + 0xCu + offset) * float_at(rt, vector + 4u) +
-                          float_at(rt, matrix + 0x18u + offset) * float_at(rt, vector + 8u);
-        put_float(rt, result + offset, sum);
-    }
-}
-
-// Rotates the quaternion (or orientation) at a0 by the angular step a1 scaled by f12: builds a delta from half the angle and
-// the product of both, then combines them into a0.
-void func_08B4BCC0(Runtime &rt, AllegrexContext &ctx) {
-    const float half = psp_mul(float_argument(ctx, 0), 0.5f);
-    const u32 rotation = argument(ctx, 0);
-    const u32 step = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(4u)}, {half});
-
-    const float x = float_at(rt, rotation);
-    const float y = float_at(rt, rotation + 4u);
-    const float z = float_at(rt, rotation + 8u);
-    const float w = float_at(rt, rotation + 0xCu);
-    const float step_x = float_at(rt, step);
-    const float step_y = float_at(rt, step + 4u);
-    const float step_z = float_at(rt, step + 8u);
-    const u32 product = frame.at(8u);
-    put_float(rt, product, (psp_mul(w, step_x) - psp_mul(y, step_z)) + psp_mul(z, step_y));
-    put_float(rt, product + 4u, (psp_mul(w, step_y) + psp_mul(x, step_z)) - psp_mul(z, step_x));
-    put_float(rt, product + 8u, (psp_mul(-x, step_y) + psp_mul(y, step_x)) + psp_mul(w, step_z));
-    put_float(rt, product + 0xCu, (psp_mul(-x, step_x) - psp_mul(y, step_y)) - psp_mul(z, step_z));
-
-    call(rt, ctx, 0x08B4A6A0u, {product}, {float_at(rt, frame.at(0u))});
-    call(rt, ctx, 0x08B4A6A0u, {rotation}, {float_at(rt, frame.at(4u))});
-    call(rt, ctx, 0x08B4A890u, {rotation, rotation, product});
-}
-
 // Adds f12 times column a2 to column a1 of the 4x4 float matrix at a0. Returns the address of the target column.
 void func_08B4E24C(Runtime &rt, AllegrexContext &ctx) {
     const u32 matrix = argument(ctx, 0);
@@ -313,7 +272,5 @@ GT_DECOMP(0x08B46ED8u, gt::game::st_08B46A3C::func_08B46ED8, gt::ReturnKind::Wor
 GT_DECOMP(0x08B47D10u, gt::game::st_08B46A3C::func_08B47D10, gt::ReturnKind::Word);
 GT_DECOMP(0x08B489D0u, gt::game::st_08B46A3C::func_08B489D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B48A74u, gt::game::st_08B46A3C::func_08B48A74, gt::ReturnKind::Word);
-GT_DECOMP(0x08B4AB04u, gt::game::st_08B46A3C::func_08B4AB04, gt::ReturnKind::Word);
-GT_DECOMP(0x08B4BCC0u, gt::game::st_08B46A3C::func_08B4BCC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4E24Cu, gt::game::st_08B46A3C::func_08B4E24C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B5236Cu, gt::game::st_08B46A3C::func_08B5236C, gt::ReturnKind::Word);

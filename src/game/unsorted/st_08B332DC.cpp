@@ -106,52 +106,6 @@ void func_08B3553C(Runtime &rt, AllegrexContext &ctx) {
     if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08D69278u});
 }
 
-// Allocates the low 32 bits of the signed product a0 * a1 with 0x08B35DA0 and, when the block is not null, clears it
-// with 0x08B36018. Returns the block.
-void func_08B35DDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 size = first * second;
-    const u32 block = call(rt, ctx, guest::malloc, {size});
-    if (block != 0u) call(rt, ctx, guest::memset, {block, 0u, size});
-    give(ctx, block);
-}
-
-// Clears the hash table `table` (a0: bucket array at +4, count at +8, element count at +0xC): for each bucket below
-// the count, marks every node's +0 as 0x08CDA8F8, drops a reference on its owner (+4; at zero calls the owner's
-// virtual +4) and releases the node with 0x08B64654. Frees a non-null bucket array with 0x08B61FC0 and zeroes +4/+8/+0xC.
-void func_08B379E0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    constexpr u32 sentinel = 0x08CDA8F8u;
-    const u32 table = argument(ctx, 0);
-    u32 buckets = word(rt, table + 4u);
-    s32 count = signed_of(word(rt, table + 8u));
-    if (count > 0) {
-        for (s32 index = 0; index < count; ++index) {
-            u32 node = word(rt, buckets + static_cast<u32>(index) * 8u);
-            while (node != 0u) {
-                const u32 owner = word(rt, node + 4u);
-                put(rt, node, sentinel);
-                const u32 next = word(rt, node + 0xCu);
-                if (owner != 0u) {
-                    const u32 remaining = word(rt, owner + 4u) - 1u;
-                    put(rt, owner + 4u, remaining);
-                    if (remaining == 0u) call_virtual(rt, ctx, owner, 4u, {owner});
-                }
-                call(rt, ctx, 0x08B64654u, {node});
-                node = next;
-            }
-            count = signed_of(word(rt, table + 8u));
-            buckets = word(rt, table + 4u);
-        }
-    }
-    if (buckets != 0u) call(rt, ctx, 0x08B61FC0u, {buckets});
-    put(rt, table + 0xCu, 0u);
-    put(rt, table + 4u, 0u);
-    put(rt, table + 8u, 0u);
-}
-
 // Reads one character with 0x08B38A14 (-1 at end). If it is a digit, reads the digit run through 0x08B38938 into a
 // stack buffer, converts it with 0x08B77BFC and stores the word at `out` (a1). Then calls 0x08B388FC(self) (a0 = self).
 // Returns 1 when a character was read, 0 at the end.
@@ -193,6 +147,4 @@ GT_DECOMP(0x08B33A7Cu, gt::game::st_08B332DC::func_08B33A7C, gt::ReturnKind::Wor
 GT_DECOMP(0x08B34228u, gt::game::st_08B332DC::func_08B34228, gt::ReturnKind::Word);
 GT_DECOMP(0x08B34270u, gt::game::st_08B332DC::func_08B34270, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3553Cu, gt::game::st_08B332DC::func_08B3553C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B35DDCu, gt::game::st_08B332DC::func_08B35DDC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B379E0u, gt::game::st_08B332DC::func_08B379E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B38A84u, gt::game::st_08B332DC::func_08B38A84, gt::ReturnKind::Word);

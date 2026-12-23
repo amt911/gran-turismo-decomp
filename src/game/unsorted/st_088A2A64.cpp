@@ -67,17 +67,6 @@ void func_088A3B24(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, value / 1000.0f);
 }
 
-// Stores the color of the object at self + 8 in self + 0x2FC, fills the 0x80-byte buffer at self + 0x1E8 and points self + 0x30 at that object.
-void func_088A3FF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 inner = self + 8u;
-    const u32 color = call(rt, ctx, guest::color, {inner});
-    put(rt, self + 0x2FCu, color);
-    call(rt, ctx, 0x088A60E8u, {inner, self + 0x1E8u, 0x80u});
-    put(rt, self + 0x30u, inner);
-}
-
 // Converts the table at (*holder)->0x4C8 + 0x1C30 (a count, then per-entry data) into floats at `out`: a header of 2 * count,
 // then 16 bytes per entry: two values over 100 and two halfwords over the largest halfword of the list at +0x1A (at least 1).
 void func_088A5B3C(Runtime &rt, AllegrexContext &ctx) {
@@ -238,45 +227,11 @@ void func_088A79AC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, guest::CarParameter_clear, {out});
 }
 
-// Calls 0x088FACE8 on the object at self->0x1C with the rectangle at self + 0 and the pair at self + 0x10 / 0x14; when
-// that second word is negative, 0x088FAB84 first computes the pair from the centre of the rectangle.
-void func_088AB5D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), first = argument(ctx, 1), second = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x70u);
-    u32 flags = word(rt, self + 0x10u);
-    u32 count = word(rt, self + 0x14u);
-    const u32 object = word(rt, self + 0x1Cu);
-    if (signed_of(count) < 0) {
-        const float sum_x = float_at(rt, self) + float_at(rt, self + 8u);
-        const float sum_y = float_at(rt, self + 4u) + float_at(rt, self + 0xCu);
-        const float raised = float_at(rt, self + 0x18u) + 1.0f;
-        put(rt, frame.at(0x48u), 0xFFFFFFFFu);
-        put_float(rt, frame.at(8u), sum_x * 0.5f);
-        put_float(rt, frame.at(0xCu), raised);
-        put_float(rt, frame.at(0x10u), sum_y * 0.5f);
-        put(rt, frame.at(0x44u), 0u);
-        const u32 found = call(rt, ctx, 0x088FAB84u,
-                               {object, frame.at(0x14u), frame.at(8u), argument(ctx, 3), flags, count});
-        if (found == 0u) return;
-        count = word(rt, frame.at(0x48u));
-        flags = word(rt, frame.at(0x44u));
-        give(ctx, 0u);
-    }
-    const float height = float_at(rt, self + 0xCu);
-    const float x = float_at(rt, self);
-    const float y = float_at(rt, self + 4u);
-    const float width = float_at(rt, self + 8u);
-    put(rt, frame.at(4u), count);
-    put(rt, frame.at(0u), flags);
-    call(rt, ctx, 0x088FACE8u, {object, frame.at(0u), first, second, flags, count}, {x, y, width, height});
-}
-
 } // namespace st_088A2A64
 } // namespace gt::game
 
 GT_DECOMP(0x088A2A64u, gt::game::st_088A2A64::func_088A2A64, gt::ReturnKind::Word);
 GT_DECOMP(0x088A3B24u, gt::game::st_088A2A64::func_088A3B24, gt::ReturnKind::Float);
-GT_DECOMP(0x088A3FF0u, gt::game::st_088A2A64::func_088A3FF0, gt::ReturnKind::Word);
 GT_DECOMP(0x088A5B3Cu, gt::game::st_088A2A64::func_088A5B3C, gt::ReturnKind::Word);
 GT_DECOMP(0x088A5E5Cu, gt::game::st_088A2A64::func_088A5E5C, gt::ReturnKind::Word);
 GT_DECOMP(0x088A5F00u, gt::game::st_088A2A64::func_088A5F00, gt::ReturnKind::Word);
@@ -285,4 +240,3 @@ GT_DECOMP(0x088A6FB4u, gt::game::st_088A2A64::func_088A6FB4, gt::ReturnKind::Wor
 GT_DECOMP(0x088A7310u, gt::game::st_088A2A64::func_088A7310, gt::ReturnKind::Word);
 GT_DECOMP(0x088A73E4u, gt::game::st_088A2A64::func_088A73E4, gt::ReturnKind::Word);
 GT_DECOMP(0x088A79ACu, gt::game::st_088A2A64::func_088A79AC, gt::ReturnKind::Word);
-GT_DECOMP(0x088AB5D0u, gt::game::st_088A2A64::func_088AB5D0, gt::ReturnKind::Word);

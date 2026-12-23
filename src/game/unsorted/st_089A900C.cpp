@@ -131,12 +131,6 @@ void func_089A9064(Runtime &rt, AllegrexContext &ctx) {
     v::store_quad(rt, ctx, C010, result);
 }
 
-// Draws `count` (a2) 2D points (a3) through the 3x3 matrix a1 as the primitive a0.
-void func_08B53898(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = argument(ctx, 2);
-    if (count != 0u) draw_points_h00(rt, ctx, argument(ctx, 0), argument(ctx, 1), count, argument(ctx, 3), 0u);
-}
-
 // Draws `count` (a2) 2D points (a3) through the 3x3 matrix a1 as the primitive a0, with 8 bytes of color each when t0 is not 0.
 void func_08B53D2C(Runtime &rt, AllegrexContext &ctx) {
     const u32 count = argument(ctx, 2);
@@ -215,46 +209,11 @@ void func_08B54D28(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, entry + 4u));
 }
 
-// Draws a textured rectangle: f12-f15 = its corners (x, y, x, y), scaled and moved by the 2D transform of the graphics state, f16-f19 =
-// the texture coordinates of the corners. Both go on as pairs of 16-bit integers.
-void func_08B55218(Runtime &rt, AllegrexContext &ctx) {
-    const float corners[4] = {float_argument(ctx, 0), float_argument(ctx, 1), float_argument(ctx, 2), float_argument(ctx, 3)};
-    const float texture[4] = {float_argument(ctx, 4), float_argument(ctx, 5), float_argument(ctx, 6), float_argument(ctx, 7)};
-    u32 first_corner, second_corner, first_texture, second_texture;
-    {
-        GuestFrame frame(ctx, 0x50u);
-        v::store_quad(rt, ctx, C410, frame.at(0x20u));  // the caller's
-        v::store_quad(rt, ctx, C400, frame.at(0x10u));
-        set_vector_h00(ctx, C010, corners);
-        v::load_quad(rt, ctx, C400, kGraphicsState_h00 + 0x170u);
-        v::load_quad(rt, ctx, C000, kGraphicsState_h00 + 0x180u);
-        v::prefix(ctx, 1u, 0x44u);  // the scale reads as x, y, x, y
-        v::binary(ctx, v::Binary::Mul, C400, C010, C400, 4u);
-        set_vector_h00(ctx, C010, texture);
-        v::prefix(ctx, 1u, 0x44u);  // so does the offset
-        v::binary(ctx, v::Binary::Add, C400, C400, C000, 4u);
-        v::float_to_int(ctx, 16u, C410, C010, 16u, 4u);
-        call(rt, ctx, 0x08B59118u, {kGraphicsState_h00, 0xBFDu});
-        v::pack_ints(ctx, 3u, C410, C410, 4u);
-        v::float_to_int(ctx, 16u, C400, C400, 16u, 4u);
-        v::pack_ints(ctx, 3u, C400, C400, 4u);
-        first_corner = ctx.vfpu_scalar_bits(lane_h00(C400, 0u));
-        second_corner = ctx.vfpu_scalar_bits(lane_h00(C400, 1u));
-        first_texture = ctx.vfpu_scalar_bits(lane_h00(C410, 0u));
-        second_texture = ctx.vfpu_scalar_bits(lane_h00(C410, 1u));
-        v::load_quad(rt, ctx, C410, frame.at(0x20u));
-        v::load_quad(rt, ctx, C400, frame.at(0x10u));
-    }
-    tail_call(ctx, 0x08B552ECu, {kGraphicsState_h00, first_corner, second_corner, first_texture, second_texture});
-}
-
 } // namespace st_089A900C
 } // namespace gt::game
 
 GT_DECOMP(0x089A900Cu, gt::game::st_089A900C::func_089A900C, gt::ReturnKind::Word);
 GT_DECOMP(0x089A9064u, gt::game::st_089A900C::func_089A9064, gt::ReturnKind::Word);
-GT_DECOMP(0x08B53898u, gt::game::st_089A900C::func_08B53898, gt::ReturnKind::Word);
 GT_DECOMP(0x08B53D2Cu, gt::game::st_089A900C::func_08B53D2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B543B4u, gt::game::st_089A900C::func_08B543B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B54D28u, gt::game::st_089A900C::func_08B54D28, gt::ReturnKind::Word);
-GT_DECOMP(0x08B55218u, gt::game::st_089A900C::func_08B55218, gt::ReturnKind::Word);

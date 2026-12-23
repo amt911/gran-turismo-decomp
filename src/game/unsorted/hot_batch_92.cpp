@@ -386,6 +386,225 @@ inline void release_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     }
 }
 
+// func_089FAFD4(k, name, rec): t = func_089F9BFC()[0] + 12 * k (a vector of 32-byte elements {begin, end, capacity}) is cut to 2 elements: with n = (t[1] - t[0]) / 32, func_08C0DBBC(t, t[0] + 0x20, t[1]) erases the tail when n >= 2, otherwise func_08C0E3B8(t, t[1], 1 - n, sp + 0x20) appends (the record at sp + 0x20 is four 1.0f).
+// Then the holder e = func_089F9BFC()[0][12 * k] (read through the first word of the element) takes the record rec: func_0896418C(sp + 0x40, rec) builds a temporary, func_089641C4(e, sp + 0x40) assigns it (unless it is the same) and e[0x10] = rec[0x10]; the string func_08B88F44(sp + 0xC, name) with sp[0x10] = k is inserted into the tree func_089F9E54() with func_08C0DEF8(tree, sp + 0xC)
+// and the string cell is released (release_cell with the flag sp).
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count >= 2u)`; `if (element != p40)`; `if (data - 0xCu != 0x08D74FD0u)`; `if (signed_of(references) <= 0) [the call it guards]`
+void func_089FAFD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t k = ctx.gpr[4], name = ctx.gpr[5], rec = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x90u);
+    SavedRegs saved(ctx);
+    const std::uint32_t p0 = frame.at(0u), pC = frame.at(0xCu), p20 = frame.at(0x20u), p40 = frame.at(0x40u);
+    ctx.gpr[21] = name;
+    ctx.gpr[19] = rec;
+    ctx.gpr[18] = k;
+    const std::uint32_t where = call_set(rt, ctx, 0x089F9BFCu, {});  // the delay slot of the jal stores s0 (dead)
+    ctx.gpr[3] = k * 4u;
+    const std::uint32_t base = word(rt, where);
+    ctx.gpr[4] = base;
+    mtc1(ctx, 0, 0x3F800000u);
+    const std::uint32_t offset = k * 12u;
+    ctx.gpr[17] = offset;
+    ctx.gpr[2] = 0xFFFFFFFFu;
+    const std::uint32_t t = base + offset;
+    ctx.gpr[8] = t;
+    put(rt, frame.at(0x30u), 0xFFFFFFFFu);
+    ctx.gpr[4] = t;
+    ctx.gpr[7] = p20;
+    put_float(rt, p20, ctx.fpr[0]);
+    put_float(rt, frame.at(0x2Cu), ctx.fpr[0]);
+    put_float(rt, frame.at(0x28u), ctx.fpr[0]);
+    put_float(rt, frame.at(0x24u), ctx.fpr[0]);
+    const std::uint32_t end = word(rt, t + 4u), begin = word(rt, t);
+    ctx.gpr[3] = end;
+    ctx.gpr[5] = begin;
+    ctx.gpr[6] = end;
+    const std::uint32_t count = static_cast<std::uint32_t>(signed_of(end - begin) >> 5);
+    ctx.gpr[2] = count;
+    ctx.gpr[9] = count;
+    if (count >= 2u) {
+        ctx.gpr[5] = begin + 0x20u;  // the delay slot of the bnez
+        (void)call_set(rt, ctx, 0x08C0DBBCu, {t, begin + 0x20u, end});
+    } else {
+        ctx.gpr[5] = begin + 0x20u;  // the delay slot of the bnez
+        ctx.gpr[6] = 1u - count;
+        ctx.gpr[4] = t;
+        ctx.gpr[5] = end;  // the delay slot of the jal
+        (void)call_set(rt, ctx, 0x08C0E3B8u, {t, end, 1u - count, p20});
+    }
+    const std::uint32_t where2 = call_set(rt, ctx, 0x089F9BFCu, {});
+    const std::uint32_t table = word(rt, where2);
+    ctx.gpr[3] = offset + table;
+    ctx.gpr[16] = p40;
+    const std::uint32_t element = word(rt, offset + table);  // the delay slot of the jal below
+    ctx.gpr[17] = element;
+    (void)call_set(rt, ctx, 0x0896418Cu, {p40, rec});
+    const std::uint32_t extra = word(rt, rec + 0x10u);
+    ctx.gpr[20] = pC;
+    ctx.gpr[5] = p40;
+    ctx.gpr[4] = element;
+    put(rt, frame.at(0x50u), extra);  // the delay slot of the beq
+    if (element != p40) {
+        (void)call_set(rt, ctx, 0x089641C4u, {element, p40});
+        ctx.gpr[3] = word(rt, frame.at(0x50u));
+        put(rt, element + 0x10u, word(rt, frame.at(0x50u)));
+    }
+    const std::uint32_t tree = call_set(rt, ctx, 0x089F9E54u, {});
+    ctx.gpr[16] = tree;
+    (void)call_set(rt, ctx, 0x08B88F44u, {pC, name});
+    put(rt, frame.at(0x10u), k);  // the delay slot of the jal below
+    const std::uint32_t node = call_set(rt, ctx, 0x08C0DEF8u, {tree, pC});
+    const std::uint32_t flag = ctx.gpr[3];
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    const std::uint32_t data = word(rt, pC);
+    ctx.gpr[6] = data;
+    put(rt, frame.at(0x64u), flag);
+    ctx.gpr[16] = data - 0xCu;
+    const std::uint32_t flag_byte = byte_u(rt, frame.at(0x64u));
+    ctx.gpr[3] = flag_byte;
+    put(rt, frame.at(4u), node);
+    ctx.gpr[4] = data - 4u;
+    put(rt, frame.at(0x60u), node);
+    ctx.gpr[2] = 0x08D74FD0u;
+    put8(rt, frame.at(8u), flag_byte);  // the delay slot of the beq
+    if (data - 0xCu != 0x08D74FD0u) {
+        const std::uint32_t references = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
+        ctx.gpr[4] = data - 0xCu;
+        ctx.gpr[5] = p0;  // the delay slot of the bgtz
+        if (signed_of(references) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, p0});
+    }
+}
+
+// func_08ADE8C4(dt): (f12 = dt, kept in the callee-saved f20) func_08AEB808(); in the table at D_08D40674 (s3) a block on the stack of 4 * D_08D40674[0x28] bytes (rounded up to 16) receives the pointers func_08ADE268(block) lists (n of them); func_08AEB82C(); then for each object o (the bit 0 of the byte o[0x8F] set): the callback c = o[0x90][0xC] (when non-zero)
+// is called as c(o) with f12 = dt, a = o[0xC]; with the bit 0x100 of a, o[0xEC] += 1 and o[0xF0] = 0; with the halfword k = o[0xEA] >= 0 and o[0xEC] < D_08D40674[0x24][k * 0x100 + 0xEC], o[0xF0] += dt; then with the bit 0x10 of a set and the bit 0 of the byte o[0x11] clear (or the bit 0x10 clear), the signed byte m = o[0xE9]:
+// m > 0 and o[0x34] <= o[0x30] gives, for m < 2, o[0xE9] = m + 1 (the byte) and o[0xFC] = 0, and for m >= 2 (or the bit 0x10 set with bit 0 of o[0x11] clear) func_08ADE0E4(o, 0) (the clear of the fields below is skipped); m <= 0 or o[0x34] > o[0x30] gives o[0xFC] = 0; the halfword o[0x70] and the byte o[0x8E] are cleared in every case except func_08ADE0E4's.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (!next_only)`; `if (ctx.gpr[2] != 0u)`; `the else branch of the test above`; `if (signed_of(ctx.gpr[2]) >= 0)`; `if (ctx.gpr[3] != 0u)`; `if (ctx.gpr[2] == 0u)`; `if (!call_clear)`; `if (signed_of(m) <= 0)`; `if (!(ctx.fpr[1] <= ctx.fpr[0]))`; `if (call_clear)`
+void func_08ADE8C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegs saved(ctx);
+    SavedFloat saved_f20(ctx, 20u);
+    ctx.gpr[30] = frame.at(0u);
+    ctx.fpr[20] = ctx.fpr[12];
+    (void)call_keep(rt, ctx, 0x08AEB808u, {});
+    constexpr std::uint32_t table = 0x08D40674u;
+    ctx.gpr[17] = table;
+    const std::uint32_t slots = word(rt, table + 0x28u);
+    ctx.gpr[2] = (((slots << 2) + 0xFu) & ~0xFu);
+    GuestFrame array(ctx, (((slots << 2) + 0xFu) & ~0xFu));
+    const std::uint32_t listed = call_set(rt, ctx, 0x08ADE268u, {array.at(0u)});
+    ctx.gpr[16] = listed;  // the delay slot of the next jal
+    (void)call_keep(rt, ctx, 0x08AEB82Cu, {});
+    ctx.gpr[19] = table;  // the delay slot of the blez
+    if (signed_of(listed) <= 0) return;
+    std::uint32_t remaining = listed;
+    ctx.gpr[18] = remaining;
+    std::uint32_t cursor = array.at(0u);
+    ctx.gpr[17] = cursor;
+    for (;;) {
+        const std::uint32_t o = word(rt, cursor);
+        ctx.gpr[16] = o;
+        ctx.gpr[2] = sext8(byte_u(rt, o + 0x8Fu));
+        ctx.gpr[2] &= 1u;
+        const bool next_only = (ctx.gpr[2] == 0u);
+        if (!next_only) {
+            ctx.gpr[2] = word(rt, o + 0x90u);  // the delay slot of the bnel
+            ctx.gpr[2] = word(rt, ctx.gpr[2] + 0xCu);
+            ctx.gpr[4] = o;  // the delay slot of the bnez
+            std::uint32_t a2;
+            if (ctx.gpr[2] != 0u) {
+                ctx.fpr[12] = ctx.fpr[20];  // the delay slot of the jalr
+                (void)call_keep(rt, ctx, ctx.gpr[2], {o}, {ctx.fpr[20]});
+                a2 = word(rt, o + 0xCu);
+            } else {
+                a2 = word(rt, o + 0xCu);
+            }
+            ctx.gpr[6] = a2;
+            ctx.gpr[2] = a2 & 0x100u;
+            if (ctx.gpr[2] != 0u) {
+                ctx.gpr[2] = word(rt, o + 0xECu);
+                put(rt, o + 0xF0u, 0u);
+                ctx.gpr[2] += 1u;
+                put(rt, o + 0xECu, ctx.gpr[2]);
+            }
+            ctx.gpr[2] = sext16(half_u(rt, o + 0xEAu));
+            if (signed_of(ctx.gpr[2]) >= 0) {
+                ctx.gpr[2] <<= 8;
+                const std::uint32_t a1 = word(rt, table + 0x24u);
+                ctx.gpr[5] = a1;
+                const std::uint32_t v1 = word(rt, o + 0xECu);
+                ctx.gpr[2] += a1;
+                const std::uint32_t a0 = word(rt, ctx.gpr[2] + 0xECu);
+                ctx.gpr[4] = a0;
+                ctx.gpr[3] = signed_of(v1) < signed_of(a0) ? 1u : 0u;
+                ctx.gpr[2] = a2 & 0x10u;  // the delay slot of the beqz
+                if (ctx.gpr[3] != 0u) {
+                    ctx.fpr[0] = float_at(rt, o + 0xF0u);
+                    ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[20];
+                    put_float(rt, o + 0xF0u, ctx.fpr[0]);
+                }
+            }
+            ctx.gpr[2] = a2 & 0x10u;
+            bool clear = true;
+            bool call_clear = false;
+            std::uint32_t v1 = 0u;
+            const auto read_state = [&]() {
+                v1 = byte_u(rt, o + 0xE9u);
+                ctx.gpr[3] = v1;
+            };
+            if (ctx.gpr[2] == 0u) {
+                read_state();  // the delay slot of the beql (taken)
+            } else {
+                ctx.gpr[2] = byte_u(rt, o + 0x11u);
+                ctx.gpr[2] &= 1u;
+                ctx.gpr[4] = o;  // the delay slot of the beqz
+                if (ctx.gpr[2] == 0u) {
+                    call_clear = true;
+                } else {
+                    read_state();
+                }
+            }
+            if (!call_clear) {
+                const std::uint32_t m = sext8(v1);
+                ctx.gpr[2] = m;
+                if (signed_of(m) <= 0) {
+                    put(rt, o + 0xFCu, 0u);  // the delay slot of the blezl (taken)
+                } else {
+                    ctx.fpr[1] = float_at(rt, o + 0x34u);
+                    ctx.fpr[0] = float_at(rt, o + 0x30u);
+                    if (!(ctx.fpr[1] <= ctx.fpr[0])) {
+                        put(rt, o + 0xFCu, 0u);  // the delay slot of the bc1fl (taken)
+                    } else {
+                        ctx.gpr[2] = signed_of(m) < 2 ? 1u : 0u;
+                        ctx.gpr[4] = o;  // the delay slot of the bnez
+                        if (ctx.gpr[2] != 0u) {
+                            ctx.gpr[2] = v1 + 1u;
+                            put8(rt, o + 0xE9u, ctx.gpr[2]);
+                            put(rt, o + 0xFCu, 0u);
+                        } else {
+                            call_clear = true;
+                        }
+                    }
+                }
+                if (!call_clear) {
+                    put16(rt, o + 0x70u, 0u);
+                    put8(rt, o + 0x8Eu, 0u);
+                    clear = true;
+                }
+            }
+            if (call_clear) {
+                ctx.gpr[5] = 0u;
+                (void)call_set(rt, ctx, 0x08ADE0E4u, {o, 0u});
+            }
+            (void)clear;
+        }
+        remaining -= 1u;  // the delay slot of the j (call_clear) or the next instruction
+        ctx.gpr[18] = remaining;
+        if (remaining == 0u) break;
+        cursor += 4u;
+        ctx.gpr[17] = cursor;
+    }
+}
+
 // func_08A0F344(this): m = byte this[0x63] & 0xF; m == 0 returns v0 = 0x08C8E0D0 (the jump table, as the original computes table + 4*m). Otherwise a prefix call on this and a tail jump: m = 1..5 call func_08A0F0BC(this), m = 6..10 func_08A0F15C(this), m = 11..15 func_08A0F16C(this) (the jump table at D_08C8E0D0 of the original); then the tail goes to the virtual slot 0x1B0, 0x1B4 or 0x1B8 of this (this) for the
 // positions 1-3 of each group of five, or to func_08A0F0CC(this) for the 4th and func_08A0F114(this) for the 5th.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `target = position == 3u ? 0x08A0F0CCu : 0x08A0F114u`
@@ -1670,6 +1889,8 @@ void func_0895B454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (its 1 compared case, equal, changed no memory): HOT92(0x088890ACu, func_088890AC, Word);
 // Not registered (17 compared cases in the fast gate and 3,000 dense ones on the race route (GT_DECOMP_DENSE, --decomp-cases 3000), all equal, none changed memory): HOT92(0x088F05BCu, func_088F05BC, Word);
 // Not registered (99 compared cases in the fast gate and 3,000 dense ones on the race route (GT_DECOMP_DENSE, --decomp-cases 3000), all equal, none changed memory): HOT92(0x088E6250u, func_088E6250, Word);
+HOT92(0x089FAFD4u, func_089FAFD4, Word);
+HOT92(0x08ADE8C4u, func_08ADE8C4, Word);
 HOT92(0x08A0F344u, func_08A0F344, Word);
 // Not registered (every case stops on the import stub 0x08C7B168 (sceUtility::0x2A2B3DE0) (not comparable), compared 0): HOT92(0x08ACECFCu, func_08ACECFC, Word);
 HOT92N(0x089064D8u, func_089064D8, Word);

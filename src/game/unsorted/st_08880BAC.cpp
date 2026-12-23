@@ -48,45 +48,6 @@ void func_0888244C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// self = a0: stores vtable 0x08CC1460, runs 0x08882854(word(self+0xC), word(self+8)), releases the helper at self+0x10 through its slot 0 (the table
-// and word(self+0xC)), clears both fields, stores vtable 0x08CBF428 and tail-calls 0x08B64654(self).
-void func_08882928(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    give(ctx, 0x08CC1460u);
-    call(rt, ctx, 0x08882854u, {word(rt, self + 0xCu), word(rt, self + 8u)});
-    put(rt, self, 0x08CC1460u);
-    give(ctx, 0x08CC1460u);
-    const u32 helper = word(rt, self + 0x10u);
-    if (helper != 0u) {
-        const u32 table = word(rt, helper);
-        call_pointer(rt, ctx, word(rt, table), {helper, word(rt, self + 0xCu)});
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0xCu, 0u);
-    }
-    put(rt, self, 0x08CBF428u);
-    give(ctx, 0x08CBF428u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
-// self = a0: stores vtable 0x08CC1460, runs 0x08882854(word(self+0xC), word(self+8)), releases the object at self+0x10 through its slot 0, clears
-// self+0xC and self+0x10 and stores vtable 0x08CBF428; v0 is that vtable.
-void func_08882DC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08882854u, {word(rt, self + 0xCu), word(rt, self + 8u)});
-    put(rt, self, 0x08CC1460u);
-    const u32 object = word(rt, self + 0x10u);
-    if (object != 0u) {
-        const u32 table = word(rt, object);
-        call_pointer(rt, ctx, word(rt, table), {object, word(rt, self + 0xCu)});
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-    }
-    put(rt, self, 0x08CBF428u);
-    give(ctx, 0x08CBF428u);
-}
-
 // self = a0: calls 0x0886B2C4(word(self+8)) and, when the result is nonnegative, stores its low half at self+0x12.
 void func_08884758(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -225,8 +186,6 @@ void func_088854DC(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08881C38u, gt::game::st_08880BAC::func_08881C38, gt::ReturnKind::Word);
 GT_DECOMP(0x0888244Cu, gt::game::st_08880BAC::func_0888244C, gt::ReturnKind::Word);
-GT_DECOMP(0x08882928u, gt::game::st_08880BAC::func_08882928, gt::ReturnKind::Word);
-GT_DECOMP(0x08882DC0u, gt::game::st_08880BAC::func_08882DC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08884758u, gt::game::st_08880BAC::func_08884758, gt::ReturnKind::Word);
 GT_DECOMP(0x08884B1Cu, gt::game::st_08880BAC::func_08884B1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08884E54u, gt::game::st_08880BAC::func_08884E54, gt::ReturnKind::Word);

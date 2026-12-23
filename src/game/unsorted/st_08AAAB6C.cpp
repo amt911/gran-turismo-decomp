@@ -19,46 +19,6 @@ static void release_string_104(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 
 } // namespace
 
-// Looks `key` (argument 1) up in the map at self+8, inserting a new node when the key is not there, then hands the word at
-// +4 of the node's value and the object at self+4 to 0x08A71B00.
-void func_08AAAB6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 holder = word(rt, self + 4u);
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B0u});
-    const u32 name = frame.at(4u);
-    const u32 map = self + 8u;
-    call(rt, ctx, 0x08B85EB8u, {name, key, frame.at(2u)});
-    const u32 found = call(rt, ctx, 0x08C31D6Cu, {map, name});
-
-    bool insert = self + 0xCu == found;
-    if (!insert) {
-        const u32 name_data = word(rt, name);
-        const u32 name_length = word(rt, name_data - 0xCu);
-        const u32 node_length = word(rt, word(rt, found + 0x10u) - 0xCu);
-        const u32 shorter = node_length < name_length ? node_length : name_length;
-        u32 difference = name_length - node_length;
-        const u32 order = call(rt, ctx, guest::memcmp, {name_data, word(rt, found + 0x10u), shorter});
-        if (order != 0u) difference = order;
-        insert = signed_of(difference) < 0;
-    }
-
-    u32 node = found;
-    if (insert) {
-        const u32 entry = frame.at(0x10u);
-        call(rt, ctx, 0x08B88F44u, {entry, name});
-        put(rt, entry + 4u, 0u);
-        node = call(rt, ctx, 0x08C335FCu, {map, found, entry});
-        release_string_104(rt, ctx, word(rt, entry), frame.at(1u));
-    }
-
-    const u32 value = word(rt, node + 0x14u);
-    give(ctx, value);
-    call(rt, ctx, 0x08A71B00u, {holder, word(rt, value + 4u)});
-    release_string_104(rt, ctx, word(rt, name), frame.at(0u));
-}
-
 // Destructor: releases the string at +0x18, the member at +0x10 and the weak reference at +0xC, then the base and the
 // 0x24-byte storage of the object.
 void func_08AAE7D4(Runtime &rt, AllegrexContext &ctx) {
@@ -268,7 +228,6 @@ void func_08AB634C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AAAB6C
 } // namespace gt::game
 
-GT_DECOMP(0x08AAAB6Cu, gt::game::st_08AAAB6C::func_08AAAB6C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAE7D4u, gt::game::st_08AAAB6C::func_08AAE7D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAEA28u, gt::game::st_08AAAB6C::func_08AAEA28, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAF9C8u, gt::game::st_08AAAB6C::func_08AAF9C8, gt::ReturnKind::Word);

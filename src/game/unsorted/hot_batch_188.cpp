@@ -384,6 +384,10 @@ void func_08938554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x1Cu, 0u);
     put(rt, self + 0x20u, 0u);
 }
+// 0x089424EC: with n = the byte at a0+0x149D (n > 0), sums c[i] * (a[i]^2 + b[i]^2) over the floats of a1, a2, a3 (a1 + 4i, ...).
+// Returns (f13 - sum) * f12 + sum; with n <= 0 the sum is 0.
+void func_089424EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[9] = load8(G[4] + 0x149Du); ctx.fpr[3] = 0.0f; if (static_cast<std::int32_t>(G[9]) > 0) { G[8] = 0u; G[4] = 0u; do { G[2] = G[5] + G[4]; G[3] = G[4] + G[6]; ctx.fpr[1] = float_at(rt, G[2]); ctx.fpr[2] = float_at(rt, G[3]); G[2] = G[7] + G[4]; ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[1]); ctx.fpr[2] = psp_mul(ctx.fpr[2], ctx.fpr[2]); ctx.fpr[0] = float_at(rt, G[2]); G[8] += 1u; G[4] += 4u; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[2]; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]); ctx.fpr[3] = ctx.fpr[3] + ctx.fpr[0]; } while (G[9] != G[8]); } ctx.fpr[0] = ctx.fpr[13] - ctx.fpr[3]; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[12]); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[3]; }
+
 // 0x08956758: saves f20 = f12; for i = 0..3 calls 0x08955300(a0, i) and stores f20 at the result's +0x84.
 void func_08956758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -2083,6 +2087,7 @@ HOT188(0x088FDFE0u, func_088FDFE0, Word);
 HOT188(0x089320A4u, func_089320A4, DoubleWord);
 HOT188(0x08932100u, func_08932100, DoubleWord);
 HOT188(0x08938554u, func_08938554, Word);
+HOT188(0x089424ECu, func_089424EC, Float);
 HOT188(0x08956758u, func_08956758, Word);
 HOT188(0x0895B5B0u, func_0895B5B0, Word);
 HOT188(0x0895B60Cu, func_0895B60C, Word);

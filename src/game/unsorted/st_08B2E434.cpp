@@ -59,14 +59,6 @@ void func_08B2ECF0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B2EE10u, {0x08D690FCu, 2u, 0x102u});
 }
 
-// Calls 0x08C7A930(0x08CB5490, (a1 & 0xFF) ^ 1, a0, 0) and returns the result clamped to at least 0 (v1 = 0).
-void func_08B2F17C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1);
-    const u32 result = call(rt, ctx, 0x08C7A930u, {0x08CB5490u, (flag & 0xFFu) ^ 1u, value, 0u});
-    give_pair(ctx, signed_of(result) < 0 ? 0u : result, 0u);
-}
-
 // Under the lock at self+0x8FC, builds a 0x18-byte descriptor on the stack (0xE, 0, 0, 0, 4, self+0x12A8) and
 // calls the callback at self+0x14 with it and self+0x18 when that pointer is set, then unlocks.
 void func_08B2F690(Runtime &rt, AllegrexContext &ctx) {
@@ -99,44 +91,10 @@ void func_08B2FE7C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Object constructor: sets vtable 0x08CDA720 at self, clears 0x08D69160, locks the object from 0x08B35214,
-// inits self+0x964C (0x08B2F1B4) and 0 (0x08B35238), unlocks, and tail-calls 0x08B28DC4(self+0x8FC).
-void func_08B2FF20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CDA720u);
-    const u32 lock = call(rt, ctx, 0x08B35214u);
-    put(rt, 0x08D69160u, 0u);
-    call(rt, ctx, guest::heap_lock, {lock});
-    call(rt, ctx, 0x08B2F1B4u, {self + 0x964Cu});
-    call(rt, ctx, 0x08B35238u, {0u});
-    call(rt, ctx, guest::heap_unlock, {lock});
-    tail_call(ctx, 0x08B28DC4u, {self + 0x8FCu});
-}
-
-// Object constructor: same init as 0x08B2FF20 (vtable 0x08CDA720, clear 0x08D69160, lock, init self+0x964C and 0,
-// unlock, 0x08B28DC4(self+0x8FC)), then tail-calls 0x08B64654(self).
-void func_08B2FF8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CDA720u);
-    const u32 lock = call(rt, ctx, 0x08B35214u);
-    put(rt, 0x08D69160u, 0u);
-    call(rt, ctx, guest::heap_lock, {lock});
-    call(rt, ctx, 0x08B2F1B4u, {self + 0x964Cu});
-    call(rt, ctx, 0x08B35238u, {0u});
-    call(rt, ctx, guest::heap_unlock, {lock});
-    call(rt, ctx, 0x08B28DC4u, {self + 0x8FCu});
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 } // namespace st_08B2E434
 } // namespace gt::game
 
 GT_DECOMP(0x08B2E434u, gt::game::st_08B2E434::func_08B2E434, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2ECF0u, gt::game::st_08B2E434::func_08B2ECF0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2F17Cu, gt::game::st_08B2E434::func_08B2F17C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2F690u, gt::game::st_08B2E434::func_08B2F690, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2FE7Cu, gt::game::st_08B2E434::func_08B2FE7C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2FF20u, gt::game::st_08B2E434::func_08B2FF20, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2FF8Cu, gt::game::st_08B2E434::func_08B2FF8C, gt::ReturnKind::Word);

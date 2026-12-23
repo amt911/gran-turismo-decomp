@@ -46,14 +46,6 @@ GuestResult call_slot(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset,
     ctx.gpr[3] = table;
     return call_result(rt, ctx, word(rt, table + offset), arguments, {});
 }
-// `jalr rs` (not v0): the callee inherits v0 as the caller left it.
-GuestResult call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_result(rt, ctx, target, arguments, {});
-}
-u32 shr1(u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 1); }
-// `ins rd, zero, 0, 4`: the low four bits cleared (0x08C122C8's shrink).
-u32 cleared_low_nibble(u32 value) { return value & ~0xFu; }
-u32 load8(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u32 load16(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
@@ -66,28 +58,6 @@ void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, s
 // 0x0898E358 (a0 = an out record, a1 / a2 unused, a3 = a pointer to an object): 0x0898E170(&temporary), the object's virtual
 // at +0x3C with that temporary through 0x0898D8D4, released, then the result through 0x08A85B1C into a stack record given to
 // a0. v0 = the release call's result.
-
-// 0x0899DDA0 / 0x0899DE64 (a0 = self, a2 = a count, a3 = a pointer to an object): 0x0899DD60(&temporary), its 0x0899D164 as a
-// float; with a positive count the object's virtual at +0x54 replaces it; then the second callee with that float. Both
-// addresses are the same body but for that second callee (0x0899D214 and 0x0899D174). v0 = the release call's result.
-void float_through(Runtime &rt, AllegrexContext &ctx, u32 setter) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 count = ctx.gpr[6];
-    const u32 object_pointer = ctx.gpr[7];
-    call(rt, ctx, 0x0899DD60u, {frame.at(0u)});
-    u32 holder = word(rt, frame.at(0u));
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA496Cu});
-    float value = call_result(rt, ctx, 0x0899D164u, {holder}, {}).f0;
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, object_pointer);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA485Cu});
-        value = call_slot(rt, ctx, object, 0x54u, {object}).f0;
-    }
-    holder = word(rt, frame.at(0u));
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA496Cu});
-    call_result(rt, ctx, setter, {holder}, {value});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 // 0x08AB1F0C (a0 = an object, a1 = an out record, a3 = a pointer to a scale object): the byte at a0+0x14 and the scale
 // object's virtual at +0x44 are the two values 0x08B67720 combines; the result is truncated to a word (`trunc.w.s`, with the
@@ -135,27 +105,41 @@ void float_through(Runtime &rt, AllegrexContext &ctx, u32 setter) {
 // f13 = floats): the element is a3 - (int)trunc(float(head+8)) + 1, then two scaled float pairs of it are forwarded to
 // 0x089DAEA0 after the first four floats go to 0x089DB078. v0 = the head pointer; f0 = element[8] * head[0].
 
-// 0x08828024 / 0x088280F8 / 0x088281CC / 0x088282A0 (a0 = an out object): 0x088248E4(&first), first[0x14] through the family's
-// converter (0x0885C398, 0x0885C3A4, 0x0885C3B0, 0x0885C3BC), 0x08824774(&second), then 0x08A52AB8(&record, second, value, -1,
-// 0, 0) assigned to a0 when a0 is not the record, both temporaries released. v0 = the last release's result.
-void look_up_through(Runtime &rt, AllegrexContext &ctx, u32 converter) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 out = ctx.gpr[4];
-    const u32 first_slot = frame.at(4u);
-    const u32 second_slot = frame.at(8u);
-    call(rt, ctx, 0x088248E4u, {first_slot});
-    const u32 holder = word(rt, first_slot);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-    const u32 element = word(rt, holder + 0x14u);
-    call(rt, ctx, 0x08A5B9ECu, {first_slot});
-    const u32 value = call(rt, ctx, converter, {element});
-    call(rt, ctx, 0x08824774u, {second_slot});
-    const u32 second = word(rt, second_slot);
-    if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A1A8u});
-    call(rt, ctx, 0x08A52AB8u, {frame.at(0u), second, value, 0xFFFFFFFFu, 0u, 0u});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {second_slot});
+// 0x08B62934 (a0..a3, t0..t3 = eight values): when a0[4] equals a3[4], t0 goes to t3[0], a2 to t3[4], and t3[0xC] takes 6 when
+// t2 == t0 + a1, else 1 (an a1 of -2 stores 1 as well); a1 < 0 stores nothing else. When they differ and t0 equals t2, t1[4] is
+// compared with a0[4] and, equal, a2 goes to t3[8]. Anything else calls the virtual at +0x1C of the object in a0[8]. v0 = 0 or
+// that virtual's result.
+void func_08B62934(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 second = ctx.gpr[6];
+    const u32 third = ctx.gpr[7];
+    const u32 fourth = ctx.gpr[8];
+    const u32 fifth = ctx.gpr[9];
+    const u32 sixth = ctx.gpr[10];
+    const u32 record = ctx.gpr[11];
+    if (word(rt, self + 4u) == word(rt, third + 4u)) {
+        const u32 category = sixth == fourth + first ? 6u : 1u;
+        put(rt, record + 4u, second);
+        put(rt, record + 0u, fourth);
+        if (static_cast<s32>(first) >= 0) {
+            put(rt, record + 0xCu, category);
+        } else if (first == 0xFFFFFFFEu) {
+            put(rt, record + 0xCu, 1u);
+        }
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (fourth == sixth) {
+        if (word(rt, fifth + 4u) == word(rt, self + 4u)) {
+            put(rt, record + 8u, second);
+            ctx.gpr[2] = 0u;
+            return;
+        }
+    }
+    const u32 holder = word(rt, self + 8u);
+    ctx.gpr[2] = call_slot(rt, ctx, holder, 0x1Cu, {holder}).v0;
 }
 
 // 0x0883B600 (a0 unused, a1 = a count, a2 = a pointer to an object pointer): with a positive count and a non-null object, the
@@ -200,59 +184,9 @@ void func_0886A464(Runtime &rt, AllegrexContext &ctx) {
 // 0x088BF94C(result, a2); else the owner's byte +0x15 equal to the first argument flips its +0x20 float (1 - x, else 1), its
 // byte +0x10 is replaced with the result's low byte, 0x088BF82C(a2, a2) runs and byte +0x15 gets the old +0x10 back. v0 = 1.
 
-// 0x089F9234 / 0x089F9308 (a0 = self, a1 = a pointer to an object): 0x089FA09C(&temporary), a three-word stack record
-// initialized to 0x08CCFCB0 / 0x08D74FDC / -1 with the temporary at +0xC, the object's virtual at +8 called with (&record), the
-// 0x08D74FD0 sentinel at record+4 decides whether 0x08B60804 / 0x08B8542C release it, then 0x089F7C44 / 0x089F7BD4(self,
-// &temporary) and 0x089F9B74(&temporary). v0 = that last call's result.
-void channel_through(Runtime &rt, AllegrexContext &ctx, u32 finalizer) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 slot = frame.at(4u);
-    call(rt, ctx, 0x089FA09Cu, {slot});
-    put(rt, frame.at(0x18u), 0x08D74FDCu);
-    put(rt, frame.at(0x1Cu), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), 0x08CCFCB0u);
-    put(rt, frame.at(0x20u), slot);
-    const u32 object = word(rt, argument);
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {argument, frame.at(0x14u)}, {});
-    const u32 stored = word(rt, frame.at(0x18u));
-    put(rt, frame.at(0x14u), 0x08CCD990u);
-    const u32 node = stored - 0xCu;
-    if (node != 0x08D74FD0u) {
-        const u32 count_left = call(rt, ctx, 0x08B60804u, {stored - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count_left) <= 0) call(rt, ctx, 0x08B8542Cu, {node, frame.at(0u)});
-    }
-    call(rt, ctx, finalizer, {self, slot});
-    ctx.gpr[2] = call(rt, ctx, 0x089F9B74u, {slot});
-}
-
 // 0x08A22090 (a0 unused, a2 = a count, a3 = the object pair): 0x08A22050(&temporary) released at once; with a count of at
 // least 2 the first object's virtual at +0x54 gives a float, the second's virtual at +0x30 a word, and 0x08AB87C0(temporary +
 // 0x14, that word, float) takes both. v0 = its result, else 0.
-
-// 0x08A5E40C / 0x08A835B0 / 0x08A83684 (a0 = owner whose +0x18/+0x1C are the builder's arguments, a1 = out, a3 = a pointer to
-// an object pointer): two calls through the object's virtual slot (0x50 or 0x40), the first discarded, then the family's
-// combiner (owner[0x18], owner[0x1C], second answer, the v1 the second callee left) and its collector into a stack record
-// that a1 takes when a1 is not that record, which is then released. v0 = the release's result.
-void pair_through(Runtime &rt, AllegrexContext &ctx, u32 slot_offset, u32 guard_constant, u32 combiner, u32 collector) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 owner = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 pointer = ctx.gpr[7];
-    const u32 first = word(rt, pointer);
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {guard_constant});
-    call_indirect(rt, ctx, word(rt, word(rt, first) + slot_offset), {first}, {});
-    const u32 second = word(rt, pointer);
-    const u32 left = word(rt, owner + 0x18u);
-    const u32 right = word(rt, owner + 0x1Cu);
-    if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {guard_constant});
-    const GuestResult inner = call_indirect(rt, ctx, word(rt, word(rt, second) + slot_offset), {second}, {});
-    const GuestResult produced = call_result(rt, ctx, combiner, {left, right, inner.v0, inner.v1}, {});
-    call_result(rt, ctx, collector, {frame.at(0u), right, produced.v0, produced.v1}, {});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 // 0x08A78A4C (a0 = out, a1 = a pointer to an object pointer): 0x08B85EB8(&first, object's virtual at +0x10, &byte) makes a
 // temporary, 0x08A6D2D4(&second, &first) another, the second is assigned to a0 when a0 is not it and released; then the first
@@ -264,4 +198,5 @@ void pair_through(Runtime &rt, AllegrexContext &ctx, u32 slot_offset, u32 guard_
 } // namespace gt::game
 
 #define NEW951(address, name) GT_DECOMP(address, gt::game::new_batch_main_951::name, gt::ReturnKind::Word)
+NEW951(0x08B62934u, func_08B62934);
 NEW951(0x0886A464u, func_0886A464);

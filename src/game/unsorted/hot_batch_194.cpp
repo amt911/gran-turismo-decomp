@@ -1459,6 +1459,66 @@ void func_08B0C290(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         jump(ctx, 0x08B154C0u);
     }
 }
+void func_08B2FF8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 s0 = G[16];
+    const u32 s1 = G[17];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = ctx.gpr[4];
+        G[16] = self;
+        put(rt, self, 0x08CDA720u);
+        put(rt, 0x08D69160u, 0u);
+        G[4] = self;
+        call_here(rt, ctx, 0x08B35214u);
+        const u32 object = G[2];
+        G[17] = object;
+        G[4] = object;
+        call_here(rt, ctx, 0x08B344E0u);
+        G[4] = self + 0x964Cu;
+        call_here(rt, ctx, 0x08B2F1B4u);
+        G[4] = 0u;
+        call_here(rt, ctx, 0x08B35238u);
+        G[4] = object;
+        call_here(rt, ctx, 0x08B3457Cu);
+        G[4] = self + 0x8FCu;
+        call_here(rt, ctx, 0x08B28DC4u);
+        G[4] = self;
+    }
+    G[16] = s0;
+    G[17] = s1;
+    jump(ctx, 0x08B64654u);
+}
+
+void func_08B3A5E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 s0 = G[16];
+    {
+        GuestFrame frame(ctx, 0x40u);
+        const u32 saved_a1 = frame.at(0x24u);
+        put(rt, frame.at(0x24u), G[5]);
+        put(rt, frame.at(0x28u), G[6]);
+        put(rt, frame.at(0x2Cu), G[7]);
+        put(rt, frame.at(0x30u), G[8]);
+        put(rt, frame.at(0x34u), G[9]);
+        put(rt, frame.at(0x38u), G[10]);
+        put(rt, frame.at(0x3Cu), G[11]);
+        put(rt, frame.at(0u), saved_a1);
+        G[16] = 0x08CB0000u;
+        G[4] = 0x08CB563Cu;
+        G[5] = saved_a1;
+        G[6] = 2u;
+        G[7] = 0u;
+        call_here(rt, ctx, 0x08B3DF80u);
+        G[2] = word(rt, 0x08D694F0u);
+        G[4] = 0x08CB563Cu;
+        G[6] = 0u;
+        if (G[2] != 0u) {
+            G[5] = word(rt, frame.at(0u));
+            call_here(rt, ctx, G[2]);
+        }
+    }
+    G[16] = s0;
+}
+
 void func_08B3E788(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 s0 = G[16];
     {
@@ -1754,6 +1814,8 @@ HOT194(0x08AEF9CCu, func_08AEF9CC, Float);
 HOT194(0x08AFAB80u, func_08AFAB80, Word);
 // HOT194(0x08B0A9F4u, func_08B0A9F4, Word);  // no comparable synthetic case yet
 HOT194(0x08B0C290u, func_08B0C290, Word);
+HOT194(0x08B2FF8Cu, func_08B2FF8C, Word);
+HOT194(0x08B3A5E8u, func_08B3A5E8, Word);
 HOT194(0x08B3E788u, func_08B3E788, Word);
 HOT194(0x08B3EE18u, func_08B3EE18, Word);
 HOT194(0x08B48FA0u, func_08B48FA0, Float);

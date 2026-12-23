@@ -88,22 +88,6 @@ void func_08AC98C0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AC9240u, {block});
 }
 
-// (a0 = object, a1 = buffer, a2 = length): with a null object pointer at [a0] returns 0x80001002, otherwise
-// tail-calls 0x08ACA378(object, [object+4], buffer, length).
-void func_08ACA438(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 buffer = argument(ctx, 1);
-    const u32 length = argument(ctx, 2);
-    const u32 object = word(rt, holder);
-    give(ctx, object);
-    give_pair(ctx, object, holder);
-    if (object == 0u) {
-        give(ctx, 0x80001002u);
-        return;
-    }
-    tail_call(ctx, 0x08ACA378u, {object, word(rt, holder + 4u), buffer, length});
-}
-
 // (a1 = a string, a2 = a destination buffer, a3 = its length): when the string passes 0x08ACA4BC and the buffer and
 // length are set, copies the text at string+8 into a 0x40-byte buffer (0x08ACA30C), reads the count at string+0x22C
 // through 0x08ACA438 and formats with snprintf(destination, length, 0x08CB49A4, buffer, count).
@@ -225,7 +209,6 @@ GT_DECOMP(0x08AC87E4u, gt::game::st_08AC718C::func_08AC87E4, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC8B7Cu, gt::game::st_08AC718C::func_08AC8B7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC8BACu, gt::game::st_08AC718C::func_08AC8BAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC98C0u, gt::game::st_08AC718C::func_08AC98C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08ACA438u, gt::game::st_08AC718C::func_08ACA438, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACA674u, gt::game::st_08AC718C::func_08ACA674, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACA9B4u, gt::game::st_08AC718C::func_08ACA9B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACADA8u, gt::game::st_08AC718C::func_08ACADA8, gt::ReturnKind::Word);

@@ -185,53 +185,6 @@ void func_089F9ED4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// (slot, name, record): resizes the slot's vector of 32-byte elements to one, copies the record into its first element
-// and inserts (name, slot) into the registry's tree.
-void func_089FAFD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 record = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 allocator = frame.at(0u), entry = frame.at(0xCu), filler = frame.at(0x20u), copy = frame.at(0x40u);
-    const u32 offset = slot * 12u;
-    const u32 elements = word(rt, call(rt, ctx, 0x089F9BFCu)) + offset;
-    put(rt, frame.at(0x30u), 0xFFFFFFFFu);
-    put_float(rt, filler, 1.0f);
-    put_float(rt, filler + 0xCu, 1.0f);
-    put_float(rt, filler + 8u, 1.0f);
-    put_float(rt, filler + 4u, 1.0f);
-    const u32 end = word(rt, elements + 4u), begin = word(rt, elements);
-    const u32 count = static_cast<u32>(signed_of(end - begin) >> 5);
-    if (count >= 2u) {
-        call(rt, ctx, 0x08C0DBBCu, {elements, begin + 0x20u, end, filler});
-    } else {
-        call(rt, ctx, 0x08C0E3B8u, {elements, end, 1u - count, filler});
-    }
-
-    const u32 table = word(rt, call(rt, ctx, 0x089F9BFCu));
-    const u32 element = word(rt, table + offset);
-    call(rt, ctx, 0x0896418Cu, {copy, record});
-    put(rt, copy + 0x10u, word(rt, record + 0x10u));
-    if (element != copy) {
-        call(rt, ctx, 0x089641C4u, {element, copy});
-        put(rt, element + 0x10u, word(rt, copy + 0x10u));
-    }
-
-    const u32 tree = call(rt, ctx, 0x089F9E54u);
-    call(rt, ctx, 0x08B88F44u, {entry, name});
-    put(rt, entry + 4u, slot);
-    const u32 node = call(rt, ctx, 0x08C0DEF8u, {tree, entry});
-    const u32 inserted = given_high(ctx) & 0xFFu;
-    const u32 text = word(rt, entry);
-    put(rt, frame.at(4u), node);
-    put8(rt, frame.at(8u), inserted);
-    give(ctx, 0x08D74FD0u);
-    if (text - 0xCu != 0x08D74FD0u) {
-        const s32 references = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-        if (references <= 0) call(rt, ctx, 0x08B8542Cu, {text - 0xCu, allocator});
-    }
-}
-
 // (vector, value): stores the value at +0xC. A value >= 0 selects a source vector to copy and, if one 32-byte entry
 // results, applies the value to it and resets it to -1 (returns -1, else 1). A negative value resizes to one white entry.
 void func_089FB25C(Runtime &rt, AllegrexContext &ctx) {
@@ -267,35 +220,6 @@ void func_089FB25C(Runtime &rt, AllegrexContext &ctx) {
         }
         call(rt, ctx, 0x08A0B050u, {word(rt, vector), word(rt, vector + 0xCu)});
     }
-}
-
-// (size): resizes the vector of 12-byte elements of 0x089F9BFC to `size`, destroys the temporary the resize filled and
-// empties the registry's tree. Returns the tree's header node.
-void func_089FB3A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 size = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 container = call(rt, ctx, 0x089F9BFCu, {size});
-    const u32 filler = frame.at(4u);
-    put(rt, filler, 0u);
-    put(rt, filler + 4u, 0u);
-    put(rt, filler + 8u, 0u);
-    const u32 end = word(rt, container + 4u), begin = word(rt, container);
-    const u32 current = static_cast<u32>(signed_of(end - begin) / 12);
-    if (size < current) {
-        call(rt, ctx, 0x08C0EBC0u, {container, begin + size * 12u, end, filler});
-    } else {
-        call(rt, ctx, 0x08C0E874u, {container, end, size - current, filler});
-    }
-    call(rt, ctx, 0x08BE5888u, {word(rt, filler), word(rt, filler + 4u), frame.at(0u)});
-    const u32 block = word(rt, filler);
-    if (block != 0u) call(rt, ctx, guest::free, {block});
-    const u32 tree = call(rt, ctx, 0x089F9E54u);
-    call(rt, ctx, 0x08C0DD50u, {tree, word(rt, tree + 8u)});
-    put(rt, tree + 0x10u, tree + 4u);
-    put(rt, tree + 0x14u, 0u);
-    put(rt, tree + 0xCu, tree + 4u);
-    put(rt, tree + 8u, 0u);
-    give(ctx, tree + 4u);
 }
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and one entry under it.
@@ -351,9 +275,7 @@ GT_DECOMP(0x089F8D94u, gt::game::st_089F84C4::func_089F8D94, gt::ReturnKind::Wor
 GT_DECOMP(0x089F8E98u, gt::game::st_089F84C4::func_089F8E98, gt::ReturnKind::Word);
 GT_DECOMP(0x089F967Cu, gt::game::st_089F84C4::func_089F967C, gt::ReturnKind::Word);
 GT_DECOMP(0x089F9ED4u, gt::game::st_089F84C4::func_089F9ED4, gt::ReturnKind::Word);
-GT_DECOMP(0x089FAFD4u, gt::game::st_089F84C4::func_089FAFD4, gt::ReturnKind::Word);
 GT_DECOMP(0x089FB25Cu, gt::game::st_089F84C4::func_089FB25C, gt::ReturnKind::Word);
-GT_DECOMP(0x089FB3A4u, gt::game::st_089F84C4::func_089FB3A4, gt::ReturnKind::Word);
 GT_DECOMP(0x089FC944u, gt::game::st_089F84C4::func_089FC944, gt::ReturnKind::Word);
 GT_DECOMP(0x089FE61Cu, gt::game::st_089F84C4::func_089FE61C, gt::ReturnKind::Word);
 GT_DECOMP(0x089FF260u, gt::game::st_089F84C4::func_089FF260, gt::ReturnKind::Word);

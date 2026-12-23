@@ -92,6 +92,103 @@ private:
 // `position` and the temporary is destroyed. Without room the capacity becomes 1, twice the size or 0xFFFFFFFC bytes
 // on overflow; 0x08C2B76C copies the head and tail around the gap, 0x08C2B500 destroys the old range and it is freed.
 
+// 0x08B42A90 (a0 = manager, a1 = command, a2 = output byte, a3/t2/t3 = ids, t0/t1 masked flags): the manager's virtual
+// +0xA4 answers zero to stop; its virtual +0xA0 and then either the +0xB0 object's virtual +0x98 and 0x08B429D0, or the
+// node list 0x08B3F360 walks (node word +0x38/+0x3C against t2/t3, its unsigned halfword against the +0x90 virtual,
+// and 0x08B40950 for the entries that pass the byte +5 / +0x28 tests), counting matches in two frame words.
+// v0 = 0 when a match count is set, else 1 when any other entry did, else t2/t3 decide.
+void func_08B42A90(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 arg_a1 = ctx.gpr[5];
+    const u32 arg_a2 = ctx.gpr[6];
+    const u32 arg_a3 = ctx.gpr[7];
+    const u32 flag_t0 = ctx.gpr[8] & 0xFFu;
+    const u32 flag_t1 = ctx.gpr[9] & 0xFFu;
+    const u32 id_t2 = ctx.gpr[10];
+    const u32 id_t3 = ctx.gpr[11];
+    GuestFrame frame(ctx, 0x40u);
+
+    const GuestResult first = call_set_keep(rt, ctx, word(rt, word(rt, self) + 0xA4u),
+                                            {self, arg_a1, arg_a2, arg_a3});
+    if (first.v0 == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    // The byte is read in the delay slot of the next virtual call.
+    const u32 target_byte = byte_u(rt, arg_a2);
+    const GuestResult second = call_set_keep(rt, ctx, word(rt, word(rt, self) + 0xA0u),
+                                             {self, arg_a1, arg_a2, arg_a3});
+    if (second.v0 == 0u && target_byte != 0u) {
+        if (flag_t0 != 0u) {
+            const u32 holder = word(rt, self + 0xB0u);
+            (void)call_set_keep(rt, ctx, word(rt, word(rt, holder) + 0x98u),
+                                {holder, arg_a1, arg_a2, arg_a3});
+        }
+        ctx.gpr[2] = call_set(rt, ctx, 0x08B429D0u, {self, arg_a1, arg_a2, arg_a3, 1u});
+        return;
+    }
+    if (second.v0 != 0u) put8(rt, arg_a2, 0u);
+
+    put(rt, frame.at(8u), self + 0x12Cu);
+    put(rt, frame.at(4u), 0u);
+    put(rt, frame.at(0u), 0u);  // the second zero store is the jalr's delay slot
+    const GuestResult type_answer = call_set_keep(rt, ctx, word(rt, word(rt, self) + 0x90u), {self});
+    const u32 wanted_type = type_answer.v0;
+    (void)call(rt, ctx, 0x08B344E0u, {frame.at(8u)});
+    u32 node = call(rt, ctx, 0x08B3F360u, {self + 0x8DCu});
+    u32 other = 0u;
+    u32 matched = 0u;
+    while (node != 0u) {
+        const u32 entry = word(rt, node);
+        bool skip = false;
+        if (word(rt, entry + 0x38u) == id_t2 && word(rt, entry + 0x3Cu) == id_t3) {
+            skip = true;
+        }
+        if (!skip && wanted_type == (word(rt, entry) & 0xFFFFu)) {
+            if (flag_t0 != 0u) {
+                const u32 holder = word(rt, self + 0xB0u);
+                (void)call_set_keep(rt, ctx, word(rt, word(rt, holder) + 0x98u),
+                                    {holder, arg_a1, arg_a2, arg_a3});
+                ++other;
+                put(rt, frame.at(0u), other);
+            }
+            skip = true;
+        }
+        if (!skip) {
+            bool call_entry = false;
+            if (word(rt, self + 0x944u) != 0u || word(rt, entry + 0x28u) == 4u) {
+                const u32 flag = byte_u(rt, entry + 5u);
+                if (flag != 0u) {
+                    call_entry = true;
+                } else {
+                    call_entry = !(arg_a1 == 0x4E27u || arg_a1 == 0x4E28u || arg_a1 == 0x4E29u ||
+                                   arg_a1 == 0x2715u || arg_a1 == 0x4E2Au || arg_a1 == 6u || arg_a1 == 7u);
+                }
+            }
+            if (call_entry) {
+                if (call(rt, ctx, 0x08B40950u, {self, entry, arg_a1, arg_a2, arg_a3, flag_t1}) != 0u) {
+                    ++other;
+                    put(rt, frame.at(0u), other);
+                } else {
+                    ++matched;
+                    put(rt, frame.at(4u), matched);
+                }
+            }
+        }
+        node = word(rt, node + 8u);
+    }
+    (void)call(rt, ctx, 0x08B3457Cu, {frame.at(8u)});
+    if (matched != 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (other != 0u) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    ctx.gpr[2] = (id_t2 | id_t3) == 0u ? 0u : 1u;
+}
+
 // 0x08C77D1C (self, out, length): read up to `length` decompressed bytes into `out`, returning how many went there. A
 // pending byte is handed out first, then the pending window is committed (the read pointers reset to the buffer base,
 // the saved end restored). Either 0x08C7327C writes from the stream, or - with a short window, a filter object whose
@@ -385,6 +482,7 @@ void func_088A7F1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW993(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_993::name, gt::ReturnKind::kind)
+NEW993(0x08B42A90u, func_08B42A90, Word);
 NEW993(0x08C77D1Cu, func_08C77D1C, Word);
 NEW993(0x08863348u, func_08863348, Void);
 NEW993(0x088A7F1Cu, func_088A7F1C, Word);

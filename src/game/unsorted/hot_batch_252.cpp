@@ -261,6 +261,73 @@ void func_08AC3A98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // +0x4F8, +0x4F4 and +0x4F0 (each one not negative goes to 0x08C7A9C8 or 0x08C7A9E0 and becomes -1), then +0x500 (non-zero:
 // 0x08AD85C8, then zero). Finally eight words from +0x514 are zeroed and v0 = 0x08D41AD0 + 0x514.
 void func_08AEE490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); G[2] = 0x08D40000u; put(rt, frame.at(0u), G[16]); G[16] = 0x08D41AD0u; G[3] = word(rt, G[16] + 0x4DCu); put(rt, frame.at(4u), G[31]); if (G[3] != 0u) { G[2] = word(rt, G[16] + 0x4ECu); G[5] = 1u; if (static_cast<std::int32_t>(G[2]) >= 0) { G[4] = word(rt, G[16] + 0x4F0u); put(rt, G[16] + 0x4E8u, 0u); call_here(rt, ctx, 0x08C7AA08u); G[5] = 0u; G[4] = word(rt, G[16] + 0x4ECu); call_here(rt, ctx, 0x08C7A9D8u); G[4] = word(rt, G[16] + 0x4ECu); call_here(rt, ctx, 0x08C7AAA0u); G[3] = 0xFFFFFFFFu; put(rt, G[16] + 0x4ECu, G[3]); } static constexpr std::uint32_t slot[4] = {0x4FCu, 0x4F8u, 0x4F4u, 0x4F0u}; static constexpr std::uint32_t next[4] = {0x4F8u, 0x4F4u, 0x4F0u, 0x500u}; G[4] = word(rt, G[16] + 0x4FCu); for (int i = 0; i < 4; ++i) { if (static_cast<std::int32_t>(G[4]) >= 0) { call_here(rt, ctx, i == 0 ? 0x08C7A9C8u : 0x08C7A9E0u); G[3] = 0xFFFFFFFFu; put(rt, G[16] + slot[i], G[3]); } G[4] = word(rt, G[16] + next[i]); } if (G[4] != 0u) { call_here(rt, ctx, 0x08AD85C8u); put(rt, G[16] + 0x500u, 0u); } G[2] = G[16] + 0x514u; for (std::uint32_t off = 0u; off < 0x20u; off += 4u) put(rt, G[2] + off, 0u); } G[31] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
+// 0x08B30000 (a0 = the object, a1 = a pool): returns 1 when the object's byte at +4 is already set. Otherwise it runs the setup calls
+// (0x08B2F468, 0x08B2ED6C on +0x1C, 0x08B31C14 on +0xA0) and the pool chain (0x08B2E0B0, 0x08B35214, 0x08B344E0, 0x08B2F1B4, 0x08C7AE70 on
+// pool + 0x1000). When the chain's last result is non-negative it sets the byte and returns 1; otherwise it stores that result at 0x08D69164
+// and returns 0. Any failed setup step returns 0.
+void func_08B30000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {16u, 0x0u}, {31u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}});
+    const u32 object = ctx.gpr[4];
+    const u32 pool = ctx.gpr[5];
+    u32 result = 1u;
+    if (load8(object + 4u) == 0u) {
+        ctx.gpr[16] = object;
+        ctx.gpr[18] = pool;
+        ctx.gpr[4] = object;
+        ctx.gpr[5] = pool;
+        call_here(rt, ctx, 0x08B2F468u);
+        ctx.gpr[5] = object + 0x1Cu;
+        ctx.gpr[4] = 1u;
+        ctx.gpr[6] = 0x80u;
+        call_here(rt, ctx, 0x08B2ED6Cu);
+        ctx.gpr[4] = 0x08D69170u;
+        ctx.gpr[6] = 8u;
+        ctx.gpr[5] = object + 0xA0u;
+        result = 0u;
+        if (ctx.gpr[2] == 0u) {
+            ctx.gpr[20] = 0x08D70000u;
+            call_here(rt, ctx, 0x08B31C14u);
+            if (ctx.gpr[2] != 0u) {
+                call_here(rt, ctx, 0x08B2E0B0u);
+                const u32 first = ctx.gpr[2];
+                ctx.gpr[19] = first;
+                call_here(rt, ctx, 0x08B35214u);
+                const u32 second = ctx.gpr[2];
+                ctx.gpr[17] = second;
+                ctx.gpr[4] = second;
+                call_here(rt, ctx, 0x08B344E0u);
+                ctx.gpr[4] = 0x08D69164u;
+                call_here(rt, ctx, 0x08B2F1B4u);
+                ctx.gpr[4] = pool + 0x1000u;
+                call_here(rt, ctx, 0x08C7AE70u);
+                ctx.gpr[5] = 1u;
+                const bool ok = static_cast<s32>(ctx.gpr[2]) >= 0;
+                ctx.gpr[4] = 0x1800u;
+                if (!ok) {
+                    call_here(rt, ctx, 0x08B2F17Cu);
+                    put(rt, 0x08D69164u, ctx.gpr[2]);
+                    ctx.gpr[4] = second;
+                    call_here(rt, ctx, 0x08B3457Cu);
+                    ctx.gpr[4] = first;
+                    call_here(rt, ctx, 0x08B2E0A4u);
+                    result = 0u;
+                } else {
+                    ctx.gpr[4] = second;
+                    call_here(rt, ctx, 0x08B3457Cu);
+                    ctx.gpr[4] = first;
+                    call_here(rt, ctx, 0x08B2E0A4u);
+                    ctx.gpr[2] = 1u;
+                    result = 1u;
+                    store8(object + 4u, ctx.gpr[2]);
+                }
+            }
+        }
+    }
+    ctx.gpr[2] = result;
+    ctx.gpr[3] = result;
+}
+
 // 0x08B81378 (a0 = the owner, a1 = a growable word array (count at +0x10, capacity at +8, data from +0x14), a2 = a multiplier, a3 = a carry
 // word): multiplies every data word by a2 with a carry through the 16-bit halves (at least one pass, madd on the hi:lo pair). A nonzero final
 // carry is appended: when the array is full it grows first (0x08B82260 allocates, 0x08B79A88 copies, 0x08B82318 frees the old block).
@@ -373,6 +440,7 @@ HOT252(0x08AA8E00u, func_08AA8E00, Word);
 HOT252(0x08AC14E8u, func_08AC14E8, Word);
 // HOT252(0x08AC3A98u, func_08AC3A98, Word);  // no comparable synthetic case yet
 // HOT252(0x08AEE490u, func_08AEE490, Word);  // no comparable synthetic case yet
+HOT252(0x08B30000u, func_08B30000, Word);
 HOT252(0x08B81378u, func_08B81378, Word);
 // HOT252(0x08BAD7F0u, func_08BAD7F0, Word);  // no comparable synthetic case yet
 HOT252(0x08BE0128u, func_08BE0128, Word);

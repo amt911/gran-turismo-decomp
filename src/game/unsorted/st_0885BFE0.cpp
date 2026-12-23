@@ -8,17 +8,6 @@ namespace st_0885BFE0 {
 
 using namespace gt::game::structured;
 
-// Calls 0x0885D950 with the record at word(word(a0)) + 0x38 * a1 and passes a2 as its second argument, a3 as its third.
-void func_0885C250(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = word(rt, word(rt, owner)) + index * 0x38u;
-    call(rt, ctx, 0x0885D950u, {record, second, third});
-}
-
 // Locks the member at +8, calls 0x0885BF5C(this) when the byte at vtable +0x17 is set or 0x0885CF00(this) otherwise,
 // unlocks and returns the pick's result.
 void func_0885D010(Runtime &rt, AllegrexContext &ctx) {
@@ -195,7 +184,6 @@ void func_0885ECF4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0885BFE0
 } // namespace gt::game
 
-GT_DECOMP(0x0885C250u, gt::game::st_0885BFE0::func_0885C250, gt::ReturnKind::Word);
 GT_DECOMP(0x0885D010u, gt::game::st_0885BFE0::func_0885D010, gt::ReturnKind::Word);
 GT_DECOMP(0x0885D950u, gt::game::st_0885BFE0::func_0885D950, gt::ReturnKind::Word);
 GT_DECOMP(0x0885DF24u, gt::game::st_0885BFE0::func_0885DF24, gt::ReturnKind::Word);

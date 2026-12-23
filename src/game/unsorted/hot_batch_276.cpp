@@ -91,6 +91,65 @@ private:
 
 void func_08B947FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); G[21] = G[6]; put(rt, frame.at(0x20u), G[20]); G[20] = G[4] + 4u; put(rt, frame.at(0x1Cu), G[19]); G[19] = G[7]; put(rt, frame.at(0x18u), G[18]); G[18] = G[4]; put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[22] = 1u; if (G[5] == 0u) { G[22] = 0u; if (G[6] == G[20]) G[22] = 1u; else { G[4] = word(rt, G[7]); G[2] = word(rt, G[6] + 0x10u); G[16] = word(rt, G[4] - 0xCu); G[5] = G[2]; put(rt, frame.at(0u), G[16]); G[17] = word(rt, G[2] - 0xCu); G[2] = frame.at(4u); G[3] = G[17] < G[16] ? 1u : 0u; if (G[3] == 0u) G[2] = frame.at(0u); put(rt, frame.at(4u), G[17]); G[16] -= G[17]; G[6] = word(rt, G[2]); call_here(rt, ctx, 0x08B36170u); if (G[2] != 0u) G[16] = G[2]; if (static_cast<std::int32_t>(G[16]) < 0) G[22] = 1u; } } G[4] = 0x18u; call_here(rt, ctx, 0x08B35DA0u); G[16] = G[2]; G[2] += 0x10u; G[5] = G[19]; G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08B9432Cu); G[5] = G[19] + 4u; G[4] = G[16] + 0x14u; call_here(rt, ctx, 0x08B9432Cu); } G[4] = G[22]; G[6] = G[21]; G[7] = G[20]; G[5] = G[16]; call_here(rt, ctx, 0x08B5F2B8u); G[3] = word(rt, G[18] + 0x14u); G[2] = G[16]; G[3] += 1u; put(rt, G[18] + 0x14u, G[3]); G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 void func_08C4EA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); G[21] = G[6]; put(rt, frame.at(0x20u), G[20]); G[20] = G[4] + 4u; put(rt, frame.at(0x1Cu), G[19]); G[19] = G[7]; put(rt, frame.at(0x18u), G[18]); G[18] = G[4]; put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[22] = 1u; if (G[5] == 0u) { G[22] = 0u; if (G[6] == G[20]) G[22] = 1u; else { G[4] = word(rt, G[7]); G[2] = word(rt, G[6] + 0x10u); G[16] = word(rt, G[4] - 0xCu); G[5] = G[2]; put(rt, frame.at(0u), G[16]); G[17] = word(rt, G[2] - 0xCu); G[2] = frame.at(4u); G[3] = G[17] < G[16] ? 1u : 0u; if (G[3] == 0u) G[2] = frame.at(0u); put(rt, frame.at(4u), G[17]); G[16] -= G[17]; G[6] = word(rt, G[2]); call_here(rt, ctx, 0x08B36170u); if (G[2] != 0u) G[16] = G[2]; if (static_cast<std::int32_t>(G[16]) < 0) G[22] = 1u; } } G[4] = 0x18u; call_here(rt, ctx, 0x08B62344u); G[16] = G[2]; G[2] += 0x10u; G[5] = G[19]; G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08C7464Cu); G[5] = G[19] + 4u; G[4] = G[16] + 0x14u; call_here(rt, ctx, 0x08C7464Cu); } G[4] = G[22]; G[6] = G[21]; G[7] = G[20]; G[5] = G[16]; call_here(rt, ctx, 0x08B5F2B8u); G[3] = word(rt, G[18] + 0x14u); G[2] = G[16]; G[3] += 1u; put(rt, G[18] + 0x14u, G[3]); G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
+// func_08B379E0 (a0 = a table object: +4 its bucket array, +8 its count): for each bucket below the count, walks the chain of
+// nodes in it. Each node's +0 becomes the sentinel 0x08CDA8F8; its owner at +4 has the counter at its +4 decremented (at zero
+// the owner's vtable slot is called with the owner); each node then goes to 0x08B64654 and the walk follows its +0xC link.
+// After a non-empty bucket, +4 and +8 are re-read. Finally 0x08B61FC0 frees a non-null bucket array and +4, +8, +0xC are cleared.
+void func_08B379E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x18u}, {19u, 0xCu}, {21u, 0x14u}, {20u, 0x10u}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+    constexpr u32 kSentinel = 0x08CDA8F8u;
+    const u32 object = ctx.gpr[4];
+    s32 limit = static_cast<s32>(word(rt, object + 0x8u));
+    u32 table = word(rt, object + 0x4u);
+    if (limit > 0) {
+        u32 index = 0u;
+        while (true) {
+            const u32 head = word(rt, table + (index << 3));
+            if (head != 0u) {
+                u32 node = head;
+                while (true) {
+                    const u32 owner = word(rt, node + 0x4u);
+                    put(rt, node, kSentinel);
+                    const u32 next = word(rt, node + 0xCu);
+                    u32 v1 = owner;
+                    if (owner != 0u) {
+                        const u32 counter = word(rt, owner + 0x4u) - 1u;
+                        put(rt, owner + 0x4u, counter);
+                        if (counter == 0u) {
+                            const u32 vtable = word(rt, owner);
+                            const u32 slot = word(rt, vtable + 0x4u);
+                            ctx.gpr[2] = vtable;
+                            ctx.gpr[3] = slot;
+                            ctx.gpr[4] = owner;
+                            call_here(rt, ctx, slot);
+                            v1 = ctx.gpr[3];
+                        }
+                    }
+                    ctx.gpr[3] = v1;
+                    ctx.gpr[4] = node;
+                    call_here(rt, ctx, 0x08B64654u);
+                    if (next == 0u) break;
+                    node = next;
+                }
+                limit = static_cast<s32>(word(rt, object + 0x8u));
+                table = word(rt, object + 0x4u);
+            }
+            ++index;
+            const bool more = static_cast<s32>(index) < limit;
+            if (!more) break;
+        }
+        ctx.gpr[2] = index << 3;
+    }
+    if (table != 0u) {
+        ctx.gpr[4] = table;
+        call_here(rt, ctx, 0x08B61FC0u);
+    }
+    put(rt, object + 0xCu, 0u);
+    put(rt, object + 0x4u, 0u);
+    put(rt, object + 0x8u, 0u);
+}
+
 // func_08C2BB8C (a0 = the object, a1 = a flag, a2 = a pointer, a3 = a record): the flag is 1, unless a1 is 0 and a2 is not the
 // object's +4 link, then it is whether the word of a3 is below the word of a2 + 0x10. 0x08A5BC20(0x24, 4) gives a block (v0);
 // when block + 0x10 is not zero, 0x08A6972C(block + 0x10, a3) runs, the words of a3 + 4 and a3 + 8 go to block + 0x14 and + 0x18,
@@ -174,6 +233,7 @@ void func_088CF6D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT276(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_276::name, gt::ReturnKind::kind)
 // HOT276(0x08B947FCu, func_08B947FC, Word);  // no comparable synthetic case yet
 // HOT276(0x08C4EA54u, func_08C4EA54, Word);  // no comparable synthetic case yet
+HOT276(0x08B379E0u, func_08B379E0, Word);
 HOT276(0x08C2BB8Cu, func_08C2BB8C, Word);
 // HOT276(0x08852598u, func_08852598, Word);  // no comparable synthetic case yet
 // HOT276(0x0885269Cu, func_0885269C, Word);  // no comparable synthetic case yet

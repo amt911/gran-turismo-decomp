@@ -170,52 +170,6 @@ void func_08B72030(Runtime &rt, AllegrexContext &ctx) {
     give_double_427(ctx, sign, 0x0FFFFFFFu < upper ? 1u : 0u, upper >> 8, upper << 24 | static_cast<u32>(significand) >> 8);
 }
 
-// Stores `value` through the pointer in table[index] when index is below 0x133 and its kind byte at 0x08D72BB4 is 4;
-// anything else goes to 0x08B77B04 and then runs on into 0x08B72A14.
-void func_08B729C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = argument(ctx, 0);
-    const s32 index = signed_of(argument(ctx, 1));
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    u32 first = table;
-    if (index < 0x133) {
-        first = u8_at(rt, 0x08D72BB4u + static_cast<u32>(index));
-        const u32 slot = word(rt, table + static_cast<u32>(index) * 4u);
-        if (first == 4u) {
-            put(rt, slot, value);
-            give(ctx, 4u);
-            return;
-        }
-    }
-    call(rt, ctx, 0x08B77B04u, {first, static_cast<u32>(index), value, table});
-    call(rt, ctx, 0x08B72A14u);
-}
-
-// Looks up a word of `object` by the high bits of a selector byte: 0x20 gives +4, 0x30 gives +8, 0x00, 0x10, 0x50 and
-// selector 0xFF give 0; the other kinds go to 0x08B77B04 twice and then give +8.
-void func_08B75EDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 selector = argument(ctx, 0) & 0xFFu;
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (selector == 0xFFu) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 kind = selector & 0x70u;
-    if (kind == 0x20u) {
-        give(ctx, word(rt, object + 4u));
-    } else if (kind < 0x21u || kind == 0x50u) {
-        give(ctx, 0u);
-    } else {
-        if (kind != 0x30u) {
-            // The second call gets a1 as the first one left it.
-            const GuestResult result = call_full(rt, ctx, 0x08B77B04u, {kind, object});
-            call(rt, ctx, 0x08B77B04u, {kind, result.a1});
-        }
-        give(ctx, word(rt, object + 8u));
-    }
-}
-
 // Compares the keys that 0x08B75DA0 reads from two entries (`left` + 8, `right` + 8) under the sequence selected by
 // bits 3-10 of self+0x10: 1 when the right key is below the left one, -1 when above, 0 when equal.
 void func_08B760A8(Runtime &rt, AllegrexContext &ctx) {
@@ -400,8 +354,6 @@ void func_08B7865C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08B71DC8u, gt::game::st_08B71DC8::func_08B71DC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B71F2Cu, gt::game::st_08B71DC8::func_08B71F2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B72030u, gt::game::st_08B71DC8::func_08B72030, gt::ReturnKind::Word);
-GT_DECOMP(0x08B729C4u, gt::game::st_08B71DC8::func_08B729C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B75EDCu, gt::game::st_08B71DC8::func_08B75EDC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B760A8u, gt::game::st_08B71DC8::func_08B760A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B76274u, gt::game::st_08B71DC8::func_08B76274, gt::ReturnKind::Word);
 GT_DECOMP(0x08B76910u, gt::game::st_08B71DC8::func_08B76910, gt::ReturnKind::Word);

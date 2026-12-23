@@ -65,18 +65,6 @@ void func_08837120(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08836FD4u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), 0x08CF1B68u});
 }
 
-// One-time initialisation: if the flag byte at 0x08CE2C20 is zero, calls 0x08930864 and 0x08930844 and sets it to 1.
-// v0 holds the flag byte when it was already set, else the result of the last call.
-void func_0883A45C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kFlag = 0x08CE2C20u;
-    const u32 state = u8_at(rt, kFlag);
-    give(ctx, state);
-    if (state != 0u) return;
-    call(rt, ctx, 0x08930864u, {});
-    call(rt, ctx, 0x08930844u, {});
-    put8(rt, kFlag, 1u);
-}
-
 } // namespace st_0883627C
 } // namespace gt::game
 
@@ -90,4 +78,3 @@ GT_DECOMP(0x0883652Cu, gt::game::st_0883627C::func_0883652C, gt::ReturnKind::Wor
 GT_DECOMP(0x08836538u, gt::game::st_0883627C::func_08836538, gt::ReturnKind::Word);
 GT_DECOMP(0x08837114u, gt::game::st_0883627C::func_08837114, gt::ReturnKind::Word);
 GT_DECOMP(0x08837120u, gt::game::st_0883627C::func_08837120, gt::ReturnKind::Word);
-GT_DECOMP(0x0883A45Cu, gt::game::st_0883627C::func_0883A45C, gt::ReturnKind::Word);

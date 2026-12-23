@@ -109,28 +109,6 @@ void func_08AB4000(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {handle_slot});
 }
 
-// Initialiser for the object at `object`: formats 0x08CB3DA8 into a text, passes it to the object's virtual +0x108,
-// releases the text, stores a fresh handle at +0x38 and registers the six callbacks.
-void func_08AB4248(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08CB3DA8u, frame.at(1u)});
-    call_pointer(rt, ctx, word(rt, word(rt, object) + 0x108u), {object, text});
-    release_string_385(rt, ctx, word(rt, text), frame.at(0u));
-    const u32 handle = call(rt, ctx, 0x08A76A94u);
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 old = word(rt, object + 0x38u);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, object + 0x38u, handle);
-    call(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, 0x08AB4910u});
-    call(rt, ctx, 0x08B8A004u, {object, 0x08CF6F24u, 0x08AB45B4u});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB3DB0u, 0x08AB44C0u});
-    call(rt, ctx, 0x08B8A004u, {object, 0x08CF6F34u, 0x08AB44C0u});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB3DB8u, 0x08AB43B4u});
-    call(rt, ctx, 0x08B8D51Cu, {object, 0x08CB3DC0u, 0x08AB4000u, 0u});
-}
-
 // Callback (a1, a2 = mode, a3 = holder whose word is the source): v0 is 1. Only mode 1 acts: reads a handle through
 // 0x08AB3FC0, calls the source's virtual +0xC into a text slot, runs 0x08AB3DF8(handle, slot), releases the text and the
 // handle; v0 is the text release's result (0x08D74FD0 or 0x08B8542C's).
@@ -180,24 +158,6 @@ void func_08AB4864(Runtime &rt, AllegrexContext &ctx) {
     release_string_385(rt, ctx, word(rt, name_slot), frame.at(0u));
 }
 
-// Initialiser for the object at `self`: formats 0x08CB3E70 into a text, passes it to the object's virtual +0x108,
-// releases the text, stores a fresh handle at +0x38 and registers the two callbacks.
-void func_08AB4EE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08CB3E70u, frame.at(1u)});
-    call_pointer(rt, ctx, word(rt, word(rt, self) + 0x108u), {self, text});
-    release_string_385(rt, ctx, word(rt, text), frame.at(0u));
-    const u32 handle = call(rt, ctx, 0x08A76A94u);
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, handle);
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB3E78u, 0x08AB4E18u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB3E80u, 0x08AB4CECu});
-}
-
 // Destructor for the object at `self`: sets the vtable 0x08CD5798, releases the two reference-counted strings at +0x2C and
 // +0x28, then clears the vector at +0x1C and frees its storage before 0x08A5BB5C(self).
 void func_08AB5174(Runtime &rt, AllegrexContext &ctx) {
@@ -226,9 +186,7 @@ GT_DECOMP(0x08AB24BCu, gt::game::st_08AB2468::func_08AB24BC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AB3168u, gt::game::st_08AB2468::func_08AB3168, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB3560u, gt::game::st_08AB2468::func_08AB3560, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB4000u, gt::game::st_08AB2468::func_08AB4000, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB4248u, gt::game::st_08AB2468::func_08AB4248, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB45B4u, gt::game::st_08AB2468::func_08AB45B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB4698u, gt::game::st_08AB2468::func_08AB4698, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB4864u, gt::game::st_08AB2468::func_08AB4864, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB4EE8u, gt::game::st_08AB2468::func_08AB4EE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB5174u, gt::game::st_08AB2468::func_08AB5174, gt::ReturnKind::Word);

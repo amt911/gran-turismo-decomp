@@ -204,42 +204,6 @@ void func_0888EA68(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, object + 0x1D4u, 0u);
 }
 
-// Validates a replay header (big-endian, magic "RPLY"): 1 when its stored values match the ones the game computes now,
-// 0 otherwise or for a null header.
-void func_0888FC28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    if (record == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 stored_key = word(rt, record + 0xD8u);
-    const u32 value_98 = call(rt, ctx, 0x088D4800u);
-    const u32 value_9C = call(rt, ctx, 0x0888F390u);
-    const u32 value_A8 = call(rt, ctx, 0x08894020u);
-    const u32 value_B8 = call(rt, ctx, 0x088A1978u);
-    const u32 value_C0 = call(rt, ctx, 0x088A6C78u);
-    const u32 value_C4 = call(rt, ctx, 0x088A1954u);
-    const u32 value_E4 = call(rt, ctx, 0x088D06A4u);
-    const u32 value_C8 = call(rt, ctx, 0x08898874u, {swapped_028(stored_key)});
-    const u32 value_D0 = call(rt, ctx, 0x088975C8u);
-    const u32 value_D4 = call(rt, ctx, 0x08898230u);
-    const auto field = [&](u32 offset) { return swapped_028(word(rt, record + offset)); };
-    const auto matches = [&] {
-        if (field(0u) != 0x52504C59u) return false;
-        if (call(rt, ctx, 0x0888FC14u, {record, 0u}) == 0u) return false;
-        const s32 limit = signed_of(call(rt, ctx, 0x088A364Cu, {argument(ctx, 0), 0u}));
-        if (limit < signed_of(field(0x10u))) return false;
-        if (value_98 != field(0x98u) || value_9C != field(0x9Cu) || value_A8 != field(0xA8u)) return false;
-        if (value_B8 != field(0xB8u) || value_C0 != field(0xC0u) || value_C4 != field(0xC4u)) return false;
-        const u32 optional = field(0xE4u);
-        if (optional != 0u && value_E4 != optional) return false;
-        return value_C8 == field(0xC8u) && value_D0 == field(0xD0u) && value_D4 == field(0xD4u);
-    };
-    const u32 valid = matches() ? 1u : 0u;
-    give(ctx, valid);
-}
-
 // Looks up item `item` of the record found for (object, key) and hands its id and car code to `target`; returns 1 on
 // success and 0 otherwise.
 void func_08890330(Runtime &rt, AllegrexContext &ctx) {
@@ -343,7 +307,6 @@ GT_DECOMP(0x0888B4E0u, gt::game::st_0888A9B8::func_0888B4E0, gt::ReturnKind::Wor
 GT_DECOMP(0x0888C03Cu, gt::game::st_0888A9B8::func_0888C03C, gt::ReturnKind::Word);
 GT_DECOMP(0x0888E81Cu, gt::game::st_0888A9B8::func_0888E81C, gt::ReturnKind::Word);
 GT_DECOMP(0x0888EA68u, gt::game::st_0888A9B8::func_0888EA68, gt::ReturnKind::Word);
-GT_DECOMP(0x0888FC28u, gt::game::st_0888A9B8::func_0888FC28, gt::ReturnKind::Word);
 GT_DECOMP(0x08890330u, gt::game::st_0888A9B8::func_08890330, gt::ReturnKind::Word);
 GT_DECOMP(0x08890788u, gt::game::st_0888A9B8::func_08890788, gt::ReturnKind::Word);
 GT_DECOMP(0x08890D80u, gt::game::st_0888A9B8::func_08890D80, gt::ReturnKind::Word);

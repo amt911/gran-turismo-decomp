@@ -823,6 +823,32 @@ void func_08A9E880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = value;
     put(rt, cursor_slot, cursor);
 }
+// Calls 0x0886A9A0(a0, 5); when that returns non-zero, 0x0886F884(word(a0 + 0x70) + 0x14) and 0x0886AA0C(a0, 5). Then
+// a0 = word(a0 + 0x70), f13 = f14 = 0.0, and it tail-calls 0x08871568.
+void func_0886E088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const u32 self = ctx.gpr[4];
+        ctx.gpr[16] = self;
+        ctx.gpr[5] = 5u;
+        call_here(rt, ctx, 0x0886A9A0u);
+        ctx.fpr[12] = 0.0f;
+        if (ctx.gpr[2] != 0u) {
+            ctx.gpr[4] = word(rt, self + 0x70u) + 0x14u;
+            call_here(rt, ctx, 0x0886F884u);
+            ctx.gpr[4] = self;
+            ctx.gpr[5] = 5u;
+            call_here(rt, ctx, 0x0886AA0Cu);
+        }
+        ctx.fpr[12] = 0.0f;
+        ctx.gpr[4] = word(rt, self + 0x70u);
+        ctx.fpr[13] = ctx.fpr[12];
+        ctx.fpr[14] = ctx.fpr[12];
+    }
+    jump(ctx, 0x08871568u);
+}
+
 // Calls the virtual at +0x44 of the object at a0; when it returns a pointer p, calls p's virtual at +8 (on p) and
 // sets f12 = f0 * 0x42652EE0 (a float), then tail-calls 0x08B56128. Returns at once when the first result is null.
 void func_08899D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1551,6 +1577,7 @@ void func_08C76AA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT187(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_187::name, gt::ReturnKind::kind)
 HOT187(0x08830BA4u, func_08830BA4, Word);
+HOT187(0x0886E088u, func_0886E088, Word);
 HOT187(0x0887552Cu, func_0887552C, Word);
 HOT187(0x08884FF4u, func_08884FF4, Word);
 HOT187(0x08899D84u, func_08899D84, Word);

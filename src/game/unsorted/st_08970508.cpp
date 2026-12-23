@@ -109,37 +109,6 @@ void func_08970630(Runtime &rt, AllegrexContext &ctx) {
     show_value_text_055(rt, ctx, 0x08CA2B84u);
 }
 
-// Reads one field from the stream (a1) through its virtual +8; the value stays in the frame and is not used.
-void func_08970938(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, stream);
-    const u32 reader = frame.at(0x8u);
-    make_reader_055(rt, reader, 0x08CCD978u, frame.at(0x4u));
-    call_pointer(rt, ctx, word(rt, table + 8u), {stream, reader, table});
-    destroy_reader_055(rt, ctx, reader, frame.at(0u));
-}
-
-// Loads a word from the stream (a1) and gives it to 0x08965DF8(object, 2, word); marks flag 0x20 of object+0xE4, and
-// the first time sets bits 4-7 of object+0xE0.
-void func_08970B80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 stream = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if ((word(rt, object + 0xE4u) & 0x20u) == 0u) {
-        put(rt, object + 0xE0u, with_bit_field(word(rt, object + 0xE0u), 0xFu, 4u, 4u));
-    }
-    const u32 table = word(rt, stream);
-    const u32 reader = frame.at(0x8u);
-    make_reader_055(rt, reader, 0x08CCD978u, frame.at(0x4u));
-    call_pointer(rt, ctx, word(rt, table + 8u), {stream, reader, table, 0x08D74FDCu});
-    destroy_reader_055(rt, ctx, reader, frame.at(0u));
-    call(rt, ctx, 0x08965DF8u, {object, 2u, word(rt, frame.at(0x4u))});
-    const u32 flags = word(rt, object + 0xE4u) | 0x20u;
-    put(rt, object + 0xE4u, flags);
-    give(ctx, flags);
-}
-
 // Loads a word from the stream (a1) and calls 0x089664D4(self, word).
 void func_08971294(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -280,8 +249,6 @@ void func_089780E0(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08970508u, gt::game::st_08970508::func_08970508, gt::ReturnKind::Word);
 GT_DECOMP(0x08970630u, gt::game::st_08970508::func_08970630, gt::ReturnKind::Word);
-GT_DECOMP(0x08970938u, gt::game::st_08970508::func_08970938, gt::ReturnKind::Word);
-GT_DECOMP(0x08970B80u, gt::game::st_08970508::func_08970B80, gt::ReturnKind::Word);
 GT_DECOMP(0x08971294u, gt::game::st_08970508::func_08971294, gt::ReturnKind::Word);
 GT_DECOMP(0x08971F10u, gt::game::st_08970508::func_08971F10, gt::ReturnKind::Word);
 GT_DECOMP(0x08972E2Cu, gt::game::st_08970508::func_08972E2C, gt::ReturnKind::Word);

@@ -41,33 +41,6 @@ void func_08932B74(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, static_cast<u32>(byte_2a));
 }
 
-// Looks up the 64-bit id at self (a0); returns 1 when it is not (-1,-1), found, kind (a1) is 20 and record words +0xB8/+0xBC are -1, else 0.
-void func_089343A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 kind = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x100u);
-    const u32 manager = call(rt, ctx, 0x089363FCu, {self});
-    call(rt, ctx, 0x08936584u, {manager, kind, word(rt, self), word(rt, self + 4u), frame.at(0u)});
-    const u32 id_low = word(rt, frame.at(0u));
-    const u32 id_high = word(rt, frame.at(4u));
-    if (id_low == 0xFFFFFFFFu && id_high == id_low) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 owner = call(rt, ctx, 0x089363FCu);
-    if (call(rt, ctx, 0x089368DCu, {owner, kind, id_low, id_high}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 owner2 = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u, {owner2, kind, id_low, id_high, frame.at(0x20u)});
-    if (kind != 20u) {
-        give(ctx, 0u);
-        return;
-    }
-    give(ctx, word(rt, frame.at(0xB8u)) == 0xFFFFFFFFu && word(rt, frame.at(0xBCu)) == 0xFFFFFFFFu ? 1u : 0u);
-}
-
 // Tail-calls 0x08934E38 with the words at object +0xE8 and +0xEC and the original a1.
 void func_08934EC8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -183,7 +156,6 @@ void func_08937460(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089312B0u, gt::game::st_089312B0::func_089312B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08932B74u, gt::game::st_089312B0::func_08932B74, gt::ReturnKind::Word);
-GT_DECOMP(0x089343A8u, gt::game::st_089312B0::func_089343A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08934EC8u, gt::game::st_089312B0::func_08934EC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08934F68u, gt::game::st_089312B0::func_08934F68, gt::ReturnKind::Word);
 GT_DECOMP(0x08935B88u, gt::game::st_089312B0::func_08935B88, gt::ReturnKind::Word);

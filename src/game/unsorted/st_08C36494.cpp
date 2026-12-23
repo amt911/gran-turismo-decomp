@@ -234,25 +234,6 @@ void func_08C3BF2C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5BB5Cu, {object});
 }
 
-// Heap sort of the 8-byte pairs in [first, last): the top goes to the end and 0x08C3E380 sifts the pair it displaced into
-// the smaller heap.
-void func_08C3E450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    s32 bytes = signed_of(last - first);
-    while (bytes >= 16) {
-        last -= 8u;
-        const u32 top_low = word(rt, first), top_high = word(rt, first + 4u);
-        const u32 low = word(rt, last), high = word(rt, last + 4u);
-        put(rt, last, top_low);
-        bytes -= 8;
-        put(rt, last + 4u, top_high);
-        call(rt, ctx, 0x08C3E380u, {first, 0u, static_cast<u32>(bytes >> 3), 0u, low, high, last});
-    }
-    give(ctx, 1u);  // the failed `size < 16` test
-}
-
 // Sift-down of a heap of (word, float key) pairs: base, hole index, length, pointer to the pair to place. The larger child
 // moves up into the hole until the bottom, then 0x08C3E628 pushes the pair up from there.
 void func_08C3E6F0(Runtime &rt, AllegrexContext &ctx) {
@@ -305,5 +286,4 @@ GT_DECOMP(0x08C3B134u, gt::game::st_08C36494::func_08C3B134, gt::ReturnKind::Wor
 GT_DECOMP(0x08C3BACCu, gt::game::st_08C36494::func_08C3BACC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3BBB8u, gt::game::st_08C36494::func_08C3BBB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3BF2Cu, gt::game::st_08C36494::func_08C3BF2C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C3E450u, gt::game::st_08C36494::func_08C3E450, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3E6F0u, gt::game::st_08C36494::func_08C3E6F0, gt::ReturnKind::Word);

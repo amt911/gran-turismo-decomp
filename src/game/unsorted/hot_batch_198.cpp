@@ -760,9 +760,60 @@ void func_08A97DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08A97E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store_flag_string(rt, ctx, false, 1u);
 }
+// a0 = a record, a1 = an object (may be null). When the object's word +0xA8 is 0: the record's byte +0xC is cleared, its words
+// +4 and +8 take the object's words +0xC8 and +0xB8, 0x08ABB984(record, 0) runs, the byte +0xD is set and the answer is 1.
+// Then the handler word at record+0x1C, when not null, is entered as a tail call with a0 = the word at record+0x20 and
+// a1 = the object.
+void func_08AB91D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 record = ctx.gpr[4];
+    const u32 object = ctx.gpr[5];
+    if (object != 0u && word(rt, object + 0xA8u) == 0u) {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 first = word(rt, object + 0xC8u);
+        const u32 second = word(rt, object + 0xB8u);
+        store8(record + 0xCu, 0u);
+        put(rt, record + 4u, first);
+        put(rt, record + 8u, second);
+        ctx.gpr[4] = record;
+        ctx.gpr[5] = 0u;
+        call_here(rt, ctx, 0x08ABB984u);
+        store8(record + 0xDu, 1u);
+        ctx.gpr[2] = 1u;
+    }
+    const u32 handler = word(rt, record + 0x1Cu);
+    if (handler != 0u) {
+        ctx.gpr[4] = word(rt, record + 0x1Cu + 4u);
+        ctx.gpr[5] = object;
+        jump(ctx, handler);
+    }
+}
+
 // Calls the virtual +0x68 of every object in the list at 0x08D77184 (a node: next word at +0, object at +4), then 0x08ABA3AC(),
 // then the virtual +0x6C of every object in the list again.
 void func_08ABB2E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = 0x08D70000u; G[16] = word(rt, 0x08D77184u); if (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); for (;;) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x68u); call_here(rt, ctx, G[2]); G[16] = word(rt, G[16]); if (G[16] == 0u) break; G[4] = word(rt, G[16] + 4u); } } call_here(rt, ctx, 0x08ABA3ACu); G[16] = word(rt, 0x08D77184u); if (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); for (;;) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x6Cu); call_here(rt, ctx, G[2]); G[16] = word(rt, G[16]); if (G[16] == 0u) break; G[4] = word(rt, G[16] + 4u); } } } G[16] = s0; G[17] = s1; }
+// a0 = self, a1 = a table, a2 = an index (8-byte entries), a3 = an argument. Entry words +0xC and +0x10 go to self+0x28 and
+// self+0x24; 0x08AD7CA0 runs for self+4 and for self+0x14 (a0 each time, a2 = the entry address); then the tail call
+// 0x08AD8308(self, a3).
+void func_08AD8334(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 table = ctx.gpr[5];
+    const u32 entry = (ctx.gpr[6] << 3u) + table;
+    const u32 argument = ctx.gpr[7];
+    ctx.gpr[6] = entry;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        put(rt, self + 0x28u, word(rt, entry + 0xCu));
+        put(rt, self + 0x24u, word(rt, entry + 0x10u));
+        for (u32 i = 0u; i < 2u; ++i) {
+            ctx.gpr[4] = self + 4u + 0x10u * i;
+            call_here(rt, ctx, 0x08AD7CA0u);
+        }
+        ctx.gpr[4] = self;
+        ctx.gpr[5] = argument;
+    }
+    jump(ctx, 0x08AD8308u);
+}
+
 // a0 = self, a1 = an index. The object from 0x08ADB278(self, 0x08C90E8C) (null answers 0) must have a table at +0x68 and the
 // index must lie in 0 .. word(obj+0x6C)-1 (signed); then the answer is word(obj+0x14) + the entry's word +0x10 at table + 12 *
 // index, or 0x08C90E14 when that word is null. Other cases answer 0.
@@ -1338,6 +1389,8 @@ HOT198(0x08A33148u, func_08A33148, Word);
 HOT198(0x08A97DC8u, func_08A97DC8, Word);
 HOT198(0x08A97E4Cu, func_08A97E4C, Word);
 // HOT198(0x08ABB2E4u, func_08ABB2E4, Word);  // no comparable synthetic case yet
+HOT198(0x08AB91D8u, func_08AB91D8, Word);
+HOT198(0x08AD8334u, func_08AD8334, Word);
 HOT198(0x08ADC0F8u, func_08ADC0F8, Word);
 HOT198(0x08ADCEC4u, func_08ADCEC4, Word);
 HOT198(0x08AE3D30u, func_08AE3D30, Word);

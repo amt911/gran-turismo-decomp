@@ -230,25 +230,6 @@ void func_08B773C0(Runtime &rt, AllegrexContext &ctx) {
     else give(ctx, 0u);
 }
 
-// Translates the open flags `a1` into the system's ones and opens the path `a0` with permissions 0644.
-void func_08B7748C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 path = argument(ctx, 0);
-    const u32 flags = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    u32 mode = 0u;
-    switch (flags & 3u) {
-    case 0u: mode = 1u; break;
-    case 1u: mode = 2u; break;
-    case 2u: mode = 3u; break;
-    default: break;
-    }
-    if ((flags & 8u) != 0u) mode |= 0x100u;
-    mode |= flags & 0xE00u;
-    const u32 with_bit_2 = mode | 4u;
-    if ((flags & 0x4000u) != 0u) mode = with_bit_2;
-    call(rt, ctx, 0x08C7A870u, {path, mode, 0x1A4u, with_bit_2});
-}
-
 // Allocates (with the reentrancy block `a0`) a header of 0xC bytes followed by `a1` zeroed records of 92 bytes; the header
 // holds 0, the count and the data pointer. Returns the block, or 0.
 void func_08B783B8(Runtime &rt, AllegrexContext &ctx) {
@@ -344,80 +325,6 @@ void func_08B7B6F0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// strtoll with reentrancy block `a0`: text `a1`, optional end pointer `a2`, base `a3` (0 = from the prefix). On overflow
-// returns the 64-bit limit and sets errno to ERANGE.
-void func_08B7E014(Runtime &rt, AllegrexContext &ctx) {
-    const u32 errno_out = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    const u32 end_out = argument(ctx, 2);
-    u32 base = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    constexpr u32 character_classes = 0x08C96BD9u;  // 1 upper, 2 lower, 4 digit, 8 space
-
-    u32 next = text;  // the position after `letter`
-    u32 letter = 0u;
-    do {
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-    } while ((u8_at(rt, character_classes + letter) & 8u) != 0u);
-    const bool negative = letter == '-';
-    if (letter == '-' || letter == '+') {
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-    }
-
-    bool hex_prefix = false;
-    if ((base == 0u || base == 16u) && letter == '0') {
-        const u32 mark = static_cast<u32>(s8_at(rt, next));
-        hex_prefix = mark == 'x' || mark == 'X';
-    }
-    if (hex_prefix) {
-        letter = static_cast<u32>(s8_at(rt, next + 1u));
-        next += 2u;
-        base = 16u;
-    } else if (base == 0u) {
-        base = letter == '0' ? 8u : 10u;
-    }
-
-    const u32 base_high = static_cast<u32>(signed_of(base) >> 31);
-    const u32 limit_low = negative ? 0u : 0xFFFFFFFFu;
-    const u32 limit_high = negative ? 0x80000000u : 0x7FFFFFFFu;
-    const s32 last_digit = signed_of(call(rt, ctx, 0x08B708C4u, {limit_low, limit_high, base, base_high}));
-    const u64 cutoff = call_wide(rt, ctx, 0x08B702B4u, {limit_low, limit_high, base, base_high});
-    const u64 wide_base = static_cast<u64>(base_high) << 32 | base;
-
-    u64 total = 0u;
-    s32 status = 0;  // 0 no digit yet, 1 digits, -1 overflow
-    for (;;) {
-        const u32 kind = u8_at(rt, character_classes + letter);
-        u32 digit = letter - '0';
-        if ((kind & 4u) == 0u) {
-            if ((kind & 3u) == 0u) break;
-            digit = letter - ((kind & 1u) != 0u ? 0x37u : 0x57u);
-        }
-        if (signed_of(digit) >= signed_of(base)) break;
-        const bool overflow = status < 0 || cutoff < total || (total == cutoff && last_digit < signed_of(digit));
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-        if (overflow) {
-            status = -1;
-        } else {
-            status = 1;
-            total = total * wide_base + static_cast<u64>(static_cast<s64>(signed_of(digit)));
-        }
-    }
-
-    u64 result = total;
-    if (status < 0) {
-        result = static_cast<u64>(limit_high) << 32 | limit_low;
-        put(rt, errno_out, 0x22u);
-    } else if (negative) {
-        result = 0u - total;
-    }
-    if (end_out != 0u) put(rt, end_out, status != 0 ? next - 1u : text);
-    give_pair(ctx, static_cast<u32>(result), static_cast<u32>(result >> 32));
-}
-
 } // namespace st_08B7450C
 } // namespace gt::game
 
@@ -426,10 +333,8 @@ GT_DECOMP(0x08B753BCu, gt::game::st_08B7450C::func_08B753BC, gt::ReturnKind::Wor
 GT_DECOMP(0x08B76150u, gt::game::st_08B7450C::func_08B76150, gt::ReturnKind::Word);
 GT_DECOMP(0x08B767D0u, gt::game::st_08B7450C::func_08B767D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B773C0u, gt::game::st_08B7450C::func_08B773C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B7748Cu, gt::game::st_08B7450C::func_08B7748C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B783B8u, gt::game::st_08B7450C::func_08B783B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B794F4u, gt::game::st_08B7450C::func_08B794F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B79618u, gt::game::st_08B7450C::func_08B79618, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7B5D8u, gt::game::st_08B7450C::func_08B7B5D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7B6F0u, gt::game::st_08B7450C::func_08B7B6F0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B7E014u, gt::game::st_08B7450C::func_08B7E014, gt::ReturnKind::Word);

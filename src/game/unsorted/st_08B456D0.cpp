@@ -130,27 +130,6 @@ void func_08B47CE0(Runtime &rt, AllegrexContext &ctx) {
     call_pointer(rt, ctx, function, {argument1, word(rt, self + 0x24u)});
 }
 
-// a0 = self, a1 = id (low halfword): when self + 0x38 is empty, 0x08B3FA98(buffer), virtual +0x54(self, id, buffer, 1)
-// and, if that answer is not negative, virtual +0x80(self) stored at +0x38. Returns 1 when a handle was stored, else 0.
-void func_08B48308(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 id = argument(ctx, 1) & 0xFFFFu;
-    GuestFrame frame(ctx, 0x30u);
-    if (word(rt, self + 0x38u) == 0u) {
-        call(rt, ctx, 0x08B3FA98u, {frame.at(0u)});
-        const u32 status = call_virtual(rt, ctx, self, 0x54u, {self, id, frame.at(0u), 1u});
-        if (signed_of(status) >= 0) {
-            const u32 handle = call_virtual(rt, ctx, self, 0x80u, {self});
-            if (handle != 0u) {
-                put(rt, self + 0x38u, handle);
-                give(ctx, 1u);
-                return;
-            }
-        }
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_08B456D0
 } // namespace gt::game
 
@@ -161,4 +140,3 @@ GT_DECOMP(0x08B47588u, gt::game::st_08B456D0::func_08B47588, gt::ReturnKind::Wor
 GT_DECOMP(0x08B47708u, gt::game::st_08B456D0::func_08B47708, gt::ReturnKind::Word);
 GT_DECOMP(0x08B47C50u, gt::game::st_08B456D0::func_08B47C50, gt::ReturnKind::Word);
 GT_DECOMP(0x08B47CE0u, gt::game::st_08B456D0::func_08B47CE0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B48308u, gt::game::st_08B456D0::func_08B48308, gt::ReturnKind::Word);

@@ -1775,7 +1775,6 @@ u32 unaligned_word(Runtime &rt, u32 address) {
 }
 
 // --- 0x08B30A6C: the default message handler ----------------------------------------------------------------
-// --- 0x08B6A844: atan2f's core ------------------------------------------------------------------------------------
 //
 // Called by the dispatcher 0x08B3141C as func_08B30A6C(self, selector, first, second, third). Under the object's lock
 // (0x08B344E0 / 0x08B3457C on self + 0x8FC) it builds the message block the callback at self + 0x14 receives:
@@ -1912,6 +1911,7 @@ void func_08B30A6C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// --- 0x08B6A844: atan2f's core ------------------------------------------------------------------------------------
 //
 // Arguments: f12 = y (first), f13 = x (second). The function answers f0. It is the routine behind func_08B66FBC, whose
 // domain check is "x = y = 0", and its constants are the .rodata pi/2, pi, -pi/2, 3pi/4 and pi/4 (0x08CB6358 onwards);

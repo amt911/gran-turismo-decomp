@@ -26,70 +26,6 @@ static void copy_state_200(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-// Rounds the double in a0 (low) / a1 (high) to an integral value, halves going to even (rint), and returns it in v0 / v1.
-// An exponent of 0x400 (infinity or NaN) returns the value added to itself.
-void func_08B6E52C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 low = argument(ctx, 0);
-    const u32 high = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sign = high >> 31;
-    const u32 field = bit_field(high, 20u, 11u);
-    const s32 exponent = signed_of(field) - 0x3FF;
-    if (exponent >= 0x14) {
-        if (exponent >= 0x34) {
-            if (exponent != 0x400) {
-                give_pair(ctx, low, high);
-                return;
-            }
-            const u64 doubled = call_wide(rt, ctx, 0x08B71328u, {low, high, low, high});
-            give_pair(ctx, low_200(doubled), high_200(doubled));
-            return;
-        }
-        // The fraction bits are all in the low word.
-        const u32 shift = field - 0x413u;
-        u32 mask = 0xFFFFFFFFu >> (shift & 31u);
-        if ((low & mask) == 0u) {
-            give_pair(ctx, low, high);
-            return;
-        }
-        mask >>= 1;
-        u32 kept_low = low;
-        if ((low & mask) != 0u) kept_low = (low & ~mask) | static_cast<u32>(0x40000000 >> (shift & 31u));
-        const u64 rounded = round_by_bias_200(rt, ctx, sign, kept_low, high);
-        give_pair(ctx, low_200(rounded), high_200(rounded));
-        return;
-    }
-    if (exponent < 0) {
-        if ((low | with_bit_field(high, 0u, 31u, 1u)) == 0u) {
-            give_pair(ctx, low, high);
-            return;
-        }
-        u32 fraction = low | with_bit_field(high, 0u, 20u, 12u);
-        fraction |= 0u - fraction;
-        const u32 marked_high = ((fraction >> 12) & 0x80000u) | with_bit_field(high, 0u, 0u, 17u);
-        const u64 rounded = round_by_bias_200(rt, ctx, sign, low, marked_high);
-        give_pair(ctx, low_200(rounded), with_bit_field(high_200(rounded), 0u, 31u, 1u) | (sign << 31));
-        return;
-    }
-    u32 mask = static_cast<u32>(0xFFFFF >> (exponent & 31));
-    if ((low | (mask & high)) == 0u) {
-        give_pair(ctx, low, high);
-        return;
-    }
-    mask >>= 1;
-    u32 kept_low = low;
-    u32 kept_high = high;
-    if ((low | (high & mask)) != 0u) {
-        if (exponent == 0x13) {
-            kept_low = 0x40000000u;
-        } else {
-            kept_high = (high & ~mask) | static_cast<u32>(0x20000 >> (exponent & 31));
-        }
-    }
-    const u64 rounded = round_by_bias_200(rt, ctx, sign, kept_low, kept_high);
-    give_pair(ctx, low_200(rounded), high_200(rounded));
-}
-
 // Converts the double in a0 / a1 to an unsigned 32-bit integer: below the limit at 0x08CB6910 it converts directly, otherwise it
 // subtracts the limit first and adds 0x80000000 to the result.
 void func_08B6F110(Runtime &rt, AllegrexContext &ctx) {
@@ -337,7 +273,6 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B6E52C
 } // namespace gt::game
 
-GT_DECOMP(0x08B6E52Cu, gt::game::st_08B6E52C::func_08B6E52C, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08B6F110u, gt::game::st_08B6E52C::func_08B6F110, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6F1B8u, gt::game::st_08B6E52C::func_08B6F1B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6F37Cu, gt::game::st_08B6E52C::func_08B6F37C, gt::ReturnKind::DoubleWord);

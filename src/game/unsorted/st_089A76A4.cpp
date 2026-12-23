@@ -177,67 +177,6 @@ void func_089A90B4(Runtime &rt, AllegrexContext &ctx) {
     if (entries != 0u) tail_call(ctx, 0x08B61FC0u, {entries});
 }
 
-// Pushes a clip box (x, y, w, h floats) on the object's stack (top index +0x5C, boxes +0x58), intersected with the
-// previous one, and applies it through virtual +0x144 when it is not empty.
-void func_089AD2F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 box = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    if (call(rt, ctx, 0x089A8EA8u, {object, box}) == 0u) return;
-    u32 top_index = word(rt, object + 0x5Cu) + 1u;
-    put(rt, object + 0x5Cu, top_index);
-    u32 boxes = 0u;
-    if (signed_of(top_index) > 0) {
-        boxes = word(rt, object + 0x58u);
-        const u32 entry = boxes + top_index * 16u;
-        const u32 previous = entry - 16u;
-        const float x = float_at(rt, box);
-        const float previous_x = float_at(rt, previous);
-        const float left = previous_x < x ? x : previous_x;
-        const float y = float_at(rt, box + 4u);
-        const float previous_y = float_at(rt, previous + 4u);
-        const float top = previous_y < y ? y : previous_y;
-        const float previous_right = previous_x + float_at(rt, previous + 8u);
-        const float box_right = x + float_at(rt, box + 8u);
-        const float right = previous_right < box_right ? previous_right : box_right;
-        const float previous_bottom = previous_y + float_at(rt, previous + 0xCu);
-        const float box_bottom = y + float_at(rt, box + 0xCu);
-        const float bottom = previous_bottom < box_bottom ? previous_bottom : box_bottom;
-        float width = right - left;
-        float height = bottom - top;
-        if (width <= 0.0f || height <= 0.0f) {
-            width = 0.0f;
-            height = 0.0f;
-        }
-        put_float(rt, entry + 0xCu, height);
-        put_float(rt, entry, left);
-        put_float(rt, entry + 4u, top);
-        put_float(rt, entry + 8u, width);
-        top_index = word(rt, object + 0x5Cu);
-        boxes = word(rt, object + 0x58u);
-    } else {
-        const u32 entry = word(rt, object + 0x58u) + top_index * 16u;
-        if (entry != box) {
-            const u32 height = word(rt, box + 0xCu);
-            const u32 x = word(rt, box);
-            const u32 y = word(rt, box + 4u);
-            const u32 width = word(rt, box + 8u);
-            put(rt, entry + 0xCu, height);
-            put(rt, entry, x);
-            put(rt, entry + 4u, y);
-            put(rt, entry + 8u, width);
-        }
-        call_virtual(rt, ctx, object, 0x13Cu, {object});
-        top_index = word(rt, object + 0x5Cu);
-        boxes = word(rt, object + 0x58u);
-    }
-    const u32 current = boxes + top_index * 16u;
-    give(ctx, top_index * 16u);
-    if (!(0.0f < float_at(rt, current + 8u))) return;
-    if (!(0.0f < float_at(rt, current + 0xCu))) return;
-    call_virtual(rt, ctx, object, 0x144u, {object, current});
-}
-
 // Script property accessor for the flag byte at +0x200: mode 0 returns it in `slot` as an integer object, mode > 0
 // sets it from the first item's virtual +0x3C.
 void func_089ADB38(Runtime &rt, AllegrexContext &ctx) {
@@ -326,7 +265,6 @@ GT_DECOMP(0x089A76A4u, gt::game::st_089A76A4::func_089A76A4, gt::ReturnKind::Wor
 GT_DECOMP(0x089A7A38u, gt::game::st_089A76A4::func_089A7A38, gt::ReturnKind::Word);
 GT_DECOMP(0x089A7F7Cu, gt::game::st_089A76A4::func_089A7F7C, gt::ReturnKind::Word);
 GT_DECOMP(0x089A90B4u, gt::game::st_089A76A4::func_089A90B4, gt::ReturnKind::Word);
-GT_DECOMP(0x089AD2F8u, gt::game::st_089A76A4::func_089AD2F8, gt::ReturnKind::Word);
 GT_DECOMP(0x089ADB38u, gt::game::st_089A76A4::func_089ADB38, gt::ReturnKind::Word);
 GT_DECOMP(0x089ADD40u, gt::game::st_089A76A4::func_089ADD40, gt::ReturnKind::Word);
 GT_DECOMP(0x089ADE38u, gt::game::st_089A76A4::func_089ADE38, gt::ReturnKind::Word);

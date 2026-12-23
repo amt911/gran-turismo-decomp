@@ -42,6 +42,20 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments);
 }
+inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
+                             std::initializer_list<float> float_arguments) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    unsigned freg = 12u;
+    for (const float argument : float_arguments) {
+        if (freg <= 15u) ctx.fpr[freg++] = argument;
+    }
+    return call_keep(rt, ctx, address, arguments, float_arguments);
+}
+inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
+inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back. f20-f31 are callee-saved too; the versions that touch them use SavedFpr.
 class SavedRegisters {
@@ -208,6 +222,29 @@ void func_08A8B108(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0, 0x08AB9B04 and
 // 0x08B1F178 finishes.
 
+// 0x08860500 (a0 = this, a1 / a2 / a3 = three values): marks *this[0x3FDB] = 1, runs 0x08860080(*this, a3 & 0xFF),
+// then 0x088D7DFC(*(*this + 0x5AC), a1, a2 & 0xFF, *this + 0x3E7C) and clears the mark (v1 = *this at the end).
+void func_08860500(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 second = ctx.gpr[6] & 0xFFu;
+    const u32 third = ctx.gpr[7] & 0xFFu;  // `andi a1, a3, 0xFF` before the 0x08860080 call
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = first;
+    ctx.gpr[18] = second;
+    ctx.gpr[17] = self;
+    const u32 block = word(rt, self);
+    put8(rt, block + 0x3FDBu, 1u);
+    const u32 inner = word(rt, block + 0x5ACu);
+    ctx.gpr[16] = inner;
+    call_set(rt, ctx, 0x08860080u, {block, third});
+    call_set(rt, ctx, 0x088D7DFCu, {inner, first, second, word(rt, self) + 0x3E7Cu});
+    const u32 final_block = word(rt, self);  // `lw v1, 0(s1)` after the call
+    put8(rt, final_block + 0x3FDBu, 0u);
+    ctx.gpr[3] = final_block;
+}
+
 // 0x0887B060 (a0 = object): 0x08B9AB4C(&pair) and 0x08B9A958(object + 0x10, &pair), 0x08B8ED98(&other), then
 // 0x08B8FE44(pair[0], pair[1], sp) and a nonzero pair[0] is released (0x08B35254); 0x0896275C(object) runs and the
 // words at +0x30 / +0x2C are cleared.
@@ -271,4 +308,5 @@ void func_08986058(Runtime &rt, AllegrexContext &ctx) {
 NEW933(0x08A56F08u, func_08A56F08, Word);
 NEW933(0x08A78F54u, func_08A78F54, Word);
 NEW933(0x08A8B108u, func_08A8B108, Word);
+NEW933(0x08860500u, func_08860500, Word);
 NEW933(0x08986058u, func_08986058, Word);

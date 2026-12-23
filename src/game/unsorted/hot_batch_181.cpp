@@ -121,6 +121,11 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
 }
+// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
+void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
+    GuestFrame frame(ctx, bytes);
+    call_here(rt, ctx, target);
+}
 
 // Lock, unlock `object` (0x08B344E0 / 0x08B3457C).
 void lock_cycle(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 object) {
@@ -226,6 +231,7 @@ void func_0880DB8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     init_with_source(rt, ctx);
 }
 void func_0883A45C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = high_half(0x08CE2C20u); G[2] = load8(0x08CE2C20u); if (G[2] == 0u) { call_here(rt, ctx, 0x08930864u); call_here(rt, ctx, 0x08930844u); G[3] = 1u; store8(0x08CE2C20u, 1u); } } G[16] = s0; }
+void func_0885C250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[5] << 6; G[5] <<= 3; G[8] = word(rt, G[4]); G[2] -= G[5]; G[4] = G[2] << 3; G[3] = word(rt, G[8]); G[4] -= G[2]; G[5] = G[6]; G[4] += G[3]; G[6] = G[7]; call_with(rt, ctx, 0x0885D950u, 0x10u); }
 void func_0885E7DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     wait_until(rt, ctx, 0x088D9FACu);
@@ -1831,6 +1837,7 @@ void func_08C75C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT181(0x0880AA54u, func_0880AA54, Word);
 HOT181(0x0880DB8Cu, func_0880DB8C, Word);
 // HOT181(0x0883A45Cu, func_0883A45C, Word);  // no comparable synthetic case yet
+HOT181(0x0885C250u, func_0885C250, Word);
 HOT181(0x0885E7DCu, func_0885E7DC, Word);
 HOT181(0x0885E878u, func_0885E878, Word);
 HOT181(0x0885E8DCu, func_0885E8DC, Word);

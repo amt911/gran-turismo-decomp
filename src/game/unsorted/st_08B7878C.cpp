@@ -170,17 +170,6 @@ void func_08B7B898(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B805F8u, {reent, descriptor});
 }
 
-// Tail-calls 0x08B7BC20 (string duplication) with the record 0x08B796C4 returns and argument 0.
-void func_08B7BBF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 text = argument(ctx, 0);
-    u32 reent;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        reent = call(rt, ctx, 0x08B796C4u);
-    }
-    tail_call(ctx, 0x08B7BC20u, {reent, text});
-}
-
 // `ungetc(character, stream)`: steps the read pointer (+0) back over the byte, using the push-back buffer (+0x30) or the
 // record's own small one (+0x40). Returns the byte, or -1 when the stream cannot take it.
 void func_08B7EF8C(Runtime &rt, AllegrexContext &ctx) {
@@ -315,7 +304,6 @@ GT_DECOMP(0x08B7ADCCu, gt::game::st_08B7878C::func_08B7ADCC, gt::ReturnKind::Wor
 GT_DECOMP(0x08B7B660u, gt::game::st_08B7878C::func_08B7B660, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7B804u, gt::game::st_08B7878C::func_08B7B804, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7B898u, gt::game::st_08B7878C::func_08B7B898, gt::ReturnKind::Word);
-GT_DECOMP(0x08B7BBF4u, gt::game::st_08B7878C::func_08B7BBF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7EF8Cu, gt::game::st_08B7878C::func_08B7EF8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B80324u, gt::game::st_08B7878C::func_08B80324, gt::ReturnKind::Word);
 GT_DECOMP(0x08B815FCu, gt::game::st_08B7878C::func_08B815FC, gt::ReturnKind::Word);

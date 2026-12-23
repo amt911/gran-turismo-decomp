@@ -21,7 +21,14 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
+std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
+// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
+std::int32_t trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<std::int32_t>(value);
+}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
@@ -89,6 +96,63 @@ private:
 #define load16(address) rt.memory().load16(address)
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
+
+// Stores f12 * 100, truncated toward zero, at +0xBC of the object in a0 (kept as s0). When the word at +0xC0 (a
+// counter) is below 0x7530, it is replaced: by counter + the byte at +0x49, +0x47 or +0x45, picked by comparing the
+// truncated value with the bytes at +0x48, +0x46 and +0x44; or by counter + 0xA when it is below the +0x44 byte.
+// Then func_08B499B8 is called with f12 = f13, and f20 (the float at +0xC4) plus its f0 * f21 * 0x3C88AB7C is stored
+// back at +0xC4.
+void func_088CF5F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    ctx.fpr[0] = 100.0f;
+    ctx.fpr[12] = psp_mul(ctx.fpr[12], ctx.fpr[0]);
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0u), ctx.gpr[16]);
+    ctx.gpr[16] = ctx.gpr[4];
+    ctx.fpr[12] = std::bit_cast<float>(static_cast<u32>(trunc_w_s(ctx.fpr[12])));
+    put_float(rt, frame.at(0x14u), ctx.fpr[21]);
+    ctx.fpr[21] = ctx.fpr[14];
+    put(rt, frame.at(4u), ctx.gpr[31]);
+    ctx.gpr[3] = bits_of(ctx.fpr[12]);
+    put_float(rt, frame.at(0x10u), ctx.fpr[20]);
+    const u32 self = ctx.gpr[16];
+    const u32 counter = word(rt, self + 0xC0u);
+    ctx.gpr[4] = counter;
+    ctx.gpr[2] = static_cast<s32>(counter) < 0x7530 ? 1u : 0u;
+    put_float(rt, self + 0xBCu, ctx.fpr[12]);
+    if (ctx.gpr[2] != 0u) {
+        const s32 level = static_cast<s32>(ctx.gpr[3]);
+        if (level >= static_cast<s32>(load8(self + 0x48u))) {
+            ctx.gpr[2] = counter + load8(self + 0x49u);
+            put(rt, self + 0xC0u, ctx.gpr[2]);
+        } else if (level >= static_cast<s32>(load8(self + 0x46u))) {
+            ctx.gpr[2] = counter + load8(self + 0x47u);
+            put(rt, self + 0xC0u, ctx.gpr[2]);
+        } else {
+            ctx.gpr[5] = counter + 0xAu;
+            if (level < static_cast<s32>(load8(self + 0x44u))) {
+                ctx.gpr[2] = 1u;
+                put(rt, self + 0xC0u, ctx.gpr[5]);
+            } else {
+                ctx.gpr[2] = counter + load8(self + 0x45u);
+                put(rt, self + 0xC0u, ctx.gpr[2]);
+            }
+        }
+    } else {
+        ctx.gpr[2] = 0u;
+    }
+    ctx.fpr[12] = ctx.fpr[13];
+    ctx.fpr[20] = float_at(rt, self + 0xC4u);
+    call_here(rt, ctx, 0x08B499B8u);
+    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[21]);
+    ctx.gpr[1] = 0x3C88AB7Cu;
+    ctx.fpr[1] = std::bit_cast<float>(ctx.gpr[1]);
+    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]);
+    ctx.fpr[20] = ctx.fpr[20] + ctx.fpr[0];
+    put_float(rt, ctx.gpr[16] + 0xC4u, ctx.fpr[20]);
+    ctx.gpr[16] = word(rt, frame.at(0u));
+    ctx.fpr[21] = float_at(rt, frame.at(0x14u));
+    ctx.fpr[20] = float_at(rt, frame.at(0x10u));
+}
 
 // Object at a0: stores its vtable, then for 44 rounds calls the vtable method of the pointers at +0x8C + 4i and
 // +0x13C + 4i that are set. Then the pointers at +0x1EC and +0x1F0 get the same method call, func_08938FCC runs on
@@ -228,6 +292,7 @@ void func_08BF48E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT235(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_235::name, gt::ReturnKind::kind)
+HOT235(0x088CF5F4u, func_088CF5F4, Word);
 // HOT235(0x08936ED0u, func_08936ED0, Word);  // no comparable synthetic case yet
 // HOT235(0x08A084D4u, func_08A084D4, Word);  // no comparable synthetic case yet
 // HOT235(0x08A21928u, func_08A21928, Word);  // no comparable synthetic case yet

@@ -207,49 +207,6 @@ void func_089A91D4(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Object (argument 0), rows of 8-byte entries (1), row count (2), a value for 0x08B4AC54 (3), a holder (4), a scale (float 0): draws the
-// count - 1 strips between adjacent rows with 0x089A9E58, between virtual +0x150 and virtual +0x154.
-void func_089AA1C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 rows = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    const u32 value = argument(ctx, 3);
-    const u32 holder = argument(ctx, 4);
-    const float scale = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x80u);
-    u32 block = 0u;
-    const u32 resource = word(rt, holder);
-    if (resource != 0u) {
-        call(rt, ctx, 0x089E4BC4u, {resource, frame.at(0x10u), 0u});
-        put8(rt, self + 0x118u, 1u);
-        block = frame.at(0x10u);
-        put(rt, self + 0x11Cu, word(rt, holder));
-    }
-    const s32 strips = signed_of(count - 1u);
-    call_virtual(rt, ctx, self, 0x150u, {self});
-    if (strips > 0) {
-        u32 row = rows;
-        s32 index = 0;
-        do {
-            for (u32 column = 0u; column != 2u; ++column) {
-                if (index != 0 && column == 0u) {
-                    // The first edge of this strip is the second edge of the previous one.
-                    const u32 x = word(rt, frame.at(8u));
-                    const u32 y = word(rt, frame.at(0xCu));
-                    put(rt, frame.at(0u), x);
-                    put(rt, frame.at(4u), y);
-                } else {
-                    call(rt, ctx, 0x08B4AC54u, {frame.at(column * 8u), row + column * 8u, value});
-                }
-            }
-            call(rt, ctx, 0x089A9E58u, {self, frame.at(0u), block}, {scale});
-            ++index;
-            row += 8u;
-        } while (index != strips);
-    }
-    call_virtual(rt, ctx, self, 0x154u, {self});
-}
-
 // Argument 1 goes to 0x089AB370, argument 2 is a count, argument 3 goes to 0x089A6B34: with a count of exactly 1, passes the two objects
 // they make to 0x089ABDCC and releases both holders.
 void func_089AC020(Runtime &rt, AllegrexContext &ctx) {
@@ -282,5 +239,4 @@ GT_DECOMP(0x089A5314u, gt::game::st_089A1F58::func_089A5314, gt::ReturnKind::Wor
 GT_DECOMP(0x089A7E14u, gt::game::st_089A1F58::func_089A7E14, gt::ReturnKind::Word);
 GT_DECOMP(0x089A8F34u, gt::game::st_089A1F58::func_089A8F34, gt::ReturnKind::Word);
 GT_DECOMP(0x089A91D4u, gt::game::st_089A1F58::func_089A91D4, gt::ReturnKind::Word);
-GT_DECOMP(0x089AA1C0u, gt::game::st_089A1F58::func_089AA1C0, gt::ReturnKind::Word);
 GT_DECOMP(0x089AC020u, gt::game::st_089A1F58::func_089AC020, gt::ReturnKind::Word);

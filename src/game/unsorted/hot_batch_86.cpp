@@ -74,6 +74,69 @@ inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int
 inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 
 
+// The slot at `holder` + 4 of a destructor: a non-null object o there has its vtable slot 0 called with (o, word at `value_address`) (`value_address` = the word the original reads in the delay slot of the call).
+inline void drop_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t holder_slot, std::uint32_t value_address) {
+    const std::uint32_t object = word(rt, holder_slot);
+    ctx.gpr[3] = object;
+    ctx.gpr[4] = object;
+    if (object == 0u) return;
+    const std::uint32_t vtable = word(rt, object);
+    const std::uint32_t function = word(rt, vtable);
+    ctx.gpr[3] = vtable;
+    ctx.gpr[2] = function;
+    const std::uint32_t argument = word(rt, value_address);
+    ctx.gpr[5] = argument;
+    (void)call_keep(rt, ctx, function, {object, argument});
+}
+
+// func_088742C8(this): this[0] = D_08CBFA98, func_088740A8(this[0xC]); the object o = this[0x10], when set, has its vtable slot 0 called with (o, this[0xC]); this[0xC] = this[0x10] = 0; this[0] = D_08CBF428.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object this[0x10] is never null (the `beqz v1` at 0x088742F8 would skip its release).
+void func_088742C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegs saved(ctx);
+    ctx.gpr[2] = 0x08CBFA98u;
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = self + 0xCu;
+    const std::uint32_t member = word(rt, self + 0xCu);
+    ctx.gpr[4] = member;
+    put(rt, self, 0x08CBFA98u);
+    (void)call_keep(rt, ctx, 0x088740A8u, {member});
+    const std::uint32_t object = word(rt, self + 0x10u);
+    if (object != 0u) {
+        drop_holder(rt, ctx, self + 0x10u, self + 0xCu);
+        put(rt, self + 0x10u, 0u);
+        put(rt, self + 0xCu, 0u);
+    }
+    ctx.gpr[2] = 0x08CBF428u;
+    put(rt, self, 0x08CBF428u);
+}
+
+// func_08882DC0(this): this[0] = D_08CC1460, func_08882854(this[0xC], this[8]); the object o = this[0x10], when set, has its vtable slot 0 called with (o, this[0xC]); this[0xC] = this[0x10] = 0; this[0] = D_08CBF428.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object this[0x10] is never null (the `beqz v1` at 0x08882DF4 would skip its release).
+void func_08882DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegs saved(ctx);
+    ctx.gpr[2] = 0x08CC1460u;
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = self + 0xCu;
+    const std::uint32_t member = word(rt, self + 0xCu);
+    const std::uint32_t other = word(rt, self + 8u);
+    ctx.gpr[4] = member;
+    ctx.gpr[5] = other;
+    put(rt, self, 0x08CC1460u);
+    (void)call_keep(rt, ctx, 0x08882854u, {member, other});
+    const std::uint32_t object = word(rt, self + 0x10u);
+    if (object != 0u) {
+        drop_holder(rt, ctx, self + 0x10u, self + 0xCu);
+        put(rt, self + 0xCu, 0u);
+        put(rt, self + 0x10u, 0u);
+    }
+    ctx.gpr[2] = 0x08CBF428u;
+    put(rt, self, 0x08CBF428u);
+}
+
 // func_08BEBECC(this, ref, a2): a pointer-to-member call: obj = *ref, adjusted = obj + ((this[0x18] as signed) >> 1); the function is this[0x14] itself, or when bit 0 of this[0x18] is set the vtable word at (vtable of adjusted) + this[0x14];
 // r = function(adjusted, obj, this[0x14], this[0x18]); then s0 = r + (this[0x28] >> 1) and the second function is this[0x24] itself or, with bit 0 of this[0x28], the vtable word at (vtable of s0) + this[0x24];
 // func_08BE9098(sp, a2) fills the frame and the second function is called with (s0, sp). v0 is its.
@@ -675,6 +738,8 @@ void func_08827F50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT86(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_86::name, gt::ReturnKind::kind)
 #define HOT86N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_86::name, gt::ReturnKind::kind)
+HOT86(0x088742C8u, func_088742C8, Word);
+HOT86(0x08882DC0u, func_08882DC0, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x088733F4u, func_088733F4, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x088A34BCu, func_088A34BC, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x0889844Cu, func_0889844C, Word);
@@ -684,8 +749,8 @@ HOT86(0x08BEBECCu, func_08BEBECC, Word);
 HOT86(0x089E18BCu, func_089E18BC, Word);
 HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (its one call per menu route destroys the whole member tree: its cases swallow the compared calls of ~56 already decompiled descendants and of the destructors of this batch, so it is left recompiled to keep them compared): HOT86(0x0880BEF8u, func_0880BEF8, Word);
-// Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x088A5E5Cu, func_088A5E5C, Word);
 HOT86(0x0886A804u, func_0886A804, Word);
+// Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x088A5E5Cu, func_088A5E5C, Word);
 HOT86(0x088D9BBCu, func_088D9BBC, Word);
 HOT86(0x08A96B50u, func_08A96B50, Word);
 HOT86(0x08A042F4u, func_08A042F4, Word);
@@ -705,9 +770,9 @@ HOT86(0x08AF474Cu, func_08AF474C, Word);
 // Not registered (compared only on the empty range): HOT86(0x08C49C28u, func_08C49C28, Word);
 // Not registered (compared only on the empty range): HOT86(0x08B895E0u, func_08B895E0, Word);
 // Not registered (compared only on the empty range): HOT86(0x08C0DBBCu, func_08C0DBBC, Word);
+HOT86(0x08A6BBE8u, func_08A6BBE8, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT86(0x08A13844u, func_08A13844, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x0892FCE0u, func_0892FCE0, Word);
-HOT86(0x08A6BBE8u, func_08A6BBE8, Word);
 HOT86(0x08A29588u, func_08A29588, Word);
 HOT86(0x08A3D394u, func_08A3D394, Word);
 HOT86(0x08AA6D68u, func_08AA6D68, Word);

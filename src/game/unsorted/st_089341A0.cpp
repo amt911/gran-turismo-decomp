@@ -38,75 +38,6 @@ void func_08934F78(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Fills the object a0 from the records of the 64-bit id (a2, a3) and of the id that first record names. Answers 0 when a
-// lookup fails or one of the pairs at +0x18..+0x60 is all ones, else whether 0x0892ED70 accepts the object.
-void func_08935640(Runtime &rt, AllegrexContext &ctx) {
-    // {offset in the object, offset in the second record}, in the order they are stored.
-    static constexpr u32 kFields[][2] = {
-        {0x1Cu, 0x04u}, {0x20u, 0x08u}, {0x24u, 0x0Cu}, {0x28u, 0x28u}, {0x2Cu, 0x2Cu}, {0x30u, 0x58u},
-        {0x34u, 0x5Cu}, {0x38u, 0x48u}, {0x3Cu, 0x4Cu}, {0x40u, 0x50u}, {0x44u, 0x54u}, {0x48u, 0x10u},
-        {0x4Cu, 0x14u}, {0x50u, 0xB8u}, {0x54u, 0xBCu}, {0x58u, 0xC0u}, {0x5Cu, 0xC4u}, {0x60u, 0xC8u},
-        {0x64u, 0xCCu}, {0x68u, 0x40u}, {0x6Cu, 0x44u}, {0x70u, 0x38u}, {0x74u, 0x3Cu}, {0x78u, 0x30u},
-        {0x7Cu, 0x34u}, {0x80u, 0x70u}, {0x84u, 0x74u}, {0x88u, 0x78u}, {0x8Cu, 0x7Cu}, {0x90u, 0x80u},
-        {0x94u, 0x84u}, {0x98u, 0x88u}, {0x9Cu, 0x8Cu}, {0xA0u, 0x60u}, {0xA4u, 0x64u}, {0xA8u, 0x68u},
-        {0xACu, 0x6Cu}, {0xB0u, 0xA8u}, {0xB4u, 0xACu}, {0xB8u, 0xA0u}, {0xBCu, 0xA4u}, {0xC0u, 0xB0u},
-        {0xC4u, 0xB4u}, {0xC8u, 0x98u}, {0xCCu, 0x9Cu}, {0xD0u, 0x90u}, {0xD4u, 0x94u}, {0xD8u, 0x18u},
-        {0xDCu, 0x1Cu}, {0xE0u, 0x20u}, {0xE4u, 0x24u},
-    };
-    const u32 object = argument(ctx, 0);
-    const u32 id_low = argument(ctx, 2);
-    const u32 id_high = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x150u);
-    const u32 first_record = frame.at(0u);
-    const u32 second_record = frame.at(0x18u);
-
-    const u32 holder = call(rt, ctx, 0x089363FCu, {object, argument(ctx, 1), id_low, id_high});
-    if (call(rt, ctx, 0x089368DCu, {holder, 0u, id_low, id_high}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 second_holder = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u, {second_holder, 0u, id_low, id_high, first_record});
-    if (word(rt, first_record + 8u) == 0xFFFFFFFFu && word(rt, first_record + 0xCu) == 0xFFFFFFFFu) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 third_holder = call(rt, ctx, 0x089363FCu);
-    if (call(rt, ctx, 0x089368DCu,
-             {third_holder, 0u, word(rt, first_record + 8u), word(rt, first_record + 0xCu)}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 fourth_holder = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u,
-         {fourth_holder, 0u, word(rt, first_record + 8u), word(rt, first_record + 0xCu), second_record});
-    call(rt, ctx, 0x089322CCu, {object});
-
-    put(rt, object, word(rt, first_record));
-    put(rt, object + 4u, word(rt, first_record + 4u));
-    put(rt, object + 0x18u, word(rt, second_record));
-    put(rt, object + 8u, id_low);
-    put(rt, object + 0xCu, id_high);
-    for (const auto &field : kFields) put(rt, object + field[0], word(rt, second_record + field[1]));
-    put(rt, object + 0xE8u, 0xFFFFFFFFu);
-    put(rt, object + 0xECu, 0xFFFFFFFFu);
-
-    for (u32 offset = 0x18u; offset <= 0x60u; offset += 8u) {
-        if (word(rt, object + offset) == 0xFFFFFFFFu && word(rt, object + offset + 4u) == 0xFFFFFFFFu) {
-            give(ctx, 0u);
-            return;
-        }
-    }
-    call(rt, ctx, 0x08934238u, {object});
-    const u32 extra_low = word(rt, first_record + 0x10u);
-    const u32 extra_high = word(rt, first_record + 0x14u);
-    put8(rt, object + 0x10u, 0u);
-    if (extra_low != 0xFFFFFFFFu || extra_high != 0xFFFFFFFFu) {
-        call(rt, ctx, 0x089354CCu, {object, 0u, extra_low, extra_high});
-    }
-    give(ctx, call(rt, ctx, 0x0892ED70u, {object}) != 0u ? 1u : 0u);
-}
-
 // Whether one of the entries of object a0, read one by one into a2 from the object's first one on, has a1 + 1 in its
 // +4 word. a1 must be below the count 0x0893273C gives.
 void func_08935D44(Runtime &rt, AllegrexContext &ctx) {
@@ -281,7 +212,6 @@ void func_08938770(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08934F78u, gt::game::st_089341A0::func_08934F78, gt::ReturnKind::Word);
-GT_DECOMP(0x08935640u, gt::game::st_089341A0::func_08935640, gt::ReturnKind::Word);
 GT_DECOMP(0x08935D44u, gt::game::st_089341A0::func_08935D44, gt::ReturnKind::Word);
 GT_DECOMP(0x08936A00u, gt::game::st_089341A0::func_08936A00, gt::ReturnKind::Word);
 GT_DECOMP(0x08937F60u, gt::game::st_089341A0::func_08937F60, gt::ReturnKind::Word);

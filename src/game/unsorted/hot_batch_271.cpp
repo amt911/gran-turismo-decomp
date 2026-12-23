@@ -238,6 +238,94 @@ void func_08AD3D7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (index < word(rt, object + 0x18u));
     ctx.gpr[2] = 0u;
 }
+// 0x08ADA778 (a0, a1 = an amount): 0x08AD9E74(a0, 0x08C90C74) answers an object; when it exists the amount
+// is clamped through 0x08ADAA90's limits (a negative reading clears it), and a positive amount advances the
+// object's +0x38 cursor by it, wrapped with its +0x2C period, and its +0x40 total, between 0x08AEB808 and
+// 0x08AEB82C. Answers the clamped amount, or 0.
+void func_08ADA778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    u32 amount = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}});
+    ctx.gpr[5] = 0x08C90C74u;
+    call_here(rt, ctx, 0x08AD9E74u);
+    const u32 holder = ctx.gpr[2];
+    ctx.gpr[2] = 0u;
+    if (holder == 0u) return;
+    ctx.gpr[4] = object;
+    call_here(rt, ctx, 0x08ADAA90u);
+    bool valid;
+    if (static_cast<s32>(amount) < static_cast<s32>(ctx.gpr[2])) {
+        valid = static_cast<s32>(amount) >= 0;
+    } else {
+        ctx.gpr[4] = object;
+        call_here(rt, ctx, 0x08ADAA90u);
+        valid = static_cast<s32>(ctx.gpr[2]) >= 0;
+    }
+    if (!valid) amount = 0u;
+    if (valid) {
+        ctx.gpr[4] = object;
+        call_here(rt, ctx, 0x08ADAA90u);
+        if (!(static_cast<s32>(amount) < static_cast<s32>(ctx.gpr[2]))) {
+            ctx.gpr[4] = object;
+            call_here(rt, ctx, 0x08ADAA90u);
+            amount = ctx.gpr[2];
+        }
+    }
+    ctx.gpr[2] = amount;
+    if (static_cast<s32>(amount) <= 0) return;
+    call_here(rt, ctx, 0x08AEB808u);
+    const u32 period = word(rt, holder + 0x2Cu);
+    u32 cursor = word(rt, holder + 0x38u) + amount;
+    if (!(static_cast<s32>(cursor) < static_cast<s32>(period))) {
+        cursor -= period;
+        while (!(static_cast<s32>(cursor) < static_cast<s32>(period))) cursor -= period;
+    }
+    const u32 total = word(rt, holder + 0x40u) + amount;
+    put(rt, holder + 0x38u, cursor);
+    put(rt, holder + 0x40u, total);
+    call_here(rt, ctx, 0x08AEB82Cu);
+    ctx.gpr[2] = amount;
+}
+// Fills a table from a NULL-terminated array of 8-byte entries: when the count argument is 0 it counts the
+// entries first (one 8-byte step per non-null entry); then for every index below the 16-bit count at +0x1E it
+// takes the entry through 0x08C40B9C (array, count, entry) and, when that answers a node, stores the node's
+// +4 word at index*4 in the table reached through the argument's +0x14.
+void func_08AF92E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4], argument = ctx.gpr[5], second = ctx.gpr[6], third = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0x14u}, {16u, 0x0u}});
+    ctx.gpr[20] = argument;
+    ctx.gpr[19] = second;
+    ctx.gpr[18] = object;
+    ctx.gpr[17] = third;
+    if (second == 0u) return;
+    u32 count = third;
+    if (third == 0u) {
+        count = 0u;
+        if (word(rt, second) != 0u) {
+            u32 cursor = second, walker = second + 0x8u;
+            for (;;) {
+                const u32 entry = word(rt, walker);
+                cursor += 0x8u;
+                walker += 0x8u;
+                if (entry == 0u) break;
+            }
+            count = sra(cursor - second, 3);
+        }
+        ctx.gpr[17] = count;
+    }
+    for (u32 index = 0u; index < load16(object + 0x1Eu); ++index) {
+        const u32 entry = word(rt, (index << 3) + word(rt, object + 0x58u));
+        const u32 node = call_set(rt, ctx, 0x08C40B9Cu, {second, count, entry});
+        if (node != 0u) {
+            const u32 table = word(rt, argument + 0x14u);
+            put(rt, (index << 2) + table, word(rt, node + 0x4u));
+        }
+    }
+    ctx.gpr[2] = 0u;
+}
+
 #undef G
 #undef load8
 #undef load16
@@ -253,3 +341,5 @@ HOT271(0x088E1310u, func_088E1310, Word);
 // HOT271(0x089FB168u, func_089FB168, Word);  // no comparable synthetic case yet
 HOT271(0x08A08D14u, func_08A08D14, Word);
 HOT271(0x08AD3D7Cu, func_08AD3D7C, Word);
+HOT271(0x08ADA778u, func_08ADA778, Word);
+HOT271(0x08AF92E8u, func_08AF92E8, Word);

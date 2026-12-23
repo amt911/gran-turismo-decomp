@@ -37,46 +37,6 @@ static void drop_block_384(Runtime &rt, AllegrexContext &ctx, u32 text, u32 flag
 
 } // namespace
 
-// Inserts `value` (a0) into the list header a1 (finish at +4, end at +8): when a temporary made from the value is not
-// null, a second temporary (null fails through 0x08A5BB7C) is inserted recursively and released; then the value is
-// pushed at the finish pointer (0x08C3548C reallocates when it is at the end) and its temporary is released.
-void func_08AAE4E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = argument(ctx, 0);
-    const u32 list = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_slot = frame.at(0xCu);
-    const u32 second_slot = frame.at(0x8u);
-    const u32 third_slot = frame.at(0x4u);
-    const u32 value_slot = frame.at(0x0u);
-
-    call(rt, ctx, 0x08AAE358u, {first_slot, value});
-    call(rt, ctx, guest::holder_destroy, {first_slot});
-    if (word(rt, first_slot) != 0u) {
-        call(rt, ctx, 0x08AAE358u, {second_slot, value});
-        const u32 second = word(rt, second_slot);
-        if (second == 0u) call(rt, ctx, guest::null_object_check, {0x08CB39A4u});
-        call(rt, ctx, 0x08AAE4E4u, {second, list});
-        call(rt, ctx, guest::holder_destroy, {second_slot});
-    }
-
-    put(rt, value_slot, value);
-    call(rt, ctx, 0x08AAE20Cu, {third_slot, value_slot});
-
-    const u32 finish = word(rt, list + 4u);
-    const u32 end = word(rt, list + 8u);
-    if (finish == end) {
-        call(rt, ctx, 0x08C3548Cu, {list, finish, third_slot});
-    } else {
-        u32 next = finish;
-        if (finish != 0u) {
-            call(rt, ctx, 0x08AAE214u, {finish, third_slot});
-            next = word(rt, list + 4u);
-        }
-        put(rt, list + 4u, next + 4u);
-    }
-    call(rt, ctx, guest::holder_destroy, {third_slot});
-}
-
 // Fills the 0x40-byte structure at sp+0 with three temporaries (strings at sp+8 and sp+0xC, value a2 in the third): the
 // pair from 0x08C35350(self+0x24, string) is stored at sp+0x14 (high) and sp+0 / sp+0x10 (low), its low byte at sp+4.
 void func_08AAE678(Runtime &rt, AllegrexContext &ctx) {
@@ -125,47 +85,6 @@ void func_08AAE700(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// Builds the chain `dest` (a0) from the source (a1): writes dest's header (0x08D74FD0 + 0xC), then when a temporary of
-// the source is not null, takes the next element of the chain, recurses on it, adds it to dest (0x08B89054), releases it
-// unless its block is the empty one (count 0x08B60804 down, destroy 0x08B8542C at zero), and releases the temporary;
-// finally takes the tail element (0x08AAE224), adds and releases it the same way. Returns dest.
-void func_08AAECB0(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    const u32 dest = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 first_slot = frame.at(0x10u);
-    const u32 tail_slot = frame.at(0x8u);
-    const u32 element_slot = frame.at(0xCu);
-    const u32 last_slot = frame.at(0x4u);
-
-    put(rt, dest, kEmpty + 0xCu);
-    call(rt, ctx, 0x08AAE358u, {first_slot, source});
-    call(rt, ctx, guest::holder_destroy, {first_slot});
-    if (word(rt, first_slot) != 0u) {
-        call(rt, ctx, 0x08AAE358u, {tail_slot, source});
-        const u32 tail = word(rt, tail_slot);
-        if (tail == 0u) call(rt, ctx, guest::null_object_check, {0x08CB39A4u});
-        call(rt, ctx, 0x08AAECB0u, {element_slot, tail});
-        call(rt, ctx, 0x08B89054u, {dest, element_slot});
-        const u32 block = word(rt, element_slot);
-        const u32 header = block - 0xCu;
-        if (header != kEmpty && signed_of(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x1u)});
-        }
-        call(rt, ctx, guest::holder_destroy, {tail_slot});
-        call(rt, ctx, 0x08BEED1Cu, {dest, 0x08CB39C8u, 2u});
-    }
-    call(rt, ctx, 0x08AAE224u, {last_slot, source});
-    call(rt, ctx, 0x08B89054u, {dest, last_slot});
-    const u32 block = word(rt, last_slot);
-    const u32 header = block - 0xCu;
-    if (header != kEmpty && signed_of(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x0u)});
-    }
-    give(ctx, dest);
-}
-
 // Formats `described` (a1) into the text `output` (a0): opens a message at sp+4 (0x08AAB5DC), writes into it (handle
 // 0x08AABA8C) its virtual +0x24 result as text (0x08A7BDB0), the literal 0x08CB3A48, its +0x14 as a string
 // (0x08AAB710), the literal 0x08CB3A58, its +0x18 as a number (0x08AAB8F0) and 0x08CB3A5C; assembles the text
@@ -202,25 +121,6 @@ void func_08AAFD80(Runtime &rt, AllegrexContext &ctx) {
     const u32 high = given_high(ctx);
     give_pair(ctx, low, high);  // a call that never writes v0/v1 hands back the double
     if (index < 0) call_full(rt, ctx, 0x08B71328u, {low, high, 0u, 0x40F00000u});
-}
-
-// Sets the holder `target` (a1) to an integer object holding the value that 0x08B67720 gives for the unsigned
-// halfword at holder+0x14 and the signed virtual +0x48 of the object at *a3 (null fails through 0x08A5BB7C with
-// 0x08CB3A78). Returns the holder's last v0 (the release count).
-void func_08AB0788(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 target = argument(ctx, 1);
-    const u32 other = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 slot = frame.at(0x0u);
-    const float number = static_cast<float>(u16_at(rt, holder + 0x14u));
-    const u32 object = word(rt, other);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB3A78u});
-    const GuestResult method = call_slot_384(rt, ctx, object, 0x48u, object);
-    const GuestResult answer = call_full(rt, ctx, 0x08B67720u, {}, {number, static_cast<float>(signed_of(method.v0))});
-    call(rt, ctx, guest::new_integer_object, {slot, static_cast<u32>(gt::trunc_word(answer.f0))});
-    if (target != slot) call(rt, ctx, guest::holder_reset, {target, word(rt, slot)});
-    call(rt, ctx, guest::holder_destroy, {slot});
 }
 
 // Sets the holder `target` (a1) to a bool object (0x08A97A6C) holding whether the halfword at self+0x14 is zero, then
@@ -291,13 +191,10 @@ void func_08AB1504(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AAE4E4
 } // namespace gt::game
 
-GT_DECOMP(0x08AAE4E4u, gt::game::st_08AAE4E4::func_08AAE4E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAE678u, gt::game::st_08AAE4E4::func_08AAE678, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAE700u, gt::game::st_08AAE4E4::func_08AAE700, gt::ReturnKind::Word);
-GT_DECOMP(0x08AAECB0u, gt::game::st_08AAE4E4::func_08AAECB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAF720u, gt::game::st_08AAE4E4::func_08AAF720, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAFD80u, gt::game::st_08AAE4E4::func_08AAFD80, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08AB0788u, gt::game::st_08AAE4E4::func_08AB0788, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB0B34u, gt::game::st_08AAE4E4::func_08AB0B34, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB0B7Cu, gt::game::st_08AAE4E4::func_08AB0B7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB0CBCu, gt::game::st_08AAE4E4::func_08AB0CBC, gt::ReturnKind::Word);

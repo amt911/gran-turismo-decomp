@@ -225,6 +225,42 @@ void func_08A517B4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 
+// A `lw v0, slot(vtable); jalr v0` call: v0 starts as the target (a callee that never writes it answers its own address),
+// and $f0 flows in and out as the original's does.
+GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments, float &f0) {
+    ctx.fpr[0] = f0;
+    ctx.gpr[2] = target;
+    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    f0 = result.f0;
+    return result;
+}
+
+// The shared count's release, which the original inlines: the counter at +4 counted down, and at 1 slot 8 of the object's
+// table is called, then the counter at +8 the same way and at 1 slot 0xC (the deleting destructor). The PSP's ll/sc loop
+// only re-reads on contention, so one read and one store stand for it here.
+u32 decrement(Runtime &rt, u32 address) {
+    const u32 old = word(rt, address);
+    put(rt, address, old - 1u);
+    return old;
+}
+
+void release_object(Runtime &rt, AllegrexContext &ctx, u32 object, float &f0) {
+    if (object == 0u) return;
+    if (decrement(rt, object + 4u) != 1u) return;
+    (void)call_virtual(rt, ctx, word(rt, word(rt, object) + 8u), {object}, f0);
+    if (decrement(rt, object + 8u) != 1u) return;
+    (void)call_virtual(rt, ctx, word(rt, word(rt, object) + 0x0Cu), {object}, f0);
+}
+
+// A pair of stack slots: 0x08B8FE44 takes both and the flag byte, then the first is freed when it is still there.
+void cleanup_pair(Runtime &rt, AllegrexContext &ctx, u32 slots, u32 flag_slot) {
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08B8FE44u, {word(rt, slots), word(rt, slots + 4u), flag_slot});
+    const u32 first = word(rt, slots);
+    if (first != 0u) ctx.gpr[2] = call_guest(rt, ctx, 0x08B35254u, {first});
+}
+
 // 0x088813A8 (a0 = a context object, a1 = the object it drives): when the driven object's flag bit 1 is set it is cleared
 // (after two 0x0886XXXX checks), then the first virtual of a1 and 0x0886B0F8 give a scale, a 0x30-byte callback block is
 // filled on the stack (scaled factor at +0x48, sub-block pointers), the driver's virtual at slot 8 consumes it, and every
@@ -238,6 +274,115 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag_slot) 
     ctx.gpr[2] = call_guest(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
     if (static_cast<s32>(ctx.gpr[2]) > 0) return;
     ctx.gpr[2] = call_guest(rt, ctx, 0x08B8542Cu, {block, flag_slot});
+}
+
+// One of 0x08A4BCF0's four case bodies: build a string from the literal, copy it over the collected string at `target`,
+// then drop the temporaries (the copy at temp + 4 and the literal's buffer at temp).
+void emit_case(Runtime &rt, AllegrexContext &ctx, u32 target, u32 literal, u32 build_flag, u32 temp, u32 release_flag) {
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08B85EB8u, {temp, literal, build_flag});
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08A6D2D4u, {temp + 4u, temp});
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {target, word(rt, temp + 4u)});
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {temp + 4u});
+    release_string(rt, ctx, word(rt, temp), release_flag);
+}
+
+// 0x08A4BCF0 (a0 = an object, a1 = count, a2 = an array of 0x40-byte entries): asks the object for a list (its virtual at
+// slot 0xC fills a stack slot), allocates 0x40 bytes per item, and for every item appends the 0x08CAF034 header, the case
+// text selected by the item's first word, its +8 and +4 fields, and pushes the result into the vector at holder + 0x14.
+void func_08A4BCF0(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x90u);
+    put(rt, frame.at(0x58u), ctx.gpr[4]);
+    if (static_cast<s32>(ctx.gpr[5]) <= 0) return;
+    float f0 = ctx.fpr[0];
+
+    const u32 first = word(rt, ctx.gpr[6]);
+    if (first == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
+    (void)call_virtual(rt, ctx, word(rt, word(rt, first) + 0x0Cu), {frame.at(0x40u), first}, f0);
+
+    const s32 total = static_cast<s32>(call(rt, ctx, 0x08B0F82Cu, {word(rt, frame.at(0x40u))}));
+    put(rt, frame.at(0x54u), static_cast<u32>(total));
+    if (total <= 0) {
+        release_string(rt, ctx, word(rt, frame.at(0x40u)), frame.at(0x00u));
+        return;
+    }
+
+    const u32 allocated = call(rt, ctx, 0x08B6461Cu, {static_cast<u32>(total) << 6});
+    put(rt, frame.at(0x50u), allocated);
+    (void)call(rt, ctx, 0x08B0F838u, {word(rt, frame.at(0x40u)), allocated, static_cast<u32>(total)});
+    (void)call(rt, ctx, 0x08A98A70u, {frame.at(0x44u)});
+
+    u32 entry = word(rt, frame.at(0x50u));
+    for (s32 index = 0; index != total; ++index, entry += 0x40u) {
+        (void)call(rt, ctx, 0x08A6BA44u, {frame.at(0x48u)});
+        const u32 stream = call(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAF034u});
+        (void)call(rt, ctx, 0x08B85EB8u, {frame.at(0x38u), entry + 0x0Cu, frame.at(0x0Au)});
+        (void)call(rt, ctx, 0x08A6D2D4u, {frame.at(0x3Cu), frame.at(0x38u)});
+        if (stream != frame.at(0x3Cu)) {
+            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {stream, word(rt, frame.at(0x3Cu))});
+        }
+        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x3Cu)});
+        release_string(rt, ctx, word(rt, frame.at(0x38u)), frame.at(0x05u));
+        (void)call(rt, ctx, 0x08A6D2D4u, {frame.at(0x4Cu), 0x08CFF348u});
+        switch (word(rt, entry)) {
+        case 2u: emit_case(rt, ctx, frame.at(0x4Cu), 0x08CAF044u, frame.at(0x08u), frame.at(0x28u), frame.at(0x03u)); break;
+        case 3u: emit_case(rt, ctx, frame.at(0x4Cu), 0x08CAF050u, frame.at(0x07u), frame.at(0x20u), frame.at(0x02u)); break;
+        case 1u: emit_case(rt, ctx, frame.at(0x4Cu), 0x08CAF03Cu, frame.at(0x09u), frame.at(0x30u), frame.at(0x04u)); break;
+        default: emit_case(rt, ctx, frame.at(0x4Cu), 0x08CAF05Cu, frame.at(0x06u), frame.at(0x18u), frame.at(0x01u)); break;
+        }
+
+        const GuestResult header = call_guest(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAEFE0u}, {});
+        ctx.gpr[2] = header.v0;
+        if (header.v0 != frame.at(0x4Cu)) {
+            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {header.v0, word(rt, frame.at(0x4Cu))});
+        }
+
+        const GuestResult offset_text = call_guest(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAF004u}, {});
+        ctx.gpr[2] = offset_text.v0;
+        const GuestResult offset_string = call_guest(rt, ctx, 0x08A83160u,
+                                                     {frame.at(0x14u), offset_text.a1, word(rt, entry + 8u), 0u}, {});
+        ctx.gpr[2] = offset_string.v0;
+        if (offset_text.v0 != frame.at(0x14u)) {
+            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {offset_text.v0, word(rt, frame.at(0x14u))});
+        }
+        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
+
+        const GuestResult count_text = call_guest(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAEFF4u}, {});
+        ctx.gpr[2] = count_text.v0;
+        const GuestResult count_string = call_guest(rt, ctx, 0x08A83160u,
+                                                    {frame.at(0x10u), count_text.a1, word(rt, entry + 4u), 0u}, {});
+        ctx.gpr[2] = count_string.v0;
+        if (count_text.v0 != frame.at(0x10u)) {
+            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {count_text.v0, word(rt, frame.at(0x10u))});
+        }
+        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
+
+        // The collected string into the holder's vector (end at +0x14 + 4, capacity at +0x14 + 8).
+        const u32 holder = word(rt, frame.at(0x44u));
+        if (holder == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CAF064u});
+        const u32 slot = holder + 0x14u;
+        (void)call(rt, ctx, 0x08A76ABCu, {frame.at(0x0Cu), frame.at(0x48u)});
+        const u32 end = word(rt, slot + 4u);
+        if (end == word(rt, slot + 8u)) {
+            (void)call(rt, ctx, 0x08B8A03Cu, {slot, word(rt, holder + 0x18u), frame.at(0x0Cu)});
+        } else if (end == 0u) {
+            put(rt, slot + 4u, 4u);
+        } else {
+            (void)call(rt, ctx, 0x08A76ABCu, {end, frame.at(0x0Cu)});
+            put(rt, slot + 4u, word(rt, slot + 4u) + 4u);
+        }
+        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x0Cu)});
+        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x4Cu)});
+        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x48u)});
+    }
+
+    const u32 block = word(rt, frame.at(0x50u));
+    if (block != 0u) (void)call(rt, ctx, 0x08B61FC0u, {block});
+    const u32 stored = word(rt, frame.at(0x58u));
+    if (stored != frame.at(0x44u)) {
+        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {stored, word(rt, frame.at(0x44u))});
+    }
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x44u)});
+    release_string(rt, ctx, word(rt, frame.at(0x40u)), frame.at(0x00u));
 }
 
 // 0x08820DF8 (a0 = a record): a debug dump. It builds a string at sp + 0x28, then dispatches on the record's first word:
@@ -368,6 +513,7 @@ void func_08820DF8(Runtime &rt, AllegrexContext &ctx) {
 #define MAIN48(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_48::name, gt::ReturnKind::kind)
 MAIN48(0x08951F24u, func_08951F24, Word);
 MAIN48(0x08A517B4u, func_08A517B4, Word);
+MAIN48(0x08A4BCF0u, func_08A4BCF0, Word);
 MAIN48(0x08820DF8u, func_08820DF8, Word);
 
 // ===== merged from draft batch 51 (mergedrafts.sh) =====
@@ -393,6 +539,20 @@ using psprecomp::AllegrexContext;
 using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
+
+// A guest call with the argument registers set like the original's `jal` sets them (a0-a3, t0-t3 in order);
+// v0 / v1 / f0 afterwards are the callee's, as after the call.
+u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result.v0;
+}
 
 // The callee-saved registers a function keeps live, given back when it returns (its epilogue reloads them).
 class SavedRegs {
@@ -422,6 +582,25 @@ private:
     Entry entry_[24]{};
     unsigned count_;
 };
+
+float bits_float(u32 bits) { return std::bit_cast<float>(bits); }
+
+// A guest call with float arguments ($f12, $f13, ...) and/or a float result; $f0 / v0 afterwards are the
+// callee's.
+float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
+                 std::initializer_list<float> floats = {}) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result.f0;
+}
+float slot(Runtime &rt, const GuestFrame &frame, u32 offset) { return float_at(rt, frame.at(offset)); }
+void put_slot(Runtime &rt, const GuestFrame &frame, u32 offset, float value) { put_float(rt, frame.at(offset), value); }
 
 // 0x08B73410 (a0 = byte stream, a1 = its end, a2 = state, a3 = out object): a byte-code interpreter. Each
 // round reads one opcode byte; 0x40..0x7F add (opcode & 0x3F) * word(out+0x9B8) to the accumulator at
@@ -557,6 +736,9 @@ GuestResult call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializ
     return result;
 }
 
+s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
+s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
+
 // s0 is callee-saved: the original keeps `this` in it and restores the caller's value.
 struct SavedS0 {
     AllegrexContext &ctx;
@@ -565,10 +747,39 @@ struct SavedS0 {
     ~SavedS0() { ctx.gpr[16] = value; }
 };
 
+// The empty-object check 0x08A5BB7C (gt::core::null_object_check) the game's release build calls with a class name
+// before dereferencing a smart pointer; it is called only when the pointer is null.
+void require_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 name) {
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {name});
+}
+
 // 0x089645C4 (a0 = holder): registers the handler groups on the object at *a0 (0x08B86FB0 / 0x08BE6098 / 0x08BE6154
 // with a group name and the handler code), then, once, builds the 75-entry handler table at 0x08CF3908 (its lazy-build
 // byte is 0x08CF3900 and the builder is 0x08B6441C) and registers every non-null entry; two more single registrations
 // and a temporary object follow. v0 is the last call's.
+
+// A holder assignment: the result takes the scratch holder's object (skipping self-assignment), then the scratch holder
+// is destroyed. The game's `hand_back` idiom (src/game/adhoc/value.cpp).
+void hand_back(Runtime &rt, AllegrexContext &ctx, u32 result, u32 scratch) {
+    if (result != scratch) call(rt, ctx, 0x08A5BAD8u, {result, word(rt, scratch)});
+    call(rt, ctx, 0x08A5B9ECu, {scratch});
+}
+
+// The colour conversion the original applies to each component: below zero gives 0, up to one scales by 255 (truncated
+// toward zero), above one clamps at 255. NaN takes the scaling path, as `c.lt.s` against 0 and 1 both answer false.
+u32 component_byte(AllegrexContext &ctx, float value) {
+    if (value < 0.0f) return ctx.fpu_float_to_word(0.0f, 1u);
+    if (!(1.0f < value)) return ctx.fpu_float_to_word(psp_mul(value, 255.0f), 1u);
+    return ctx.fpu_float_to_word(255.0f, 1u);
+}
+
+// The reference-counted release of a std::string's representation (value.cpp's string_release).
+void string_release(Runtime &rt, AllegrexContext &ctx, u32 chars, u32 allocator) {
+    const u32 representation = chars - 0xCu;
+    if (representation == 0x08D74FD0u) return;
+    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu})) > 0) return;
+    call(rt, ctx, 0x08B8542Cu, {representation, allocator});
+}
 
 // 0x089FA8B4 (a0 = out holder, a1 = source): *out = nil, then out gets a new Adhoc array of four entries.
 // A one-element source gives the four colour components of its single value; otherwise each entry i is an array of the

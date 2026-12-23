@@ -407,6 +407,92 @@ void func_0887AF08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
+// A counted-pointer reference taken: `ll/sc` on the word at address (single-threaded here), leaving v1 = the address and v0 = 1 (the successful sc).
+inline void count_up(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
+    const std::uint32_t old = word(rt, address);
+    ctx.gpr[3] = address;
+    ctx.gpr[2] = 1u;
+    put(rt, address, old + 1u);
+}
+// The same decrement with the old value kept in v1 (the register allocation func_08AF188C uses for its temporary): v0 = 1; true when the old value was 1.
+inline bool count_down_v1(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
+    const std::uint32_t old = word(rt, address);
+    ctx.gpr[3] = old;
+    ctx.gpr[2] = 1u;
+    put(rt, address, old - 1u);
+    return old == 1u;
+}
+
+// func_08AF188C(this = a0, holder = a1, mask = a2, value = a3, flag_a = t0, flag_b = t1): the next 20-byte record of the table this[1] + 0x18 (index = the counter at this[1] + 0x298, incremented) is filled: record[0] = holder[0], record[1] = the counted pointer holder[1] (its count at +4 goes up, the pointer previously in the slot is released: count at +4 down, at zero its virtual slot 8, then the weak count at +8 and at zero slot 0xC; nothing happens when the pointer is the same), record[2] = mask, record[3] = value, the bytes record[0x10] = flag_a & 0xFF and record[0x11] = flag_b & 0xFF. The holder's object (holder[0], virtual slot 0xC) is then asked three times: this[1][0x29C] |= mask always, [0x2A0] |= mask unless the answer is above 0, [0x2A4] unless it is at least 2, [0x2A8] unless it is at least 3. v0 = 0 when the third answer is 3 or more, otherwise the new [0x2A8].
+// Branches the routes do not take: see the list at the top of the file.
+void func_08AF188C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x40u);
+    const std::uint32_t self = ctx.gpr[4], holder = ctx.gpr[5], mask = ctx.gpr[6], value = ctx.gpr[7];
+    const std::uint32_t flag_a = ctx.gpr[8] & 0xFFu, flag_b = ctx.gpr[9] & 0xFFu;
+    ctx.gpr[8] = flag_a;
+    ctx.gpr[9] = flag_b;
+    const std::uint32_t pool = word(rt, self + 4u);
+    const std::uint32_t index = word(rt, pool + 0x298u);
+    put(rt, pool + 0x298u, index + 1u);
+    const std::uint32_t record = pool + 0x18u + index * 20u;
+    const std::uint32_t shared = word(rt, holder + 4u);
+    const std::uint32_t object = word(rt, holder);
+    if (shared != 0u) count_up(rt, ctx, shared + 4u);
+    if (shared != 0u) count_up(rt, ctx, shared + 4u);
+    const std::uint32_t previous = word(rt, record + 4u);
+    put(rt, record, object);
+    const std::uint32_t slot = record + 4u;
+    if (shared != previous) {
+        if (shared != 0u) count_up(rt, ctx, shared + 4u);
+        const std::uint32_t old_pointer = word(rt, slot);
+        if (old_pointer != 0u) {
+            if (count_down(rt, ctx, old_pointer + 4u)) {
+                (void)call_virtual_full(rt, ctx, old_pointer, 8u, {old_pointer});
+                if (count_down(rt, ctx, old_pointer + 8u)) (void)call_virtual_full(rt, ctx, old_pointer, 0xCu, {old_pointer});
+            }
+        }
+        put(rt, slot, shared);
+    }
+    put8(rt, record + 0x11u, flag_b);
+    put8(rt, record + 0x10u, flag_a);
+    put(rt, record + 0xCu, value);
+    put(rt, record + 8u, mask);
+    if (shared != 0u) {
+        if (count_down_v1(rt, ctx, shared + 4u)) {
+            (void)call_virtual_full(rt, ctx, shared, 8u, {shared});
+            if (count_down(rt, ctx, shared + 8u)) (void)call_virtual_full(rt, ctx, shared, 0xCu, {shared});
+        }
+        if (count_down_v1(rt, ctx, shared + 4u)) {
+            (void)call_virtual_full(rt, ctx, shared, 8u, {shared});
+            if (count_down(rt, ctx, shared + 8u)) (void)call_virtual_full(rt, ctx, shared, 0xCu, {shared});
+        }
+    }
+    std::uint32_t table = word(rt, self + 4u);
+    put(rt, table + 0x29Cu, mask | word(rt, table + 0x29Cu));
+    std::uint32_t target = word(rt, holder);
+    std::uint32_t answer = call_virtual_full(rt, ctx, target, 0xCu, {target}).v0;
+    if (signed_of(answer) <= 0) {
+        table = word(rt, self + 4u);
+        put(rt, table + 0x2A0u, mask | word(rt, table + 0x2A0u));
+    }
+    target = word(rt, holder);
+    answer = call_virtual_full(rt, ctx, target, 0xCu, {target}).v0;
+    ctx.gpr[2] = signed_of(answer) < 2 ? 1u : 0u;
+    if (signed_of(answer) < 2) {
+        table = word(rt, self + 4u);
+        put(rt, table + 0x2A4u, mask | word(rt, table + 0x2A4u));
+    }
+    target = word(rt, holder);
+    answer = call_virtual_full(rt, ctx, target, 0xCu, {target}).v0;
+    ctx.gpr[2] = signed_of(answer) < 3 ? 1u : 0u;
+    if (signed_of(answer) < 3) {
+        table = word(rt, self + 4u);
+        const std::uint32_t updated = mask | word(rt, table + 0x2A8u);
+        put(rt, table + 0x2A8u, updated);
+        ctx.gpr[2] = updated;
+    }
+}
+
 
 // func_08B62344(size = a0): operator new. A request of 0 asks for 1 byte; the block is func_08B35DA0(size) when that answers non-zero. Otherwise the installed handler D_08D721B4 (when not null) is called without arguments and the allocation is tried again, until one succeeds or no handler is left; then a 4-byte exception object is built (func_08B61E98(4), vtable word 0x08CDBE58) and func_08B62498(object, 0x08CDBE34, 0x08B6240C) throws it (it does not return). v0 is the block.
 // Branches the routes do not take: see the list at the top of the file.
@@ -645,6 +731,7 @@ HOT104(0x08B79F58u, func_08B79F58, Word);
 HOT104(0x08BBD3B4u, func_08BBD3B4, Word);
 HOT104(0x0887B2ECu, func_0887B2EC, Word);
 HOT104(0x0887AF08u, func_0887AF08, Word);
+HOT104(0x08AF188Cu, func_08AF188C, Word);
 HOT104(0x08B62344u, func_08B62344, Word);
 // HOT104(0x08B58B10u, func_08B58B10, Word);  // HOT104: compared 0 in the fast gate: no call reached the registration (5 boot-time calls per route in the probe)
 HOT104(0x08BF3EA4u, func_08BF3EA4, Word);

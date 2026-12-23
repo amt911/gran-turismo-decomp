@@ -257,38 +257,6 @@ void func_08C1B56C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, count);
 }
 
-// Inserts into the string-keyed tree of a0 a node for the name at a3 next to node a2 (the side flag is set by a1 or the name order);
-// returns the new 0x18-byte node.
-void func_08C1C0A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 force = argument(ctx, 1);
-    const u32 neighbour = argument(ctx, 2);
-    const u32 key = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 header = owner + 4u;
-    u32 left = 1u;
-    if (force == 0u && neighbour != header) {
-        const u32 text = word(rt, key);
-        const u32 other_text = word(rt, neighbour + 0x10u);
-        const u32 length = word(rt, text - 0xCu);
-        const u32 other_length = word(rt, other_text - 0xCu);
-        const u32 shorter = other_length < length ? other_length : length;
-        u32 order = length - other_length;
-        const u32 compared = call(rt, ctx, guest::memcmp, {text, other_text, shorter});
-        if (compared != 0u) order = compared;
-        if (signed_of(order) >= 0) left = 0u;
-    }
-    const u32 node = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    const u32 entry = node + 0x10u;
-    if (entry != 0u) {
-        call(rt, ctx, 0x08B88F44u, {entry, key});
-        call(rt, ctx, 0x08A40C24u, {node + 0x14u, key + 4u});
-    }
-    call(rt, ctx, 0x08B5F2B8u, {left, node, neighbour, header});
-    put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
-    give(ctx, node);
-}
-
 // Erases the nodes [a1, a2) of the tree a0; the full range is cleared with 0x08B87AB0.
 void func_08C1C304(Runtime &rt, AllegrexContext &ctx) {
     erase_range_201(rt, ctx, 0x08B87AB0u);
@@ -354,7 +322,6 @@ GT_DECOMP(0x08C15FE4u, gt::game::st_08C153C8::func_08C15FE4, gt::ReturnKind::Wor
 GT_DECOMP(0x08C19348u, gt::game::st_08C153C8::func_08C19348, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1ABE0u, gt::game::st_08C153C8::func_08C1ABE0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1B56Cu, gt::game::st_08C153C8::func_08C1B56C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C1C0A4u, gt::game::st_08C153C8::func_08C1C0A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1C304u, gt::game::st_08C153C8::func_08C1C304, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1C4B8u, gt::game::st_08C153C8::func_08C1C4B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1D980u, gt::game::st_08C153C8::func_08C1D980, gt::ReturnKind::Word);

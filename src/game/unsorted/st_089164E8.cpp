@@ -111,48 +111,6 @@ void func_089164E8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B4A774u, {fourth_quad, matrix, fourth_quad});
 }
 
-// Updates the object's helper (+4) from a source and a provider (virtual +0x6C fills a frame point): re-keys the helper when
-// the source's handle (+0xC, virtual +8) changed, averages the provider's point into the helper, and forwards the results to an optional receiver.
-void func_08916D48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0u);
-    const u32 source = argument(ctx, 1u);
-    const u32 flag = argument(ctx, 2u);
-    const u32 provider = argument(ctx, 3u);
-    const u32 receiver = argument(ctx, 4u);
-    GuestFrame frame(ctx, 0x30u);
-    if (flag == 0u || provider == 0u) return;
-    const u32 helper = self + 4u;
-    const u32 handle = word(rt, source + 0xCu);
-    if (handle != 0u) {
-        const u32 key = call_virtual(rt, ctx, handle, 8u, {handle});
-        if (u8_at(rt, self + 0x14u) == 0u || key != word(rt, self + 0x10u)) {
-            call(rt, ctx, 0x0890AF70u, {helper, word(rt, source + 0xCu)});
-            put8(rt, self + 0x14u, 1u);
-            put(rt, self + 0x10u, key);
-            call(rt, ctx, 0x0890AEC4u, {helper});
-        }
-    }
-    const u32 count = call_virtual(rt, ctx, provider, 0x6Cu, {provider, frame.at(0u)});
-    const u32 point = call(rt, ctx, 0x0890AF40u, {helper});
-    if (count != 0u && point != 0u) {
-        const float inverse = 1.0f / static_cast<float>(static_cast<s32>(count + 1u));
-        for (u32 i = 0u; i < 3u; ++i) {
-            const float sum = float_at(rt, frame.at(4u * i)) + float_at(rt, point + 4u * i);
-            put_float(rt, frame.at(4u * i), psp_mul(inverse, sum));
-        }
-        call(rt, ctx, 0x0890AF48u, {helper, frame.at(0u)});
-    } else {
-        call(rt, ctx, 0x0890AF48u, {helper, 0u});
-    }
-    call(rt, ctx, 0x0890AEBCu, {helper}, {float_at(rt, source + 0x1Cu)});
-    call(rt, ctx, 0x0890AEB4u, {helper, word(rt, source + 0xCu)});
-    if (receiver == 0u) return;
-    call(rt, ctx, 0x0890AF20u, {helper, frame.at(0u)});
-    call_virtual(rt, ctx, receiver, 8u, {receiver, frame.at(0u)});
-    const u32 helper_point = call(rt, ctx, 0x0890AF40u, {helper});
-    call_virtual(rt, ctx, receiver, 0xCu, {receiver, helper_point});
-}
-
 // Projects the position through camera (self + 8 + index*4) and the clip/view/projection matrices and writes the screen point to out:
 // returns 1 and the half-space coordinates when depth >= 0, else 0 and (0, 0).
 void func_08918498(Runtime &rt, AllegrexContext &ctx) {
@@ -283,7 +241,6 @@ void func_08922CF8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089164E8u, gt::game::st_089164E8::func_089164E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08916D48u, gt::game::st_089164E8::func_08916D48, gt::ReturnKind::Word);
 GT_DECOMP(0x08918498u, gt::game::st_089164E8::func_08918498, gt::ReturnKind::Word);
 GT_DECOMP(0x08918CDCu, gt::game::st_089164E8::func_08918CDC, gt::ReturnKind::Word);
 GT_DECOMP(0x0891A8F0u, gt::game::st_089164E8::func_0891A8F0, gt::ReturnKind::Word);

@@ -75,20 +75,6 @@ void func_08A66D24(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A5BB84u, {self, 0x14u});
 }
 
-// Constructor: stores byte 0x26 at self+4, sets vtable 0x08CD2E80, builds self+8 and clears self+0x14.
-void func_08A670C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    put8(rt, self + 4u, 0x26u);
-    give(ctx, 0x08CD2E80u);
-    const u32 byte = word(rt, self + 4u);
-    put(rt, self, 0x08CD2E80u);
-    const u32 masked = with_bit_field(byte, 0u, 8u, 24u);
-    call(rt, ctx, 0x08A75D04u, {self + 8u});
-    put(rt, self + 4u, masked);
-    put(rt, self + 0x14u, 0u);
-}
-
 // Object initialiser: calls 0x08B85EB8(sp+4, 0x08CB0428), virtual slot 0x108 of self's vtable, 0x08A701B8, stores the result
 // at self+0x38 (releasing the old weak reference) and registers four pairs of handlers.
 void func_08A69208(Runtime &rt, AllegrexContext &ctx) {
@@ -226,7 +212,6 @@ GT_DECOMP(0x08A64B44u, gt::game::st_08A64840::func_08A64B44, gt::ReturnKind::Wor
 GT_DECOMP(0x08A65494u, gt::game::st_08A64840::func_08A65494, gt::ReturnKind::Word);
 GT_DECOMP(0x08A65894u, gt::game::st_08A64840::func_08A65894, gt::ReturnKind::Word);
 GT_DECOMP(0x08A66D24u, gt::game::st_08A64840::func_08A66D24, gt::ReturnKind::Word);
-GT_DECOMP(0x08A670C0u, gt::game::st_08A64840::func_08A670C0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A69208u, gt::game::st_08A64840::func_08A69208, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6933Cu, gt::game::st_08A64840::func_08A6933C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A69420u, gt::game::st_08A64840::func_08A69420, gt::ReturnKind::Word);

@@ -8,37 +8,6 @@ namespace st_08B1B420 {
 
 using namespace gt::game::structured;
 
-// Splits a day count (argument 0) into a calendar date in the Gregorian 400 / 100 / 4 year cycles.
-// Returns the year in the low half, then the month and the day of the month as the two high bytes.
-void func_08B1B420(Runtime &rt, AllegrexContext &ctx) {
-    const s32 day = signed_of(argument(ctx, 0) + 0xFFE5BBAEu);
-    GuestFrame frame(ctx, 0x30u);
-    const s32 cycle = day / 146097;
-    const s32 day_of_cycle = day % 146097;
-    s32 century = day_of_cycle / 36524;
-    s32 leap_group = 24;
-    u32 day_of_group = 1460u;
-    if (century == 4) {
-        century = 3;
-    } else {
-        const s32 day_of_century = day_of_cycle % 36524;
-        leap_group = day_of_century / 1461;
-        day_of_group = static_cast<u32>(day_of_century % 1461);
-    }
-    const u32 year_starts = 0x08C932A0u;
-    const u32 year_in_group = call(rt, ctx, 0x08B1B268u, {day_of_group, year_starts, 5u});
-    bool leap = year_in_group == 3u;
-    if (leap_group == 24) leap = leap && century == 3;
-    const u32 day_of_year = day_of_group - u16_at(rt, year_starts + year_in_group * 2u);
-    // 13 month starts for a common year, then 13 for a leap year.
-    const u32 month_starts = 0x08C9326Cu + (leap ? 13u * 2u : 0u);
-    const u32 centuries = static_cast<u32>(century) + static_cast<u32>(cycle) * 4u;
-    const u32 year = (centuries * 25u + static_cast<u32>(leap_group)) * 4u + year_in_group + 1u;
-    const u32 month = call(rt, ctx, 0x08B1B268u, {day_of_year, month_starts, 13u});
-    const u32 day_of_month = day_of_year - u16_at(rt, month_starts + month * 2u) + 1u;
-    give(ctx, (year & 0xFFFFu) | ((month + 1u) & 0xFFu) << 16 | (day_of_month & 0xFFu) << 24);
-}
-
 // Advances a ring index of three slots (argument 0: index, +4 the slot to skip, +8 the previous index).
 void func_08B1BC20(Runtime &rt, AllegrexContext &ctx) {
     const u32 ring = argument(ctx, 0);
@@ -321,7 +290,6 @@ void func_08B23DA8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B1B420
 } // namespace gt::game
 
-GT_DECOMP(0x08B1B420u, gt::game::st_08B1B420::func_08B1B420, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1BC20u, gt::game::st_08B1B420::func_08B1BC20, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1C1A4u, gt::game::st_08B1B420::func_08B1C1A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1DE24u, gt::game::st_08B1B420::func_08B1DE24, gt::ReturnKind::Word);

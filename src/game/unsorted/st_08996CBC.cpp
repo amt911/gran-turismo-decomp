@@ -29,50 +29,6 @@ static void release_string_345(Runtime &rt, AllegrexContext &ctx, u32 string, u3
 
 } // namespace
 
-// Length of the curve 0x08996A18 evaluates for `self`, summed over 8 chords at t = 0.125 .. 1.0.
-// The total is stored at self + 0x20 and returned.
-void func_08996CBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 end_point = frame.at(0u);
-    const u32 end_delta = frame.at(8u);
-    const u32 delta = frame.at(0x10u);
-    const u32 previous = frame.at(0x18u);
-    const u32 point = frame.at(0x20u);
-    put_float(rt, self + 0x20u, 0.0f);
-    call(rt, ctx, 0x08996A18u, {previous, self}, {0.0f});
-    float t = 0.0f;
-    float total = 0.0f;
-    for (u32 segment = 0u; segment < 7u; ++segment) {
-        t += 0.125f;
-        call(rt, ctx, 0x08996A18u, {point, self}, {t});
-        const u32 y = word(rt, point + 4u);
-        const u32 x = word(rt, point);
-        put(rt, delta + 4u, y);
-        put(rt, delta, x);
-        const float accumulated = float_at(rt, self + 0x20u);
-        call(rt, ctx, 0x08B4AC30u, {delta, delta, previous});
-        const float squared = call_float(rt, ctx, 0x08B4A708u, {delta});
-        const float length = psp_sqrt_345(squared);
-        const u32 next_x = word(rt, point);
-        const u32 next_y = word(rt, point + 4u);
-        put(rt, previous, next_x);
-        put(rt, previous + 4u, next_y);
-        total = accumulated + length;
-        put_float(rt, self + 0x20u, total);
-    }
-    call(rt, ctx, 0x08996A18u, {end_point, self}, {1.0f});
-    const u32 end_x = word(rt, end_point);
-    const u32 end_y = word(rt, end_point + 4u);
-    put(rt, end_delta, end_x);
-    put(rt, end_delta + 4u, end_y);
-    call(rt, ctx, 0x08B4AC30u, {end_delta, end_delta, previous});
-    const float squared = call_float(rt, ctx, 0x08B4A708u, {end_delta});
-    const float length = total + psp_sqrt_345(squared);
-    put_float(rt, self + 0x20u, length);
-    give_float(ctx, length);
-}
-
 // Script setup of `object`: hands its virtual +0x108 a formatted name, replaces the handle at +0x38 with the one of 0x08994488
 // and registers six pairs of 8-byte constants with 0x08BF3968.
 void func_0899B224(Runtime &rt, AllegrexContext &ctx) {
@@ -378,7 +334,6 @@ void func_089A0610(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08996CBC
 } // namespace gt::game
 
-GT_DECOMP(0x08996CBCu, gt::game::st_08996CBC::func_08996CBC, gt::ReturnKind::Float);
 GT_DECOMP(0x0899B224u, gt::game::st_08996CBC::func_0899B224, gt::ReturnKind::Word);
 GT_DECOMP(0x0899C0C4u, gt::game::st_08996CBC::func_0899C0C4, gt::ReturnKind::Word);
 GT_DECOMP(0x0899CB44u, gt::game::st_08996CBC::func_0899CB44, gt::ReturnKind::Word);

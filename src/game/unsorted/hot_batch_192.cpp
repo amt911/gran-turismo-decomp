@@ -1172,6 +1172,34 @@ void func_08B1ABB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = count;
 }
+// Object init: vtable 0x08CDA720 at self, word 0x08D69160 cleared; locks (0x08B35214 / 0x08B344E0 on the result) and calls
+// 0x08B2F1B4(self + 0x964C), 0x08B35238(0), then unlocks 0x08B3457C; tail-jumps to 0x08B28DC4 with a0 = self + 0x8FC.
+void func_08B2FF20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const std::uint32_t self = G[4];
+        G[16] = self;
+        put(rt, self, 0x08CDA720u);
+        put(rt, 0x08D69160u, 0u);
+        call_here(rt, ctx, 0x08B35214u);
+        G[4] = G[2];
+        G[17] = G[2];
+        call_here(rt, ctx, 0x08B344E0u);
+        G[4] = self + 0x964Cu;
+        call_here(rt, ctx, 0x08B2F1B4u);
+        G[4] = 0u;
+        call_here(rt, ctx, 0x08B35238u);
+        G[4] = G[17];
+        call_here(rt, ctx, 0x08B3457Cu);
+        G[4] = self + 0x8FCu;
+    }
+    G[16] = s0;
+    G[17] = s1;
+    jump(ctx, 0x08B28DC4u);
+}
+
 // Calls 0x08C7AEE8 when the word at 0x08CE0C84 is not negative, 0x08C7AEF0 on a frame word, 0x08C7AED8 when that call's
 // result is not negative and the frame word is not zero; then 0x08B323E4(self + 0x18) and 0x08C7AE40. Sets self + 4 to 0.
 void func_08B32460(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; put(rt, G[4] + 4u, 0u); G[3] = word(rt, 0x08CE0C84u); G[4] = G[3]; if (static_cast<std::int32_t>(G[3]) >= 0) call_here(rt, ctx, 0x08C7AEE8u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08C7AEF0u); const bool neg = static_cast<std::int32_t>(G[2]) < 0; G[2] = word(rt, frame.at(0u)); if (!neg && G[2] != 0u) call_here(rt, ctx, 0x08C7AED8u); G[4] = G[16] + 0x18u; call_here(rt, ctx, 0x08B323E4u); call_here(rt, ctx, 0x08C7AE40u); } G[16] = s0; }
@@ -1407,6 +1435,7 @@ HOT192(0x08B09A10u, func_08B09A10, Word);
 HOT192(0x08B1ABB0u, func_08B1ABB0, Word);
 // HOT192(0x08B32460u, func_08B32460, Word);  // no comparable synthetic case yet
 // HOT192(0x08B3252Cu, func_08B3252C, Word);  // no comparable synthetic case yet
+HOT192(0x08B2FF20u, func_08B2FF20, Word);
 HOT192(0x08B59210u, func_08B59210, Word);
 HOT192(0x08B8509Cu, func_08B8509C, Word);
 // HOT192(0x08BAC354u, func_08BAC354, Word);  // no comparable synthetic case yet

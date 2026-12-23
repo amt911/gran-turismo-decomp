@@ -158,93 +158,6 @@ void func_08B425D8(Runtime &rt, AllegrexContext &ctx) {
     call_virtual(rt, ctx, self, 0x34u, {self, frame.at(0u)});
 }
 
-// Manager dispatch: the virtual +0xA4 (self, a1, a2, a3) answering zero stops (v0 = 0); otherwise the virtual +0xA0, and
-// either the +0xB0 object's virtual +0x98 and 0x08B429D0 (when t0 is set and the byte at a2 is nonzero), or a walk of the
-// list 0x08B3F360 walks that calls 0x08B40950 for each entry matching t2/t3, the virtual +0x90 type and the byte +5
-// test, counting in the frame words +0 and +4. v0 = 0 when the +4 count is set, else 1 when the +0 count is set, else 0/1
-// from t2|t3.
-void func_08B42A90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 arg_a1 = argument(ctx, 1);
-    const u32 arg_a2 = argument(ctx, 2);
-    const u32 arg_a3 = argument(ctx, 3);
-    const u32 flag_t0 = argument(ctx, 4) & 0xFFu;
-    const u32 flag_t1 = argument(ctx, 5) & 0xFFu;
-    const u32 id_t2 = argument(ctx, 6);
-    const u32 id_t3 = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 first = call_virtual(rt, ctx, self, 0xA4u, {self, arg_a1, arg_a2, arg_a3});
-    if (first == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 target_byte = u8_at(rt, arg_a2);
-    const u32 second = call_virtual(rt, ctx, self, 0xA0u, {self, arg_a1, arg_a2, arg_a3});
-    if (second == 0u && target_byte != 0u) {
-        if (flag_t0 != 0u) {
-            const u32 holder = word(rt, self + 0xB0u);
-            call_virtual(rt, ctx, holder, 0x98u, {holder, arg_a1, arg_a2, arg_a3});
-        }
-        const u32 answer = call(rt, ctx, 0x08B429D0u, {self, arg_a1, arg_a2, arg_a3, 1u});
-        give(ctx, answer);
-        return;
-    }
-    if (second != 0u) put8(rt, arg_a2, 0u);
-    put(rt, frame.at(8u), self + 0x12Cu);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(0u), 0u);
-    const u32 wanted_type = call_virtual(rt, ctx, self, 0x90u, {self});
-    call(rt, ctx, guest::heap_lock, {frame.at(8u)});
-    u32 node = call(rt, ctx, 0x08B3F360u, {self + 0x8DCu});
-    u32 other = 0u;
-    u32 matched = 0u;
-    while (node != 0u) {
-        const u32 entry = word(rt, node);
-        bool skip = false;
-        if (word(rt, entry + 0x38u) == id_t2 && word(rt, entry + 0x3Cu) == id_t3) skip = true;
-        if (!skip && wanted_type == (word(rt, entry) & 0xFFFFu)) {
-            if (flag_t0 != 0u) {
-                const u32 holder = word(rt, self + 0xB0u);
-                call_virtual(rt, ctx, holder, 0x98u, {holder, arg_a1, arg_a2, arg_a3});
-                ++other;
-                put(rt, frame.at(0u), other);
-            }
-            skip = true;
-        }
-        if (!skip) {
-            bool call_entry = false;
-            if (word(rt, self + 0x944u) != 0u || word(rt, entry + 0x28u) == 4u) {
-                if (u8_at(rt, entry + 5u) != 0u) {
-                    call_entry = true;
-                } else {
-                    call_entry = !(arg_a1 == 0x4E27u || arg_a1 == 0x4E28u || arg_a1 == 0x4E29u ||
-                                   arg_a1 == 0x2715u || arg_a1 == 0x4E2Au || arg_a1 == 6u || arg_a1 == 7u);
-                }
-            }
-            if (call_entry) {
-                if (call(rt, ctx, 0x08B40950u, {self, entry, arg_a1, arg_a2, arg_a3, flag_t1}) != 0u) {
-                    ++other;
-                    put(rt, frame.at(0u), other);
-                } else {
-                    ++matched;
-                    put(rt, frame.at(4u), matched);
-                }
-            }
-        }
-        node = word(rt, node + 8u);
-    }
-    call(rt, ctx, guest::heap_unlock, {frame.at(8u)});
-    if (matched != 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    if (other != 0u) {
-        give(ctx, 1u);
-        return;
-    }
-    give(ctx, (id_t2 | id_t3) == 0u ? 0u : 1u);
-}
-
 } // namespace st_08B406A0
 } // namespace gt::game
 
@@ -256,4 +169,3 @@ GT_DECOMP(0x08B4173Cu, gt::game::st_08B406A0::func_08B4173C, gt::ReturnKind::Wor
 GT_DECOMP(0x08B420D0u, gt::game::st_08B406A0::func_08B420D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B42310u, gt::game::st_08B406A0::func_08B42310, gt::ReturnKind::Word);
 GT_DECOMP(0x08B425D8u, gt::game::st_08B406A0::func_08B425D8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B42A90u, gt::game::st_08B406A0::func_08B42A90, gt::ReturnKind::Word);

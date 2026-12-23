@@ -46,69 +46,6 @@ void func_08B2F8A4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Locks the vector at self+0x8FC, finds the first free of the 16 slots at self+0x9B8 (stride 0x98; free when the words at
-// +8 and +0xC are zero), fills its header from the 4-byte record at a1 and the index+1, runs 0x08C7AF00 into a stack
-// buffer and, when non-negative, copies 0x80 bytes to the slot's data through 0x08B7C830; unlocks. v0 = unlock result.
-void func_08B2FA04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    GuestFrame frame(ctx, 0xA0u);
-    const u32 vector = self + 0x8FCu;
-    call(rt, ctx, guest::heap_lock, {vector});
-    for (u32 index = 0u; index < 0x10u; ++index) {
-        const u32 slot = self + 0x9B8u + index * 0x98u;
-        if ((word(rt, slot + 8u) | word(rt, slot + 0xCu)) == 0u) {
-            const u32 value = unaligned_word(rt, record);
-            put(rt, slot + 8u, value);
-            put8(rt, slot + 0xCu, u8_at(rt, record + 4u));
-            put8(rt, slot + 0xDu, u8_at(rt, record + 5u));
-            put(rt, slot + 0x10u, index + 1u);
-            const u32 status = call(rt, ctx, 0x08C7AF00u, {record, frame.at(0u)});
-            if (signed_of(status) >= 0) {
-                call(rt, ctx, 0x08B7C830u, {self + 0x9D0u + index * 0x98u, frame.at(0u), 0x80u});
-            }
-            break;
-        }
-    }
-    call(rt, ctx, guest::heap_unlock, {vector});
-}
-
-// Sets up the object (a0) with the pool (a1) unless its byte +4 is already set. Runs the setup calls and the pool chain;
-// when the last call (0x08C7AE70 on pool+0x1000) is non-negative, sets the byte and returns 1, else stores the error
-// 0x08B2F17C's result at 0x08D69164 and returns 0. Any failed setup step returns 0.
-void func_08B30000(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 pool = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    if (u8_at(rt, object + 4u) != 0u) {
-        give(ctx, 1u);
-        return;
-    }
-    call(rt, ctx, 0x08B2F468u, {object, pool});
-    call(rt, ctx, 0x08B2ED6Cu, {1u, object + 0x1Cu, 0x80u});
-    if (call(rt, ctx, 0x08B31C14u, {0x08D69170u, object + 0xA0u, 8u}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 first = call(rt, ctx, 0x08B2E0B0u);
-    const u32 second = call(rt, ctx, 0x08B35214u);
-    call(rt, ctx, guest::heap_lock, {second});
-    call(rt, ctx, 0x08B2F1B4u, {0x08D69164u});
-    const s32 status = signed_of(call(rt, ctx, 0x08C7AE70u, {pool + 0x1000u, 1u}));
-    if (status < 0) {
-        const u32 error = call(rt, ctx, 0x08B2F17Cu, {0x1800u, 1u});
-        put(rt, 0x08D69164u, error);
-        call(rt, ctx, guest::heap_unlock, {second});
-        call(rt, ctx, 0x08B2E0A4u, {first});
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, guest::heap_unlock, {second});
-    call(rt, ctx, 0x08B2E0A4u, {first});
-    put8(rt, object + 4u, 1u);
-    give(ctx, 1u);
-}
-
 // Claims a free 0x418-byte slot of the table at self+0x12B0 (32 slots, flag word at self+0x16C0+0x418k) when the signed
 // argument t1 is below 0x401: locks the vector, zeroes the slot's 0x400 bytes with memset, stores the caller's values
 // (a2, a3 at +8/+0xC; t0, t1, t2 at the claim record's +0x408..+0x410), copies t1 bytes from t0 through memcpy, unlocks.
@@ -239,49 +176,6 @@ void func_08B30660(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, answer);
 }
 
-// Walks the list that 0x08C7AEF8 returns for the record at a0 (whose word +4 must be 2) and copies up to a2 entries of
-// 0x14 bytes into the output at a1: word +4 to +0, words +8..+0xF to +4, and the six bytes at +0x10 to +0xC. Returns
-// -1 when the record is not of type 2, 0 for an empty or failed list, else the number of entries copied.
-void func_08B31FAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x1F0u);
-    u32 written = 0xFFFFFFFFu;
-    if (word(rt, record + 4u) == 2u) {
-        put(rt, frame.at(0u), 0u);
-        const s32 status = signed_of(call(rt, ctx, 0x08C7AEF8u, {frame.at(0u), 0u}));
-        if (status >= 0) {
-            if (word(rt, frame.at(0u)) == 0u) {
-                written = 0u;
-            } else {
-                const s32 second_status = signed_of(call(rt, ctx, 0x08C7AEF8u, {frame.at(0u), frame.at(4u)}));
-                u32 node = word(rt, frame.at(0u));
-                if (second_status >= 0 && node != 0u) {
-                    u32 dest = out;
-                    u32 copied = 0u;
-                    for (;;) {
-                        put(rt, dest, word(rt, node + 4u));
-                        call(rt, ctx, 0x08B7C830u, {dest + 4u, node + 8u, 8u});
-                        put(rt, dest + 0xCu, unaligned_word(rt, node + 0x10u));
-                        put8(rt, dest + 0x10u, u8_at(rt, node + 0x14u));
-                        put8(rt, dest + 0x11u, u8_at(rt, node + 0x15u));
-                        ++copied;
-                        dest += 0x14u;
-                        if (copied == count) break;
-                        node = word(rt, node);
-                        if (node == 0u) break;
-                    }
-                    written = copied;
-                } else {
-                    written = 0u;
-                }
-            }
-        }
-    }
-    give(ctx, written);
-}
-
 // Copies the 0x14-byte record at a1 (word to +4, 8 bytes to +8 through 0x08B7C830, the six bytes at +0xC to +0x10) into
 // a stack buffer, clears destination+8 and hands the buffer to 0x08C7AEE0 (a1 = byte 4, a2 = byte 5 of the record).
 // Returns 1 when that call's result is non-negative, else 0.
@@ -331,61 +225,11 @@ void func_08B325E0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// (source = a0, a2:a3 = two keys, t0/t1 = two flags, t2 = optional output word): 0x08B33C0C looks the source up; when the
-// handle is non-negative and the keys are not both zero, 0x08B33B30 checks them and 0x08B33D3C reads on a match (or
-// both keys zero); 0x08B33A24 always releases. The handle (or its release answer, or 0x80020324 on a mismatch) goes to
-// the output word when given. Returns the read value when 0x08B33D3C's answer is non-negative, else 0.
-void func_08B33F44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 0);
-    const u32 key_a = argument(ctx, 2);
-    const u32 key_b = argument(ctx, 3);
-    const u32 flag_t0 = argument(ctx, 4);
-    const u32 flag_t1 = argument(ctx, 5);
-    const u32 out = argument(ctx, 6);
-    GuestFrame frame(ctx, 0x30u);
-    u32 result = 0u;
-    const u32 handle = call(rt, ctx, 0x08B33C0Cu, {source, 1u, 0u, key_b});
-    u32 stored = handle;
-    if (signed_of(handle) >= 0) {
-        bool read = (key_a | key_b) == 0u;
-        if (!read) {
-            const u64 checked = call_wide(rt, ctx, 0x08B33B30u, {handle, flag_t0, key_a, key_b, 0u});
-            const u32 value = static_cast<u32>(checked);
-            const u32 second = static_cast<u32>(checked >> 32);
-            if (signed_of(second) < 0) {
-                stored = call(rt, ctx, 0x08B33A24u, {handle});
-            } else if (value == key_a && second == key_b) {
-                read = true;
-            } else {
-                call(rt, ctx, 0x08B33A24u, {handle});
-                stored = 0x80020324u;
-            }
-        }
-        if (read) {
-            const u32 answer = call(rt, ctx, 0x08B33D3Cu, {handle, flag_t0, flag_t1});
-            stored = 0u;
-            if (signed_of(answer) >= 0) {
-                result = answer;
-            } else {
-                stored = answer;
-            }
-            const u32 released = call(rt, ctx, 0x08B33A24u, {handle});
-            if (stored == 0u) stored = released;
-        }
-    }
-    if (out != 0u) put(rt, out, stored);
-    give(ctx, result);
-}
-
 } // namespace st_08B2F8A4
 } // namespace gt::game
 
 GT_DECOMP(0x08B2F8A4u, gt::game::st_08B2F8A4::func_08B2F8A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2FA04u, gt::game::st_08B2F8A4::func_08B2FA04, gt::ReturnKind::Word);
-GT_DECOMP(0x08B30000u, gt::game::st_08B2F8A4::func_08B30000, gt::ReturnKind::Word);
 GT_DECOMP(0x08B30538u, gt::game::st_08B2F8A4::func_08B30538, gt::ReturnKind::Word);
 GT_DECOMP(0x08B30660u, gt::game::st_08B2F8A4::func_08B30660, gt::ReturnKind::Word);
-GT_DECOMP(0x08B31FACu, gt::game::st_08B2F8A4::func_08B31FAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3209Cu, gt::game::st_08B2F8A4::func_08B3209C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B325E0u, gt::game::st_08B2F8A4::func_08B325E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B33F44u, gt::game::st_08B2F8A4::func_08B33F44, gt::ReturnKind::Word);

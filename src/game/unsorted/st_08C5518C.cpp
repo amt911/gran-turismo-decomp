@@ -138,54 +138,6 @@ void func_08C575B8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// Reads a signed 16-bit value from the stream in argument 0 into the halfword at argument 1, through the virtual at +0xC of
-// the base's member at +0x84. Errors and out of range values go to the base's state bits. Returns the stream.
-void func_08C58450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {31u, 0x48u}});
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
-    if (u8_at(rt, frame.at(0u)) == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    const u32 stream_table = word(rt, stream);
-    put(rt, frame.at(4u), 0u);
-    const u32 base_offset = word(rt, stream_table - 0xCu);
-    const u32 base = stream + base_offset;
-    const u32 parser = word(rt, base + 0x84u);
-    if (parser == 0u) {
-        give(ctx, base_offset);
-        call(rt, ctx, 0x08B5A9FCu, {0u});  // does not come back
-        return;
-    }
-    const u32 buffer = word(rt, base + 0x78u);
-    const u32 parser_table = word(rt, parser);
-    put(rt, frame.at(0x1Cu), buffer);
-    put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), 0u);
-    call_pointer(rt, ctx, word(rt, parser_table + 0xCu),
-                 {parser, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u)});
-    u32 errors = word(rt, frame.at(4u));
-    if ((errors & 4u) != 0u) {
-        errors |= 4u;
-    } else {
-        const s32 value = s32_at(rt, frame.at(8u));
-        if (value < -0x8000 || value > 0x7FFF) {
-            errors |= 4u;
-        } else {
-            put16(rt, destination, static_cast<u32>(value));
-        }
-    }
-    if (errors != 0u) {
-        const u32 state_base = stream + word(rt, word(rt, stream) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {state_base, word(rt, state_base + 0x14u) | errors, errors});
-    }
-    give(ctx, stream);
-}
-
 // Calls the virtual at +0xC of the object in argument 0 with stack copies of the word pairs at arguments 1 and 2 and the low
 // byte of argument 3. Returns what it returns.
 void func_08C59278(Runtime &rt, AllegrexContext &ctx) {
@@ -250,7 +202,6 @@ GT_DECOMP(0x08C5518Cu, gt::game::st_08C5518C::func_08C5518C, gt::ReturnKind::Wor
 GT_DECOMP(0x08C55490u, gt::game::st_08C5518C::func_08C55490, gt::ReturnKind::Word);
 GT_DECOMP(0x08C565F4u, gt::game::st_08C5518C::func_08C565F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C575B8u, gt::game::st_08C5518C::func_08C575B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C58450u, gt::game::st_08C5518C::func_08C58450, gt::ReturnKind::Word);
 GT_DECOMP(0x08C59278u, gt::game::st_08C5518C::func_08C59278, gt::ReturnKind::Word);
 GT_DECOMP(0x08C59328u, gt::game::st_08C5518C::func_08C59328, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C59380u, gt::game::st_08C5518C::func_08C59380, gt::ReturnKind::DoubleWord);

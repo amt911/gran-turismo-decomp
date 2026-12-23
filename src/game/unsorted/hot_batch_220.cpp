@@ -451,6 +451,47 @@ void func_08AD77F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[4] = sum4;
     ctx.fpr[23] = f23;
 }
+// 0x08B09C78 (a0 = the object, a1 = a second key; v0 = 1 when the change was accepted, 0 otherwise): with 0x08B344E0(0x08D473C0) holding a
+// lock, the object's word +0xD4 block's byte +0x29 set asks 0x08B09530 twice (the block and the key): when both answer the same, the
+// block's byte +0x28 is cleared, 0x08B3457C(0x08D473C0) releases the lock and v0 = 1. Otherwise, with +0x29 still set the lock is only
+// released (v0 = 0); with it clear 0x08B09298(block, key) runs, +0x29 takes 1, +0x28 is cleared, the lock is released and v0 = 1.
+void func_08B09C78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {16u, 0x0u}, {20u, 0x10u}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}});
+    ctx.gpr[19] = 0x08D40000u;
+    ctx.gpr[16] = self;
+    ctx.gpr[20] = argument;
+    call_set(rt, ctx, 0x08B344E0u, {0x08D473C0u});
+    const u32 field = word(rt, self) + 0xD4u;
+    ctx.gpr[18] = field;
+    u32 result = 0u;
+    bool handled = false;
+    if (load8(field + 0x29u) != 0u) {
+        const u32 first = call_set(rt, ctx, 0x08B09530u, {field});
+        ctx.gpr[16] = first;
+        if (call_set(rt, ctx, 0x08B09530u, {argument}) == first) {
+            store8(field + 0x28u, 0u);
+            call_set(rt, ctx, 0x08B3457Cu, {0x08D473C0u});
+            result = 1u;
+            handled = true;
+        }
+    }
+    if (!handled) {
+        if (load8(field + 0x29u) != 0u) {
+            call_set(rt, ctx, 0x08B3457Cu, {0x08D473C0u});
+        } else {
+            call_set(rt, ctx, 0x08B09298u, {field, argument});
+            store8(field + 0x29u, 1u);
+            store8(field + 0x28u, 0u);
+            call_set(rt, ctx, 0x08B3457Cu, {0x08D473C0u});
+            result = 1u;
+        }
+    }
+    ctx.gpr[2] = result;
+}
+
 // 0x08B0E784 (a0 = self, a1 = a byte): 0x08B34888(self + 4) first. A chain at self + 0xFC (its nodes' objects get the virtual +0xC called
 // with (object, byte); the next node is at +8, the chain is done when it is zero) takes the byte to zero; otherwise, when the byte is
 // set, the byte at self + 0x68 is taken and cleared and the object's virtual +0x24 is called with self. Then 0x08B34B24(self + 4); when
@@ -507,4 +548,5 @@ HOT220(0x08AB4090u, func_08AB4090, Word);
 // HOT220(0x08ACE4F4u, func_08ACE4F4, Word);  // no comparable synthetic case yet
 HOT220(0x08AD230Cu, func_08AD230C, Word);
 HOT220(0x08AD77F0u, func_08AD77F0, Word);
+HOT220(0x08B09C78u, func_08B09C78, Word);
 // HOT220(0x08B0E784u, func_08B0E784, Word);  // no comparable synthetic case yet

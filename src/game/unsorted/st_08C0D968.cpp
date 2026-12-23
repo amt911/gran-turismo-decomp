@@ -106,38 +106,6 @@ void func_08C0DB4C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Inserts the text of holder a3 into the list of owner a0 next to node a2; the side is "before" when a1 is set, a2 is the
-// list's link, or the text compares lower than the node's. Gives back the new node.
-void func_08C0DDF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1);
-    const u32 position = argument(ctx, 2);
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 link = owner + 4u;
-    u32 before = 1u;
-    if (flag == 0u && position != link) {
-        const u32 text = word(rt, holder);
-        const u32 other = word(rt, position + 0x10u);
-        const u32 length = word(rt, text - 0xCu);
-        const u32 other_length = word(rt, other - 0xCu);
-        const u32 shorter = other_length < length ? other_length : length;
-        u32 order = length - other_length;
-        const u32 compared = call(rt, ctx, guest::memcmp, {text, other, shorter});
-        if (compared != 0u) order = compared;
-        if (signed_of(order) >= 0) before = 0u;
-    }
-    const u32 node = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    const u32 part = node + 0x10u;
-    if (part != 0u) {
-        call(rt, ctx, 0x08B88F44u, {part, holder});
-        put(rt, part + 4u, word(rt, holder + 4u));
-    }
-    call(rt, ctx, 0x08B5F2B8u, {before, node, position, link});
-    put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
-    give(ctx, node);
-}
-
 // Copy-constructs the 12-byte buffers of [a0, a1) at a2; gives back the output end.
 void func_08C0E054(Runtime &rt, AllegrexContext &ctx) {
     copy_buffers_154(rt, ctx);
@@ -193,7 +161,6 @@ void func_08C0F928(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C0D968u, gt::game::st_08C0D968::func_08C0D968, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0DB4Cu, gt::game::st_08C0D968::func_08C0DB4C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C0DDF8u, gt::game::st_08C0D968::func_08C0DDF8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0E054u, gt::game::st_08C0D968::func_08C0E054, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0E0F8u, gt::game::st_08C0D968::func_08C0E0F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0E258u, gt::game::st_08C0D968::func_08C0E258, gt::ReturnKind::Word);

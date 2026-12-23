@@ -96,35 +96,6 @@ void func_08A4F8B4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// a0 = object, a1 = a reference whose halfword at +4 picks the target: 0 the list at +0x10 (else +8), otherwise the one at +0xC,
-// or, when that is null, the list at +8 with a new reference made by 0x08A4F5C0.
-void func_08A50328(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 reference = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (u16_at(rt, reference + 4u) == 0u) {
-        u32 target = word(rt, object + 0x10u);
-        give(ctx, target);
-        if (target == 0u) target = word(rt, object + 8u);
-        call(rt, ctx, 0x08A4F750u, {target, reference});
-        return;
-    }
-    const u32 child = word(rt, object + 0xCu);
-    give(ctx, child);
-    if (child != 0u) {
-        call(rt, ctx, 0x08A510B4u, {child, reference});
-        return;
-    }
-    const u32 list = word(rt, object + 8u);
-    const u64 made = call_wide(rt, ctx, 0x08A4F5C0u, {0x20u, reference});
-    const u32 low = static_cast<u32>(made);
-    const u32 high = static_cast<u32>(made >> 32) & 0xFFFFu;
-    put(rt, frame.at(0u), low);
-    put16(rt, frame.at(4u), high);
-    give(ctx, high);
-    call(rt, ctx, 0x08A4F750u, {list, frame.at(0u), low});
-}
-
 // Releases the four children the container (a0) keeps at +0xC, +8, +4 and +0; the last one by a tail call.
 void func_08A5058C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -153,57 +124,6 @@ void func_08A5058C(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, last);
     }
     if (last != 0u) tail_call(ctx, 0x08C7AC88u, {last});
-}
-
-// The map at a0+0x14: with a name (a1) erases the first node whose value has that name; with a null name destroys every value
-// and empties the map.
-void func_08A508E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 map = owner + 0x14u;
-    const u32 header = map + 4u;
-    const u32 size = word(rt, map + 0x14u);
-    give(ctx, size);
-    if (size == 0u) return;
-    if (name != 0u) {
-        for (u32 node = word(rt, map + 0xCu); node != header; node = call(rt, ctx, 0x08B5F16Cu, {node})) {
-            const u32 value = word(rt, node + 0x10u);
-            if (call(rt, ctx, guest::strcmp, {word(rt, value), name}) != 0u) continue;
-            if (value != 0u) {
-                call(rt, ctx, 0x08A4FC60u, {value});
-                call(rt, ctx, 0x08B64654u, {value});
-            }
-            const u32 unlinked = call(rt, ctx, 0x08B5F444u, {node, header});
-            call(rt, ctx, guest::free, {unlinked});
-            const u32 remaining = word(rt, map + 0x14u) - 1u;
-            put(rt, map + 0x14u, remaining);
-            give(ctx, remaining);
-            return;
-        }
-        return;
-    }
-    for (u32 node = word(rt, map + 0xCu); node != header; node = call(rt, ctx, 0x08B5F16Cu, {node})) {
-        const u32 value = word(rt, node + 0x10u);
-        if (value != 0u) {
-            call(rt, ctx, 0x08A4FC60u, {value});
-            call(rt, ctx, 0x08B64654u, {value});
-        }
-    }
-    call(rt, ctx, 0x08C1CC2Cu, {map, word(rt, map + 8u)});
-    put(rt, map + 0x10u, header);
-    put(rt, map + 0xCu, header);
-    put(rt, map + 8u, 0u);
-    put(rt, map + 0x14u, 0u);
-    // An empty map on the stack, exchanged with this one and then destroyed.
-    put(rt, frame.at(0x10u), frame.at(4u));
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), frame.at(4u));
-    give(ctx, frame.at(4u));
-    call(rt, ctx, 0x08C1CE44u, {map, frame.at(0u)});
-    call(rt, ctx, 0x08C1CC2Cu, {frame.at(0u), word(rt, frame.at(8u))});
 }
 
 // Sets the renderer's default state and clears the object's (a0) fields +0x84..+0x90. Unless the table at 0x08CF68E8 has +0x6C
@@ -385,9 +305,7 @@ void func_08A54958(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A4E634u, gt::game::st_08A4E634::func_08A4E634, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4F8B4u, gt::game::st_08A4E634::func_08A4F8B4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A50328u, gt::game::st_08A4E634::func_08A50328, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5058Cu, gt::game::st_08A4E634::func_08A5058C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A508E0u, gt::game::st_08A4E634::func_08A508E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A50B8Cu, gt::game::st_08A4E634::func_08A50B8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A52C1Cu, gt::game::st_08A4E634::func_08A52C1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A52D3Cu, gt::game::st_08A4E634::func_08A52D3C, gt::ReturnKind::Word);

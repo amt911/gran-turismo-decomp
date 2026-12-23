@@ -110,6 +110,31 @@ private:
 // 0x08C7B010(&third, &second)); a nonzero answer either time returns -1 in v0 and v1, everything zero goes on in
 // 0x08B2DE94(&third) and returns its answer.
 
+// 0x08AD6854 (a0 = object, a1 = count, a2 = stride): the count padded to a multiple of four times the stride, and
+// three steps over it: 0x08C3E138(object, count, stride), 0x08B2AE10(object + 0x1C, stride), 0x08B2B5E0(bytes); then
+// 0x08B2B760(object, answer, bytes, padded) finishes. v0 = its answer.
+void func_08AD6854(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 count = ctx.gpr[5];
+    const u32 stride = ctx.gpr[6];
+    const u32 padded = (count + 3u) & ~3u;
+    const u32 bytes = stride * padded;
+    u32 answer = 0u;
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x20u);
+        ctx.gpr[16] = padded;
+        ctx.gpr[17] = stride;
+        ctx.gpr[18] = self;
+        ctx.gpr[19] = bytes;
+        call_keep(rt, ctx, 0x08C3E138u, {self, count, stride});
+        call_keep(rt, ctx, 0x08B2AE10u, {self + 0x1Cu, stride});
+        answer = call_keep(rt, ctx, 0x08B2B5E0u, {bytes});
+    }
+    ctx.gpr[2] = answer;
+    tail_call(ctx, 0x08B2B760u, {self, answer, bytes, padded});
+}
+
 // 0x08B2F060: one-time setup behind the byte at 0x08D6915C. The byte gates the body: a nonzero byte returns it in
 // v0; zero stores 1 there and runs 0x08B2E314(0, 0), 0x08B2E134(answer) and 0x08B1B92C(&block + 8, &block, answer, 0),
 // keeping the last answer at 0x08D69158. The block is zero, 0x1000, 0x08B2EFF8 and zero.
@@ -359,6 +384,27 @@ void func_089DA4E0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A8B108 (a0 = out, a2 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB1BE8))
 // answers through slot 0x58, 0x08A8B098(&word, a1, answer, table) builds a stack word, 0x08A76ABC(out, &word) copies it
 // and 0x08A5B9EC(&word) releases it. v0 = out.
+
+// 0x08A56630 (a0 = out, a1 = holder, a2 = value): the helper at *(holder + 0x14) (reported when null through
+// 0x08A5BB7C(0x08CAF798)) answers through slot 0x140 with (out, helper, holder, value); v0 = out.
+void func_08A56630(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    const u32 holder = ctx.gpr[5];
+    const u32 value = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = out;
+    ctx.gpr[18] = holder;
+    ctx.gpr[17] = value;
+    const u32 helper = word(rt, holder + 0x14u);
+    ctx.gpr[16] = helper;
+    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
+    const u32 table = word(rt, helper);
+    ctx.gpr[3] = table;
+    ctx.gpr[2] = word(rt, table + 0x140u);
+    call_keep(rt, ctx, word(rt, table + 0x140u), {out, helper, holder, value});
+    ctx.gpr[2] = out;
+}
 
 // 0x08A93500 (a0 = this, a1 = a holder): the object at *(holder + 4)[0x30] (reported when null through
 // 0x08A5BB7C(0x08CB204C)), 0x08B88F44(this, object + 0x28) runs, and when *this[0xC] is zero 0x08B8A4C0(this,
@@ -731,6 +777,7 @@ void func_08AB4724(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16::name, gt::ReturnKind::kind)
+NEW16(0x08AD6854u, func_08AD6854, Word);
 NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
 NEW16(0x08B862D8u, func_08B862D8, Word);
@@ -739,6 +786,7 @@ NEW16(0x08BD311Cu, func_08BD311C, Word);
 NEW16(0x0889844Cu, func_0889844C, Word);
 NEW16(0x089B0044u, func_089B0044, Word);
 NEW16(0x089DA4E0u, func_089DA4E0, Float);
+NEW16(0x08A56630u, func_08A56630, Word);
 NEW16(0x08A93500u, func_08A93500, Word);
 NEW16(0x08A9893Cu, func_08A9893C, Word);
 NEW16(0x08B32228u, func_08B32228, Word);

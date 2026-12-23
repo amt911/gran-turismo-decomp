@@ -46,100 +46,6 @@ void func_08AE493C(Runtime &rt, AllegrexContext &ctx) {
                                 argument(ctx, 5), argument(ctx, 6), argument(ctx, 7), stacked_0});
 }
 
-// Handles input action a1 on the object: queries the object's +0x34 handler twice and dispatches the first answer through
-// the 0x08C916EC table, writing one of the object's bit fields or calling 0x08AE85E8 / 0x08AE3678 / 0x08AE3708.
-// Returns 1, or 0 when 0x08AE3708 reports no change.
-void func_08AE5878(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 handler = word(rt, object + 0x34u);
-    const u32 first = call_pointer(rt, ctx, handler, {object});
-    const u32 second = call_pointer(rt, ctx, word(rt, object + 0x34u), {object});
-    if (static_cast<s32>(first) >= s8_at(rt, object + 0x88u) && !(s8_at(rt, object + 0x89u) < static_cast<s32>(first))) {
-        const u32 holder = word(rt, object + 0x10u);
-        const u32 node = word(rt, holder + 0x10u);
-        const u32 packed = ((index | 0xB0u) << 16) | (first << 8) | second;
-        call(rt, ctx, 0x08AE0CD8u, {word(rt, node + 0x8u), packed});
-    }
-    if (!(first < 0x80u)) {
-        give(ctx, 1u);
-        return;
-    }
-    const u32 id = static_cast<u32>(s16_at(rt, object + 0x1Au));
-    const u32 input = object + index + 0x5Cu;
-    const u32 bit = 1u << (index & 31u);
-    bool changed = true;
-    switch (first) {
-    case 0:
-    case 7:
-    case 10:
-    case 11: {
-        const u32 extra = first == 0 ? 0u : first == 7 ? 2u : first == 10 ? 4u : 3u;
-        put(rt, frame.at(0u), 0xDu);
-        put(rt, frame.at(0x4u), index);
-        put(rt, frame.at(0x8u), extra);
-        put(rt, frame.at(0xCu), second);
-        call(rt, ctx, 0x08AE85E8u, {id, frame.at(0u)});
-        break;
-    }
-    case 6:
-        put8(rt, input, second);
-        break;
-    case 64: {
-        const u32 flags = u16_at(rt, object + 0x58u);
-        if (static_cast<s32>(second) < 0x40) {
-            if (bit_field(flags, index & 31u, 1u) != 0u) {
-                put(rt, frame.at(0u), 7u);
-                put(rt, frame.at(0x4u), index);
-                put(rt, frame.at(0x8u), 0u);
-                call(rt, ctx, 0x08AE85E8u, {id, frame.at(0u)});
-            }
-            put16(rt, object + 0x58u, flags & ~bit);
-        } else {
-            put16(rt, object + 0x58u, flags | bit);
-        }
-        break;
-    }
-    case 96:
-        put8(rt, input, u8_at(rt, input) + 1u);
-        break;
-    case 97:
-        put8(rt, input, u8_at(rt, input) - 1u);
-        break;
-    case 99:
-        if (second == 0x16u) {
-            const u32 holder = word(rt, object + 0x10u);
-            const u32 node = word(rt, holder + 0x10u);
-            call(rt, ctx, 0x08AE0CD8u, {word(rt, node + 0x8u), u8_at(rt, input)});
-        } else if (static_cast<s32>(second) < 0x17) {
-            if (second == 0x14u) call(rt, ctx, 0x08AE3678u, {object, u8_at(rt, input)});
-        } else if (second == 0x1Eu) {
-            changed = call(rt, ctx, 0x08AE3708u, {object}) != 0u;
-        }
-        break;
-    case 120:
-    case 121:
-    case 123: {
-        const u32 code = first == 120 ? 0xAu : first == 121 ? 0xEu : 7u;
-        put(rt, frame.at(0u), code);
-        put(rt, frame.at(0x4u), index);
-        put(rt, frame.at(0x8u), 0u);
-        call(rt, ctx, 0x08AE85E8u, {id, frame.at(0u)});
-        break;
-    }
-    case 126:
-        put16(rt, object + 0x56u, u16_at(rt, object + 0x56u) | bit);
-        break;
-    case 127:
-        put16(rt, object + 0x56u, u16_at(rt, object + 0x56u) & ~bit);
-        break;
-    default:
-        break;
-    }
-    give(ctx, changed ? 1u : 0u);
-}
-
 // Calls the object's +0x34 handler and sends {0xD, a1, 1, answer} to 0x08AE85E8 with the signed half at object+0x1A.
 void func_08AE5B50(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -214,7 +120,6 @@ void func_08AE7CD8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08AE4518u, gt::game::st_08AE4518::func_08AE4518, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE493Cu, gt::game::st_08AE4518::func_08AE493C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE5878u, gt::game::st_08AE4518::func_08AE5878, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5B50u, gt::game::st_08AE4518::func_08AE5B50, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5BA8u, gt::game::st_08AE4518::func_08AE5BA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE655Cu, gt::game::st_08AE4518::func_08AE655C, gt::ReturnKind::Word);
