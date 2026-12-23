@@ -4532,3 +4532,14 @@ short path), so the comment of each line says that nobody read the asm for it.
 once without setting v0, and the function stores the v0 of its virtual call in a list node: the original keeps the slot's address there, the C an older
 value. With a table whose slot returns 0 it compares 8/8. When the result of a virtual call is used, give the object a table of its own whose slots return
 a value: `obj:v=struct:512 rest=word:0x0880B638`.
+
+## The list of unverified functions was a subtraction, not a measurement (2026-12-23)
+
+`docs/UNVERIFIED.md` said 140 functions had no evidence. Ten old sabotages that nothing detected led to two functions that no scene or route compared and that
+were not on the list. Counted from the logs of a full verdict, 1,196 functions were compared nowhere, and only 368 of them had a clean comparison of today's
+code in an older log: 828 without evidence, not 140. The first list was incomplete and each later number was the previous one minus the new shapes.
+- **Count what is left from the gate's own logs, never by subtracting from the previous count.** `compared 0` is printed for every installed function.
+- **The generic layouts had only been tried on the listed functions.** On the 688 missing ones, twelve layouts compared 287 in eight minutes.
+- **An object whose virtuals return nothing gives false mismatches** in every function that hands back the virtual's v0 (`08B9A4C4`, `08AA2AB8`, `08A582D0`):
+  the original leaves the slot's address in v0. A table whose slots return a value compares them all.
+

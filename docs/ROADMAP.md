@@ -1500,7 +1500,7 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
 - [ ] Más nativos de los 286 que se ejecutan hasta la carrera (`GT_PROBE_SYMBOLS`).
 - **2026-12-22 — el último bloque (#1604):** 35.987 de 36.009 funciones (99,94 %) y 4.669.860 de 4.679.488 bytes (99,79 %). Las 22 que
   quedan son `setjmp`/`longjmp`, el desenrollador, dos `break` y otras piezas del runtime de C++ (README): se resuelven al quitar la
-  emulación, no antes. Pendiente dentro de la fase: verificar las 140 de `docs/UNVERIFIED.md` (la mayoría necesita formas de entrada), las
+  emulación, no antes. Pendiente dentro de la fase: verificar las 538 de `docs/UNVERIFIED.md` (la mayoría necesita formas de entrada), las
   15 que aún guardan muchos valores en registros numerados (ninguna escena las compara todavía, así que su versión legible espera), y los nombres (1.680 funciones, el 4,67 %).
 
 ## Jugable — `gt_play` (2026-10-10)
