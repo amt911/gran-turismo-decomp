@@ -70,49 +70,6 @@ void func_08966BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, ctx.gpr[2] + 0x14u, 0.0f <= second ? second : 0.0f);
 }
 
-// func_0889FBA0(this): four 16-byte records from this + 0x138 are reset (word 0, float 1.0, word 0, byte 0 at +0xC), the busy loops count down without effect, this[0xAC4] (byte) = 0xFF, the word this[0xAC0] gets
-// its top 24 bits set (low byte kept), this[0xAC5] (byte) = 0. v0 = the new word, v1 = a1 = -1.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_0889FBA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    for (std::uint32_t i = 0; i < 4u; ++i) {
-        const std::uint32_t record = self + 0x138u + (i << 4);
-        put(rt, record, 0u);
-        put_float(rt, record + 4u, 1.0f);
-        put(rt, record + 8u, 0u);
-        rt.memory().store8(record + 0xCu, 0u);
-    }
-    ctx.fpr[0] = 1.0f;
-    const std::uint32_t old = word(rt, self + 0xAC0u);
-    rt.memory().store8(self + 0xAC4u, 0xFFu);
-    const std::uint32_t updated = (old & 0xFFu) | 0xFFFFFF00u;
-    put(rt, self + 0xAC0u, updated);
-    rt.memory().store8(self + 0xAC5u, 0u);
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[2] = updated;
-}
-// func_0889FBA0 with other constants:
-void func_0889FC10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    for (std::uint32_t i = 0; i < 4u; ++i) {
-        const std::uint32_t record = self + 0x138u + (i << 4);
-        put(rt, record, 0u);
-        put_float(rt, record + 4u, 1.0f);
-        put(rt, record + 8u, 0u);
-        rt.memory().store8(record + 0xCu, 0u);
-    }
-    ctx.fpr[0] = 1.0f;
-    const std::uint32_t old = word(rt, self + 0xAC0u);
-    rt.memory().store8(self + 0xAC4u, 0xFFu);
-    const std::uint32_t updated = (old & 0xFFu) | 0xFFFFFF00u;
-    put(rt, self + 0xAC0u, updated);
-    rt.memory().store8(self + 0xAC5u, 0u);
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[2] = updated;
-}
-
 // func_08B644BC(size): the C++ allocator: n = size or 1; func_08B35DA0(n) answers the block; while it answers 0 the new-handler word at 0x08D721B4 is called when set (otherwise v0 = 0) and the allocation retried.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): size is never 0 (n = 1 is not taken) and the allocation never fails: the new-handler loop (handler call, retry, v0 = 0 without a handler) is read from the asm only.
 void func_08B644BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -247,20 +204,6 @@ void func_088AA698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x0896275Cu, {second});
 }
 
-// func_088A3750(this): func_088AB024(this + 0x270), func_088AA698(this + 0x270), this[0x18] = 0; v0 = 1.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_088A3750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t part = self + 0x270u;
-    ctx.gpr[4] = part;
-    (void)call_keep(rt, ctx, 0x088AB024u, {part});
-    ctx.gpr[4] = part;
-    (void)call_keep(rt, ctx, 0x088AA698u, {part});
-    put(rt, self + 0x18u, 0u);
-    ctx.gpr[2] = 1u;
-}
-
 // func_08A03BB8(this, other): func_08A76ACC(this); this[0] = D_08CBBE10; func_0896418C(this + 0x20, other); this[0x30] = other[0x10]. v0 is func_0896418C's.
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08A03BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -342,18 +285,6 @@ void func_088B07E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B28D34u, {self + 0x20u});
 }
 
-// func_0887EE40(this, a1, a2, a3): v0 = whether func_088841D0(this[0x74], a1, a2 & 0xFF, a3 & 0xFF) answers non-zero.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_088841D0 always answers non-zero (v0 = 1; the answer 0 is not taken).
-void func_0887EE40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[6] &= 0xFFu;
-    ctx.gpr[7] &= 0xFFu;
-    ctx.gpr[4] = word(rt, self + 0x74u);
-    const std::uint32_t answer = call_keep(rt, ctx, 0x088841D0u, {ctx.gpr[4], a1, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[2] = answer != 0u ? 1u : 0u;
-}
-
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -363,8 +294,6 @@ void func_0887EE40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT84(0x08966BF0u, func_08966BF0, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E4FCu, func_08B6E4FC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E268u, func_08B6E268, DoubleWord);
-HOT84(0x0889FBA0u, func_0889FBA0, Word);
-HOT84(0x0889FC10u, func_0889FC10, Word);
 HOT84(0x08B644BCu, func_08B644BC, Word);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);
@@ -375,14 +304,12 @@ HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
 HOT84(0x08B9D834u, func_08B9D834, Word);
 HOT84N(0x088AA698u, func_088AA698, Word);
-HOT84(0x088A3750u, func_088A3750, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
 HOT84(0x08A03BB8u, func_08A03BB8, Word);
 HOT84(0x08A03CFCu, func_08A03CFC, Word);
 HOT84(0x089B82A0u, func_089B82A0, Word);
 HOT84N(0x088B07B8u, func_088B07B8, Word);
 HOT84N(0x088B07E8u, func_088B07E8, Word);
-HOT84(0x0887EE40u, func_0887EE40, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0886C31Cu, func_0886C31C, Word);

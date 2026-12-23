@@ -464,40 +464,6 @@ void func_08884BD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put_float(rt, target + 0x1Cu, ctx.fpr[0]);
     }
 }
-// Object a0 (its +0x48 member): clears its count at +0x7A, then walks the list at 08C89A10 (values from its frame slots),
-// calling the member's method 0x30 on each value and appending each non-negative result to the object's halfword array
-// at +0x7C while the count at +0x7A grows.
-void func_08884EF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    u32 owner = word(rt, self + 0x48u);
-    store16(self + 0x7Au, 0u);
-    if (owner != 0u) {
-        u32 value = word(rt, 0x08C89A10u);
-        put(rt, frame.at(4u), word(rt, 0x08C89A10u + 4u));
-        put(rt, frame.at(0u), value);
-        if (value != 0u) {
-            u32 cursor = frame.at(4u);
-            bool first = true;
-            do {
-                if (!first) owner = word(rt, self + 0x48u);
-                first = false;
-                const u32 method = word(rt, word(rt, owner) + 0x30u);
-                ctx.gpr[4] = owner;
-                ctx.gpr[5] = value;
-                call_here(rt, ctx, method);
-                if (static_cast<s32>(ctx.gpr[2]) >= 0) {
-                    const u32 raw = load16(self + 0x7Au);
-                    store16(self + (sext(raw, 16) << 1) + 0x7Cu, ctx.gpr[2]);
-                    store16(self + 0x7Au, raw + 1u);
-                }
-                value = word(rt, cursor);
-                cursor += 4u;
-            } while (value != 0u);
-        }
-        ctx.gpr[2] = value;
-    }
-}
 // Pending flush of the object at a0. When the byte at +0x6B is set it is cleared, 0x088963F0 runs on word(+0x24), then
 // 0x08890D80 runs on the slot at self + 4 * word(+0x70) (its +0x44 word, the owner's +0xF4 word, +4, +0x18 and a1 & 0xFF),
 // then 0x088DA788 on +4 and +0x18. If that result's byte at +0x199 is 0 and a1 & 0xFF is set, +0x6C becomes 1 (v0 = 1);
@@ -1053,7 +1019,6 @@ HOT207(0x0882BDB8u, func_0882BDB8, Word);
 // HOT207(0x08878A18u, func_08878A18, Word);  // no comparable synthetic case yet
 // HOT207(0x08878AC0u, func_08878AC0, Word);  // no comparable synthetic case yet
 HOT207(0x08884BD8u, func_08884BD8, Word);
-HOT207(0x08884EF8u, func_08884EF8, Word);
 HOT207(0x08891D60u, func_08891D60, Word);
 // HOT207(0x08896BE0u, func_08896BE0, Word);  // no comparable synthetic case yet
 HOT207(0x088CBBC8u, func_088CBBC8, Word);

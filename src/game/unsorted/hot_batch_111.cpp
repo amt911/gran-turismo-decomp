@@ -939,37 +939,6 @@ void func_088451C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_string(rt, ctx, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
 }
 
-// func_0888BC00(self): by self->+0x1C: 2 -> func_08891560(self->+0x14), 1 -> func_08891EF8(self->+0x14, 0); then
-// func_089178AC(self->+8). Unless func_088D4C50(self->+4 + 4) says so, each object func_088DA588(self->+4, i) gives for
-// i < func_088D9F80(self->+4) gets its virtual slots 0x1C (o, 1) and 0x18 (o, 1, 50). Then func_088936A4(self->+0x18,
-// message {5}) and the callback self->+0x24 (when set) with self->+0x30.
-void func_0888BC00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xC0u);
-    const std::uint32_t mode = word(rt, self + 0x1Cu);
-    if (mode == 2u) call_set(rt, ctx, 0x08891560u, {word(rt, self + 0x14u)});
-    else if (mode == 1u) call_set(rt, ctx, 0x08891EF8u, {word(rt, self + 0x14u), 0u});
-    call_set(rt, ctx, 0x089178ACu, {word(rt, self + 8u)});
-    if (call_set(rt, ctx, 0x088D4C50u, {word(rt, self + 4u) + 4u}) == 0u) {
-        const std::int32_t count = signed_of(call_set(rt, ctx, 0x088D9F80u, {word(rt, self + 4u)}));
-        for (std::int32_t index = 0; index < count; ++index) {
-            const std::uint32_t object = call_set(rt, ctx, 0x088DA588u, {word(rt, self + 4u), static_cast<std::uint32_t>(index)});
-            ctx.gpr[5] = 1u;
-            if (object == 0u) continue;
-            ctx.gpr[2] = word(rt, object);
-            ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x1Cu);
-            call_set(rt, ctx, ctx.gpr[3], {object, 1u});
-            const std::uint32_t table = word(rt, object);
-            ctx.gpr[2] = word(rt, table + 0x18u);
-            call_set(rt, ctx, ctx.gpr[2], {object, 1u, 0x32u});
-        }
-    }
-    put(rt, frame.at(0u), 5u);
-    call_set(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0u)});
-    const std::uint32_t callback = word(rt, self + 0x24u);
-    if (callback != 0u) call_set(rt, ctx, callback, {word(rt, self + 0x30u)});
-}
-
 // func_08832FC4(target): e = func_08893768(func_0885EE58(func_088294D0(w))) for the word w of the value object
 // func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after); an array value object of n = e->+4 (signed
 // halfword) elements is made by func_08A98C1C in the frame, element i set from func_08A85B1C(temp, the signed halfword
@@ -1764,43 +1733,6 @@ void func_08AF8EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_0888C0E4(self, key, value): when func_0889417C(self->+0xC, key)->+0 has bit 0x20, the entry
-// func_088DA788(self->+4, key) has the bytes +0x25 / +0x26 / +0x27 clear, the byte at self->+4->+0x618 is set and
-// func_088DB2C8(self->+4, key) finds it: i = func_088E0BE4(self->+4, value); when i is one of func_088DAF90(self->+4, s)
-// for the names 0x08CA0770 / 0x08CA0778 / 0x08CA0780, that byte is cleared and self's virtual slot 0x70 runs with
-// (self, self->+4 + 4, &key, 1, 0, 0).
-void func_0888C0E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const std::uint32_t value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t flags = call_set(rt, ctx, 0x0889417Cu, {word(rt, self + 0xCu)});
-    const std::uint32_t pending = word(rt, word(rt, self + 4u) + 0x618u);
-    if ((word(rt, flags) & 0x20u) == 0u) return;  // v0 stays the flags pointer; later early returns leave the value read
-    const std::uint32_t entry = call_set(rt, ctx, 0x088DA788u, {word(rt, self + 4u), key});
-    for (const std::uint32_t offset : {0x25u, 0x27u, 0x26u}) {
-        ctx.gpr[2] = byte_u(rt, entry + offset);
-        if (ctx.gpr[2] != 0u) return;
-    }
-    ctx.gpr[2] = byte_u(rt, pending);
-    if (ctx.gpr[2] == 0u) return;
-    if (call_set(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), key}) == 0u) return;
-    const std::uint32_t index = call_set(rt, ctx, 0x088E0BE4u, {word(rt, self + 4u), value});
-    bool match = false;
-    for (const std::uint32_t name : {0x08CA0770u, 0x08CA0778u, 0x08CA0780u}) {
-        if (call_set(rt, ctx, 0x088DAF90u, {word(rt, self + 4u), name}) == index) {
-            match = true;
-            break;
-        }
-    }
-    if (!match) return;
-    put16(rt, frame.at(0u), key);
-    put8(rt, word(rt, word(rt, self + 4u) + 0x618u), 0u);
-    ctx.gpr[2] = word(rt, self);
-    ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x70u);
-    call_set(rt, ctx, ctx.gpr[3], {self, word(rt, self + 4u) + 4u, frame.at(0u), 1u, 0u, 0u});
-}
-
 // func_088D32E0(out, holder, a2, f12) -> out: a position, zero unless o = holder->+0->+0x14C's virtual slot 0x2C gives a
 // model m, m's slot 0x1C gives a node n and func_088DB5C4(holder->+0) agrees. Then n's slot 8 (n, m, &query) answers a
 // query {1, 0, a2, 0, f12, 0} in the frame with a point p (at query + 0x28): out = (p.x, p.y + 5, -p.z), which
@@ -2037,39 +1969,6 @@ void func_08B82420(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put(rt, kStarted, 1u);
     ctx.gpr[2] = 0u;
-}
-
-// func_0888E62C(self, key, f12): like func_0888C0E4 for the flag bits 0x40 or 4 of func_0889417C(self->+0xC, key)->+0, with
-// no name test: with bit 4 set, the object func_088DCD28(self->+4, key)'s virtual slot 0x10 (a float d) must also give
-// f12 / d >= 5.0 before self's virtual slot 0x70 runs.
-void func_0888E62C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const float value = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t flags = call_set(rt, ctx, 0x0889417Cu, {word(rt, self + 0xCu)});
-    const std::uint32_t pending = word(rt, word(rt, self + 4u) + 0x618u);
-    ctx.gpr[2] = word(rt, flags) & 4u;  // every early return leaves v0 = the value its test read
-    if ((word(rt, flags) & 0x44u) == 0u) return;
-    const std::uint32_t entry = call_set(rt, ctx, 0x088DA788u, {word(rt, self + 4u), key});
-    for (const std::uint32_t offset : {0x25u, 0x27u, 0x26u}) {
-        ctx.gpr[2] = byte_u(rt, entry + offset);
-        if (ctx.gpr[2] != 0u) return;
-    }
-    ctx.gpr[2] = byte_u(rt, pending);
-    if (ctx.gpr[2] == 0u) return;
-    if (call_set(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), key}) == 0u) return;
-    const std::uint32_t object = call_set(rt, ctx, 0x088DCD28u, {word(rt, self + 4u), key});
-    call_virtual_at(rt, ctx, object, 0x10u, {object});
-    if ((word(rt, flags) & 4u) != 0u && !(5.0f <= value / ctx.fpr[0])) {
-        ctx.gpr[2] = 4u;
-        return;
-    }
-    put16(rt, frame.at(0u), key);
-    put8(rt, word(rt, word(rt, self + 4u) + 0x618u), 0u);
-    ctx.gpr[2] = word(rt, self);
-    ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x70u);
-    call_set(rt, ctx, ctx.gpr[3], {self, word(rt, self + 4u) + 4u, frame.at(0u), 1u, 0u, 0u});
 }
 
 // The size in bytes of a bit vector of `bits` bits: whole 32-bit words.
@@ -2360,7 +2259,6 @@ HOT111(0x0884A29Cu, func_0884A29C, Word);
 HOT111(0x0884A3ACu, func_0884A3AC, Word);
 HOT111(0x0892063Cu, func_0892063C, Word);
 HOT111(0x088451C0u, func_088451C0, Word);
-HOT111(0x0888BC00u, func_0888BC00, Word);
 HOT111(0x08832FC4u, func_08832FC4, Word);
 // HOT111(0x088A6FB4u, func_088A6FB4, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08A28884u, func_08A28884, Word);
@@ -2387,14 +2285,12 @@ HOT111(0x0897876Cu, func_0897876C, Word);
 HOT111(0x08A7E99Cu, func_08A7E99C, Word);
 HOT111(0x08AB8430u, func_08AB8430, Word);
 HOT111(0x08AF8EB4u, func_08AF8EB4, Word);
-HOT111(0x0888C0E4u, func_0888C0E4, Word);
 HOT111(0x088D32E0u, func_088D32E0, Word);
 // HOT111(0x089AEF20u, func_089AEF20, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08B66FBCu, func_08B66FBC, Float);
 // HOT111(0x08937918u, func_08937918, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08AF07C8u, func_08AF07C8, Word);
 // HOT111(0x08B82420u, func_08B82420, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT111(0x0888E62Cu, func_0888E62C, Word);
 // HOT111(0x088B4178u, func_088B4178, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x08BBEA18u, func_08BBEA18, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08A1FE40u, func_08A1FE40, Word);

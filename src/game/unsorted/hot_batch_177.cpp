@@ -179,10 +179,7 @@ void func_08805B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 void func_0881FAF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = G[4]; G[3] = high_half(0x08CE2AD0u); G[4] <<= 4; put(rt, 0x08CE2AD0u, G[2]); call_here(rt, ctx, 0x08B6461Cu); G[3] = high_half(0x08CE2ACCu); put(rt, 0x08CE2ACCu, G[2]); }
 void func_08875584(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = sext(load8(G[5]), 8u); GuestFrame frame(ctx, 0x10u); G[3] = 0u; if (G[2] != 0u) { call_here(rt, ctx, 0x0887552Cu); G[3] = G[2]; } G[2] = G[3]; }
 void func_088755B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = sext(load8(G[5]), 8u); GuestFrame frame(ctx, 0x10u); G[3] = 1u; if (G[2] != 0u) { call_here(rt, ctx, 0x0887552Cu); G[3] = G[2]; } G[2] = G[3]; }
-void func_0888B640(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); G[2] = 0xFu; put(rt, frame.at(8u), G[5]); G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(0xCu), G[6]); G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x088936A4u); }
 void func_0888B85C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); G[2] = 0x1Cu; put(rt, frame.at(8u), G[5]); G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(0xCu), G[6]); G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x088936A4u); }
-void func_0888BAC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); G[2] = 0x16u; put(rt, frame.at(8u), G[5]); G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(0xCu), G[6]); G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x088936A4u); }
-void func_088B16A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 2u; G[3] = 2u; if (G[4] == G[2]) { G[2] = G[3]; return; } G[2] = 3u; G[3] = 0u; if (G[4] != G[2]) { G[2] = 1u; if (G[4] != G[2]) { G[2] = G[3]; return; } } G[3] = 1u; G[2] = 1u; }
 // 0x088C541C: element `a1` of the array at a0 + 0x10 (count at a0 + 0xC); 0 when the array is missing, a1 is
 // negative or past the count.
 void func_088C541C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -642,10 +639,7 @@ HOT177(0x08805B90u, func_08805B90, Word);
 HOT177(0x0881FAF8u, func_0881FAF8, Word);
 HOT177(0x08875584u, func_08875584, Word);
 HOT177(0x088755B4u, func_088755B4, Word);
-HOT177(0x0888B640u, func_0888B640, Word);
 // HOT177(0x0888B85Cu, func_0888B85C, Word);  // no comparable synthetic case yet
-HOT177(0x0888BAC0u, func_0888BAC0, Word);
-HOT177(0x088B16A4u, func_088B16A4, Word);
 HOT177(0x088C541Cu, func_088C541C, Word);
 HOT177(0x088C544Cu, func_088C544C, Word);
 HOT177(0x088C95D0u, func_088C95D0, Word);

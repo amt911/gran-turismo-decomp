@@ -135,12 +135,6 @@ void func_08869F9C(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x0886B0D4u, {member, ctx.gpr[5] & 0xFFu});
 }
 
-// The constant 60.0.
-void func_08886E88(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[1] = 0x42700000u;
-    ctx.fpr[0] = std::bit_cast<float>(0x42700000u);
-}
-
 // Forwards to 08889F64 on the object's first word plus 8.
 void func_0888A048(Runtime &rt, AllegrexContext &ctx) {
     const u32 inner = word(rt, ctx.gpr[4]);
@@ -457,7 +451,6 @@ SHAPE32(0x08C734A4u, func_08C734A4, Word);
 SHAPE32(0x08C734F0u, func_08C734F0, Word);
 SHAPE32(0x0885E64Cu, func_0885E64C, Word);
 SHAPE32(0x08869F9Cu, func_08869F9C, Word);
-SHAPE32(0x08886E88u, func_08886E88, Float);
 SHAPE32(0x0888A048u, func_0888A048, Word);
 SHAPE32(0x0889716Cu, func_0889716C, Word);
 SHAPE32(0x088C78A4u, func_088C78A4, Void);

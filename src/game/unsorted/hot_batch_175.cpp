@@ -169,27 +169,6 @@ void func_0888B71C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0xB0u);
     post_kind(rt, ctx, 0x22u, frame.at(0x0u));
 }
-void func_0888C0B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); G[2] = 0x20u; put(rt, frame.at(8u), G[5]); G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x088936A4u); }
-void func_0889496C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[2] = word(rt, G[4] + 0x54u); G[3] = word(rt, G[4] + 0x58u); G[4] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(4u), G[3]); call_here(rt, ctx, 0x088B160Cu); }
-void func_0889658C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[2] = word(rt, G[4] + 0x58u); G[3] = word(rt, G[4] + 0x5Cu); G[4] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(4u), G[3]); call_here(rt, ctx, 0x088B160Cu); }
-// 0x088970EC: clamp `value` (a1): anything at or above 0x65 becomes 0x64, a negative value keeps its sign-extended
-// byte, anything else becomes 0; store the clamped value + 1 as the byte at word(self) + 0xAD.
-void func_088970EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 value = G[5];
-    const bool below_limit = static_cast<std::int32_t>(value) < 0x65;
-    const bool negative = static_cast<std::int32_t>(value) < 0;
-    G[5] = sext(value, 8u);
-    u32 clamped = 0x64u;
-    if (below_limit) {
-        clamped = negative ? 0u : G[5];
-    }
-    const u32 self_target = word(rt, G[4]);
-    G[6] = clamped;
-    G[3] = self_target;
-    G[2] = clamped + 1u;
-    store8(self_target + 0xADu, G[2]);
-}
-void func_088A2898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(4u), G[6]); G[6] = frame.at(0u); store8(frame.at(8u), 0u); store8(frame.at(9u), 0u); put(rt, frame.at(0u), 0u); call_here(rt, ctx, 0x088A26E0u); }
 // 0x088BF94C: reset the object at word(self + 0x24) (tag byte at +0x10 and +0x15, zeroes at +0x20/+0x54/+0x7C/+0x80/+0x84),
 // then tail-call 0x088BF82C with the second argument as the new self.
 void func_088BF94C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[5] + 0x24u); G[3] = G[4] & 0xFFu; G[4] = G[5]; store8(G[2] + 0x15u, G[3]); put(rt, G[2] + 0x84u, 0u); store8(G[2] + 0x10u, G[3]); put(rt, G[2] + 0x20u, 0u); put(rt, G[2] + 0x54u, 0u); put(rt, G[2] + 0x7Cu, 0u); put(rt, G[2] + 0x80u, 0u); jump(ctx, 0x088BF82Cu); }
@@ -697,11 +676,6 @@ HOT175(0x0884F734u, func_0884F734, Word);
 // HOT175(0x0888B670u, func_0888B670, Word);  // no comparable synthetic case yet
 HOT175(0x0888B69Cu, func_0888B69C, Word);
 HOT175(0x0888B71Cu, func_0888B71C, Word);
-HOT175(0x0888C0B8u, func_0888C0B8, Word);
-HOT175(0x0889496Cu, func_0889496C, Word);
-HOT175(0x0889658Cu, func_0889658C, Word);
-HOT175(0x088970ECu, func_088970EC, Word);
-HOT175(0x088A2898u, func_088A2898, Word);
 // HOT175(0x088BF94Cu, func_088BF94C, Word);  // no comparable synthetic case yet
 HOT175(0x088CEA34u, func_088CEA34, Word);
 HOT175(0x088CFA28u, func_088CFA28, Word);

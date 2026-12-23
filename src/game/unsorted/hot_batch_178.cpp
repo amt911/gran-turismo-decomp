@@ -192,20 +192,6 @@ void func_088852DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, block + 0x14u, flags);
     ctx.gpr[2] = flags;
 }
-void func_088854A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, word(rt, G[4] + 0xCu) + 0x40u); G[3] = 0u; G[6] = 0u; if (G[2] != 0u) { G[2] = word(rt, G[2] + 0x30u); G[6] = word(rt, G[2] + 0x14u); G[3] = load8(G[2] + 0x13u); } G[2] = G[3]; G[3] = G[6]; }
-// Calls 0x088936A4 from a 0xB0-byte frame: word 0 = 0x17, +8 = a2, +0xC = a3, +0x10 = the original a1; the frame
-// address goes in a1 and a0 = word(a0 + 0x18). v0 = 0x17 at the call.
-void func_0888B828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xB0u);
-    put(rt, frame.at(0x10u), ctx.gpr[5]);
-    ctx.gpr[2] = 0x17u;
-    put(rt, frame.at(0u), ctx.gpr[2]);
-    put(rt, frame.at(8u), ctx.gpr[6]);
-    put(rt, frame.at(0xCu), ctx.gpr[7]);
-    ctx.gpr[5] = frame.at(0u);
-    ctx.gpr[4] = word(rt, ctx.gpr[4] + 0x18u);
-    call_here(rt, ctx, 0x088936A4u);
-}
 void func_08894680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -1044,8 +1030,6 @@ HOT178(0x08835978u, func_08835978, Word);
 // HOT178(0x088659D0u, func_088659D0, Word);  // no comparable synthetic case yet
 HOT178(0x08884D6Cu, func_08884D6C, Word);
 HOT178(0x088852DCu, func_088852DC, Word);
-HOT178(0x088854A8u, func_088854A8, DoubleWord);
-HOT178(0x0888B828u, func_0888B828, Word);
 HOT178(0x08894680u, func_08894680, Word);
 HOT178(0x088B6664u, func_088B6664, Word);
 HOT178(0x088D0AD8u, func_088D0AD8, Word);

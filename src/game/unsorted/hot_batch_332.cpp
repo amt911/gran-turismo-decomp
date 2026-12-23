@@ -110,38 +110,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x088A76F8 (a0 = record A, a1 = record B): 1 when the records agree, else 0. In order, each mismatch returns 0: the byte-swapped word
-// at +0x4; the signed bytes at +0x8..+0xB; three 0x180-byte entries at +0x38, each compared by 0x08932494 (a0 = A's entry, a1 = B's; 0 fails);
-// 0x0895832C(A+0xC, B+0xC) (0 fails); the signed bytes at +0x2C..+0x2F; the byte-swapped word at +0x30; the byte-swapped halfwords at
-// +0x4B8..+0x4BE; then the raw word at +0x4D0 must be equal. Each value compared is also left at frame +0, as the asm does.
-void func_088A76F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
-    const u32 result = [&]() -> u32 {
-        put(rt, frame.at(0x0u), word(rt, other + 0x4u));
-        if (wsbw(word(rt, self + 0x4u)) != wsbw(word(rt, other + 0x4u))) return 0u;
-        for (u32 off = 0x8u; off <= 0xBu; ++off) {
-            if (signed_byte(rt, self + off) != signed_byte(rt, other + off)) return 0u;
-        }
-        for (u32 entry = 0; entry < 3; ++entry) {
-            if (call_set(rt, ctx, 0x08932494u, {self + 0x38u + entry * 0x180u, other + 0x38u + entry * 0x180u}) == 0u) return 0u;
-        }
-        if (call_set(rt, ctx, 0x0895832Cu, {self + 0xCu, other + 0xCu}) == 0u) return 0u;
-        for (u32 off = 0x2Cu; off <= 0x2Fu; ++off) {
-            if (signed_byte(rt, self + off) != signed_byte(rt, other + off)) return 0u;
-        }
-        put(rt, frame.at(0x0u), word(rt, other + 0x30u));
-        if (wsbw(word(rt, self + 0x30u)) != wsbw(word(rt, other + 0x30u))) return 0u;
-        for (u32 off = 0x4B8u; off <= 0x4BEu; off += 2) {
-            store16(frame.at(0x0u), load16(other + off));
-            if (__builtin_bswap16(load16(self + off)) != __builtin_bswap16(load16(other + off))) return 0u;
-        }
-        return word(rt, self + 0x4D0u) == word(rt, other + 0x4D0u) ? 1u : 0u;
-    }();
-    ctx.gpr[6] = result;
-    ctx.gpr[2] = result;
-}
 void func_088EC61C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x14u), G[31]); G[20] = G[5]; G[19] = 0x4u; G[18] = G[6] + 0x4E8u; G[17] = G[6]; G[16] = 0x2u; goto L_088EC664; L_088EC650: ; G[2] = word(rt, G[17] + 0x4E8u); { const bool tk = G[2] == G[19]; G[4] = 0x1F4u; if (tk) goto L_088EC684; } call_here(rt, ctx, 0x08B2E2B8u); L_088EC664: ; G[3] = word(rt, G[18] + 0x0u); { const bool tk = G[3] != 0u; G[2] = G[16]; if (tk) goto L_088EC67C; } put(rt, G[18] + 0x0u, G[2]); G[2] = 1u; { const bool tk = G[2] == 0u; if (tk) goto L_088EC664; } L_088EC67C: ; { const bool tk = G[3] != 0u; if (tk) goto L_088EC650; } L_088EC684: ; G[4] = word(rt, G[17] + 0x538u); G[3] = word(rt, G[4] + 0x0u); G[2] = word(rt, G[3] + 0x74u); { const std::uint32_t tg = G[2]; G[5] = G[20]; call_here(rt, ctx, tg); } G[19] = G[2]; G[5] = word(rt, G[17] + 0x4ECu); G[2] = word(rt, G[17] + 0x4F0u); { const bool tk = G[5] != G[2]; G[3] = G[5] << 5; if (tk) goto L_088EC79C; } goto L_088EC700; L_088EC6B4: ; G[2] = word(rt, G[2] + 0x4u); if (G[19] != G[2]) { G[2] = G[5] + 0x1u; goto L_088EC6D0; } put(rt, G[6] + 0x0u, 0u); L_088EC6C4: ; goto L_088EC700; L_088EC6CC: ; G[2] = G[5] + 0x1u; L_088EC6D0: ; G[3] = sra(G[2], 31); G[3] = G[3] >> 30; G[2] = G[2] + G[3]; G[2] = G[2] & 0x3u; G[5] = G[2] - G[3]; G[4] = word(rt, G[17] + 0x4F0u); G[2] = G[5] << 3; G[3] = G[5] << 5; G[2] = G[2] + G[3]; G[2] = G[17] + G[2]; { const bool tk = G[4] != G[5]; G[6] = G[2] + 0x4u; if (tk) goto L_088EC6B4; } L_088EC700: ; { const bool tk = G[19] == 0u; if (tk) goto L_088EC774; } G[4] = sext(load8(G[19] + 0x0u), 8); { const bool tk = static_cast<std::int32_t>(G[4]) < 0; G[2] = static_cast<std::int32_t>(G[4]) < 4 ? 1u : 0u; if (tk) goto L_088EC774; } { const bool tk = G[2] == 0u; if (tk) goto L_088EC774; } G[2] = word(rt, G[17] + 0xB8u); { const bool tk = G[2] == 0u; G[16] = G[17] + 0xC4u; if (tk) goto L_088EC734; } { const std::uint32_t tg = G[2]; G[5] = word(rt, G[17] + 0xBCu); call_here(rt, ctx, tg); } G[16] = G[17] + 0xC4u; L_088EC734: ; G[4] = G[16]; call_here(rt, ctx, 0x08B344E0u); G[2] = sext(load8(G[19] + 0x0u), 8); G[4] = word(rt, G[17] + 0x11Cu); G[3] = 0xFFFFFFFFu; G[2] = G[2] << 1; G[2] = G[2] + G[4]; store16(G[2] + 0x0u, G[3]); G[4] = G[16]; G[2] = word(rt, G[17] + 0x11Cu); store8(G[2] + 0x1Au, 0u); call_here(rt, ctx, 0x08B3457Cu); G[4] = word(rt, G[17] + 0x118u); G[5] = sext(load8(G[19] + 0x0u), 8); call_here(rt, ctx, 0x088EEE98u); put(rt, G[2] + 0x0u, 0u); L_088EC774: ; G[2] = word(rt, G[18] + 0x0u); G[2] = G[2] ^ 0x2u; G[2] = 0u < G[2] ? 1u : 0u; { const bool tk = G[2] != 0u; if (tk) goto L_088EC7BC; } put(rt, G[18] + 0x0u, G[2]); G[2] = 1u; { const bool tk = G[2] != 0u; if (tk) goto L_088EC7BC; } goto L_088EC774; L_088EC79C: ; G[2] = G[5] << 3; G[2] = G[2] + G[3]; G[2] = G[17] + G[2]; G[3] = word(rt, G[2] + 0x4u); { const bool tk = G[19] != G[3]; G[6] = G[2] + 0x4u; if (tk) goto L_088EC6CC; } put(rt, G[6] + 0x0u, 0u); goto L_088EC6C4; L_088EC7BC: ; goto exit_;  exit_: ; G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } } if (tail != 0u) jump(ctx, tail); } }
 // 0x08ACA144 (a0 = a code): maps a code to the 0x8000xxxx code the game reports, by a tree of signed comparisons. 0x80550901..0x80550902 and 0x80550906: 0x80001028; 0x80550903: 0x8000102B;
 // 0x80550904, 0x80550905, 0x80550907..0x80550909: 0x80001029; 0x80550910: 0x8000102A; 0x80550911: 0x8000102B; 0x80550912, 0x80550916: 0x80001028; 0x80550913, 0x80550917: 0x8000102C;
@@ -347,7 +315,6 @@ void func_08A386E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT332(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_332::name, gt::ReturnKind::kind)
-HOT332(0x088A76F8u, func_088A76F8, Word);
 // HOT332(0x088EC61Cu, func_088EC61C, Word);  // no comparable synthetic case yet
 HOT332(0x08ACA144u, func_08ACA144, Word);
 // HOT332(0x08BAFD74u, func_08BAFD74, Word);  // no comparable synthetic case yet

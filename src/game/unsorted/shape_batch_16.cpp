@@ -521,42 +521,6 @@ void func_088B1A90(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0xCu, 0u);
 }
 
-// If armed, seeds the 48-bit random generator (srand48 layout) and clears the pointer queue.
-void func_088B2238(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    if (rt.memory().load8(self + 0x328u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 seed = word(rt, self + 0x2FCu);
-    const u32 factorLow = word(rt, self + 0x300u);
-    const u32 factorHigh = word(rt, self + 0x304u);
-    const u32 upper = seed >> 16u;
-    u32 low = (seed << 16u) | 0x330Eu;
-    u32 high = upper;
-    rt.memory().store8(self + 0x329u, 2u);
-    ctx.gpr[2] = seed << 16u;
-    ctx.gpr[3] = upper;
-    if ((factorLow | factorHigh) != 0u) {
-        low = call(rt, ctx, 0x08B708C4u, {low, upper, factorLow, factorHigh});
-        high = ctx.gpr[3];
-    }
-    put(rt, self + 0x300u + 0x8u, low);
-    put(rt, self + 0x300u + 0xCu, high);
-    call(rt, ctx, 0x088B4080u, {self + 0x310u, 1u});
-    const u32 end = word(rt, self + 0x2ECu);
-    const u32 begin = word(rt, self + 0x2E4u);
-    put(rt, frame.at(0x0u), 0x088B4938u);
-    put(rt, frame.at(0x4u), 0u);
-    ctx.gpr[2] = 0x088B4938u;
-    call(rt, ctx, 0x08BB0C98u, {begin, end, frame.at(0x0u)});
-    put(rt, frame.at(0x8u), ctx.gpr[2]);
-    put(rt, frame.at(0xCu), ctx.gpr[3]);
-    put(rt, frame.at(0x10u), ctx.gpr[2]);
-    put(rt, frame.at(0x14u), ctx.gpr[3]);
-}
-
 // Advances the connection state: marks it, or sends the pending object to the sink at +0x538.
 void func_088EB234(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -952,7 +916,6 @@ SHAPE16(0x08A70B7Cu, func_08A70B7C, Void);
 SHAPE16(0x08805444u, func_08805444, Word);
 SHAPE16(0x08808E60u, func_08808E60, Word);
 SHAPE16(0x088B1A90u, func_088B1A90, Word);
-SHAPE16(0x088B2238u, func_088B2238, Word);
 SHAPE16(0x088EB234u, func_088EB234, Word);
 SHAPE16(0x089D6D8Cu, func_089D6D8C, Float);
 SHAPE16(0x08B5965Cu, func_08B5965C, Word);

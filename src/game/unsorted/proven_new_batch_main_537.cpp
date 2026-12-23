@@ -125,41 +125,6 @@ void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, 
 // func_0886AA0C for 2, 5 and 6, then release the member at +0x70 through the virtual at its vtable +0 (a1 = the
 // word at +0x70) when +0x74 holds one; continue in the tail call func_0886A858(a0).
 
-// 0x0888CAFC (a0 = object, a1 = the relation's index, a2 = a selector, a3 = a direction): func_088DA788(a0's word
-// at +4) answers a record whose word at +0x618 is the table. Selector 1 reads the pair at +0x210 / +0x214 and the
-// object's word at +0x70; any other selector's index at +0x30 picks a 0xC-byte entry into that table (words at
-// +0x10 / +0x14) and the object's word at index*4 + 0x100. v0 = direction ? that word - the entry's : the entry's
-// - that word; v1 (and a3) = a1's word at +0x14 minus the pair's second word (the other order when direction is set).
-void func_0888CAFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 selector = ctx.gpr[6] & 0xFFu;
-    const u32 direction = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 base = word(rt, self + 4u);
-    const u32 table = word(rt, base + 0x618u);  // the call's delay slot
-    const u32 record = call_set(rt, ctx, 0x088DA788u, {base, ctx.gpr[5]});  // a1 is that callee's index
-    u32 pair_second = 0u;
-    u32 object_word = 0u;
-    u32 entry_first = 0u;
-    if (selector == 1u) {
-        pair_second = word(rt, table + 0x214u);
-        entry_first = word(rt, table + 0x210u);
-        object_word = word(rt, record + 0x70u);
-    } else {
-        const u32 index = word(rt, record + 0x30u);
-        const u32 entry = table + ((index << 4) - (index << 2));
-        pair_second = word(rt, entry + 0x14u);
-        object_word = word(rt, record + (index << 2) + 0x100u);
-        entry_first = word(rt, entry + 0x10u);
-    }
-    const u32 record_word = word(rt, record + 0x14u);
-    const u32 first_answer = direction == 0u ? object_word - entry_first : entry_first - object_word;
-    const u32 second_answer = direction == 0u ? pair_second - record_word : record_word - pair_second;
-    ctx.gpr[3] = second_answer;
-    ctx.gpr[7] = second_answer;
-    ctx.gpr[2] = first_answer;
-}
-
 // 0x088B3D38 (a0 = a source, a1 = a destination sink): func_08BB15E4(sink, sp) with the source's count at +4 stored
 // at sp first; every one of that many entries (word at +0 plus the index) goes through func_08BB1610(sink, entry);
 // then func_088BA424(sink, word at +8, (word at +0xC + 0x1F) >> 5 << 2), func_08BB1610(sink, +0x12) and
@@ -346,7 +311,6 @@ void func_08842148(Runtime &rt, AllegrexContext &ctx) { print_int64(rt, ctx, 0xF
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537::name, gt::ReturnKind::kind)
-NEW537(0x0888CAFCu, func_0888CAFC, DoubleWord);
 NEW537(0x08A3FD58u, func_08A3FD58, Word);
 NEW537(0x08821558u, func_08821558, Word);
 NEW537(0x0882F5C0u, func_0882F5C0, Word);

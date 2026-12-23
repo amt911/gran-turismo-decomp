@@ -192,7 +192,6 @@ void func_0887CB18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_0888FDE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x0888F550u, 0x10u); G[2] = __builtin_bswap32(word(rt, G[2] + 0xD8u)); }
 void func_08890B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08890AC0u, 0x10u); G[2] = __builtin_bswap32(word(rt, G[2])); }
-void func_088910C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = word(rt, G[4] + 4u); G[5] = word(rt, G[4]); G[4] += 8u; call_with(rt, ctx, 0x08890288u, 0x10u); }
 void func_08892114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] += 8u; call_with(rt, ctx, 0x0888F550u, 0x10u); G[2] = __builtin_bswap32(word(rt, G[2] + 0xCu)); }
 void func_0889854C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x088F8A14u, 0x10u); G[2] = (G[2] ^ 1u) == 0u ? 1u : 0u; }
 void func_088C557C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -491,7 +490,6 @@ HOT173(0x088723B8u, func_088723B8, Word);
 HOT173(0x0887CB18u, func_0887CB18, Word);
 HOT173(0x0888FDE4u, func_0888FDE4, Word);
 // HOT173(0x08890B20u, func_08890B20, Word);  // no comparable synthetic case yet
-HOT173(0x088910C0u, func_088910C0, Word);
 HOT173(0x08892114u, func_08892114, Word);
 HOT173(0x0889854Cu, func_0889854C, Word);
 HOT173(0x088C557Cu, func_088C557C, Word);

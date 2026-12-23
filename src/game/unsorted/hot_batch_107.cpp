@@ -157,17 +157,6 @@ void func_088D2D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     (void)call_set(rt, ctx, 0x088DB56Cu, {word(rt, ctx.gpr[4])});
 }
-// func_08893768(this) -> *this + (signed byte at *this) x 0x26D0 + 0xFD8 (madd through hi / lo).
-void func_08893768(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t base = word(rt, ctx.gpr[4]);
-    ctx.gpr[3] = 0x26D0u;
-    ctx.gpr[4] = sext8(byte_u(rt, base));
-    const std::uint64_t accumulator = (static_cast<std::uint64_t>(ctx.hi) << 32 | base) +
-        static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<std::int32_t>(ctx.gpr[4])) * 0x26D0);
-    ctx.lo = static_cast<std::uint32_t>(accumulator);
-    ctx.hi = static_cast<std::uint32_t>(accumulator >> 32);
-    ctx.gpr[2] = ctx.lo + 0xFD8u;
-}
 // func_08AFD524(this, n): the half at +0xE6 = n + 1 when n + 1 is below it (signed); v0 = that comparison.
 void func_08AFD524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t limit = sext16(half_u(rt, ctx.gpr[4] + 0xE6u));
@@ -179,12 +168,6 @@ void func_08AFD524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_088981E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     (void)call_set(rt, ctx, 0x08898110u, {ctx.gpr[4] + 0x20u});
-}
-// func_088A13F4(this, i, value): the word array at this->+0x20 gets value at index i.
-void func_088A13F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x20u);
-    ctx.gpr[5] = (ctx.gpr[5] << 2) + ctx.gpr[2];
-    put(rt, ctx.gpr[5], ctx.gpr[6]);
 }
 // func_088A41CC(this) -> func_088A5F00(this + 8).
 void func_088A41CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -321,18 +304,6 @@ void func_08925CA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.lo = static_cast<std::uint32_t>(accumulator);
     ctx.hi = static_cast<std::uint32_t>(accumulator >> 32);
     (void)call_set(rt, ctx, 0x08B2213Cu, {ctx.lo});
-}
-// func_088A3E80(this) -> 0 when this->+0x18 is null, else the sign bit of the byte at +0x2F of func_0893C780(it).
-void func_088A3E80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[3] = 0u;
-    const std::uint32_t member = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.gpr[4] = member;
-    if (member != 0u) {
-        const std::uint32_t object = call_set(rt, ctx, 0x0893C780u, {member});
-        ctx.gpr[3] = sext8(byte_u(rt, object + 0x2Fu)) >> 31;
-    }
-    ctx.gpr[2] = ctx.gpr[3];
 }
 // func_08AF2724() -> 0, or (when func_08AF26E4() is not null) func_08AF1460(it).
 void func_08AF2724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -612,10 +583,8 @@ HOT107(0x08AF7FD4u, func_08AF7FD4, Word);
 HOT107(0x08AFC99Cu, func_08AFC99C, Word);
 HOT107(0x08C460C4u, func_08C460C4, Float);
 HOT107(0x088D2D10u, func_088D2D10, Word);
-HOT107(0x08893768u, func_08893768, Word);
 HOT107(0x08AFD524u, func_08AFD524, Word);
 HOT107(0x088981E0u, func_088981E0, Word);
-HOT107(0x088A13F4u, func_088A13F4, Word);
 HOT107(0x088A41CCu, func_088A41CC, Word);
 // HOT107(0x089833ACu, func_089833AC, Float);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT107(0x089178ACu, func_089178AC, Word);
@@ -646,7 +615,6 @@ HOT107(0x08BB16C0u, func_08BB16C0, Word);
 // HOT107(0x08BB8E40u, func_08BB8E40, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT107(0x08BBBECCu, func_08BBBECC, Word);
 HOT107(0x08925CA0u, func_08925CA0, Word);
-HOT107(0x088A3E80u, func_088A3E80, Word);
 HOT107(0x08AF2724u, func_08AF2724, Word);
 HOT107(0x088CFA54u, func_088CFA54, Word);
 HOT107(0x088CEFE8u, func_088CEFE8, Float);

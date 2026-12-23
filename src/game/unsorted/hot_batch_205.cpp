@@ -466,8 +466,6 @@ void func_0885EA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // a1 kept); then the node at sp+4 is unlinked from the list headed at 0x08D75298 with 0x08B60804 and, when that does not answer
 // above zero, 0x08B93554.
 void func_0887A038(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x30u); G[16] = frame.at(4u); G[17] = G[4]; G[4] = G[16]; G[18] = G[5]; call_here(rt, ctx, 0x08AB85F0u); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[5] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x088757ECu); G[4] = G[17]; G[5] = G[18]; call_here(rt, ctx, 0x08879E14u); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D75298u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u); } } G[16] = s0; G[17] = s1; G[18] = s2; }
-void func_0887E8F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4] + 0x70u); jump(ctx, 0x088807F8u); }
-void func_088921D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4]); jump(ctx, 0x08892140u); }
 // Resets the object at a0: fills its buffer (from [a0]+0x20, length [a0+4]-0x20) with 0x08B36018, then takes a block from
 // 0x08894B60 and zeroes its fields (+0x14 byte-swapped), and clears the object's own fields, calling 0x0892B440 on the
 // sub-block at +0x1C and +0x3C.
@@ -1151,8 +1149,6 @@ HOT205(0x089CD228u, func_089CD228, Word);
 // HOT205(0x08A8B99Cu, func_08A8B99C, Word);  // no comparable synthetic case yet
 // HOT205(0x0885EA5Cu, func_0885EA5C, Word);  // no comparable synthetic case yet
 // HOT205(0x0887A038u, func_0887A038, Word);  // no comparable synthetic case yet
-HOT205(0x0887E8F0u, func_0887E8F0, Word);
-HOT205(0x088921D8u, func_088921D8, Word);
 // HOT205(0x08895BFCu, func_08895BFC, Word);  // no comparable synthetic case yet
 // HOT205(0x08896B40u, func_08896B40, Word);  // no comparable synthetic case yet
 HOT205(0x088CF554u, func_088CF554, Float);

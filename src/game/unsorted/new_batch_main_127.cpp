@@ -150,88 +150,6 @@ void func_088BDC24(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// 0x088B1C94 (a0 = object, a1 = other object): 1 when the other object's candidate segments pass the geometric test, else 0.
-void func_088B1C94(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    ctx.gpr[2] = 0u;
-    if (self == 0u) return;
-    if (vcall(rt, ctx, self, 8u, {self}).v0 == 0u) return;
-    ctx.gpr[2] = 0u;
-    if (other == 0u) return;
-    const u32 owner = vcall(rt, ctx, self, 0x20u, {self}).v0;
-    s32 segments = static_cast<s32>(vcall(rt, ctx, other, 8u, {other}).v0);
-    const bool positive = 0 < segments;
-    if (owner == 0u) { ctx.gpr[2] = 0u; return; }
-    if (!positive) { ctx.gpr[2] = 0u; return; }
-    if (vcall(rt, ctx, self, 0x18u, {self, 9u}).v0 == 0u) { ctx.gpr[2] = 0u; return; }
-    if (vcall(rt, ctx, self, 0x18u, {self, 8u}).v0 == 0u) { ctx.gpr[2] = 0u; return; }
-    if (segments >= 3) segments = 2;
-    s32 index = 0;
-    const u32 box = frame.at(0x28u);
-    for (;;) {
-        const u32 got = vcall(rt, ctx, other, 0x10u, {other, static_cast<u32>(index), frame.at(0u)}).v0;
-        ++index;
-        if (got != 0u) {
-            const float x = float_at(rt, frame.at(0u));
-            const float z = float_at(rt, frame.at(8u));
-            const float y = float_at(rt, frame.at(4u));
-            put(rt, frame.at(0x18u), std::bit_cast<u32>(x));
-            put(rt, frame.at(0x20u), std::bit_cast<u32>(z));
-            put(rt, frame.at(0x10u), 0u);
-            put(rt, frame.at(0x14u), 0u);
-            put(rt, frame.at(0x1Cu), std::bit_cast<u32>(y));
-            const float radius = vcall(rt, ctx, owner, 8u, {owner, frame.at(0x10u)}).f0;
-            const float z2 = float_at(rt, frame.at(8u));
-            const float y2 = float_at(rt, frame.at(4u));
-            const float negz = -z2;
-            const float x2 = float_at(rt, frame.at(0u));
-            put_float(rt, frame.at(0x38u), radius);
-            put_float(rt, frame.at(0x54u), negz);
-            put_float(rt, frame.at(0x50u), x2);
-            put_float(rt, frame.at(0x58u), y2);
-            put_float(rt, frame.at(8u), y2);
-            put_float(rt, frame.at(4u), negz);
-            put(rt, frame.at(0x30u), 9u);
-            put(rt, frame.at(0x28u), 1u);
-            put(rt, frame.at(0x2Cu), 0u);
-            put(rt, frame.at(0x34u), 0u);
-            put(rt, frame.at(0x3Cu), 0u);
-            const u32 first = vcall(rt, ctx, self, 0x1Cu, {self}).v0;
-            vcall(rt, ctx, first, 8u, {first, self, box});
-            put(rt, frame.at(0x30u), 8u);
-            const float ax = float_at(rt, frame.at(0x50u));
-            const float ay = float_at(rt, frame.at(0x54u));
-            const u32 second = vcall(rt, ctx, self, 0x1Cu, {self}).v0;
-            vcall(rt, ctx, second, 8u, {second, self, box});
-            const float f4 = float_at(rt, frame.at(0x54u));
-            const float f2 = float_at(rt, frame.at(0x50u));
-            const float f0 = float_at(rt, frame.at(0u));
-            const float f1 = float_at(rt, frame.at(4u));
-            const float dx = f2 - ax;
-            const float dy = f4 - ay;
-            const float cross1 = f1 - f4;
-            const float cross2 = f0 - f2;
-            const float t1 = f1 - ay;
-            const float t0 = f0 - ax;
-            const float p_dot = dx * t0 + dy * t1;
-            const float len = dx * dx + dy * dy;
-            const float q_dot = dx * cross2 + dy * cross1;
-            if (p_dot < 0.0f) {
-                if (len < p_dot * p_dot) { ctx.gpr[2] = 1u; return; }
-            } else if (0.0f < q_dot) {
-                const float dx2 = dx * dx;
-                const float dy2 = dy * dy;
-                const float qq = q_dot * q_dot;
-                if (dx2 + dy2 < qq) { ctx.gpr[2] = 1u; return; }
-            }
-        }
-        if (segments == index) break;
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08830FCC (a0 = destination, a2 = count, a3 = spec): builds the float vectors the spec's components yield and runs 0x088E0984.
 void func_08830FCC(Runtime &rt, AllegrexContext &ctx) {
@@ -649,7 +567,6 @@ void func_088D7214(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW127(address, name) GT_DECOMP(address, gt::game::new_batch_main_127::name, gt::ReturnKind::Word)
-NEW127(0x088B1C94u, func_088B1C94);
 NEW127(0x088BDC24u, func_088BDC24);
 NEW127(0x088D7214u, func_088D7214);
 NEW127(0x08830FCCu, func_08830FCC);

@@ -1171,99 +1171,6 @@ void func_08896C88(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = 3u;
 }
 
-// Forwards to the object at +0x18 with a zero float argument, if there is one.
-void func_088A3EF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.fpr[12] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955AD0u, {});
-}
-
-// Asks the object at +0x18, or answers 0.0 without one.
-void func_088A3F70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x0893BE10u, {});
-}
-// func_088A3F70 with other constants:
-void func_088A8F70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x0895596Cu, {});
-}
-void func_088A8F90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955960u, {});
-}
-void func_088A8FB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955978u, {});
-}
-void func_088A902C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955334u, {});
-}
-void func_088A93B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x089564FCu, {});
-}
-void func_088A93D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955984u, {});
-}
-void func_088A93F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08946688u, {});
-}
-
-// Virtual call through slot 0x20 of the object at +0x38.
-void func_088B43A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, self + 0x38u);
-    const u32 argument = ctx.gpr[5];
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x20u);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = table;
-    ctx.gpr[7] = self;
-    gt::tail_call(ctx, target, {object, self + 0x4u, argument});
-}
-// func_088B43A8 with other constants:
-void func_088B43C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, self + 0x38u);
-    const u32 argument = ctx.gpr[5];
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x1Cu);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = table;
-    ctx.gpr[7] = self;
-    gt::tail_call(ctx, target, {object, self + 0x4u, argument});
-}
-
 // Element `a1` of the table at +4 (field 0x1C), or 0 without a table.
 void func_088CE088(Runtime &rt, AllegrexContext &ctx) {
     const u32 table = word(rt, ctx.gpr[4] + 0x4u);
@@ -1774,45 +1681,6 @@ void func_088A3680(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// Asks the object at +0x18, or answers -1.0 without one.
-void func_088A3B60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.fpr[0] = -1.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08945F2Cu, {});
-}
-
-// Asks the object at +0x10, or answers -1 (64-bit) without one.
-void func_088A8EC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x10u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x088A5EE0u, {});
-}
-
-// Asks the object at +0xC (a1 = 0), or answers 0.0 without one.
-void func_088A8EE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[5] = 0u;
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x089558C8u, {});
-}
-
-// Asks the object at +0xC with a zero float argument, or answers 0.0 without one.
-void func_088A8F08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[12] = 0.0f;
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x089559D0u, {});
-}
-
 // Passes the float at +0x34 to the object at +0xC, or answers 0.0 without one.
 void func_088A9060(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -2067,17 +1935,6 @@ SHAPE6(0x08876B8Cu, func_08876B8C, Word);
 SHAPE6(0x0887B740u, func_0887B740, Word);
 SHAPE6(0x0888B960u, func_0888B960, Word);
 SHAPE6(0x08896C88u, func_08896C88, Word);
-SHAPE6(0x088A3EF0u, func_088A3EF0, Word);
-SHAPE6(0x088A3F70u, func_088A3F70, Float);
-SHAPE6(0x088A8F70u, func_088A8F70, Float);
-SHAPE6(0x088A8F90u, func_088A8F90, Float);
-SHAPE6(0x088A8FB0u, func_088A8FB0, Float);
-SHAPE6(0x088A902Cu, func_088A902C, Float);
-SHAPE6(0x088A93B0u, func_088A93B0, Float);
-SHAPE6(0x088A93D0u, func_088A93D0, Float);
-SHAPE6(0x088A93F0u, func_088A93F0, Float);
-SHAPE6(0x088B43A8u, func_088B43A8, Word);
-SHAPE6(0x088B43C8u, func_088B43C8, Word);
 SHAPE6(0x088CE088u, func_088CE088, Word);
 SHAPE6(0x088CE0A8u, func_088CE0A8, Word);
 SHAPE6(0x088CE2A0u, func_088CE2A0, DoubleWord);
@@ -2130,10 +1987,6 @@ SHAPE6(0x08BA5EBCu, func_08BA5EBC, Word);
 SHAPE6(0x08896204u, func_08896204, Word);
 SHAPE6(0x088A365Cu, func_088A365C, Word);
 SHAPE6(0x088A3680u, func_088A3680, Word);
-SHAPE6(0x088A3B60u, func_088A3B60, Float);
-SHAPE6(0x088A8EC0u, func_088A8EC0, DoubleWord);
-SHAPE6(0x088A8EE4u, func_088A8EE4, Float);
-SHAPE6(0x088A8F08u, func_088A8F08, Float);
 SHAPE6(0x088A9060u, func_088A9060, Float);
 SHAPE6(0x088A9464u, func_088A9464, Word);
 SHAPE6(0x088A96D8u, func_088A96D8, Float);

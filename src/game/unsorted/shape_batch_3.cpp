@@ -451,14 +451,6 @@ void func_08872470(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x088723F4u, {first, second, self + 0xCu});
 }
 
-// 4 when the byte at +0xC is zero, else 1.
-void func_08886FCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flag = rt.memory().load8(ctx.gpr[4] + 0xCu);
-    ctx.gpr[5] = flag;
-    ctx.gpr[3] = 4u;
-    ctx.gpr[2] = flag == 0u ? 4u : 1u;
-}
-
 // Copies one global float to its neighbour.
 void func_088AB3BC(Runtime &rt, AllegrexContext &ctx) {
     const float value = float_at(rt, 0x08CDD110u);
@@ -1152,7 +1144,6 @@ SHAPE3(0x08C44558u, func_08C44558, Word);
 SHAPE3(0x08C45B50u, func_08C45B50, Word);
 SHAPE3(0x08C73F3Cu, func_08C73F3C, Word);
 SHAPE3(0x08872470u, func_08872470, Word);
-SHAPE3(0x08886FCCu, func_08886FCC, Word);
 SHAPE3(0x088AB3BCu, func_088AB3BC, Void);
 SHAPE3(0x088AB3D0u, func_088AB3D0, Void);
 SHAPE3(0x088AF310u, func_088AF310, Word);

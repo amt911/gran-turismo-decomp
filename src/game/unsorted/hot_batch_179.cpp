@@ -263,8 +263,6 @@ void func_0887E880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x74u, 0u);
     put(rt, self + 0x70u, 0u);
 }
-void func_0887F37C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = load8(G[4] + 0x20u); G[3] = 0u; if (G[2] != 0u) { G[4] = word(rt, G[4] + 0x74u); call_here(rt, ctx, 0x08883010u); G[3] = 1u; if (G[2] == 0u) G[3] = 0u; } G[2] = G[3]; }
-void func_0888B29C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); G[2] = 0x1Bu; G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(8u), 0u); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(0x10u), 0u); store8(frame.at(0x14u), 0u); G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x088936A4u); }
 void func_0888FE08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 out = ctx.gpr[5];
@@ -297,21 +295,6 @@ void func_088936F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.lo = static_cast<std::uint32_t>(sum);
     ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(sum) >> 32);
     G[2] = ctx.lo + block + 0x38u;
-}
-// Stores the byte-swapped a1 at +0x18 of the object *a0 after 08894B60 has run on it; does nothing when *a0 is null.
-void func_08894E8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 swapped = __builtin_bswap32(value);
-    const u32 object = word(rt, holder);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) {
-        const u32 result = call_set(rt, ctx, 0x08894B60u, {object, value});
-        put(rt, result + 0x18u, swapped);
-    }
 }
 // Resets the car-state record at word(a0+0x24): scale 1.0 at +0xA8, the float at 0x520 of the object at word(a0+8) stored at +0x34 and +0x24, zero words at +0x28/+0x2C/+0x30, zero bytes at +0x95 and +0x3A.
 void func_088BCA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 8u); G[2] = word(rt, G[4] + 0x24u); G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; ctx.fpr[1] = float_at(rt, G[3] + 0x520u); put(rt, G[2] + 0xA8u, G[1]); put(rt, G[2] + 0x34u, bits_of(ctx.fpr[1])); store8(G[2] + 0x95u, 0u); put(rt, G[2] + 0x24u, bits_of(ctx.fpr[1])); put(rt, G[2] + 0x28u, 0u); put(rt, G[2] + 0x2Cu, 0u); put(rt, G[2] + 0x30u, 0u); store8(G[2] + 0x3Au, 0u); }
@@ -1145,15 +1128,12 @@ HOT179(0x0886FDB0u, func_0886FDB0, Word);
 HOT179(0x0887E4F0u, func_0887E4F0, Word);
 HOT179(0x0887E750u, func_0887E750, Word);
 HOT179(0x0887E880u, func_0887E880, Word);
-HOT179(0x0887F37Cu, func_0887F37C, Word);
-HOT179(0x0888B29Cu, func_0888B29C, Word);
 HOT179(0x0888FE08u, func_0888FE08, Word);
 HOT179(0x0888FE40u, func_0888FE40, Word);
 // HOT179(0x088910E4u, func_088910E4, Word);  // no comparable synthetic case yet
 HOT179(0x08891D28u, func_08891D28, Word);
 HOT179(0x08893160u, func_08893160, Word);
 HOT179(0x088936F8u, func_088936F8, Word);
-HOT179(0x08894E8Cu, func_08894E8C, Word);
 HOT179(0x088BCA5Cu, func_088BCA5C, Word);
 HOT179(0x088C55C4u, func_088C55C4, Word);
 HOT179(0x088D08E0u, func_088D08E0, Word);

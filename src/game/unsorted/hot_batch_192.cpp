@@ -396,23 +396,6 @@ void func_089BF4FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_0885BDA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 8u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B344E0u); G[3] = word(rt, G[16]); G[2] = load8(G[3] + 0x19u); G[8] = 0u; if (G[2] != 0u) G[8] = word(rt, G[3] + 0x88u); G[4] = word(rt, G[16] + 4u); G[7] = word(rt, G[3] + 0x84u); G[5] = word(rt, G[3] + 0x7Cu); G[6] = word(rt, G[3] + 0x80u); call_here(rt, ctx, 0x088619A8u); G[16] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[16]; } G[16] = s0; G[17] = s1; }
 // Calls 0x08890AC0(a0) and then 0x0888F548(a0). v0 is the byte-swapped word at +8 of the first result, plus the word at a0 when the byte-swapped word at +4 of the second result is 0.
 void func_08890C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; call_here(rt, ctx, 0x08890AC0u); G[4] = G[17]; G[16] = G[2]; call_here(rt, ctx, 0x0888F548u); G[3] = word(rt, G[2] + 4u); G[3] = __builtin_bswap32(G[3]); G[2] = word(rt, G[16] + 8u); if (G[3] != 0u) put(rt, frame.at(0u), G[2]); else { G[3] = word(rt, G[17]); G[2] = __builtin_bswap32(G[2]); G[2] += G[3]; G[2] = __builtin_bswap32(G[2]); put(rt, frame.at(0u), G[2]); } G[2] = word(rt, frame.at(0u)); G[2] = __builtin_bswap32(G[2]); } G[16] = s0; G[17] = s1; }
-// For the three entries at a0 + 0x44, 0x48 and 0x4C: a non-null one goes through 0x0888F3E0 and then 0x08B64654.
-void func_08891014(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-        for (u32 index = 0u; index < 3u; ++index) {
-            const u32 entry = word(rt, self + 0x44u + 4u * index);
-            if (entry != 0u) {
-                ctx.gpr[4] = entry;
-                call_here(rt, ctx, 0x0888F3E0u);
-                ctx.gpr[4] = entry;
-                call_here(rt, ctx, 0x08B64654u);
-            }
-        }
-    }
-}
 // Stores a1 at +0x18 and, when it is set, calls 0x08AF6EA8 with a0 = a1 for the names 0x08CA0A7C, 0x08CA0A8C and 0x08CA0AA0, storing the results at +0x1C, +0x20 and +0x24. v0 = a1.
 void func_088C9630(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -965,7 +948,6 @@ HOT192(0x089BF490u, func_089BF490, Word);
 HOT192(0x089BF4FCu, func_089BF4FC, Word);
 // HOT192(0x0885BDA8u, func_0885BDA8, Word);  // no comparable synthetic case yet
 // HOT192(0x08890C5Cu, func_08890C5C, Word);  // no comparable synthetic case yet
-HOT192(0x08891014u, func_08891014, Word);
 HOT192(0x088C9630u, func_088C9630, Word);
 HOT192(0x088D4768u, func_088D4768, Word);
 // HOT192(0x088DC718u, func_088DC718, Word);  // no comparable synthetic case yet

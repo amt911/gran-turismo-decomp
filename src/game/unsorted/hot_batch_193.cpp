@@ -304,27 +304,6 @@ void func_08892FE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (fits) tail_call(ctx, 0x08B7BB6Cu, {base + (index << 3u) + 0x260Cu, text});
 }
-// Table lookup from a record: the record's first byte is a row (72 bytes per row, rows at a0+0xA4), its second byte the count
-// (when 0, the row's word at +0x40 is the count), and the entry is (count - 1) * 8 into the row. A first byte of 0xFF returns
-// a0+0x88 when the record's halfword is not 0x1FF, else a0+0x90. v0 is the entry (a0 too); v1 is the row (0xFF in the 0xFF case).
-void func_088B66E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 key = load8(record);
-    u32 result = 0u;
-    if (key != 0xFFu) {
-        const u32 row = self + 0xA4u + key * 72u;
-        const u32 count_byte = load8(record + 1u);
-        const u32 count = count_byte != 0u ? count_byte : word(rt, row + 0x40u);
-        result = row + ((count - 1u) << 3);
-        ctx.gpr[3] = row;
-    } else {
-        result = (load16(record) ^ 0x1FFu) != 0u ? self + 0x88u : self + 0x90u;
-        ctx.gpr[3] = 0xFFu;
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[4] = result;
-}
 // Calls 0x08B344E0 on the owner's +0xEC part, then the object's virtual slot 0x50 with -1. A non-null result gets the two
 // arguments (a2, a3 of this call) stored at +0x28 / +0x2C. Tail-calls 0x08B3457C on the owner's +0xEC part.
 void func_088E6A9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x10u); G[19] = G[7]; G[18] = G[6]; G[16] = G[4]; G[4] = word(rt, G[4]) + 0xECu; call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[16]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x50u); G[5] = 0xFFFFFFFFu; call_here(rt, ctx, G[2]); if (G[2] != 0u) { put(rt, G[2] + 0x28u, G[18]); put(rt, G[2] + 0x2Cu, G[19]); } G[4] = word(rt, G[16]) + 0xECu; } G[16] = s0; G[18] = s2; G[19] = s3; jump(ctx, 0x08B3457Cu); }
@@ -916,7 +895,6 @@ HOT193(0x08871568u, func_08871568, Word);
 HOT193(0x08891650u, func_08891650, Word);
 HOT193(0x08892F74u, func_08892F74, Word);
 HOT193(0x08892FE4u, func_08892FE4, Word);
-HOT193(0x088B66E8u, func_088B66E8, Word);
 // HOT193(0x088E6A9Cu, func_088E6A9C, Word);  // no comparable synthetic case yet
 // HOT193(0x088E6F94u, func_088E6F94, Word);  // no comparable synthetic case yet
 // HOT193(0x088F1CC0u, func_088F1CC0, Word);  // no comparable synthetic case yet

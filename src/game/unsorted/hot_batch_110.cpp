@@ -240,40 +240,6 @@ void func_08AC7EDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_088B1550(object, record): nothing when object is 0. Otherwise object's virtual slot 0x30 runs twice, with
-// (object, record->+0, &a) and (object, record->+4, &b), a and b frame descriptors {0x08CC3060, 4, byte}: a's byte is
-// record->+0x14 (| 0x10 when record->+0xC is 0), b's is record->+0x15. Both get the vtable 0x08CC3030 afterwards.
-void func_088B1550(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kDescriptor = 0x08CC3060u;
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t record = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t first = frame.at(0u);
-    const std::uint32_t second = frame.at(0xCu);
-    ctx.gpr[6] = first;
-    if (object == 0u) {
-        ctx.gpr[2] = 0x08CC0000u;  // v0 keeps the `lui` of 0x08CC3030 (a caller-visible leftover; synthetic cases)
-        return;
-    }
-    std::uint32_t mode = byte_u(rt, record + 0x14u);
-    if (word(rt, record + 0xCu) == 0u) mode |= 0x10u;
-    const std::uint32_t table = word(rt, object);
-    put8(rt, first + 8u, mode);
-    put(rt, first + 4u, 4u);
-    put(rt, first, kDescriptor);
-    ctx.gpr[2] = word(rt, table + 0x30u);
-    call_set(rt, ctx, ctx.gpr[2], {object, word(rt, record), first, table});
-    const std::uint32_t other = byte_u(rt, record + 0x15u);
-    const std::uint32_t table2 = word(rt, object);
-    put(rt, second + 4u, 4u);
-    put(rt, second, kDescriptor);
-    put8(rt, second + 8u, other);
-    ctx.gpr[2] = word(rt, table2 + 0x30u);
-    call_set(rt, ctx, ctx.gpr[2], {object, word(rt, record + 4u), second});
-    put(rt, first, 0x08CC3030u);
-    put(rt, second, 0x08CC3030u);
-}
-
 // func_08894CC8(self, value): writes value (a signed halfword) to the bit writer at self + 0x28 with func_08B1CA60(writer,
 // a1, 64-bit bits, count): the magnitude m is split into a size class k (k = 0 for m < 2; otherwise the smallest k with
 // m - (2 + 8 + ... + 2^(2k-1)) < 2^(2k+1)), written as k in 3 bits, the sign in 1 bit, then the remainder in 2k + 1 bits.
@@ -934,7 +900,6 @@ HOT110(0x088E1ADCu, func_088E1ADC, Word);
 HOT110(0x08C46CB0u, func_08C46CB0, Word);
 HOT110(0x089AFF8Cu, func_089AFF8C, Word);
 // HOT110(0x08AC7EDCu, func_08AC7EDC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT110(0x088B1550u, func_088B1550, Word);
 HOT110(0x08894CC8u, func_08894CC8, Word);
 HOT110(0x089613A8u, func_089613A8, Word);
 // HOT110(0x08877354u, func_08877354, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

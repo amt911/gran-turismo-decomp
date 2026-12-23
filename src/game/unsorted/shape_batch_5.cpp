@@ -543,35 +543,6 @@ void func_08887000(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, out + 0x4u, 1.0f);
 }
 
-// Element of 48 bytes in the array at +0x8F8 of the member at +0xC.
-void func_0889FDC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = word(rt, ctx.gpr[4] + 0xCu);
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[3] = base;
-    ctx.gpr[5] = index << 4;
-    ctx.gpr[2] = (index << 6) - (index << 4) + base + 0x8F8u;
-}
-
-// Four-bit field (bits 21-24) of the member, or -1 when it is 15.
-void func_088A0258(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0xCu);
-    const u32 field = (word(rt, member + 0xAB8u) >> 21) & 0xFu;
-    ctx.gpr[5] = member;
-    ctx.gpr[3] = field;
-    ctx.gpr[2] = field < 0xFu ? field : 0xFFFFFFFFu;
-}
-
-// Picks one of two routines by a byte flag.
-void func_088A1308(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    ctx.gpr[5] = flag;
-    if (flag != 0u) {
-        gt::tail_call(ctx, 0x088AB3D0u, {});
-    } else {
-        gt::tail_call(ctx, 0x088AB3BCu, {});
-    }
-}
-
 // Bits 3-5 of the flags of the object at +0x28, or 0 without one.
 void func_088B4878(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0x28u);
@@ -703,9 +674,6 @@ void func_08AC8948(Runtime &rt, AllegrexContext &ctx) {
 SHAPE5(0x0887AE38u, func_0887AE38, Word);
 SHAPE5(0x0887C5ACu, func_0887C5AC, Word);
 SHAPE5(0x08887000u, func_08887000, Word);
-SHAPE5(0x0889FDC4u, func_0889FDC4, Word);
-SHAPE5(0x088A0258u, func_088A0258, Word);
-SHAPE5(0x088A1308u, func_088A1308, Word);
 SHAPE5(0x088B19BCu, func_088B19BC, Word);
 SHAPE5(0x088B44F4u, func_088B44F4, Word);
 SHAPE5(0x088B4860u, func_088B4860, Void);

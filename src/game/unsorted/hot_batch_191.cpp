@@ -153,28 +153,6 @@ void func_08C30D44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     construct_copies(rt, ctx, 0x08B88F44u, 4u);
 }
-void func_08880980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 holder = object + 0xCu;
-    put(rt, object, 0x08CC12A0u);
-    const u32 owner = word(rt, holder + 0x4u);
-    ctx.gpr[4] = owner;
-    ctx.gpr[3] = owner;
-    if (owner != 0u) {
-        // v1 = the owner's vtable, v0 = its first slot, as the asm leaves them for the call
-        const u32 vtable = word(rt, owner);
-        const u32 release = word(rt, vtable);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = release;
-        call_set(rt, ctx, release, {owner, word(rt, object + 0xCu)});
-        put(rt, object + 0xCu, 0u);
-        put(rt, holder + 0x4u, 0u);
-    }
-    put(rt, object, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-}
 // 0x08BBB0DC (a0 = the object): the same destructor shape with its owner pair at +0x08 / +0x0C and the base vtable 0x08CBF518.
 void func_08BBB0DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
@@ -1253,7 +1231,6 @@ HOT191(0x08C123F0u, func_08C123F0, Word);
 HOT191(0x08C1251Cu, func_08C1251C, Word);
 HOT191(0x08C25104u, func_08C25104, Word);
 HOT191(0x08C30D44u, func_08C30D44, Word);
-HOT191(0x08880980u, func_08880980, Word);
 HOT191(0x08BBB0DCu, func_08BBB0DC, Word);
 HOT191(0x08A81838u, func_08A81838, Word);
 HOT191(0x08A81E4Cu, func_08A81E4C, Word);

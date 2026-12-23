@@ -471,24 +471,6 @@ void func_08866CB0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Forwards to the object at +0xC, when there is one.
-void func_088A9180(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x0895534Cu, {object});
-}
-
-// Forwards to the object at +0xC, when there is one.
-void func_088A91D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955540u, {object});
-}
-
-// Forwards to the object at +0xC, when there is one.
 void func_088A9504(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0xCu);
     ctx.gpr[2] = 1u;
@@ -682,8 +664,6 @@ SHAPE34(0x08C70A34u, func_08C70A34, Word);
 SHAPE34(0x08C73758u, func_08C73758, Word);
 SHAPE34(0x08C73F64u, func_08C73F64, Word);
 SHAPE34(0x08866CB0u, func_08866CB0, Word);
-SHAPE34(0x088A9180u, func_088A9180, Word);
-SHAPE34(0x088A91D4u, func_088A91D4, Word);
 SHAPE34(0x088A9504u, func_088A9504, Word);
 SHAPE34(0x088CE3CCu, func_088CE3CC, DoubleWord);
 SHAPE34(0x088CE50Cu, func_088CE50C, DoubleWord);

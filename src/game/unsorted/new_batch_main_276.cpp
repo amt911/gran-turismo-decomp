@@ -943,52 +943,6 @@ using s32 = std::int32_t;
 // --- the attribute accessors (one per field) ---
 
 
-// 0x088BC21C (a0 = object): a countdown kept at +0xA3 of the state the object points at in +0x24. While the object's
-// +0x2C is flagged odd, the count grows by one up to 180 when the squared distance between its (+0x14, +0x1C) and the
-// (+0x10, +0x14) of the object at self + 8 reaches 10000, and shrinks by one below that; the other paths borrow from
-// the count, dropping it to zero below. Three early exits zero the count, and the function ends in 0x088BB5A0(state)
-// (a jump, so ra is the caller's) whenever the count was already zero or just reached it. The asm also leaves
-// v1 = self, a1 = the flagged object and a2 = self + 4 as the function returns; the tail callee reads only a0.
-void func_088BC21C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 state = word(rt, self + 0x24u);
-    const u32 object = word(rt, self + 0x2Cu);
-    ctx.gpr[3] = self;
-    ctx.gpr[5] = object;
-    ctx.gpr[6] = self + 4u;
-    if (rt.memory().load8(state + 0xFu) != 0u || rt.memory().load8(state + 0x6Du) != 0u ||
-        rt.memory().load8(state + 0x6Eu) >= 0x3Cu) {
-        rt.memory().store8(state + 0xA3u, 0u);
-        tail_call(ctx, 0x088BB5A0u, {state});
-        return;
-    }
-    if ((word(rt, object) & 1u) != 0u) {
-        const u32 other = word(rt, self + 8u);
-        const float along = float_at(rt, object + 0x1Cu) + float_at(rt, other + 0x14u);
-        const float across = float_at(rt, object + 0x14u) - float_at(rt, other + 0x10u);
-        const float along2 = along * along;
-        const float across2 = across * across;
-        const float reached = 10000.0f;
-        if (reached <= across2 + along2) {
-            const u32 count = rt.memory().load8(state + 0xA3u);
-            if (count >= 180u) {
-                ctx.gpr[2] = count;
-                return;
-            }
-            ctx.gpr[2] = count + 1u;
-            rt.memory().store8(state + 0xA3u, static_cast<std::uint8_t>(count + 1u));
-            return;
-        }
-    }
-    const u32 count = rt.memory().load8(state + 0xA3u);
-    ctx.gpr[2] = count != 0u ? count - 1u : 0u;
-    if (count != 0u) {
-        rt.memory().store8(state + 0xA3u, static_cast<std::uint8_t>(count - 1u));
-        if (count != 1u) return;
-    }
-    tail_call(ctx, 0x088BB5A0u, {state});
-}
-
 // 0x08AC30B4 (a0 = the queue object): a queue of 64 u16 values at +0xD2C with its head at +0xCA0 and its length at
 // +0xCA4, fed from the session value at +0xC9C. The length first drops to half the session value when that is smaller
 // (the asm stores it back unconditionally), then 0x08B1EFBC(self + 0x14, 0.0f, (float)session) — the random state's
@@ -1033,7 +987,6 @@ void func_08AC30B4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW191(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_191::name, gt::ReturnKind::kind)
-NEW191(0x088BC21Cu, func_088BC21C, Word);
 NEW191(0x08AC30B4u, func_08AC30B4, Word);
 
 // ---- from main-session batch 192 (draft 25e434f47d76911a1c500055a3433f47e980d5d6) ----

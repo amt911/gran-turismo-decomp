@@ -162,7 +162,6 @@ void func_088A60C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_088A6184(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08936268u, {selected_record(rt, ctx.gpr[4])});
 }
-void func_088A78B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4]); G[5] = word(rt, G[5]); call_with(rt, ctx, 0x088A76F8u, 0x10u); }
 void func_088B13A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     forward_to_virtual(rt, ctx);
 }
@@ -360,7 +359,6 @@ HOT172(0x088A6088u, func_088A6088, Word);
 HOT172(0x088A60A8u, func_088A60A8, Word);
 HOT172(0x088A60C8u, func_088A60C8, Word);
 HOT172(0x088A6184u, func_088A6184, Word);
-HOT172(0x088A78B4u, func_088A78B4, Word);
 HOT172(0x088B13A4u, func_088B13A4, Word);
 HOT172(0x08AC0EE8u, func_08AC0EE8, Word);
 HOT172(0x08BAA544u, func_08BAA544, Word);

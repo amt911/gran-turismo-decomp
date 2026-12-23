@@ -178,16 +178,6 @@ void func_08B58464(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Checks the four-character magic (byte-swapped word 0x4D4E504C) at the pointer from func_08894B68, then the 0x64 at +4.
-void func_08895580(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 p = call(rt, ctx, 0x08894B68u, {ctx.gpr[4]});
-    u32 result = 0u;
-    if (bswap32(word(rt, p)) == 0x4D4E504Cu && bswap32(word(rt, p + 4u)) == 0x64u) result = 1u;
-    ctx.gpr[5] = result;
-    ctx.gpr[2] = result;
-}
-
 // Stores the vtable 0x08CC3348 at *this, then (if +4 is set) the child gets vtable 0x08CC33A8 and func_08B64654 on it;
 // finally *this gets the vtable 0x08CC33C0, which is the result.
 void func_088C63A8(Runtime &rt, AllegrexContext &ctx) {
@@ -342,23 +332,6 @@ void func_088A75A0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// With a non-null object in a1, its vtable slot 0x24 answers a pointer; that pointer's word +0x20 is the tail call's
-// argument, with (this + 4, 0x4000) and the target func_08AF1DE0. A null answer returns 0.
-void func_088B18D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 obj = ctx.gpr[5];
-    if (obj == 0u) return;  // the asm returns with the entry v0
-    u32 answer;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        answer = call_indirect(rt, ctx, word(rt, word(rt, obj) + 0x24u), {obj});
-        ctx.gpr[5] = self + 4u;
-    }
-    ctx.gpr[2] = answer;
-    if (answer == 0u) return;
-    tail_call(ctx, 0x08AF1DE0u, {word(rt, answer + 0x20u), self + 4u, 0x4000u});
-}
-
 // The halfword at (this->+0x140 + 2 * index) when index < func_088D9F80(this) (signed), else -1; index < 0 gives -1.
 void func_088DB1B0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -493,7 +466,6 @@ NEW1569(0x08ADC17Cu, func_08ADC17C, Word);
 NEW1569(0x08B20878u, func_08B20878, Word);
 NEW1569(0x08B3EB30u, func_08B3EB30, Word);
 NEW1569(0x08B58464u, func_08B58464, Word);
-NEW1569(0x08895580u, func_08895580, Word);
 NEW1569(0x088C63A8u, func_088C63A8, Word);
 NEW1569(0x088C6354u, func_088C6354, Word);
 NEW1569(0x08AB859Cu, func_08AB859C, Word);
@@ -503,7 +475,6 @@ NEW1569(0x08B1CC6Cu, func_08B1CC6C, Word);
 NEW1569(0x08B3E5A4u, func_08B3E5A4, Word);
 NEW1569(0x08B401DCu, func_08B401DC, Word);
 NEW1569(0x088A75A0u, func_088A75A0, Word);
-NEW1569(0x088B18D8u, func_088B18D8, Word);
 NEW1569(0x088DB1B0u, func_088DB1B0, Word);
 NEW1569(0x088FBC40u, func_088FBC40, Word);
 NEW1569(0x08940154u, func_08940154, Word);

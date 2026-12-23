@@ -46,71 +46,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 scratch) 
 // Picks the largest positive of `count` floats, notifies a change of the best index, then drives the object's three
 // virtuals with it.
 
-// Whether `point` lies, on all three axes, inside the box `centre` +- `extent` after moving it into the object's frame.
-void func_0889DEE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 point = ctx.gpr[5];
-    const u32 centre = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 rotation = frame.at(0u);
-    const u32 box_centre = frame.at(0x0Cu);
-    const u32 box_extent = frame.at(0x18u);
-    const u32 offset = frame.at(0x24u);
-
-    // The prologue's saves of ra and s5..s0: a pointer read below may land on these slots.
-    put(rt, frame.at(0x58u), ctx.gpr[31]);
-    for (u32 saved = 0u; saved < 6u; ++saved) put(rt, frame.at(0x54u - saved * 4u), ctx.gpr[21u - saved]);
-
-    u32 table = word(rt, self);
-    u32 method = word(rt, table + 0x14u);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = method;
-    call_set(rt, ctx, method, {self, offset});
-    table = word(rt, self);
-    method = word(rt, table + 0x10u);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = method;
-    call_set(rt, ctx, method, {self, rotation});
-
-    // neg.s flips the sign bit only (NaNs keep their payload).
-    const float x = std::bit_cast<float>(word(rt, offset) ^ 0x80000000u);
-    const float y = std::bit_cast<float>(word(rt, offset + 4u) ^ 0x80000000u);
-    const float z = std::bit_cast<float>(word(rt, offset + 8u) ^ 0x80000000u);
-    put_float(rt, offset, x);
-    put_float(rt, offset + 4u, y);
-    put_float(rt, offset + 8u, z);
-    ctx.fpr[2] = x;
-    ctx.fpr[1] = y;
-    ctx.fpr[0] = z;
-    call_set(rt, ctx, 0x08B4AA68u, {point, point, rotation});
-    call_set(rt, ctx, 0x08B4BAA8u, {offset, point});
-    table = word(rt, self);
-    method = word(rt, table + 0x2Cu);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    call_set(rt, ctx, method, {self, box_centre, box_extent});
-
-    u32 inside = 1u;
-    ctx.gpr[3] = 3u;
-    for (u32 axis = 0u; axis < 12u; axis += 4u) {
-        const float middle = float_at(rt, centre + axis);
-        const float low = float_at(rt, box_centre + axis) - middle;
-        const float value = float_at(rt, point + axis);
-        ctx.fpr[0] = low;
-        if (value < low) {
-            inside = 0u;
-            break;
-        }
-        const float high = middle + float_at(rt, box_extent + axis);
-        ctx.fpr[0] = high;
-        if (high < value) {
-            inside = 0u;
-            break;
-        }
-    }
-    ctx.gpr[2] = inside;
-}
-
 // Builds a 0x18-byte node holding a copy of the name and of the word array of a temporary, links it into the list at
 // self+list_offset and notifies it. The two functions below differ only in that offset.
 void append_node(Runtime &rt, AllegrexContext &ctx, u32 list_offset) {
@@ -178,4 +113,3 @@ void append_node(Runtime &rt, AllegrexContext &ctx, u32 list_offset) {
 } // namespace gt::game
 
 #define NEW3572(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3572_f1::name, gt::ReturnKind::kind)
-NEW3572(0x0889DEE4u, func_0889DEE4, Word);

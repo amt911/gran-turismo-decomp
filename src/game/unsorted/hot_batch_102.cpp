@@ -106,12 +106,6 @@ void func_08B207A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B20760u, {});
 }
 
-// func_08891C54(pointer = a0): a0 = *a0 (the word load sits in the delay slot of the j), then the tail jump func_08891BF8. v0 untouched.
-void func_08891C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[4] = word(rt, ctx.gpr[4]);
-    tail_call(ctx, 0x08891BF8u, {});
-}
-
 // The two list walkers: the head of a singly linked list lives in a static word; every node's second word is a pointer to a vtable whose slot 8 is called with a0 = 0 (and v1 = the vtable, v0 = the slot's function), then the next node is node[0]. v0 ends as the last call's answer (the lui of the address pair when the list is empty), a0 = 0 after a call.
 inline void walk_list_calling_slot_8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t head_address) {
     ctx.gpr[2] = lui_of(head_address);
@@ -233,39 +227,6 @@ void func_089191DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
         put8(rt, 0x08CF212Cu, 1u);
     }
-}
-
-// func_088BBA00(a0, owner = a1): s1 = owner[0x24] (a block with two floats at +0x58 and +0x5C), s0 = owner[0x1C] (an object). When 5.0 < block[0x58] the object's virtual slot 0x28 is called with (a0), then again with the answer; the second answer replaces the first when it is not negative (s2); the same for slot 0x2C and block[0x5C] (s3). Both start at -1. Then byte block[0x13] picks the result: 1 -> s2 when not negative; 2 -> s3 when not negative; otherwise s2 (not negative, block byte[0x96] != 3 and block byte[0x12] != 2) or s3 (not negative, block byte[0x96] != 4 and block byte[0x12] != 1) or -1.
-// Branches the routes do not take (checked against the asm by hand): a second slot answer that is not negative, the s3 results and every result selection except the first (the kind-1 test with s2 >= 0 ran); the -1 results.
-void func_088BBA00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t argument = ctx.gpr[4], owner = ctx.gpr[5];
-    const std::uint32_t block = word(rt, owner + 0x24u);
-    const std::uint32_t object = word(rt, owner + 0x1Cu);
-    std::int32_t s2 = -1, s3 = -1;
-    if (5.0f < float_at(rt, block + 0x58u)) {
-        s2 = signed_of(call_virtual(rt, ctx, object, 0x28u, {object, argument}));
-        const std::int32_t again = signed_of(call_virtual(rt, ctx, object, 0x28u, {object, static_cast<std::uint32_t>(s2)}));
-        if (again >= 0) s2 = again;
-    }
-    if (5.0f < float_at(rt, block + 0x5Cu)) {
-        s3 = signed_of(call_virtual(rt, ctx, object, 0x2Cu, {object, argument}));
-        const std::int32_t again = signed_of(call_virtual(rt, ctx, object, 0x2Cu, {object, static_cast<std::uint32_t>(s3)}));
-        if (again >= 0) s3 = again;
-    }
-    const auto finish = [&](std::int32_t value) { ctx.gpr[2] = static_cast<std::uint32_t>(value); };
-    const std::uint32_t kind = byte_u(rt, block + 0x13u);
-    if (kind == 1u) {
-        if (s2 >= 0) return finish(s2);
-    } else {
-        ctx.gpr[4] = 2u;
-        if (kind == 2u && s3 >= 0) return finish(s3);
-        if (s2 >= 0 && sext8(byte_u(rt, block + 0x96u)) != 3u && byte_u(rt, block + 0x12u) != 2u) return finish(s2);
-    }
-    if (s3 < 0) return finish(-1);
-    if (sext8(byte_u(rt, block + 0x96u)) == 4u) return finish(-1);
-    if (byte_u(rt, block + 0x12u) != 1u) return finish(s3);
-    finish(-1);
 }
 
 // A counted-pointer slot assigned: when `replacement` differs from `previous` (the value read before), its count at +4 goes up (v1 = the address, v0 = 1), the block that was in the slot (when not null) is counted down at +4 (not 1: done) and, if that reached zero, destroyed through virtual slot 8 and counted down at +8 (reaching zero: virtual slot 0xC), then the slot gets the replacement.
@@ -1293,24 +1254,6 @@ void func_08C0A8A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// func_08820C0C(a0, count = a1, source = a2): count below 2 returns (v0 = 1). Otherwise func_089AB370(sp, source), func_08820A54(*(sp)), func_08969244(sp + 4, source + 4), func_08820B68(*(sp + 4)), func_08B0ABC0(func_08B0979C(), 0x08820DF8, 0) and the two frame objects are ended with func_08A5B9EC (sp + 4, then sp).
-// Branches the routes do not take (checked against the asm by hand): count < 2 (the early return).
-void func_08820C0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20);
-    const std::uint32_t count = ctx.gpr[5], source = ctx.gpr[6];
-    ctx.gpr[2] = signed_of(count) < 2 ? 1u : 0u;
-    ctx.gpr[5] = source;
-    if (signed_of(count) < 2) return;
-    (void)call_set(rt, ctx, 0x089AB370u, {frame.at(0u), source});
-    (void)call_set(rt, ctx, 0x08820A54u, {word(rt, frame.at(0u))});
-    (void)call_set(rt, ctx, 0x08969244u, {frame.at(4u), source + 4u});
-    (void)call_set(rt, ctx, 0x08820B68u, {word(rt, frame.at(4u))});
-    const std::uint32_t made = call_set(rt, ctx, 0x08B0979Cu, {});
-    (void)call_set(rt, ctx, 0x08B0ABC0u, {made, 0x08820DF8u, 0u});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // func_08B7771C(size = a0): a bump allocator over a block the first call obtains (the words 0x08D72D00 base, 0x08D72CFC cursor, 0x08D72D04 end, 0x08D72D08 the block id). With no base yet: the id comes from the import func_08C7A968(2, 0x08C96BCC, 3, 0x10000, 0x1000), is stored, and when positive func_08C7A970(id) gives the start, so base = cursor = start and end = start + 0x10000 (the other arm of the original's first test is a null weak symbol and never taken). Then v0 = the old cursor and cursor += size, or -1 when there is no base, the new cursor falls below the base or goes past the end.
 void func_08B7771C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x10u);
@@ -1348,7 +1291,6 @@ void func_08B7771C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // HOT102REGS
 HOT102(0x08B207A4u, func_08B207A4, Word);
-HOT102(0x08891C54u, func_08891C54, Word);
 HOT102(0x08C4CB24u, func_08C4CB24, Word);
 HOT102(0x08C4CADCu, func_08C4CADC, Word);
 // HOT102(0x0888879Cu, func_0888879C, Word);  // HOT102: writes memory but no compared case changed it (18 sampled cases and a dense race run of 3,000 cases, all equal, none with the first block counted down: every holder[4] was empty)
@@ -1356,7 +1298,6 @@ HOT102(0x08C4CADCu, func_08C4CADC, Word);
 HOT102(0x089D5690u, func_089D5690, Word);
 HOT102(0x0890778Cu, func_0890778C, Word);
 HOT102(0x089191DCu, func_089191DC, Word);
-HOT102(0x088BBA00u, func_088BBA00, Word);
 HOT102(0x088AAAE8u, func_088AAAE8, Word);
 HOT102(0x088AAC74u, func_088AAC74, Word);
 // HOT102(0x08B6C020u, func_08B6C020, Float);  // HOT102: compared 0 in every run: the routes never call it (calls 0 on all five)
@@ -1388,5 +1329,4 @@ HOT102(0x08825B74u, func_08825B74, Word);
 HOT102(0x08BC6550u, func_08BC6550, Word);
 HOT102(0x08C0A8A0u, func_08C0A8A0, Word);
 // HOT102(0x0885E940u, func_0885E940, Word);  // HOT102: compared 0 in every run: its one case is not comparable (the start-up chain reaches an sce* import that blocks)
-HOT102(0x08820C0Cu, func_08820C0C, Word);
 HOT102(0x08B7771Cu, func_08B7771C, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")

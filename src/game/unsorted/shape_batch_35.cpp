@@ -210,17 +210,6 @@ void func_08864718(Runtime &rt, AllegrexContext &ctx) {
     const u32 second = word(rt, self + 0x70u);
     gt::tail_call(ctx, 0x08863D8Cu, {self, index, first * index, second, index * third, fourth});
 }
-// Forwards to the object held by the owner at a0+0xC, or returns 0.
-void func_08881FCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[5] = owner;
-    ctx.gpr[2] = 0u;
-    const u32 object = word(rt, owner + 0x4Cu);
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    gt::tail_call(ctx, 0x0889DD6Cu, {object, owner});
-}
 // Copies an RGB triple from a0+0x64 into a1 with alpha 0.
 void func_0889D30C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -597,7 +586,6 @@ SHAPE35(0x08C55788u, func_08C55788, Word);
 SHAPE35(0x08C55DD0u, func_08C55DD0, Word);
 SHAPE35(0x08C75580u, func_08C75580, Word);
 SHAPE35(0x08864718u, func_08864718, Word);
-SHAPE35(0x08881FCCu, func_08881FCC, Word);
 SHAPE35(0x0889D30Cu, func_0889D30C, Word);
 SHAPE35(0x088CB3F0u, func_088CB3F0, DoubleWord);
 SHAPE35(0x088D9F88u, func_088D9F88, Word);

@@ -394,35 +394,7 @@ void func_08938638(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 void func_0880AE0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[4] = frame.at(0u); call_here(rt, ctx, 0x0880AD24u); G[4] = 0x08C98334u; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = word(rt, G[16] + 0xE8u); call_here(rt, ctx, 0x0880AA94u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
-// (a0 - a1) / (a2 - a3) as a float, where the numerator is the (a0 - a1) - a3 or (a0 - a1) + a3 that the sign of a0 - a1
-// selects (0 when the selected one is on the other side of zero).
-void func_0887BF80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 x = ctx.gpr[4] - ctx.gpr[5];
-    const u32 low = x - ctx.gpr[7];
-    const u32 high = x + ctx.gpr[7];
-    float numerator = 0.0f;
-    if (static_cast<s32>(x) > 0) {
-        if (static_cast<s32>(low) >= 0) numerator = static_cast<float>(static_cast<s32>(low));
-    } else if (static_cast<s32>(high) <= 0) {
-        numerator = static_cast<float>(static_cast<s32>(high));
-    }
-    ctx.gpr[6] -= ctx.gpr[7];
-    ctx.gpr[4] = x;
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-    ctx.fpr[2] = numerator;
-    ctx.fpr[0] = numerator / static_cast<float>(static_cast<s32>(ctx.gpr[6]));
-}
 void func_088B160C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CC3050u; G[3] = 5u; G[7] = word(rt, G[4]); put(rt, frame.at(8u), G[5]); G[8] = G[4]; G[6] = frame.at(0u); put(rt, frame.at(4u), 5u); G[4] = G[7]; put(rt, frame.at(0u), G[2]); G[3] = word(rt, G[7]); G[2] = word(rt, G[3] + 0x30u); G[5] = word(rt, G[8] + 4u); call_here(rt, ctx, G[2]); }
-// The signed byte at a0 + 1 as a float, times 0.01, plus 1.0 and not below 0.1, times f12.
-void func_088BD23C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 value = sext(load8(ctx.gpr[4] + 1u), 8u);
-    ctx.gpr[4] = value;
-    const float scaled = psp_mul(static_cast<float>(static_cast<s32>(value)), std::bit_cast<float>(0x3C23D70Au)) + 1.0f;
-    const float floor_value = std::bit_cast<float>(0x3DCCCCCDu);
-    ctx.fpr[0] = psp_mul(scaled < floor_value ? floor_value : scaled, ctx.fpr[12]);
-}
 void func_088CF4AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[1] = float_at(rt, G[4] + 0x2Cu); G[1] = 0x3F800000u; ctx.fpr[2] = 1.0f; if (!(ctx.fpr[12] <= ctx.fpr[1])) { ctx.fpr[0] = float_at(rt, G[4] + 0x30u); ctx.fpr[2] = 0.0f; const bool past = ctx.fpr[0] <= ctx.fpr[12]; ctx.fpr[1] = ctx.fpr[0] - ctx.fpr[1]; ctx.fpr[12] = ctx.fpr[0] - ctx.fpr[12]; if (!past) { ctx.fpr[0] = 1.0f; ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[1]; ctx.fpr[2] = psp_mul(ctx.fpr[12], ctx.fpr[0]); } } ctx.fpr[0] = ctx.fpr[2]; }
 // 0 when word(a0 + 0xC0) < word(a0 + 0x64) (signed); otherwise word(a0 + 0xB8) as a float times the float result of
 // 0x088CF8B0, truncated toward zero. f20 is the caller's and comes back unchanged.
@@ -1368,7 +1340,6 @@ void func_08C78310(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 HOT184(0x08805BC0u, func_08805BC0, Word);
 HOT184(0x08809574u, func_08809574, Word);
 // HOT184(0x0880AE0Cu, func_0880AE0C, Word);  // no comparable synthetic case yet
-HOT184(0x0887BF80u, func_0887BF80, Float);
 HOT184(0x0887C89Cu, func_0887C89C, Word);
 HOT184(0x0887D034u, func_0887D034, Word);
 HOT184(0x0887D0A8u, func_0887D0A8, Word);
@@ -1376,7 +1347,6 @@ HOT184(0x088A4218u, func_088A4218, Word);
 HOT184(0x088A444Cu, func_088A444C, Word);
 HOT184(0x088A7398u, func_088A7398, Word);
 // HOT184(0x088B160Cu, func_088B160C, Word);  // no comparable synthetic case yet
-HOT184(0x088BD23Cu, func_088BD23C, Float);
 HOT184(0x088CF4ACu, func_088CF4AC, Float);
 HOT184(0x088CF978u, func_088CF978, Word);
 HOT184(0x088D0A14u, func_088D0A14, Word);

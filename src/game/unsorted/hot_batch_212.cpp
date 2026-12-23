@@ -331,27 +331,6 @@ void func_08AB1598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Opens the object at a0 with the flag a2 and the names of a1 (see open_entry).
 void func_08C5D104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { G[2] = 0x08CE0000u; GuestFrame frame(ctx, 0x20u); G[6] = G[6] != 0u ? 1u : 0u; G[2] = 0x08CDB798u; G[17] = G[5]; G[5] = 0u; G[16] = G[4]; put(rt, G[4] + 4u, G[6]); put(rt, G[4], G[2]); put(rt, G[4] + 8u, 0u); call_here(rt, ctx, 0x08B60DB8u); G[2] = 0x08CDB930u; G[5] = 0x08CB0000u; put(rt, G[16], G[2]); G[5] = 0x08CB57E4u; G[4] = G[17]; call_here(rt, ctx, 0x08B35FD8u); G[5] = 0x08CB0000u; if (G[2] != 0u) { G[5] = 0x08CB57E8u; G[4] = G[17]; call_here(rt, ctx, 0x08B35FD8u); if (G[2] != 0u) { G[5] = G[17]; G[4] = frame.at(0u); G[6] = 0u; call_here(rt, ctx, 0x08B61B90u); G[4] = G[16]; G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08B60DB8u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B61BC8u); } } } G[16] = s0; G[17] = s1; }
-// Copies the 0x38-byte table at 0x08C89898 into the frame, then asks 0x08B7B8C4 whether a0 matches each of its first 14
-// words in turn (the word is the second argument). v0 is the index of the first match, or -1 when none matches.
-void func_088818A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 self = G[4];
-    const u32 table = 0x08C89898u;
-    for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(rt, frame.at(offset), word(rt, table + offset));
-    for (u32 index = 0u;; ++index) {
-        G[4] = self;
-        G[5] = word(rt, frame.at(index * 4u));
-        call_here(rt, ctx, 0x08B7B8C4u);
-        if (G[2] == 0u) {
-            G[2] = index;
-            break;
-        }
-        if (index + 1u == 14u) {
-            G[2] = 0xFFFFFFFFu;
-            break;
-        }
-    }
-}
 // Copies a record: the record is the word at a0; its first word, byte-swapped, goes to a1, and its +4 word to a1 + 4 is not
 // copied. The byte at +8 (signed) picks the block: base = record + (b * 512 - b * 128 + 0x30). Then 0x180 bytes from
 // base + 8 go to a1 + 4 in 16-byte blocks; with either address unaligned, each word is stored byte by byte (little endian).
@@ -602,7 +581,6 @@ HOT212(0x08A975C8u, func_08A975C8, Word);
 HOT212(0x08AAFE14u, func_08AAFE14, Word);
 HOT212(0x08AB1598u, func_08AB1598, Word);
 // HOT212(0x08C5D104u, func_08C5D104, Word);  // no comparable synthetic case yet
-HOT212(0x088818A0u, func_088818A0, Word);
 HOT212(0x088A748Cu, func_088A748C, Word);
 HOT212(0x088AB4A4u, func_088AB4A4, Word);
 HOT212(0x088BC000u, func_088BC000, Word);

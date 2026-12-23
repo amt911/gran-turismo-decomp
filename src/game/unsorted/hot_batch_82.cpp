@@ -732,14 +732,6 @@ void func_08B7684C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[7] = 0u;
     tail_call(ctx, 0x08B767D0u, {ctx.gpr[4], ctx.gpr[5], 0u, 0u});
 }
-// func_08876B5C with other constants:
-void func_0881FAEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0u;
-    tail_call(ctx, 0x0881F5CCu, {ctx.gpr[4], ctx.gpr[5], 0u, 0u});
-}
-
 // func_08B3F75C(object, a1): clears a record in the asm's order (words 4 and 8 and 0xC of the sub-record at +0x10, the bytes at +0x20 .. +0x23, the words 0..0xC and 0x28) and sets
 // object[9] = 4, object[0xB] = a1; the tail call is func_08B3EBFC(object, a1, object + 0x10, object + 0x20).
 void func_08B3F75C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1215,7 +1207,6 @@ HOT82(0x08BEDE74u, func_08BEDE74, Word);
 HOT82(0x08B89DD4u, func_08B89DD4, Word);
 HOT82(0x08B89CD4u, func_08B89CD4, Word);
 HOT82(0x08B7684Cu, func_08B7684C, Word);
-HOT82(0x0881FAECu, func_0881FAEC, Word);
 HOT82(0x08B3F75Cu, func_08B3F75C, Word);
 HOT82(0x08B3F710u, func_08B3F710, Word);
 HOT82(0x089455E0u, func_089455E0, Word);

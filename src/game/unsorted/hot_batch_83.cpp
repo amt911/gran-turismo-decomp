@@ -339,59 +339,6 @@ void func_08C3C6D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = 0x08B10590u;
 }
 
-// func_088A8B14(this, a1, a2, f12): this[0] = D_08CC2C68; the two pointers swap roles when the first is 0 (a3 = a1 or a2, a2 = a2 or a1 when a2 is 0); this[0x18] = a2 + 0xAC (0 for a null a2),
-// this[4] = a3, this[0xC] = 1.0f - f12, this[0x10] = f12, this[0x14] = D_08CC4110, this[8] = a2. v0 = D_08CC4110, v1 = this[0x18].
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a1 == 0 (a3 takes a2), a2 == 0 (a2 takes a1) and a null final a2 (this[0x18] = 0).
-void func_088A8B14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
-    std::uint32_t a2 = ctx.gpr[6];
-    const float f12 = ctx.fpr[12];
-    const float complement = 1.0f - f12;
-    ctx.fpr[0] = complement;
-    std::uint32_t a3 = a1;
-    if (a1 == 0u) a3 = a2;
-    const std::uint32_t original = a2;
-    if (original == 0u) a2 = a1;
-    std::uint32_t v1 = a2 + 0xACu;
-    if (a2 == 0u) v1 = 0u;
-    put(rt, self, 0x08CC2C68u);
-    put(rt, self + 0x18u, v1);
-    put(rt, self + 4u, a3);
-    put_float(rt, self + 0xCu, complement);
-    put_float(rt, self + 0x10u, f12);
-    put(rt, self + 0x14u, 0x08CC4110u);
-    put(rt, self + 8u, a2);
-    ctx.gpr[7] = a3;
-    ctx.gpr[6] = a2;
-    ctx.gpr[3] = v1;
-    ctx.gpr[2] = 0x08CC4110u;
-}
-// func_088A8B14 with other constants:
-void func_088A8AC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
-    std::uint32_t a2 = ctx.gpr[6];
-    const float f12 = ctx.fpr[12];
-    const float complement = 1.0f - f12;
-    ctx.fpr[0] = complement;
-    std::uint32_t a3 = a1;
-    if (a1 == 0u) a3 = a2;
-    const std::uint32_t original = a2;
-    if (original == 0u) a2 = a1;
-    std::uint32_t v1 = a2 + 0xACu;
-    if (a2 == 0u) v1 = 0u;
-    put(rt, self, 0x08CC2C68u);
-    put(rt, self + 0x18u, v1);
-    put(rt, self + 4u, a3);
-    put_float(rt, self + 0xCu, complement);
-    put_float(rt, self + 0x10u, f12);
-    put(rt, self + 0x14u, 0x08CC4110u);
-    put(rt, self + 8u, a2);
-    ctx.gpr[7] = a3;
-    ctx.gpr[6] = a2;
-    ctx.gpr[3] = v1;
-    ctx.gpr[2] = 0x08CC4110u;
-}
-
 // func_08C1ED14(tree, key): the lower bound in a binary tree (nodes: left +8, right +0xC, key +0x10 as signed words; root tree[8], header tree + 4): a node whose key is below *key goes right, otherwise it
 // becomes the answer and the walk goes left. v0 = the last node that went left, or the header (tree + 4) when none did.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a node whose key is not below *key (the walk goes left and the node becomes the answer): every compared walk went right at every node it visited.
@@ -564,8 +511,6 @@ HOT83(0x08B7C9E4u, func_08B7C9E4, Word);
 HOT83(0x08C30E0Cu, func_08C30E0C, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08C3C6D4u, func_08C3C6D4, Word);
-HOT83(0x088A8B14u, func_088A8B14, Word);
-HOT83(0x088A8AC4u, func_088A8AC4, Word);
 HOT83(0x08C1ED14u, func_08C1ED14, Word);
 HOT83(0x08B487B8u, func_08B487B8, Word);
 HOT83(0x08BE43E4u, func_08BE43E4, Word);

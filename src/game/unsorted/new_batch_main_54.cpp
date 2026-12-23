@@ -123,22 +123,6 @@ void func_08890B20(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = __builtin_bswap32(value);
 }
-// Copies a float and a half from a parameter block (found through *(*a0 + 0x4C8)) to a1 and a2; the block is looked up twice.
-void func_088A5A6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    u32 root = word(rt, holder);
-    u32 block = word(rt, root + 0x4C8u);
-    const float value = float_at(rt, block + 0x1B34u);
-    ctx.fpr[0] = value;
-    put_float(rt, ctx.gpr[5], value);
-    root = word(rt, holder);
-    block = word(rt, root + 0x4C8u);
-    const u32 half = half_at(rt, block + 0x1B3Au);
-    ctx.gpr[2] = root;
-    ctx.gpr[3] = block;
-    ctx.gpr[4] = half;
-    put(rt, ctx.gpr[6], half);
-}
 // Returns the int result of the callee as a float: f1 holds the integer's bits, f0 its conversion.
 void func_088D61E0(Runtime &rt, AllegrexContext &ctx) {
     u32 value;
@@ -205,7 +189,6 @@ NEW_MAIN54(0x088F5CE0u, func_088F5CE0, Word);
 NEW_MAIN54(0x088F5D00u, func_088F5D00, Word);
 NEW_MAIN54(0x0880B72Cu, func_0880B72C, Word);
 NEW_MAIN54(0x08890B20u, func_08890B20, Word);
-NEW_MAIN54(0x088A5A6Cu, func_088A5A6C, Word);
 NEW_MAIN54(0x088D61E0u, func_088D61E0, Float);
 NEW_MAIN54(0x08A68C18u, func_08A68C18, Word);
 NEW_MAIN54(0x08B8A6D8u, func_08B8A6D8, Word);
