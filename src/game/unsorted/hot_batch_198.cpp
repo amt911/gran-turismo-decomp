@@ -744,63 +744,6 @@ void func_08B181E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // three system calls (0x08C7AF50, 0x08C7AF48(0x8000, 0x11), 0x08C7AF38(0x08B322C4, 0)) must all answer non-negative;
 // the last answer is then stored at 0x08CE0C88 and v0 = 1, otherwise v0 = 0.
 void func_08B322CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08B321C8u); G[4] = 0x08D690FCu; G[3] = 0u; if (G[2] != 0u) { call_here(rt, ctx, 0x08B2EEB8u); call_here(rt, ctx, 0x08C7AF50u); G[4] = 0x8000u; G[5] = 0x11u; if (static_cast<std::int32_t>(G[2]) >= 0) { call_here(rt, ctx, 0x08C7AF48u); G[4] = 0x08B322C4u; G[5] = 0u; if (static_cast<std::int32_t>(G[2]) >= 0) { call_here(rt, ctx, 0x08C7AF38u); G[4] = G[2]; G[3] = 1u; if (static_cast<std::int32_t>(G[2]) >= 0) { G[2] = 0x08CE0000u; put(rt, 0x08CE0C88u, G[4]); } else G[3] = 0u; } } } G[2] = G[3]; } }
-// 0x08B38DF0 (a0 = self): destructor: installs 0x08CDA928 at self and 0x08CDA8F8 at +0xC, releases the members at +0x1C
-// and +0x14 (0x08C50CCC) and the counted buffer at +0x10 (0x08B60804 ... 0x08B8542C when its count ran out), then
-// installs 0x08CD9428 and tail-calls 0x08B64654(self).
-void func_08B38DF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = ctx.gpr[16];
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CDA928u);
-    ctx.gpr[4] = self + 0x1Cu;
-    call_here(rt, ctx, 0x08C50CCCu);
-    ctx.gpr[4] = self + 0x14u;
-    call_here(rt, ctx, 0x08C50CCCu);
-    const u32 buffer = word(rt, self + 0x10u);
-    put(rt, self + 0x0Cu, 0x08CDA8F8u);
-    if (buffer != 0u) {
-        const u32 references = word(rt, buffer + 4u) - 1u;
-        ctx.gpr[4] = buffer;
-        put(rt, buffer + 4u, references);
-        if (references == 0u) call_here(rt, ctx, word(rt, word(rt, buffer) + 4u));
-    }
-    put(rt, self, 0x08CD9428u);
-    ctx.gpr[4] = self;
-    ctx.gpr[16] = s0;
-    jump(ctx, 0x08B64654u);
-}
-// 0x08B3E280 (a0 = self): initialises the object: +0x10 = 1000, +0x18/+0x20 = 0, +0x1C/+0x24 = 0, the half at +0x28 = -1,
-// then clears +0, +4, +8, +0xC, +0x14, +0x15, +0x2C and +0x30 and builds the member at +0x34 (0, 0x20) with
-// 0x08B36018 before clearing +0x54, +0x58 and +0x5C.
-void func_08B3E280(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = ctx.gpr[16];
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self + 0x10u, 0x3E8u);
-    put(rt, self + 0x18u, 0u);
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x24u, 0u);
-    store16(self + 0x28u, 0xFFFFu);
-    store16(self, 0u);
-    put(rt, self + 4u, 0u);
-    store8(self + 8u, 0u);
-    put(rt, self + 0x0Cu, 0u);
-    store8(self + 0x14u, 0u);
-    store8(self + 0x15u, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    put(rt, self + 0x30u, 0u);
-    ctx.gpr[4] = self + 0x34u;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0x20u;
-    call_here(rt, ctx, 0x08B36018u);
-    put(rt, self + 0x5Cu, 0u);
-    put(rt, self + 0x54u, 0u);
-    put(rt, self + 0x58u, 0u);
-    ctx.gpr[16] = s0;
-}
 // 0x08B4CFD8 (a0 = the destination 2x2, a1 = the left matrix, a2 = the right matrix; each as +0, +4, +8, +0xC):
 // dst = left * right, row by row, the inputs re-read for every element (they may alias the destination); f0 = dst +0xC.
 void func_08B4CFD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1162,8 +1105,6 @@ HOT198(0x08AF4930u, func_08AF4930, Float);
 // HOT198(0x08B1815Cu, func_08B1815C, Word);  // no comparable synthetic case yet
 // HOT198(0x08B181E0u, func_08B181E0, Word);  // no comparable synthetic case yet
 // HOT198(0x08B322CCu, func_08B322CC, Word);  // no comparable synthetic case yet
-HOT198(0x08B38DF0u, func_08B38DF0, Word);
-HOT198(0x08B3E280u, func_08B3E280, Word);
 HOT198(0x08B4CFD8u, func_08B4CFD8, Word);
 HOT198(0x08B553F8u, func_08B553F8, Word);
 HOT198(0x08B664A0u, func_08B664A0, Float);

@@ -3210,12 +3210,6 @@ void func_08B174C8(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B17450u, {});
 }
 
-// Stores the third argument through the fifth and answers 3.
-void func_08B6467C(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x3u;
-    put(rt, ctx.gpr[8], ctx.gpr[6]);
-}
-
 // Copies a word from the third argument to the second.
 void func_08B9B4F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = word(rt, ctx.gpr[6]);
@@ -3960,7 +3954,6 @@ SHAPE1(0x08B10930u, func_08B10930, Word);
 SHAPE1(0x08B17444u, func_08B17444, Word);
 SHAPE1(0x08977E70u, func_08977E70, Word);
 SHAPE1(0x08B174C8u, func_08B174C8, Word);
-SHAPE1(0x08B6467Cu, func_08B6467C, Word);
 SHAPE1(0x08B9B4F4u, func_08B9B4F4, Word);
 SHAPE1(0x08B9B538u, func_08B9B538, Word);
 SHAPE1(0x08B9B6D4u, func_08B9B6D4, Word);

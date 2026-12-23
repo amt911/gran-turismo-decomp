@@ -302,19 +302,6 @@ void func_08B52DA0(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B54E98u, {0x08D695C8u, 0x200u});
 }
 
-// Fills two output words and returns 3.
-void func_08B6466C(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 3u;
-    put(rt, ctx.gpr[8], ctx.gpr[6]);
-    put(rt, ctx.gpr[11], ctx.gpr[9]);
-}
-// func_08B6466C with other constants:
-void func_08B64688(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 3u;
-    put(rt, ctx.gpr[8], ctx.gpr[6]);
-    put(rt, ctx.gpr[11], ctx.gpr[9]);
-}
-
 // Clears two words and returns the object.
 void func_08B8ED64(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1142,8 +1129,6 @@ SHAPE3(0x08B54F34u, func_08B54F34, Word);
 SHAPE3(0x08B54F44u, func_08B54F44, Word);
 SHAPE3(0x08B5A2E8u, func_08B5A2E8, Word);
 SHAPE3(0x08B52DA0u, func_08B52DA0, Word);
-SHAPE3(0x08B6466Cu, func_08B6466C, Word);
-SHAPE3(0x08B64688u, func_08B64688, Word);
 SHAPE3(0x08B8ED64u, func_08B8ED64, Word);
 SHAPE3(0x08B8ED74u, func_08B8ED74, Word);
 SHAPE3(0x08B97488u, func_08B97488, Word);

@@ -178,23 +178,6 @@ void func_08B8FF64(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B35254u, {object});
 }
 
-// 0x08B468BC: jal 0x08B46880(this); v0 = 0x08C7AED0(0x08B46868, this); v0 < 0 gives 0, else the word at +0x4898 = v0 and 1.
-void func_08B468BC(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B46880u, {self});
-    const s32 result = static_cast<s32>(call(rt, ctx, 0x08C7AED0u, {0x08B46868u, self}));
-    u32 flag = 0u;
-    if (result >= 0) {
-        rt.memory().store32(self + 0x4898u, static_cast<u32>(result));
-        flag = 1u;
-    }
-    ctx.gpr[3] = flag;
-    ctx.gpr[2] = flag;
-}
-
 // 0x08AC1264 (a2 = 8-byte source, a3 = flag): copies the source to a stack record, zeroes four more stack words and
 // calls 0x08AC1060(a0, a1, sp, sp+8, flag & 0xFF); v0 is the callee's result.
 void func_08AC1264(Runtime &rt, AllegrexContext &ctx) {
@@ -234,7 +217,6 @@ NEWM(0x08A5F4C0u, func_08A5F4C0, Word);
 NEWM(0x08AAFCC0u, func_08AAFCC0, Word);
 NEWM(0x08A72E00u, func_08A72E00, Word);
 NEWM(0x08B8FF64u, func_08B8FF64, Word);
-NEWM(0x08B468BCu, func_08B468BC, Word);
 NEWM(0x08ACC13Cu, func_08ACC13C, Word);
 NEWM(0x08ACB5BCu, func_08ACB5BC, Word);
 NEWM(0x08ACC9D0u, func_08ACC9D0, Word);

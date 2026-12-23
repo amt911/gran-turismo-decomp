@@ -90,44 +90,6 @@ u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08B469E0 (a0 = the object): stores 0x08CDAAB8 at +0 and calls 0x08B46880(object); when the word at +0x489C is neither null nor
-// the address +0x494C, it spins through the asm's eight-step wait loop (v0 ends at -1, dead before the next call), then calls
-// 0x08B28DC4(object + 0x48) and tail-calls 0x08B486A8(object).
-void func_08B469E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CDAAB8u);
-    call_set(rt, ctx, 0x08B46880u, {self});
-    const u32 first = self + 0x489Cu;
-    const u32 second = self + 0x494Cu;
-    if (first != 0u && first != second) {
-        // the wait loop: v0 counts 8 down to -1, which the next call overwrites
-        u32 wait = 0x8u;
-        while (wait != 0u) wait -= 1u;
-    }
-    call_set(rt, ctx, 0x08B28DC4u, {self + 0x48u});
-    tail_call(ctx, 0x08B486A8u, {self});
-}
-// func_08B469E0 with other constants:
-void func_08B46984(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CDAAB8u);
-    call_set(rt, ctx, 0x08B46880u, {self});
-    const u32 first = self + 0x489Cu;
-    const u32 second = self + 0x494Cu;
-    if (first != 0u && first != second) {
-        // the wait loop: v0 counts 8 down to -1, which the next call overwrites
-        u32 wait = 0x8u;
-        while (wait != 0u) wait -= 1u;
-    }
-    call_set(rt, ctx, 0x08B28DC4u, {self + 0x48u});
-    tail_call(ctx, 0x08B486A8u, {self});
-}
 // 0x088D2BC8 (a0 = a pointer to a word that is an object; f12 = a float): asks 0x088DB5C4 about that object. When the answer is 0
 // the function returns that answer in v0 with the float in f0. Otherwise it asks again about the same object and tail-calls
 // 0x088FB0C8 with the second answer as a0, the float in f12 and in f0.
@@ -154,7 +116,5 @@ void func_08B48D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT262(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_262::name, gt::ReturnKind::kind)
-HOT262(0x08B469E0u, func_08B469E0, Word);
-HOT262(0x08B46984u, func_08B46984, Word);
 // HOT262(0x088D2BC8u, func_088D2BC8, Float);  // no comparable synthetic case yet
 HOT262(0x08B48D68u, func_08B48D68, Word);

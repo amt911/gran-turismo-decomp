@@ -164,53 +164,6 @@ void func_08C557CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = object;
 }
-// 0x08B42204 (a0 = the object): n = the object's virtual +0x90 result; the product of n and the half at +0x934 gives s4 = product (the result is s4 + 1).
-// The flag bytes at +0x454 + 0x400 + k are scanned for k below the word at +0x454 + 0x480. With no count the result is the product. Otherwise the
-// first k with a set flag selects the list at table[k]: each item with a non-zero word has its vtable +0x90 result compared with its signed half at
-// +0x16, and on a match the largest signed half at +0 becomes s4. The result is s4 + 1.
-void func_08B42204(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 obj = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {31u, 0x14u}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[19] = obj;
-    ctx.gpr[4] = obj;
-    call_here(rt, ctx, word(rt, word(rt, obj) + 0x90u));
-    const u32 n = ctx.gpr[2];
-    const u32 stride = load16(obj + 0x934u);
-    const u32 table = obj + 0x454u;
-    const u32 count = word(rt, table + 0x480u);
-    ctx.gpr[5] = table;
-    ctx.gpr[6] = count;
-    s32 best = static_cast<s32>(n * stride) - 1;
-    if (count != 0u) {
-        u32 index = 0u;
-        bool found = false;
-        for (; index != count; ++index) {
-            if (load8(table + 0x400u + index) != 0u) {
-                found = true;
-                break;
-            }
-        }
-        if (found) {
-            ctx.gpr[7] = index;
-            u32 item_list = word(rt, table + 4u * index);
-            while (item_list != 0u) {
-                const u32 item = word(rt, item_list);
-                if (item != 0u) {
-                    const u32 want = sext(load16(item + 0x16u), 16);
-                    ctx.gpr[4] = obj;
-                    call_here(rt, ctx, word(rt, word(rt, obj) + 0x90u));
-                    if (want == ctx.gpr[2]) {
-                        const s32 half = static_cast<s32>(sext(load16(item), 16));
-                        if (half > best) best = half;
-                    }
-                }
-                item_list = word(rt, item_list + 0x8u);
-            }
-        }
-    }
-    ctx.gpr[2] = static_cast<u32>(best + 1);
-}
 // 0x08C70444 (a0 = the object, a1 = a source stream; v0 = the object): the object's words +0 and +4 become -1 and +8..+0x1C zero; the source's
 // sub-object (a1 + word(word(a1) - 0xC)) must have none of bits 0 and 2 set at +0x14, else the object is returned as it is. Otherwise its stream at
 // +0x78 is asked (virtual +0x10) for eight words into sp + 0x20 with (itself, 0, 0, 1, 0x10) and the eight words go to the object's +0..+0x1C and to sp.
@@ -262,7 +215,6 @@ void func_0892052C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT251(0x08918FB0u, func_08918FB0, Float);
 // HOT251(0x08B01F0Cu, func_08B01F0C, Word);  // no comparable synthetic case yet
 HOT251(0x08C557CCu, func_08C557CC, Word);
-HOT251(0x08B42204u, func_08B42204, Word);
 HOT251(0x08C70444u, func_08C70444, Word);
 // HOT251(0x0884AD3Cu, func_0884AD3C, Word);  // no comparable synthetic case yet
 // HOT251(0x0884AE4Cu, func_0884AE4C, Word);  // no comparable synthetic case yet

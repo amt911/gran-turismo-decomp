@@ -146,23 +146,6 @@ void func_08931F9C(Runtime &rt, AllegrexContext &ctx) { initialise_three_argumen
 
 // 0x08A1C49C (a0 = this): vtable 0x08CD0B38, the member at +0x14 released (object at +0x18), then 0x08A780B0(this).
 
-// 0x08B3A584 (a0, a1 passed on): 0x08B3DF80(this, a1, 2, 1) builds it; when the hook word 0x08D694F0 is set it runs
-// (this, a1, 1) as a tail call. v0 is the relocated `lui v0, 0x9` half 0x08D70000 either way.
-void func_08B3A584(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx, kS0S1);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        call(rt, ctx, 0x08B3DF80u, {self, argument, 2u, 1u});
-    }
-    const u32 hook = word(rt, 0x08D694F0u);
-    ctx.gpr[2] = ((0x08D694F0u + (1u << 15)) >> 16) << 16;  // the relocated `lui v0, 0x9` high half
-    if (hook != 0u) tail_call(ctx, hook, {self, argument, 1u});
-}
-
 // 0x08A23E9C (a0 = this): vtable 0x08CD06F8, 0x08A23A2C(this), the member at +0x14 released (object at +0x18), then
 // 0x08A780B0(this). v0 is the first call's result when there is no member to release.
 
@@ -229,6 +212,5 @@ NEW2075(0x0899485Cu, func_0899485C, Word);
 NEW2075(0x089947C4u, func_089947C4, Word);
 NEW2075(0x08931F48u, func_08931F48, Word);
 NEW2075(0x08931F9Cu, func_08931F9C, Word);
-NEW2075(0x08B3A584u, func_08B3A584, Word);
 NEW2075(0x08C73A28u, func_08C73A28, Word);
 NEW2075(0x08B2FEB4u, func_08B2FEB4, Word);

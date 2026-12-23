@@ -102,93 +102,6 @@ struct SavedFloat20 {
 };
 
 // --- 0x08B43FC8 ---
-// a0 = an object (a vtable at +0, the table at +0x454 with a count at +0x8D4), a3 = a two-word clock pair at +8/+0xC,
-// t0 = 0x10 (the only mode handled). Looks the slot up by the object's timer (+0x8DC), reads the game clock through
-// slot 0x8C as a 64-bit pair, records the pair, the clock and the elapsed 64-bit difference in a 0x28-byte record
-// (08B40950), then walks the used slots of the table: each chain node's candidate (08B3E6E8) that answers non-zero
-// sends event 0x4E26 with the node's fields (08B42E74), and the object's own fields go out through 08B42A90.
-void func_08B43FC8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x70u);
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 times = ctx.gpr[7];
-    if (ctx.gpr[8] != 0x10u) {  // the `addiu v0, zero, 0x10` stays in v0 on this exit
-        ctx.gpr[2] = 0x10u;
-        return;
-    }
-    const u32 slot = call(rt, ctx, 0x08B3F098u, {self + 0x8DCu, ctx.gpr[5], ctx.gpr[10], ctx.gpr[11]});
-    if (slot == 0u) {
-        ctx.gpr[2] = slot;
-        return;
-    }
-    put8(rt, slot + 5u, 1u);
-    const u32 clock = word(rt, word(rt, self) + 0x8Cu);
-    ctx.gpr[2] = clock;  // the callee starts with the slot's address in v0
-    const Wide now = call_wide(rt, ctx, clock, {self, 0u});
-
-    const u32 previous_low = word(rt, times + 8u);
-    const u32 previous_high = word(rt, times + 0xCu);
-    const u32 elapsed_low = now.low - previous_low;
-    const u32 borrow = now.low < elapsed_low ? 1u : 0u;  // `sltu v0, v0, t2` reads the borrow backwards
-    const u32 elapsed_high = now.high - previous_high - borrow;
-
-    put(rt, frame.at(0x28u), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    put(rt, frame.at(0x30u), previous_low);
-    put(rt, frame.at(0x34u), previous_high);
-    put(rt, frame.at(0x38u), now.low);
-    put(rt, frame.at(0x3Cu), now.high);
-    put(rt, frame.at(0x40u), elapsed_low);
-    put(rt, frame.at(0x44u), elapsed_high);
-    put(rt, frame.at(0x48u), 1u);  // the asm clears the word and then sets its low byte to 1
-    put(rt, frame.at(0x4Cu), 0u);
-    call(rt, ctx, 0x08B40950u, {self, slot, 0x2713u, frame.at(0x28u), 0x28u, 1u});
-
-    const u32 base = self + 0x454u;
-    const u32 count = word(rt, base + 0x480u);
-    u32 index = 0u;
-    bool have_slot = false;
-    if (count != 0u) {
-        if (rt.memory().load8(base + 0x400u) != 0u) {
-            have_slot = true;
-        } else {
-            for (u32 next = 1u;; ++next) {
-                if (next == count) break;
-                if (rt.memory().load8(base + 0x400u + next) != 0u) {
-                    index = next;
-                    have_slot = true;
-                    break;
-                }
-            }
-        }
-    }
-    if (have_slot) {
-        u32 chain = word(rt, base + 4u * index);
-        while (chain != 0u) {
-            const u32 item = word(rt, chain);
-            if (item != 0u && call(rt, ctx, 0x08B3E6E8u, {item}) != 0u) {
-                put(rt, frame.at(0x00u), half(rt, slot));  // the ninth argument sits where the caller's sp is
-                call_slot(rt, ctx, half(rt, slot), 0x08B42E74u,
-                          {self, static_cast<u32>(signed_half(rt, item)),
-                           static_cast<u32>(signed_half(rt, item + 0x28u)),
-                           static_cast<u32>(signed_half(rt, item + 0x16u)), word(rt, item + 0x18u),
-                           word(rt, item + 0x1Cu), word(rt, item + 4u), rt.memory().load8(item + 8u)});
-            }
-            chain = word(rt, chain + 8u);
-        }
-    }
-
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x18u), word(rt, slot + 0x38u));
-    put(rt, frame.at(0x1Cu), word(rt, slot + 0x3Cu));
-    put(rt, frame.at(0x20u), half(rt, slot));
-    put(rt, frame.at(0x24u), 0u);
-    ctx.gpr[2] = call_slot(rt, ctx, word(rt, slot + 0x38u), 0x08B42A90u,
-                           {self, 0x4E26u, frame.at(0x10u), 0x18u, 0u, 1u, word(rt, slot + 0x38u),
-                            word(rt, slot + 0x3Cu)});
-}
-
 // --- 0x08C16480 ---
 // __push_heap over 0x2C-byte elements (two words, two float4s at +8 and +0x18, a word at +0x28): a0 = first,
 // a1 = hole index, a2 = top index, a3 = the value, t0 = the comparator. The hole moves up while the parent
@@ -406,6 +319,5 @@ void destroy_container(Runtime &rt, AllegrexContext &ctx, u32 address) {
 } // namespace gt::game
 
 #define NEW983(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_983::name, gt::ReturnKind::kind)
-NEW983(0x08B43FC8u, func_08B43FC8, Word);
 NEW983(0x08C16480u, func_08C16480, Word);
 NEW983(0x08C47728u, func_08C47728, Word);

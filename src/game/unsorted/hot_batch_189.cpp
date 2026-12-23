@@ -1291,73 +1291,6 @@ void func_08B39424(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[3] = member;
     G[6] = table;
 }
-// 0x08B52148: loops: while func_08B520F8(a0, sext8(a1)) is 0, it calls func_08B51F74(a0) and returns 0 if that is nonzero.
-// Returns 1 once func_08B520F8 succeeds.
-void func_08B52148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 value = sext(G[5], 8u);
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        G[16] = self;
-        G[17] = value;
-        bool blocked = false;
-        u32 found = call_set(rt, ctx, 0x08B520F8u, {self, value});
-        while (found == 0u) {
-            if (call_set(rt, ctx, 0x08B51F74u, {self}) != 0u) {
-                blocked = true;
-                break;
-            }
-            found = call_set(rt, ctx, 0x08B520F8u, {self, value});
-        }
-        result = blocked ? 0u : 1u;
-        G[2] = result;
-    }
-}
-// 0x08B521A8: walks the list from func_08B51F38(a0): each entry's byte at +0xC gates its +4 byte (signed), which is stored at a1
-// every step. Returns 1 at the first nonzero stored byte, 0 when the list ends.
-void func_08B521A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 out = G[5];
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        G[17] = self;
-        G[16] = out;
-        for (;;) {
-            const u32 entry = call_set(rt, ctx, 0x08B51F38u, {self});
-            if (entry == 0u) {
-                result = 0u;
-                break;
-            }
-            u32 value = 0u;
-            if (load8(entry + 0xCu) != 0u) value = signed_byte(rt, entry + 4u);
-            store8(out, value);
-            if (value != 0u) {
-                result = 1u;
-                break;
-            }
-        }
-        G[2] = result;
-    }
-}
-// 0x08B527B4: r = func_08B59AC8(a1); when r != 0 and a2 != 0, calls func_08B79A88(r, a2, a1). Returns r.
-void func_08B527B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 a1 = G[5];
-    const u32 a2 = G[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0xCu}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
-        const u32 result = call_set(rt, ctx, 0x08B59AC8u, {a1});
-        G[16] = result;
-        G[17] = a1;
-        G[18] = a2;
-        if (result != 0u && a2 != 0u) call_set(rt, ctx, 0x08B79A88u, {result, a2, a1});
-        G[2] = result;
-    }
-}
 void func_08B54884(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 key = ctx.gpr[5];
     u32 node = word(rt, ctx.gpr[4] + 0x14u);
@@ -1847,9 +1780,6 @@ HOT189(0x08B324CCu, func_08B324CC, Word);
 // HOT189(0x08B343D0u, func_08B343D0, DoubleWord);  // no comparable synthetic case yet
 HOT189(0x08B39484u, func_08B39484, Word);
 HOT189(0x08B39424u, func_08B39424, Word);
-HOT189(0x08B52148u, func_08B52148, Word);
-HOT189(0x08B521A8u, func_08B521A8, Word);
-HOT189(0x08B527B4u, func_08B527B4, Word);
 HOT189(0x08B54884u, func_08B54884, Word);
 HOT189(0x08B5F1F8u, func_08B5F1F8, Word);
 HOT189(0x08B5F258u, func_08B5F258, Word);

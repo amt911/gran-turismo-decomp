@@ -88,41 +88,6 @@ struct IndexedLookup {
 // self+0x910/+0x914 and, depending on how old it is and on the state at self+0x930, stores the new stamp and calls 0x08B429D0
 // with the frame as its out-parameter; v0 is the state pointer on that early exit, else the comparison flag or the call.
 
-// 0x08B44B24 (a0 = self): with the byte at +0xAD set and a member at +0xB0, resets the sub-object at +0x12C, reads two words
-// through the member's virtuals, forwards them, and tail-calls 0x08B3457C with the sub-object after bumping the counter at +0xC4.
-void func_08B44B24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 sub = self + 0x12Cu;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = sub;
-    if (rt.memory().load8(self + 0xADu) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (word(rt, self + 0xB0u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x08B344E0u, {sub});
-    if (word(rt, self + 0xB0u) != 0u) {
-        ctx.gpr[3] = word(rt, self);  // v1 = the vtable at the jalr: a method with no high word leaves it
-        const GuestResult first = call_indirect_result(rt, ctx, word(rt, word(rt, self) + 0x8Cu), {self, 0u});
-        put(rt, self + 0x928u, first.v0);
-        put(rt, self + 0x92Cu, first.v1);
-        call(rt, ctx, 0x08B44948u, {self, 0u, first.v0, first.v1});
-        call(rt, ctx, 0x08B43A38u, {self});
-        if (call_indirect_result(rt, ctx, word(rt, word(rt, self) + 0xBCu), {self, 0u}).v0 != 0u)
-            call(rt, ctx, 0x08B43B3Cu, {self, 0u, word(rt, self + 0x928u), word(rt, self + 0x92Cu)});
-        const u32 member = word(rt, self + 0xB0u);
-        call_indirect_result(rt, ctx, word(rt, word(rt, member) + 0x10u), {member, 0u});
-    }
-    call(rt, ctx, 0x08B084F0u, {self});
-    put(rt, self + 0xC4u, word(rt, self + 0xC4u) + 1u);
-    tail_call(ctx, 0x08B3457Cu, {sub});
-}
-
 // --- a conversion of a looked-up object, then a source object's virtual ---
 
 // 0x088314BC (a0 = the output string, a1 unused, a2 = a count, a3 = pointer to the source object): a lookup into a stack
@@ -430,7 +395,6 @@ void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_disp
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19::name, gt::ReturnKind::kind)
 NEW19(0x08A7531Cu, func_08A7531C, Word);
-NEW19(0x08B44B24u, func_08B44B24, Word);
 NEW19(0x08B79E68u, func_08B79E68, Word);
 NEW19(0x08BD74BCu, func_08BD74BC, Word);
 NEW19(0x08BD787Cu, func_08BD787C, Word);

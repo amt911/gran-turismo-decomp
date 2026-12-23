@@ -698,40 +698,6 @@ void func_08B54E98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = word(rt, self + 0x14u);
     put(rt, G[2] + 8u, G[3]);
 }
-// 0x08B552EC: a0 = render state, a1..a3 and t0 = four payload words: appends the eight words before the ring pointer
-// at +0x60 and the four-word GE block at the packet pointer +0x5C (0x10000000 | (pointer >> 24) << 16,
-// 0x01000000 | pointer, 0x1280011E, 0x04060002), advancing both; v0 = the packet.
-void func_08B552EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 ring = word(rt, self + 0x60u);
-    const u32 next = ring - 0x20u;
-    const u32 payload0 = G[7];
-    const u32 payload1 = G[5];
-    const u32 payload2 = G[8];
-    const u32 payload3 = G[6];
-    const u32 value0 = word(rt, self + 0x2C0u);
-    const u32 value1 = word(rt, self + 0x2C4u);
-    const u32 upper = 0x10000000u | (((next >> 24) & 0xFFu) << 16);
-    const u32 lower = 0x01000000u | (next & 0xFFFFFFu);
-    const u32 command = 0x12000000u | 0x0080011Eu;
-    const u32 flags = 0x04000000u | (6u << 16) | 2u;
-    put(rt, self + 0x60u, next);
-    put(rt, ring - 0x20u, payload0);
-    put(rt, ring - 0x18u, payload1);
-    put(rt, ring - 4u, value0);
-    put(rt, ring - 0x10u, payload2);
-    put(rt, ring - 0x0Cu, value1);
-    put(rt, ring - 8u, payload3);
-    put(rt, ring - 0x1Cu, value1);
-    put(rt, ring - 0x14u, value0);
-    G[2] = word(rt, self + 0x5Cu);
-    const u32 packet = G[2];
-    put(rt, packet, upper);
-    put(rt, packet + 4u, lower);
-    put(rt, packet + 8u, command);
-    put(rt, packet + 0xCu, flags);
-    put(rt, self + 0x5Cu, packet + 0x10u);
-}
 // 0x08B6197C: a0 = state, a1 = value: when 0x08B61534(state) answers 0 and value is set, clears the word that
 // 0x08B77D40() points at and waits for 0x08B61974(state) to answer 0, then publishes value at state[0] with a zero byte
 // at +4, retrying while the word 0x08B77D40() points at reads 4; v0 = state on success, 0 otherwise.
@@ -974,7 +940,6 @@ HOT200(0x08B28090u, func_08B28090, Word);
 HOT200(0x08B416B0u, func_08B416B0, Word);
 HOT200(0x08B48944u, func_08B48944, Word);
 HOT200(0x08B54E98u, func_08B54E98, Word);
-HOT200(0x08B552ECu, func_08B552EC, Word);
 HOT200(0x08B6197Cu, func_08B6197C, Word);
 // HOT200(0x08B87CACu, func_08B87CAC, Word);  // no comparable synthetic case yet
 HOT200(0x08B97820u, func_08B97820, Word);

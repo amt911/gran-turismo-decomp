@@ -197,35 +197,6 @@ void func_08A80244(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx
 void func_08A86C0C(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx, 0x08A5D5A0u, 0x08CD42B8u); }
 
 // --- the assignment constructor and the two container constructors --------------------------------------------------
-// 0x08B3FE20 and 0x08B3FE64 (a0 = this, a1): the members are cleared by 0x08B3F838(this), a1 goes to 0x08B3F7B4(this,
-// a1), and 0x08B3F7A8(this, 2) runs as the tail call (it writes v0 = 2 and the byte at +1).
-void func_08B3FE20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx, {16u, 17u});
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        call(rt, ctx, 0x08B3F838u, {self});
-        call(rt, ctx, 0x08B3F7B4u, {self, argument});
-    }
-    tail_call(ctx, 0x08B3F7A8u, {self, 2u});
-}
-void func_08B3FE64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx, {16u, 17u});
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        call(rt, ctx, 0x08B3F838u, {self});
-        call(rt, ctx, 0x08B3F7B4u, {self, argument});
-    }
-    tail_call(ctx, 0x08B3F7A8u, {self, 2u});
-}
-
 } // namespace
 } // namespace new_batch_main_1118
 } // namespace gt::game
@@ -254,5 +225,3 @@ NEW1118(0x08AAFC38u, func_08AAFC38, Word);
 NEW1118(0x08AAFC7Cu, func_08AAFC7C, Word);
 NEW1118(0x08AB13BCu, func_08AB13BC, Word);
 NEW1118(0x08AB1400u, func_08AB1400, Word);
-NEW1118(0x08B3FE20u, func_08B3FE20, Word);
-NEW1118(0x08B3FE64u, func_08B3FE64, Word);

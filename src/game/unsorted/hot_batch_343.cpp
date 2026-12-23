@@ -66,43 +66,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
     for (u32 index = 0u; index < count; ++index) put(rt, destination + 4u * index, word(rt, source + 4u * index));
 }
 
-// 0x08B4FA78: a blend of two four-word values by the weight f12: the first for 0, the second for 1, else each scaled by
-// 0x08B4A6A0 (by 1 - weight and by weight) in a frame copy and combined with 0x08B4A890; the result goes to a0.
-void func_08B4FA78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(ctx);
-    const u32 result = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const float weight = ctx.fpr[12];
-    ctx.gpr[17] = result;
-    ctx.gpr[16] = second;
-    ctx.fpr[1] = 1.0f;
-    if (weight == 0.0f) {
-        copy_words(rt, result, first, 4u);
-        return;
-    }
-    ctx.fpr[12] = 1.0f - weight;
-    if (weight == 1.0f) {
-        copy_words(rt, result, second, 4u);
-        return;
-    }
-    const u32 scaled_first = frame.at(0x10u);
-    const u32 scaled_second = frame.at(0x0u);
-    const u32 sum = frame.at(0x20u);
-    copy_words(rt, scaled_first, first, 4u);
-    call_float(rt, ctx, 0x08B4A6A0u, {scaled_first}, {1.0f - weight});
-    ctx.fpr[12] = weight;
-    copy_words(rt, scaled_second, second, 4u);
-    call_float(rt, ctx, 0x08B4A6A0u, {scaled_second}, {weight});
-    copy_words(rt, sum, scaled_first, 4u);
-    call(rt, ctx, 0x08B4A890u, {sum, sum, scaled_second});
-    put(rt, result + 4u, word(rt, sum + 4u));
-    put(rt, result, word(rt, sum));
-    put(rt, result + 0xCu, word(rt, sum + 0xCu));
-    put(rt, result + 8u, word(rt, sum + 8u));
-}
-
 // 0x089EDF44: the position of a value along a table of widths: the target is the mean of the first (n - 1) widths (words from
 // +0xA6C, n = word +0x264) times (float +0x258 - 1); the result is 1 for each whole width the target passes plus the fraction of
 // the one it falls in.
@@ -546,7 +509,6 @@ void func_08B6ECC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT343(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_343::name, gt::ReturnKind::kind)
-HOT343(0x08B4FA78u, func_08B4FA78, Word);
 HOT343(0x089EDF44u, func_089EDF44, Float);
 HOT343(0x08BB1180u, func_08BB1180, Word);
 HOT343(0x08C40938u, func_08C40938, Word);

@@ -293,11 +293,6 @@ void func_08B5A330(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = count;
 }
 
-// 1 when a2 differs from t0, else 6.
-void func_08B62778(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[2] = (ctx.gpr[8] ^ ctx.gpr[6]) != 0u ? 0x1u : 0x6u;
-}
-
 // Whether the words at +4 of both objects are equal.
 void func_08B6278C(Runtime &rt, AllegrexContext &ctx) {
     const u32 left = word(rt, ctx.gpr[4] + 0x4u);
@@ -729,7 +724,6 @@ SHAPE4(0x08B10638u, func_08B10638, DoubleWord);
 SHAPE4(0x08B10808u, func_08B10808, Word);
 SHAPE4(0x08B507E8u, func_08B507E8, Float);
 SHAPE4(0x08B5A330u, func_08B5A330, Word);
-SHAPE4(0x08B62778u, func_08B62778, Word);
 SHAPE4(0x08B6278Cu, func_08B6278C, Word);
 SHAPE4(0x08C73730u, func_08C73730, Word);
 SHAPE4(0x08C73744u, func_08C73744, Word);

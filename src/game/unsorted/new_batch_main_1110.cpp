@@ -110,18 +110,6 @@ void func_08AA6058(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08ACC980 / 0x08ACC9A8: the first call takes a2 as well, the tail call gets the object.
 
-// 0x08B4E758: the callee copies 0x40 bytes from a1 into a0, then the copy is normalised in place.
-void func_08B4E758(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08B4E734u, {self, ctx.gpr[5]});
-    }
-    tail_call(ctx, 0x08B4DFF4u, {self});
-}
-
 // 0x08B1BA7C: a zeroed two-word block goes to the callee as a0; v0 is the callee's.
 void func_08B1BA7C(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -166,7 +154,6 @@ NEW1110(0x08AC097Cu, func_08AC097C, Word);
 NEW1110(0x08B11A70u, func_08B11A70, Word);
 NEW1110(0x089F78A4u, func_089F78A4, Word);
 NEW1110(0x08B1BA7Cu, func_08B1BA7C, Word);
-NEW1110(0x08B4E758u, func_08B4E758, Word);
 NEW1110(0x08B577A8u, func_08B577A8, Word);
 
 } // namespace new_batch_main_1110

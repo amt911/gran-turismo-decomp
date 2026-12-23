@@ -836,25 +836,6 @@ void func_08B2C3F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B64654u, {self});
 }
-// Only when t0 is 0x18 does anything happen: calls 0x08B3F098 with a0 = a0 + 0x8DC, a2 and a3 read from the object in a3
-// (+8, +0xC); a non-null result gets byte +5 set to 1 and is returned as 1. When t0 is not 0x18 it returns 0x18 at once.
-void func_08B41320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4] + 0x8DCu;
-    const u32 second = ctx.gpr[5];
-    const u32 source = ctx.gpr[7];
-    const u32 kind = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = 0x18u;
-    ctx.gpr[4] = owner;
-    if (kind != 0x18u) return;
-    const u32 third = word(rt, source + 8u);
-    const u32 fourth = word(rt, source + 0xCu);
-    const u32 found = call_set(rt, ctx, 0x08B3F098u, {owner, second, third, fourth});
-    ctx.gpr[3] = found;
-    if (found == 0u) return;
-    ctx.gpr[2] = 1u;
-    set_byte(rt, found + 5u, 1u);
-}
 void func_08B41F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5] & 0xFFFFu; G[5] = sext(G[17], 16u); G[16] = G[4]; call_here(rt, ctx, 0x08B41E58u); G[4] = G[16] + 0x8DCu; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B3F4D0u); }
 // When the word at +0x4898 of a0 is not negative: calls 0x08C7AEE8 with that word as a0, then stores -1 there.
 void func_08B46880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1318,7 +1299,6 @@ HOT180(0x08B2171Cu, func_08B2171C, Word);
 HOT180(0x08B21858u, func_08B21858, Word);
 HOT180(0x08B28F50u, func_08B28F50, Word);
 HOT180(0x08B2C3F0u, func_08B2C3F0, Word);
-HOT180(0x08B41320u, func_08B41320, Word);
 // HOT180(0x08B41F70u, func_08B41F70, Word);  // no comparable synthetic case yet
 HOT180(0x08B46880u, func_08B46880, Word);
 // HOT180(0x08B56384u, func_08B56384, Word);  // no comparable synthetic case yet

@@ -47,56 +47,6 @@ struct Saved {
 // sp + 0xC are released. Without a key 0x08969188(sp, 0x08CF6ED8), 0x089CDA4C(this, object, sp) and the release of sp run.
 // v0 is the last 0x08A5B9EC answer.
 
-// 0x08B3E908 (a0 = this): the 0x320 bytes at this are copied to this + 0x320, then the word(this + 0x644) - 1 entries
-// after it are ordered: entry i's (low, high) pair is compared as sign-extended high then unsigned low against the
-// entries after it, the best one moves to slot i and entry i takes its place. Answers this + 8 * (the last slot chosen),
-// or word(this + 0x644) - 1 when that is <= 0.
-void func_08B3E908(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    for (u32 offset = 0u; offset != 0x320u; offset += 4u)
-        put(rt, self + 0x320u + offset, word(rt, self + offset));
-    const u32 count = word(rt, self + 0x644u);
-    const u32 limit = count - 1u;
-    ctx.gpr[2] = limit;
-    if (static_cast<s32>(limit) <= 0) return;
-    u32 index = 0u;
-    for (;;) {
-        const u32 slot = self + 0x320u + index * 8u;
-        const u32 low = word(rt, slot);
-        const u32 high = word(rt, slot + 4u);
-        const u32 following = index + 1u;
-        u32 position = index;
-        u32 best_low = low;
-        u32 best_high = static_cast<u32>(static_cast<s32>(low) >> 31);
-        if (following < count) {
-            u32 scan = following;
-            do {
-                const u32 entry = self + 0x320u + scan * 8u;
-                const u32 other_low = word(rt, entry);
-                const u32 other_high = word(rt, entry + 4u);
-                if (static_cast<s32>(best_high) < static_cast<s32>(other_high) ||
-                    (best_high == other_high && best_low < other_low)) {
-                    best_low = other_low;
-                    best_high = static_cast<u32>(static_cast<s32>(other_low) >> 31);
-                    position = scan;
-                }
-                ++scan;
-            } while (scan != count);
-        }
-        const u32 target = self + position * 8u;
-        put(rt, target + 0x320u, low);
-        put(rt, target + 0x324u, high);
-        put(rt, slot, best_low);
-        put(rt, slot + 4u, best_high);
-        ctx.gpr[2] = target;
-        ++index;
-        if (!(index < limit)) break;
-    }
-}
-
 // 0x08BC97C8, 0x08BD2378 and 0x08BD5108 (a0 = this, the vtable word differs): this's word + 0x10 is released with
 // 0x08B34888; while its word + 0x2C is zero, 0x08B34B24 runs, the object at word(holder + 0x38) is released through its
 // first virtual with word(holder + 0x34) and both words cleared, then 0x08B28BE0 and 0x08B64654; otherwise the count at
@@ -258,4 +208,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW553(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_553::name, gt::ReturnKind::kind)
-NEW553(0x08B3E908, func_08B3E908, Word);

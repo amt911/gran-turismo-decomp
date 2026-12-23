@@ -700,58 +700,8 @@ void func_08B394E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = v0;
     ctx.gpr[3] = vtable_c;
 }
-// If a1 is non-zero: calls 08B3F910 on a0 for a result word in a scratch slot at sp+4; when it is non-zero, calls 08B3FA98 on
-// the scratch and 08B3F964 on a0 and the scratch and returns the last v0; otherwise stores 0 at sp+0 and returns 0.
-// With a1 zero it returns 0.
-void func_08B3FAC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    const u32 object = ctx.gpr[4];
-    const u32 scratch = frame.at(4u);
-    ctx.gpr[16] = object;
-    ctx.gpr[2] = 0u;
-    if (ctx.gpr[5] != 0u) {
-        ctx.gpr[17] = scratch;
-        call_here(rt, ctx, 0x08B3F910u);
-        ctx.gpr[4] = scratch;
-        if (ctx.gpr[2] != 0u) {
-            call_here(rt, ctx, 0x08B3FA98u);
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = scratch;
-            call_here(rt, ctx, 0x08B3F964u);
-        } else {
-            put(rt, frame.at(0u), 0u);
-            ctx.gpr[2] = 0u;
-        }
-    }
-}
 void func_08B51508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = load16(G[5]); if (G[3] == 0x3C00u) { G[2] = 3u; return; } if (G[3] < 0x3C01u) { G[2] = G[3] == 0x3Cu ? 2u : 1u; return; } if (G[3] == 0xFEFFu) G[2] = 2u; else if (G[3] == 0xFFFEu) G[2] = 3u; else G[2] = 1u; }
 void func_08B5A270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; call_here(rt, ctx, 0x08B5A018u); G[16] = G[2]; G[7] = G[2]; G[2] = 0xFFu; G[4] = G[17]; G[5] = G[17] + 0x202u; G[6] = 2u; G[3] = 0u; if (G[16] != 0xFFu) { call_here(rt, ctx, 0x08B59B38u); G[2] = (G[16] << 4) + G[17]; G[3] = word(rt, G[2] + 8u); } G[2] = G[3]; } G[16] = s0; G[17] = s1; }
-// Walks the list at a0 (its head is the word at a0, each node's next is at +0x10, nodes are 0x30 bytes past their header)
-// and calls 08B733F0 on each node's payload; then tail-calls 08B35254 on the original a0. Nothing when a0 is 0.
-void func_08B61FC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
-        const u32 object = ctx.gpr[4];
-        ctx.gpr[17] = object;
-        if (object != 0u) {
-            u32 node = word(rt, object);
-            while (node != 0u) {
-                const u32 next = word(rt, node + 0x10u);
-                ctx.gpr[16] = next;
-                ctx.gpr[4] = node + 0x30u;
-                call_here(rt, ctx, 0x08B733F0u);
-                ctx.gpr[4] = next;
-                node = next;
-            }
-            ctx.gpr[4] = object;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x08B35254u);
-}
 // 0x08B627A0: compares the words at +4 of a0 and a1 — equal returns 1; different returns 0 unless a3 is below 4, in
 // which case a1's vtable entry at +0x14 is called (a0 = a1, a1 = the original a0) and its result returned.
 void func_08B627A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1173,10 +1123,8 @@ HOT190(0x08B29D9Cu, func_08B29D9C, DoubleWord);
 HOT190(0x08B33624u, func_08B33624, Word);
 HOT190(0x08B39548u, func_08B39548, Word);
 HOT190(0x08B394E4u, func_08B394E4, Word);
-HOT190(0x08B3FAC4u, func_08B3FAC4, Word);
 HOT190(0x08B51508u, func_08B51508, Word);
 // HOT190(0x08B5A270u, func_08B5A270, Word);  // no comparable synthetic case yet
-HOT190(0x08B61FC8u, func_08B61FC8, Word);
 HOT190(0x08B627A0u, func_08B627A0, Word);
 HOT190(0x08B7E820u, func_08B7E820, Word);
 HOT190(0x08B81B0Cu, func_08B81B0C, Word);

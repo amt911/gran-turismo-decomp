@@ -136,52 +136,6 @@ void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt,
 // registers this with 0x08C7AED0. Returns 1 on success, 0 otherwise.
 
 // --- 08B57968: a graphics-library command dispatcher on (a1 - 6) with five cases; each forwards to a library helper and
-// returns, except the value case, which sets the per-slot flag byte and raises the library's flush bit. v0 is 0 for a
-// command outside 0..4 and the new flag word for the value case.
-void func_08B57968(Runtime &rt, AllegrexContext &ctx) {
-    const u32 command = ctx.gpr[5] - 6u;
-    const u32 index = ctx.gpr[4] - 0x65u;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = index;
-    const u32 state = 0x08D6CE00u;
-    switch (command) {
-    case 0u:
-        tail_call(ctx, 0x08B577F8u, {state, 0x87u, index});
-        return;
-    case 1u: {
-        const u32 slot = state + (index << 3u) + (index << 5u) + 0x1C1u;  // index * 0x28, as the asm shifts it
-        if (float_at(rt, 0x08CB61C4u) == ctx.fpr[12]) {
-            put_byte(rt, slot, 0u);
-        } else {
-            put_byte(rt, slot, 1u);
-            // The asm sets no a0 before this call: it still holds the jump-table entry (this case's own address).
-            const GuestResult scaled = call_guest(rt, ctx, 0x08B58178u, {0x08B579D0u}, {});
-            ctx.gpr[2] = scaled.v0;
-            ctx.fpr[0] = scaled.f0;
-            const GuestResult forwarded = call_guest(rt, ctx, 0x08B577F8u, {state, 0x8Bu, index}, {scaled.f0});
-            ctx.gpr[2] = forwarded.v0;
-        }
-        const u32 flags = word(rt, state + 0x6Cu) | 0x400u;
-        put(rt, state + 0x6Cu, flags);
-        ctx.gpr[2] = flags;
-        return;
-    }
-    case 2u:
-        tail_call(ctx, 0x08B57938u, {state, 0x7Bu, index});
-        return;
-    case 3u:
-        tail_call(ctx, 0x08B57938u, {state, 0x7Cu, index});
-        return;
-    case 4u:
-        tail_call(ctx, 0x08B57938u, {state, 0x7Du, index});
-        return;
-    default:
-        ctx.gpr[2] = 0u;
-        return;
-    }
-}
-
 // --- 08BBEA18: walks the intrusive list starting at this and releases every node that is not marked busy and whose
 // holder is empty: destroys its sub-list (0x08BBD1B8 + the virtual at +4), drops the reference at +0x10 (atomic
 // decrement, virtual at +0xC at zero) and frees the block at +8 (0x08B60804 / 0x08B93554), then frees the node itself.
@@ -242,5 +196,4 @@ void func_08B93734(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW972(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_972::name, gt::ReturnKind::kind)
 NEW972(0x0898325Cu, func_0898325C, Void);
-NEW972(0x08B57968u, func_08B57968, Word);
 NEW972(0x08B93734u, func_08B93734, Word);

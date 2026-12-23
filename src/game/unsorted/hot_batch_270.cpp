@@ -90,80 +90,6 @@ private:
 // at source through func_08AC2D10 / 08AC3570 / 08AC2CDC and func_08C7A858 (out as its second argument). Returns 1 when it
 // stored the key (count +8 incremented), else 0.
 void func_08AC35F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); G[2] = 0u; G[3] = 0u; put(rt, frame.at(8u), G[18]); G[18] = G[5]; put(rt, frame.at(4u), G[17]); G[17] = G[6]; put(rt, frame.at(0u), G[16]); put(rt, frame.at(0xCu), G[31]); put(rt, G[5], 0u); put(rt, G[5] + 8u, G[2]); put(rt, G[5] + 0xCu, G[3]); store8(G[5] + 0x58u, 0u); G[2] = word(rt, G[4]); G[16] = G[4]; auto finish = [&] { G[2] = G[3]; G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); }; if (static_cast<std::int32_t>(G[2]) < 0) { call_here(rt, ctx, 0x08AC2D10u); G[3] = 0u; if (G[2] == 0u) { finish(); return; } } G[3] = word(rt, G[16] + 8u); G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[3]) ? 1u : 0u; const bool lt = G[2] != 0u; G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[17]) ? 1u : 0u; if (lt) { G[4] = G[16]; call_here(rt, ctx, 0x08AC2D10u); G[3] = 0u; if (G[2] == 0u) { finish(); return; } G[3] = word(rt, G[16] + 8u); G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[17]) ? 1u : 0u; } bool fail = false; if (G[2] != 0u) { G[5] = G[17] - G[3]; G[4] = G[16]; call_here(rt, ctx, 0x08AC3570u); fail = G[2] == 0u; } if (!fail) { G[4] = word(rt, G[16]); G[5] = G[18]; call_here(rt, ctx, 0x08C7A858u); fail = static_cast<std::int32_t>(G[2]) < 0; } if (fail) { G[4] = G[16]; call_here(rt, ctx, 0x08AC2CDCu); G[3] = 0u; } else { G[3] = 1u; if (G[2] != 0u) { G[2] = word(rt, G[16] + 8u); G[2] += 1u; put(rt, G[16] + 8u, G[2]); } else G[3] = 0u; } finish(); } } }
-// 0x08B40950 (a0 = self, a1 = pointer to a halfword key, a2 / a3 / t0 = values, t1 = a byte): when func_(vtable +0xA4)(self) is
-// non-zero and the key equals the result of vtable +0x90(self), calls vtable +0x98 of self+0xB0 and returns 1. Otherwise, when
-// the word at key+8 is not negative, calls vtable +0x68 of self+0xB0 and returns 1 if it is non-zero, else 0.
-void func_08B40950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 probe = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    const u32 arg3 = ctx.gpr[7];
-    const u32 arg4 = ctx.gpr[8];
-    const u32 arg5 = ctx.gpr[9] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}});
-    ctx.gpr[17] = self;
-    if (call_indirect(rt, ctx, word(rt, word(rt, self) + 0xA4u), {self}) == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    const u32 key = load16(probe);
-    const u32 probed = call_indirect(rt, ctx, word(rt, word(rt, self) + 0x90u), {self});
-    if (key == probed) {
-        const u32 sub = word(rt, self + 0xB0u);
-        call_indirect(rt, ctx, word(rt, word(rt, sub) + 0x98u), {sub, arg2, arg3, arg4});
-        ctx.gpr[2] = 1u;
-        ctx.gpr[3] = 1u;
-        return;
-    }
-    const u32 limit = word(rt, probe + 0x8u);
-    u32 result = 0u;
-    if (static_cast<s32>(limit) >= 0) {
-        const u32 sub = word(rt, self + 0xB0u);
-        result = call_indirect(rt, ctx, word(rt, word(rt, sub) + 0x68u), {sub, arg2, arg3, arg4, limit, arg5}) != 0u ? 1u : 0u;
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = result;
-}
-// 0x08B556C0 (a0 = from, a1 = to: two 3-float points): if the flags word of the GU state is set, calls func_08B59118 with it;
-// then pushes a two-vertex command block into the GU list: the vertices go to the list's data area (from at +4, to at +0x14,
-// each with the list's pending word at its start), and a 16-byte command pair is written at the list pointer, which advances.
-void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 from = ctx.gpr[4];
-    const u32 to = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
-    ctx.gpr[16] = from;
-    ctx.gpr[18] = to;
-    ctx.gpr[17] = kGuState;
-    const u32 flags = word(rt, kGuFlags);
-    if (flags != 0u) call_set(rt, ctx, 0x08B59118u, {kGuState, flags});
-    const u32 list = word(rt, kGuState + 0x60u);
-    const u32 pending = word(rt, kGuState + 0x2C4u);
-    const u32 slot = list - 0x20u;
-    put(rt, kGuState + 0x60u, slot);
-    const u32 mid = list - 0x10u;
-    put(rt, slot, pending);
-    put(rt, mid, pending);
-    const u32 word0 = 0x10000000u | ((slot >> 24) & 0xFFu) << 16;
-    const u32 word1 = 0x01000000u | (slot & 0xFFFFFFu);
-    const u32 word2 = 0x1200019Cu;
-    const u32 word3 = 0x04010002u;
-    put_float(rt, slot + 0x4u, float_at(rt, from));
-    put_float(rt, slot + 0x8u, float_at(rt, from + 0x4u));
-    put_float(rt, slot + 0xCu, float_at(rt, from + 0x8u));
-    put_float(rt, mid + 0x4u, float_at(rt, to));
-    put_float(rt, mid + 0x8u, float_at(rt, to + 0x4u));
-    put_float(rt, mid + 0xCu, float_at(rt, to + 0x8u));
-    const u32 command = word(rt, kGuListPointer);
-    put(rt, command, word0);
-    put(rt, command + 0x4u, word1);
-    put(rt, command + 0x8u, word2);
-    put(rt, command + 0xCu, word3);
-    put(rt, kGuListPointer, command + 0x10u);
-    ctx.gpr[2] = command;
-}
 #undef G
 #undef load8
 #undef load16
@@ -175,5 +101,3 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT270(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_270::name, gt::ReturnKind::kind)
 // HOT270(0x08AC35F0u, func_08AC35F0, Word);  // no comparable synthetic case yet
-HOT270(0x08B40950u, func_08B40950, Word);
-HOT270(0x08B556C0u, func_08B556C0, Word);

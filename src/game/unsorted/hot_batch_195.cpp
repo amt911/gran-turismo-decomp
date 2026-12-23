@@ -857,37 +857,6 @@ void func_08B1F4F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // +0x14 and +0x1C. Links the records at a2 and a3 (their word at +4) at +0x18 and +0x20, and bumps each linked record's count
 // at +4 by one. v0 = the last count written, v1 = 0x08CDA8F8.
 void func_08B38C78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x08CDA928u; put(rt, G[4], G[2]); store16(G[4] + 8u, G[5]); G[8] = 0x08CDA908u; put(rt, G[4] + 4u, 0u); G[3] = 0x08CDA8F8u; G[2] = 0x08CDA8E8u; put(rt, G[4] + 0x10u, 0u); G[5] = word(rt, G[6] + 4u); put(rt, G[4] + 0xCu, G[2]); put(rt, G[4] + 0x14u, G[3]); put(rt, G[4] + 0x18u, G[5]); if (G[5] != 0u) { G[2] = word(rt, G[5] + 4u) + 1u; put(rt, G[5] + 4u, G[2]); } G[7] = word(rt, G[7] + 4u); put(rt, G[4] + 0x1Cu, G[3]); put(rt, G[4] + 0x14u, G[8]); put(rt, G[4] + 0x20u, G[7]); if (G[7] != 0u) { G[2] = word(rt, G[7] + 4u) + 1u; put(rt, G[7] + 4u, G[2]); } put(rt, G[4] + 0x1Cu, G[8]); }
-void func_08B4FBBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        G[16] = self;
-        call_here(rt, ctx, 0x08B4FA78u);
-        G[4] = self;
-        call_here(rt, ctx, 0x08B4A744u);
-        ctx.fpr[1] = 0.0f;
-        G[4] = self;
-        const float length = ctx.fpr[0];
-        ctx.fpr[2] = std::sqrt(length);
-        if (length != 0.0f) {
-            G[1] = 0x3F800000u;
-            ctx.fpr[12] = std::bit_cast<float>(G[1]);
-            ctx.fpr[12] = ctx.fpr[12] / ctx.fpr[2];
-            tail = true;
-        } else {
-            G[1] = 0x3F800000u;
-            ctx.fpr[0] = std::bit_cast<float>(G[1]);
-            put_float(rt, self + 0xCu, ctx.fpr[0]);
-            put_float(rt, self + 8u, ctx.fpr[1]);
-            put_float(rt, self, ctx.fpr[1]);
-            put_float(rt, self + 4u, ctx.fpr[1]);
-        }
-    }
-    G[16] = s0;
-    if (tail) jump(ctx, 0x08B4A6A0u);
-}
 // 0x08B4115C: `a1` is an object whose first word is the handle passed to 0x08B08A58 (its byte result goes to self+0x936). The
 // handle and `a2 & 0xFF` go to 0x08B08998, whose result is the argument of the handler at self's vtable +0x34, called on self.
 // A non-zero answer stores the flag at self+0xAC and returns 1; otherwise returns 0.
@@ -982,7 +951,6 @@ HOT195(0x08B18CECu, func_08B18CEC, Word);
 HOT195(0x08B1E048u, func_08B1E048, Word);
 HOT195(0x08B1F4F4u, func_08B1F4F4, Word);
 // HOT195(0x08B38C78u, func_08B38C78, Word);  // no comparable synthetic case yet
-HOT195(0x08B4FBBCu, func_08B4FBBC, Word);
 // HOT195(0x08B628BCu, func_08B628BC, Word);  // no comparable synthetic case yet
 // HOT195(0x08C201ACu, func_08C201AC, Word);  // no comparable synthetic case yet
 // HOT195(0x08C79ED8u, func_08C79ED8, Word);  // no comparable synthetic case yet

@@ -205,64 +205,6 @@ void func_08B4D480(Runtime &rt, AllegrexContext &ctx) {
 // magnitude is zero.
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08B50174 (a0 = destination quaternion, a1 / a2 / a3 / t0 = four vectors, f12 = a scale): a1 x a2 and a3 x t0.
-// The first cross is normalized and, with the dot of a1 and a2 (above -0.5) 0x08B4FE74 combines it with the second
-// cross; below -0.5 a half turn is built around a1 (0x08B4BB00) and 0x08B4BA68/0x08B4FE74/0x08B4B864 compose it.
-// The dot of a3 with the combined cross is clamped to [-1, 1], its angle (0x08B49F3C) is scaled by f12 (2*pi minus the
-// angle when the second dot is negative) and 0x08B4BCC0 applies it; v0 is that call's answer.
-void func_08B50174(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const float scale = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x70u);
-    const u32 cross = frame.at(0x30u);
-    const u32 axis = frame.at(0xCu);
-    const u32 other = frame.at(0x18u);
-    call_set(rt, ctx, 0x08B4A9D0u, {cross, first, second});
-    put_float(rt, frame.at(0u), float_at(rt, cross));
-    put_float(rt, frame.at(4u), float_at(rt, cross + 4u));
-    put_float(rt, frame.at(8u), float_at(rt, cross + 8u));
-    call_set(rt, ctx, 0x08B4A9D0u, {cross, third, fourth});
-    put_float(rt, axis, float_at(rt, cross));
-    put_float(rt, axis + 4u, float_at(rt, cross + 4u));
-    put_float(rt, axis + 8u, float_at(rt, cross + 8u));
-    const float first_length = std::sqrt(call_set(rt, ctx, 0x08B4A720u, {frame.at(0u)}).f0);
-    call_setf(rt, ctx, 0x08B4A5E8u, {frame.at(0u)}, {1.0f / first_length});
-    const float second_length = std::sqrt(call_set(rt, ctx, 0x08B4A720u, {axis}).f0);
-    call_setf(rt, ctx, 0x08B4A5E8u, {axis}, {1.0f / second_length});
-    const float dot = call_set(rt, ctx, 0x08B4A9A0u, {frame.at(0u), axis}).f0;
-    if (dot > -0.5f) {
-        call_set(rt, ctx, 0x08B4FE74u, {self, frame.at(0u), axis});
-    } else {
-        call_setf(rt, ctx, 0x08B4BB00u, {self, first}, {kHalfPi});
-        call_set(rt, ctx, 0x08B4BA68u, {self, other, frame.at(0u)});
-        call_set(rt, ctx, 0x08B4FE74u, {cross, other, axis});
-        call_set(rt, ctx, 0x08B4B864u, {self, cross});
-    }
-    const u32 combined = frame.at(0x24u);
-    call_set(rt, ctx, 0x08B4BA68u, {self, combined, first});
-    const float value = call_set(rt, ctx, 0x08B4A9A0u, {combined, third}).f0;
-    float clamped;
-    if (value < -1.0f) clamped = -1.0f;             // bc1tl: below -1 takes -1
-    else if (!(value < 1.0f)) clamped = 1.0f;       // bc1fl: 1 and above (NaN too) take 1
-    else clamped = value;
-    float angle = call_setf(rt, ctx, 0x08B49F3Cu, {}, {clamped}).f0;
-    call_set(rt, ctx, 0x08B4A9D0u, {cross, combined, third});
-    put_float(rt, other, float_at(rt, cross));
-    put_float(rt, other + 4u, float_at(rt, cross + 4u));
-    put_float(rt, other + 8u, float_at(rt, cross + 8u));
-    const float sign = call_set(rt, ctx, 0x08B4A9A0u, {axis, other}).f0;
-    float weight = psp_mul(angle, scale);
-    if (sign < 0.0f) {
-        angle = kTwoPi - angle;
-        weight = psp_mul(angle, scale);
-    }
-    call_setf(rt, ctx, 0x08B4BCC0u, {self, axis}, {weight});
-}
-
 } // namespace
 } // namespace new_batch_main_1128
 } // namespace gt::game
@@ -276,4 +218,3 @@ NEW1128(0x08B4FFDCu, func_08B4FFDC, Word);
 NEW1128(0x08B4CE38u, func_08B4CE38, Word);
 NEW1128(0x08B4F8C4u, func_08B4F8C4, Word);
 NEW1128(0x08B4D480u, func_08B4D480, Word);
-NEW1128(0x08B50174u, func_08B50174, Word);

@@ -499,7 +499,6 @@ void func_08B1BEEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_member_from(rt, ctx, 0x08B1BE50u);
 }
 void func_08B27684(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load16(G[4] + 0x3Eu); if (G[2] == 0u) return; G[2] = load16(G[4] + 0x3Cu); jump(ctx, G[2] != 0u ? 0x08B275A4u : 0x08B27488u); }
-void func_08B40C18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x10u; if (G[8] != G[2]) return; G[7] = word(rt, G[7] + 8u); G[2] = 1u; if (G[7] == 0u) { put(rt, G[4] + 0x944u, 0u); return; } if (G[7] == G[2]) put(rt, G[4] + 0x944u, G[7]); }
 // 0x08B52238: initialises the object at a0 (two vtable pointers and the a1 / a2 / a3 fields, flag at +0x24
 // cleared); v0 = 0x08CDAC68.
 void func_08B52238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -728,7 +727,6 @@ HOT177(0x08B16ABCu, func_08B16ABC, Word);
 HOT177(0x08B1BEBCu, func_08B1BEBC, Word);
 HOT177(0x08B1BEECu, func_08B1BEEC, Word);
 HOT177(0x08B27684u, func_08B27684, Word);
-HOT177(0x08B40C18u, func_08B40C18, Word);
 HOT177(0x08B52238u, func_08B52238, Word);
 HOT177(0x08B52208u, func_08B52208, Word);
 HOT177(0x08B57714u, func_08B57714, Word);

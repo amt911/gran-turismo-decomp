@@ -733,25 +733,6 @@ void func_08B38B40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// Calls the object's virtual +0xA4 and, when that is nonzero, its +0xA0: if that one is 0, func_08B3F478 fills sp, func_08B4043C
-// checks it, and func_08B40950 runs with (self, sp, a1, a2, a3, flags & 0xFF). Otherwise the result is 0.
-void func_08B429D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    const u32 arg3 = ctx.gpr[7];
-    const u32 flags = ctx.gpr[8] & 0xFFu;
-    GuestFrame frame(ctx, 0x70u);
-    u32 result = 0u;
-    if (call_indirect(rt, ctx, word(rt, word(rt, self) + 0xA4u), {self}) != 0u
-        && call_indirect(rt, ctx, word(rt, word(rt, self) + 0xA0u), {self}) == 0u) {
-        call_set(rt, ctx, 0x08B3F478u, {frame.at(0u)});
-        if (call_set(rt, ctx, 0x08B4043Cu, {self, frame.at(0u)}) != 0u) {
-            result = call_set(rt, ctx, 0x08B40950u, {self, frame.at(0u), arg1, arg2, arg3, flags});
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // Allocates a 0x28-byte object through func_08B35DA0 and copies the 0x20-byte record at a2 into it (the shared handle at
 // record+8 gets one more reference, word-by-word and the flags at +0x1C / +0xC), then func_08B5C078(object, a1) and returns the object.
 void func_08BBE958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -864,7 +845,6 @@ HOT213(0x08B1E528u, func_08B1E528, Word);
 HOT213(0x08B29798u, func_08B29798, Word);
 HOT213(0x08B2F5D0u, func_08B2F5D0, Word);
 HOT213(0x08B38B40u, func_08B38B40, Word);
-HOT213(0x08B429D0u, func_08B429D0, Word);
 HOT213(0x08BBE958u, func_08BBE958, Word);
 HOT213(0x08BE7828u, func_08BE7828, Word);
 // HOT213(0x08C5518Cu, func_08C5518C, Word);  // no comparable synthetic case yet

@@ -1430,37 +1430,6 @@ void func_08B509EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08B4E9D4u, {m, t});
 }
 
-// func_08B52B70(object = a0, size = a1, data = a2, kind = t0, flags = t3, ninth = the word at the caller's sp + 0): uploads a texture level for the graphics library object a0 (its library state sits at a0 + 0x20 = s2).
-// s0 = (size + 0x3F) & ~0x3F; func_08B52870(object, size, data, kind, flags, ninth) answering 0 gives v0 = 0 and nothing else. Otherwise func_08B54808(s2), then func_08B5236C(s2, object[0], kind != 0xB ? kind : 0, 0, size, data, 0, s4 * s0) with s4 = 4 when kind == 3, else 2, and func_08B52560(s2, n, 1) for n = 3, 4, 5, 6; v0 = 1.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (ok == 0u) {`.
-void func_08B52B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t size = ctx.gpr[5];
-    const std::uint32_t data = ctx.gpr[6];
-    const std::uint32_t kind = ctx.gpr[8];
-    const std::uint32_t flags = ctx.gpr[11];
-    const std::uint32_t ninth = word(rt, ctx.gpr[29]);
-    const std::uint32_t s2 = object + 0x20u;
-    const std::uint32_t s0 = (size + 0x3Fu) & ~0x3Fu;
-    const std::uint32_t ok = call_set(rt, ctx, 0x08B52870u, {object, size, data, kind, flags, ninth});
-    const std::uint32_t s4 = (kind ^ 3u) != 0u ? 2u : 4u;
-    if (ok == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    (void)call_set(rt, ctx, 0x08B54808u, {s2});
-    const std::uint32_t product = s4 * s0;
-    const std::uint32_t a2 = (kind ^ 0xBu) != 0u ? kind : 0u;
-    (void)call_set(rt, ctx, 0x08B5236Cu, {s2, word(rt, object), a2, 0u, size, data, 0u, product});
-    (void)call_set(rt, ctx, 0x08B52560u, {s2, 3u, 1u});
-    (void)call_set(rt, ctx, 0x08B52560u, {s2, 4u, 1u});
-    (void)call_set(rt, ctx, 0x08B52560u, {s2, 5u, 1u});
-    (void)call_set(rt, ctx, 0x08B52560u, {s2, 6u, 1u});
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
 // func_08B23FA0(path = a0, prefix = a1): v0 = 1 when the components of `prefix` are the leading components of `path`, else 0. Both must be non-null and path must start with '/'. func_08B35F60 gives the lengths: a path of length 1 matches at once, a prefix shorter than the path does not.
 // Then func_08B23778 skips slashes and func_08B237A0 finds the end of a component; each pair of components must have the same length and an equal func_08B7C6BC (strncmp). A path with nothing left after skipping the slashes answers 1.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (s0 == 0u || s1 == 0u || sext8(byte_u(rt, s0)) != 0x2Fu) {`; `if (prefix_length < s2) {`; `if (sext8(byte_u(rt, s0)) == 0u) {`; `if (length0 != length1) {`; `if (call_set(rt, ctx, 0x08B7C6BCu, {s0, s1, length0}) != 0u) {`; `} while (sext8(byte_u(rt, s0)) != 0u);`.
@@ -1832,7 +1801,6 @@ HOT99(0x089DA5C0u, func_089DA5C0, Word);
 HOT99(0x08B49D98u, func_08B49D98, Float);
 HOT99(0x08BEF574u, func_08BEF574, Word);
 HOT99(0x08B509ECu, func_08B509EC, Word);
-HOT99(0x08B52B70u, func_08B52B70, Word);
 HOT99(0x08B23FA0u, func_08B23FA0, Word);
 HOT99(0x08AE69F4u, func_08AE69F4, Word);
 HOT99(0x0896A254u, func_0896A254, Word);

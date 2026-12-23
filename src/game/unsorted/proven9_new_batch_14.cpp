@@ -73,23 +73,6 @@ private:
 // 0x08B0C6B8 (a0 = a name, a1 = a value): the name is looked up (0x08B0C43C); with an object found, its second virtual
 // (vtable +0x80) finishes the work with (object, name, value) as a tail call, otherwise v0 = -1.
 
-// 0x08B5A270 (a0 = a table, a1 = a value): the table's slot number comes from 0x08B5A018(a0); unless it is 0xFF the record
-// is prepared (0x08B59B38(table, table + 0x202, 2, slot)) and the word at table + slot * 16 + 8 is the answer. v0 = 0 for
-// slot 0xFF.
-void func_08B5A270(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 table = ctx.gpr[4];
-    ctx.gpr[17] = table;
-    const u32 slot = call(rt, ctx, 0x08B5A018u, {table, ctx.gpr[5]});
-    ctx.gpr[16] = slot;
-    u32 result = 0u;
-    if (slot != 0xFFu) {
-        call(rt, ctx, 0x08B59B38u, {table, table + 0x202u, 2u, slot});
-        result = word(rt, table + slot * 16u + 8u);
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08C3D0C8 (a0 = object, a1 = first, a2 = second): 0x08B79BAC(first, second, word(object + 4) - second) fills the tail
 // and the object's length word shrinks by the 4-byte rounded span (second - first). v0 = first.
 
@@ -334,7 +317,6 @@ void func_08989824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p9::name, gt::ReturnKind::kind)
-NEW14(0x08B5A270u, func_08B5A270, Word);
 NEW14(0x089DA558u, func_089DA558, Float);
 NEW14(0x08A562F0u, func_08A562F0, Word);
 NEW14(0x08B319FCu, func_08B319FC, Word);

@@ -188,26 +188,6 @@ void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08B34060: the same for the state at 0x08D69274, plus a registration call -----------------------------------------------
 
 // --- 0x08B40080: three handler registrations on the object held at +0xB0, the last one as a tail call -------------------------
-void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 target;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 first = word(rt, self + 0xB0u);
-        ctx.gpr[4] = first;
-        call_indirect(rt, ctx, word(rt, word(rt, first) + 0x74u), {first, 0x08B41AD0u, self});
-        const u32 second = word(rt, self + 0xB0u);
-        ctx.gpr[4] = second;
-        call_indirect(rt, ctx, word(rt, word(rt, second) + 0x78u), {second, 0x08B447B0u, self});
-        const u32 third = word(rt, self + 0xB0u);
-        ctx.gpr[4] = third;
-        target = word(rt, word(rt, third) + 0x6Cu);
-    }
-    tail_call(ctx, target, {ctx.gpr[4], 0x08B45EB8u, self});
-}
-
 // --- 0x08B56270: scales the three columns of a 3x4 matrix by three floats and sets its dirty words -----------------------------
 
 // --- 0x08C70078: when a virtual's answer differs from the expected one, retries through a flag -------------------------------
@@ -244,4 +224,3 @@ void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
 NEW15(0x08BC1240u, func_08BC1240, Word);
 NEW15(0x08879FC8u, func_08879FC8, Word);
 NEW15(0x089BF71Cu, func_089BF71C, Word);
-NEW15(0x08B40080u, func_08B40080, Word);

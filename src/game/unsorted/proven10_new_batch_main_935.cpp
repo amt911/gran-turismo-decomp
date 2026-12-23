@@ -151,24 +151,6 @@ void gated_record_call(Runtime &rt, AllegrexContext &ctx, u32 type_word) {
 // 0x10A/0x85 in [0xDF, 0x10B), 0xDE/0x6F in [0xBF, 0xDF), 0xBE/0x5F below (with a1 = 1 when it is not positive) — calls
 // 0x08C7AF70(first, value, second) and answers 1 when its result was 0 (`sltiu v0, v0, 1`).
 
-// 0x08B46904 (a0 = object, a1 = argument): the object's virtual at +0x14, then a 0x10-byte record from
-// 0x08B2CB18(word(a0+0x28), 0xC, 0x10) filled by 0x08C52354(record, a1) when the allocation answered, 0x08B1FBEC on
-// object+0x2C with the record, and the object's virtual at +0x18 (a tail call, v0 = the vtable word and t9 = the target).
-void func_08B46904(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0x14u), {self});
-    const u32 record = call(rt, ctx, 0x08B2CB18u, {word(rt, self + 0x28u), 0xCu, 0x10u});
-    if (record != 0u) call(rt, ctx, 0x08C52354u, {record, argument});
-    call(rt, ctx, 0x08B1FBECu, {self + 0x2Cu, record});
-    const u32 vtable = word(rt, self);
-    const u32 target = word(rt, vtable + 0x18u);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {self});
-}
-
 // 0x08B89E7C (a0 = result object, a1 = argument whose word 0 holds the callee table, a2 = holder whose word 0 is the object):
 // the object's virtual at 0x4C with (object), then entry 0x84 of the a1 word's table with (result, argument, first result);
 // v0 = the result object.
@@ -180,4 +162,3 @@ void func_08B46904(Runtime &rt, AllegrexContext &ctx) {
 // The reporters.
 // The boxed binary functors.
 // One-off shapes.
-NEWMAIN935(0x08B46904u, func_08B46904, Word);

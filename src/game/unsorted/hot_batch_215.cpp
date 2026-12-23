@@ -623,32 +623,6 @@ void func_08B47134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // when that count is not a2 it is the result. Otherwise (and after a count equal to a2) the same pair runs again with self, a3 and
 // t0, and the two counts are added. Returns the sum (v0).
 void func_08B617E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; { GuestFrame frame(ctx, 0x20u); G[21] = G[8]; G[20] = G[7]; G[19] = G[4]; G[18] = G[5]; G[17] = 0u; G[16] = G[6]; bool second = true; if (G[6] != 0u) { call_here(rt, ctx, 0x08B61664u); G[4] = G[2]; G[5] = G[18]; G[6] = G[16]; call_here(rt, ctx, 0x08B61484u); G[17] = G[2]; second = G[16] == G[2]; } if (second) { G[4] = G[19]; call_here(rt, ctx, 0x08B61664u); G[4] = G[2]; G[5] = G[20]; G[6] = G[21]; call_here(rt, ctx, 0x08B61484u); G[17] += G[2]; } G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; }
-// 0x08B618AC: converts a count to a 64-bit result (v0 low, v1 sign). It is (-1, -1) when a3 > 0, when a3 == 0 and a2 is negative,
-// when a3 == -1 and a2 < 0x80000000 (unsigned), and when a3 < -1. Otherwise 0x08B61664 (self) gives a value that 0x08B7E88C takes
-// with (that value, a2, t0, a3 = -1); its result is returned sign-extended.
-void func_08B618AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    const s32 count = static_cast<s32>(a3);
-    bool convert = false;
-    if (count == 0) {
-        convert = static_cast<s32>(a2) >= 0;
-    } else if (count == -1) {
-        convert = a2 >= 0x80000000u;
-    }
-    if (!convert) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 pointer = call_set(rt, ctx, 0x08B61664u, {self});
-    const u32 value = call_set(rt, ctx, 0x08B7E88Cu, {pointer, a2, t0, 0xFFFFFFFFu});
-    ctx.gpr[2] = value;
-    ctx.gpr[3] = static_cast<u32>(static_cast<s32>(value) >> 31);
-}
 // 0x08B659B4: writes a printf conversion spec at a1 from the flags word at a0 + 0xC (no calls): '%', then '+' for 0x800, '#' for
 // 0x400, then '.' and '*' with the byte a2 as the precision when it is non-zero; the conversion is 'f' when flags & 0x104 == 4,
 // 'e' / 'E' when it is 0x100, and 'g' / 'G' otherwise (upper case when 0x4000 is set). The string is NUL-terminated.
@@ -785,7 +759,6 @@ HOT215(0x08B27250u, func_08B27250, Word);
 HOT215(0x08B39804u, func_08B39804, Word);
 HOT215(0x08B47134u, func_08B47134, Word);
 // HOT215(0x08B617E4u, func_08B617E4, Word);  // no comparable synthetic case yet
-HOT215(0x08B618ACu, func_08B618AC, DoubleWord);
 HOT215(0x08B659B4u, func_08B659B4, Word);
 // HOT215(0x08B77654u, func_08B77654, Word);  // no comparable synthetic case yet
 HOT215(0x08B94D30u, func_08B94D30, Word);

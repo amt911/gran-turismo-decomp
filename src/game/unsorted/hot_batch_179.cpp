@@ -803,42 +803,6 @@ void func_08B40BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (static_cast<s32>(offset) < 0) return;
     jump(ctx, 0x08B40B48u);
 }
-// Calls 08B4BDB0 with a fresh slot at the frame's bottom as its argument, then 08B4B6B0 with self, self and that slot.
-void func_08B4BE00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}});
-    ctx.gpr[16] = ctx.gpr[4];
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08B4BDB0u);
-    ctx.gpr[4] = ctx.gpr[16];
-    ctx.gpr[5] = ctx.gpr[16];
-    ctx.gpr[6] = frame.at(0u);
-    call_here(rt, ctx, 0x08B4B6B0u);
-}
-// Calls 08B4BEC8 with a fresh slot at the frame's bottom as its argument, then 08B4B6B0 with self, self and that slot.
-void func_08B4BF18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}});
-    ctx.gpr[16] = ctx.gpr[4];
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08B4BEC8u);
-    ctx.gpr[4] = ctx.gpr[16];
-    ctx.gpr[5] = ctx.gpr[16];
-    ctx.gpr[6] = frame.at(0u);
-    call_here(rt, ctx, 0x08B4B6B0u);
-}
-// Calls 08B4BFE0 with a fresh slot at the frame's bottom as its argument, then 08B4B6B0 with self, self and that slot.
-void func_08B4C030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}});
-    ctx.gpr[16] = ctx.gpr[4];
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08B4BFE0u);
-    ctx.gpr[4] = ctx.gpr[16];
-    ctx.gpr[5] = ctx.gpr[16];
-    ctx.gpr[6] = frame.at(0u);
-    call_here(rt, ctx, 0x08B4B6B0u);
-}
 // Compares the words at +4 of a0 and a1: when they differ returns 0; when equal writes 6 at a3+4, 8 at a3+0xC and a2 at a3,
 // and returns 1 (a0 = 1).
 void func_08B62884(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1344,9 +1308,6 @@ HOT179(0x08B2F1B4u, func_08B2F1B4, Word);
 HOT179(0x08B2FE44u, func_08B2FE44, Word);
 HOT179(0x08B31918u, func_08B31918, Word);
 HOT179(0x08B40BE0u, func_08B40BE0, Word);
-HOT179(0x08B4BE00u, func_08B4BE00, Word);
-HOT179(0x08B4BF18u, func_08B4BF18, Word);
-HOT179(0x08B4C030u, func_08B4C030, Word);
 HOT179(0x08B62884u, func_08B62884, Word);
 HOT179(0x08B92B58u, func_08B92B58, Word);
 HOT179(0x08B92BC0u, func_08B92BC0, Word);

@@ -71,19 +71,6 @@ u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
 
 // --- the fatal-path wrappers: jalr a0, then 0x08B77B04, no epilogue ----------------------------------
 
-// 0x08B64564 (a0 = the function to run): a 0x10-byte frame, s0 spilled to sp in the jalr's delay
-// slot, a0 invoked through the register with itself as its first argument, then 0x08B77B04.
-void func_08B64564(Runtime &rt, AllegrexContext &ctx) {
-    std::unique_ptr<GuestFrame> owned(new GuestFrame(ctx, 0x10u));
-    GuestFrame &frame = *owned;
-    const u32 function = ctx.gpr[4];
-    put(rt, frame.at(0), ctx.gpr[16]);  // sw s0, 0(sp): the jalr's delay slot
-    call_register(rt, ctx, function, {function});
-    call_set(rt, ctx, 0x08B77B04u, {});
-    ctx.pc = 0x08B6457Cu;  // no epilogue: falls into the next code with the frame live
-    ctx.gpr[31] = 0x08B6457Cu;
-    owned.release();
-}
 // 0x08B6459C: a0 = the word at 0x08CE0E54 (a function pointer the game stores there), then
 // 0x08B64564. The frame is 0x10 bytes and the epilogue never runs either.
 // 0x08B645B4 (a0 = the function to run): the same wrapper with no spill, then 0x08B6459C.
@@ -150,4 +137,3 @@ void func_08B64564(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171_f1::name, gt::ReturnKind::kind)
-MAIN171(0x08B64564u, func_08B64564, Word);

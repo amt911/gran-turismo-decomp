@@ -1000,74 +1000,6 @@ void func_08AE9540(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (first + second) - clamp(f14, -f13 .. f13) * f12, where the clamp is f14 limited to [-f13, f13] (f13 is the width, f12 the scale).
 // f20-f23 are saved in the frame and restored.
 void func_08B05F9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); put_float(rt, frame.at(0x14u), ctx.fpr[21]); ctx.fpr[21] = ctx.fpr[13]; G[17] = G[4]; G[16] = G[5]; G[5] += 0x38u; put_float(rt, frame.at(0x1Cu), ctx.fpr[23]); ctx.fpr[23] = ctx.fpr[12]; put_float(rt, frame.at(0x18u), ctx.fpr[22]); ctx.fpr[22] = ctx.fpr[14]; put_float(rt, frame.at(0x10u), ctx.fpr[20]); call_here(rt, ctx, 0x08BBBEC4u); G[4] = G[17] + 0xCu; G[5] = G[16] + 0x50u; ctx.fpr[20] = ctx.fpr[0]; call_here(rt, ctx, 0x08BBBEC4u); ctx.fpr[1] = -ctx.fpr[21]; const bool low = ctx.fpr[22] < ctx.fpr[1]; ctx.fpr[20] = ctx.fpr[20] + ctx.fpr[0]; if (!low) ctx.fpr[1] = ctx.fpr[22]; if (!(ctx.fpr[1] < ctx.fpr[21])) ctx.fpr[1] = ctx.fpr[21]; ctx.fpr[0] = ctx.fpr[1] * ctx.fpr[23]; ctx.fpr[0] = ctx.fpr[20] - ctx.fpr[0]; ctx.fpr[23] = float_at(rt, frame.at(0x1Cu)); ctx.fpr[22] = float_at(rt, frame.at(0x18u)); ctx.fpr[21] = float_at(rt, frame.at(0x14u)); ctx.fpr[20] = float_at(rt, frame.at(0x10u)); } G[16] = s0; G[17] = s1; }
-// Through the chain of owners at +0x30 (each null one reported with its text): the counter at +0x18 of the second link is read and
-// stored incremented in the same place reached again from a0; answers the old value.
-// Calls the slot +0x48 of the object at a0+0xB0 with a1 = the word at +0xC0. When it answers 1, calls the slot +0x68 of the same object with
-// (the halfword at +0x938 in a frame block, 0x4E21, 0xC, 1, the word at +0xC0), then stores -1 at +0xC0 and answers -1. A negative answer
-// stores -1 at +0xC0 and 1 at +0xB8 and answers -1; zero and positive answers pass through unchanged.
-void func_08B408B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = G[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sub = word(rt, object + 0xB0u);
-    G[4] = sub;
-    G[5] = word(rt, object + 0xC0u);
-    G[2] = word(rt, word(rt, sub) + 0x48u);
-    call_here(rt, ctx, G[2]);
-    const s32 answer = static_cast<s32>(G[2]);
-    if (answer == 1) {
-        const u32 scale = load16(object + 0x938u);
-        const u32 target = word(rt, object + 0xB0u);
-        put(rt, frame.at(8u), 0u);
-        store16(frame.at(8u), scale);
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        G[4] = target;
-        G[5] = 0x4E21u;
-        G[6] = frame.at(0u);
-        G[7] = 0xCu;
-        G[8] = word(rt, object + 0xC0u);
-        G[9] = 1u;
-        G[2] = word(rt, word(rt, target) + 0x68u);
-        call_here(rt, ctx, G[2]);
-        put(rt, object + 0xC0u, 0xFFFFFFFFu);
-        G[2] = 0xFFFFFFFFu;
-    } else if (answer < 0) {
-        put(rt, object + 0xC0u, 0xFFFFFFFFu);
-        store8(object + 0xB8u, 1u);
-        G[2] = 0xFFFFFFFFu;
-    }
-}
-// Virtual dispatch on the object (a0): slot +0x84 is called with (0, a1, 0) and answers r; a negative r is the answer. Otherwise slot +0x80
-// is called with a1 = r and answers s, and s = 0 is the answer. Otherwise slot +0x94 is called with a1 = s, and the object's slot +0xA8 is
-// tail-called with (object, s).
-void func_08B47E9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    u32 vtable = word(rt, object);
-    u32 method = word(rt, vtable + 0x84u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = vtable;
-    const u32 first = call_set(rt, ctx, method, {object, 0u, argument, 0u});
-    if (static_cast<s32>(first) < 0) return;
-    vtable = word(rt, object);
-    method = word(rt, vtable + 0x80u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = vtable;
-    const u32 second = call_set(rt, ctx, method, {object, first});
-    if (second == 0u) return;
-    vtable = word(rt, object);
-    method = word(rt, vtable + 0x94u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = vtable;
-    call_set(rt, ctx, method, {object, second});
-    vtable = word(rt, object);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = second;
-    ctx.gpr[25] = word(rt, vtable + 0xA8u);
-    jump(ctx, ctx.gpr[25]);
-}
 // Allocates a 0xC-byte block (align 0x10, 0x08B2CB18) from the pool at a0+0x28 and, when it is not null, stores a1, a2 and a3 in it; then
 // allocates a second block the same way and, when that is not null, calls 0x08C524C4 with (second, first). Tail-calls 0x08B1FBEC with
 // (a0+0xC, second).
@@ -1257,8 +1189,6 @@ HOT205(0x08A8C384u, func_08A8C384, Word);
 HOT205(0x08ADFCECu, func_08ADFCEC, Word);
 HOT205(0x08AE9540u, func_08AE9540, Word);
 // HOT205(0x08B05F9Cu, func_08B05F9C, Float);  // a synthetic case mismatched: two NaN inputs, the payload of the add.s depends on the host operand order (FINDINGS, NaN payload)
-HOT205(0x08B408B0u, func_08B408B0, Word);
-HOT205(0x08B47E9Cu, func_08B47E9C, Word);
 // HOT205(0x08B47FD8u, func_08B47FD8, Word);  // no comparable synthetic case yet
 HOT205(0x08B52870u, func_08B52870, Word);
 HOT205(0x08B61540u, func_08B61540, Word);

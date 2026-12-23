@@ -644,51 +644,6 @@ void func_08B38A14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Object a0: calls its vtable slot 0x74 with (0x08B41AD0, this), slot 0x78 with (0x08B447B0, this), then tail-jumps
 // through slot 0x6C with (0x08B45EB8, this). The object is the one at +0xB0 of this.
 void func_08B40080(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[5] = 0x08B41AD0u; G[16] = G[4]; G[4] = word(rt, G[4] + 0xB0u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x74u); G[6] = G[16]; call_here(rt, ctx, G[2]); G[4] = word(rt, G[16] + 0xB0u); G[6] = G[16]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x78u); G[5] = 0x08B447B0u; call_here(rt, ctx, G[2]); G[4] = word(rt, G[16] + 0xB0u); G[6] = G[16]; G[2] = word(rt, G[4]); G[25] = word(rt, G[2] + 0x6Cu); G[5] = 0x08B45EB8u; } G[16] = s0; jump(ctx, G[25]); }
-// Object a0 with a8 == 0x58: calls the object's vtable slot 0x50 (on the object at +0xB0) and 0x08B41F70(this, a3-record
-// half-word at +8), then tail-jumps to 0x08B402AC(this). Other a8 values return.
-void func_08B42060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[7];
-    const u32 kind = ctx.gpr[8];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = 0x58u;
-        if (kind != 0x58u) return;
-        const u32 child = word(rt, self + 0xB0u);
-        const u32 vtable = word(rt, child);
-        const u32 method = word(rt, vtable + 0x50u);
-        ctx.gpr[2] = child;
-        ctx.gpr[3] = vtable;
-        call_set(rt, ctx, method, {child, record + 0x1Au, method, record});
-        call_set(rt, ctx, 0x08B41F70u, {self, load16(record + 8u)});
-    }
-    ctx.gpr[4] = self;
-    jump(ctx, 0x08B402ACu);
-}
-void func_08B4845C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // Dispatch a queue entry: a non-negative index goes to the object's virtual slot 0xA4; a negative one has
-    // 0x08B2CE7C flush the entry's pending value (when it has one) and then handle the entry itself.
-    const u32 self = ctx.gpr[4];
-    const u32 entry = ctx.gpr[5];
-    const u32 index = word(rt, entry);
-    u32 target;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[5] = index;
-        if (static_cast<s32>(index) >= 0) {
-            target = word(rt, word(rt, self) + 0xA4u);
-            ctx.gpr[25] = target;
-        } else {
-            const u32 pending = word(rt, entry + 0x40u);
-            ctx.gpr[5] = pending;
-            if (pending != 0u) call_set(rt, ctx, 0x08B2CE7Cu, {word(rt, self + 0x28u), pending});
-            ctx.gpr[4] = word(rt, self + 0x28u);
-            ctx.gpr[5] = entry;
-            target = 0x08B2CE7Cu;
-        }
-    }
-    jump(ctx, target);
-}
 void func_08B485C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     // Constructor: installs the vtable at 0x08CDAB78, zeroes the fields and builds the two members at +0x0C and +0x2C.
     const u32 self = ctx.gpr[4];
@@ -989,8 +944,6 @@ HOT193(0x08B15020u, func_08B15020, Word);
 HOT193(0x08B1830Cu, func_08B1830C, Word);
 HOT193(0x08B38A14u, func_08B38A14, Word);
 // HOT193(0x08B40080u, func_08B40080, Word);  // no comparable synthetic case yet
-HOT193(0x08B42060u, func_08B42060, Word);
-HOT193(0x08B4845Cu, func_08B4845C, Word);
 HOT193(0x08B485C8u, func_08B485C8, Word);
 HOT193(0x08B4EB70u, func_08B4EB70, Word);
 HOT193(0x08B52958u, func_08B52958, Word);

@@ -173,13 +173,6 @@ void func_08B487AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store8(ctx.gpr[4] + 4u, 0u);
     put(rt, ctx.gpr[4], 0u);
 }
-// func_08B51740(this, a, b, c, d): this[1] = c... : +0xC = d (fifth argument), +0x10 = a, +0x4 = b, +0x8 = c.
-void func_08B51740(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    put(rt, ctx.gpr[4] + 12u, ctx.gpr[8]);
-    put(rt, ctx.gpr[4] + 16u, ctx.gpr[5]);
-    put(rt, ctx.gpr[4] + 4u, ctx.gpr[6]);
-    put(rt, ctx.gpr[4] + 8u, ctx.gpr[7]);
-}
 // func_08BAA464(this, a, b, c, p*) -> this: this[0] = a, [1] = b, [2] = c, [3] = p[0], [4] = p[1] (p is the fifth argument).
 void func_08BAA464(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4], p = ctx.gpr[8];
@@ -477,7 +470,6 @@ HOT58(0x08AF12ECu, func_08AF12EC, Word);
 HOT58(0x08B9AB4Cu, func_08B9AB4C, Void);
 HOT58(0x08B8ED84u, func_08B8ED84, Void);
 HOT58(0x08B487ACu, func_08B487AC, Void);
-HOT58(0x08B51740u, func_08B51740, Void);
 HOT58(0x08BAA464u, func_08BAA464, Word);
 HOT58(0x08977558u, func_08977558, Word);
 HOT58(0x08B64494u, func_08B64494, Word);

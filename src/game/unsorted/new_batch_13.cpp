@@ -116,22 +116,6 @@ void func_08B3EA88(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, element + 0x324u);
 }
 
-// 0x08B4257C (a0 = object, a2 passed on): 0x08B3FF90(&local, a2) and 0x08B3FA3C(&local, 0x4E9C) fill a local block, then the
-// object's helper at +0xB0 runs its virtual +0x60 with (helper, 0x2714, self + 0x990, 0x348, &local, 1).
-void func_08B4257C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 third = ctx.gpr[6];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[16] = self;
-    const u32 local = frame.at(0u);
-    call(rt, ctx, 0x08B3FF90u, {local, third});
-    call(rt, ctx, 0x08B3FA3Cu, {local, 0x00004E9Cu});
-    const u32 helper = word(rt, self + 0xB0u);
-    const u32 function = word(rt, word(rt, helper) + 0x60u);
-    call_indirect(rt, ctx, function, {helper, 0x00002714u, self + 0x990u, 0x00000348u, local, 1u});
-}
-
 // 0x08B8DA64 (a1 = a slot holding {a value, a pointer}): when the pointer exists, its first virtual is called with the helper and
 // the held value and both words are cleared; the slot is then released by 0x08B64654 (a tail call). A null slot returns the
 // caller's v0 untouched (the asm's early exit writes no v0).
@@ -536,7 +520,6 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13::name, gt::ReturnKind::kind)
 NEW13(0x08B3EA88u, func_08B3EA88, DoubleWord);
-NEW13(0x08B4257Cu, func_08B4257C, Word);
 NEW13(0x08B8DA64u, func_08B8DA64, Word);
 NEW13(0x08C47150u, func_08C47150, Word);
 NEW13(0x08C5AC7Cu, func_08C5AC7C, Word);

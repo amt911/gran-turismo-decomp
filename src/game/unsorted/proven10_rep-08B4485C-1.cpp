@@ -195,62 +195,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // stack vector; with a non-zero +0x14 the vector is scaled by sqrt(+0x14 * pi/360) * +0x10, then an angle is derived from
 // +0xC/+0x18 and the vector is handed to 0x08B4E734. The no-object path calls 0x08AF4294 and returns a0.
 
-// 0x08B4485C (a0 = self, a1 = flags): reads a 64-bit stamp through the member's virtual +0x1C, compares it with the one kept
-// at self+0x910/+0x914 and, depending on how old it is and on the state at self+0x930, stores the new stamp and calls
-// 0x08B429D0 with the frame as its out-parameter; v0 is the state pointer on that early exit, else the comparison flag or the
-// call's result.
-void func_08B4485C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flags = ctx.gpr[5];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = flags & 0xFFu;
-    const u32 member = word(rt, self + 0xB0u);
-    ctx.gpr[3] = word(rt, member);  // the vtable: the stamp's high word when the method returns none
-    const GuestResult stamp = call_indirect_result(rt, ctx, word(rt, word(rt, member) + 0x1Cu), {member, flags});
-    const u32 low_old = word(rt, self + 0x910u);
-    const u32 high_old = word(rt, self + 0x914u);
-    const u32 low_diff = stamp.v0 - low_old;
-    const u32 borrow = stamp.v0 < low_diff ? 1u : 0u;
-    const u32 high_diff = stamp.v1 - high_old - borrow;
-    const u32 sign = sra(high_diff, 31);
-    const u32 low_xor = low_diff ^ sign;
-    const u32 low_abs = low_xor - sign;
-    const u32 borrow2 = low_xor < low_abs ? 1u : 0u;
-    const u32 high_abs = (high_diff ^ sign) - sign - borrow2;
-    bool store = false;
-    if ((flags & 0xFFu) != 0u) {
-        store = true;
-    } else if (static_cast<s32>(high_abs) > 0) {
-        store = true;
-    } else if (high_abs == 0u) {
-        store = !(low_abs < 0xBB9u);
-    }
-    if (!store) {
-        const u32 state = word(rt, self + 0x930u);
-        if (word(rt, state + 0x644u) == 0x64u) {
-            ctx.gpr[2] = state;
-            return;
-        }
-        if (static_cast<s32>(high_abs) > 0) {
-            store = true;
-        } else if (high_abs != 0u) {
-            ctx.gpr[2] = low_abs < 0xC9u ? 1u : 0u;
-            return;
-        } else if (low_abs < 0xC9u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    put(rt, self + 0x910u, stamp.v0);
-    put(rt, self + 0x914u, stamp.v1);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    ctx.gpr[2] = call(rt, ctx, 0x08B429D0u, {self, 1u, frame.at(0u), 0xCu, 1u});
-}
-
 // 0x08BF0784 (a0 = lookup object, a1 = destination, a2 = pointer to the source object): the two indexed lookups over the
 // source object's first word; the second target's result is formatted through 0x0896418C/0x08BEFE64 (with the word at +0x10)
 // and assigned to the destination. v0 = the release.
@@ -277,4 +221,3 @@ void func_08B4485C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p10::name, gt::ReturnKind::kind)
 
-NEW956(0x08B4485Cu, func_08B4485C, Word);

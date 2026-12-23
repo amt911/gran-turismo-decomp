@@ -177,40 +177,6 @@ void func_08B4F82C(Runtime &rt, AllegrexContext &ctx) {
     lerp_pair(rt, ctx, ctx.gpr[5], 0x08C524CCu, 0x08C52718u, 0x08C52670u, 0x08B4C6BCu);
 }
 
-// 0x08B4AE1C (f12 = t, a0 = out, a1 / a2 = two points): the lerp of the two points by t and 1 - t through
-// 0x08B4A560 and 0x08B4AC0C, written to out; void.
-void func_08B4AE1C(Runtime &rt, AllegrexContext &ctx) {
-    const float t = ctx.fpr[12];
-    const u32 out = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const float keep20 = ctx.fpr[20];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = frame.at(0);
-    ctx.fpr[20] = t;
-    ctx.gpr[16] = a2;
-    ctx.gpr[17] = out;
-    const float a1x = float_at(rt, a1);
-    const float a1y = float_at(rt, a1 + 0x4u);
-    put_float(rt, sp + 0xCu, a1y);
-    put_float(rt, sp + 0x8u, a1x);
-    call_indirect(rt, ctx, 0x08B4A560u, {sp + 8u}, {1.0f - t});
-    const float a2x = float_at(rt, a2);
-    const float a2y = float_at(rt, a2 + 0x4u);
-    put_float(rt, sp + 0x4u, a2y);
-    put_float(rt, sp + 0x0u, a2x);
-    call_indirect(rt, ctx, 0x08B4A560u, {sp}, {t});
-    const float first = float_at(rt, sp + 0x8u);
-    const float second = float_at(rt, sp + 0xCu);
-    put_float(rt, sp + 0x10u, first);
-    put_float(rt, sp + 0x14u, second);
-    call(rt, ctx, 0x08B4AC0Cu, {sp + 0x10u, sp + 0x10u, sp});
-    put_float(rt, out + 0x4u, float_at(rt, sp + 0x14u));
-    put_float(rt, out + 0x0u, float_at(rt, sp + 0x10u));
-    ctx.fpr[20] = keep20;
-}
-
 } // namespace
 } // namespace new_batch_main_1620
 } // namespace gt::game
@@ -222,4 +188,3 @@ NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);
 NEW1620(0x08AFB74Cu, func_08AFB74C, Word);
 NEW1620(0x08B4F548u, func_08B4F548, Word);
 NEW1620(0x08B4F82Cu, func_08B4F82C, Word);
-NEW1620(0x08B4AE1Cu, func_08B4AE1C, Void);

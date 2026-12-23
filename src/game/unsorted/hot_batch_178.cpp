@@ -799,8 +799,6 @@ void func_08B3E744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, dst + 9u, 0u);
     ctx.gpr[2] = field14;
 }
-// Copies the five live words of an 0x18-byte record from a1 to a0 and clears its two flag bytes (+0x8, +0x9); v0 = the source's +0x14 word.
-void func_08B40A40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(8u), G[6]); G[7] = frame.at(0u); G[6] = 4u; G[8] = 0xCu; G[9] = 1u; put(rt, frame.at(0u), 0u); put(rt, frame.at(4u), 0u); call_here(rt, ctx, 0x08B40950u); }
 // Stores a non-negative 16-bit value into a per-index halfword table at base+0x948 when index < 0x20; v0 = 1 when stored, else 0.
 void func_08B40B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 index = sext(ctx.gpr[5], 16u);
@@ -1141,7 +1139,6 @@ HOT178(0x08B28E04u, func_08B28E04, Float);
 HOT178(0x08B2BB10u, func_08B2BB10, Word);
 HOT178(0x08B331B0u, func_08B331B0, Word);
 HOT178(0x08B3E744u, func_08B3E744, Word);
-HOT178(0x08B40A40u, func_08B40A40, Word);
 HOT178(0x08B40B48u, func_08B40B48, Word);
 HOT178(0x08B46628u, func_08B46628, Word);
 HOT178(0x08B48E10u, func_08B48E10, Word);

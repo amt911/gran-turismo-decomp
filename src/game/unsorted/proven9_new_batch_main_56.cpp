@@ -307,29 +307,6 @@ void func_08AA2F1C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B126BC (a0 = an object): a 64-bit saturating difference: (object's slot 0xD0 answer + 0x100000) minus the answer of
 // 0x08B122C4 on a frame buffer (0 when that answer is negative), 0 when it would be negative. v0 / v1 = low / high.
 
-// 0x08B617E4 (a0, a1, a2 = count, a3, t0): when a2 is non-zero, 0x08B61484(0x08B61664(a0), a1, a2) is tried first and its
-// result is the answer if it differs from a2; otherwise 0x08B61484(0x08B61664(a0), a3, t0) is added to the total.
-void func_08B617E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first_target = ctx.gpr[4];
-    const u32 first_pointer = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 second_pointer = ctx.gpr[7];
-    const u32 second_count = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    u32 total = 0u;
-    if (count != 0u) {
-        const u32 stream = call(rt, ctx, 0x08B61664u, {first_target});
-        total = call(rt, ctx, 0x08B61484u, {stream, first_pointer, count});
-        if (count != total) {
-            ctx.gpr[2] = total;
-            return;
-        }
-    }
-    const u32 stream = call(rt, ctx, 0x08B61664u, {first_target});
-    total += call(rt, ctx, 0x08B61484u, {stream, second_pointer, second_count});
-    ctx.gpr[2] = total;
-}
-
 // 0x08B77654 (a0 = an object): the weak-symbol guard (0x08B79E68 is always present) then 0x08B79E68 / 0x08B796C4; when they
 // differ, 0x08C7A960(0x08C96B9C, 0x08C96B94) and 0x08C7AAA8(a0) run; 0x08B7AE14 / 0x08B7A0A8 on the first result, and when
 // 0x08C7A8E0() answers something else than that, 0x08C7A8D0 (with a frame word), 0x08C7A8C8 and 0x08C7AAA8(a0); ends
@@ -516,6 +493,5 @@ void func_08B17924(Runtime &rt, AllegrexContext &ctx) {
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p9::name, gt::ReturnKind::kind)
 NEW_MAIN56(0x08C5CD5Cu, func_08C5CD5C, Word);
 NEW_MAIN56(0x08AA2F1Cu, func_08AA2F1C, Word);
-NEW_MAIN56(0x08B617E4u, func_08B617E4, Word);
 NEW_MAIN56(0x08A83758u, func_08A83758, Word);
 NEW_MAIN56(0x08B17924u, func_08B17924, Word);

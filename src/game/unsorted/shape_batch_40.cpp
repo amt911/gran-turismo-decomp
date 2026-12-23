@@ -442,25 +442,6 @@ void func_08B19DC8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// Destructor: releases the held object through its vtable.
-void func_08B5168C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 held = word(rt, self + 0xC20u);
-    put(rt, self, 0x08CDAC58u);
-    ctx.gpr[3] = self;
-    ctx.gpr[5] = held;
-    if (held == 0u) {
-        ctx.gpr[2] = 0x08CDAC58u;
-        ctx.gpr[4] = 0u;
-        return;
-    }
-    const u32 vtable = word(rt, held);
-    const u32 target = word(rt, vtable + 0x4u);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {held});
-}
-
 // Clears the graphics library's pending bits and re-sends three commands.
 void func_08B594A0(Runtime &rt, AllegrexContext &ctx) {
     {
@@ -1139,7 +1120,6 @@ SHAPE40(0x088F6758u, func_088F6758, Void);
 SHAPE40(0x088F6A0Cu, func_088F6A0C, Void);
 SHAPE40(0x08AEFAD8u, func_08AEFAD8, Word);
 SHAPE40(0x08B19DC8u, func_08B19DC8, Word);
-SHAPE40(0x08B5168Cu, func_08B5168C, Word);
 SHAPE40(0x08B594A0u, func_08B594A0, Word);
 SHAPE40(0x08C59FCCu, func_08C59FCC, Void);
 SHAPE40(0x0893C798u, func_0893C798, Float);

@@ -585,46 +585,6 @@ void func_08B3E1A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = total;
 }
-// Calls 0x08B47C50 on self. When it answers non-zero, reads 6 bytes at self + 0x70 through 0x08B31AB4 and 0x08B31C14 (cleared
-// first); when those succeed, decodes them into a record and calls the handler at vtable +0x38 of self's object, then sets the
-// flag at self + 0x8C. Returns 1 when that happened, else 0.
-void func_08B4655C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call_here(rt, ctx, 0x08B47C50u);
-    u32 ok = 0u;
-    ctx.gpr[4] = 0x08D69170u;
-    if (ctx.gpr[2] != 0u) {
-        const u32 buffer = self + 0x70u;
-        call_here(rt, ctx, 0x08B31AB4u);
-        ctx.gpr[4] = 0x08D69170u;
-        ctx.gpr[5] = buffer;
-        ctx.gpr[6] = 6u;
-        if (ctx.gpr[2] != 0u) {
-            for (u32 i = 0u; i < 6u; ++i) store8(buffer + i, 0u);
-            call_here(rt, ctx, 0x08B31C14u);
-            ctx.gpr[4] = self;
-            if (ctx.gpr[2] != 0u) {
-                const u32 value = load8(buffer) | (load8(buffer + 1u) << 8) | (load8(buffer + 2u) << 16) | (load8(buffer + 3u) << 24);
-                const u32 mid = load8(buffer + 4u);
-                const u32 tail = load8(buffer + 5u);
-                ctx.gpr[5] = word(rt, self);
-                ctx.gpr[9] = 0u;
-                put(rt, frame.at(4u), 0u);
-                put(rt, frame.at(0u), value);
-                store8(frame.at(4u), mid);
-                store8(frame.at(5u), tail);
-                ctx.gpr[2] = word(rt, ctx.gpr[5] + 0x38u);
-                ctx.gpr[6] = word(rt, frame.at(0u));
-                ctx.gpr[7] = word(rt, frame.at(4u));
-                call_here(rt, ctx, ctx.gpr[2]);
-                store8(self + 0x8Cu, 1u);
-                ok = 1u;
-            }
-        }
-    }
-    ctx.gpr[2] = ok;
-}
 // Calls the handler at vtable +0x14 of self, then searches the chain at self + 0x30 for a node whose key equals a1. On a hit, calls
 // 0x08B3F7CC on a2 (with the node + 4) and on a3 (with node + 0x1A) when they are non-zero. Then the handler at vtable +0x18 of self
 // is called and v0 = 1 on a hit, else 0.
@@ -816,7 +776,6 @@ HOT216(0x089513D8u, func_089513D8, Word);
 // HOT216(0x08A882A0u, func_08A882A0, Word);  // no comparable synthetic case yet
 HOT216(0x08AF7148u, func_08AF7148, Word);
 HOT216(0x08B3E1A8u, func_08B3E1A8, Word);
-HOT216(0x08B4655Cu, func_08B4655C, Word);
 // HOT216(0x08B47708u, func_08B47708, Word);  // no comparable synthetic case yet
 // HOT216(0x08B77D5Cu, func_08B77D5C, Word);  // no comparable synthetic case yet
 // HOT216(0x08BA61DCu, func_08BA61DC, Word);  // no comparable synthetic case yet

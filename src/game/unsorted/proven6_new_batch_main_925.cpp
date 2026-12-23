@@ -143,20 +143,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B2D7D8: the same with the block holding 2.
 
-// 0x08B5A4FC: resets the graphics library's state block 0x08D6CE00 — 0x08C7AA38(state), 0x08C7AC28(state[0x30]),
-// 0x08B84B5C(state[0x24], 0, 0) — and clears the byte at 0x08D6E0F0 in the jr's delay slot. v0 is the last call's.
-void func_08B5A4FC(Runtime &rt, AllegrexContext &ctx) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 state = 0x08D6CE00u;
-    ctx.gpr[16] = state;
-    call_set(rt, ctx, 0x08C7AA38u, {state});
-    call_set(rt, ctx, 0x08C7AC28u, {word(rt, state + 0x30u)});
-    call_set(rt, ctx, 0x08B84B5Cu, {word(rt, state + 0x24u), 0u, 0u});
-    ctx.gpr[3] = high_half(0x08D6E0F0u);
-    rt.memory().store8(0x08D6E0F0u, 0u);
-}
-
 // 0x08C00980 (a0 = a circular list's sentinel): releases every node (0x08A5BC54(node, 0xC, 4)) until the sentinel.
 
 // 0x08C2AB00: the same loop.
@@ -173,4 +159,3 @@ void func_08B5A4FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW925(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_925_p6::name, gt::ReturnKind::kind)
-NEW925(0x08B5A4FCu, func_08B5A4FC, Word);

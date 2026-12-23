@@ -27,22 +27,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Clamps a span of a counted buffer to what it holds and hands it on.
-void func_08B47B7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 length = rt.memory().load16(self + 0x0u);
-    const u32 data = self + 0x18u;
-    const u32 wanted = ctx.gpr[6];
-    const u32 start = wanted < length ? wanted : length;
-    u32 count = ctx.gpr[7];
-    if (length < start + count) count = length - start;
-    ctx.gpr[2] = length < start + ctx.gpr[7] ? 1u : 0u;
-    ctx.gpr[3] = start;
-    ctx.gpr[8] = wanted < length ? 1u : 0u;
-    ctx.gpr[9] = data;
-    gt::tail_call(ctx, 0x08B79A88u, {ctx.gpr[5], data + start, count, count});
-}
-
 // Calls the worker and negates its float result when the two indices have an odd sum.
 void func_08B503EC(Runtime &rt, AllegrexContext &ctx) {
     const u32 parity = (ctx.gpr[5] + ctx.gpr[6]) & 0x1u;
@@ -860,7 +844,6 @@ void func_08B4D204(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE38(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_38::name, gt::ReturnKind::kind)
 
-SHAPE38(0x08B47B7Cu, func_08B47B7C, Word);
 SHAPE38(0x08B503ECu, func_08B503EC, Float);
 SHAPE38(0x08B50660u, func_08B50660, Float);
 SHAPE38(0x08B50900u, func_08B50900, Float);

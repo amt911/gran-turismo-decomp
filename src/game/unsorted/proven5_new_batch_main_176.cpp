@@ -134,26 +134,6 @@ void func_08C4B7A0(Runtime &rt, AllegrexContext &ctx) { drain_container(rt, ctx,
 // (0x08B2B760(0x08CFFCF4, buffer, size, 0x9A00)); 0x08B2EEB8(0x08CFFCB8) then 0x08C7ACD0(0x08CFFCB8) finish as the tail
 // call.
 
-// 0x08B58E84 (a0 = an object or 0): the object is a0, or the one the graphics state keeps at 0x08D6CE00 + 0x2D4 when a0
-// is null (s0 holds the `lui` half until the add that sits in the first call's delay slot). 0x08C7AAD8() and
-// 0x08C7AC48(0) run, then 0x08C7AC40(object + 8, 0, word(0x08D6CE00 + 0x30), 0) answers the word stored at
-// 0x08D6CE00 + 0x34; v0 = that answer.
-void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    const u32 argument = ctx.gpr[4];
-    ctx.gpr[16] = high_half(kGuState);
-    ctx.gpr[2] = kGuState;
-    u32 object = argument;
-    if (object == 0u) object = word(rt, kGuState + 0x2D4u);
-    ctx.gpr[17] = object;
-    ctx.gpr[16] = kGuState;  // `addiu s0, s0, -0x3200` in the first call's delay slot
-    call_keep(rt, ctx, 0x08C7AAD8u, {});
-    call(rt, ctx, 0x08C7AC48u, {0u});
-    ctx.gpr[2] = call(rt, ctx, 0x08C7AC40u, {word(rt, object + 8u), 0u, word(rt, kGuState + 0x30u), 0u});
-    put(rt, kGuState + 0x34u, ctx.gpr[2]);
-}
-
 // 0x08B098A8 (a0 = a handle): while the word 0x08D4744C is non-zero, 0x08B2EFDC(-1, -1) runs; when the word is still
 // non-zero the handle goes to 0x08B09824, and the loop repeats. v0 is the word that ended the loop (0 on every exit).
 
@@ -175,5 +155,4 @@ void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p5::name, gt::ReturnKind::kind)
-NEW176(0x08B58E84u, func_08B58E84, Word);
 NEW176(0x08C4B7A0u, func_08C4B7A0, Word);

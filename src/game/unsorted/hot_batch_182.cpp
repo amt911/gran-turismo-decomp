@@ -964,20 +964,6 @@ void func_08B32350(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // Installs a vtable, calls 0x08B3252C on the object and 0x08B31918 on +0x18, then installs the derived vtable; v0
 // ends holding that last vtable.
 void func_08B32994(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CDA730u; G[16] = G[4]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x08B3252Cu); G[4] = G[16] + 0x18u; call_here(rt, ctx, 0x08B31918u); G[2] = 0x08CDA7A8u; put(rt, G[16], G[2]); } G[16] = s0; }
-// Clears two 0x320-byte blocks at the object and the two words at +0x640 and +0x644.
-void func_08B3E8B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08B36018u, {self, 0u, 0x320u});
-        call(rt, ctx, 0x08B36018u, {self + 0x320u, 0u, 0x320u});
-        put(rt, self + 0x644u, 0u);
-        put(rt, self + 0x640u, 0u);
-    }
-    ctx.gpr[16] = saved_s0;
-}
 // Releases the member at +0xCC when its +4 word is set, then clears +0xC8 when that is set; answers the old +0xC8.
 void func_08B404C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1923,7 +1909,6 @@ HOT182(0x08B1BB00u, func_08B1BB00, Word);
 HOT182(0x08B1BABCu, func_08B1BABC, Word);
 // HOT182(0x08B32350u, func_08B32350, Word);  // no comparable synthetic case yet
 // HOT182(0x08B32994u, func_08B32994, Word);  // no comparable synthetic case yet
-HOT182(0x08B3E8B4u, func_08B3E8B4, Word);
 HOT182(0x08B404C8u, func_08B404C8, Word);
 HOT182(0x08B44818u, func_08B44818, Word);
 HOT182(0x08B49814u, func_08B49814, Word);
