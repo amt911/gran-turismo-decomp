@@ -269,25 +269,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 }
 void func_088BBD58(Runtime &rt, AllegrexContext &ctx) { float_field_copy(rt, ctx, 0u, 0x18u); }
 
-// 0x088D2BC8 (a0 = holder, f12 = a scale): 0x088DB5C4(word(a0)) decides; when it answers, 0x088DB5C4(word(a0)) is called again
-// and the answer goes on to 0x088FB0C8(a0 = answer, f12 = the scale) as a tail call. f0 = the scale on the way out.
-void func_088D2BC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float value = ctx.fpr[12];
-    SavedRegisters saved(ctx, 1u);  // s0
-    SavedFloat saved_f20(ctx, 20u);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.fpr[20] = value;
-    ctx.gpr[16] = self;
-    const u32 found = call(rt, ctx, 0x088DB5C4u, {word(rt, self)});
-    ctx.fpr[0] = ctx.fpr[20];
-    if (found == 0u) return;
-    const u32 target = call(rt, ctx, 0x088DB5C4u, {word(rt, self)});
-    ctx.fpr[12] = ctx.fpr[20];
-    ctx.gpr[2] = target;  // v0 survives to the tail call
-    tail_call(ctx, 0x088FB0C8u, {target});
-}
-
 // 0x088DE874 (a0 = object): 0x088D9E58(self) selects the byte to test - a zero answer tests +0x20 (0x088DC48C), a nonzero one
 // +0x21 (0x088DE740) - and 0x088D9E58(self) runs again.
 void func_088DE874(Runtime &rt, AllegrexContext &ctx) {
@@ -723,7 +704,6 @@ NEW13(0x0883D8C8u, func_0883D8C8, Word);
 NEW13(0x0883F8E8u, func_0883F8E8, Word);
 NEW13(0x088824F8u, func_088824F8, Word);
 NEW13(0x088BBD58u, func_088BBD58, Float);
-NEW13(0x088D2BC8u, func_088D2BC8, Float);
 NEW13(0x088DE874u, func_088DE874, Word);
 NEW13(0x088F2D38u, func_088F2D38, Word);
 NEW13(0x08905F54u, func_08905F54, Word);

@@ -290,20 +290,6 @@ void func_08BBB0DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object, 0x08CBF518u);
     ctx.gpr[2] = 0x08CBF518u;
 }
-void func_08BBA268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 item = call_set(rt, ctx, 0x08B62344u, {0x8u});
-    call_set(rt, ctx, 0x08BBA1DCu, {item});
-    put(rt, item + 0x4u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 0x4u, 0u);
-    store8(object + 0x8u, 0u);
-    call_set(rt, ctx, 0x08BB992Cu, {object, item, 0u, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    store8(object + 0x8u, 1u);
-    ctx.gpr[2] = object;
-}
 // 0x08A81838 (a2 = a mode, a3 = a second argument): only in mode 1 does it fetch the value the first call leaves at sp,
 // complain (with the literal 0x08CB15FC) when it is null, hand it and a3 to the body and release the temporary.
 void func_08A81838(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -672,61 +658,6 @@ void func_088984E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store8(built + 0xBu, byte5);
     const u32 handler = word(rt, word(rt, object) + 0x14u);
     call_set(rt, ctx, handler, {object, second, built, alpha});
-}
-// 0x088D6294 (a0 = the object, a1 = a key): 0x088D4D88 on the object; if it returns a table, the key is searched in its first four
-// halfwords, read big-endian and sign-extended; the result is the index of the first match, -1 if none, or the key when the table is null.
-void func_088D6294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 key = ctx.gpr[5];
-    ctx.gpr[16] = key;
-    call_here(rt, ctx, 0x088D4D88u);
-    const u32 table = ctx.gpr[2];
-    if (table == 0u) {
-        ctx.gpr[2] = key;
-        return;
-    }
-    auto swap32 = [](u32 v) { return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24); };
-    u32 cursor = table;
-    u32 result = 0xFFFFFFFFu;
-    for (u32 index = 0u; index < 4u; ++index) {
-        const u32 raw = load16(cursor);
-        const bool hit = key == static_cast<u32>(static_cast<s32>(swap32(raw)) >> 16);
-        cursor += 2u;
-        if (hit) {
-            result = index;
-            break;
-        }
-    }
-    ctx.gpr[3] = cursor;
-    ctx.gpr[2] = result;
-}
-// 0x088D6AD0 (a0 = the object): if the word at +0x640 is set, 0x088E5218 on it; when that returns non-zero, the byte at +0x1B of the
-// word at +0x130 is incremented. Then the byte at +0x1B of the word at +0x130 is passed with the word at +0x640 to 0x088E51D0, tail-called.
-// With no word at +0x640 the function returns 0.
-void func_088D6AD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 object = ctx.gpr[4];
-        ctx.gpr[16] = object;
-        const u32 target = word(rt, object + 0x640u);
-        ctx.gpr[2] = target;
-        if (target == 0u) return;
-        const u32 accepted = call_set(rt, ctx, 0x088E5218u, {target});
-        if (accepted != 0u) {
-            const u32 record = word(rt, object + 0x130u);
-            ctx.gpr[3] = record;
-            const u32 bumped = load8(record + 0x1Bu) + 1u;
-            ctx.gpr[2] = bumped;
-            store8(record + 0x1Bu, bumped);
-        }
-        const u32 record = word(rt, object + 0x130u);
-        ctx.gpr[2] = record;
-        ctx.gpr[4] = word(rt, object + 0x640u);
-        ctx.gpr[5] = load8(record + 0x1Bu);
-    }
-    jump(ctx, 0x088E51D0u);
 }
 // 0x088E0C50 (a0 = the object): when the word at +0x5D0 and the word at +0x5D4 are both set, 0x08B344E0 on the object's +0x5E8 part, then
 // 0x088F9F00 on the word at +0x5D4; the part is tail-called into 0x08B3457C. Otherwise returns the first word that was zero (0).
@@ -1798,7 +1729,6 @@ HOT191(0x0886FFFCu, func_0886FFFC, Word);
 HOT191(0x088701A8u, func_088701A8, Word);
 HOT191(0x08880980u, func_08880980, Word);
 HOT191(0x08BBB0DCu, func_08BBB0DC, Word);
-HOT191(0x08BBA268u, func_08BBA268, Word);
 HOT191(0x08A81838u, func_08A81838, Word);
 HOT191(0x08A81E4Cu, func_08A81E4C, Word);
 HOT191(0x08A82014u, func_08A82014, Word);
@@ -1832,8 +1762,6 @@ HOT191(0x089F0054u, func_089F0054, Word);
 // HOT191(0x08869D70u, func_08869D70, Word);  // no comparable synthetic case yet
 // HOT191(0x08885E48u, func_08885E48, Word);  // no comparable synthetic case yet
 HOT191(0x088984E4u, func_088984E4, Word);
-HOT191(0x088D6294u, func_088D6294, Word);
-HOT191(0x088D6AD0u, func_088D6AD0, Word);
 HOT191(0x088E0C50u, func_088E0C50, Word);
 HOT191(0x088E65E0u, func_088E65E0, Word);
 HOT191(0x088E855Cu, func_088E855C, DoubleWord);

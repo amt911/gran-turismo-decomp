@@ -200,7 +200,6 @@ void func_08890B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ca
 void func_088910C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = word(rt, G[4] + 4u); G[5] = word(rt, G[4]); G[4] += 8u; call_with(rt, ctx, 0x08890288u, 0x10u); }
 void func_08892114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] += 8u; call_with(rt, ctx, 0x0888F550u, 0x10u); G[2] = __builtin_bswap32(word(rt, G[2] + 0xCu)); }
 void func_0889854C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x088F8A14u, 0x10u); G[2] = (G[2] ^ 1u) == 0u ? 1u : 0u; }
-void func_088C5088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[5]); G[7] = G[4]; G[3] = G[5]; G[25] = word(rt, G[2] + 0x50u); G[5] = G[6]; G[4] = G[3]; G[6] = G[7]; G[7] = 8u; jump(ctx, G[25]); }
 void func_088C557C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call(rt, ctx, 0x088C54ACu, {ctx.gpr[4], ctx.gpr[6] + 1u, ctx.gpr[5]});
@@ -527,7 +526,6 @@ HOT173(0x0888FDE4u, func_0888FDE4, Word);
 HOT173(0x088910C0u, func_088910C0, Word);
 HOT173(0x08892114u, func_08892114, Word);
 HOT173(0x0889854Cu, func_0889854C, Word);
-HOT173(0x088C5088u, func_088C5088, Word);
 HOT173(0x088C557Cu, func_088C557C, Word);
 HOT173(0x088C55A0u, func_088C55A0, Word);
 HOT173(0x088D0AB4u, func_088D0AB4, Word);

@@ -74,25 +74,6 @@ void copy_pair(Runtime &rt, u32 destination, u32 source) {
     set_byte(rt, destination + 1u, byte_at(rt, source + 1u));
 }
 
-// 0x088D5588: copies 0x116 bytes from a1 to the block the word at a0 points at (read again before each of the three stages: 0x60 and
-// 0x20 bytes, two bytes, 0x90 bytes, four bytes), then 0x088D47EC answers a size and the result is a1 + that size.
-void func_088D5588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 holder = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[16] = source;
-    copy_chunks(rt, word(rt, holder), source, 0x60u);
-    u32 destination = word(rt, holder);
-    copy_chunks(rt, destination + 0x60u, source + 0x60u, 0x20u);
-    copy_pair(rt, destination + 0x80u, source + 0x80u);
-    destination = word(rt, holder);
-    copy_chunks(rt, destination + 0x82u, source + 0x82u, 0x90u);
-    copy_chunk(rt, destination + 0x112u, source + 0x112u, 4u);
-    const u32 size = call(rt, ctx, 0x088D47ECu);
-    ctx.gpr[2] = source + size;
-}
-
 // 0x08B08B60: the copy of a structure a1 into a0: scalar fields first (bytes +8 / +9 / +0xA / +0x38..+0x3A, words +0 / +4 / +0xC,
 // halfwords +0x3C / +0x1A4), 0x08B09298 on the parts at +0x10, then the word +0x40, 0xA0 bytes from +0x44, 0xC0 bytes from +0xE4 and
 // the word +0x1A8; returns that last word.
@@ -260,7 +241,6 @@ void func_08B5608C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ro
 } // namespace gt::game
 
 #define HOT344(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_344::name, gt::ReturnKind::kind)
-HOT344(0x088D5588u, func_088D5588, Word);
 HOT344(0x08B08B60u, func_08B08B60, Word);
 HOT344(0x0896422Cu, func_0896422C, Word);
 HOT344(0x08B57DF4u, func_08B57DF4, Word);

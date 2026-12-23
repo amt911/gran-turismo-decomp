@@ -950,7 +950,6 @@ void func_088F6314(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 void func_08BD2A80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for (std::uint32_t offset = 0u; offset < 0x10u; offset += 4u) { G[2] = word(rt, G[5]); ctx.fpr[0] = float_at(rt, G[2] + offset); put(rt, G[4] + offset, bits_of(ctx.fpr[0])); } }
-void func_08BD2B14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x18u), G[6]); G[6] = 0u; put(rt, frame.at(0x1Cu), G[7]); put(rt, frame.at(0x20u), G[8]); put(rt, frame.at(0x24u), G[9]); put(rt, frame.at(0x28u), G[10]); put(rt, frame.at(0x2Cu), G[11]); call_here(rt, ctx, 0x08BBD0E4u); }
 // Copies bytes in pairs from [a0, a1) to a2, advancing the destination even when a2 is null; v0 = the end destination.
 void func_08BDD978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 src = ctx.gpr[4];
@@ -1175,7 +1174,6 @@ HOT178(0x08BAD978u, func_08BAD978, Word);
 HOT178(0x08BAE330u, func_08BAE330, Word);
 HOT178(0x088F6314u, func_088F6314, Word);
 HOT178(0x08BD2A80u, func_08BD2A80, Word);
-HOT178(0x08BD2B14u, func_08BD2B14, Word);
 HOT178(0x08BDD978u, func_08BDD978, Word);
 HOT178(0x08BDD9DCu, func_08BDD9DC, Word);
 HOT178(0x08BF0C9Cu, func_08BF0C9C, Word);

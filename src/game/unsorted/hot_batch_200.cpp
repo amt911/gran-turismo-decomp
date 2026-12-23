@@ -1135,36 +1135,6 @@ void func_08BC3114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, dest + 4u, word(rt, source + 4u));
     G[2] = object;
 }
-// 0x08BC5CE0: a0 = object: allocates 0x18 bytes, runs 0x08BC5B70 on it and 0x08BC5C54 on its +0x10, fills it (1.0
-// at +0xC and +0x10), clears the object's three words, lets 0x08BC5A08 wire them and flags the object ready at +8;
-// v0 = the object.
-void func_08BC5CE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    GuestFrame frame(ctx, 0x10u);
-    G[4] = 0x18u;
-    call_here(rt, ctx, 0x08B62344u);
-    const u32 helper = G[2];
-    G[4] = helper;
-    call_here(rt, ctx, 0x08BC5B70u);
-    G[4] = helper + 0x10u;
-    call_here(rt, ctx, 0x08BC5C54u);
-    put_float(rt, helper + 0x10u, 1.0f);
-    G[5] = helper;
-    G[4] = self;
-    put(rt, helper, 0u);
-    G[6] = 0u;
-    put(rt, helper + 4u, 0u);
-    put(rt, helper + 8u, 0u);
-    put_float(rt, helper + 0xCu, 1.0f);
-    put(rt, helper + 0x14u, 0u);
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-    store8(self + 8u, 0u);
-    call_here(rt, ctx, 0x08BC5A08u);
-    G[2] = 1u;
-    store8(self + 8u, G[2]);
-    G[2] = self;
-}
 // 0x08C2C4E0: a0 = dest, a1 = end, a2 = source: for the 12-byte records from a0 to a1 copies the source record
 // with 0x08A6A23C(dest, source), the word at +4 directly and, when the destination's +8 differs from the source's,
 // releases it through 0x08A5BAD8.
@@ -1285,7 +1255,6 @@ HOT200(0x08B97820u, func_08B97820, Word);
 HOT200(0x08B9EB88u, func_08B9EB88, Word);
 HOT200(0x08B9EAA8u, func_08B9EAA8, Word);
 HOT200(0x08BC3114u, func_08BC3114, Word);
-HOT200(0x08BC5CE0u, func_08BC5CE0, Word);
 // HOT200(0x08C2C4E0u, func_08C2C4E0, Word);  // no comparable synthetic case yet
 HOT200(0x08C4230Cu, func_08C4230C, Word);
 HOT200(0x08BCF958u, func_08BCF958, Word);

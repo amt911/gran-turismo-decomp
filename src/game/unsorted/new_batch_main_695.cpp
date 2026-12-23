@@ -145,82 +145,6 @@ void release_object_second_count(Runtime &rt, AllegrexContext &ctx, u32 object) 
 
 // ---- 0x0888504C ----
 // ---- 0x088C7D50 ----
-// a0 = the mesh state, a1 = an object handed to 0x08AF26F0 untouched, f12 = a ratio. f12 * 255 becomes the alpha
-// byte of two colour words at sp + 0x10 / sp + 0x14 (0xFFFF5E20 / 0xFFFFFFFF once the byte no longer fits); then
-// each of the state's +0xACC vertices, 0xC bytes each from the list at +0x254, is turned into the scratch block at
-// sp by 0x088C7920, 0x08B5A7F0 writes three floats into it, and a 0x10-byte record (a colour word, then those
-// floats) goes to the buffer 0x08B56A00 returned. The colour flips for the first vertex of every fourth level: the
-// counter at +0xAC4 gives the level width (0x00FFFFFF for its last column every other time). v0 = the last
-// graphics-library call's result.
-void func_088C7D50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = ctx.gpr[4];
-    const u32 passed = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const float ratio = ctx.fpr[12];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    SavedS4 saved4(ctx);
-    SavedS5 saved5(ctx);
-    SavedS6 saved6(ctx);
-    SavedS7 saved7(ctx);
-    SavedFp saved_fp(ctx);
-    SavedF20 saved_f20(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 sp = frame.at(0u);
-    ctx.gpr[23] = state;  // s7
-    call(rt, ctx, 0x08AF26F0u, {passed, passed, third, fourth});
-    const float two_to_31 = std::bit_cast<float>(0x4F000000u);
-    const float scaled = psp_mul(ratio, 255.0f);
-    u32 alpha = trunc_to_word(scaled);
-    if (two_to_31 <= scaled) alpha = trunc_to_word(scaled - two_to_31) | 0x80000000u;
-    if (alpha < 0x100u) {
-        put(rt, sp + 0x14u, (alpha << 24) | 0x00FFFFFFu);
-        put(rt, sp + 0x10u, (alpha << 24) | 0x00FF5E20u);
-    } else {
-        put(rt, sp + 0x10u, 0xFFFF5E20u);
-        put(rt, sp + 0x14u, 0xFFFFFFFFu);
-    }
-    const u32 count = word(rt, state + 0xACCu);
-    put(rt, sp + 0x18u, call(rt, ctx, 0x08B550E0u, {count << 4}));
-    call(rt, ctx, 0x08B56A00u, {0u});
-    u32 cursor = word(rt, sp + 0x18u);
-    if (static_cast<s32>(count) > 0) {
-        u32 column = 0u;
-        u32 alternate = 0u;
-        u32 entry = state + 0x254u;
-        for (u32 vertex = 0; vertex != count; ++vertex) {
-            const u32 stride = word(rt, state + 0xAC4u);
-            u32 colour = word(rt, sp + 0x10u);
-            if ((alternate & 1u) == 0u) colour = word(rt, sp + 0x14u);
-            const s32 remainder = signed_remainder(static_cast<s32>(column), static_cast<s32>(stride + 2u));
-            const bool highlight = remainder == static_cast<s32>(stride + 1u);
-            if (highlight) colour = 0x00FFFFFFu;
-            const u32 record = entry;
-            entry += 0xCu;
-            call(rt, ctx, 0x088C7920u, {record, sp});
-            call(rt, ctx, 0x08B5A7F0u, {sp, sp});
-            put(rt, cursor, colour);
-            put(rt, cursor + 4u, word(rt, sp));
-            put(rt, cursor + 8u, word(rt, sp + 4u));
-            put(rt, cursor + 0xCu, word(rt, sp + 8u));
-            cursor += 0x10u;
-            if (vertex % 4u == 3u) {
-                if (!highlight) alternate += 1u;
-                column += 1u;
-            }
-        }
-    }
-    call(rt, ctx, 0x08B569A0u, {});
-    call(rt, ctx, 0x08B56510u, {});
-    call(rt, ctx, 0x08B555F8u, {word(rt, sp + 0x18u)});
-    call(rt, ctx, 0x08B556A0u, {0u, 0u, 0x103u, 0u, 3u, 0u});
-    call(rt, ctx, 0x08B55588u, {4u, count});
-    call(rt, ctx, 0x08B56940u, {});
-}
-
 // ---- 0x08924690 ----
 // ---- 0x08A6A6F0 ----
 // Appends one character to the copy-on-write string `out` (the library's push_back): the buffer is cloned first
@@ -356,7 +280,6 @@ void func_089F1850(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW695(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_695::name, gt::ReturnKind::kind)
-NEW695(0x088C7D50u, func_088C7D50, Word);
 NEW695(0x08A6A6F0u, func_08A6A6F0, Word);
 NEW695(0x08BC12ACu, func_08BC12AC, Word);
 NEW695(0x089F1850u, func_089F1850, Word);

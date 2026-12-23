@@ -181,51 +181,6 @@ void func_08B1D900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x08B1D900 (a0 = the key, a1 = the answer a missing holder, entry or kind gives; v0 = the answer): 0x08B1DEB4(0x08D68A94, key) finds a
-// holder whose first word is an entry; the entry's word +0 is a kind below 6 that selects, through the table 0x08C932E0, the word at +8
-// (kinds 0..3), the float at +8 truncated toward zero and, at or above 2^31, reduced by 2^31 with the sign bit set (kind 4), or
-// 0x08B6F110(word +8, word +0xC) (kind 5).
-// 0x088C54AC (a0 passed on to 0x088C541C, a1 = a key, a2 = the address for a float answer; v0 = 1 when the float was stored, else 0):
-// 0x088C541C(a0, 4) finds an entry P (P = 0 answers 0). P's word is a kind that must be at least 6 (signed), the key must be below 6 and
-// P+0x40 must be set; then the key selects through the table at 0x08C89E7C a handler giving an index: 1, 2, 0, kind-3, kind-2 or kind-1.
-// The float at P+0x40+index*0x40+0x14 is stored at a2. Answers that never reach the table leave v1 = P; those that do leave v1 = 0x08C89E7C.
-// (The asm's test for a negative index is never taken: an index from a kind of at least 6 is at least 3 in every handler it applies to.)
-void func_088C54AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    ctx.gpr[16] = key;
-    ctx.gpr[17] = out;
-    ctx.gpr[5] = 4u;
-    call_here(rt, ctx, 0x088C541Cu);
-    const u32 entry = ctx.gpr[2];
-    u32 answer = 0u;
-    u32 high = entry;
-    if (entry != 0u && out != 0u) {
-        const u32 kind = word(rt, entry);
-        const u32 block = entry + 0x40u;
-        if (static_cast<s32>(kind) >= 6 && block != 0u && key < 6u) {
-            high = 0x08C89E7Cu;
-            const u32 handler = word(rt, high + key * 4u);
-            s32 index = 0;
-            switch (handler) {
-            case 0x088C5518u: index = 1; break;
-            case 0x088C5520u: index = 2; break;
-            case 0x088C5528u: index = 0; break;
-            case 0x088C5530u: index = static_cast<s32>(kind) - 3; break;
-            case 0x088C5538u: index = static_cast<s32>(kind) - 2; break;
-            default: index = static_cast<s32>(kind) - 1; break;  // the last table entry, 0x088C5540
-            }
-            const float value = float_at(rt, (static_cast<u32>(index) << 6) + block + 0x14u);
-            ctx.fpr[0] = value;
-            put_float(rt, out, value);
-            answer = 1u;
-        }
-    }
-    ctx.gpr[2] = answer;
-    ctx.gpr[3] = high;
-}
 // 0x08B1D9C8 (a0 = the key, a2 and a3 = the answer's two words; v0 / v1 = that answer): 0x08B1DEB4(0x08D68A94, key) finds a holder whose
 // first word is an entry; the entry's word +0 is a kind below 6 that selects, through the table 0x08C932F8, one of: the word at +8 with
 // its sign in the high word (kind 0), the word at +8 with a zero high word (kind 1), the pair at +8 / +0xC (kinds 2, 3), 0x08B6F4D0(f12 =
@@ -294,5 +249,4 @@ void func_08B1D9C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT264(0x08B613D8u, func_08B613D8, Word);
 HOT264(0x08909628u, func_08909628, Word);
 HOT264(0x08B1D900u, func_08B1D900, Word);
-HOT264(0x088C54ACu, func_088C54AC, Word);
 HOT264(0x08B1D9C8u, func_08B1D9C8, DoubleWord);

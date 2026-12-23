@@ -410,36 +410,6 @@ void func_0888B88C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // a1 is clear, it moves the record's float at +0x20 (1.0 minus it when the mode matches, else 1.0), swaps the bytes at +0x10 /
 // +0x15 and calls 0x088BF82C, otherwise calls 0x088BF94C. v0 is 1 when it called, else 0.
 void func_088BF978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0x0u), G[16]); G[19] = G[5] & 0xFFu; G[18] = G[4]; G[5] = G[18]; G[17] = G[6]; G[2] = word(rt, G[6] + 0x1Cu); G[3] = word(rt, G[2]); G[4] = G[2]; G[2] = word(rt, G[3] + 0x24u); G[16] = word(rt, G[6] + 0x24u); call_here(rt, ctx, G[2]); G[6] = G[2]; G[2] = 0xFFFFFFFFu; G[3] = 0u; if (G[6] != G[2]) { G[4] = G[6]; G[5] = G[17]; if (G[19] == 0u) { G[2] = load8(G[16] + 0x15u); if (G[18] == G[2]) { ctx.fpr[1] = float_at(rt, G[16] + 0x20u); G[1] = 0x3F800000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[0] = ctx.fpr[0] - ctx.fpr[1]; put_float(rt, G[16] + 0x20u, ctx.fpr[0]); } else { G[1] = 0x3F800000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); put_float(rt, G[16] + 0x20u, ctx.fpr[0]); } G[2] = load8(G[16] + 0x10u); G[4] = G[17]; store8(G[16] + 0x10u, G[6]); store8(G[16] + 0x15u, G[2]); call_here(rt, ctx, 0x088BF82Cu); G[3] = 1u; } else { call_here(rt, ctx, 0x088BF94Cu); G[3] = 1u; } } G[2] = G[3]; G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } }
-// 0x088CF7DC (a0 = the object; v0 = the selected level 1..4, or the second call's result for level 0): 0x088FE518(object's word +0xC) and
-// 0x088FB028(handle) run, then the integer at +0xAC converted to float and divided by that result picks a level from the ratios 0.25, 0.5,
-// 0.75 and 1 (0, 1, 2, 3 and 4 respectively), stored at +0xE0; the same quotient is stored as a float at +0xDC.
-void func_088CF7DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[16] = self;
-    const u32 handle = call_set(rt, ctx, 0x088FE518u, {word(rt, self + 0xCu)});
-    call_set(rt, ctx, 0x088FB028u, {handle});
-    const s32 count = static_cast<s32>(word(rt, self + 0xACu));
-    const float divisor = ctx.fpr[0];
-    const float ratio = static_cast<float>(count) / divisor;
-    if (ratio < 0.25f) {
-        put(rt, self + 0xE0u, 0u);
-    } else if (ratio < 0.5f) {
-        ctx.gpr[2] = 1u;
-        put(rt, self + 0xE0u, 1u);
-    } else if (ratio < 0.75f) {
-        ctx.gpr[2] = 2u;
-        put(rt, self + 0xE0u, 2u);
-    } else if (ratio < 1.0f) {
-        ctx.gpr[2] = 3u;
-        put(rt, self + 0xE0u, 3u);
-    } else {
-        ctx.gpr[2] = 4u;
-        put(rt, self + 0xE0u, 4u);
-    }
-    put_float(rt, self + 0xDCu, static_cast<float>(count) / divisor);
-}
 // Writes four (x, y) float pairs, 8 bytes apart, at element a1 .. a1 + 3 of the table at +table_offset of the 12-byte entry picked by
 // bit `bit` of the word at self+0x140 (self + 12 * bit). Element a1 gets y0 (f13) and x0 (f12); a1+1 gets y0 and x0 + f14; a1+2 gets
 // x0 + f14 and y0 + f15; a1+3 gets y0 + f15 and x0 (f0). Every float add is `+ 0.0` where the asm adds f0 (keeps -0.0 as the asm does).
@@ -714,7 +684,6 @@ HOT218(0x088299A4u, func_088299A4, Word);
 // HOT218(0x088725E4u, func_088725E4, Word);  // no comparable synthetic case yet
 // HOT218(0x0888B88Cu, func_0888B88C, Word);  // no comparable synthetic case yet
 // HOT218(0x088BF978u, func_088BF978, Word);  // no comparable synthetic case yet
-HOT218(0x088CF7DCu, func_088CF7DC, Word);
 HOT218(0x089DADCCu, func_089DADCC, Word);
 HOT218(0x089DAFA4u, func_089DAFA4, Word);
 // HOT218(0x08A22090u, func_08A22090, Word);  // no comparable synthetic case yet

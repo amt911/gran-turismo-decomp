@@ -297,30 +297,6 @@ void func_088B6600(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x088CF9C4: when the word at +0xC0 is below the word at +0x64 (signed) returns 1 and only clears +0xD4 and +0xB8. Otherwise
-// calls 0x088CF978, then 0x088CF2CC on (self, the word at +0xB4, its result) and stores that result at +0xB4, adds the float
-// at +0xD4 to the float at +0xD0, and clears +0xD4 and +0xB8.
-void func_088CF9C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const bool below = static_cast<s32>(word(rt, self + 0xC0u)) < static_cast<s32>(word(rt, self + 0x64u));
-    if (!below) {
-        call_here(rt, ctx, 0x088CF978u);
-        const u32 result = call_set(rt, ctx, 0x088CF2CCu, {self, word(rt, self + 0xB4u), ctx.gpr[2]});
-        put(rt, self + 0xB4u, result);
-        const float step = float_at(rt, self + 0xD4u);
-        const float sum = float_at(rt, self + 0xD0u) + step;
-        ctx.fpr[1] = step;
-        ctx.fpr[0] = sum;
-        put_float(rt, self + 0xD0u, sum);
-    } else {
-        ctx.gpr[2] = 1u;
-    }
-    put(rt, self + 0xD4u, 0u);
-    put(rt, self + 0xB8u, 0u);
-}
 // 0x088DB2E4: searches the indices below the count that 0x088D9F80 returns for a0 (re-asked each step) for the first one
 // that 0x088DB2C8 accepts (a0, index); returns that index, or -1 when the count runs out first.
 void func_088DB2E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2204,7 +2180,6 @@ HOT190(0x0885DA18u, func_0885DA18, Word);
 HOT190(0x088996D8u, func_088996D8, Word);
 // HOT190(0x088B0754u, func_088B0754, Word);  // no comparable synthetic case yet
 HOT190(0x088B6600u, func_088B6600, Word);
-HOT190(0x088CF9C4u, func_088CF9C4, Word);
 HOT190(0x088DB2E4u, func_088DB2E4, Word);
 HOT190(0x088ED6F4u, func_088ED6F4, Word);
 HOT190(0x088FBE28u, func_088FBE28, Word);

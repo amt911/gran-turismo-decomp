@@ -141,55 +141,6 @@ void func_088BCA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put_float(rt, self + 0x30u, ctx.fpr[0]);
     }
 }
-// 0x088CF328 (a0 = the object; v0 = 4, the +0x95 byte, 1, or the last call's): in mode 2 (the object's word +0x12C) the counter at +0x128 is advanced; past the
-// limit at +0x124 it restarts at 0 when the object's byte +0x94 is set, and otherwise the mode becomes 4 and the function ends. With the object's byte +0x95
-// set the +0x13C float becomes 100.0 and +0x138 is zeroed. Otherwise 0x088FE2FC(object's word +0xC) gives a handle (null ends the function) and the mode picks
-// the reading: 0 or 2 take 0x088FDC78(handle, +0x128) into +0x138 and 0x088FDCF4(handle, +0x128) into +0x13C, mode 1 takes 0x088FDB9C(handle, +0x128) into
-// +0x138 and clears the object's word +0xE4; any other mode leaves v0 = 1.
-void func_088CF328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x8u}, {17u, 0x4u}});
-    ctx.gpr[16] = self;
-    if (word(rt, self + 0x12Cu) == 2u) {
-        const u32 next = word(rt, self + 0x128u) + 1u;
-        const bool below = static_cast<s32>(next) < static_cast<s32>(word(rt, self + 0x124u));
-        put(rt, self + 0x128u, next);
-        if (!below) {
-            if (load8(self + 0x94u) == 0u) {
-                put(rt, self + 0x12Cu, 4u);
-                ctx.gpr[2] = 4u;
-                return;
-            }
-            put(rt, self + 0x128u, 0u);
-        }
-    }
-    const u32 quiet = load8(self + 0x95u);
-    if (quiet != 0u) {
-        put_float(rt, self + 0x13Cu, 100.0f);
-        put(rt, self + 0x138u, 0u);
-        ctx.gpr[2] = quiet;
-        return;
-    }
-    const u32 handle = call_set(rt, ctx, 0x088FE2FCu, {word(rt, self + 0xCu)});
-    ctx.gpr[17] = handle;
-    if (handle == 0u) return;
-    const u32 mode = word(rt, self + 0x12Cu);
-    if (mode == 0u || mode == 2u) {
-        call_set(rt, ctx, 0x088FDC78u, {handle, word(rt, self + 0x128u)});
-        put_float(rt, self + 0x138u, ctx.fpr[0]);
-        call_set(rt, ctx, 0x088FDCF4u, {handle, word(rt, self + 0x128u)});
-        put_float(rt, self + 0x13Cu, ctx.fpr[0]);
-        return;
-    }
-    if (mode != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    call_set(rt, ctx, 0x088FDB9Cu, {handle, word(rt, self + 0x128u)});
-    put_float(rt, self + 0x138u, ctx.fpr[0]);
-    put(rt, self + 0xE4u, 0u);
-}
 // 0x089ACBB4 (a0 = the object, a1 = the source record): when the source's pending pointer at +0xC0 is set, 0x089DFAAC fills two stack words
 // and, if the byte at +0xFC is set, a text chosen by the words at +0xF0 and +0xF4 is written into the object with 0x08B85EB8 at the frame word
 // it names; otherwise (no pending pointer, or the byte clear) the plain text 0x08C8C74C is written. v0 = the object.
@@ -339,7 +290,6 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT269(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_269::name, gt::ReturnKind::kind)
 HOT269(0x088BCA94u, func_088BCA94, Word);
-HOT269(0x088CF328u, func_088CF328, Word);
 HOT269(0x089ACBB4u, func_089ACBB4, Word);
 HOT269(0x08AA5E90u, func_08AA5E90, Word);
 HOT269(0x08B50D70u, func_08B50D70, Word);

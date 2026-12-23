@@ -165,39 +165,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 // handle at self->+0xC - bias - 1 into frame+0, func_08B63924(class, handle) makes the object, func_08B639D8(object,
 // key, &value) tests it, and the decode restarts from the answer until one fails.
 
-// 0x08BBEC68(begin, end, out) → out advanced past the last copy: each 16-byte record of [begin, end) is placed by
-// func_08B9432C(out, record) and its words +0xC, +4, +8 copied; out = 0 skips the copy but still counts the record.
-void func_08BBEC68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    u32 out = ctx.gpr[6];
-    if (begin == end) {
-        ctx.gpr[2] = out;
-        return;
-    }
-    u32 source = begin;
-    for (;;) {
-        const u32 next = source + 0x10u;
-        ctx.gpr[4] = out;     // a0 = s0 before the `beqz` of every pass (both paths)
-        ctx.gpr[5] = source;  // a1 = s1 likewise
-        if (out != 0u) {
-            call(rt, ctx, 0x08B9432Cu, {out, source});
-            // lw v0,0xC(s1); lw v1,4(s1); lw a0,8(s1): the three loads leave their values in v0, v1, a0.
-            ctx.gpr[2] = word(rt, source + 0xCu);
-            ctx.gpr[3] = word(rt, source + 4u);
-            ctx.gpr[4] = word(rt, source + 8u);
-            put(rt, out + 0xCu, ctx.gpr[2]);
-            put(rt, out + 4u, ctx.gpr[3]);
-            put(rt, out + 8u, ctx.gpr[4]);
-        }
-        source = next;
-        out += 0x10u;
-        if (next == end) break;
-    }
-    ctx.gpr[2] = out;
-}
-
 // 0x08BBF048(begin, end, out): the body above, instruction for instruction (a second emitted copy of one template).
 
 // 0x0882FB48: the one member of the insert family that converts before it destroys the temporary — 0x0885EDF8's record
@@ -231,4 +198,3 @@ void func_08BBEC68(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_f1::name, gt::ReturnKind::kind)
-NEW532(0x08BBEC68u, func_08BBEC68, Word);

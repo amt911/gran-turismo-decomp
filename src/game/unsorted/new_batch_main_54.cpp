@@ -146,18 +146,6 @@ void func_088A5A6C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[4] = half;
     put(rt, ctx.gpr[6], half);
 }
-void func_088CEF14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    put(rt, self + 0x0u, ctx.gpr[5]);
-    put(rt, self + 0x4u, ctx.gpr[6]);
-    put(rt, self + 0x8u, ctx.gpr[7]);
-    put(rt, self + 0xCu, ctx.gpr[8]);
-    put(rt, self + 0x124u, 0u);
-    put(rt, self + 0xA0u, 0u);
-    put_byte(rt, self + 0xA4u, 0u);
-    put_byte(rt, self + 0xA5u, 0u);
-    tail_call(ctx, 0x088CEA34u, {self});
-}
 // Returns the int result of the callee as a float: f1 holds the integer's bits, f0 its conversion.
 void func_088D61E0(Runtime &rt, AllegrexContext &ctx) {
     u32 value;
@@ -226,7 +214,6 @@ NEW_MAIN54(0x088F5D00u, func_088F5D00, Word);
 NEW_MAIN54(0x0880B72Cu, func_0880B72C, Word);
 NEW_MAIN54(0x08890B20u, func_08890B20, Word);
 NEW_MAIN54(0x088A5A6Cu, func_088A5A6C, Word);
-NEW_MAIN54(0x088CEF14u, func_088CEF14, Word);
 NEW_MAIN54(0x088D61E0u, func_088D61E0, Float);
 NEW_MAIN54(0x08A68C18u, func_08A68C18, Word);
 NEW_MAIN54(0x08B8A6D8u, func_08B8A6D8, Word);

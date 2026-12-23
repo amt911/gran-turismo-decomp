@@ -172,33 +172,6 @@ void func_08B2068C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = old != position ? 1u : 0u;
 }
 
-// func_088D5028(this, dest): size = func_088D4808(this); when size > 0x60, memset(dest, 0, size); then the 0x60 bytes at *this are copied to dest (words, four at a time); v0 = dest + size.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a size above 0x60 (the memset of the whole destination, 0x088D5054-0x088D505C) never occurred: the size was always 0x60 or less.
-void func_088D5028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], destination = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = destination;
-    const std::uint32_t size = call_keep(rt, ctx, 0x088D4808u, {self});
-    ctx.gpr[18] = size;
-    ctx.gpr[2] = size - 0x60u;
-    if (signed_of(size - 0x60u) > 0) {
-        ctx.gpr[4] = destination;
-        ctx.gpr[5] = 0u;
-        (void)call_keep(rt, ctx, 0x08B36018u, {destination, 0u, size});
-    }
-    const std::uint32_t source = word(rt, self);
-    for (std::uint32_t at = 0u; at < 0x60u; at += 0x10u) {
-        const std::uint32_t w0 = word(rt, source + at), w1 = word(rt, source + at + 4u), w2 = word(rt, source + at + 8u), w3 = word(rt, source + at + 0xCu);
-        put(rt, destination + at, w0);
-        put(rt, destination + at + 4u, w1);
-        put(rt, destination + at + 8u, w2);
-        put(rt, destination + at + 0xCu, w3);
-    }
-    ctx.gpr[2] = destination + size;
-}
-
 // func_08972AB0(this, ref): a string temporary at sp+4 (vtable D_08CCD9C0, data D_08D74FD0 + 0xC (the shared empty body), a -1 and the address sp+1) is filled by the virtual slot 8 of *ref called with (ref, sp+4); the temporary's vtable becomes D_08CCD990 and its body is released
 // (unless it is the shared empty one: func_08B60804(data - 4, -1) and, when that answers <= 0, func_08B8542C(body, sp)); then func_08965DDC(this, byte at sp+1). v0 = that call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty body (0x08972B20) and a remaining reference (func_08B60804 answering > 0, which skips the free, 0x08972B34) never occurred: the body was always released and freed.
@@ -662,7 +635,6 @@ void func_0884A6DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bo
 HOT88(0x08B1CA60u, func_08B1CA60, Word);
 HOT88(0x08B2068Cu, func_08B2068C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088941A0u, func_088941A0, Word);
-HOT88(0x088D5028u, func_088D5028, Word);
 // Not registered (never reached by the routes (calls 0) in the fast gates): HOT88(0x088A1A3Cu, func_088A1A3C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088D7158u, func_088D7158, Word);
 HOT88(0x08972AB0u, func_08972AB0, Word);

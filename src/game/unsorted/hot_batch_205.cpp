@@ -1256,65 +1256,6 @@ void func_08B785BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08BA3678(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     init_static_object(rt, ctx, 0x08D75488u, 0x08D75DACu, 0x08CA02D8u, 0u, 0x08B9FF6Cu, 0x08CC07A0u);
 }
-// Allocates a 0x14-byte block (0x08B62344) for the object, calls 0x08BC52E0 on it, sets its float +0 to 100 and +4 to 1000, calls 0x08BC53B0
-// at +4, 0x08BC5480 at +8 and 0x08BC5550 at +0xC (word +8 and byte +0xC are cleared), then initialises the record a0 with 0x08BC5178 (zeroed
-// words and byte, byte +8 set to 1 after the call). Answers a0.
-void func_08BC55DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = G[4];
-    GuestFrame frame(ctx, 0x10u);
-    G[4] = 0x14u;
-    call_here(rt, ctx, 0x08B62344u);
-    const u32 object = G[2];
-    G[4] = object;
-    call_here(rt, ctx, 0x08BC52E0u);
-    put_float(rt, object, std::bit_cast<float>(0x42C80000u));
-    G[4] = object + 4u;
-    call_here(rt, ctx, 0x08BC53B0u);
-    put_float(rt, object + 4u, std::bit_cast<float>(0x447A0000u));
-    G[4] = object + 8u;
-    call_here(rt, ctx, 0x08BC5480u);
-    G[4] = object + 0xCu;
-    put(rt, object + 8u, 0u);
-    call_here(rt, ctx, 0x08BC5550u);
-    store8(object + 0xCu, 0u);
-    G[4] = record;
-    G[5] = object;
-    G[6] = 0u;
-    put(rt, object + 0x10u, 0u);
-    put(rt, record, 0u);
-    put(rt, record + 4u, 0u);
-    store8(record + 8u, 0u);
-    call_here(rt, ctx, 0x08BC5178u);
-    store8(record + 8u, 1u);
-    G[2] = record;
-}
-// Sets the vtable 0x08CC55E0 at a0. When the pointer at +0x14 is set, decrements its counts at +4 and +8; a count that was 1 calls the
-// pointer's virtual slot +8 (then +0xC) with the pointer. Then tail-calls 0x08BAEF88 with a0.
-void func_08BD6718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = G[4];
-    GuestFrame frame(ctx, 0x10u);
-    G[2] = 0x08CC55E0u;
-    put(rt, owner, G[2]);
-    const u32 pointer = word(rt, owner + 0x14u);
-    if (pointer != 0u) {
-        const u32 first_count = word(rt, pointer + 4u);
-        put(rt, pointer + 4u, first_count - 1u);
-        if (first_count == 1u) {
-            G[2] = word(rt, word(rt, pointer) + 8u);
-            G[4] = pointer;
-            call_here(rt, ctx, G[2]);
-            const u32 second_count = word(rt, pointer + 8u);
-            put(rt, pointer + 8u, second_count - 1u);
-            if (second_count == 1u) {
-                G[2] = word(rt, word(rt, pointer) + 0xCu);
-                G[4] = pointer;
-                call_here(rt, ctx, G[2]);
-            }
-        }
-    }
-    G[4] = owner;
-    jump(ctx, 0x08BAEF88u);
-}
 // Walks the 0x1C-byte records from a0 up to a1. Each record's pair at +0xC/+0x10 goes to 0x08BDD7C8 and its pair at +0/+4
 // to 0x08BDD7B8 (the third argument is a stack scratch slot: sp+1, then sp+0); a non-null pointer left at +0xC or +0 is freed by 0x08B35254.
 void func_08BDDCC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[18] = G[5]; G[17] = G[4]; if (G[5] != G[4]) { G[19] = frame.at(1u); G[16] = G[4] + 4u; G[4] = word(rt, G[16] + 0xCu); for (;;) { G[5] = word(rt, G[16] + 0x10u); G[6] = G[19]; G[17] += 0x1Cu; call_here(rt, ctx, 0x08BDD7C8u); G[2] = word(rt, G[16] + 0xCu); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08B35254u); G[4] = word(rt, G[16]); G[5] = word(rt, G[16] + 4u); G[6] = frame.at(0u); call_here(rt, ctx, 0x08BDD7B8u); G[2] = word(rt, G[16]); G[16] += 0x1Cu; G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08B35254u); if (G[17] == G[18]) break; G[4] = word(rt, G[16] + 0xCu); } } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -1459,8 +1400,6 @@ HOT205(0x08B52870u, func_08B52870, Word);
 HOT205(0x08B61540u, func_08B61540, Word);
 HOT205(0x08B785BCu, func_08B785BC, Word);
 HOT205(0x08BA3678u, func_08BA3678, Word);
-HOT205(0x08BC55DCu, func_08BC55DC, Word);
-HOT205(0x08BD6718u, func_08BD6718, Word);
 // HOT205(0x08BDDCC8u, func_08BDDCC8, Word);  // no comparable synthetic case yet
 HOT205(0x08C2E0ACu, func_08C2E0AC, Word);
 // HOT205(0x08C2E724u, func_08C2E724, Word);  // no comparable synthetic case yet

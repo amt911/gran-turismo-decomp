@@ -518,37 +518,6 @@ void func_088D6B6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail) tail_call(ctx, 0x088D5028u, {list, item});
 }
-// The handle at self + 0x640, when present, is resolved by 0x088D9B9C(handle, a1); a node whose +0x1C is 1 makes
-// 0x088E46DC(*(self + 0x640), node + 0x2E4, a2, a3, t0) the tail call. The plain return leaves v0 = 1.
-// Reads the slot at a0+0x640. Empty: returns 0. Set: 0x088D9B9C runs on the arguments as they came in, and its record's
-// +0x1C field decides: not 1, returns 1; equal to 1, tail-calls 0x088E46DC with a0 = the slot and a1 = record+0x2E4
-// (a2, a3, t0 as they came in).
-void func_088D7658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[2] = word(rt, self + 0x640u);
-        if (ctx.gpr[2] != 0u) {
-            call_here(rt, ctx, 0x088D9B9Cu);
-            const u32 record = ctx.gpr[2];
-            ctx.gpr[5] = record;
-            ctx.gpr[6] = a2;
-            ctx.gpr[7] = a3;
-            ctx.gpr[8] = t0;
-            ctx.gpr[2] = 1u;
-            if (word(rt, record + 0x1Cu) == 1u) {
-                tail = true;
-                ctx.gpr[4] = word(rt, self + 0x640u);
-                ctx.gpr[5] = word(rt, record + 0x2E4u);
-            }
-        }
-    }
-    if (tail) jump(ctx, 0x088E46DCu);
-}
 // Scans the 0x2F8-byte entries of the table *(self + 0xC0), reading each entry's slot +0x2E4, for the one whose byte +2 equals
 // the byte at *(self + 0x130), counting down a1 matches before taking one: v0 is that entry's index, or -1 when the handle at
 // self + 0x640 is absent or nothing matched.
@@ -1100,32 +1069,6 @@ void func_08B8A72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// Reads the word at +4 of the object at a0; when it is nonzero, calls 0x08B93CD8 (a0 = frame slot sp+4, a1 = the word at +8,
-// a2 = sp+1), then 0x08BC1CB4 on the word with the slot as a1. The slot's pointer minus 0xC is released unless it is the empty
-// string 0x08D75298: 0x08B60804 on it (slot - 4, -1), and 0x08B93554 when that result is not positive. Then +4 is cleared.
-void func_08BC1DFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 slot = frame.at(4u);
-    const u32 value = word(rt, self + 4u);
-    if (value != 0u) {
-        ctx.gpr[4] = slot;
-        ctx.gpr[5] = word(rt, self + 8u);
-        ctx.gpr[6] = frame.at(1u);
-        call_here(rt, ctx, 0x08B93CD8u);
-        call_args(rt, ctx, 0x08BC1CB4u, {value, slot});
-        const u32 handle = word(rt, slot);
-        const u32 body = handle - 0xCu;
-        ctx.gpr[2] = 0x08D75298u;
-        if (body != 0x08D75298u) {
-            const u32 refs = call_args(rt, ctx, 0x08B60804u, {handle - 4u, 0xFFFFFFFFu});
-            ctx.gpr[4] = body;
-            ctx.gpr[5] = frame.at(0u);
-            if (static_cast<s32>(refs) <= 0) call_here(rt, ctx, 0x08B93554u);
-        }
-        put(rt, self + 4u, 0u);
-    }
-}
 void func_08BD3088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; { GuestFrame frame(ctx, 0x20u); G[21] = G[6]; G[20] = G[4]; G[16] = G[5]; G[17] = word(rt, G[7] + 4u); G[18] = load8(G[7] + 8u); G[19] = word(rt, G[7]); if (G[5] != G[6]) { G[7] = load16(G[16]); for (;;) { G[4] = word(rt, G[17]); G[16] += 2u; G[5] = G[19]; G[6] = G[18]; G[8] = G[17]; call_here(rt, ctx, 0x08AFA208u); if (G[21] == G[16]) break; G[7] = load16(G[16]); } } store8(G[20] + 8u, G[18]); G[2] = G[20]; put(rt, G[20], G[19]); put(rt, G[20] + 4u, G[17]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; }
 // Heap build over the 8-byte records from a0 to a1 (length = a1 - a0). From 16 bytes up: count = length / 8, and for index
 // (count - 2) / 2 down to 0 it calls 08BDB668(a0, index, count) with the record at a0 + 8 * index loaded into t0:t1.
@@ -1306,7 +1249,6 @@ HOT202(0x0885C2C8u, func_0885C2C8, Word);
 HOT202(0x08876D70u, func_08876D70, Word);
 HOT202(0x08896D94u, func_08896D94, Word);
 HOT202(0x088D6B6Cu, func_088D6B6C, Word);
-HOT202(0x088D7658u, func_088D7658, Word);
 HOT202(0x088DD984u, func_088DD984, Word);
 // HOT202(0x088E59A0u, func_088E59A0, Word);  // no comparable synthetic case yet
 HOT202(0x088E6864u, func_088E6864, Word);
@@ -1339,7 +1281,6 @@ HOT202(0x08B4135Cu, func_08B4135C, Word);
 HOT202(0x08B796E8u, func_08B796E8, Word);
 HOT202(0x08B7A0A8u, func_08B7A0A8, Word);
 HOT202(0x08B8A72Cu, func_08B8A72C, Word);
-HOT202(0x08BC1DFCu, func_08BC1DFC, Word);
 // HOT202(0x08BD3088u, func_08BD3088, Word);  // no comparable synthetic case yet
 HOT202(0x08BDB740u, func_08BDB740, Word);
 HOT202(0x08BDB9ECu, func_08BDB9EC, Word);

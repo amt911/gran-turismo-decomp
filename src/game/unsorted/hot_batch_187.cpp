@@ -1327,31 +1327,6 @@ void func_08BB8A64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (second != position) tail_call(ctx, 0x08BB8A38u, {position + 2u, second, position, third});
 }
-// Pops the front node of the list at a0 (head +0, tail +4, count +8). a1 points at a pair {first node, second word}:
-// the count drops by one, the node after the first becomes the head, and the tail is cleared when the list empties.
-// Returns v0:v1 = (new head, second word).
-void func_08BBD1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 list = ctx.gpr[4];
-    const u32 pair = ctx.gpr[5];
-    ctx.gpr[6] = list;
-    const u32 first = word(rt, pair);
-    const u32 second = word(rt, pair + 4u);
-    const u32 count = word(rt, list + 8u) - 1u;
-    const u32 link = first == 0u ? 0u : first + 4u;
-    const u32 next = word(rt, link);
-    put(rt, list + 8u, count);
-    if (second != 0u) {
-        put(rt, second + 4u, next);
-        if (next == 0u) put(rt, list + 4u, second);
-    } else {
-        put(rt, list, next);
-        if (next == 0u) put(rt, list + 4u, 0u);
-    }
-    ctx.gpr[2] = next;
-    ctx.gpr[3] = second;
-    ctx.gpr[4] = next;
-    ctx.gpr[5] = second;
-}
 // Allocates an 8-byte block (0x08B62344(8)), clears it and the object's words and byte +8, calls 0x08BC4F64(a0, block, 0),
 // sets the byte +8 to 1 and returns the object in v0.
 void func_08BC4FB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1679,7 +1654,6 @@ HOT187(0x08B78360u, func_08B78360, Word);
 HOT187(0x08B8E080u, func_08B8E080, Word);
 HOT187(0x08BB12ACu, func_08BB12AC, Word);
 HOT187(0x08BB8A64u, func_08BB8A64, Word);
-HOT187(0x08BBD1B8u, func_08BBD1B8, DoubleWord);
 HOT187(0x08BC4FB8u, func_08BC4FB8, Word);
 HOT187(0x08BD2E04u, func_08BD2E04, Word);
 HOT187(0x08BD2E5Cu, func_08BD2E5C, Word);

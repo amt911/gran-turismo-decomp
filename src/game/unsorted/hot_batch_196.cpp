@@ -228,58 +228,6 @@ void func_08C2AE10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         node = next;
     }
 }
-// Drops one count on the object at a1 (count at +4; the new count is v0 and v1 = -1 when it does not reach -1). At -1 the node behind
-// the link word (less 0xC) is unlinked when it is not the list head 0x08D77498: 0x08B60804(link - 4, -1) and, when that returns <= 0,
-// 0x08C74884(node, out). Then 0x08B64654(object) runs.
-void func_08BBD8CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = G[5];
-    const u32 refs = word(rt, self + 4u) - 1u;
-    put(rt, self + 4u, refs);
-    if (refs != 0xFFFFFFFFu) {
-        G[2] = refs;
-        G[3] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 link = word(rt, self);
-    const u32 node = link - 0xCu;
-    G[5] = 0xFFFFFFFFu;
-    if (node != 0x08D77498u) {
-        G[4] = link - 4u;
-        call_here(rt, ctx, 0x08B60804u);
-        G[4] = node;
-        G[5] = frame.at(0u);
-        if (static_cast<s32>(G[2]) <= 0) call_here(rt, ctx, 0x08C74884u);
-    }
-    G[4] = self;
-    call_here(rt, ctx, 0x08B64654u);
-}
-// Drops one count on the object at a1 (count at +4; the new count is v0 and v1 = -1 when it does not reach -1). At -1 the node behind
-// the link word (less 0xC) is unlinked when it is not the list head 0x08D75298: 0x08B60804(link - 4, -1) and, when that returns <= 0,
-// 0x08B93554(node, out). Then 0x08B64654(object) runs.
-void func_08BBEB68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = G[5];
-    const u32 refs = word(rt, self + 4u) - 1u;
-    put(rt, self + 4u, refs);
-    if (refs != 0xFFFFFFFFu) {
-        G[2] = refs;
-        G[3] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 link = word(rt, self);
-    const u32 node = link - 0xCu;
-    G[5] = 0xFFFFFFFFu;
-    if (node != 0x08D75298u) {
-        G[4] = link - 4u;
-        call_here(rt, ctx, 0x08B60804u);
-        G[4] = node;
-        G[5] = frame.at(0u);
-        if (static_cast<s32>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u);
-    }
-    G[4] = self;
-    call_here(rt, ctx, 0x08B64654u);
-}
 // Calls the slot +0x4C method of the object at *a1 (a null object first runs 0x08A5BB7C(0x08C97BA4)) with a0 = object, then tail-jumps to
 // word(*self + 0x88) with a0 = self, a1 = the method's result and a2 kept.
 void func_08B85948(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[18] = G[6]; G[17] = G[4]; G[2] = word(rt, G[4]); G[16] = word(rt, G[5]); G[4] = 0x08C97BA4u; G[19] = word(rt, G[2] + 0x88u); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[17]; G[6] = G[18]; G[25] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, G[25]); }
@@ -1322,8 +1270,6 @@ HOT196(0x08C2C2F0u, func_08C2C2F0, Word);
 HOT196(0x08C2C3F0u, func_08C2C3F0, Word);
 HOT196(0x08BFEDA4u, func_08BFEDA4, Word);
 HOT196(0x08C2AE10u, func_08C2AE10, Word);
-HOT196(0x08BBD8CCu, func_08BBD8CC, Word);
-HOT196(0x08BBEB68u, func_08BBEB68, Word);
 // HOT196(0x08B85948u, func_08B85948, Word);  // no comparable synthetic case yet
 // HOT196(0x08B89BB0u, func_08B89BB0, Word);  // no comparable synthetic case yet
 HOT196(0x08B0D580u, func_08B0D580, DoubleWord);

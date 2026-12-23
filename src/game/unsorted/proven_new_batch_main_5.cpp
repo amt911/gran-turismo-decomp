@@ -444,25 +444,6 @@ void func_08B0DD88(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 // 0x08B35DDC (a0, a1 = two factors): the low 32 bits of the product (the `mult`'s lo) is the size
 // 0x08B35DA0(bytes) allocates; when the block is not null 0x08B36018(block, 0, size) clears it. v0 = the block.
 
-// 0x08BC4DDC (a0 = this, a1 = an argument, a2-a3/t0-t3 = further arguments): the further argument registers are
-// stored at sp + 0x18 and up (where the callee reads them) and 0x08BC4D2C(this, a1) answers; its v0, a1 and a zero
-// byte go to +0, +4 and +8 of this.
-void func_08BC4DDC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp + 0x18u, ctx.gpr[6]);
-    put(rt, sp + 0x1Cu, ctx.gpr[7]);
-    put(rt, sp + 0x20u, ctx.gpr[8]);
-    put(rt, sp + 0x24u, ctx.gpr[9]);
-    put(rt, sp + 0x28u, ctx.gpr[10]);
-    put(rt, sp + 0x2Cu, ctx.gpr[11]);
-    const u32 answer = call(rt, ctx, 0x08BC4D2Cu, {self, argument});
-    put(rt, self, answer);
-    put(rt, self + 4u, argument);
-    rt.memory().store8(self + 8u, 0u);
-}
-
 } // namespace
 } // namespace new_batch_main_5
 } // namespace gt::game
@@ -490,4 +471,3 @@ NEW5(0x08862BF8u, func_08862BF8, Word);
 NEW5(0x0892B9DCu, func_0892B9DC, Word);
 NEW5(0x08AB0178u, func_08AB0178, Word);
 NEW5(0x08B0DD88u, func_08B0DD88, Word);
-NEW5(0x08BC4DDCu, func_08BC4DDC, Word);

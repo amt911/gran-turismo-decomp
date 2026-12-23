@@ -1484,116 +1484,6 @@ void func_08BBFAAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, vector + 4u, back);
     put(rt, vector, block);
 }
-//REG HOT116(0x08BBFAACu, func_08BBFAAC, Word);
-// func_08BC17C8(result, holder, key): a locked lookup of the string `key` in the circular list at holder->+0's +0x98
-// (nodes: next +0, string data pointer +8 compared by length then func_08B36170 over the shorter length, shared pointer
-// {object +0xC, control block +0x10}, flag byte +0x14). result = {found byte, object, control block}. A holder of 0
-// gives {1, 0, 0}. A match whose flag byte is set gives {0, 0, 0}; otherwise the shared pointer is copied (use count
-// incremented only when it was not zero, then again and released as the copy dies). No match: func_08BBE958 inserts a node
-// built from an empty string in the frame (the frame's temporary node list is torn down node by node through
-// func_08BBD1B8 and the virtual slot 4, its shared string released), the node's string (+8) gets func_08B957D8(+8, key),
-// its flag byte is set and result = {1, 0, 0}. func_08B34888(holder->+0 + 0x6C) locks first, func_08BBCFA0(holder) unlocks.
-void func_08BC17C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t holder = ctx.gpr[5];
-    const std::uint32_t key = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x80u);
-    const std::uint32_t owner = word(rt, holder);
-    if (owner == 0u) {
-        put8(rt, result, 1u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-        ctx.gpr[2] = result;
-        return;
-    }
-    call_set(rt, ctx, 0x08B34888u, {owner + 0x6Cu});
-    const std::uint32_t table = word(rt, holder);
-    const std::uint32_t sentinel = table + 0x98u;
-    std::uint32_t node = sentinel;
-    const std::uint32_t first = word(rt, table + 0x98u);
-    if (first != sentinel) {
-        const std::uint32_t text = word(rt, key);
-        node = first;
-        for (;;) {
-            const std::uint32_t node_text = word(rt, node + 8u);
-            const std::uint32_t node_length = word(rt, node_text - 0xCu);
-            put(rt, frame.at(4u), node_length);
-            const std::uint32_t key_length = word(rt, text - 0xCu);
-            put(rt, frame.at(8u), key_length);
-            const std::uint32_t shorter = key_length < node_length ? frame.at(8u) : frame.at(4u);
-            const std::uint32_t order = call_set(rt, ctx, 0x08B36170u, {word(rt, node + 8u), text, word(rt, shorter)});
-            if (order != 0u || node_length != key_length) node = word(rt, node);
-            else break;
-            if (sentinel == node) break;
-        }
-    }
-    if (sentinel == node) {
-        // No match: a node is inserted.
-        constexpr std::uint32_t kEmptyRep = 0x08D75298u;
-        const std::uint32_t pending = frame.at(0x1Cu);
-        put(rt, pending, kEmptyRep + 0xCu);
-        put(rt, pending + 4u, 0u);
-        put(rt, pending + 8u, 0u);
-        put8(rt, pending + 0xCu, 0u);
-        put(rt, pending + 0x10u, 0u);
-        put(rt, pending + 0x14u, 0u);
-        put(rt, pending + 0x18u, 0u);
-        const std::uint32_t inserted = call_set(rt, ctx, 0x08BBE958u, {sentinel, sentinel, pending});
-        std::uint32_t entry = word(rt, frame.at(0x2Cu));
-        ctx.gpr[2] = 0u;
-        while (entry != 0u) {
-            const std::uint32_t next = word(rt, entry + 4u);
-            put(rt, frame.at(0xCu), entry);
-            put(rt, frame.at(0x10u), ctx.gpr[2]);
-            ctx.gpr[4] = frame.at(0x2Cu);
-            ctx.gpr[5] = frame.at(0xCu);
-            call_keep(rt, ctx, 0x08BBD1B8u, {frame.at(0x2Cu), frame.at(0xCu)}, {});
-            put(rt, frame.at(0x14u), ctx.gpr[2]);
-            put(rt, frame.at(0x18u), ctx.gpr[3]);
-            put(rt, frame.at(0x40u), ctx.gpr[2]);
-            put(rt, frame.at(0x44u), ctx.gpr[3]);
-            call_virtual_v1(rt, ctx, entry, 4u, {entry});
-            ctx.gpr[2] = entry;
-            entry = next;
-        }
-        ctx.gpr[4] = frame.at(0x2Cu);
-        ctx.gpr[5] = frame.at(0xCu);
-        const std::uint32_t control = word(rt, frame.at(0x24u));
-        if (control != 0u) {
-            if (count_down(rt, ctx, control + 8u)) call_virtual_at(rt, ctx, control, 0xCu, {control});
-        }
-        release_string(rt, ctx, frame.at(0x1Cu), kEmptyRep, 0x08B93554u, frame.at(0u));
-        const std::uint32_t name = inserted + 8u;
-        call_set(rt, ctx, 0x08B957D8u, {name, key});
-        put8(rt, name + 0xCu, 1u);
-        put8(rt, result, 1u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-    } else if (byte_u(rt, node + 0x14u) != 0u) {
-        put8(rt, result, 0u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-    } else {
-        const std::uint32_t control = word(rt, node + 0x10u);
-        std::uint32_t shared = 0u;
-        std::uint32_t object = 0u;
-        if (control != 0u && word(rt, control + 4u) != 0u) {
-            shared = control;
-            const std::uint32_t uses = word(rt, control + 4u);
-            if (uses != 0u) put(rt, control + 4u, uses + 1u);
-            object = word(rt, node + 0xCu);
-        }
-        put(rt, result + 4u, object);
-        put8(rt, result, 0u);
-        put(rt, result + 8u, shared);
-        if (shared != 0u) {
-            count_up(rt, ctx, shared + 4u);
-            release_shared(rt, ctx, shared);
-        }
-    }
-    call_set(rt, ctx, 0x08BBCFA0u, {holder});
-    ctx.gpr[2] = result;
-}
 //REG HOT116(0x08BC17C8u, func_08BC17C8, Word);
 // func_08BDC338(vector, position, count, value): the libstdc++ vector<8-byte element>::insert(position, count, value) for an element
 // {word +0, shared-pointer control block +4}. Nothing when count == 0. With room: the value is copied to a frame element
@@ -2189,7 +2079,6 @@ HOT116(0x08B2CB18u, func_08B2CB18, Word);
 // HOT116(0x08B6E920u, func_08B6E920, Float);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08BA996Cu, func_08BA996C, Word);  // batch 116: mismatched in the full gate (v0 on the in-place insert path: original 0, decompiled a pointer); to fix
 // HOT116(0x08BBFAACu, func_08BBFAAC, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT116(0x08BC17C8u, func_08BC17C8, Word);
 // HOT116(0x08BDC338u, func_08BDC338, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT116(0x08BDFB84u, func_08BDFB84, Word);
 HOT116(0x08BE6708u, func_08BE6708, Word);

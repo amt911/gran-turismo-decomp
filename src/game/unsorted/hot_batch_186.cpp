@@ -755,22 +755,6 @@ void func_088BB3F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put_float(rt, ctx.gpr[4] + 0x48u, ctx.fpr[1]);
 }
-// 0x088D0A60: calls 0x088FB100 with a0 = a1 and a1 = 0, the object's two floats as f12 and f13. The byte at +0x3C of the object is 0 when
-// the result is >= 0, else 1; v0 = 1 on exit.
-void func_088D0A60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[16] = object;
-    ctx.fpr[12] = float_at(rt, object);
-    ctx.fpr[13] = float_at(rt, object + 4u);
-    ctx.gpr[4] = ctx.gpr[5];
-    ctx.gpr[5] = 0u;
-    call_here(rt, ctx, 0x088FB100u);
-    ctx.fpr[1] = 0.0f;
-    ctx.gpr[2] = 1u;
-    set_byte(rt, object + 0x3Cu, ctx.fpr[1] <= ctx.fpr[0] ? 0u : ctx.gpr[2]);
-}
 // 0x088F10BC: for a1 in 1..100 and a0 != 0, p = a0 * a1 (low 32 bits); q = p * 0x51EB851F >> 36 (a division by 50);
 // the result is 500 * q, or 500 when that is 0. Otherwise 0. v0 and v1 both carry the result.
 void func_088F10BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1975,7 +1959,6 @@ HOT186(0x08894770u, func_08894770, Word);
 HOT186(0x08896350u, func_08896350, Word);
 HOT186(0x088A155Cu, func_088A155C, Word);
 HOT186(0x088BB3F8u, func_088BB3F8, Word);
-HOT186(0x088D0A60u, func_088D0A60, Word);
 HOT186(0x088E732Cu, func_088E732C, Word);
 HOT186(0x088F10BCu, func_088F10BC, Word);
 HOT186(0x088F5C8Cu, func_088F5C8C, Word);

@@ -600,36 +600,6 @@ void func_08BEEE28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08BE3B38(this, alignment): with the list this + 0xC locked (func_08B344E0 .. func_08B3457C), the biggest usable space of the blocks chained from this[4] (next at +8, start +0x14, size +0x18): for each
-// block the start is rounded up to the alignment (a power of two: (start + alignment - 1) & -alignment) and the size reduced by that gap and rounded down to the alignment; v0 = the biggest (unsigned), 0 for no block.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a list with more than one block (the `movn` keeping the biggest); every compared list had one block.
-void func_08BE3B38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], mask_base = ctx.gpr[5] - 1u;
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_keep(rt, ctx, 0x08B344E0u, {self + 0xCu});
-    std::uint32_t node = word(rt, self + 4u);
-    std::uint32_t best = 0u;
-    ctx.gpr[5] = node;
-    if (node != 0u) {
-        const std::uint32_t mask = ~mask_base;
-        ctx.gpr[6] = mask;
-        do {
-            const std::uint32_t start = word(rt, node + 0x14u);
-            const std::uint32_t size = word(rt, node + 0x18u);
-            node = word(rt, node + 8u);
-            const std::uint32_t gap = ((mask_base + start) & mask) - start;
-            const std::uint32_t usable = (size - gap) & mask;
-            ctx.gpr[4] = start;
-            ctx.gpr[3] = usable;
-            ctx.gpr[2] = best < usable ? 1u : 0u;
-            if (best < usable) best = usable;
-        } while (node != 0u);
-        ctx.gpr[5] = node;
-    }
-    (void)call_keep(rt, ctx, 0x08B3457Cu, {self + 0xCu});
-    ctx.gpr[2] = best;
-}
-
 // func_08C27DC8(owner, first, last): for every node from `first` up to (not including) `last`, func_08BFEBAC(owner, owner + 4, node + 0x10) runs, and the next node is func_08B5F16C(node). v0 = the last
 // next-node answer.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): first == last (nothing runs).
@@ -832,22 +802,6 @@ void func_08B487B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self, 0u);
 }
 
-// func_08BE40AC(this, a1, a2): with the list this + 0xC locked (func_08B344E0 .. func_08B3457C) the block func_08BE3C80(this, a1, a2) is found; v0 = block[0x14], or 0 when there is none.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): no block found (v0 = 0).
-void func_08BE40AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_keep(rt, ctx, 0x08B344E0u, {self + 0xCu});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = a1;
-    ctx.gpr[6] = a2;
-    const std::uint32_t block = call_keep(rt, ctx, 0x08BE3C80u, {self, a1, a2});
-    ctx.gpr[4] = self + 0xCu;
-    (void)call_keep(rt, ctx, 0x08B3457Cu, {self + 0xCu});
-    ctx.gpr[2] = 0u;
-    if (block != 0u) ctx.gpr[2] = word(rt, block + 0x14u);
-}
-
 // func_08C01DFC(this, first, last): erases [first, last) of the buffer whose end is this[4]: func_08B79BAC(first, last, this[4] - last) moves the tail, func_08C01DDC(first + that length, this[4], &local)
 // follows, this[4] -= last - first. v0 = first, v1 = the new end.
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
@@ -1005,7 +959,6 @@ HOT83(0x08B7C9E4u, func_08B7C9E4, Word);
 HOT83(0x08BF913Cu, func_08BF913C, Word);
 HOT83(0x08C30E0Cu, func_08C30E0C, Word);
 HOT83(0x08BEEE28u, func_08BEEE28, Word);
-HOT83(0x08BE3B38u, func_08BE3B38, Word);
 HOT83(0x08C27DC8u, func_08C27DC8, Word);
 HOT83(0x08A0BA5Cu, func_08A0BA5C, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
@@ -1015,7 +968,6 @@ HOT83(0x088A8B14u, func_088A8B14, Word);
 HOT83(0x088A8AC4u, func_088A8AC4, Word);
 HOT83(0x08C1ED14u, func_08C1ED14, Word);
 HOT83(0x08B487B8u, func_08B487B8, Word);
-HOT83(0x08BE40ACu, func_08BE40AC, Word);
 HOT83(0x08C01DFCu, func_08C01DFC, Word);
 HOT83(0x08BE43E4u, func_08BE43E4, Word);
 HOT83(0x0890B2F4u, func_0890B2F4, Word);

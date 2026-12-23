@@ -255,49 +255,6 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, kGuListPointer, command + 0x10u);
     ctx.gpr[2] = command;
 }
-// 0x088AB5D0 (a0 = the object, a1 and a2 = two values for the second call): with the object's word +0x14 below zero a box is centred first — its floats at
-// +0 and +8 added and halved into frame +8, +4 and +0xC added and halved into frame +0x10, and +0x18 plus 1.0 into frame +0xC, with -1 at frame +0x48 and 0 at
-// frame +0x44 — and 0x088FAB84(object's word +0x1C, sp + 0x14, sp + 8) is asked; a zero answer ends the function, otherwise its frame +0x44 word is kept and
-// frame +0x48 becomes the count. Then the object's floats at +0xC, +0, +4, +8 go to f15, f12, f13, f14 and 0x088FACE8(object's word +0x1C, sp, a1, a2) runs with
-// the kept words at frame +0 and +4.
-// 0x088CFCD4 (a0 = self): finds an entry through func_088DA788(word[self], word[self+0x10]) and returns 1 when the entry's
-// float keys pass the tests below, else 0. With the flags the tests use func_088FE2FC / 088FE518 / 088FDC18 and func_088FB144;
-// returns 1 when the last distance-like result is positive.
-void func_088CFCD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {18u, 0x8u}});
-    ctx.gpr[16] = self;
-    const u32 entry = call_set(rt, ctx, 0x088DA788u, {word(rt, self), word(rt, self + 0x10u)});
-    ctx.gpr[17] = entry;
-    u32 result = 0u;
-    if (word(rt, entry + 0x14u) == word(rt, entry + 0x18u) && !(float_at(rt, entry) < float_at(rt, entry + 0xCu))) {
-        const u32 handle = call_set(rt, ctx, 0x088FE2FCu, {word(rt, self + 0xCu)});
-        ctx.gpr[18] = handle;
-        if (handle != 0u) {
-            if (load8(self + 0x95u) != 0u) {
-                if (static_cast<s32>(word(rt, entry + 0x18u)) >= 2) {
-                    const u32 owner = call_set(rt, ctx, 0x088FE518u, {word(rt, self + 0xCu)});
-                    ctx.fpr[12] = 0.0f;
-                    ctx.fpr[13] = float_at(rt, entry + 0x4u);
-                    ctx.fpr[14] = float_at(rt, entry);
-                    const u32 distance = call_set(rt, ctx, 0x088FB144u, {owner});
-                    result = static_cast<s32>(distance) > 0 ? 1u : 0u;
-                }
-            } else {
-                const u32 owner = call_set(rt, ctx, 0x088FE518u, {word(rt, self + 0xCu)});
-                call_set(rt, ctx, 0x088FDC18u, {handle});
-                ctx.fpr[12] = ctx.fpr[0];
-                ctx.fpr[13] = float_at(rt, entry + 0x4u);
-                ctx.fpr[14] = float_at(rt, entry);
-                const u32 distance = call_set(rt, ctx, 0x088FB144u, {owner});
-                result = static_cast<s32>(distance) > 0 ? 1u : 0u;
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -314,4 +271,3 @@ HOT270(0x08A17014u, func_08A17014, Word);
 HOT270(0x08AF8750u, func_08AF8750, Word);
 HOT270(0x08B40950u, func_08B40950, Word);
 HOT270(0x08B556C0u, func_08B556C0, Word);
-HOT270(0x088CFCD4u, func_088CFCD4, Word);

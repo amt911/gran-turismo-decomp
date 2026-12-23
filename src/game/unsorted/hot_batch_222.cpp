@@ -160,36 +160,6 @@ void func_08BD3B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 void func_08BD6CA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC55A8u); }
 void func_08BD6D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC55A8u); }
 void func_08BD72A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC5628u); }
-void func_08BD7388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[17] = object;
-    const u32 child = word(rt, object + 0x2Cu);
-    ctx.gpr[16] = child;
-    put(rt, object, 0x08CC5628u);
-    if (child != 0u) {
-        const u32 first = child + 0x4u;
-        const u32 before_first = word(rt, first);
-        put(rt, first, before_first - 1u);
-        if (before_first == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, child) + 0x8u), {child});
-            const u32 second = child + 0x8u;
-            const u32 before_second = word(rt, second);
-            put(rt, second, before_second - 1u);
-            if (before_second == 1u) call_indirect(rt, ctx, word(rt, word(rt, child) + 0xCu), {child});
-        }
-    }
-    const u32 member = word(rt, ctx.gpr[17] + 0x24u);
-    if (member != 0u) {
-        const u32 count = member + 0x8u;
-        const u32 before_count = word(rt, count);
-        put(rt, count, before_count - 1u);
-        if (before_count == 1u) call_indirect(rt, ctx, word(rt, word(rt, member) + 0xCu), {member});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, ctx.gpr[17], ctx.gpr[2]);
-}
 void func_08BE0CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC6888u); }
 void func_08BE12FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC68F0u); }
 // 0x08BC02E4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC5220 at +0 and releases the child at
@@ -230,7 +200,6 @@ HOT222(0x08BD3B5Cu, func_08BD3B5C, Word);
 HOT222(0x08BD6CA4u, func_08BD6CA4, Word);
 HOT222(0x08BD6D84u, func_08BD6D84, Word);
 HOT222(0x08BD72A8u, func_08BD72A8, Word);
-HOT222(0x08BD7388u, func_08BD7388, Word);
 HOT222(0x08BE0CF8u, func_08BE0CF8, Word);
 HOT222(0x08BE12FCu, func_08BE12FC, Word);
 HOT222(0x08BC02E4u, func_08BC02E4, Word);

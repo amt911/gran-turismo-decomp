@@ -817,25 +817,6 @@ void func_088D201C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         static_cast<u32>((static_cast<std::uint64_t>(remainder * 1000u) * 0x88888889u) >> 32) >> 5;
     ctx.gpr[2] = minutes * 1000u + remainder_ms;
 }
-void func_088D45D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const s32 pick = static_cast<s32>(sext(load8(self + 0x79u), 8u));
-    if (pick >= 3) store8(self + 0x79u, 0u);
-    const u32 index = pick < 3 ? static_cast<u32>(pick) : 0u;
-    ctx.gpr[4] = self + index * 40u;
-    call_here(rt, ctx, 0x08B09298u);
-    const s32 count = static_cast<s32>(sext(load8(self + 0x78u), 8u));
-    const u32 next79 = load8(self + 0x79u) + 1u;
-    store8(self + 0x79u, next79);
-    const bool below = count < 3;
-    if (below) store8(self + 0x78u, static_cast<u32>(count + 1));
-    ctx.gpr[2] = next79;
-    ctx.gpr[3] = below ? 1u : 0u;
-    ctx.gpr[4] = static_cast<u32>(count + 1);
-}
 // 0x088D45D8: the two small counters of the object at a0: the signed byte +0x78 counts up to 3 and the unsigned byte +0x79 picks
 // the 40-byte entry for the call (0x08B09298); +0x79 restarts at 0 once it has reached 3 (signed test), then both advance.
 // 0x088ECF3C: the object at a0 (self) and the sub-object at self + 0x1C8: calls 0x08B344E0 on the sub-object; when the byte at
@@ -1717,7 +1698,6 @@ HOT194(0x088A10B4u, func_088A10B4, Word);
 // HOT194(0x088A24D0u, func_088A24D0, Word);  // no comparable synthetic case yet
 HOT194(0x088C4B30u, func_088C4B30, Float);
 HOT194(0x088D201Cu, func_088D201C, Word);
-HOT194(0x088D45D8u, func_088D45D8, Word);
 // HOT194(0x088ECF3Cu, func_088ECF3C, Word);  // no comparable synthetic case yet
 // HOT194(0x088EF034u, func_088EF034, Word);  // no comparable synthetic case yet
 HOT194(0x088EFC00u, func_088EFC00, Word);

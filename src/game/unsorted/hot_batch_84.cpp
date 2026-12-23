@@ -161,39 +161,6 @@ void func_08C20060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, function, {object, argument});
 }
 
-// func_08BE4120(this, target): nothing (v0 untouched) when target is 0. Otherwise under the lock this + 0xC (func_08B344E0 .. func_08B3457C as the tail call) the list this[2] (node: key +0x14, next +8) is searched for
-// the key `target`; the first node that holds it is passed to func_08BE3DA8(this, node).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): target is never 0 (the early return), the list is never empty and the first node always holds the target: the walk to the next node, the end of the list and the not-found tail are read from the asm only.
-void func_08BE4120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], target = ctx.gpr[5];
-    if (target == 0u) return;
-    const std::uint32_t lock = self + 0xCu;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = lock;
-        (void)call_keep(rt, ctx, 0x08B344E0u, {lock});
-        std::uint32_t node = word(rt, self + 8u);
-        ctx.gpr[5] = node;
-        if (node != 0u) {
-            ctx.gpr[2] = word(rt, node + 0x14u);
-            for (;;) {
-                if (target == ctx.gpr[2]) {
-                    ctx.gpr[4] = self;
-                    ctx.gpr[5] = node;
-                    (void)call_keep(rt, ctx, 0x08BE3DA8u, {self, node});
-                    break;
-                }
-                node = word(rt, node + 8u);
-                ctx.gpr[5] = node;
-                if (node == 0u) break;
-                ctx.gpr[2] = word(rt, node + 0x14u);
-            }
-        }
-        ctx.gpr[4] = lock;
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 // func_08B644BC(size): the C++ allocator: n = size or 1; func_08B35DA0(n) answers the block; while it answers 0 the new-handler word at 0x08D721B4 is called when set (otherwise v0 = 0) and the allocation retried.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): size is never 0 (n = 1 is not taken) and the allocation never fails: the new-handler loop (handler call, retry, v0 = 0 without a handler) is read from the asm only.
 void func_08B644BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -696,7 +663,6 @@ HOT84(0x08966BF0u, func_08966BF0, Word);
 HOT84(0x0889FBA0u, func_0889FBA0, Word);
 HOT84(0x0889FC10u, func_0889FC10, Word);
 HOT84(0x08C20060u, func_08C20060, Word);
-HOT84(0x08BE4120u, func_08BE4120, Word);
 HOT84(0x08B644BCu, func_08B644BC, Word);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);

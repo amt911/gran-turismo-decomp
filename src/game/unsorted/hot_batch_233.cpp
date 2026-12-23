@@ -475,51 +475,6 @@ void func_08C26414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_088476BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_two_member_values(rt, ctx, 0x088D4FE4u); }
 void func_08A93F44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { checked_property(rt, ctx); }
 void func_0882D66C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_member_text(rt, ctx, 0x08917958u); }
-// 0x08BBF8CC: over a1 elements of 20 bytes from a0: an element with a non-null +0 gets its +4/+8/+0xC cleared, then 0x08B9432C
-// (element, a2), the source range's count (end - begin, 16-byte entries) allocated by 0x08B35DA0 (none for zero) at +4 with its end
-// at +0xC, 0x08BBEC68 copies the source range (+4, +8) into it and its result goes to +8, and +0x10 takes the source's word at +0x10.
-// v0 is that word.
-void func_08BBF8CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x2Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x28u), ctx.gpr[22]);
-    put(rt, frame.at(0x24u), ctx.gpr[21]);
-    put(rt, frame.at(0x20u), ctx.gpr[20]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    const u32 count = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    u32 element = ctx.gpr[4];
-    if (count == 0u) return;
-    for (u32 index = 0u; index != count; ++index) {
-        ctx.gpr[4] = element;
-        ctx.gpr[5] = source;
-        if (element != 0u) {
-            call_set(rt, ctx, 0x08B9432Cu, {element, source});
-            const u32 source_begin = word(rt, source + 4u);
-            const u32 source_end = word(rt, source + 8u);
-            put(rt, element + 8u, 0u);
-            put(rt, element + 4u, 0u);
-            put(rt, element + 0xCu, 0u);
-            const u32 entries = sra(source_end - source_begin, 4u);
-            const u32 bytes = entries << 4;
-            u32 buffer = 0u;
-            if (entries != 0u) buffer = call_set(rt, ctx, 0x08B35DA0u, {bytes});
-            ctx.gpr[4] = buffer;
-            put(rt, element + 8u, buffer);
-            put(rt, element + 4u, buffer);
-            put(rt, element + 0xCu, buffer + bytes);
-            const u32 copied = call_set(rt, ctx, 0x08BBEC68u, {word(rt, source + 4u), word(rt, source + 8u), buffer, frame.at(0u)});
-            put(rt, element + 8u, copied);
-            const u32 tag_word = word(rt, source + 0x10u);
-            put(rt, element + 0x10u, tag_word);
-            ctx.gpr[2] = tag_word;
-        }
-        element += 0x14u;
-    }
-}
 void func_08C70764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { stream_sentry(rt, ctx, 0x10u); }
 // // 0x08A416BC: the same walk as 0x08A41554 over the list at a1 (+0x20 up to the sentinel at +0x18). Returns a0.
 void func_08A416BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x10u), G[16]); G[16] = G[5]; put(rt, frame.at(0x1Cu), G[19]); G[19] = G[4]; put(rt, frame.at(0x18u), G[18]); G[18] = G[16] + 0x18u; put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x20u), G[20]); call_here(rt, ctx, 0x08A98A70u); G[17] = word(rt, G[16] + 0x20u); G[21] = frame.at(0u); if (G[18] != G[17]) { G[20] = 0x08CB0000u; do { G[2] = word(rt, G[19]); G[4] = 0x08CADBF4u; G[16] = G[2] + 0x14u; if (G[2] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[5] = G[17] + 0x10u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A6D2D4u); G[3] = word(rt, G[16] + 4u); G[2] = word(rt, G[16] + 8u); G[4] = G[16]; G[5] = G[3]; G[6] = frame.at(0u); if (G[3] != G[2]) { G[4] = G[3]; G[5] = frame.at(0u); if (G[3] != 0u) { call_here(rt, ctx, 0x08A76ABCu); G[3] = word(rt, G[16] + 4u); } G[3] += 4u; put(rt, G[16] + 4u, G[3]); } else { call_here(rt, ctx, 0x08B8A03Cu); } G[4] = G[21]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[17]; call_here(rt, ctx, 0x08B5F16Cu); G[17] = G[2]; } while (G[2] != G[18]); } G[2] = G[19]; G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } }
@@ -588,7 +543,6 @@ HOT233(0x08AA8D20u, func_08AA8D20, Word);
 HOT233(0x088476BCu, func_088476BC, Word);
 HOT233(0x08A93F44u, func_08A93F44, Word);
 HOT233(0x0882D66Cu, func_0882D66C, Word);
-HOT233(0x08BBF8CCu, func_08BBF8CC, Word);
 HOT233(0x08C70764u, func_08C70764, Word);
 // HOT233(0x08A416BCu, func_08A416BC, Word);  // no comparable synthetic case yet
 HOT233(0x08B0F608u, func_08B0F608, Word);

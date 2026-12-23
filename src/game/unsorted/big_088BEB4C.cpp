@@ -46,41 +46,7 @@ struct SavedRegisters {
     }
 };
 
-void func_088BEB4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float scale = ctx.fpr[12];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x10u), saved.s0);
-    put(rt, frame.at(0x14u), saved.s1);
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-    put_float(rt, frame.at(0x20u), saved.f20);
-    put_float(rt, frame.at(0x24u), saved.f21);
-    ctx.gpr[16] = self;
-    ctx.fpr[21] = scale;
-    const u32 inner = word(rt, self + 0x14u);
-    ctx.gpr[17] = inner;
-    const u32 flag = call_floats_keep(rt, ctx, 0x088BE9C4u, {self, frame.at(0u)}, {scale}).v0;
-    if (flag == 0u) {
-        const float first = call_floats_keep(rt, ctx, 0x089468C0u, {inner + 0xE4u}, {scale}).f0;
-        ctx.fpr[20] = first;
-        const float second = call_floats_keep(rt, ctx, 0x089468C0u, {inner + 0xF0u}, {scale}).f0;
-        const float sum = call_floats_keep(rt, ctx, 0x088BB5C4u, {word(rt, self + 0x24u)}, {first, second}).f0;
-        ctx.fpr[0] = scale + sum;
-        return;
-    }
-    const float value =
-        call_floats_keep(rt, ctx, 0x088BB5ECu, {word(rt, self + 0x24u)}, {float_at(rt, frame.at(0u))}).f0;
-    float clamped = value;
-    if (clamped < -1.0f) clamped = -1.0f;
-    else if (1.0f < clamped) clamped = 1.0f;
-    float result = psp_mul(clamped, float_at(rt, inner + 0x28Cu)) + scale;
-    if (result < 0.1f) result = 0.1f;
-    ctx.fpr[0] = result;
-}
-
 } // namespace
 } // namespace big_088BEB4C
 } // namespace gt::game
 
-GT_DECOMP(0x088BEB4Cu, gt::game::big_088BEB4C::func_088BEB4C, gt::ReturnKind::Float);

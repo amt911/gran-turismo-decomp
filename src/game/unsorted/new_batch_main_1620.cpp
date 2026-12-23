@@ -371,44 +371,6 @@ void func_08B4F82C(Runtime &rt, AllegrexContext &ctx) {
     lerp_pair(rt, ctx, ctx.gpr[5], 0x08C524CCu, 0x08C52718u, 0x08C52670u, 0x08B4C6BCu);
 }
 
-// 0x088CEDC4 (a0 = object): zeroes the header and the members, builds two sub-objects, calls the second base
-// initialiser with a1 = 0x08CDD21C, and tail-calls 0x088CED68 with the object.
-void func_088CEDC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self + 0x130u, 0x78u);
-        put(rt, self + 0x00u, 0u);
-        put(rt, self + 0x04u, 0u);
-        put(rt, self + 0x08u, 0u);
-        put(rt, self + 0x0Cu, 0u);
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0x98u, 0u);
-        put(rt, self + 0x9Cu, 0u);
-        put8(rt, self + 0x94u, 0u);
-        put8(rt, self + 0x95u, 0u);
-        put(rt, self + 0x134u, 0u);
-        put(rt, self + 0x124u, 0u);
-        call(rt, ctx, 0x088CEA34u, {self});
-        call(rt, ctx, 0x088CEA60u, {self});
-        put_float(rt, self + 0x13Cu, 1.0f);
-        put(rt, self + 0x140u, 0u);
-        put(rt, self + 0x144u, 0u);
-        put(rt, self + 0x148u, 0u);
-        put(rt, self + 0x14Cu, 0u);
-        put(rt, self + 0x150u, 0u);
-        put(rt, self + 0x154u, 0u);
-        put(rt, self + 0x158u, 0u);
-        call(rt, ctx, 0x088CEA7Cu, {self, 0x08CDD21Cu});
-        put(rt, self + 0xA0u, 0u);
-        put8(rt, self + 0xA4u, 0u);
-        put8(rt, self + 0xA5u, 0u);
-    }
-    tail_call(ctx, 0x088CED68u, {self});
-}
-
 // 0x0898D3DC (a0 = object): the base constructor and two embedded members, a float pair (256.0 / 24.0) in the frame,
 // then the final initialiser; v0 = its result.
 void func_0898D3DC(Runtime &rt, AllegrexContext &ctx) {
@@ -517,7 +479,6 @@ NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);
 NEW1620(0x08AFB74Cu, func_08AFB74C, Word);
 NEW1620(0x08B4F548u, func_08B4F548, Word);
 NEW1620(0x08B4F82Cu, func_08B4F82C, Word);
-NEW1620(0x088CEDC4u, func_088CEDC4, Word);
 NEW1620(0x0898D3DCu, func_0898D3DC, Word);
 NEW1620(0x08A24DACu, func_08A24DAC, Word);
 NEW1620(0x08B4AE1Cu, func_08B4AE1C, Void);

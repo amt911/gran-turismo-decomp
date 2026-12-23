@@ -152,21 +152,6 @@ private:
 
 // 0x0887E978 (a0 = this, f12 = a scale): 0x0887C5A4(this + 0x64), then 0x0888119C(this->0x70) with f12 = the scale finishes.
 
-// 0x0889968C (a0 = an output float, a1 = a holder): the object at holder->0xB04's virtual +0x74 with 1 into the output.
-void func_0889968C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    // The original's prologue stores, kept: ra and s0 in the frame, before the first load.
-    put(rt, frame.at(0x4u), ctx.gpr[31]);
-    put(rt, frame.at(0x0u), ctx.gpr[16]);
-    const u32 out = ctx.gpr[4];
-    ctx.gpr[16] = out;
-    const u32 holder = word(rt, ctx.gpr[5] + 0xB04u);
-    const u32 object = word(rt, holder);
-    ctx.gpr[3] = object;
-    call_indirect(rt, ctx, word(rt, object + 0x74u), {holder, 1u, holder});
-    put_float(rt, out, ctx.fpr[0]);
-}
-
 // 0x0889A054: as 0x0889968C with the virtual +0x74 called with 0.
 
 // 0x088A6364 (a0 = a pointer to a holder, a1 = a byte): records the byte in the holder's current record (holder->8 signed
@@ -316,4 +301,3 @@ void func_0889968C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p16::name, gt::ReturnKind::kind)
-NEW12(0x0889968Cu, func_0889968C, Word);

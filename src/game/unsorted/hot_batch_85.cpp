@@ -444,26 +444,6 @@ void func_08B7E518(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B7E564u, {result, a0, a1, a2});
 }
 
-// func_08BD96E0(this): func_08909D98(this[0xC]); func_08BBD3B4(this[0x10], this[0xC]); then a tail call of func_08BBEA18(this[0x10] + 0x98, this).
-// Branches the routes do not take: none (a straight line).
-void func_08BD96E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t target;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t item = word(rt, self + 0xCu);
-        ctx.gpr[4] = item;
-        (void)call_keep(rt, ctx, 0x08909D98u, {item});
-        ctx.gpr[4] = word(rt, self + 0x10u);
-        ctx.gpr[5] = item;
-        (void)call_keep(rt, ctx, 0x08BBD3B4u, {word(rt, self + 0x10u), item});
-        target = word(rt, self + 0x10u) + 0x98u;
-        ctx.gpr[4] = target;
-        ctx.gpr[5] = self;
-    }
-    tail_call(ctx, 0x08BBEA18u, {target, self});
-}
-
 // func_08C46DDC(this, at): the 16-bit item at `at` is removed from the array whose end is this[4]: the items after it (this[4] - (at + 2) bytes) are moved down by func_08B79BAC(at, at + 2, bytes) unless
 // `at + 2` is the end; this[4] -= 2. v0 = at.
 // Branches the routes do not take: none that the compared cases skip (the `beq` took both ways).
@@ -717,24 +697,6 @@ void lookup_then_apply(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 void func_088A6508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lookup_then_apply(rt, ctx, 0x1Au); }
 void func_088A6494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lookup_then_apply(rt, ctx, 0x19u); }
 
-// func_088D88A8(a0, a1, a2, a3, t0, -, t2): func_088D876C(a0, a1, a2, a3), func_088D8074(a0, t2, a2, a3), then a tail call of func_088D80C0(a0, t0).
-// Branches the routes do not take: none (a straight line).
-void func_088D88A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a0 = ctx.gpr[4], a2 = ctx.gpr[6], a3 = ctx.gpr[7], t0 = ctx.gpr[8], t2 = ctx.gpr[10];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        (void)call_keep(rt, ctx, 0x088D876Cu, {a0});
-        ctx.gpr[4] = a0;
-        ctx.gpr[5] = t2;
-        ctx.gpr[6] = a2;
-        ctx.gpr[7] = a3;
-        (void)call_keep(rt, ctx, 0x088D8074u, {a0, t2, a2, a3});
-        ctx.gpr[4] = a0;
-        ctx.gpr[5] = t0;
-    }
-    tail_call(ctx, 0x088D80C0u, {a0, t0});
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // func_08C203C8(this, a1, a2): three temporaries on the stack: func_08A76ABC(tmp0, a2), func_08BF7C60(tmp1, tmp0), func_08A758BC(tmp2, a1, this, tmp1), func_08A7C5C8(this, tmp2), and the destructors
@@ -906,7 +868,6 @@ HOT85(0x08884420u, func_08884420, Word);
 HOT85(0x08AD07B8u, func_08AD07B8, Word);
 HOT85(0x0886FC04u, func_0886FC04, Word);
 HOT85(0x08B7E518u, func_08B7E518, Word);
-HOT85(0x08BD96E0u, func_08BD96E0, Word);
 HOT85(0x08C46DDCu, func_08C46DDC, Word);
 HOT85(0x08C40C90u, func_08C40C90, Word);
 HOT85(0x08C40B9Cu, func_08C40B9C, Word);
@@ -926,7 +887,6 @@ HOT85(0x08A03B64u, func_08A03B64, Word);
 // HOT85(0x08947A30u, func_08947A30, Float);
 HOT85(0x088A6508u, func_088A6508, Word);
 HOT85(0x088A6494u, func_088A6494, Word);
-HOT85(0x088D88A8u, func_088D88A8, Word);
 // Not registered: every compared call had an empty list (the loop that tests, unlinks and frees nodes never ran).
 // HOT85(0x08BEE82Cu, func_08BEE82C, Word);
 HOT85(0x08C203C8u, func_08C203C8, Word);

@@ -1009,38 +1009,6 @@ void func_08B3F3D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // form (the word at a0 + (a2+4 >> 1) read as an offset into the offset table and added to the callable, then called) or the
 // callable itself. v0 = the callable and v1 = the second word, as the original returns them.
 void func_08BBB790(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s6 = G[22]; const std::uint32_t s7 = G[23]; { GuestFrame frame(ctx, 0x40u); G[22] = G[5]; G[16] = G[4]; G[17] = word(rt, G[6]); G[23] = word(rt, G[6] + 4u); if (G[4] != G[5]) { G[19] = G[23] & 1u; G[18] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[23]) >> 1); G[3] = G[4]; do { G[4] = G[3] + G[18]; G[2] = G[17]; if (G[19] != 0u) { G[2] = word(rt, G[4]); G[2] += G[17]; G[2] = word(rt, G[2]); } call_here(rt, ctx, G[2]); G[3] = G[16] + 4u; G[16] = G[3]; } while (G[22] != G[3]); } G[2] = G[17]; G[3] = G[23]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[22] = s6; G[23] = s7; }
-// Destroys a holder: its vtable becomes 0x08CC5270, and when +4 holds an object, that object is moved into a temporary (frame+4)
-// through 08B93CD8 and 08BC1CB4. The temporary's object is then released through 08B60804 (unless its vtable is 0x08D75298),
-// and 08B93554 runs when 08B60804 returns <= 0. The vtable ends as 0x08CC5288.
-void func_08BC1F40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(4u);
-    const u32 held = word(rt, self + 4u);
-    put(rt, self, 0x08CC5270u);
-    if (held != 0u) {
-        ctx.gpr[4] = temp;
-        ctx.gpr[5] = word(rt, self + 8u);
-        ctx.gpr[6] = frame.at(1u);
-        call_here(rt, ctx, 0x08B93CD8u);
-        ctx.gpr[4] = held;
-        ctx.gpr[5] = temp;
-        call_here(rt, ctx, 0x08BC1CB4u);
-        const u32 object = word(rt, temp);
-        ctx.gpr[3] = object;
-        const u32 inner = object - 0xCu;
-        if (inner != 0x08D75298u) {
-            ctx.gpr[4] = object - 4u;
-            ctx.gpr[5] = 0xFFFFFFFFu;
-            call_here(rt, ctx, 0x08B60804u);
-            ctx.gpr[4] = inner;
-            ctx.gpr[5] = frame.at(0u);
-            if (static_cast<s32>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B93554u);
-        }
-    }
-    ctx.gpr[2] = 0x08CC5288u;
-    put(rt, self, ctx.gpr[2]);
-}
 // Walks the circular list whose sentinel is a0. For each node: 08C2AA40 runs on [+0xC] (with [+0x10] as second argument);
 // then 08A5BC54 frees [+0xC] with size ([+0x14] - [+0xC], rounded down to a multiple of 4) when [+0xC] is non-zero;
 // 08A69D68 runs on node+8; and 08A5BC54 frees the node (0x18 bytes). The loop ends when the next node is the sentinel.
@@ -1238,7 +1206,6 @@ HOT207(0x08B3F210u, func_08B3F210, Word);
 HOT207(0x08B3F2B8u, func_08B3F2B8, Word);
 HOT207(0x08B3F3D0u, func_08B3F3D0, Word);
 // HOT207(0x08BBB790u, func_08BBB790, DoubleWord);  // no comparable synthetic case yet
-HOT207(0x08BC1F40u, func_08BC1F40, Word);
 // HOT207(0x08C2B458u, func_08C2B458, Word);  // no comparable synthetic case yet
 // HOT207(0x08C323ECu, func_08C323EC, Word);  // no comparable synthetic case yet
 // HOT207(0x08C3267Cu, func_08C3267C, Word);  // no comparable synthetic case yet

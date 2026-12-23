@@ -232,17 +232,6 @@ void func_088D0F38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x088D60B4 (a0 = a pointer to an object; v0 =): calls 0x0892FFE0(byte-swapped word +0x2C, byte-swapped word +0x28, 0x08CE9BE8, 0x40);
-// v0 is 0x08CE9BE8 unless that call returns 0, then 0.
-void func_088D60B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[16] = 0x08CE9BE8u;
-    const u32 result = call_set(rt, ctx, 0x0892FFE0u, {__builtin_bswap32(word(rt, object + 0x2Cu)), __builtin_bswap32(word(rt, object + 0x28u)), 0x08CE9BE8u, 0x40u});
-    if (result == 0u) ctx.gpr[16] = 0u;
-    ctx.gpr[2] = ctx.gpr[16];
-}
 // 0x088DA9E0 (a0 = an object, a1 = an index; v0 =): 0x088D9F80(a0, a1) first; when it returns non-zero, v0 is the signed maximum of -1 and
 // word(word(a0 + 0xC0) + index * 760 + 0x1FC), else -1.
 void func_088DA9E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2129,7 +2118,6 @@ HOT189(0x0885E5BCu, func_0885E5BC, Word);
 // HOT189(0x088BBD58u, func_088BBD58, Float);  // no comparable synthetic case yet
 HOT189(0x088CF108u, func_088CF108, Word);
 HOT189(0x088D0F38u, func_088D0F38, Word);
-HOT189(0x088D60B4u, func_088D60B4, Word);
 HOT189(0x088DA9E0u, func_088DA9E0, Word);
 // HOT189(0x088DE874u, func_088DE874, Word);  // a synthetic case mismatched: to fix
 // HOT189(0x088E4754u, func_088E4754, Word);  // no comparable synthetic case yet

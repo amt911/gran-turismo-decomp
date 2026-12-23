@@ -181,29 +181,6 @@ void func_089E19BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fl
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_088D9BBC(this, clear, stop): this[0x5B4] (byte) = 0; with `clear` (low byte) non-zero this[0x640] (word) = 0 (the old value s0 is kept); func_08B3457C(this + 0xC8); when the old value is non-zero and `stop`
-// (low byte) is zero the tail call is func_088E4160(this + 0xC8), else the function returns. v0 is func_08B3457C's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): `clear` is always 0 (the `beqz a1` at 0x088D9BE0 skips the store this[0x640] = 0; the sb of this[0x5B4] in its delay slot always runs) and the old word this[0x640] is always 0 (the `beqz s0` at 0x088D9BF4 returns after the unlock: the `bnez s1` at 0x088D9BFC and the tail call func_088E4160 at 0x088D9C0C never run).
-void func_088D9BBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], clear = ctx.gpr[5] & 0xFFu, stop = ctx.gpr[6] & 0xFFu;
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[2] = self;
-        ctx.gpr[5] = clear;
-        ctx.gpr[17] = stop;
-        const std::uint32_t old = word(rt, self + 0x640u);
-        ctx.gpr[16] = old;
-        ctx.gpr[4] = self + 0xC8u;
-        rt.memory().store8(self + 0x5B4u, 0u);
-        if (clear != 0u) put(rt, self + 0x640u, 0u);
-        (void)call_keep(rt, ctx, 0x08B3457Cu, {self + 0xC8u});
-        tail = old != 0u && stop == 0u;
-    }
-    if (tail) tail_call(ctx, 0x088E4160u, {self + 0xC8u});
-}
-
 // func_08A96B50(this, out): c = (int8) this[0x14]; this[0x14] = c + 1; func_08A85B1C(holder, c) fills the frame holder; unless `out` is the holder func_08A5BAD8(out, holder[0]) copies it; func_08A5B9EC(holder) destroys it. v0 is that call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): `out` is never the holder at sp: the copy func_08A5BAD8 always runs (the `beq s0, sp` at 0x08A96B7C would skip it).
 void func_08A96B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -568,37 +545,6 @@ inline std::uint32_t release_body(psprecomp::Runtime &rt, psprecomp::AllegrexCon
     return body;
 }
 
-// func_08BBF734(first, last): the 20-byte elements [first, last) are destroyed in turn (nothing for an empty range): func_08BBEBE4(e[4], e[8], sp + 1), func_08B35254(e[4]) when e[4] is non-zero, and the string body of e[0]
-// (shared empty body D_08D75298: func_08B60804(p - 4, -1), an answer <= 0 frees it with func_08B93554(body, sp)).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): e[4] is never null (func_08B35254 always runs; the `beqz v0` at 0x08BBF77C would skip it), the string body is never the shared empty one (the `beq s1, s4` at 0x08BBF79C would skip the release) and the refcount call always answers <= 0 (the body is always freed; the `bgtz v0` at 0x08BBF7B0 would skip the free).
-void func_08BBF734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t first = ctx.gpr[4], last = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    ctx.gpr[18] = last;
-    ctx.gpr[16] = first;
-    if (first == last) return;
-    ctx.gpr[20] = 0x08D75298u;
-    ctx.gpr[19] = frame.at(1u);
-    std::uint32_t element = first;
-    for (;;) {
-        ctx.gpr[16] = element;
-        ctx.gpr[4] = word(rt, element + 4u);
-        ctx.gpr[5] = word(rt, element + 8u);
-        ctx.gpr[6] = frame.at(1u);
-        (void)call_keep(rt, ctx, 0x08BBEBE4u, {word(rt, element + 4u), word(rt, element + 8u), frame.at(1u)});
-        ctx.gpr[2] = word(rt, element + 4u);
-        ctx.gpr[4] = ctx.gpr[2];
-        if (ctx.gpr[2] != 0u) (void)call_keep(rt, ctx, 0x08B35254u, {ctx.gpr[2]});
-        const std::uint32_t data = word(rt, element);
-        ctx.gpr[2] = data;
-        element += 0x14u;
-        ctx.gpr[16] = element;
-        ctx.gpr[17] = release_body(rt, ctx, data, 0x08D75298u, 0x08B93554u, frame.at(0u), 17);
-        if (element == last) break;
-    }
-}
-
 // func_08827E7C / func_08827F50 (out): the holder h (sp + 4) is filled by func_088248E4(h); o = h[0] (null: func_08A5BB7C(D_08C99B4C) runs first), s = o[0x14]; func_08A5B9EC(h); r = `convert`(s); func_08824774(sp + 8);
 // q = word at sp + 8 (null: func_08A5BB7C(D_08C9A1A8) runs first); func_08A52AB8(sp, q, r, -1, 0, 0); unless `out` is sp func_08A5BAD8(out, [sp]) copies; func_08A5B9EC(sp) and func_08A5B9EC(sp + 8) end it. v0 is the last call's.
 inline void convert_and_copy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t convert) {
@@ -666,7 +612,6 @@ HOT86(0x089E18BCu, func_089E18BC, Word);
 HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (its one call per menu route destroys the whole member tree: its cases swallow the compared calls of ~56 already decompiled descendants and of the destructors of this batch, so it is left recompiled to keep them compared): HOT86(0x0880BEF8u, func_0880BEF8, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x088A5E5Cu, func_088A5E5C, Word);
-HOT86(0x088D9BBCu, func_088D9BBC, Word);
 HOT86(0x08A96B50u, func_08A96B50, Word);
 HOT86(0x08A042F4u, func_08A042F4, Word);
 HOT86N(0x0887C7A0u, func_0887C7A0, Word);
@@ -693,7 +638,6 @@ HOT86(0x08A3D394u, func_08A3D394, Word);
 HOT86(0x08AA6D68u, func_08AA6D68, Word);
 HOT86(0x08AB6AD0u, func_08AB6AD0, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08BC1FE8u, func_08BC1FE8, Word);
-HOT86(0x08BBF734u, func_08BBF734, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08B95120u, func_08B95120, Word);
 // Not registered (no compared case changed memory: its stores wrote the values already there): HOT86(0x08B043D8u, func_08B043D8, Word);
 // Not registered (compared only on the early return after the first two tests): HOT86(0x08900350u, func_08900350, Word);

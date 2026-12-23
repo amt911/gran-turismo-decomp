@@ -198,75 +198,6 @@ void func_08BE3C80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// func_08BE3DA8(list = a0, node = a1): unlinks node from its neighbours (node[1] = previous, node[2] = next, the head slot node[0] when it has no previous), clears node[0] and merges it into the free neighbours: the following one node[3] (when its [0] equals list + 4) takes node[4] and the summed limit +0x18 and node is released with func_08B64654, then the preceding one node[4] (when its [0] equals list + 4) takes the summed limit and the start +0x14, node[3], and node is unlinked from the chain at list[1] and released again. A node whose [0] is not list + 4 at the end is pushed on the list[1] chain (node[0] = list + 4, node[1] = 0, node[2] = old head). v0 is the last value the code loaded: list + 4 when it returned early, otherwise the old head.
-void func_08BE3DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t node = ctx.gpr[5];
-    const std::uint32_t chain = self + 4u;  // s2
-    {
-        const std::uint32_t previous = word(rt, node + 4u);
-        const std::uint32_t next = word(rt, node + 8u);
-        if (previous != 0u) {
-            put(rt, previous + 8u, next);
-        } else {
-            put(rt, word(rt, node), next);
-        }
-    }
-    {
-        const std::uint32_t next = word(rt, node + 8u);
-        if (next != 0u) put(rt, next + 4u, word(rt, node + 4u));
-    }
-    std::uint32_t after = word(rt, node + 0xCu);   // s0
-    put(rt, node, 0u);
-    std::uint32_t before = word(rt, node + 0x10u);  // s1
-    if (after != 0u && word(rt, after) == chain) {
-        const std::uint32_t sum = word(rt, after + 0x18u) + word(rt, node + 0x18u);
-        put(rt, after + 0x10u, before);
-        put(rt, after + 0x18u, sum);
-        if (before != 0u) put(rt, before + 0xCu, after);
-        ctx.gpr[4] = node;
-        (void)call_set(rt, ctx, 0x08B64654u, {node});
-        node = after;
-        ctx.gpr[5] = node;
-        after = word(rt, after + 0xCu);
-    }
-    std::uint32_t loaded;
-    if (before != 0u && word(rt, before) == chain) {
-        const std::uint32_t sum = word(rt, before + 0x18u) + word(rt, node + 0x18u);
-        const std::uint32_t start = word(rt, node + 0x14u);
-        put(rt, before + 0xCu, after);
-        put(rt, before + 0x14u, start);
-        put(rt, before + 0x18u, sum);
-        if (after != 0u) put(rt, after + 0x10u, before);
-        if (word(rt, node) == chain) {
-            const std::uint32_t previous = word(rt, node + 4u);
-            const std::uint32_t next = word(rt, node + 8u);
-            if (previous != 0u) {
-                put(rt, previous + 8u, next);
-            } else {
-                put(rt, self + 4u, next);
-            }
-            const std::uint32_t following = word(rt, node + 8u);
-            if (following != 0u) put(rt, following + 4u, word(rt, node + 4u));
-            put(rt, node, 0u);
-        }
-        (void)call_set(rt, ctx, 0x08B64654u, {node});
-        node = before;
-        ctx.gpr[5] = node;
-    }
-    loaded = word(rt, node);
-    ctx.gpr[2] = loaded;
-    if (loaded == chain) return;
-    put(rt, node, chain);
-    put(rt, node + 4u, 0u);
-    put(rt, node + 8u, word(rt, self + 4u));
-    const std::uint32_t head = word(rt, self + 4u);
-    ctx.gpr[2] = head;
-    if (head != 0u) put(rt, head + 4u, node);
-    put(rt, self + 4u, node);
-}
-
 
 // func_089593DC(this = a0, index = a1): initialises records of 0xD4 bytes of the pool this (record i is func_08959180(this, i); this[2] is the count). An index outside [-1, count) counts as -1; -1 initialises every record 0 .. count - 1 (each cleared with func_08B36018 first), any other index only that record (not cleared). Each record then gets [0x74] = 1, [0x9C] = [0] = [4] = [0x38] = [0x3C] = [0x70] = -1, the bytes [0x75..0x78] = 0 and func_089593B8(record). v0 = 1 after a loop, otherwise the compare result the early exit leaves (-1 for an index below the count, 0 for one at or above it).
 void func_089593DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -638,7 +569,6 @@ void func_08AFFCF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT104REGS
 HOT104(0x08BE3F0Cu, func_08BE3F0C, Word);
 HOT104(0x08BE3C80u, func_08BE3C80, Word);
-HOT104(0x08BE3DA8u, func_08BE3DA8, Word);
 // HOT104(0x0896275Cu, func_0896275C, Word);  // HOT104: writes memory but no compared case changed it (16 cases, every owner pointer was null)
 HOT104(0x089593DCu, func_089593DC, Word);
 HOT104(0x08B79F58u, func_08B79F58, Word);

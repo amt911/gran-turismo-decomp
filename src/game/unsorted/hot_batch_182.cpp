@@ -1823,20 +1823,6 @@ void func_08BC336C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, block + 8u, word(rt, self + 8u));
     put(rt, block + 0xCu, word(rt, self + 0xCu));
 }
-void func_08BCF5D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 slot = frame.at(0u);
-    ctx.gpr[4] = slot;
-    call_here(rt, ctx, 0x08BBD250u);
-    ctx.gpr[5] = slot;
-    ctx.gpr[4] = word(rt, self);
-    call_here(rt, ctx, 0x08BCE37Cu);
-    const u32 result = ctx.gpr[2];
-    ctx.gpr[4] = slot;
-    call_here(rt, ctx, 0x08B18A98u);
-    ctx.gpr[2] = result;
-}
 void func_08BDBDA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[5];
     ctx.gpr[4] = object;
@@ -2468,7 +2454,6 @@ HOT182(0x08BBBF50u, func_08BBBF50, Word);
 // HOT182(0x08BBC0A0u, func_08BBC0A0, Word);  // no comparable synthetic case yet
 HOT182(0x08BC3328u, func_08BC3328, Word);
 HOT182(0x08BC336Cu, func_08BC336C, Word);
-HOT182(0x08BCF5D8u, func_08BCF5D8, Word);
 HOT182(0x08BDBDA8u, func_08BDBDA8, Word);
 HOT182(0x08BDBF9Cu, func_08BDBF9C, Word);
 HOT182(0x08BE571Cu, func_08BE571C, Word);

@@ -126,27 +126,6 @@ void scope_action(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u32 open
 // 0x08B0E560 (a0 = this, a1 = other): 0x08B34888(this + 4), other->+0x58 = this, 0x08B1FBEC(this + 0xF8, other + 0x5C),
 // this->+0xA4 = 0, then 0x08B34B24(this + 4) as a tail call.
 
-// 0x088D2C30 (a0 = this, a1 = an argument): the object at this->vtable[0x14C] answers its vtable slot 0x2C with
-// (that object, a1); when the answer is non-null its slot 0x18 runs with (answer, a1) and its v0 is the result, else 0.
-void func_088D2C30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx, {16u});
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    ctx.gpr[16] = argument;
-    ctx.gpr[4] = word(rt, word(rt, self) + 0x14Cu);
-    ctx.gpr[3] = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x2Cu);
-    const u32 answer = call_keep(rt, ctx, ctx.gpr[2], {ctx.gpr[4], argument}).v0;
-    u32 result = 0u;
-    if (answer != 0u) {
-        ctx.gpr[3] = word(rt, answer);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x18u);
-        result = call_keep(rt, ctx, ctx.gpr[2], {answer, argument}).v0;
-    }
-    ctx.gpr[3] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x0899E24C (a0 = this): the vtable words 0x08CCB5F8 at +0 and 0x08CCB850 at +0x38 are stored, the members at +0x16C,
 // +0x168, +0x164 and +0x160 released (0x08A5B9EC), then 0x089A29E4(this) as a tail call.
 
@@ -165,4 +144,3 @@ void func_088D2C30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW175(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_175::name, gt::ReturnKind::kind)
-NEW175(0x088D2C30u, func_088D2C30, Word);

@@ -182,25 +182,6 @@ void func_08B2C9B0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B2C8A0u, {self, first, second});
 }
 
-// 0x088C6454 (a0 = this): vtable 0x08CC3348, then a 0x18-byte block from 0x08B62344(0x18) with vtable 0x08CC3420, four
-// zero words, a zero byte at +0x14, stored at word(this + 4); v0 = the block.
-void func_088C6454(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, kS0);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CC3348u);
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x18u});
-    put(rt, block, 0x08CC3420u);
-    put(rt, block + 0x4u, 0u);
-    put(rt, block + 0x8u, 0u);
-    put(rt, block + 0xCu, 0u);
-    put(rt, block + 0x10u, 0u);
-    put_byte(rt, block + 0x14u, 0u);
-    put(rt, self + 0x4u, block);
-    ctx.gpr[2] = block;
-}
-
 // 0x08B1CF70 (a0 = this, a1, a2): vtable 0x08CD9350, 0x08B28DCC(this + 4, a1, a2), then a1 at +0x2C, a2 at +0x30 and a
 // zero at +0x34; v0 = the constructor's result.
 void func_08B1CF70(Runtime &rt, AllegrexContext &ctx) {
@@ -439,7 +420,6 @@ NEW2075(0x08931F48u, func_08931F48, Word);
 NEW2075(0x08931F9Cu, func_08931F9C, Word);
 NEW2075(0x08ABA064u, func_08ABA064, Word);
 NEW2075(0x08B2C9B0u, func_08B2C9B0, Word);
-NEW2075(0x088C6454u, func_088C6454, Word);
 NEW2075(0x08B1CF70u, func_08B1CF70, Word);
 NEW2075(0x08AB9F60u, func_08AB9F60, Word);
 NEW2075(0x08B3A584u, func_08B3A584, Word);

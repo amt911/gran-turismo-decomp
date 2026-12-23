@@ -147,59 +147,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08BBA5F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 link = self + 0x8u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        put(rt, self, 0x08CC3F38u);
-        const u32 next = word(rt, link + 4u);
-        ctx.gpr[3] = next;
-        ctx.gpr[4] = next;
-        if (next != 0u) {
-            const u32 vtable = word(rt, next);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = word(rt, vtable);
-            ctx.gpr[5] = word(rt, self + 0x8u);
-            call_here(rt, ctx, ctx.gpr[2]);
-            put(rt, link + 4u, 0u);
-            put(rt, self + 0x8u, 0u);
-        }
-        ctx.gpr[2] = 0x08CBF518u;
-        put(rt, self, ctx.gpr[2]);
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08B64654u);
-}
-// Destructor step of a node whose vtable is 0x08CC3F08 (link member at +0x8): destroys the next node (its destructor,
-// a1 = this link member), clears the link, sets the base vtable 0x08CBF518 and tail-jumps to 0x08B64654.
-// v0 = the base vtable on the jump; v1 = 0 without a next node, else the callee's v1.
-void func_08BBB070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 link = self + 0x8u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        put(rt, self, 0x08CC3F08u);
-        const u32 next = word(rt, link + 4u);
-        ctx.gpr[3] = next;
-        ctx.gpr[4] = next;
-        if (next != 0u) {
-            const u32 vtable = word(rt, next);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = word(rt, vtable);
-            ctx.gpr[5] = word(rt, self + 0x8u);
-            call_here(rt, ctx, ctx.gpr[2]);
-            put(rt, link + 4u, 0u);
-            put(rt, self + 0x8u, 0u);
-        }
-        ctx.gpr[2] = 0x08CBF518u;
-        put(rt, self, ctx.gpr[2]);
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08B64654u);
-}
 // Holder swap under the lock 0x08CF442C: replace_holder on the object's +0x144 with a1, then tail-call the unlock 0x08B3457C.
 void func_08993480(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -526,42 +473,6 @@ void func_089BF490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_089BF4FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     locked_query(rt, ctx, 0x68u);
-}
-// Calls 0x089312DC with a0 = bswap(word +0x2C of *a0) and a1 = bswap(word +0x28), then tail-calls 0x08B3767C(a1, a2, 0x08CA0AAC, v0).
-void func_088D5FDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    u32 result;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = first;
-        ctx.gpr[17] = second;
-        const u32 record = word(rt, ctx.gpr[4]);
-        ctx.gpr[5] = __builtin_bswap32(word(rt, record + 0x28u));
-        ctx.gpr[4] = __builtin_bswap32(word(rt, record + 0x2Cu));
-        call_here(rt, ctx, 0x089312DCu);
-        result = ctx.gpr[2];
-    }
-    tail_call(ctx, 0x08B3767Cu, {first, second, 0x08CA0AACu, result});
-}
-// Calls 0x089312DC with a0 = bswap(word +0x2C of *a0) and a1 = bswap(word +0x28), then tail-calls 0x08B3767C(a1, a2, 0x08CA0AB4, v0).
-void func_088D6048(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    u32 result;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = first;
-        ctx.gpr[17] = second;
-        const u32 record = word(rt, ctx.gpr[4]);
-        ctx.gpr[5] = __builtin_bswap32(word(rt, record + 0x28u));
-        ctx.gpr[4] = __builtin_bswap32(word(rt, record + 0x2Cu));
-        call_here(rt, ctx, 0x089312DCu);
-        result = ctx.gpr[2];
-    }
-    tail_call(ctx, 0x08B3767Cu, {first, second, 0x08CA0AB4u, result});
 }
 // One-time setup of the entry at 0x08CF65B0 gated by the byte at 0x08CF65A8: while that byte is 0, 0x08B6441C(flag) decides and, when it answers nonzero, 0x08AA3034(entry), 0x08B64494(flag) and 0x08B77B1C(0x08A2C240) run. v0 = entry.
 void func_08A2C248(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1327,8 +1238,6 @@ void func_08C55664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT192(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_192::name, gt::ReturnKind::kind)
-HOT192(0x08BBA5F0u, func_08BBA5F0, Word);
-HOT192(0x08BBB070u, func_08BBB070, Word);
 HOT192(0x08993480u, func_08993480, Word);
 HOT192(0x08999898u, func_08999898, Word);
 HOT192(0x089B0284u, func_089B0284, Word);
@@ -1361,8 +1270,6 @@ HOT192(0x08A40FB0u, func_08A40FB0, Word);
 HOT192(0x08A4101Cu, func_08A4101C, Word);
 HOT192(0x089BF490u, func_089BF490, Word);
 HOT192(0x089BF4FCu, func_089BF4FC, Word);
-HOT192(0x088D5FDCu, func_088D5FDC, Word);
-HOT192(0x088D6048u, func_088D6048, Word);
 HOT192(0x08A2C248u, func_08A2C248, Word);
 // HOT192(0x0885BDA8u, func_0885BDA8, Word);  // no comparable synthetic case yet
 HOT192(0x0886B47Cu, func_0886B47C, Word);

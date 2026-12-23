@@ -255,18 +255,6 @@ void func_08AA5DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08AA5D2Cu, {ctx.gpr[4], frame.at(0u), 0x2u});
 }
 
-// 0x088D0674 (a0 = object): func_088D04FC(object + 0x98, object + 0x88) runs, then func_088D04F0(object + 0x88) is a tail call.
-void func_088D0674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[4] + 0x88u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        (void)call_set(rt, ctx, 0x088D04FCu, {ctx.gpr[4] + 0x98u, second});
-    }
-    tail_call(ctx, 0x088D04F0u, {second});
-}
-
 // 0x0888B85C (a0, a1, a2): a 0x1C-byte record at sp gets 0x1C, a1 at +8 and a2 at +0xC; func_088936A4(a0[0x18], &record) runs
 // and its result is the return value. The delay slot loads a0[0x18] before the jump; v0 = 0x1C is the last value set before it.
 
@@ -317,7 +305,6 @@ NEW_MAIN_1609(0x08BB8D28u, func_08BB8D28, Word);
 NEW_MAIN_1609(0x08BB8E40u, func_08BB8E40, Word);
 NEW_MAIN_1609(0x08C31C08u, func_08C31C08, Word);
 NEW_MAIN_1609(0x08C72C44u, func_08C72C44, Word);
-NEW_MAIN_1609(0x088D0674u, func_088D0674, Word);
 NEW_MAIN_1609(0x08918340u, func_08918340, Word);
 NEW_MAIN_1609(0x0891A508u, func_0891A508, Word);
 NEW_MAIN_1609(0x08A8DBF8u, func_08A8DBF8, Word);

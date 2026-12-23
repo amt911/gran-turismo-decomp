@@ -95,18 +95,6 @@ void func_08C766B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // --- 56 bytes ---
 
-// 0x08899E50 (a0 = an output float, a1 = a holder): the object at holder->0xB04's virtual +0x64 (this + 0) into the output.
-void func_08899E50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 out = ctx.gpr[4];
-    ctx.gpr[16] = out;
-    const u32 holder = word(rt, ctx.gpr[5] + 0xB04u);
-    const u32 object = word(rt, holder);
-    call_indirect(rt, ctx, word(rt, object + 0x64u), {holder, object});
-    put_float(rt, out, ctx.fpr[0]);
-}
-
 // 0x088DC1B8 (a0 = this, a1 = a byte value): stores the value at this + 0x30 (unchanged when it is the same) and its low
 // byte at this->0x130 + 1; when this->0x640 holds something, 0x088E649C(that, the byte at this + 0x30) finishes. v0 = the
 // pointer at this + 0x130 on both paths.
@@ -214,18 +202,6 @@ void func_088757B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         found = call_set(rt, ctx, 0x088756F0u, {ctx.gpr[4], 0x08C9FF90u, ctx.gpr[5]});
     }
     if (found != 0u) tail_call(ctx, 0x0886A9A0u, {found, 2u});
-}
-
-// 0x0889A054: as 0x0889968C with the virtual +0x74 called with 0.
-void func_0889A054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 out = ctx.gpr[4];
-    ctx.gpr[16] = out;
-    const u32 holder = word(rt, ctx.gpr[5] + 0xB04u);
-    const u32 object = word(rt, holder);
-    call_indirect(rt, ctx, word(rt, object + 0x74u), {holder, object, 0u});
-    put_float(rt, out, ctx.fpr[0]);
 }
 
 // 0x088A6364 (a0 = a pointer to a holder, a1 = a byte): records the byte in the holder's current record (holder->8 signed
@@ -667,7 +643,6 @@ void func_08A8A690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
 NEW12(0x08C766B4u, func_08C766B4, Word);
-NEW12(0x08899E50u, func_08899E50, Word);
 NEW12(0x088DC1B8u, func_088DC1B8, Word);
 NEW12(0x08927A88u, func_08927A88, Word);
 NEW12(0x08AD22D4u, func_08AD22D4, Word);
@@ -676,7 +651,6 @@ NEW12(0x08B19FF4u, func_08B19FF4, Word);
 NEW12(0x08B49688u, func_08B49688, Word);
 NEW12(0x08B93AE8u, func_08B93AE8, Word);
 NEW12(0x088757B0u, func_088757B0, Word);
-NEW12(0x0889A054u, func_0889A054, Word);
 NEW12(0x088A6364u, func_088A6364, Word);
 NEW12(0x088D5A34u, func_088D5A34, Word);
 NEW12(0x088DC784u, func_088DC784, Word);

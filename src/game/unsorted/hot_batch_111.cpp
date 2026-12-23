@@ -970,33 +970,6 @@ void func_0888BC00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (callback != 0u) call_set(rt, ctx, callback, {word(rt, self + 0x30u)});
 }
 
-// func_088D06AC(dst, src, flag) -> src + func_088D06A4(...): copies the 0x1CC-byte record word by word (src may be
-// unaligned); when flag & 0xFF is 1 the copy is reset: +0x78 = 0x481907FF (no time), +0x10 = 0, +0x14 = +0x18 = 1.
-// func_088D06A4 is entered with the registers the copy leaves (a0 = src->+0x1C4, a1 = src->+0x1BC, a2 = the flag,
-// a3 = src + 0x1C0).
-void func_088D06AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t dst = ctx.gpr[4];
-    const std::uint32_t src = ctx.gpr[5];
-    const std::uint32_t flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    for (std::uint32_t offset = 0u; offset < 0x1CCu; offset += 4u) {
-        const std::uint32_t value = byte_u(rt, src + offset) | byte_u(rt, src + offset + 1u) << 8 | byte_u(rt, src + offset + 2u) << 16 |
-                                    byte_u(rt, src + offset + 3u) << 24;
-        put(rt, dst + offset, value);
-    }
-    ctx.gpr[8] = dst + 0x1C0u;
-    ctx.gpr[9] = src + 0x1C0u;
-    ctx.gpr[10] = dst;
-    if (flag == 1u) {
-        put(rt, dst + 0x78u, 0x481907FFu);
-        put(rt, dst + 0x18u, flag);
-        put(rt, dst + 0x10u, 0u);
-        put(rt, dst + 0x14u, flag);
-    }
-    const std::uint32_t size = call_set(rt, ctx, 0x088D06A4u, {word(rt, dst + 0x1C4u), word(rt, dst + 0x1BCu), flag, src + 0x1C0u});
-    ctx.gpr[2] = src + size;
-}
-
 // func_08832FC4(target): e = func_08893768(func_0885EE58(func_088294D0(w))) for the word w of the value object
 // func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after); an array value object of n = e->+4 (signed
 // halfword) elements is made by func_08A98C1C in the frame, element i set from func_08A85B1C(temp, the signed halfword
@@ -2457,7 +2430,6 @@ HOT111(0x0884A3ACu, func_0884A3AC, Word);
 HOT111(0x0892063Cu, func_0892063C, Word);
 HOT111(0x088451C0u, func_088451C0, Word);
 HOT111(0x0888BC00u, func_0888BC00, Word);
-HOT111(0x088D06ACu, func_088D06AC, Word);
 HOT111(0x08832FC4u, func_08832FC4, Word);
 HOT111(0x088697E8u, func_088697E8, Word);
 // HOT111(0x088A6FB4u, func_088A6FB4, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

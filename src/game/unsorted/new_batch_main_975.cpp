@@ -71,30 +71,6 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // (0x188 bytes apart) are reset (0x0885D5E0), the words +0x1C and +0x20 are set to -1, and 0x08B3457C(a0 + 8) finishes (a
 // tail call). v0 is that tail call's.
 
-// 0x088D57A0 (a0 = a pointer to the destination pointer, a1 = the source): copies 0x60 bytes from a1 to the block
-// word(a0), 0x20 bytes from a1 + 0x60 to block + 0x60, then the two bytes a1 + 0x80; 0x088EF51C(block + 0x82) and
-// 0x088D4800() finish. v0 = a1 + 0x90 (what 0x088D4800 answers past the source).
-void func_088D57A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = source;  // s0
-    u32 destination = word(rt, holder);
-    for (u32 offset = 0u; offset != 0x60u; offset += 4u) {
-        put(rt, destination + offset, word(rt, source + offset));
-    }
-    destination = word(rt, holder);
-    for (u32 offset = 0u; offset != 0x80u - 0x60u; offset += 4u) {
-        put(rt, destination + 0x60u + offset, word(rt, source + 0x60u + offset));
-    }
-    put_byte(rt, destination + 0x80u, byte_at(rt, source + 0x80u));
-    put_byte(rt, destination + (0x80u + 1u), byte_at(rt, source + (0x80u + 1u)));
-    call(rt, ctx, 0x088EF51Cu, {word(rt, holder) + 0x82u});
-    const u32 length = call(rt, ctx, 0x088D4800u, {});
-    ctx.gpr[2] = source + length;
-}
-
 // 0x088D0DC4 (a0 = this, a2 = a source, a3 = a holder whose byte +0 says whether to look at all, t0 = an object): with
 // the byte set, this + 0x1C (a fixed-point word) times 0x088FB028(t0) plus this + 0x20 is compared with this + 0x18
 // (likewise) times 0x088FB028(t0) plus this + 0; while the second is not below the first, each of the four slots
@@ -233,6 +209,5 @@ void func_08ABEF54(Runtime &rt, AllegrexContext &ctx) { destroy_entry_array(rt, 
 } // namespace gt::game
 
 #define NEW975(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_975::name, gt::ReturnKind::kind)
-NEW975(0x088D57A0u, func_088D57A0, Word);
 NEW975(0x08ABEF54u, func_08ABEF54, Word);
 NEW975(0x08C4B5C8u, func_08C4B5C8, Word);

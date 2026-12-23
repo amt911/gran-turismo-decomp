@@ -185,45 +185,6 @@ void func_08BF8ECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // unless the two +8 addresses are equal. Then 0x08C2B500(the destination end, word(object + 4), &temporary) runs, and the object's
 // word at +4 drops by (source - destination) rounded down to a multiple of 4. Answers the destination.
 void func_08C2C1FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x2Cu), G[23]); G[2] = 0xAAAAAAABu; put(rt, frame.at(0x28u), G[22]); G[23] = G[4] + 4u; G[22] = G[6]; put(rt, frame.at(0x24u), G[21]); G[21] = G[4]; put(rt, frame.at(0x20u), G[20]); G[20] = G[5]; put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x30u), G[31]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); G[3] = word(rt, G[4] + 4u); G[3] -= G[6]; G[3] = sra(G[3], 2); const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[3])) * static_cast<std::int64_t>(static_cast<std::int32_t>(G[2])); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); G[19] = ctx.lo; G[16] = G[5]; if (static_cast<std::int32_t>(G[19]) > 0) { G[17] = G[6]; G[18] = 0u; do { G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08A6A23Cu); G[5] = word(rt, G[17] + 4u); G[3] = G[16] + 8u; G[2] = G[17] + 8u; put(rt, G[16] + 4u, G[5]); G[18] += 1u; G[4] = G[3]; G[16] += 0xCu; if (G[3] != G[2]) { G[5] = word(rt, G[17] + 8u); call_here(rt, ctx, 0x08A5BAD8u); } G[17] += 0xCu; } while (G[19] != G[18]); } G[5] = word(rt, G[23]); G[4] = G[16]; G[6] = frame.at(0u); call_here(rt, ctx, 0x08C2B500u); G[3] = word(rt, G[21] + 4u); G[2] = (G[22] - G[20]) & ~3u; G[3] -= G[2]; put(rt, G[21] + 4u, G[3]); G[2] = G[20]; G[23] = word(rt, frame.at(0x2Cu)); G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
-// 0x0887AB44 (a0 = a holder; v0 = 0 when the walk ended, else the last call's): the object at the holder's +0 is called through its virtual +0x14 (a2 and a3
-// both 0) and then its virtual +0x18 with f12 = 0x3C888889 (a2 and a3 still 0). When the count at the holder's +0xC is above 0 the entries are walked from 0:
-// for an index below 0x18 with its bit set in the 0x18-bit set at holder +0x28, the object's virtual +0x50(object) is called with a1 = the index; a non-null
-// answer is called again through its own virtual +0xD8(pick). The count is read again for every step, and the walk ends when the index reaches it.
-// 0x088D7D04 (a0 = the object, a1 = an index k): answers 0 for a negative k or when k is not below 0x088D9F80(object, k). Otherwise
-// the record at object + 0xC0 + 760k (k * 95 * 8 past the base) is looked at: when the object's +0x640 word is set and that record's
-// +0x1C word is 1 it answers 0; when its byte at +0x2B4 is zero and its +0x2C8 word is not 1 it answers 0. Else with a1 = its
-// +0x1FC word: a1 >= 0 calls 0x088DE8D4(object, a1) and then 0x088DE8D4(object, k); a1 == -1 or -3 calls 0x088DE8D4(object, k);
-// anything else answers 0. The answer is the last call's v0.
-void func_088D7D04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    ctx.gpr[17] = object;
-    ctx.gpr[16] = index;
-
-    u32 result = 0u;
-    if (static_cast<s32>(index) >= 0) {
-        const u32 count = call_set(rt, ctx, 0x088D9F80u, {object, index});
-        if (static_cast<s32>(index) < static_cast<s32>(count)) {
-            const u32 scaled = ((index << 7) - (index << 5) - index) << 3;
-            const u32 record = word(rt, object + 0xC0u) + scaled;
-            const bool blocked = word(rt, object + 0x640u) != 0u && word(rt, record + 0x1Cu) == 1u;
-            const bool refused = load8(record + 0x2B4u) == 0u && word(rt, record + 0x2C8u) != 1u;
-            if (!blocked && !refused) {
-                const u32 selector = word(rt, record + 0x1FCu);
-                const s32 signedSelector = static_cast<s32>(selector);
-                if (signedSelector >= 0) {
-                    call_set(rt, ctx, 0x088DE8D4u, {object, selector});
-                    result = call_set(rt, ctx, 0x088DE8D4u, {object, index});
-                } else if (signedSelector == -1 || signedSelector == -3) {
-                    result = call_set(rt, ctx, 0x088DE8D4u, {object, index});
-                }
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // 0x088E7894 (a0 = the object, a1, a2, a3 = arguments, f12 = a scale): a virtual dispatch. The object's vtable words at +0x148 and
 // +0x14C give a holder and a slot (0x088F8D58 answers the slot); the holder's method at +0x30 (of its vtable) is called with
 // (holder, a1, a2, a3, 0, 0, slot, 0x088DAF88(object)'s answer). Then the holder's method at +0x44 with (holder, a1) and f12 = the
@@ -277,6 +238,5 @@ HOT272(0x08B784B0u, func_08B784B0, Word);
 // HOT272(0x08BBF9B8u, func_08BBF9B8, Word);  // no comparable synthetic case yet
 // HOT272(0x08BF8ECCu, func_08BF8ECC, Word);  // no comparable synthetic case yet
 // HOT272(0x08C2C1FCu, func_08C2C1FC, Word);  // no comparable synthetic case yet
-HOT272(0x088D7D04u, func_088D7D04, Word);
 // HOT272(0x088E7894u, func_088E7894, Word);  // no comparable synthetic case yet
 HOT272(0x089010ECu, func_089010EC, Float);

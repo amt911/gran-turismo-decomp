@@ -287,62 +287,6 @@ GuestResult call_with_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std:
 // the result through 0x08B82318. Returns the new bitset.
 
 // --- 08BDE70C: copies the array of 0x1C-byte records from a0 to a2 (each record is a word plus two vector members at +4
-// and +0x10, rebuilt through 0x08B35DA0 + 0x08BDD8D8 / 0x08BDD910). Returns the advanced destination.
-void func_08BDE70C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 from = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 to = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[30] = end;
-    ctx.gpr[18] = from;
-    ctx.gpr[17] = to;
-    if (from == end) {
-        ctx.gpr[2] = to;
-        return;
-    }
-    u32 source = from;
-    u32 destination = to;
-    while (source != end) {
-        ctx.gpr[19] = source + 4u;
-        ctx.gpr[21] = source + 0x10u;
-        ctx.gpr[16] = destination + 4u;
-        ctx.gpr[20] = destination + 0x10u;
-        if (destination != 0u) {
-            put(rt, destination, word(rt, source));
-            const u32 first_count =
-                static_cast<u32>(static_cast<s32>(word(rt, source + 8u) - word(rt, source + 4u)) >> 1);
-            put(rt, destination + 4u, 0u);
-            put(rt, destination + 8u, 0u);
-            put(rt, destination + 0xCu, 0u);
-            u32 first_begin = 0u;
-            if (first_count != 0u) first_begin = call(rt, ctx, 0x08B35DA0u, {first_count * 2u});
-            put(rt, destination + 8u, first_begin);
-            put(rt, destination + 4u, first_begin);
-            put(rt, destination + 0xCu, first_begin + first_count * 2u);
-            const u32 first_result = call(rt, ctx, 0x08BDD8D8u,
-                                          {word(rt, source + 4u), word(rt, source + 8u), first_begin, frame.at(1u)});
-            put(rt, destination + 8u, first_result);
-            const u32 second_count =
-                static_cast<u32>(static_cast<s32>(word(rt, source + 0x14u) - word(rt, source + 0x10u)) >> 1);
-            put(rt, destination + 0x10u, 0u);
-            put(rt, destination + 0x14u, 0u);
-            put(rt, destination + 0x18u, 0u);
-            u32 second_begin = 0u;
-            if (second_count != 0u) second_begin = call(rt, ctx, 0x08B35DA0u, {second_count * 2u});
-            put(rt, destination + 0x14u, second_begin);
-            put(rt, destination + 0x10u, second_begin);
-            put(rt, destination + 0x18u, second_begin + second_count * 2u);
-            const u32 second_result = call(rt, ctx, 0x08BDD910u,
-                                           {word(rt, source + 0x10u), word(rt, source + 0x14u), second_begin, frame.at(0u)});
-            put(rt, destination + 0x14u, second_result);
-        }
-        source += 0x1Cu;
-        destination += 0x1Cu;
-    }
-    ctx.gpr[2] = destination;
-}
-
 // --- 08885CEC: a destructor: releases the two objects at +0x190 and +0x194 through their virtual at +0x2C, runs
 // 0x08884B98, frees the blocks behind +0x188 and +0x184, drops the reference at +0x6C and finally destroys the
 // sub-object at +0x50 (vtable 0x08CC1798, 0x08AF86DC).
@@ -440,4 +384,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_f1::name, gt::ReturnKind::kind)
-NEW21(0x08BDE70Cu, func_08BDE70C, Word);

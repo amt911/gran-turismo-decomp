@@ -182,45 +182,6 @@ void func_08B862D8(Runtime &rt, AllegrexContext &ctx) {
     call_keep(rt, ctx, 0x08A780B0u, {self});
 }
 
-// 0x08BD3008 (a0 = this, a1 / a2 = two values): 0x08AF8904(*(this + 4), 0), then 0x08BD2DC4(value, this[0x24])
-// and 0x08AFA170(*(table), second, table, answer) where table = *(this + 4) finishes. v0 = its answer.
-void func_08BD3008(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = second;
-    ctx.gpr[18] = first;
-    ctx.gpr[16] = self;
-    const u32 table = word(rt, self + 4u);
-    call_set(rt, ctx, 0x08AF8904u, {word(rt, table), 0u});
-    ctx.gpr[17] = table;
-    const u32 count = static_cast<u32>(static_cast<std::int8_t>(byte_u(rt, self + 0x24u)));
-    const u32 answer = call_set(rt, ctx, 0x08BD2DC4u, {first, count});
-    ctx.gpr[16] = word(rt, table);  // the delay slot of the call: s0 = *table
-    tail_call(ctx, 0x08AFA170u, {word(rt, table), second, table, answer});
-}
-
-// 0x08BD311C: the same as 0x08BD3008 with the signed byte at this + 0x14 instead of + 0x24.
-void func_08BD311C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = second;
-    ctx.gpr[18] = first;
-    ctx.gpr[16] = self;
-    const u32 table = word(rt, self + 4u);
-    call_set(rt, ctx, 0x08AF8904u, {word(rt, table), 0u});
-    ctx.gpr[17] = table;
-    const u32 count = static_cast<u32>(static_cast<std::int8_t>(byte_u(rt, self + 0x14u)));
-    const u32 answer = call_set(rt, ctx, 0x08BD2DC4u, {first, count});
-    ctx.gpr[16] = word(rt, table);
-    tail_call(ctx, 0x08AFA170u, {word(rt, table), second, table, answer});
-}
-
 // 0x08BE6D44 (a0 = destination of `a1` 0x28-byte records, a2 = source): copies each source record's words +4 .. +0x24
 // into the destination (word +0 = vtable 0x08CCE6E0), skipping the copy for a destination of zero. A count of zero
 // returns immediately with v0 = 0x4D0000; otherwise v0 = the last word read from source + 4.
@@ -499,28 +460,6 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B8FE44(pair[0], pair[1], sp) and a nonzero pair[0] is released (0x08B35254); 0x0896275C(object) runs and the
 // words at +0x30 / +0x2C are cleared.
 
-// 0x088D2C8C (a0 = this, a1 = a value, f12 = a scale): a zero 0x088DB5C4(*this) returns f0 = 0; otherwise the second
-// answer feeds 0x088FAC80(&pair, answer, value) with the scale, and f0 is the pair's word +4 clamped at zero from below.
-void func_088D2C8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const float argument = ctx.fpr[12];
-    SavedRegisters saved(ctx);
-    SavedFpr saved_fpr(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = value;
-    ctx.gpr[16] = self;
-    ctx.fpr[20] = argument;
-    if (call_set(rt, ctx, 0x088DB5C4u, {word(rt, self)}) == 0u) {
-        ctx.fpr[0] = 0.0f;
-        return;
-    }
-    const u32 second = call_set(rt, ctx, 0x088DB5C4u, {word(rt, self)});
-    call_setf(rt, ctx, 0x088FAC80u, {frame.at(0u), second, value}, {argument});
-    const float value_at = float_at(rt, frame.at(4u));
-    ctx.fpr[0] = value_at < 0.0f ? 0.0f : value_at;
-}
-
 // 0x088E43D0 (a0 = object, a1 / a2 = two values): the object at *a0 runs its slot 0x1C (itself, a1); the helper at
 // *(a0 + 4), when it exists, runs slot 0x1C of its own table (helper, a1, a2) as the tail.
 
@@ -682,8 +621,6 @@ void func_08AB4724(Runtime &rt, AllegrexContext &ctx) {
 NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
 NEW16(0x08B862D8u, func_08B862D8, Word);
-NEW16(0x08BD3008u, func_08BD3008, Word);
-NEW16(0x08BD311Cu, func_08BD311C, Word);
 NEW16(0x089B0044u, func_089B0044, Word);
 NEW16(0x089DA4E0u, func_089DA4E0, Float);
 NEW16(0x08A93500u, func_08A93500, Word);
@@ -691,7 +628,6 @@ NEW16(0x08A9893Cu, func_08A9893C, Word);
 NEW16(0x08B32228u, func_08B32228, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
-NEW16(0x088D2C8Cu, func_088D2C8C, Float);
 NEW16(0x08A2E748u, func_08A2E748, Word);
 NEW16(0x08A70A48u, func_08A70A48, Word);
 NEW16(0x08AA3DD0u, func_08AA3DD0, Word);
