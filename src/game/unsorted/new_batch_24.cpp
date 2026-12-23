@@ -337,6 +337,7 @@ void insert_one_element(Runtime &rt, AllegrexContext &ctx, u32 move_element, u32
         const u32 old_bytes = static_cast<u32>(signed_of(word(rt, self + 8u) - old_begin) >> 2) << 2;
         if (old_begin != 0u) call_set(rt, ctx, 0x08A5BC54u, {old_begin, old_bytes, 4u});
         put(rt, self + 8u, buffer + bytes);
+        ctx.gpr[2] = buffer + bytes;  // v0 on exit
         put(rt, self + 4u, tail);
         put(rt, self, buffer);
         return;
