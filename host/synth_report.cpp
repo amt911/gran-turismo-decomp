@@ -138,7 +138,7 @@ ChildReport parse_child_report(const std::string &output, bool killed, bool with
         } else if (line.rfind("[v2-mismatch] ", 0) == 0) {
             if (report.first_mismatch.empty()) report.first_mismatch = line.substr(14);
         } else if (line.rfind("[v2-skip] ", 0) == 0) {
-            if (report.first_skip.empty()) report.first_skip = line.substr(10);
+            report.first_skip = line.substr(10);  // the child sends it when the v1 cases gave none, or for the function's own shape
         } else if (!line.empty() && !take_counts(line, report)) {
             report.other_lines.push_back(line);
         }

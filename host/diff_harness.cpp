@@ -1513,10 +1513,18 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             if (v2_cases != 0u) {  // generator v2 (spec 2026-11-19-synthetic-pointer-graphs-design.md): after the v1 report, own results
                 const Entry before = entry;
                 const std::set<std::string> known_mismatches = g_mismatch_cases;
+                const bool shaped = shapes.count(address) != 0u;
+                std::string shape_skip;  // why the shape's first failed case was dropped: the reason to correct it by, not a random v1 case's
                 for (unsigned k = 0; k < v2_cases && !rt.stopped(); ++k) {
                     if (v2_begin + k < start) continue;
                     begin_case(v2_begin + k);
+                    const std::string v1_skip = entry.first_skip;
+                    if (shaped) entry.first_skip.clear();
                     run_case(make_synth_case_v2(address, k, seed, layout, &shapes), g_cases + k);
+                    if (shaped) {
+                        if (shape_skip.empty()) shape_skip = entry.first_skip;
+                        if (!v1_skip.empty()) entry.first_skip = v1_skip;
+                    }
                     end_case(v2_begin + k, entry.compared - before.compared, entry.equal - before.equal);
                 }
                 std::ostringstream tail;
@@ -1524,7 +1532,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                      << ' ' << entry.skipped - before.skipped << ' ' << entry.informative - before.informative << '\n';
                 if (entry.mismatched != before.mismatched && !entry.first_mismatch.empty() && entry.first_mismatch != before.first_mismatch)
                     tail << "[v2-mismatch] " << entry.first_mismatch << '\n';
-                if (before.first_skip.empty() && !entry.first_skip.empty()) tail << "[v2-skip] " << entry.first_skip << '\n';
+                if (!shape_skip.empty()) tail << "[v2-skip] " << shape_skip << '\n';
+                else if (before.first_skip.empty() && !entry.first_skip.empty()) tail << "[v2-skip] " << entry.first_skip << '\n';
                 for (const std::string &mismatch_case : g_mismatch_cases)
                     if (known_mismatches.count(mismatch_case) == 0u) tail << mismatch_case << '\n';
                 send(tail.str());

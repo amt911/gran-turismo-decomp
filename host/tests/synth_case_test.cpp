@@ -741,5 +741,10 @@ int main() {
         std::string e;
         check(gt::parse_shapes("08912340 reg:a0=obj:o obj:o=struct:16\n", &e).size() == 1u && e.empty(), "a register is enough to use an object");
     }
+    // the reason reported for a function with a shape is its shape's, not the one of the first random case
+    {
+        const gt::ChildReport r = gt::parse_child_report("0 0 0 0 3\n\noriginal: random\n[v1-end]\n[v2] 0 0 0 8 0\n[v2-skip] original: shaped\n", false, true);
+        check(r.ok && r.first_skip == "original: shaped", "[v2-skip] replaces the v1 cases' reason");
+    }
     return failures == 0 ? 0 : 1;
 }
