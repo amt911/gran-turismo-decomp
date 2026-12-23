@@ -91,38 +91,6 @@ void func_089B44E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x0u)});
 }
 
-// 0x0893156C
-void func_0893156C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 table = ctx.gpr[4];
-    const u32 modulus = ctx.gpr[5];
-    u32 first_out = ctx.gpr[6];
-    u32 second_out = ctx.gpr[7];
-    const u32 rounds = ctx.gpr[8];
-    const u32 mode = ctx.gpr[9];
-    const u32 state = frame.at(0x0u);
-    if (static_cast<s32>(modulus) <= 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, state, mode);
-    ctx.gpr[2] = 1u;
-    if (static_cast<s32>(rounds) <= 0) return;
-    const auto next_random = [&]() { return call(rt, ctx, mode == 0u ? 0x08B1ECC8u : 0x08B1ED60u, {state}); };
-    for (u32 round = 0u; round != rounds; ++round, first_out += 8u, second_out += 4u) {
-        const u32 entry = table + ((next_random() % modulus) << 3);
-        const u32 low = word(rt, entry);
-        const u32 high = word(rt, entry + 4u);
-        put(rt, first_out, low);
-        put(rt, first_out + 4u, high);
-        const u32 bound = call(rt, ctx, 0x08930458u, {low, high});
-        ctx.gpr[2] = 0u;
-        if (static_cast<s32>(bound) > 0) ctx.gpr[2] = next_random() % bound;
-        put(rt, second_out, ctx.gpr[2]);
-    }
-    ctx.gpr[2] = 1u;
-}
-
 } // namespace
 
 } // namespace hot_batch_338
@@ -131,4 +99,3 @@ void func_0893156C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT338(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_338::name, gt::ReturnKind::kind)
 HOT338(0x08A018D8u, func_08A018D8, Word);
 HOT338(0x089B44E4u, func_089B44E4, Word);
-HOT338(0x0893156Cu, func_0893156C, Word);

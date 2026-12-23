@@ -356,54 +356,6 @@ void func_0889A090(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
     }
 }
-// 0x08931CA0: calls 0x089363FC with a0 (the caller's a0) and then 0x089368DC on its result with a1, a2, a3 as they came in;
-// if that returns non-zero, stores a2 at +0x10 and a3 at +0x14 of a0 and returns 1, else returns 0.
-void func_08931CA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = third;
-    ctx.gpr[16] = second;
-    call_here(rt, ctx, 0x089363FCu);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = first;
-    ctx.gpr[6] = second;
-    ctx.gpr[7] = third;
-    call_here(rt, ctx, 0x089368DCu);
-    u32 answer = 0u;
-    if (ctx.gpr[2] != 0u) {
-        put(rt, self + 0x10u, second);
-        answer = 1u;
-        put(rt, self + 0x14u, third);
-    }
-    ctx.gpr[2] = answer;
-}
-// 0x0893C80C: a float blend over the slot at (a0 + 8) + a2 * 4. Starts from the float at slot + 0x10, calls 0x08955300 with the
-// arguments as they came in, and adds the float at (a2 * 4 + the result) to it. Then returns that sum plus the float at slot + 0x34
-// times f12. The saved floats f20 and f21 are restored on return.
-void func_0893C80C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
-    const u32 self = ctx.gpr[4];
-    const u32 scaledIndex = ctx.gpr[6] << 2;
-    ctx.fpr[21] = ctx.fpr[12];
-    ctx.gpr[16] = scaledIndex;
-    const u32 slot = word(rt, self + 0x8u) + scaledIndex;
-    ctx.gpr[17] = slot;
-    ctx.fpr[20] = float_at(rt, slot + 0x10u);
-    call_here(rt, ctx, 0x08955300u);
-    const u32 offset = scaledIndex + ctx.gpr[2];
-    ctx.gpr[16] = offset;
-    ctx.fpr[1] = float_at(rt, offset);
-    ctx.fpr[0] = float_at(rt, slot + 0x34u);
-    ctx.fpr[20] = ctx.fpr[20] + ctx.fpr[1];
-    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[21]);
-    ctx.fpr[0] = ctx.fpr[20] + ctx.fpr[0];
-}
 // 0x089405AC: calls 0x0894052C with its arguments as they came in, then 0x08940328 and 0x08940290 with a0 and a1 (and a2 for the
 // first), and tail-jumps to 0x08940218 with a2 = 1.
 void func_089405AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[17] = G[4]; G[16] = G[6]; call_here(rt, ctx, 0x0894052Cu); G[6] = G[16]; G[4] = G[17]; G[5] = G[18]; call_here(rt, ctx, 0x08940328u); G[4] = G[17]; G[5] = G[18]; call_here(rt, ctx, 0x08940290u); G[4] = G[17]; G[5] = G[18]; G[6] = 1u; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08940218u); }
@@ -1988,8 +1940,6 @@ HOT190(0x08900058u, func_08900058, Word);
 HOT190(0x0890103Cu, func_0890103C, Float);
 HOT190(0x089063A8u, func_089063A8, Word);
 HOT190(0x0889A090u, func_0889A090, Word);
-HOT190(0x08931CA0u, func_08931CA0, Word);
-HOT190(0x0893C80Cu, func_0893C80C, Float);
 // HOT190(0x089405ACu, func_089405AC, Word);  // no comparable synthetic case yet
 HOT190(0x0895DCB8u, func_0895DCB8, Word);
 HOT190(0x0895DD1Cu, func_0895DD1C, Word);

@@ -220,31 +220,6 @@ void func_088ED4BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xF4u);
     call_set(rt, ctx, ctx.gpr[2], {object, 2u, state, 6u, frame.at(0u), 8u});
 }
-// 0x08901498 (a0 = an object, a1 = a delta): adds the delta to each of the fields +0x14, +0x1C, +0x24 and +0xC that is not zero, then
-// calls 0x088FB578(word(+0x14), delta) word(+0x10) times when that count is positive (v0 is the count then, else 0).
-void func_08901498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 delta = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
-    ctx.gpr[16] = self;
-    ctx.gpr[18] = delta;
-    for (const u32 offset : {0x14u, 0x1Cu, 0x24u, 0x0Cu}) {
-        const u32 field = word(rt, self + offset);
-        if (field != 0u) put(rt, self + offset, field + delta);
-    }
-    const s32 count = static_cast<s32>(word(rt, self + 0x10u));
-    if (count <= 0) { ctx.gpr[2] = static_cast<u32>(count); return; }
-    s32 done = 0;
-    do {
-        ctx.gpr[4] = word(rt, self + 0x14u);
-        ctx.gpr[5] = delta;
-        done += 1;
-        ctx.gpr[17] = static_cast<u32>(done);
-        call_here(rt, ctx, 0x088FB578u);
-    } while (done < static_cast<s32>(word(rt, self + 0x10u)));
-    ctx.gpr[2] = 0u;
-}
 // 0x0891AB20 (a0 = a player object, a1 = a value): calls 0x0891A698(state) and then 0x0891A6A0(state) with f12 = f0 + 0.2 and f13 = 0,
 // where state = word(object+0x1F8). It stores the value at word(state)+8, calls 0x0892632C(state, object+0x10), and finishes with
 // 0x08B4A774(object+0x1E4, object+0x10, sp) after writing the stack words (0, 0, 0) and the float 1.0 at sp+0xC.
@@ -548,7 +523,6 @@ HOT206(0x0880461Cu, func_0880461C, Word);
 // HOT206(0x088EB7C4u, func_088EB7C4, Word);  // no comparable synthetic case yet
 // HOT206(0x088EC328u, func_088EC328, Word);  // no comparable synthetic case yet
 HOT206(0x088ED4BCu, func_088ED4BC, Word);
-HOT206(0x08901498u, func_08901498, Word);
 // HOT206(0x0891AB20u, func_0891AB20, Word);  // no comparable synthetic case yet
 HOT206(0x0897F134u, func_0897F134, Word);
 // HOT206(0x08A22210u, func_08A22210, Word);  // no comparable synthetic case yet

@@ -397,36 +397,6 @@ void func_08939AE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = object;
     ctx.gpr[6] = base;
 }
-void func_0893C6A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 weight_a = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 weight_b = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {52u, 0x20u}});
-    ctx.gpr[18] = weight_a;
-    ctx.gpr[17] = weight_b;
-    ctx.gpr[16] = second;
-    call_set(rt, ctx, 0x0893C54Cu, {source});
-    float a = ctx.fpr[0];
-    ctx.fpr[20] = a;
-    call_set(rt, ctx, 0x0893C54Cu, {second});
-    float b = ctx.fpr[0];
-    const float two_pi = std::bit_cast<float>(0x40C90FDBu);
-    const float diff = a - b;
-    if (std::bit_cast<float>(0x40490FDBu) <= diff) {
-        b = b + two_pi;
-    } else if (diff < std::bit_cast<float>(0xC0490FDBu)) {
-        a = a + two_pi;
-    }
-    ctx.fpr[20] = a;
-    ctx.fpr[2] = b;
-    const float left = a * float_at(rt, weight_a);
-    const float right = b * float_at(rt, weight_b);
-    const float sum = left + right;
-    put_float(rt, frame.at(0u), sum);
-    call_set(rt, ctx, 0x0893C54Cu, {frame.at(0u)});
-}
 // 0x0897F474: fills two out-words, first at sp+8 and second at sp+4, through 0x0897E844 (a3 is the address of an object
 // pointer). Asserts (0x08A5BB7C) that first is set and that the object exists; calls the object's slot 0xC with (second, object);
 // then 0x0897F34C(first, second). Unless second - 0xC is the list head 0x08D74FD0, 0x08B60804(second - 4, -1) and, when it returns
@@ -552,7 +522,6 @@ HOT219(0x088249F8u, func_088249F8, Word);
 // HOT219(0x08898570u, func_08898570, Word);  // no comparable synthetic case yet
 // HOT219(0x08938188u, func_08938188, Word);  // no comparable synthetic case yet
 HOT219(0x08939AE8u, func_08939AE8, Word);
-HOT219(0x0893C6A8u, func_0893C6A8, Float);
 // HOT219(0x0897F474u, func_0897F474, Word);  // no comparable synthetic case yet
 // HOT219(0x089C121Cu, func_089C121C, Word);  // no comparable synthetic case yet
 HOT219(0x0894D114u, func_0894D114, Word);

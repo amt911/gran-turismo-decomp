@@ -833,65 +833,6 @@ void func_088EFC00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08927278: calls slot +0x10 of the vtable of each of the 13 objects at self + 0x1F70 + 4k (k = 0..12), in order; then stores -1
 // at +0x1FB0 and the word at +0x1F70 (read again after the calls) at +0x1FA4. v0 = -1 on exit.
 void func_08927278(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4]; G[18] = 0xDu; G[17] = 0u; G[16] = G[4]; G[4] = word(rt, G[16] + 0x1F70u); for (;;) { G[17] += 1u; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x10u); G[16] += 4u; call_here(rt, ctx, G[2]); if (G[17] == G[18]) break; G[4] = word(rt, G[16] + 0x1F70u); } G[3] = word(rt, G[19] + 0x1F70u); G[2] = 0xFFFFFFFFu; put(rt, G[19] + 0x1FB0u, G[2]); put(rt, G[19] + 0x1FA4u, G[3]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// 0x0892C8DC: walks 0x72 entries of the table at 0x08C8AB10 (eight bytes each; the word at +0 is passed as a0, self as a1) and calls
-// 0x08B35FD8 on each: returns the index of the first entry whose call returns 0, or -1 when every call returns nonzero.
-void func_0892C8DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-        ctx.gpr[18] = self;
-        ctx.gpr[19] = 0x72u;
-        u32 index = 0u;
-        u32 entry = 0x08C8AB10u;
-        for (;;) {
-            ctx.gpr[4] = word(rt, entry);
-            ctx.gpr[5] = self;
-            entry += 8u;
-            call_here(rt, ctx, 0x08B35FD8u);
-            if (ctx.gpr[2] == 0u) {
-                ctx.gpr[2] = index;
-                break;
-            }
-            ++index;
-            if (index == 0x72u) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                break;
-            }
-        }
-    }
-}
-// 0x08930A28: calls 0x089363FC on a0, then 0x08936544 with (its result, a0, 0x27, a3 = a frame of three words). When that call
-// returns nonzero, the three words are stored at a2 (+0 = first, +4 = second, +8 = third). v0 = 1 when stored, 0 otherwise.
-void func_08930A28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[6];
-    u32 stored = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-        ctx.gpr[16] = self;
-        ctx.gpr[18] = out;
-        call_here(rt, ctx, 0x089363FCu);
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.gpr[5] = self;
-        ctx.gpr[6] = 0x27u;
-        ctx.gpr[7] = frame.at(0u);
-        call_here(rt, ctx, 0x08936544u);
-        if (ctx.gpr[2] != 0u) {
-            const u32 first = word(rt, frame.at(0u));
-            const u32 second = word(rt, frame.at(4u));
-            const u32 third = word(rt, frame.at(8u));
-            stored = 1u;
-            ctx.gpr[4] = second;
-            ctx.gpr[3] = third;
-            put(rt, out + 8u, third);
-            put(rt, out + 0u, first);
-            put(rt, out + 4u, second);
-        }
-    }
-    ctx.gpr[2] = stored;
-}
 // 0x08944304: fills ten floats at 0x08CF2AB0 (a leaf, no frame). For i = 5, 10, ..., 50 the index is (i - 5) / 5 (the signed
 // multiply-high by 0x66666667, then the arithmetic shift and the sign fix-up), the value (float)i * 0.01f while i < 50 and 1.0f after.
 void func_08944304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1679,8 +1620,6 @@ HOT194(0x088D201Cu, func_088D201C, Word);
 // HOT194(0x088EF034u, func_088EF034, Word);  // no comparable synthetic case yet
 HOT194(0x088EFC00u, func_088EFC00, Word);
 // HOT194(0x08927278u, func_08927278, Word);  // no comparable synthetic case yet
-HOT194(0x0892C8DCu, func_0892C8DC, Word);
-HOT194(0x08930A28u, func_08930A28, Word);
 HOT194(0x08944304u, func_08944304, Word);
 HOT194(0x089B5BD8u, func_089B5BD8, Word);
 HOT194(0x089B5CD4u, func_089B5CD4, Word);

@@ -76,52 +76,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x088E7ABC (a0 = the owner, whose +0 is an object with a count (0x088D9F80) and an item source (0x088DCD28)): sets the owner's +0x14..+0x2C
-// words and 20 words from +0x30 to 0x481907FF. Then for each item i below the count, a nonzero item gets +0x50(0), +0x74(1), +0x5C for i < 2,
-// and +0x50(1), +0x74(0), +0x60 and 0x088E7A04(owner, i) for the rest. Returns 0.
-void func_088E7ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 fill = 0x481907FFu;
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[17] = self;
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x18u, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x20u, fill);
-    put(rt, self + 0x2Cu, fill);
-    put(rt, self + 0x28u, fill);
-    put(rt, self + 0x24u, 0u);
-    for (u32 k = 0u; k != 20u; ++k) put(rt, self + 0x30u + 4u * k, fill);
-    u32 i = 0u;
-    while (true) {
-        ctx.gpr[18] = i;
-        const u32 count = call_set(rt, ctx, 0x088D9F80u, {word(rt, self)});
-        const bool more = static_cast<s32>(i) < static_cast<s32>(count);
-        ctx.gpr[2] = more ? 1u : 0u;
-        ctx.gpr[5] = i;
-        if (!more) break;
-        const u32 node = call_set(rt, ctx, 0x088DCD28u, {word(rt, self)});
-        ctx.gpr[16] = node;
-        if (node != 0u) {
-            const auto method = [&](u32 offset, std::initializer_list<u32> arguments) {
-                const u32 vtable = word(rt, node);
-                return call_set(rt, ctx, word(rt, vtable + offset), arguments);
-            };
-            if (static_cast<s32>(i) < 2) {
-                method(0x50u, {node, 0u});
-                method(0x74u, {node, 1u});
-                method(0x5Cu, {node});
-            } else {
-                method(0x50u, {node, 1u});
-                method(0x74u, {node, 0u});
-                method(0x60u, {node});
-                call_set(rt, ctx, 0x088E7A04u, {self, i});
-            }
-        }
-        ++i;
-    }
-}
 #undef G
 #undef load8
 #undef load16
@@ -132,4 +86,3 @@ void func_088E7ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT293(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_293::name, gt::ReturnKind::kind)
-HOT293(0x088E7ABCu, func_088E7ABC, Word);

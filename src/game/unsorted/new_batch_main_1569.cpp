@@ -395,20 +395,6 @@ void func_088FBC40(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// func_089363FC(this) gives a pointer; func_08936584 is then run on its parts (a0 = that pointer, a1 leftover, a2/a3 =
-// the words at +0x40 / +0x44, t0 = the frame). The byte left on the frame at +0x23: 0 or 2 gives 1, else 0.
-void func_08934480(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 ptr = call(rt, ctx, 0x089363FCu, {self});
-    ctx.gpr[8] = ctx.gpr[29];
-    call(rt, ctx, 0x08936584u, {ptr, ctx.gpr[5], word(rt, self + 0x40u), word(rt, self + 0x44u)});
-    const u32 flag = rt.memory().load8(ctx.gpr[29] + 0x23u);
-    const u32 result = (flag == 0u || flag == 2u) ? 1u : 0u;
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-
 // func_0893ECA4(this) must answer non-zero; then the float at (word +8)->+0x77C times 8 plus 0.5, truncated toward zero.
 void func_08940154(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -520,7 +506,6 @@ NEW1569(0x088A75A0u, func_088A75A0, Word);
 NEW1569(0x088B18D8u, func_088B18D8, Word);
 NEW1569(0x088DB1B0u, func_088DB1B0, Word);
 NEW1569(0x088FBC40u, func_088FBC40, Word);
-NEW1569(0x08934480u, func_08934480, Word);
 NEW1569(0x08940154u, func_08940154, Word);
 NEW1569(0x08AA274Cu, func_08AA274C, Word);
 NEW1569(0x08AA27FCu, func_08AA27FC, Word);

@@ -88,54 +88,6 @@ private:
     float saved_[12];
 };
 
-// 0x08927D14 (a0 = this, a1 = a cursor object): 0x089273D8(this) answers a holder whose virtual +0x0C is tested with 1
-// and, when that is zero, again with 0x40; a caller with a non-negative word at this + 0x1FB0 then carries on. The
-// counter at cursor + 8 moves by one (down for a nonzero answer, up for zero) and is clamped into [0, cursor + 4 - 1];
-// 0x08927BE4(this, cursor, 0, answer) runs and, when it answers nonzero, 0x089274C8(this, cursor) too. Three flags are
-// cleared, cursor + 0xC receives cursor + 8 and v0 ends as that word (or as what the bailing path held).
-void func_08927D14(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 cursor = ctx.gpr[5];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = cursor;
-    u32 holder = call(rt, ctx, 0x089273D8u, {self});
-    u32 answer = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder, 1u});
-    u32 state;
-    if (answer != 0u) {
-        state = word(rt, self + 0x1FB0u);
-    } else {
-        holder = call(rt, ctx, 0x089273D8u, {self});
-        answer = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder, 0x40u});
-        if (answer == 0u) return;  // v0 = 0
-        state = word(rt, self + 0x1FB0u);
-    }
-    ctx.gpr[2] = state;
-    if (static_cast<s32>(state) < 0) return;
-    holder = call(rt, ctx, 0x089273D8u, {self});
-    answer = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder, 0x40u});
-    u32 counter = word(rt, cursor + 8u);
-    counter = answer != 0u ? counter - 1u : counter + 1u;
-    put(rt, cursor + 8u, counter);
-    const u32 limit = word(rt, cursor + 4u);
-    if (static_cast<s32>(counter) >= static_cast<s32>(limit)) {
-        put(rt, cursor + 8u, 0u);
-    } else if (static_cast<s32>(counter) < 0) {
-        put(rt, cursor + 8u, limit - 1u);
-    }
-    holder = call(rt, ctx, 0x089273D8u, {self});
-    answer = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder, 0x40u});
-    const u32 advanced = call(rt, ctx, 0x08927BE4u, {self, cursor, 0u, answer});
-    if (advanced != 0u) call(rt, ctx, 0x089274C8u, {self, cursor});
-    rt.memory().store8(self + 0x1FCDu, 0u);
-    put(rt, self + 0x1FC8u, 0u);
-    rt.memory().store8(self + 0x1FCCu, 0u);
-    const u32 value = word(rt, cursor + 8u);
-    put(rt, cursor + 0xCu, value);
-    ctx.gpr[2] = value;
-}
-
 // 0x089396F8 (a0 = a reader, a1 = a packed bit source, a2 = the byte destination): the top two bits of the byte at a1
 // pick the path. Kind 1 ends in a jump to 0x08B79A88(destination, a1 + 1, word(reader's + 4's + 0x18)); kinds 0 and 2
 // first ask 0x089396D8(reader, byte & 0x3F) for a value and pass it on the same way. Kind 2 then unpacks that many bits
@@ -581,5 +533,4 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p10::name, gt::ReturnKind::kind)
-NEW20(0x08927D14, func_08927D14, Word);
 NEW20(0x089CDC0C, func_089CDC0C, Word);

@@ -350,47 +350,6 @@ void func_08B637DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 last = call_set(rt, ctx, 0x08B63614u, {cursor + 1u, frame.at(0u), cursor});
     put(rt, dest + 0x10u, last + word(rt, frame.at(0u)));
 }
-// 0x08936748 (a0 = the owner, a3/a2 = arguments of 0x08936578, t0 = the out slot): 0x0893656C and 0x08936578 run first; when the
-// first returns 0x23, 0x08939920 gives a value that is not -1 to 0x08938EF0, and a short sequence of calls follows on the
-// owner's object at +0x2D0 (0x08B0CC04, 0x08B7BB6C, 0x08B7B9AC, 0x08B0C99C, then on success 0x08B0C5C0, 0x08937AF4, 0x08B0C650,
-// 0x08B0C778, a store to the out slot) and 0x08B0C808 ends it. The result is the value of 0x08937AF4 on success, else 0.
-void func_08936748(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 entry_a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 out = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x240u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x22Cu}, {17u, 0x224u}, {16u, 0x220u}, {21u, 0x234u}, {20u, 0x230u}, {18u, 0x228u}});
-    const u32 sub = owner + 0x2D0u;
-    const u32 first = call_set(rt, ctx, 0x0893656Cu, {owner});
-    const u32 second = call_set(rt, ctx, 0x08936578u, {owner, entry_a1, a2, a3});
-    u32 result = 0u;
-    if (first == 0x23u) {
-        const u32 v = call_set(rt, ctx, 0x08939920u, {sub, second});
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        if (v != 0xFFFFFFFFu) {
-            const u32 buf = frame.at(0x108u);
-            const u32 r3 = call_set(rt, ctx, 0x08938EF0u, {sub, v});
-            call_set(rt, ctx, 0x08B0CC04u, {buf});
-            call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(0x8u), owner + 0xCu});
-            call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0x8u), 0x08CA21B8u});
-            const u32 r5 = call_set(rt, ctx, 0x08B0C99Cu, {buf, frame.at(0x8u), 0u, 0u});
-            if (static_cast<s32>(r5) >= 0) {
-                call_set(rt, ctx, 0x08B0C5C0u, {buf, 0u, word(rt, r3 + 0x4u), 0u});
-                const u32 r4 = call_set(rt, ctx, 0x08937AF4u, {word(rt, r3 + 0x8u)});
-                result = r4;
-                put(rt, frame.at(0x4u), word(rt, r3 + 0x8u));
-                put(rt, frame.at(0x0u), r4);
-                call_set(rt, ctx, 0x08B0C650u, {buf, frame.at(0x0u)});
-                call_set(rt, ctx, 0x08B0C778u, {buf});
-                put(rt, out, word(rt, r3 + 0x8u));
-            }
-            call_set(rt, ctx, 0x08B0C808u, {buf});
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // 0x089928A0 (a0 = the owner with a count at +0xF4 and three slots at +0x120..+0x128, a1 = the stop value): clears the three
 // slots, then walks the list at +0xF4 (0x08968A38 gives the next). Each entry that is not the stop value fills the first free
 // slot after a 0x08994488 / 0x089ECF9C / 0x089767AC test and 0x08A76F20. Afterwards the filled slots are released with
@@ -465,5 +424,4 @@ HOT304(0x08AFBDB0u, func_08AFBDB0, Word);
 HOT304(0x08A9FB90u, func_08A9FB90, Word);
 HOT304(0x08B0A1F0u, func_08B0A1F0, Word);
 HOT304(0x08B637DCu, func_08B637DC, Word);
-HOT304(0x08936748u, func_08936748, Word);
 HOT304(0x089928A0u, func_089928A0, Word);

@@ -191,37 +191,6 @@ void func_08C2C1FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // scale times 0.2779 (0x3E8E38E4). Then the slot's method at +0x1C with (slot, 1, its vtable), and a tail jump to the slot's +0x10
 // method with (slot, 0). The answer is that method's v0.
 void func_088E7894(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); auto &F = ctx.fpr; put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[22]); G[22] = G[5]; put(rt, frame.at(0x14u), G[21]); G[21] = G[6]; put(rt, frame.at(0x10u), G[20]); G[20] = G[7]; put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(8u), G[18]); G[18] = G[4]; put(rt, frame.at(4u), G[17]); put_float(rt, frame.at(0x20u), F[20]); F[20] = F[12]; put(rt, frame.at(0u), G[16]); G[2] = word(rt, G[4]); G[4] = word(rt, G[2] + 0x14Cu); G[16] = word(rt, G[2] + 0x148u); call_here(rt, ctx, 0x088F8D58u); G[17] = G[2]; G[2] = word(rt, G[16]); G[4] = word(rt, G[18]); G[19] = word(rt, G[2] + 0x30u); call_here(rt, ctx, 0x088DAF88u); G[11] = G[2]; G[6] = G[21]; G[7] = G[20]; G[10] = G[17]; G[4] = G[16]; G[5] = G[22]; G[8] = 0u; G[9] = 0u; call_here(rt, ctx, G[19]); G[2] = word(rt, G[16]); G[1] = 0x3E8E38E4u; F[12] = std::bit_cast<float>(G[1]); F[12] = F[20] * F[12]; G[3] = word(rt, G[2] + 0x44u); G[4] = G[16]; G[5] = G[22]; call_here(rt, ctx, G[3]); G[6] = word(rt, G[17]); G[4] = G[17]; G[2] = word(rt, G[6] + 0x1Cu); G[5] = 1u; call_here(rt, ctx, G[2]); G[3] = word(rt, G[17]); G[4] = G[17]; G[25] = word(rt, G[3] + 0x10u); G[22] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); F[20] = float_at(rt, frame.at(0x20u)); G[5] = 0u; } jump(ctx, G[25]); } }
-// 0x089010EC (a0 = the object, f12/f13/f14 = three floats; v0 = f0 = a ratio): 0x089010A0 runs three times, each time with (object, 0)
-// and a different pair of the three floats (f14/f13, then f13/f12, then f14/f12); the results are f23, f20 and f3. f0 starts at 0;
-// when 0 < f23 and f20 < 0 and 0 <= f3 it is (-f20) / f23, else when f23 < 0 and 0 < f20 and f3 <= 0 it is f20 / f23.
-void func_089010EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{54u, 0x18u}, {52u, 0x10u}, {31u, 0x4u}, {16u, 0x0u}, {55u, 0x1Cu}, {53u, 0x14u}});
-    ctx.fpr[22] = ctx.fpr[12];
-    ctx.fpr[12] = ctx.fpr[14];
-    ctx.fpr[20] = ctx.fpr[13];
-    ctx.gpr[16] = self;
-    ctx.fpr[21] = ctx.fpr[14];
-    call_set(rt, ctx, 0x089010A0u, {self, 0u});
-    ctx.fpr[12] = ctx.fpr[20];
-    ctx.fpr[13] = ctx.fpr[22];
-    ctx.fpr[23] = ctx.fpr[0];
-    call_set(rt, ctx, 0x089010A0u, {self, 0u});
-    ctx.fpr[12] = ctx.fpr[21];
-    ctx.fpr[13] = ctx.fpr[22];
-    ctx.fpr[20] = ctx.fpr[0];
-    call_set(rt, ctx, 0x089010A0u, {self, 0u});
-    const float upper = ctx.fpr[23];
-    const float lower = ctx.fpr[20];
-    const float third = ctx.fpr[0];
-    ctx.fpr[0] = 0.0f;
-    if (0.0f < upper && lower < 0.0f) {
-        if (0.0f <= third) ctx.fpr[0] = -lower / upper;
-    } else if (upper < 0.0f && 0.0f < lower && third <= 0.0f) {
-        ctx.fpr[0] = lower / upper;
-    }
-}
 #undef G
 #undef load8
 #undef load16
@@ -239,4 +208,3 @@ HOT272(0x08B784B0u, func_08B784B0, Word);
 // HOT272(0x08BF8ECCu, func_08BF8ECC, Word);  // no comparable synthetic case yet
 // HOT272(0x08C2C1FCu, func_08C2C1FC, Word);  // no comparable synthetic case yet
 // HOT272(0x088E7894u, func_088E7894, Word);  // no comparable synthetic case yet
-HOT272(0x089010ECu, func_089010EC, Float);

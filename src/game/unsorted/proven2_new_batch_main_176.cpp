@@ -81,31 +81,6 @@ private:
 };
 
 // --- destructors ---------------------------------------------------------------------------------------------------
-// 0x0892BC00 (a0 = this): the vtable word 0x08CC6740 is stored, the object held at +0x264 is released through the first
-// virtual of its vtable with the word at +0x260 as its argument, both words are cleared and the base at 0x08B22550 runs as
-// a tail call.
-void func_0892BC00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self + 0x260u;
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CC6740u);
-        ctx.gpr[2] = 0x08CC6740u;
-        const u32 held = word(rt, self + 0x260u + 4u);  // `lw v1, 0x4(s1)`, s1 = self + 0x260
-        ctx.gpr[3] = held;
-        if (held != 0u) {
-            const u32 entry = word(rt, word(rt, held));
-            ctx.gpr[2] = entry;  // `lw v0, 0(v1)` before the `jalr`
-            call_indirect(rt, ctx, entry, {held, word(rt, self + 0x260u)});
-            put(rt, self + 0x260u + 4u, 0u);
-            put(rt, self + 0x260u, 0u);
-        }
-    }
-    tail_call(ctx, 0x08B22550u, {self});
-}
-
 // 0x08885F14 (a0 = this): destructor — the vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC
 // released twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428 (v0).
 
@@ -290,4 +265,3 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p2::name, gt::ReturnKind::kind)
-NEW176(0x0892BC00u, func_0892BC00, Word);

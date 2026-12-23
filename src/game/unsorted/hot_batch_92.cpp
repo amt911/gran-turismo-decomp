@@ -477,71 +477,6 @@ void func_08A0F344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08C34358(a0, out, args): o = args[0] (null: func_08A5BB7C(D_08CB30B8)) answers k = the virtual slot 0x94 of o (o) and func_08C31A00(out, k) runs; the iterator holder sp + 8 is built by the virtual slot 0xA8 of args[0] (sp + 8, args[0]); while the object it = sp[8][0x14] (null holder: func_08A5BB7C(D_08CB3150))
-// answers non-zero to its virtual slot 8 (it): its virtual slot 0xC runs (it) and, with the holder h = sp + 0xC built by func_08A76ABC(sp + 0xC, it + 4), two holders are built by the virtual slot 0x84 of h[0] (sp + 4, h[0], 0) and (sp, h[0], 1), each appended with func_08C34248(out, holder) and destroyed with func_08A5B9EC; sp + 0xC is destroyed.
-// The loop ends by destroying sp + 8.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (s0 == 0u) [the call it guards]`; `if (h == 0u) [the call it guards]`
-void func_08C34358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[5], args = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const std::uint32_t p0 = frame.at(0u), p4 = frame.at(4u), p8 = frame.at(8u), pC = frame.at(0xCu);
-    ctx.gpr[18] = out;
-    std::uint32_t s0 = word(rt, args);
-    ctx.gpr[16] = s0;
-    ctx.gpr[17] = args;  // the delay slot of the bnez
-    if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-    ctx.gpr[3] = word(rt, s0);
-    const std::uint32_t kind = call_set(rt, ctx, slot_of(rt, s0, 0x94u), {s0});
-    ctx.gpr[5] = kind;
-    ctx.gpr[4] = out;  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08C31A00u, {out, kind});
-    s0 = word(rt, args);
-    ctx.gpr[16] = s0;
-    if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-    ctx.gpr[19] = p8;
-    ctx.gpr[5] = s0;
-    ctx.gpr[4] = p8;
-    (void)call_set(rt, ctx, slot_of(rt, s0, 0xA8u), {p8, s0});
-    ctx.gpr[20] = pC;
-    ctx.gpr[17] = p4;  // the delay slot of the j
-    const auto holder_call = [&](std::uint32_t target, std::uint32_t flag) {
-        const std::uint32_t h = word(rt, pC);
-        ctx.gpr[16] = h;
-        if (h == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-        ctx.gpr[5] = h;
-        ctx.gpr[6] = flag;
-        (void)call_set(rt, ctx, slot_of(rt, h, 0x84u), {target, h, flag});
-        (void)call_set(rt, ctx, 0x08C34248u, {out, target});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {target});
-    };
-    for (;;) {
-        s0 = word(rt, p8);
-        ctx.gpr[16] = s0;
-        if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB3150u});
-        std::uint32_t cursor = word(rt, s0 + 0x14u);
-        ctx.gpr[4] = cursor;
-        ctx.gpr[3] = word(rt, cursor);
-        const std::uint32_t more = call_set(rt, ctx, slot_of(rt, cursor, 8u), {cursor});
-        if (more == 0u) break;
-        cursor = word(rt, s0 + 0x14u);
-        ctx.gpr[4] = cursor;
-        ctx.gpr[3] = word(rt, cursor);
-        (void)call_set(rt, ctx, slot_of(rt, cursor, 0xCu), {cursor});
-        s0 = word(rt, p8);
-        ctx.gpr[16] = s0;
-        if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB3150u});
-        const std::uint32_t item = word(rt, s0 + 0x14u);
-        ctx.gpr[5] = item + 4u;  // the delay slot of the bnel
-        ctx.gpr[4] = pC;
-        (void)call_set(rt, ctx, 0x08A76ABCu, {pC, item + 4u});
-        holder_call(p4, 0u);
-        holder_call(p0, 1u);
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {pC});
-    }
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {p8});
-}
-
 // func_08A1F174(a0, argc, args): argc <= 0 returns. o = args[0] (null: func_08A5BB7C(D_08CAA480)); when func_08A76F20(o, func_08A80ED0()) is non-zero the record holder sp is built by func_08A6BA34(sp, args) and must answer both func_08A6BE64(sp, D_08CAA624) and func_08A6BE64(sp, D_08CAA62C); then the holder sp + 4 is built by func_08A76AAC(sp + 4, D_08CF6ED8) and
 // set from func_08A6BBE8(sp, D_08CAA62C) (func_08A5BAD8 unless it is the same); its object (null: func_08A5BB7C(D_08CAA480)) answers q = the virtual slot 0xDC (object, 0) and a non-zero q goes to func_08B59ADC(q); the holder sp + 8 is built by func_08A76AAC(sp + 8, D_08CF6ED8) and set from func_08A6BBE8(sp, D_08CAA624); its object's virtual slot 0xDC (object, 0)
 // answers r and a non-zero r goes to func_08AF75A0(r) and func_08B35254(r). sp + 8, sp + 4 and sp are destroyed with func_08A5B9EC.
@@ -1475,87 +1410,6 @@ void func_08C3029C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out + 4u, static_cast<std::uint32_t>(n >> 32));
 }
 
-// func_0895B454(): a leaf that copies the bytes of the record D_08CDE508 + 0x1C5 .. 0x1D7 into the record D_08CF35A0: plain bytes (+0, +4, +0x14, +0x24, +0x28, +0x2C, +0x30, +0x3C, +0x40), percentages (bytes 0x1C7, 0x1C8, 0x1C9, 0x1CB, 0x1CC, 0x1CD divided by 100.0f, stored at +8, +0xC, +0x10, +0x18, +0x1C, +0x20) and
-// scaled bytes (0x1D2, 0x1D3, 0x1D7, 0x1D6 times D_3E8E38E4, stored at +0x34, +0x38, +0x48, +0x44). The registers are reproduced one by one (mtc1 moves the raw integer, cvt.s.w converts it).
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): none: every branch and region of the compared cases ran.
-void func_0895B454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t source = 0x08CDE508u, target = 0x08CF35A0u;
-    ctx.gpr[3] = source;
-    const std::uint32_t v0 = byte_u(rt, source + 0x1C7u), a0 = byte_u(rt, source + 0x1C8u), a1 = byte_u(rt, source + 0x1C5u);
-    mtc1(ctx, 0, v0);
-    mtc1(ctx, 1, a0);
-    const std::uint32_t v0b = byte_u(rt, source + 0x1C9u), a0b = byte_u(rt, source + 0x1CBu);
-    cvt_s_w(ctx, 6, 0);
-    mtc1(ctx, 2, v0b);
-    mtc1(ctx, 3, a0b);
-    const std::uint32_t v0c = byte_u(rt, source + 0x1CCu), a0c = byte_u(rt, source + 0x1CDu);
-    cvt_s_w(ctx, 7, 1);
-    mtc1(ctx, 4, v0c);
-    mtc1(ctx, 5, a0c);
-    cvt_s_w(ctx, 8, 2);
-    cvt_s_w(ctx, 9, 3);
-    cvt_s_w(ctx, 10, 4);
-    cvt_s_w(ctx, 11, 5);
-    mtc1(ctx, 0, 0x42C80000u);
-    ctx.fpr[6] = ctx.fpr[6] / ctx.fpr[0];
-    ctx.fpr[7] = ctx.fpr[7] / ctx.fpr[0];
-    ctx.fpr[11] = ctx.fpr[11] / ctx.fpr[0];
-    ctx.fpr[8] = ctx.fpr[8] / ctx.fpr[0];
-    ctx.fpr[9] = ctx.fpr[9] / ctx.fpr[0];
-    ctx.fpr[10] = ctx.fpr[10] / ctx.fpr[0];
-    const std::uint32_t v0d = byte_u(rt, source + 0x1D2u), a0d = byte_u(rt, source + 0x1D3u);
-    mtc1(ctx, 4, 0x3E8E38E4u);
-    mtc1(ctx, 1, v0d);
-    mtc1(ctx, 0, a0d);
-    const std::uint32_t a2 = byte_u(rt, source + 0x1C6u);
-    cvt_s_w(ctx, 2, 1);
-    cvt_s_w(ctx, 3, 0);
-    const std::uint32_t a3 = byte_u(rt, source + 0x1CAu), t0 = byte_u(rt, source + 0x1CEu);
-    ctx.fpr[2] = psp_mul(ctx.fpr[2], ctx.fpr[4]);
-    ctx.fpr[3] = psp_mul(ctx.fpr[3], ctx.fpr[4]);
-    const std::uint32_t t1 = byte_u(rt, source + 0x1CFu), t2 = byte_u(rt, source + 0x1D0u), t3 = byte_u(rt, source + 0x1D1u);
-    const std::uint32_t t4 = byte_u(rt, source + 0x1D4u), t5 = byte_u(rt, source + 0x1D5u);
-    ctx.gpr[4] = 0x08CF0000u;
-    ctx.gpr[2] = target;
-    put(rt, target, a1);
-    put_float(rt, target + 0x34u, ctx.fpr[2]);
-    put_float(rt, target + 0x38u, ctx.fpr[3]);
-    put(rt, target + 4u, a2);
-    put_float(rt, target + 8u, ctx.fpr[6]);
-    put_float(rt, target + 0xCu, ctx.fpr[7]);
-    put_float(rt, target + 0x10u, ctx.fpr[8]);
-    put(rt, target + 0x14u, a3);
-    put_float(rt, target + 0x18u, ctx.fpr[9]);
-    put_float(rt, target + 0x1Cu, ctx.fpr[10]);
-    put_float(rt, target + 0x20u, ctx.fpr[11]);
-    put(rt, target + 0x24u, t0);
-    put(rt, target + 0x28u, t1);
-    put(rt, target + 0x2Cu, t2);
-    put(rt, target + 0x30u, t3);
-    put(rt, target + 0x3Cu, t4);
-    put(rt, target + 0x40u, t5);
-    const std::uint32_t last_a = byte_u(rt, source + 0x1D7u), last_b = byte_u(rt, source + 0x1D6u);
-    ctx.gpr[4] = last_a;
-    ctx.gpr[3] = last_b;
-    ctx.gpr[8] = t0;
-    ctx.gpr[9] = t1;
-    ctx.gpr[10] = t2;
-    ctx.gpr[11] = t3;
-    ctx.gpr[12] = t4;
-    ctx.gpr[13] = t5;
-    ctx.gpr[5] = a1;
-    ctx.gpr[6] = a2;
-    ctx.gpr[7] = a3;
-    mtc1(ctx, 2, last_a);
-    mtc1(ctx, 3, last_b);
-    cvt_s_w(ctx, 0, 2);
-    cvt_s_w(ctx, 1, 3);
-    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[4]);
-    ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[4]);
-    put_float(rt, target + 0x48u, ctx.fpr[0]);
-    put_float(rt, target + 0x44u, ctx.fpr[1]);
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 }  // namespace
@@ -1569,7 +1423,6 @@ void func_0895B454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (99 compared cases in the fast gate and 3,000 dense ones on the race route (GT_DECOMP_DENSE, --decomp-cases 3000), all equal, none changed memory): HOT92(0x088E6250u, func_088E6250, Word);
 HOT92(0x08A0F344u, func_08A0F344, Word);
 // Not registered (every case stops on the import stub 0x08C7B168 (sceUtility::0x2A2B3DE0) (not comparable), compared 0): HOT92(0x08ACECFCu, func_08ACECFC, Word);
-HOT92(0x08C34358u, func_08C34358, Word);
 HOT92(0x08A1F174u, func_08A1F174, Word);
 // Not registered (its only case stops on 'kernel isolation (sleep would block)' (not comparable), compared 0): HOT92(0x0882F7A0u, func_0882F7A0, Word);
 // Not registered (15 compared cases in the fast gate and 3,000 dense ones on the race route, all equal, none changed memory (func_08BB24B0, the same function again, did)): HOT92(0x08BB2340u, func_08BB2340, Word);
@@ -1585,4 +1438,3 @@ HOT92(0x089E4F44u, func_089E4F44, Word);
 HOT92(0x08BD4118u, func_08BD4118, Word);
 // Not registered (3 compared cases, all equal, none changed memory (its writes live in callees that did not write in those cases)): HOT92(0x0898BDB4u, func_0898BDB4, Word);
 HOT92(0x08C3029Cu, func_08C3029C, Word);
-HOT92N(0x0895B454u, func_0895B454, Word);

@@ -198,93 +198,6 @@ void func_08AA0690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = invoked;
 }
-// 0x089354CC (a0 = the object, a1-a3 = arguments; v0 = 1 when the copies ran): 0x089363FC(a0, a1) gives a handle,
-// 0x08936584(handle, a1, a2, a3, sp) reads 0x28 bytes into the frame, and when it answers non-zero they are copied onto the
-// object in the caller's field order: sp + 2 (16-bit) to +0x120, +0x14 to +0x122, +0xE/+0xF/+0x10/+0x11/+0x12/+0x13 to
-// +0x148/+0x14A/+0x14C/+0x149/+0x14B/+0x14D, +0xC/+0xD to +0x129/+0x12A, +0x19/+0x1A/+0x1B to +0x13E/+0x13F/+0x140, +0x1C..+0x1F
-// to +0x141..+0x144; then +0x15/+0x16/+0x17/+0x18 to +0x131/+0x132/+0x138/+0x139, +0x21/+0x22 to +0x146/+0x147, +4/+6 (16-bit)
-// to +0x134/+0x136, +8/+0xA (16-bit reads kept to one byte) to +0x13A/+0x13B, +0x24/+0x23 to +0x14E/+0x14F and +0x20 to +0x145.
-// 0x089324B4(object) follows and, when it answers non-zero, sp + 0 (16-bit) goes to +0x156; the answer is 1 either way.
-void func_089354CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x44u}, {20u, 0x40u}, {17u, 0x34u}, {16u, 0x30u}, {19u, 0x3Cu},
-                                          {18u, 0x38u}});
-    ctx.gpr[20] = object;
-    ctx.gpr[17] = third;
-    ctx.gpr[16] = second;
-    const u32 handle = call_set(rt, ctx, 0x089363FCu, {object, first});
-    u32 done = 0u;
-    if (call_set(rt, ctx, 0x08936584u, {handle, first, second, third, frame.at(0u)}) != 0u) {
-        const u32 byte_14 = load8(frame.at(0x14u));
-        const u32 byte_0e = load8(frame.at(0xEu));
-        const u32 byte_0f = load8(frame.at(0xFu));
-        const u32 byte_10 = load8(frame.at(0x10u));
-        const u32 byte_11 = load8(frame.at(0x11u));
-        const u32 byte_12 = load8(frame.at(0x12u));
-        const u32 byte_13 = load8(frame.at(0x13u));
-        const u32 byte_0c = load8(frame.at(0xCu));
-        const u32 byte_0d = load8(frame.at(0xDu));
-        const u32 byte_19 = load8(frame.at(0x19u));
-        const u32 byte_1a = load8(frame.at(0x1Au));
-        const u32 byte_1b = load8(frame.at(0x1Bu));
-        const u32 half_02 = load16(frame.at(0x2u));
-        const u32 byte_1c = load8(frame.at(0x1Cu));
-        const u32 byte_1d = load8(frame.at(0x1Du));
-        const u32 byte_1e = load8(frame.at(0x1Eu));
-        const u32 byte_1f = load8(frame.at(0x1Fu));
-        store16(object + 0x120u, half_02);
-        store8(object + 0x122u, byte_14);
-        store8(object + 0x148u, byte_0e);
-        store8(object + 0x14Au, byte_0f);
-        store8(object + 0x14Cu, byte_10);
-        store8(object + 0x149u, byte_11);
-        store8(object + 0x14Bu, byte_12);
-        store8(object + 0x14Du, byte_13);
-        store8(object + 0x129u, byte_0c);
-        store8(object + 0x12Au, byte_0d);
-        store8(object + 0x13Eu, byte_19);
-        store8(object + 0x13Fu, byte_1a);
-        store8(object + 0x140u, byte_1b);
-        store8(object + 0x141u, byte_1c);
-        store8(object + 0x142u, byte_1d);
-        store8(object + 0x143u, byte_1e);
-        store8(object + 0x144u, byte_1f);
-        const u32 byte_15 = load8(frame.at(0x15u));
-        const u32 byte_16 = load8(frame.at(0x16u));
-        const u32 byte_17 = load8(frame.at(0x17u));
-        const u32 byte_18 = load8(frame.at(0x18u));
-        const u32 byte_21 = load8(frame.at(0x21u));
-        const u32 byte_22 = load8(frame.at(0x22u));
-        const u32 half_04 = load16(frame.at(0x4u));
-        const u32 half_06 = load16(frame.at(0x6u));
-        const u32 half_08 = load16(frame.at(0x8u));
-        const u32 half_0a = load16(frame.at(0xAu));
-        const u32 byte_24 = load8(frame.at(0x24u));
-        const u32 byte_23 = load8(frame.at(0x23u));
-        const u32 byte_20 = load8(frame.at(0x20u));
-        store8(object + 0x131u, byte_15);
-        store8(object + 0x145u, byte_20);
-        store8(object + 0x132u, byte_16);
-        store8(object + 0x138u, byte_17);
-        store8(object + 0x139u, byte_18);
-        store8(object + 0x146u, byte_21);
-        store8(object + 0x147u, byte_22);
-        store16(object + 0x134u, half_04);
-        store16(object + 0x136u, half_06);
-        store8(object + 0x13Au, half_08); // the 16-bit reads at +8 and +0xA land in one byte each
-        store8(object + 0x13Bu, half_0a);
-        store8(object + 0x14Eu, byte_24);
-        store8(object + 0x14Fu, byte_23);
-        const u32 accepted = call_set(rt, ctx, 0x089324B4u, {object});
-        done = 1u;
-        if (accepted != 0u) store16(object + 0x156u, load16(frame.at(0u)));
-    }
-    ctx.gpr[2] = done;
-}
 // 0x088619A8 (a0 = the object, a1 = a handle, a2/a3/t0 = arguments; v0 = the 0x088DFA68 result): word(object) + 0x3F88 gets
 // (a2) through 0x08894098 and word(object) + 0x3F90 gets (a3) through 0x08893C40; a frame block is started (0x088D441C(sp)) and,
 // with a1 set, filled from it (0x088D44BC(sp, a1)). 0x08B0979C(sp) and 0x08B0980C give a lookup whose 0x08B08A0C(.., 0) result,
@@ -557,7 +470,6 @@ HOT315(0x08A4C2ACu, func_08A4C2AC, Word);
 // HOT315(0x08821ADCu, func_08821ADC, Word);  // no comparable synthetic case yet
 HOT315(0x08A5CD48u, func_08A5CD48, Word);
 HOT315(0x08AA0690u, func_08AA0690, Word);
-HOT315(0x089354CCu, func_089354CC, Word);
 // HOT315(0x088619A8u, func_088619A8, Word);  // no comparable synthetic case yet
 // HOT315(0x08A52D3Cu, func_08A52D3C, Word);  // no comparable synthetic case yet
 // HOT315(0x08A8EC08u, func_08A8EC08, Word);  // no comparable synthetic case yet

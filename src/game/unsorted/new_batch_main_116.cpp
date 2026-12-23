@@ -233,72 +233,8 @@ constexpr Put kStores23[] = {
 
 constexpr u32 kRecord0 = 0x08CF26DCu, kRecord1 = 0x08CF2604u, kRecord2 = 0x08CF252Cu, kRecord3 = 0x08CF2454u,
               kRecord4 = 0x08CF237Cu, kRecord5 = 0x08CF22A4u, kRecord6 = 0x08CF213Cu;
-void func_0891CA34(Runtime &rt, AllegrexContext &ctx) {
-    if (ctx.gpr[4] != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (ctx.gpr[5] != 0xFFFFu) {
-        ctx.gpr[2] = 0xFFFFu;
-        return;
-    }
-    GuestFrame frame(ctx, 0x60u);
-    put_all(rt, kStores00);
-    clear_block(rt, ctx, kRecord0);
-    put_all(rt, kStores01);
-    clear_block(rt, ctx, kRecord0 + 0x48u);
-    put_all(rt, kStores02);
-    clear_block(rt, ctx, kRecord0 + 0x90u);
-    put_all(rt, kStores03);
-    clear_block(rt, ctx, kRecord1);
-    put_all(rt, kStores04);
-    clear_block(rt, ctx, kRecord1 + 0x48u);
-    put_all(rt, kStores05);
-    clear_block(rt, ctx, kRecord1 + 0x90u);
-    put_all(rt, kStores06);
-    clear_block(rt, ctx, kRecord2);
-    put_all(rt, kStores07);
-    clear_block(rt, ctx, kRecord2 + 0x48u);
-    put_all(rt, kStores08);
-    clear_block(rt, ctx, kRecord2 + 0x90u);
-    put_all(rt, kStores09);
-    clear_block(rt, ctx, kRecord3);
-    put_all(rt, kStores10);
-    clear_block(rt, ctx, kRecord3 + 0x48u);
-    put_all(rt, kStores11);
-    clear_block(rt, ctx, kRecord3 + 0x90u);
-    put_all(rt, kStores12);
-    clear_block(rt, ctx, kRecord4);
-    put_all(rt, kStores13);
-    clear_block(rt, ctx, kRecord4 + 0x48u);
-    put_all(rt, kStores14);
-    clear_block(rt, ctx, kRecord4 + 0x90u);
-    put_all(rt, kStores15);
-    clear_block(rt, ctx, kRecord5);
-    put_all(rt, kStores16);
-    clear_block(rt, ctx, kRecord5 + 0x48u);
-    put_all(rt, kStores17);
-    clear_block(rt, ctx, kRecord5 + 0x90u);
-    put_all(rt, kStores18);
-    clear_block(rt, ctx, word(rt, 0x08CB6068u));
-    put_all(rt, kStores19);
-    clear_block(rt, ctx, kRecord6);
-    put_all(rt, kStores20);
-    clear_block(rt, ctx, kRecord6 + 0x48u);
-    put_all(rt, kStores21);
-    clear_block(rt, ctx, kRecord6 + 0x90u);
-    put_all(rt, kStores22);
-    clear_block(rt, ctx, kRecord6 + 0xD8u);
-    put_all(rt, kStores23);
-    ctx.gpr[1] = 0xBF9A312Fu;
-    ctx.gpr[3] = 0x08CF225Cu;
-    ctx.gpr[4] = kRecord6 + 0xD8u;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0x48u;
-}
 } // namespace
 } // namespace new_batch_main_116
 } // namespace gt::game
 
 #define NEW116(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_116::name, gt::ReturnKind::kind)
-NEW116(0x0891CA34u, func_0891CA34, Word);

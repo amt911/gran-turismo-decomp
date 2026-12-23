@@ -171,47 +171,6 @@ void func_0888FEB4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = __builtin_bswap32(word(rt, table + (index << 5)));
 }
 
-// 0x0892A614 / 0x0892A650 (same body): base(this + 4), then the tail call gets (this, a1) again.
-void func_0892A614(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        call(rt, ctx, 0x0892A604u, {self + 0x04u});
-    }
-    tail_call(ctx, 0x0892A58Cu, {self, argument});
-}
-
-void func_0892A650(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        call(rt, ctx, 0x0892A604u, {self + 0x04u});
-    }
-    tail_call(ctx, 0x0892A58Cu, {self, argument});
-}
-
-// 0x089326F4: the object (+0x40, +0x44) is turned into an index by 0x089363FC, then 0x08936584 fills the stack
-// record at sp from (that index, the a1 the callee left, the two members) and the byte at +0x24 of the record is
-// the answer. a1 has to come from the first callee — the original never reloads it between the two calls.
-void func_089326F4(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = ctx.gpr[4];
-    const GuestResult keyed = call_guest(rt, ctx, 0x089363FCu, {ctx.gpr[4]}, {});
-    const u32 first = word(rt, ctx.gpr[16] + 0x40u);
-    const u32 second = word(rt, ctx.gpr[16] + 0x44u);
-    call_guest(rt, ctx, 0x08936584u, {keyed.v0, keyed.a1, first, second, frame.at(0u)}, {});
-    ctx.gpr[2] = rt.memory().load8(frame.at(0x24u));
-}
-
 } // namespace
 } // namespace new_batch_main_888
 } // namespace gt::game
@@ -242,6 +201,3 @@ NEW888(0x08A17C10u, func_08A17C10, Word);
 NEW888(0x08A26D30u, func_08A26D30, Word);
 NEW888(0x08A31848u, func_08A31848, Word);
 NEW888(0x0888FEB4u, func_0888FEB4, Word);
-NEW888(0x0892A614u, func_0892A614, Word);
-NEW888(0x0892A650u, func_0892A650, Word);
-NEW888(0x089326F4u, func_089326F4, Word);

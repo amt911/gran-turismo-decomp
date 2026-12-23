@@ -153,28 +153,6 @@ void store_vtables_and_release(Runtime &rt, AllegrexContext &ctx, u32 member, u3
     }
     tail_call(ctx, finish, {self});
 }
-// 0x0892B974 (a0 = this): the vtable 0x08CC6740 is stored, the member at this + 0x260 is released through its first virtual
-// when present (both words cleared), then 0x08B22550(this) runs on every path and the object finishes through 0x08B64654(this)
-// as a tail call. v0 and v1 are those of 0x08B22550's return when the tail call starts.
-void func_0892B974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 member = self + 0x260u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = member;
-    put(rt, self, 0x08CC6740u);
-    const u32 held = word(rt, member + 4u);
-    if (held != 0u) {
-        const u32 inner = word(rt, held);
-        call_indirect(rt, ctx, word(rt, inner), {held, word(rt, member)});
-        put(rt, member + 4u, 0u);
-        put(rt, member, 0u);
-    }
-    const GuestResult released = call_guest(rt, ctx, 0x08B22550u, {self}, {});
-    ctx.gpr[2] = released.v0;
-    ctx.gpr[3] = released.v1;
-    tail_call(ctx, 0x08B64654u, {self});
-}
 // 0x08A3DB74 (a0 = this): like the four above with the member at +0x14, but the vtable 0x08CD13B0 is stored and the member's
 // pointer first goes through 0x08A3D718(this + 0x14's object) before the release.
 // 0x0880ABAC (a0 = this, a1 = a pointer to a value): when the word pointed at exists, the name from 0x0880AA4C(this) is
@@ -468,4 +446,3 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p11::name, gt::ReturnKind::kind)
-NEW14(0x0892B974u, func_0892B974, Word);

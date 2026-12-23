@@ -498,43 +498,6 @@ void func_0891A344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08925FF8u);
 }
-// a0 = self. 0x089363FC(self) gives the first argument of 0x08936584(v0, a1, word(self), word(self+4), frame): zero returns 0;
-// otherwise the byte at frame+0x15 picks the result: 1 -> 3, 2 -> 2, 0 and 3 -> 0x08932BFC(self, 3 or 0) > 0 (1 or 0), others 0.
-void func_08932C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        call_here(rt, ctx, 0x089363FCu);
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.gpr[6] = word(rt, self);
-        ctx.gpr[7] = word(rt, self + 0x4u);
-        ctx.gpr[8] = frame.at(0u);
-        call_here(rt, ctx, 0x08936584u);
-        const u32 kind = load8(frame.at(0x15u));
-        if (ctx.gpr[2] != 0u) {
-            u32 selector = 3u;
-            if (kind != 1u) {
-                bool probe = kind == 0u;
-                if (!probe) {
-                    selector = 2u;
-                    if (kind != 2u) {
-                        selector = 0u;
-                        probe = kind == 3u;
-                    }
-                }
-                if (probe) {
-                    ctx.gpr[4] = self;
-                    ctx.gpr[5] = selector;
-                    call_here(rt, ctx, 0x08932BFCu);
-                    selector = static_cast<s32>(ctx.gpr[2]) > 0 ? 1u : 0u;
-                }
-            }
-            result = selector;
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // a0 = self: the vtable 0x08CCB3F0 at +0 and 0x08CCB5DC at +0x38 are set; 0x08BE5C0C(word(self+0xA8), word(self+0xAC), frame)
 // runs first. The range [word(self+0xA8), word(self+0xAC)) is rounded down to whole 8-byte steps (count = (end - begin) >> 3, times 8)
 // and, when begin is set, 0x08A5BC54(begin, count, 4) runs; then 0x089D8D30(self, count, 4).
@@ -1242,7 +1205,6 @@ HOT198(0x088F3400u, func_088F3400, Word);
 HOT198(0x088F60DCu, func_088F60DC, Word);
 HOT198(0x088F77F4u, func_088F77F4, Word);
 HOT198(0x0891A344u, func_0891A344, Word);
-HOT198(0x08932C5Cu, func_08932C5C, Word);
 // HOT198(0x089A1214u, func_089A1214, Word);  // no comparable synthetic case yet
 // HOT198(0x089A3FECu, func_089A3FEC, Word);  // no comparable synthetic case yet
 // HOT198(0x089A4070u, func_089A4070, Word);  // no comparable synthetic case yet

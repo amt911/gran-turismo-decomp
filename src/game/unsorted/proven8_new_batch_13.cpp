@@ -450,25 +450,6 @@ void destroy_held_object(Runtime &rt, AllegrexContext &ctx) {
 // 0x0891C840 (a0 = object): 0x08926C2C(self), then three blank records at +0x1F8, +0x204 and +0x210 (the third with 1.0 at +8)
 // and the counters at +0x238 and +0x23C cleared; v0 = self + 0x1F8.
 
-// 0x089405AC (a0, a1, a2 passed on): 0x0894052C(a0, a1, a2), 0x08940328(a0, a1, a2), 0x08940290(a0, a1), then
-// 0x08940218(a0, a1, 1) as a tail call.
-void func_089405AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    {
-        SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[18] = argument;
-        ctx.gpr[17] = self;
-        ctx.gpr[16] = third;
-        call(rt, ctx, 0x0894052Cu, {self, argument, third});
-        call(rt, ctx, 0x08940328u, {self, argument, third});
-        call(rt, ctx, 0x08940290u, {self, argument});
-    }
-    tail_call(ctx, 0x08940218u, {self, argument, 1u});
-}
-
 // 0x08961310 (a0 = a list's sentinel): every node before the sentinel hands its object at +8 to that object's virtual +0x10
 // (called with the object), then 0x08BBC0A0(sentinel) runs and the sentinel is made an empty list.
 
@@ -524,5 +505,4 @@ NEW13(0x08829D98u, func_08829D98, Word);
 NEW13(0x08A4CD1Cu, func_08A4CD1C, Word);
 NEW13(0x08AC7428u, func_08AC7428, Word);
 NEW13(0x08B2DD88u, func_08B2DD88, Word);
-NEW13(0x089405ACu, func_089405AC, Word);
 NEW13(0x08A35978u, func_08A35978, Word);

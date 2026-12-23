@@ -710,36 +710,8 @@ s32 format_stream(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u32 stre
     }
 }
 
-void func_08A9E8E8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x320u);
-    // The prologue's saves, reloaded by the epilogue.
-    put(rt, frame.at(0x2F8u), ctx.gpr[18]);
-    put(rt, frame.at(0x314u), ctx.gpr[31]);
-    put(rt, frame.at(0x310u), ctx.gpr[30]);
-    put(rt, frame.at(0x30Cu), ctx.gpr[23]);
-    put(rt, frame.at(0x308u), ctx.gpr[22]);
-    put(rt, frame.at(0x304u), ctx.gpr[21]);
-    put(rt, frame.at(0x300u), ctx.gpr[20]);
-    put(rt, frame.at(0x2FCu), ctx.gpr[19]);
-    put(rt, frame.at(0x2F4u), ctx.gpr[17]);
-    put(rt, frame.at(0x2F0u), ctx.gpr[16]);
-    const s32 result = format_stream(rt, ctx, frame, ctx.gpr[4], ctx.gpr[5]);
-    ctx.gpr[2] = static_cast<u32>(result);
-    ctx.gpr[31] = word(rt, frame.at(0x314u));
-    ctx.gpr[30] = word(rt, frame.at(0x310u));
-    ctx.gpr[23] = word(rt, frame.at(0x30Cu));
-    ctx.gpr[22] = word(rt, frame.at(0x308u));
-    ctx.gpr[21] = word(rt, frame.at(0x304u));
-    ctx.gpr[20] = word(rt, frame.at(0x300u));
-    ctx.gpr[19] = word(rt, frame.at(0x2FCu));
-    ctx.gpr[18] = word(rt, frame.at(0x2F8u));
-    ctx.gpr[17] = word(rt, frame.at(0x2F4u));
-    ctx.gpr[16] = word(rt, frame.at(0x2F0u));
-}
-
 } // namespace
 } // namespace big_08A9E8E8
 } // namespace gt::game
 
 #define BIG08A9E8E8(address, name, kind) GT_DECOMP(address, gt::game::big_08A9E8E8::name, gt::ReturnKind::kind)
-BIG08A9E8E8(0x08A9E8E8u, func_08A9E8E8, Word);

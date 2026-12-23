@@ -146,27 +146,6 @@ void func_089B17B8(Runtime &rt, AllegrexContext &ctx) {
 // stack, 0x08B2E314(3, -6) and 0x08B2E134 feed 0x08B2E7DC(record + 8, record, size), and its result is stored to the
 // global 0x08D4744C and handed to 0x08B2E214 (the store happens before that call). v0 = the last call's result.
 
-// 0x0892EE54: 0x08936DBC and 0x089363FC set the table up and 0x089378D4(answer, word(0x08D69524), this) runs; then the
-// two register arrays at 0x08CF296C and 0x08CF297C (2 words each) are cleared. v0 ends as the loop's bound 0x08CF2984.
-void func_0892EE54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08936DBCu, {self});
-    const u32 answer = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x089378D4u, {answer, word(rt, 0x08D69524u), self});
-    u32 first = 0x08CF297Cu;
-    u32 second = 0x08CF296Cu;
-    do {
-        put(rt, first, 0u);
-        first += 4u;
-        put(rt, second, 0u);
-        second += 4u;
-    } while (first != 0x08CF2984u);
-    ctx.gpr[2] = 0x08CF2984u;
-}
-
 // 0x08AC45F4: 0x08C1A1B8(0x08CFFD10) gives a count, count * 0x9A00 bytes are obtained (0x08B2B4D8(0x80, size)) and filled
 // (0x08B2B760(0x08CFFCF4, buffer, size, 0x9A00)); 0x08B2EEB8(0x08CFFCB8) then 0x08C7ACD0(0x08CFFCB8) finish as the tail
 // call.
@@ -212,7 +191,6 @@ void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p5::name, gt::ReturnKind::kind)
-NEW176(0x0892EE54u, func_0892EE54, Word);
 NEW176(0x089B17B8u, func_089B17B8, Word);
 NEW176(0x08B58E84u, func_08B58E84, Word);
 NEW176(0x08C4B7A0u, func_08C4B7A0, Word);

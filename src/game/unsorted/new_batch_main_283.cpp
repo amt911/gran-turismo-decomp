@@ -421,101 +421,6 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// 0x0892AE14 (a0 = flag word, a1 = table of two words, a2 = parameter block, a3 = command, t0 = amount, t1 = flag byte):
-// the jump-table dispatcher of the parameter block's commands. Each command either returns at once or ends in a tail call;
-// the block is written at +2 / +7 / +0x14 (bytes), +0x2C (float) and +0x34 (word). Commands 9, 10, 14 and 15 share the
-// gate `movz v1, v0, t1`: `amount != 0` when the caller's flag byte is set, else `!(amount < 0x4000)`.
-// v0: the original leaves the dispatch's own scratch value (the table address plus the command's index), never read back —
-// registered Void.
-void func_0892AE14(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);  // the frame itself is never addressed (the tail callees get the caller's stack)
-    (void)frame;
-    const u32 self = ctx.gpr[4];
-    const u32 table = ctx.gpr[5];
-    const u32 parameters = ctx.gpr[6];
-    const s32 command = static_cast<s32>(ctx.gpr[7]);
-    const u32 amount = ctx.gpr[8];
-    const u32 flags = ctx.gpr[9] & 0xFFu;
-    const auto passes = [&] { return flags == 0u ? !(static_cast<s32>(amount) < 0x4000) : amount != 0u; };
-    if (static_cast<u32>(command) >= 0x14u) return;
-    switch (command) {
-    case 0:
-        break;
-    case 1:
-    case 2:
-        tail_call(ctx, 0x0892A980u, {parameters, amount, word(rt, table)});
-        return;
-    case 3:
-        tail_call(ctx, 0x0892A980u, {parameters, 0u - amount, word(rt, table)});
-        return;
-    case 4:
-        tail_call(ctx, 0x0892A9E4u, {parameters, amount, word(rt, table + 4u)});
-        return;
-    case 5:
-        tail_call(ctx, 0x0892AA38u, {parameters, amount});
-        return;
-    case 6:
-        tail_call(ctx, 0x0892AA78u, {parameters, amount, (self >> 1) & 1u});
-        return;
-    case 7:
-        tail_call(ctx, 0x0892AACCu, {parameters, amount});
-        return;
-    case 8:
-        tail_call(ctx, 0x0892AB0Cu, {parameters, amount});
-        return;
-    case 9:
-        if (!passes()) return;
-        put8(rt, parameters + 2u, byte_at(rt, parameters + 2u) + 1u);
-        break;
-    case 10:
-        if (!passes()) return;
-        put8(rt, parameters + 2u, byte_at(rt, parameters + 2u) - 1u);
-        break;
-    case 11:
-        if ((self & 4u) == 0u) return;
-        call(rt, ctx, 0x0892AB4Cu, {parameters, amount});
-        if ((self & 8u) != 0u) return;
-        put8(rt, parameters + 0x14u, byte_at(rt, parameters + 0x14u) | 4u);
-        break;
-    case 12:
-        if ((self & 4u) == 0u) return;
-        tail_call(ctx, 0x0892AB60u, {parameters, amount});
-        return;
-    case 13:
-        if ((self & 4u) == 0u) return;
-        tail_call(ctx, 0x0892AB6Cu, {parameters, amount});
-        return;
-    case 14:
-        if (!passes()) return;
-        put8(rt, parameters + 7u, byte_at(rt, parameters + 7u) | 2u);
-        break;
-    case 15:
-        if (!passes()) return;
-        put8(rt, parameters + 7u, byte_at(rt, parameters + 7u) | 4u);
-        break;
-    case 16: {
-        const float step = static_cast<float>(static_cast<s32>(amount - 0x4000u)) * std::bit_cast<float>(0x38800000u);
-        if (std::fabs(float_at(rt, parameters + 0x2Cu)) < std::fabs(step)) put_float(rt, parameters + 0x2Cu, step);
-        return;
-    }
-    case 17: {
-        const float step = static_cast<float>(static_cast<s32>(0u - amount)) / std::bit_cast<float>(0x46FFFE00u);
-        if (std::fabs(float_at(rt, parameters + 0x2Cu)) < std::fabs(step)) put_float(rt, parameters + 0x2Cu, step);
-        return;
-    }
-    case 18: {
-        const float step = static_cast<float>(static_cast<s32>(amount)) / std::bit_cast<float>(0x46FFFE00u);
-        if (std::fabs(float_at(rt, parameters + 0x2Cu)) < std::fabs(step)) put_float(rt, parameters + 0x2Cu, step);
-        return;
-    }
-    case 19:
-        put(rt, parameters + 0x34u, amount);
-        break;
-    default:
-        break;
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08B04D98(out, size, a, b): builds the 0x120-byte object o = 0x08B62344(0x120) and stores it in out[0]. The intrusive list
 // heads (a halfword -1 at +2 of a node, the node's own address or a neighbour's at +8) and the counters are linked by hand,
@@ -825,7 +730,6 @@ void func_08A2EEDC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW230(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_230::name, gt::ReturnKind::kind)
-NEW230(0x0892AE14u, func_0892AE14, Void);
 NEW230(0x08959704u, func_08959704, Void);
 NEW230(0x088F1588u, func_088F1588, Void);
 NEW230(0x08A2EEDCu, func_08A2EEDC, Void);

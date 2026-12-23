@@ -163,41 +163,6 @@ void construct_with_argument(Runtime &rt, AllegrexContext &ctx) {
 void func_08931EC0(Runtime &rt, AllegrexContext &ctx) { construct_with_argument(rt, ctx); }
 void func_08931F04(Runtime &rt, AllegrexContext &ctx) { construct_with_argument(rt, ctx); }
 
-// 0x08931BB8 (a0 = this): the vtable word 0x08CC67A8 is stored, a block of 0xA0 bytes is obtained (0x08937AF4) and kept at this + 4,
-// 0x0893168C(this) runs and 0x08931B58(this) finishes.
-void func_08931BB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CC67A8u);
-        ctx.gpr[2] = 0x08CC67A8u;
-        const u32 block = call(rt, ctx, 0x08937AF4u, {0xA0u});
-        put(rt, self + 4u, block);
-        call(rt, ctx, 0x0893168Cu, {self});
-    }
-    tail_call(ctx, 0x08931B58u, {self});
-}
-
-// 0x08938E68 (a0 = this): the vtable word 0x08CC67F8 is stored, the member at this + 0xA0 is set up (0x08939FA4), the fields +4, +0x1C and the
-// byte +0x20 are cleared and 0x08938E50(this) finishes.
-void func_08938E68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CC67F8u);
-        ctx.gpr[2] = 0x08CC67F8u;
-        call(rt, ctx, 0x08939FA4u, {self + 0xA0u});
-        put(rt, self + 4u, 0u);
-        put(rt, self + 0x1Cu, 0u);
-        rt.memory().store8(self + 0x20u, 0u);
-    }
-    tail_call(ctx, 0x08938E50u, {self});
-}
-
 // 0x08B32AD0 (a0 = this, a1 passed on): 0x08B22C74(this, a1, 0x08C93B34) runs, then the vtable word 0x08CDA820 is stored; v0 = that word.
 void func_08B32AD0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -233,10 +198,8 @@ void func_08B1C7E4(Runtime &rt, AllegrexContext &ctx) {
 #define NEW7(address, name, kind) GT_DECOMP(address, gt::game::new_batch_7::name, gt::ReturnKind::kind)
 NEW7(0x08808908u, func_08808908, Word);
 NEW7(0x0881BF1Cu, func_0881BF1C, Word);
-NEW7(0x08931BB8u, func_08931BB8, Word);
 NEW7(0x08931EC0u, func_08931EC0, Word);
 NEW7(0x08931F04u, func_08931F04, Word);
-NEW7(0x08938E68u, func_08938E68, Word);
 NEW7(0x08ABD144u, func_08ABD144, Word);
 NEW7(0x08AE1BF0u, func_08AE1BF0, Word);
 NEW7(0x08AE1C2Cu, func_08AE1C2C, Word);

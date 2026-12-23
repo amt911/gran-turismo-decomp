@@ -112,20 +112,6 @@ void func_088704B0(Runtime &rt, AllegrexContext &ctx) {
     call_keep(rt, ctx, 0x08B4B114u, {destination, source}, {x, y, z});
 }
 
-// 0x08932644 (a0 = object): fills a frame struct through 0x08936584 and answers "the byte at +0x23 is 7".
-void func_08932644(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 manager = call_keep(rt, ctx, 0x089363FCu, {}).v0;
-    const u32 second = word(rt, self + 0x40u);
-    const u32 third = word(rt, self + 0x44u);
-    // a1 is not read by 0x08936584: the original hands it whatever the first call left.
-    call_keep(rt, ctx, 0x08936584u, {manager, 0u, second, third, frame.at(0u)});
-    ctx.gpr[2] = byte_u(rt, frame.at(0x23u)) == 7u ? 1u : 0u;
-}
-
 // 0x08985EE8 (a0 = object): base 0x089ECAE0, vtable at +0, a second table at +0x30 (+0xC into 0x08D74FD0) and the word
 // at +0x34 cleared.
 
@@ -281,37 +267,6 @@ void func_08A55058(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A7D4E4u, {self});
 }
 
-// 0x08932B28 (a0 = object): 0x08936584(0x089363FC(), a2 = +0x30, a3 = +0x34, t0 = frame), then
-// 0x08937D90(word at +0x1EC of 0x089363FC(), the word at frame + 8).
-void func_08932B28(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 manager = call_keep(rt, ctx, 0x089363FCu, {}).v0;
-    const u32 second = word(rt, self + 0x30u);
-    const u32 third = word(rt, self + 0x34u);
-    // a1 is not read by 0x08936584: the original hands it whatever the first call left.
-    call_keep(rt, ctx, 0x08936584u, {manager, 0u, second, third, frame.at(0u)});
-    const u32 again = call_keep(rt, ctx, 0x089363FCu, {}).v0;
-    call_keep(rt, ctx, 0x08937D90u, {word(rt, again + 0x1ECu), word(rt, frame.at(8u))});
-}
-
-// 0x08936370: the same shape as 0x08932B28, reading the word at frame + 0xC instead of frame + 8.
-void func_08936370(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 manager = call_keep(rt, ctx, 0x089363FCu, {}).v0;
-    const u32 second = word(rt, self + 0x30u);
-    const u32 third = word(rt, self + 0x34u);
-    // a1 is not read by 0x08936584: the original hands it whatever the first call left.
-    call_keep(rt, ctx, 0x08936584u, {manager, 0u, second, third, frame.at(0u)});
-    const u32 again = call_keep(rt, ctx, 0x089363FCu, {}).v0;
-    call_keep(rt, ctx, 0x08937D90u, {word(rt, again + 0x1ECu), word(rt, frame.at(0xCu))});
-}
-
 // 0x08973BE0 (a0 = object): base 0x08A76ACC, vtable 0x08CBA718 at +0, zeros at +0x18 / +0x20 / +0x24 and the byte 1 at
 // +0x14.
 void func_08973BE0(Runtime &rt, AllegrexContext &ctx) {
@@ -355,7 +310,6 @@ void func_089FE344(Runtime &rt, AllegrexContext &ctx) {
 NEW894(0x08A55338u, func_08A55338, Word);
 NEW894(0x08A55A70u, func_08A55A70, Word);
 NEW894(0x088704B0u, func_088704B0, Word);
-NEW894(0x08932644u, func_08932644, Word);
 NEW894(0x08991B10u, func_08991B10, Word);
 NEW894(0x089B92E8u, func_089B92E8, Word);
 NEW894(0x089F531Cu, func_089F531C, Word);
@@ -366,7 +320,5 @@ NEW894(0x089CC760u, func_089CC760, Word);
 NEW894(0x089E4B34u, func_089E4B34, Word);
 NEW894(0x08A0E888u, func_08A0E888, Word);
 NEW894(0x08A55058u, func_08A55058, Word);
-NEW894(0x08932B28u, func_08932B28, Word);
-NEW894(0x08936370u, func_08936370, Word);
 NEW894(0x08973BE0u, func_08973BE0, Word);
 NEW894(0x089FE344u, func_089FE344, Word);

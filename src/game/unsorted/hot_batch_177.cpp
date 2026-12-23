@@ -298,16 +298,6 @@ void func_08930140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x089364ACu, {found, self, 0u});
 }
-// 0x089324F8: a1 + (t0 - 1) * (a2 - a1) / (a3 - 1) with signed integer division; just a1 when a3 < 2.
-void func_089324F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const std::int32_t count = static_cast<std::int32_t>(ctx.gpr[7]);
-    if (count < 2) { ctx.gpr[2] = ctx.gpr[5]; return; }
-    const std::int32_t index = static_cast<std::int32_t>(ctx.gpr[8] - 1u);
-    const std::int32_t span = static_cast<std::int32_t>(ctx.gpr[6]) - static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::int32_t scaled = static_cast<std::int32_t>(static_cast<std::int64_t>(index) * span);
-    ctx.gpr[2] = ctx.gpr[5] + static_cast<std::uint32_t>(scaled / (count - 1));
-}
 void func_08977760(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] += 0x19Cu; G[5] = 0u; G[3] = 0u; G[6] = 4u; do { G[2] = word(rt, G[4]); G[3] += 1u; G[4] += 4u; G[2] = G[2] != 0u ? 1u : 0u; G[5] += G[2]; } while (G[3] != G[6]); G[2] = G[5]; }
 // 0x0898D9E8: adds a3 to the accumulator at a1, subtracting a2 once when the sum is not below a2 and clamping
 // a negative result by adding a2; v0 = 1 when the sum was below a2, 0 otherwise.
@@ -692,7 +682,6 @@ HOT177(0x08928124u, func_08928124, Float);
 HOT177(0x08928D44u, func_08928D44, Float);
 HOT177(0x08930110u, func_08930110, Word);
 HOT177(0x08930140u, func_08930140, Word);
-HOT177(0x089324F8u, func_089324F8, Word);
 HOT177(0x08977760u, func_08977760, Word);
 HOT177(0x0898D9E8u, func_0898D9E8, Word);
 HOT177(0x0899D0D0u, func_0899D0D0, Word);

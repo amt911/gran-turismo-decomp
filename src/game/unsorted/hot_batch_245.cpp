@@ -242,56 +242,6 @@ void func_08908260(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out_hi, best_hi);
     ctx.gpr[2] = 1u;
 }
-// Fills a table of pairs and a table of values: n = 0x0893205C() (its v0), and when n > 0 and count (a3) > 0, for each i < count
-// the pair (first, second) = call 0x08932100(a0, i % n) is stored at a1 + 8i, k = call 0x08930458(first, second) is its
-// divisor, and the value at a2 + 4i is (call 0x08B1ED60 if t0 != 0, else 0x08B1ECC8)(sp, second) % k for k > 0 (else 0).
-// t0 is stored at sp+0 before the loop. Returns 0 when n <= 0 and 1 otherwise.
-void func_089304D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 pairs = ctx.gpr[5];
-    const u32 values = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    const u32 flag = ctx.gpr[8];
-
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-
-    call_here(rt, ctx, 0x0893205Cu);
-    const s32 n = static_cast<s32>(ctx.gpr[2]);
-    if (n <= 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 scratch = frame.at(0u);
-    put(rt, scratch, flag);
-    if (static_cast<s32>(count) <= 0) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-
-    const s32 total = static_cast<s32>(count);
-    for (s32 i = 0; i < total; ++i) {
-        const u32 index = static_cast<u32>(i);
-        const u32 pair = pairs + 8u * index;
-        const u32 value = values + 4u * index;
-
-        call_set(rt, ctx, 0x08932100u, {owner, static_cast<u32>(i % n)});
-        const u32 first = ctx.gpr[2];
-        const u32 second = ctx.gpr[3];
-        put(rt, pair, first);
-        put(rt, pair + 4u, second);
-
-        const u32 divisor = call_set(rt, ctx, 0x08930458u, {first, second});
-        u32 result = 0u;
-        if (static_cast<s32>(divisor) > 0) {
-            if (flag != 0u) call_set(rt, ctx, 0x08B1ED60u, {scratch, second});
-            else call_set(rt, ctx, 0x08B1ECC8u, {scratch, second});
-            result = ctx.gpr[2] % divisor;
-        }
-        put(rt, value, result);
-    }
-    ctx.gpr[2] = 1u;
-}
 // Dispatch on a0 and a1 (must be 0xFFFF for anything but v0 = 0xFFFF). a0 other than 0 or 1 returns 1. a0 == 1 with a1 == 0xFFFF
 // calls 0x08A92114 (table constants in a0..a3, t0, t1), 0x08B28DCC(0x08CF45FC), 0x0897D534 (constants), stores the words at
 // 0x08C8C35C and 0x08C8C360 at sp+0 and sp+4, and returns the v0 of 0x08BF3358(0x08CF45EC, 0x08CA453C, sp, 0x08CF45C0).
@@ -488,7 +438,6 @@ HOT245(0x0881E35Cu, func_0881E35C, Word);
 HOT245(0x08833754u, func_08833754, Word);
 // HOT245(0x08867150u, func_08867150, Word);  // no comparable synthetic case yet
 HOT245(0x08908260u, func_08908260, Word);
-HOT245(0x089304D0u, func_089304D0, Word);
 HOT245(0x08999784u, func_08999784, Word);
 HOT245(0x089B04FCu, func_089B04FC, Word);
 HOT245(0x08A348C0u, func_08A348C0, Word);

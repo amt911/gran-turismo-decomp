@@ -667,29 +667,6 @@ void func_088F2078(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // floats in the frame (a1 = the frame), and the object's three floats (+0, +4, +8) get them. Otherwise the three words are zeroed.
 // Returns the object.
 void func_089176EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; G[2] = word(rt, G[5] + 4u); G[5] = frame.at(0u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x58u); call_here(rt, ctx, G[3]); ctx.fpr[1] = float_at(rt, frame.at(4u)); ctx.fpr[2] = float_at(rt, frame.at(8u)); ctx.fpr[0] = float_at(rt, frame.at(0u)); put_float(rt, G[16] + 4u, ctx.fpr[1]); put_float(rt, G[16], ctx.fpr[0]); put_float(rt, G[16] + 8u, ctx.fpr[2]); } else { put(rt, G[16], 0u); put(rt, G[16] + 4u, 0u); put(rt, G[16] + 8u, 0u); } G[2] = G[16]; } G[16] = s0; }
-// 0x08931FF0 (a0 = the object, a1..a3 = values): 0x08931B20 runs on the arguments; 0x089363FC(a0) gives a handle that 0x08936748 takes
-// with a2, a3 and t0 = the frame. A non-zero result is stored at the object's +0x18 and the function returns 1; zero returns 0.
-void func_08931FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value2 = ctx.gpr[6];
-    const u32 value3 = ctx.gpr[7];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call_here(rt, ctx, 0x08931B20u);
-        call_here(rt, ctx, 0x089363FCu);
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.gpr[6] = value2;
-        ctx.gpr[7] = value3;
-        ctx.gpr[8] = frame.at(0u);
-        call_here(rt, ctx, 0x08936748u);
-        ctx.gpr[3] = 0u;
-        if (ctx.gpr[2] != 0u) {
-            put(rt, self + 0x18u, ctx.gpr[2]);
-            ctx.gpr[3] = 1u;
-        }
-        ctx.gpr[2] = ctx.gpr[3];
-    }
-}
 // 0x08947AD8 (a0 = the object, leaf): f0 = min(1.0, b / ((s * k) / (c + (s * k + c)))), where s = (the float at +0x57C + the float at
 // +0x580) * (the signed half at +0x58E), k = 0x38DBC304, c = the float at 0x08CF2EA4 and b = the float at +0x534. The object's part is
 // the word at +8, left in v1.
@@ -1236,7 +1213,6 @@ HOT192(0x088E5C1Cu, func_088E5C1C, Word);
 // HOT192(0x088EC13Cu, func_088EC13C, Word);  // no comparable synthetic case yet
 HOT192(0x088F2078u, func_088F2078, Word);
 // HOT192(0x089176ECu, func_089176EC, Word);  // no comparable synthetic case yet
-HOT192(0x08931FF0u, func_08931FF0, Word);
 HOT192(0x08947AD8u, func_08947AD8, Float);
 HOT192(0x089B5D48u, func_089B5D48, Word);
 HOT192(0x089C1A1Cu, func_089C1A1C, Word);

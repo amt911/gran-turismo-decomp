@@ -478,61 +478,6 @@ void func_08C72194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = stream;
 }
-// 0x0893EEC4 (a0 = the object; v0 = 1 when the tables were filled, else the value that stopped it): when 0x0893ECA4(object) answers non-zero the record at word(object + 8) + 0x778 is
-// reset (word 0, float +4 = 1.0, bytes +8 / +9 = 0) and, when 0x0893ECA4 still answers non-zero and the byte 0x08CF2AAC is 0, the class byte [word(object + 0xC) + 0x282] equal to 3 fills
-// the tables once: n = min(the halfword at +0x170 + 1, 12) is stored as the halfword 0x08CDDF3C, the words 0x08CF2A7C / 0x08CF2A4C are cleared and for n - 1 entries i the float
-// at +0x17C + i * 4 goes to 0x08CF2A50 + i * 4 and (f * 60 / 2pi) * ([+0x1DC + i * 4] / 9.8) / the constant 0x44330CCD * the constant 0x3F3C49BA to 0x08CF2A80 + i * 4; the byte 0x08CF2AAC becomes 1.
-void func_0893EEC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = object;
-    if (call_set(rt, ctx, 0x0893ECA4u, {object}) == 0u) return;
-    const u32 state = word(rt, object + 8u);
-    const u32 record = state + 0x778u;
-    put(rt, record, 0u);
-    put_float(rt, record + 4u, 1.0f);
-    store8(record + 9u, 0u);
-    store8(record + 8u, 0u);
-    if (call_set(rt, ctx, 0x0893ECA4u, {object}) == 0u) return;
-    constexpr u32 kDone = 0x08CF2AACu;
-    const u32 done = load8(kDone);
-    ctx.gpr[2] = 3u;
-    if (done != 0u) return;
-    const u32 owner = word(rt, object + 0xCu);
-    const u32 klass = load8(owner + 0x282u);
-    ctx.gpr[2] = 3u;
-    if (klass != 3u) return;
-    const u32 table = owner + 0x170u;
-    s32 count = static_cast<s32>(signed_half(rt, table)) + 1;
-    s32 stored = static_cast<std::int16_t>(count);
-    if (!(count < 0xD)) {
-        count = 0xC;
-        stored = 0xC;
-    }
-    store16(0x08CDDF3Cu, stored);
-    put(rt, 0x08CF2A7Cu, 0u);
-    put(rt, 0x08CF2A4Cu, 0u);
-    if (!(count < 2)) {
-        const float sixty = std::bit_cast<float>(0x42700000u);
-        const float two_pi = std::bit_cast<float>(0x40C90FDBu);
-        const float gravity = std::bit_cast<float>(0x411CCCCDu);
-        const float divisor = std::bit_cast<float>(0x44330CCDu);
-        const float factor = std::bit_cast<float>(0x3F3C49BAu);
-        for (s32 i = 0; i < count - 1; ++i) {
-            const float speed = float_at(rt, table + 0xCu + 4u * static_cast<u32>(i));
-            const float load = float_at(rt, table + 0x6Cu + 4u * static_cast<u32>(i)) / gravity;
-            float value = psp_mul(speed, sixty) / two_pi;
-            value = psp_mul(value, load);
-            value = value / divisor;
-            value = psp_mul(value, factor);
-            put_float(rt, 0x08CF2A50u + 4u * static_cast<u32>(i), speed);
-            put_float(rt, 0x08CF2A80u + 4u * static_cast<u32>(i), value);
-        }
-    }
-    store8(kDone, 1u);
-    ctx.gpr[2] = 1u;
-}
 // 0x08A265F8 (a0 = the destination object, a1 = a count, a2 = a pointer to a handle; v0 = the last callee's): nothing for a count of 0 or less. Otherwise the virtual +0x54 of the object word(a2)
 // (the string 0x08CAAFBC reports a missing one through 0x08A5BB7C) gives a value f; with the object at 0x08D6950C in use f is replaced by 0x08B48EAC(0x08D6950C, f * the constant 0x3E8E38E4);
 // 0x08B48BFC(0x08D6950C) and the text 0x08CAB284 format (0x08B37640) the text (int)(f * 10 + 0.5) into the temporary at frame + 0xC; it is copied into frame + 4 (0x08B85EB8), converted with
@@ -775,7 +720,6 @@ HOT320(0x08C69864u, func_08C69864, Word);
 HOT320(0x089B7CF8u, func_089B7CF8, Word);
 HOT320(0x08B2D314u, func_08B2D314, Word);
 HOT320(0x08C72194u, func_08C72194, Word);
-HOT320(0x0893EEC4u, func_0893EEC4, Word);
 HOT320(0x08A265F8u, func_08A265F8, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);
 HOT320(0x08C5B850u, func_08C5B850, Word);
