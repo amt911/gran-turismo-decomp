@@ -316,6 +316,7 @@ void func_08BA86F4(Runtime &rt, AllegrexContext &ctx) {
         put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));
         call(rt, ctx, 0x08BA7880u, {position, end, element});
     }
+    ctx.gpr[2] = 0u;
     const u32 element_block = word(rt, frame.at(0x10u));
     if (element_block != 0u) release_shared(rt, ctx, element_block);
 }

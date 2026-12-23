@@ -201,6 +201,10 @@ void func_08BE2F7C(Runtime &rt, AllegrexContext &ctx) {
             release_text(rt, ctx, word(rt, frame.at(0x10u)), frame.at(2u));
             put(rt, self + 4u, 0xB3u);
             (void)call(rt, ctx, 0x08AC0448u, {self, word(rt, self + 0x78u), word(rt, self + 0x68u), copy});
+        } else {
+            // 0x08BE34C8: the flagged owner leaves the address of its +0xA8 word in v0 (nothing runs after it).
+            ctx.gpr[2] = owner + 0xA8u;
+            ctx.gpr[3] = flag;
         }
     } else if (state == 0xB3u) {
         const u32 owner = word(rt, self + 8u);

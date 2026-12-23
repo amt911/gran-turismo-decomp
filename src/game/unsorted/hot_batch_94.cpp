@@ -1370,6 +1370,7 @@ void func_08C4BB10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, vector + 4u, grown);
         (void)call_set(rt, ctx, 0x08C4B040u, {position, end, grown, frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (tail << 2));
+        ctx.gpr[2] = tail << 2;  // the lw v1, 4(s1) the original makes last on this path
         (void)call_set(rt, ctx, 0x08C4B014u, {position, end, temp});
     }
 }
@@ -1465,6 +1466,7 @@ void func_08C0E3B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         (void)call_set(rt, ctx, 0x08C0D968u, {position, s0, grown, frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (tail << 5));
         (void)call_set(rt, ctx, 0x08C0DB4Cu, {position, s0, temp});
+        ctx.gpr[2] = tail << 5; // the sll v0, s1, 5 before the last jal, which leaves v0 alone
     }
 }
 

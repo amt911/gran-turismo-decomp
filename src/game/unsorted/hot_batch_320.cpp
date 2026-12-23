@@ -739,7 +739,7 @@ void func_0893EEC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (call_set(rt, ctx, 0x0893ECA4u, {object}) == 0u) return;
     constexpr u32 kDone = 0x08CF2AACu;
     const u32 done = load8(kDone);
-    ctx.gpr[2] = done;
+    ctx.gpr[2] = 3u;
     if (done != 0u) return;
     const u32 owner = word(rt, object + 0xCu);
     const u32 klass = load8(owner + 0x282u);

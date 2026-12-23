@@ -718,7 +718,11 @@ void func_089A4EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[17] = slot;
         const u32 held = word(rt, slot);
         ctx.gpr[3] = held;
-        if (held != 0u && word(rt, held + 0x4u) != 0u) return;
+        if (held != 0u) {
+            const u32 live = word(rt, held + 0x4u);
+            ctx.gpr[2] = live;
+            if (live != 0u) return;
+        }
     } else {
         const u32 hint = call_set(rt, ctx, 0x08BF6164u, {map, key});
         ctx.gpr[22] = hint;

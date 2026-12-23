@@ -323,6 +323,7 @@ void func_08A1FCEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
         const u32 data = word(rt, frame.at(0x4u));
         const u32 header = data - 0xCu;
+        ctx.gpr[2] = 0x08D74FD0u;
         if (header != 0x08D74FD0u) {
             const u32 count2 = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
             if (static_cast<s32>(count2) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});

@@ -646,16 +646,20 @@ void func_089B8EE4(Runtime &rt, AllegrexContext &ctx) {
     const s32 index = static_cast<s32>(ctx.gpr[5]);
     const u32 value = ctx.gpr[6];
     u32 node = 0u;
+    u32 position = 0u;
     if (index >= 0) {
         node = word(rt, self + 0xCu);
-        if (node != 0u && index != 0) {
-            u32 position = 0u;
-            do {
-                node = word(rt, node + 0x54u);
-                ++position;
-            } while (node != 0u && position != static_cast<u32>(index));
+        if (node != 0u) {
+            if (index == 0) position = 0u;
+            else {
+                do {
+                    node = word(rt, node + 0x54u);
+                    ++position;
+                } while (node != 0u && position != static_cast<u32>(index));
+            }
         }
     }
+    ctx.gpr[2] = position;  // the walk's counter is what v0 holds when the tail call is made
     ctx.gpr[3] = value;
     gt::tail_call(ctx, 0x089B8C6Cu, {self, value, node});
 }
