@@ -229,61 +229,6 @@ void func_08A9411C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A71E10u, {self, frame.at(0u)});
 }
 
-// *target = virtual slot 0x3C of the object *a2 (when there is one); target is the word +0x1C of a1, or else the word
-// +0xC of the object at +0x18 (func_08A5BB7C reports 0x08CAF9AC when that is null).
-void func_08A598FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t owner = ctx.gpr[5];
-    const std::uint32_t source_holder = ctx.gpr[6];
-    std::uint32_t target = word(rt, owner + 0x1Cu);
-    ctx.gpr[2] = target;
-    if (target == 0u) {
-        const std::uint32_t object = word(rt, owner + 0x18u);
-        ctx.gpr[4] = 0x08CAF9ACu;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF9ACu});
-        target = word(rt, object + 0xCu);
-    }
-    const std::uint32_t source = word(rt, source_holder);
-    ctx.gpr[3] = source;
-    ctx.gpr[4] = source;
-    if (source == 0u) return;
-    ctx.gpr[3] = word(rt, source);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x3Cu);
-    put(rt, target, call_set(rt, ctx, ctx.gpr[2], {source}).v0);
-}
-
-// A string local filled by func_08A77C54(*(self + 4), &it, 0x08CF6FE0, 0, 0); its body pointer (func_08A5BB7C reports
-// 0x08CAF878 when null) gets func_08A5BA28; the string is destroyed and the pointer returned.
-void func_08A58BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    call_set(rt, ctx, 0x08A77C54u, {word(rt, self + 4u), frame.at(0u), 0x08CF6FE0u, 0u, 0u});
-    const std::uint32_t body = word(rt, frame.at(0u));
-    ctx.gpr[4] = 0x08CAF878u;
-    if (body == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF878u});
-    call_set(rt, ctx, 0x08A5BA28u, {body});
-    const std::uint32_t result = word(rt, frame.at(0u));
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = result;
-}
-
-
-// *a1 = the string func_08A97A6C makes from (self's word +0x14 differs from virtual slot 0x4C of the object *a3)
-// (func_08A5BB7C reports 0x08CB00F8 when that object is null).
-void func_08A60168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = word(rt, ctx.gpr[7]);
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t mine = word(rt, ctx.gpr[4] + 0x14u);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = 0x08CB00F8u;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB00F8u});
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x4Cu);
-    const std::uint32_t theirs = call_set(rt, ctx, ctx.gpr[2], {object}).v0;
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), (mine ^ theirs) != 0u ? 1u : 0u});
-    assign_and_destroy(rt, ctx, out, frame.at(0u));
-}
 
 // Locals at +4 (built by func_08A9411C(it, a1)), +0xC (func_08AA9960(it, &+4)) and +8 (a string from func_08A76AAC with
 // self at +0); func_08AAB0B4(&+0xC, &+8), then the locals are torn down in reverse.
@@ -321,50 +266,6 @@ void string_from_key(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
 }
 void func_08C325E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { string_from_key(rt, ctx, 0x08C31A58u, 0x08BE9040u); }
 void func_08C32350(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { string_from_key(rt, ctx, 0x08C319D8u, 0x08BF3BD0u); }
-
-// Writes `length` bytes from `source` at `offset` in the growable buffer (data +0x14, capacity +0x18): when
-// offset + length passes the capacity, a new block of that size (func_08B2B5E0) gets the old bytes (func_08B79A88) and
-// func_08A44598(buffer, block, length, 1) adopts it; then a tail jump to func_08B79A88(data + offset, source, length).
-void func_08A44614(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t buffer = ctx.gpr[4];
-    const std::uint32_t offset = ctx.gpr[5];
-    const std::uint32_t source = ctx.gpr[6];
-    const std::uint32_t length = ctx.gpr[7];
-    const std::uint32_t needed = offset + length;
-    const std::uint32_t capacity = word(rt, buffer + 0x18u);
-    ctx.gpr[3] = capacity;
-    ctx.gpr[4] = needed;
-    ctx.gpr[2] = capacity < needed ? 1u : 0u;
-    if (capacity < needed) {
-        const std::uint32_t block = call_set(rt, ctx, 0x08B2B5E0u, {needed}).v0;
-        call_set(rt, ctx, 0x08B79A88u, {block, word(rt, buffer + 0x14u), word(rt, buffer + 0x18u)});
-        call_set(rt, ctx, 0x08A44598u, {buffer, block, length, 1u});
-    }
-    tail_call(ctx, 0x08B79A88u, {word(rt, buffer + 0x14u) + offset, source, length});
-}
-
-// The object at +0x14 of a1 (func_08A5BB7C reports 0x08CAF798 when null) runs its virtual slot 0x148(self, it, a1,
-// &local) on a local the object *a2 fills through its virtual slot 0x5C(&local, it) (0x08CAF778 reported when null);
-// the local is destroyed (func_08A69D68) and self returned.
-void func_08A56F80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t owner = ctx.gpr[5];
-    const std::uint32_t source_holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t target = word(rt, owner + 0x14u);
-    ctx.gpr[4] = 0x08CAF798u;
-    if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const std::uint32_t method = word(rt, word(rt, target) + 0x148u);
-    const std::uint32_t source = word(rt, source_holder);
-    ctx.gpr[4] = 0x08CAF778u;
-    if (source == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF778u});
-    ctx.gpr[3] = word(rt, source);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x5Cu);
-    call_set(rt, ctx, ctx.gpr[2], {frame.at(0u), source});
-    call_set(rt, ctx, method, {self, target, owner, frame.at(0u)});
-    call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    ctx.gpr[2] = self;
-}
 
 // XORs `length` bytes at `data` in place with two generators: per 32-bit word (the word read and written byte-reversed,
 // wsbw), word = x ^ (y + word), x = func_08B1EEF0(a2), y = func_08B3A37C(a3); then per remaining byte the same with
@@ -552,36 +453,6 @@ std::uint32_t use_filled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     return value;
 }
 
-// Copies `length` bytes at `offset` of the data (the word +0x1C, or else the word +0xC of the object at +0x18,
-// func_08A5BB7C reporting 0x08CAF7A0 when null) to `destination`, when offset is below the size virtual slot 0x120 of
-// the object at +0x14 gives (0x08CAF798 reported when null; asked again each time); the length is cut to the size: a
-// tail jump to func_08B79A88(data + offset, destination, length).
-void func_08A58794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t offset = ctx.gpr[5];
-    const std::uint32_t destination = ctx.gpr[6];
-    std::uint32_t length = ctx.gpr[7];
-    const auto size = [&] {
-        const std::uint32_t object = word(rt, self + 0x14u);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x120u);
-        return call_set(rt, ctx, ctx.gpr[2], {object}).v0;
-    };
-    ctx.gpr[2] = offset < size() ? 1u : 0u;
-    if (ctx.gpr[2] == 0u) return;
-    if (size() < offset + length) length = size() - offset;
-    std::uint32_t data = word(rt, self + 0x1Cu);
-    if (data == 0u) {
-        const std::uint32_t holder = word(rt, self + 0x18u);
-        if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF7A0u});
-        data = word(rt, holder + 0xCu);
-    }
-    ctx.gpr[2] = data;
-    tail_call(ctx, 0x08B79A88u, {data + offset, destination, length});
-}
-
 // Script native (result a0, argc a1, argv a2): the first argument as a date string. Its value is 64-bit (virtual slot
 // 0x40) when func_08A76F20(argument, func_08A82A5C()) says so, else 32-bit sign-extended (slot 0x3C); func_08ABE778
 // formats it into a 128-byte buffer, which becomes a string (func_08B85EB8) and a value (func_08A6D2D4) assigned to the
@@ -698,14 +569,9 @@ HOT135(0x08B2BC5Cu, func_08B2BC5C, Word);
 HOT135(0x08A44CCCu, func_08A44CCC, Word);
 HOT135(0x08A93D24u, func_08A93D24, Word);
 HOT135(0x08A9411Cu, func_08A9411C, Word);
-HOT135(0x08A598FCu, func_08A598FC, Void);
-HOT135(0x08A58BB8u, func_08A58BB8, Word);
-HOT135(0x08A60168u, func_08A60168, Word);
 HOT135(0x08A773B8u, func_08A773B8, Word);
 HOT135(0x08C325E0u, func_08C325E0, Word);
 HOT135(0x08C32350u, func_08C32350, Word);
-HOT135(0x08A44614u, func_08A44614, Word);
-HOT135(0x08A56F80u, func_08A56F80, Word);
 HOT135(0x08C4FE98u, func_08C4FE98, Void);
 HOT135(0x08AA99DCu, func_08AA99DC, Word);
 HOT135(0x08C33268u, func_08C33268, Word);
@@ -713,7 +579,6 @@ HOT135(0x08851760u, func_08851760, Void);
 HOT135(0x08851864u, func_08851864, Void);
 HOT135(0x08A54A58u, func_08A54A58, Word);
 HOT135(0x08B1B740u, func_08B1B740, DoubleWord);
-HOT135(0x08A58794u, func_08A58794, Word);
 HOT135(0x08A1FA54u, func_08A1FA54, Void);
 HOT135(0x0889A57Cu, func_0889A57C, Word);
 // HOT135(0x08AA8F88u, func_08AA8F88, Void);  // no comparable synthetic case yet

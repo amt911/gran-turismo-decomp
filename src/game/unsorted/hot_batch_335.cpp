@@ -220,33 +220,6 @@ void func_089D7300(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08C044A0u, {entry.name, entry.label, frame.at(entry.slot), 0x08CF51CCu, first, second});
     }
 }
-// 0x08A3ED98 (a0 = mode, a1 = value): v0 = 0xFFFF unless the 0xFFFF value picks an action. Mode 1 with 0xFFFF: four registrations 0x08A92114(target, name, size,
-// three function addresses) for the sizes 0x98, 0x38, 0x108 and 0x10C, then 0x08B85EB8(0x08CF6848, 0x08C8E804, frame + 1); v0 is its result. Mode 0 with 0xFFFF:
-// the object word 0x08CF6848 - 0xC, unless it is 0x08D74FD0, is released with 0x08B8542C(object, frame) when 0x08B60804(word - 4, -1) is not positive.
-void func_08A3ED98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[2] = 0xFFFFu;
-    if (value != 0xFFFFu || mode > 1u) return;
-    if (mode == 1u) {
-        call_set(rt, ctx, 0x08A92114u, {0x08CF682Cu, 0x08CADA04u, 0x98u, 0x08A3E9B0u, 0x08A40940u, 0x08A3E9D4u});
-        call_set(rt, ctx, 0x08A92114u, {0x08CF6814u, 0x08CADA18u, 0x38u, 0x08A3EA68u, 0x08A40850u, 0x08A3EA8Cu});
-        call_set(rt, ctx, 0x08A92114u, {0x08CF67FCu, 0x08CADA2Cu, 0x108u, 0x08A3EB20u, 0x08A40640u, 0x08A3EB44u});
-        call_set(rt, ctx, 0x08A92114u, {0x08CF67E4u, 0x08CADA3Cu, 0x10Cu, 0x08A3EBE0u, 0x08A40518u, 0x08A3EC04u});
-        call_set(rt, ctx, 0x08B85EB8u, {0x08CF6848u, 0x08C8E804u, frame.at(1u)});
-        return;
-    }
-    const u32 word_value = word(rt, 0x08CF6848u);
-    const u32 object = word_value - 0xCu;
-    ctx.gpr[2] = 0x08D74FD0u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (object == 0x08D74FD0u) return;
-    const u32 count = call_set(rt, ctx, 0x08B60804u, {word_value - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(count) > 0) return;
-    call_set(rt, ctx, 0x08B8542Cu, {object, frame.at(0u)});
-}
 // 0x08AC8E2C (a0 = mode, a1 = value): v0 = 0xFFFF unless the 0xFFFF value picks an action. Mode 1 with 0xFFFF: eight 0x20-byte entries from 0x08D00008 are
 // set up with 0x08AB94C4 (each one's byte at 0x08D00018 + 0x20 * i cleared after its call), the words 0x08D00000 = 0x08D00008 and 0x08D00004 = 8 are stored,
 // 0x08C3C230(0x08CFFFE4, 0x08CB48F4, 0x10) and 0x08C3CD4C(0x08CFFFC8) run, and the function ends with the tail call 0x08B28DCC(0x08CFFFA0) (made after
@@ -818,7 +791,6 @@ HOT335(0x089AF334u, func_089AF334, Word);
 HOT335(0x089D7300u, func_089D7300, Word);
 // HOT335(0x089F11A0u, func_089F11A0, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 HOT335(0x08A0D214u, func_08A0D214, Word);
-HOT335(0x08A3ED98u, func_08A3ED98, Word);
 // HOT335(0x08A5B070u, func_08A5B070, Word);  // no comparable synthetic case yet
 HOT335(0x08A77D80u, func_08A77D80, Word);
 // HOT335(0x08A81C60u, func_08A81C60, Word);  // no comparable synthetic case yet

@@ -75,102 +75,6 @@ u32 sink_write(Runtime &rt, AllegrexContext &ctx, u32 sink, u32 text, u32 length
 constexpr u32 kWaitList = 0x08C7A8F0u;    // import stub
 constexpr u32 kReferEntry = 0x08C7A8F8u;  // import stub
 
-void func_08A2BDF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    GuestVarFrame frame(ctx, 0x120u);
-    const u32 fp = frame.base();  // the alloca blocks below move sp
-    put(rt, fp + 0xD4u, ctx.gpr[29]);
-    (void)call_full(rt, ctx, 0x08A98A70u, {fp + 0x2Cu});
-    const u32 initial = word(rt, fp + 0x2Cu);
-    if (result != fp + 0x2Cu) (void)call_full(rt, ctx, 0x08A5BAD8u, {result, initial});
-
-    const u32 ids = fp + 0x30u;
-    const s32 listed = signed_of(call_full(rt, ctx, kWaitList, {ids, 0x40u, fp + 0x28u}).v0);
-    u32 count = word(rt, fp + 0x28u);
-    if (listed >= 0) {
-        put(rt, fp + 0xD8u, (count - 1u) << 2);
-        (void)frame.alloca_bytes((count - 1u) << 2, 0x22u, 4u);
-        const u32 names = ctx.gpr[29];
-        if (count - 1u != 0xFFFFFFFFu) {
-            u32 name = names;
-            u32 built = 0u;
-            do {
-                (void)call_full(rt, ctx, 0x08A6BA44u, {name});
-                ++built;
-                name += 4u;
-            } while (count != built);
-            count = word(rt, fp + 0x28u);
-        }
-
-        bool failed = false;
-        if (signed_of(count) > 0) {
-            u32 id = ids;
-            u32 name = names;
-            put(rt, fp + 0xD0u, 0u);
-            do {
-                put(rt, fp + 0x70u, 0x60u);
-                if (signed_of(call_full(rt, ctx, kReferEntry, {word(rt, id), fp + 0x70u}).v0) < 0) {
-                    failed = true;
-                    break;
-                }
-                const auto store = [&](u32 key, u32 temporary, auto value_of) {
-                    const u32 field = call_full(rt, ctx, 0x08A6BBE8u, {name, key}).v0;
-                    (void)call_full(rt, ctx, 0x08A85B1Cu, {fp + temporary, value_of()});
-                    if (field != fp + temporary)
-                        (void)call_full(rt, ctx, 0x08A5BAD8u, {field, word(rt, fp + temporary)});
-                    (void)call_full(rt, ctx, 0x08A5B9ECu, {fp + temporary});
-                };
-                (void)call_full(rt, ctx, 0x08A6BBE8u, {name, 0x08CAC04Cu});
-                const u32 field_id = ctx.gpr[2];
-                (void)call_full(rt, ctx, 0x08A85B1Cu, {fp + 0x24u, word(rt, id)});
-                if (field_id != fp + 0x24u)
-                    (void)call_full(rt, ctx, 0x08A5BAD8u, {field_id, word(rt, fp + 0x24u)});
-                (void)call_full(rt, ctx, 0x08A5B9ECu, {fp + 0x24u});
-                store(0x08CAC050u, 0x20u, [&] { return sext8(byte_u(rt, fp + 0x74u)); });
-                store(0x08CAC058u, 0x1Cu, [&] { return word(rt, fp + 0x78u); });
-                store(0x08CAC060u, 0x18u, [&] { return word(rt, fp + 0x7Cu); });
-                store(0x08CAC068u, 0x14u, [&] { return word(rt, fp + 0x88u); });
-                store(0x08CAC070u, 0x10u, [&] { return word(rt, fp + 0x8Cu); });
-                store(0x08CAC078u, 0xCu, [&] { return word(rt, fp + 0xA4u); });
-                store(0x08CAC080u, 8u, [&] { return word(rt, fp + 0xA8u); });
-                store(0x08CAC088u, 4u, [&] { return word(rt, fp + 0xACu); });
-
-                u32 list = word(rt, fp + 0x2Cu);
-                if (list == 0u) (void)call_full(rt, ctx, 0x08A5BB7Cu, {0x08CAC044u});
-                list += 0x14u;
-                (void)call_full(rt, ctx, 0x08A76ABCu, {fp + 0u, name});
-                const u32 end = word(rt, list + 4u);
-                if (end == word(rt, list + 8u)) {
-                    (void)call_full(rt, ctx, 0x08B8A03Cu, {list, end, fp + 0u});
-                } else {
-                    u32 cursor = end;
-                    if (cursor != 0u) {
-                        (void)call_full(rt, ctx, 0x08A76ABCu, {cursor, fp + 0u});
-                        cursor = word(rt, list + 4u);
-                    }
-                    put(rt, list + 4u, cursor + 4u);
-                }
-                (void)call_full(rt, ctx, 0x08A5B9ECu, {fp + 0u});
-                const u32 index = word(rt, fp + 0xD0u) + 1u;
-                name += 4u;
-                put(rt, fp + 0xD0u, index);
-                id += 4u;
-                if (!(signed_of(index) < signed_of(word(rt, fp + 0x28u)))) break;
-            } while (true);
-        }
-
-        if (!failed && result != fp + 0x2Cu)
-            (void)call_full(rt, ctx, 0x08A5BAD8u, {result, word(rt, fp + 0x2Cu)});
-        const u32 last = names + word(rt, fp + 0xD8u) + 4u;
-        for (u32 name = last; name != names;) {
-            name -= 4u;
-            (void)call_full(rt, ctx, 0x08A5B9ECu, {name});
-        }
-    }
-    ctx.gpr[29] = fp;
-    (void)call_full(rt, ctx, 0x08A5B9ECu, {fp + 0x2Cu});
-}
-
 constexpr u32 kRingLock = 0x08CF6D34u;
 
 constexpr u32 kPrevious = 0x08D72E2Cu;   // the last TZ text
@@ -350,5 +254,4 @@ void func_08B7E8D8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace walls_c1
 }  // namespace gt::game
 
-GT_DECOMP(0x08A2BDF0u, gt::game::walls_c1::func_08A2BDF0, gt::ReturnKind::Void);
 GT_DECOMP(0x08B7E8D8u, gt::game::walls_c1::func_08B7E8D8, gt::ReturnKind::Word);

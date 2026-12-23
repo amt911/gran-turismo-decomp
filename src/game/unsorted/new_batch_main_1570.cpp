@@ -187,27 +187,6 @@ void find_in_chain(Runtime &rt, AllegrexContext &ctx) {
 void func_089B89B4(Runtime &rt, AllegrexContext &ctx) { find_in_chain(rt, ctx); }
 void func_089B8A10(Runtime &rt, AllegrexContext &ctx) { find_in_chain(rt, ctx); }
 
-// 0x08A61D78 (a0 = self): the table at +0x34; v0 = 0 when none, else (word(self+0x38) - the table's owner word +0x1C) >> 2 (arithmetic),
-// the owner being word(table+0x30); a null owner calls 0x08A5BB7C(0x08CB02A4) first.
-void func_08A61D78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[5] = self;
-    const u32 table = word(rt, self + 0x34u);
-    if (table == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 owner = word(rt, table + 0x30u);
-    const u32 end = word(rt, self + 0x38u);
-    if (owner == 0u) {
-        ctx.gpr[4] = 0x08CB02A4u;
-        call_regs(rt, ctx, 0x08A5BB7Cu);
-    }
-    const u32 base = word(rt, owner + 0x1Cu);
-    ctx.gpr[2] = static_cast<u32>(static_cast<s32>(end - base) >> 2);
-}
-
 // 0x08A9A6A8 (a0 = self, a1 = other): self == other returns self; else 0x08A781D4(self, other), the +0x14 blocks copied by
 // 0x08C2F130 when they differ, then self +0x20 is cleared. v0 = self.
 
@@ -283,7 +262,6 @@ NEW1570(0x0899360Cu, func_0899360C);
 NEW1570(0x08999970u, func_08999970);
 NEW1570(0x089B89B4u, func_089B89B4);
 NEW1570(0x089B8A10u, func_089B8A10);
-NEW1570(0x08A61D78u, func_08A61D78);
 NEW1570(0x08AB8AA0u, func_08AB8AA0);
 NEW1570(0x08AB9448u, func_08AB9448);
 NEW1570(0x08AB97E0u, func_08AB97E0);

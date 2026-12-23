@@ -98,50 +98,6 @@ void float_member(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 assert_obje
     }
 }
 
-// 0x08A394CC (a0 = output, a2 = set flag, a3 = pointer to the source): as float_member at +0x1C, but v0, v1, f0 and a1
-// flow from each callee into the next call and the exit, as in the original.
-void func_08A394CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[7];
-    const bool store = static_cast<s32>(ctx.gpr[6]) > 0;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    const auto invoke = [&rt, &ctx](u32 target, std::initializer_list<u32> arguments,
-                                    std::initializer_list<float> floats = {}) {
-        const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.gpr[5] = result.a1;
-        ctx.fpr[0] = result.f0;
-    };
-    if (store) {
-        invoke(0x08A391F0u, {sp + 8u});
-        const u32 object = word(rt, sp + 8u);
-        if (object == 0u) invoke(0x08A5BB7Cu, {0x08CAD378u});
-        const u32 node = word(rt, source);
-        if (node == 0u) invoke(0x08A5BB7Cu, {0x08CAD34Cu});
-        const u32 vtable = word(rt, node);
-        const u32 target = word(rt, vtable + 0x54u);
-        ctx.gpr[2] = target;
-        ctx.gpr[3] = vtable;
-        invoke(target, {node});
-        put_float(rt, object + 0x1Cu, ctx.fpr[0]);
-        invoke(0x08A5B9ECu, {sp + 8u});
-    } else {
-        invoke(0x08A391F0u, {sp});
-        const u32 object = word(rt, sp);
-        if (object == 0u) invoke(0x08A5BB7Cu, {0x08CAD378u});
-        const float value = float_at(rt, object + 0x1Cu);
-        invoke(0x08A87EECu, {sp + 4u}, {value});
-        // The branch's delay slot loads a1 on both paths, so the release below sees it even without the assignment.
-        const u32 text = word(rt, sp + 4u);
-        ctx.gpr[5] = text;
-        if (out != sp + 4u) invoke(0x08A5BAD8u, {out, text});
-        invoke(0x08A5B9ECu, {sp + 4u});
-        invoke(0x08A5B9ECu, {sp});
-    }
-}
-
 // 0x08A41554 (a0 = object returned and read at +0, a1 = list): walks the list from *(a1+0x38) to the sentinel
 // a1+0x30; for each node builds a temporary from its +0x10 and pushes it into the vector at (*(a0))+0x14.
 
@@ -192,6 +148,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p17::name, gt::ReturnKind::kind)
-NEW541(0x08A394CCu, func_08A394CC, Void);
 } // namespace new_batch_main_541_p17
 } // namespace gt::game

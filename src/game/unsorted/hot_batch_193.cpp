@@ -420,31 +420,6 @@ void func_08A15534(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B344E0 on object+0x124, clears three words at object+0x14 (+0x4, +0x8, +0xC) and calls 0x08B3457C on object+0x124.
 // Finishes with 0x08A5B9EC(sp).
 void func_08A39B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A39AF0u); G[4] = 0x08CAD480u; G[2] = word(rt, frame.at(0u)); G[17] = G[2] + 0x124u; G[16] = G[2] + 0x14u; if (G[2] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[17]; call_here(rt, ctx, 0x08B344E0u); G[4] = G[17]; put(rt, G[16] + 0xCu, 0u); put(rt, G[16] + 4u, 0u); put(rt, G[16] + 8u, 0u); call_here(rt, ctx, 0x08B3457Cu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; }
-// 0x08A59DC4: finds the float slot for a1: a1+0x1C, else the object at a1+0x18 (reported through 0x08A5BB7C when null)
-// plus 0xC. The object at *a2 (if any) gets its method at vtable slot 0x54 called, and the f0 result is stored in the slot.
-// v0 is that object (0 when there is none).
-void func_08A59DC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16, 0u}, {17, 4u}});
-        u32 slot = word(rt, holder + 0x1Cu);
-        if (slot == 0u) {
-            slot = word(rt, holder + 0x18u);
-            ctx.gpr[4] = 0x08CAFA24u;
-            if (slot == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-            slot = word(rt, slot + 0xCu);
-        }
-        const u32 object = word(rt, out);
-        ctx.gpr[2] = object;
-        ctx.gpr[4] = object;
-        if (object != 0u) {
-            call_here(rt, ctx, word(rt, word(rt, object) + 0x54u));
-            put_float(rt, slot, ctx.fpr[0]);
-        }
-    }
-}
 // 0x08AAD510: 0x08AACE40(self, 0), 0x08B28DC4(self+0x84) and 0x08C345A8(self+0x68, word at self+0x70). When self is set
 // and differs from self+0x68, 26 backwards steps of 4 bytes from self+0x64 each call 0x08A69D68.
 void func_08AAD510(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[5] = 0u; G[17] = G[4]; call_here(rt, ctx, 0x08AACE40u); G[16] = G[17] + 0x68u; G[4] = G[17] + 0x84u; call_here(rt, ctx, 0x08B28DC4u); G[5] = word(rt, G[16] + 8u); G[4] = G[16]; call_here(rt, ctx, 0x08C345A8u); if (G[17] != 0u && G[17] != G[16]) { G[17] = 0x1Au; G[16] -= 4u; do { G[17] -= 1u; G[4] = G[16]; call_here(rt, ctx, 0x08A69D68u); G[16] -= 4u; } while (G[17] != 0u); } } G[16] = s0; G[17] = s1; }
@@ -846,7 +821,6 @@ HOT193(0x0896B1F0u, func_0896B1F0, Word);
 // HOT193(0x089E63F0u, func_089E63F0, Word);  // no comparable synthetic case yet
 HOT193(0x08A15534u, func_08A15534, Word);
 // HOT193(0x08A39B70u, func_08A39B70, Word);  // no comparable synthetic case yet
-HOT193(0x08A59DC4u, func_08A59DC4, Word);
 // HOT193(0x08AAD510u, func_08AAD510, Word);  // no comparable synthetic case yet
 HOT193(0x08ABAD70u, func_08ABAD70, Word);
 // HOT193(0x08AC38ACu, func_08AC38AC, Word);  // no comparable synthetic case yet

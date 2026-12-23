@@ -813,32 +813,6 @@ inline void fill_insert_grow(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     put(rt, vector + 4u, last);
     put(rt, vector, block);
 }
-// func_08A2982C(self): a script class registers its methods. A string from D_08CABA2C (func_08A69B3C(sp, ..)) is made; a 0x38-byte block (func_08A5BC20(0x38, 4)) is built by func_08A7E914(block, sp) and stored at sp[4], func_08A76AB4(self, sp + 4) takes it and func_08A69D68(sp) releases the string; then for each of nine (name, handler) pairs
-// func_08B86FB0(self[0], name, handler) runs (a zero self[0] first calls func_08A5BB7C(D_08CABA44), which returns at once). v0 = self.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CABA44u});`
-void func_08A2982C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_set(rt, ctx, 0x08A69B3Cu, {frame.at(0u), 0x08CABA2Cu});
-    const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    (void)call_set(rt, ctx, 0x08A7E914u, {block, frame.at(0u)});
-    put(rt, frame.at(4u), block);  // the delay slot of the next jal
-    (void)call_set(rt, ctx, 0x08A76AB4u, {self, frame.at(4u)});
-    (void)call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    struct Pair {
-        std::uint32_t name, handler;
-    };
-    static constexpr Pair kPairs[9] = {{0x08CABA4Cu, 0x08A29A4Cu}, {0x08CABA64u, 0x08A29A94u}, {0x08CABA6Cu, 0x08A29AD8u}, {0x08CABA74u, 0x08A29730u}, {0x08CABA8Cu, 0x08A29FD8u},
-                                       {0x08CABAA4u, 0x08A29C9Cu}, {0x08CABAB4u, 0x08A29BECu}, {0x08CABAC4u, 0x08A29780u}, {0x08CABAE0u, 0x08A29B1Cu}};
-    for (const Pair &pair : kPairs) {
-        const std::uint32_t target = word(rt, self);
-        ctx.gpr[5] = 0x08CB0000u;  // the delay slot of the bnez
-        if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CABA44u});
-        (void)call_set(rt, ctx, 0x08B86FB0u, {target, pair.name, pair.handler});
-    }
-    ctx.gpr[2] = self;
-}
-
 // func_08BD5870(self, source): a constructor from a counted pointer. self[0] = D_08CC5488 (0x08CC5488); self[4] / self[8] = source[0] / source[4] (a non-zero source[4] gets its counter at +4 incremented), self[0xC] / self[0x10] = source[8] / source[0xC] (counted the same way), self[0x14] / self[0x18] = 0; then the sub-objects of self are built from five-word values made by func_089099F4(&v, 0)
 // (each value copied through a second five-word temporary): func_08BD3F30(self + 0x1C, 0, -1, sp + 7, &copy, 0), func_08BD3650(self + 0x48 / 0x64 / 0x80, 0, -1, sp + 6 / 5 / 4, -1, 0), func_08BD3F30(self + 0x9C, ..., sp + 3, ...), func_08BD3650(self + 0xC8, ..., sp + 2), func_08BD3F30(self + 0xE4, ..., sp + 1, ...) and func_08BD3F30(self + 0x110, ..., sp, ...);
 // self[0x158] (byte) and the seven words self[0x13C..0x154] = 0. v0 = the last call's answer.
@@ -1708,7 +1682,6 @@ HOT94(0x08BF4CF0u, func_08BF4CF0, Word);
 HOT94(0x08C16984u, func_08C16984, Word);
 HOT94(0x08C0CECCu, func_08C0CECC, Word);
 HOT94(0x089DDA80u, func_089DDA80, Word);
-HOT94(0x08A2982Cu, func_08A2982C, Word);
 HOT94(0x08BD5870u, func_08BD5870, Word);
 HOT94(0x08C3D298u, func_08C3D298, Word);
 HOT94(0x08C4DA5Cu, func_08C4DA5C, Word);

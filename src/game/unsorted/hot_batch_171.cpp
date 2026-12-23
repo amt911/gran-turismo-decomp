@@ -188,16 +188,10 @@ void func_08A04FB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08A04FD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     indexed_slot(rt, ctx, 96u, 0x40u);
 }
-void func_08A3412C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x14u); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08B2E224u); }
-void func_08A3A7C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08ABCCA0u); }
-void func_08A4F750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 8u); G[6] = load16(G[5] + 2u); G[3] = load16(G[4] + 0x12u); G[2] = G[2] + G[6] * G[3]; }
-void func_08A503C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0xCu); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08A50FCCu); }
-void func_08A5B9D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x0u); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08A5B970u); }
 void func_08A6A220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x0u); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08A69D3Cu); }
 void func_08ABFBA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x58u); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08B221B4u); }
 void func_08ABFBBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x58u); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08B2235Cu); }
 void func_08AFC88C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x4Cu); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08AFC7C8u); }
-void func_08A503E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0xCu); G[4] = G[2]; if (G[2] == 0u) return; jump(ctx, 0x08A50F50u); }
 void func_08A72EC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call(rt, ctx, 0x08B71CE0u, {static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(half_at(rt, ctx.gpr[4] + 0x14u))))});
@@ -345,16 +339,10 @@ HOT171(0x089D8410u, func_089D8410, Float);
 HOT171(0x089F0B0Cu, func_089F0B0C, Word);
 HOT171(0x08A04FB4u, func_08A04FB4, Word);
 HOT171(0x08A04FD0u, func_08A04FD0, Word);
-HOT171(0x08A3412Cu, func_08A3412C, Word);
-HOT171(0x08A3A7C8u, func_08A3A7C8, Word);
-HOT171(0x08A4F750u, func_08A4F750, Word);
-HOT171(0x08A503C8u, func_08A503C8, Word);
-HOT171(0x08A5B9D0u, func_08A5B9D0, Word);
 HOT171(0x08A6A220u, func_08A6A220, Word);
 HOT171(0x08ABFBA0u, func_08ABFBA0, Word);
 HOT171(0x08ABFBBCu, func_08ABFBBC, Word);
 HOT171(0x08AFC88Cu, func_08AFC88C, Word);
-HOT171(0x08A503E4u, func_08A503E4, Word);
 HOT171(0x08A72EC8u, func_08A72EC8, Word);
 HOT171(0x08A878A4u, func_08A878A4, Float);
 HOT171(0x08A87968u, func_08A87968, Float);

@@ -1384,19 +1384,6 @@ void func_08A94928(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = address;
 }
 
-// Consumes the flag at +0x5D and forwards to the member at +0x30.
-void func_08A50F50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = rt.memory().load8(self + 0x5Du);
-    ctx.gpr[2] = flag;
-    ctx.gpr[3] = self;
-    ctx.gpr[4] = self + 0x30u;
-    if (flag != 0u) {
-        rt.memory().store8(self + 0x5Du, 0u);
-        gt::tail_call(ctx, 0x08B28C74u, {});
-    }
-}
-
 // One of two global words, chosen by the flag at +0x58.
 void func_08A530B8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load8(ctx.gpr[4] + 0x58u) != 0u ? word(rt, 0x08CDF7C4u) : word(rt, 0x08CDF7C8u);
@@ -1940,7 +1927,6 @@ SHAPE6(0x08A24A2Cu, func_08A24A2C, Word);
 SHAPE6(0x08A24AE4u, func_08A24AE4, Word);
 SHAPE6(0x08A445F4u, func_08A445F4, Word);
 SHAPE6(0x08A94928u, func_08A94928, Word);
-SHAPE6(0x08A50F50u, func_08A50F50, Word);
 SHAPE6(0x08A530B8u, func_08A530B8, Word);
 SHAPE6(0x08A5B8C0u, func_08A5B8C0, Word);
 SHAPE6(0x08A9E190u, func_08A9E190, DoubleWord);

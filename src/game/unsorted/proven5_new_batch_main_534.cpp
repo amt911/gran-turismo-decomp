@@ -151,24 +151,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // builds the value object at frame +0 (message 0x08CA9A6C) that func_08A14374 gets with the flag, then it is
 // destroyed.
 
-// 0x08A33BD4(target): func_08A33604 builds the temporary at frame +4 (message 0x08CACCEC), func_08B1B668 of its
-// word + 0x14 answers a 64-bit pair that func_08A83160 turns into the value object at frame +0 (with the a1 the
-// destroyed temporary's call left) for the target.
-void func_08A33BD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x08A33604u, {temporary, a1});
-    const u32 value = word(rt, temporary);
-    ctx.gpr[4] = 0x08CACCECu;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08CACCECu});
-    const GuestResult produced = call_keep(rt, ctx, 0x08B1B668u, {value + 0x14u});
-    const GuestResult destroyed = call_keep(rt, ctx, kDestroy, {temporary});
-    call(rt, ctx, 0x08A83160u, {frame.at(0u), destroyed.a1, produced.v0, produced.v1});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
 // 0x08A3AC40(hole, argument, count, holder): with count > 0 the holder's object (a null one reported as 0x08CAD518)
 // answers its virtual slot 0x54 in f0, otherwise the value is 0.0. func_08A3A9D0 builds the value object at frame +0
 // (message 0x08CAD544) that func_08A3A4CC gets with f12 = the value; then it is destroyed.
@@ -249,4 +231,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p5::name, gt::ReturnKind::kind)
-NEW534(0x08A33BD4u, func_08A33BD4, Word);

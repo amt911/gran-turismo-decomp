@@ -111,38 +111,6 @@ void func_0895BFC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = entry_w;
 }
 
-// func_08A430A8(this, a1, source): with *source == 0 the answer is func_08C1C5E0(this + 0x2C). Otherwise a temporary string (frame + 0xC, constructed by func_08B88F44) and a second object
-// (frame + 0x10, func_08A40C24(&it, source)) feed func_08C1C1A8(this + 0x2C, &string); the answer (v0, and the low byte of v1) is kept in the frame, the second object is destroyed
-// (func_08A5B9EC) and the temporary string releases its representation unless it is the shared empty one (func_08B60804(data - 4, -1) <= 0 frees it with func_08B8542C).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a zero *source (the `bnez` not taken: func_08C1C5E0(this + 0x2C) and the epilogue), the shared empty string (the `beq` to the end), and a release that frees the string (func_08B60804 answering 0 or less: func_08B8542C(rep, &frame)).
-void func_08A430A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const std::uint32_t text = frame.at(0xCu), object = frame.at(0x10u), list = self + 0x2Cu;
-    ctx.gpr[4] = text;
-    if (word(rt, source) == 0u) {
-        (void)call_keep(rt, ctx, 0x08C1C5E0u, {list});
-        return;
-    }
-    (void)call_keep(rt, ctx, 0x08B88F44u, {text});
-    (void)call_keep(rt, ctx, 0x08A40C24u, {object, source});
-    (void)call_keep(rt, ctx, 0x08C1C1A8u, {list, text});
-    const std::uint32_t low = ctx.gpr[2], high = ctx.gpr[3];
-    put(rt, frame.at(0x24u), high);
-    put(rt, frame.at(4u), low);
-    rt.memory().store8(frame.at(8u), rt.memory().load8(frame.at(0x24u)));
-    put(rt, frame.at(0x20u), low);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {object});
-    const std::uint32_t chars = word(rt, text);
-    const std::uint32_t rep = chars - 0xCu;
-    ctx.gpr[2] = kStringEmpty;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (rep == kStringEmpty) return;
-    const std::uint32_t count = call_keep(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu});
-    if (static_cast<std::int32_t>(count) > 0) return;
-    (void)call_keep(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
-}
-
 // func_08C21C84(this, object): func_08A76AA0(&a); the owner of the object's table [[object + 0x34] + 0x30] must exist (none: func_08A5BB7C(D_08CB02A4)); when its word +0x34 is 7 or more and
 // func_08A6158C(object) answers something other than &a, func_08A5BAD8(&a, *answer) copies it. func_08A61624(object) answers s0; func_08A76ABC(&b, &a), func_08C203C8(s0, this + 8, &b) and the
 // destructors func_08A5B9EC(&b) / func_08A5B9EC(&a) follow.
@@ -1177,7 +1145,6 @@ void func_08C1CFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (no compared case changed memory (every case left at the inactive byte), so the gate cannot see its stores): HOT82(0x08B44B24u, func_08B44B24, Word);
 HOT82(0x08C20838u, func_08C20838, Word);
 HOT82(0x0895BFC4u, func_0895BFC4, Word);
-HOT82(0x08A430A8u, func_08A430A8, Word);
 // Not registered (every compared case stopped at the sceIoRead import (not comparable)): HOT82(0x08B33E50u, func_08B33E50, Word);
 HOT82(0x08C21C84u, func_08C21C84, Word);
 HOT82(0x08B661E8u, func_08B661E8, Float);

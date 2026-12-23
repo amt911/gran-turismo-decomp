@@ -534,7 +534,6 @@ void func_08A37D94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B1EDE0u, {self + 0x14u, 0x12345678u});
 }
-void func_08A38BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[2] = float_at(rt, G[4] + 0x14u); ctx.fpr[0] = float_at(rt, G[4] + 0x18u); G[1] = 0x3F800000u; ctx.fpr[1] = 1.0f; const bool empty = ctx.fpr[0] <= ctx.fpr[2]; ctx.fpr[3] = ctx.fpr[0] - ctx.fpr[2]; if (!empty) { ctx.fpr[1] = float_at(rt, G[4] + 0x1Cu); ctx.fpr[0] = float_at(rt, G[4] + 0x20u); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[1]; ctx.fpr[0] = ctx.fpr[0] - ctx.fpr[2]; ctx.fpr[1] = ctx.fpr[0] / ctx.fpr[3]; } ctx.fpr[0] = ctx.fpr[1]; }
 void func_08A3EA24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -1018,7 +1017,6 @@ HOT180(0x08A1804Cu, func_08A1804C, Word);
 HOT180(0x08A20A68u, func_08A20A68, Word);
 HOT180(0x08A35088u, func_08A35088, Word);
 HOT180(0x08A37D94u, func_08A37D94, Word);
-HOT180(0x08A38BE0u, func_08A38BE0, Float);
 HOT180(0x08A3EA24u, func_08A3EA24, Word);
 HOT180(0x08A3EADCu, func_08A3EADC, Word);
 HOT180(0x08A44460u, func_08A44460, Word);

@@ -515,20 +515,6 @@ void func_08A31880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x18u, 0u);
     put(rt, self + 0x14u, 0u);
 }
-// Tail call. When the pointer at +0x14 of a0 is null, first calls 08A341A4 on a0; then tail-calls 08B2E214 with the pointer at +0x14 as a0.
-void func_08A3420C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (word(rt, self + 0x14u) == 0u) {
-            call_here(rt, ctx, 0x08A341A4u);
-        }
-        const u32 target = word(rt, self + 0x14u);
-        G[2] = target;
-        G[4] = target;
-    }
-    jump(ctx, 0x08B2E214u);
-}
 void func_08A4D764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x58u) & 0x200u; if (G[2] == 0u) return; ctx.fpr[12] = float_at(rt, G[4] + 0x68u); G[1] = 0x41600000u; ctx.fpr[0] = 14.0f; ctx.fpr[1] = float_at(rt, G[4] + 0x24u); ctx.fpr[12] = ctx.fpr[12] + ctx.fpr[0]; put(rt, G[4] + 0x28u, 0u); ctx.fpr[12] = psp_mul(ctx.fpr[12], ctx.fpr[1]); jump(ctx, 0x08A4CF24u); }
 // Calls 08A5B828 on self, then sets self's vtable to 08CD3C58 and clears the words at +0x0C and +0x10.
 void func_08A76B04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1121,7 +1107,6 @@ HOT179(0x089CFC94u, func_089CFC94, Float);
 HOT179(0x08A12AE0u, func_08A12AE0, Word);
 HOT179(0x08A26D68u, func_08A26D68, Word);
 HOT179(0x08A31880u, func_08A31880, Word);
-HOT179(0x08A3420Cu, func_08A3420C, Word);
 HOT179(0x08A4D764u, func_08A4D764, Word);
 HOT179(0x08A76B04u, func_08A76B04, Word);
 HOT179(0x08AA1EACu, func_08AA1EAC, Word);

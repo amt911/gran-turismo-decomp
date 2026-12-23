@@ -541,32 +541,6 @@ void func_08A3FA58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08A3F76C(frame +4, a1) first. The object at frame +4 (0x08A5BB7C with 0x08CADA50 when null) gives 0x08A6D2D4(frame +0,
 // object + 0x108); frame +0 is stored into self with 0x08A5BAD8 unless it is self; both slots are released with 0x08A5B9EC.
 void func_08A3FC30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[17] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x08A3F76Cu); G[4] = 0x08CADA50u; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = frame.at(0u); G[5] = G[16] + 0x108u; call_here(rt, ctx, 0x08A6D2D4u); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Lower-bound search over the table at self+0xC (10-byte records, signed halfword key at +0; count = the byte at +7) for key a1:
-// low = 0 and high = count - 1 (the search runs only when high > 0). v0 = the record at low when its key equals a1, else 0.
-void func_08A4DC8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 table = word(rt, self + 0xCu);
-    s32 low = 0;
-    s32 high = static_cast<s32>(sext(load8(self + 7u), 8)) - 1;
-    if (high > 0) {
-        do {
-            const u32 sum = static_cast<u32>(low) + static_cast<u32>(high);
-            const s32 middle = static_cast<s32>(sra(sum + (sum >> 31u), 1u));
-            const s32 record_key = static_cast<s32>(sext(load16(table + static_cast<u32>(middle) * 10u), 16));
-            if (record_key < static_cast<s32>(key)) {
-                low = middle + 1;
-            } else {
-                high = middle;
-            }
-        } while (low < high);
-    }
-    const u32 record = table + static_cast<u32>(low) * 10u;
-    const u32 difference = sext(load16(record), 16u) ^ key;
-    ctx.gpr[2] = difference == 0u ? record : 0u;
-    ctx.gpr[3] = difference;
-    ctx.gpr[4] = table;
-}
 // Virtual call on the object whose pointer is in the fourth argument's slot (vtable +0x4C; 0x08CB00F8 when null) with the
 // result added to self's word at +0x14: 0x08A5FA8C(frame +0, that sum). The scratch goes to a1 through 0x08A5BAD8 unless it is a1.
 void func_08A5FCE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = word(rt, G[4] + 0x14u); G[4] = 0x08CB00F8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] + G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5FA8Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -916,7 +890,6 @@ HOT197(0x08A2F530u, func_08A2F530, Word);
 // HOT197(0x08A3F9D8u, func_08A3F9D8, Word);  // no comparable synthetic case yet
 // HOT197(0x08A3FA58u, func_08A3FA58, Word);  // no comparable synthetic case yet
 // HOT197(0x08A3FC30u, func_08A3FC30, Word);  // no comparable synthetic case yet
-HOT197(0x08A4DC8Cu, func_08A4DC8C, Word);
 // HOT197(0x08A5FCE8u, func_08A5FCE8, Word);  // no comparable synthetic case yet
 // HOT197(0x08A5FD68u, func_08A5FD68, Word);  // no comparable synthetic case yet
 // HOT197(0x08A601ECu, func_08A601EC, Word);  // no comparable synthetic case yet

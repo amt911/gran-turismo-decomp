@@ -684,20 +684,6 @@ void func_08A25C7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_args(rt, ctx, 0x08A85B1Cu, {frame.at(0u), whole});
     assign_string_and_release(rt, ctx, destination, frame.at(0u));
 }
-void func_08A2F3FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = call_args(rt, ctx, 0x08B099C8u, {word(rt, 0x08CF6648u)});
-    ctx.gpr[5] = 0x08CF6ED8u;
-    if (owner != 0u) {
-        call_args(rt, ctx, 0x08A31D60u, {owner});
-        call_args(rt, ctx, 0x08A32174u, {frame.at(4u)});
-        assign_string_and_release(rt, ctx, destination, frame.at(4u));
-    } else {
-        call_args(rt, ctx, 0x08A76AACu, {frame.at(0u)});
-        assign_string_and_release(rt, ctx, destination, frame.at(0u));
-    }
-}
 // Calls the function at +0x14 of the record a1 with its 16-bit tag (+0x1A) and a2 = 4, then 0x08B85EB8 and 0x08A6D2D4 on a
 // temporary pair; the temporary's block is released (0x08B60804, and 0x08B8542C when that answers <= 0) unless it is the static
 // sentinel 0x08D74FD0. Answers a0 (the owner).
@@ -836,7 +822,6 @@ HOT203(0x08949B04u, func_08949B04, Float);
 // HOT203(0x089FD794u, func_089FD794, Word);  // no comparable synthetic case yet
 // HOT203(0x08A028F4u, func_08A028F4, Word);  // no comparable synthetic case yet
 HOT203(0x08A25C7Cu, func_08A25C7C, Word);
-HOT203(0x08A2F3FCu, func_08A2F3FC, Word);
 // HOT203(0x08A4064Cu, func_08A4064C, Word);  // no comparable synthetic case yet
 // HOT203(0x08A5767Cu, func_08A5767C, Word);  // no comparable synthetic case yet
 // HOT203(0x08A5E164u, func_08A5E164, Word);  // no comparable synthetic case yet

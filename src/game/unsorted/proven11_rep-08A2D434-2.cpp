@@ -460,32 +460,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 // (func_08B34B2C) before it is compared-and-set to 1; func_08B7C830 copies 0x1F bytes of the cell into +0x18D;
 // unlock (func_08B34B24), func_08B28C74 on +0xD8, and the work continues in the tail call func_08B28C44(object + 0xAC).
 
-// 0x08A2D434 (a0 = object, a1 = a value): func_08B0979C(a0), func_08A2D338(sp, a1) builds a handle at sp (checked
-// against 0x08CAC2A8), func_08A2D1B8 reads its object, func_08B0A034 combines it with the first answer,
-// func_08A97A6C stores the result in a record at sp+4; the output is released when it is not sp+4, then the record and
-// the handle are destroyed. v0 = the last destruction's answer.
-void func_08A2D434(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    // Exact `addiu $sp, $sp, -0x30`: GuestFrame rounds sp down to 16 bytes, which moves the frame when the caller's
-    // sp is 8 mod 16 and changes the a0 that func_08A2D338 receives (the first call that gets the frame address).
-    const u32 saved_sp = ctx.gpr[29];
-    ctx.gpr[29] = saved_sp - 0x30u;
-    const u32 handle = ctx.gpr[29];
-    const u32 record = handle + 4u;
-    const u32 resolved = call_set(rt, ctx, 0x08B0979Cu, {self, value});
-    call_set(rt, ctx, 0x08A2D338u, {handle, value});
-    const u32 holder = word(rt, handle);
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAC2A8u});
-    const u32 inner = call_set(rt, ctx, 0x08A2D1B8u, {holder});
-    const u32 built = call_set(rt, ctx, 0x08B0A034u, {resolved, inner});
-    call_set(rt, ctx, 0x08A97A6Cu, {record, built});
-    if (self != record) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, record)});
-    call_set(rt, ctx, 0x08A5B9ECu, {record});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {handle});
-    ctx.gpr[29] = saved_sp;
-}
-
 // 0x08A9AF28 (a0 = a vector at +0x14, a1 = a wanted count): round the capacity up from 1 by doubling until it covers
 // a1 + 1, then grow the vector: func_08B85798 moves the elements (capacity >= count) or func_08B85F30 grows it
 // (capacity < count). The temporary from func_08A76AA0 is destroyed; v0 = that destruction's answer.
@@ -567,4 +541,3 @@ void func_08A2D434(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_13_p11::name, gt::ReturnKind::kind)
-NEW13(0x08A2D434u, func_08A2D434, Word);

@@ -347,9 +347,6 @@ void func_08A0AD70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_with_member(rt, ctx, 0x089F9ED4u, 0x10u);
 }
 void func_08A61714(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; call_here(rt, ctx, 0x08AA64DCu); put(rt, G[16] + 8u, G[2]); } G[16] = s0; }
-void func_08A644FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store8(G[4] + 4u, G[5]); G[2] = G[4]; G[5] = word(rt, G[4] + 4u); G[3] = 0x08CD2868u; put(rt, G[4], G[3]); G[5] &= 0xFFu; G[4] += 8u; put(rt, G[2] + 4u, G[5]); G[5] = G[6]; jump(ctx, 0x08A6972Cu); }
-// func_08A644FC with other constants:
-void func_08A64528(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store8(G[4] + 4u, G[5]); G[2] = G[4]; G[5] = word(rt, G[4] + 4u); G[3] = 0x08CD2868u; put(rt, G[4], G[3]); G[5] &= 0xFFu; G[4] += 8u; put(rt, G[2] + 4u, G[5]); G[5] = G[6]; jump(ctx, 0x08A6972Cu); }
 void func_08A677E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 tag = tag_byte(rt, self, 0x2Bu);
@@ -675,8 +672,6 @@ HOT175(0x0896147Cu, func_0896147C, Word);
 HOT175(0x089CDFC4u, func_089CDFC4, Word);
 HOT175(0x08A0AD70u, func_08A0AD70, Word);
 // HOT175(0x08A61714u, func_08A61714, Word);  // no comparable synthetic case yet
-HOT175(0x08A644FCu, func_08A644FC, Word);
-HOT175(0x08A64528u, func_08A64528, Word);
 HOT175(0x08A677E4u, func_08A677E4, Word);
 HOT175(0x08A677B8u, func_08A677B8, Word);
 HOT175(0x08A685F4u, func_08A685F4, Word);

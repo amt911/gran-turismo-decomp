@@ -1061,33 +1061,6 @@ void func_08A320C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(4u), word(rt, 0x08D77158u));
     call_set(rt, ctx, 0x08A76AB4u, {destination, frame.at(4u)});
 }
-// 0x08A38C1C (a0 = the object): the float 0x08A38BE0 answers is stored in the object's +0xD4 (nudged by 0x3A83126F when it equals the
-// stored one); 0x08B29034 gets the object's +0x24 with that value clamped to 1.0 above and 0.3 (0.01 below 1.0) as the second float;
-// the answer is the object's float +0x2C.
-void func_08A38C1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = G[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    call_here(rt, ctx, 0x08A38BE0u);
-    float value = ctx.fpr[0];
-    if (value == float_at(rt, object + 0xD4u)) {
-        value = value + std::bit_cast<float>(0x3A83126Fu);
-    } else {
-        put_float(rt, object + 0xD4u, value);
-    }
-    float shown = value;
-    float scale = std::bit_cast<float>(0x3E99999Au);
-    if (1.0f < value) {
-        shown = 1.0f;
-    } else if (value < 1.0f) {
-        scale = std::bit_cast<float>(0x3C23D70Au);
-    }
-    ctx.fpr[12] = shown;
-    ctx.fpr[13] = scale;
-    ctx.gpr[4] = object + 0x24u;
-    call_here(rt, ctx, 0x08B29034u);
-    ctx.fpr[0] = float_at(rt, object + 0x2Cu);
-}
 // 0x08A411A8 (a0 = a list, a1 = a slot holding an object, a2 = a value): the object's method at +0x3C answers an index. When the index is
 // not below zero and is below the list's count ((word +0x18 - word +0x14) / 4), the element at the index goes with the value to 0x08A40E90;
 // when that element is not the frame slot, 0x08A5BAD8 takes the slot's word too; 0x08A5B9EC then releases the slot. Otherwise v0 is the list's
@@ -1499,7 +1472,6 @@ HOT209(0x089A33F0u, func_089A33F0, Word);
 HOT209(0x08A29BECu, func_08A29BEC, Word);
 HOT209(0x08A32174u, func_08A32174, Word);
 HOT209(0x08A320C4u, func_08A320C4, Word);
-HOT209(0x08A38C1Cu, func_08A38C1C, Float);
 // HOT209(0x08A411A8u, func_08A411A8, Word);  // no comparable synthetic case yet
 // HOT209(0x08A5E7BCu, func_08A5E7BC, Word);  // no comparable synthetic case yet
 // HOT209(0x08A5E86Cu, func_08A5E86C, Word);  // no comparable synthetic case yet

@@ -591,35 +591,6 @@ void func_088A61A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, data + 0x1CACu, ctx.fpr[0]);
 }
 
-// func_08A2811C(target): a 64-bit value chosen by the name func_08ABD974() answers (asked again for each test, compared
-// by func_08B35FD8): 0x004694A0 for 0x08CAB898, 0x004694B7 for 0x08CAB89C, 0x004694A5 for 0x08CAB8A0, otherwise
-// func_08B702B4(func_08ABD724(), 0x3B) (64-bit); func_08A5DEE8(temp, value) builds a value object that goes to target.
-void func_08A2811C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t temporary = frame.at(0u);
-    constexpr std::uint32_t kNames[3] = {0x08CAB898u, 0x08CAB89Cu, 0x08CAB8A0u};
-    constexpr std::uint32_t kValues[3] = {0x004694A0u, 0x004694B7u, 0x004694A5u};
-    std::uint32_t low = 0u;
-    std::uint32_t high = 0u;
-    bool found = false;
-    for (std::uint32_t index = 0u; index < 3u && !found; ++index) {
-        const std::uint32_t name = call_set(rt, ctx, 0x08ABD974u, {});
-        ctx.gpr[5] = kNames[index];
-        if (call_set(rt, ctx, 0x08B35FD8u, {name, kNames[index]}) == 0u) {
-            low = kValues[index];
-            found = true;
-        }
-    }
-    if (!found) {
-        const std::uint32_t seconds = call_set(rt, ctx, 0x08ABD724u, {});
-        low = call_set(rt, ctx, 0x08B702B4u, {seconds, ctx.gpr[3], 0x3Bu, 0u});
-        high = ctx.gpr[3];
-    }
-    call_set(rt, ctx, 0x08A5DEE8u, {temporary, ctx.gpr[5], low, high});
-    keep_temporary(rt, ctx, target, temporary);
-}
-
 // func_08C4624C(out, q, v) (a leaf): out->xyz = v->xyz rotated by the quaternion q (x, y, z, w), written as 2 x the products
 // with the (0.5 - ...) matrix terms in the asm's order; out->+0xC = v->+0xC.
 void func_08C4624C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -891,7 +862,6 @@ HOT110(0x089547A0u, func_089547A0, Word);
 // HOT110(0x08B0E6B0u, func_08B0E6B0, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08B327ACu, func_08B327AC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x088A61A4u, func_088A61A4, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT110(0x08A2811Cu, func_08A2811C, Word);
 HOT110(0x08C4624Cu, func_08C4624C, Word);
 // HOT110(0x088692E8u, func_088692E8, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x0885F46Cu, func_0885F46C, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

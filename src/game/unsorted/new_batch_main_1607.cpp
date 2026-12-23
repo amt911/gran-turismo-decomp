@@ -181,22 +181,6 @@ void func_08AC735C(Runtime &rt, AllegrexContext &ctx) { call_then_tail_call(rt, 
 
 // 0x08B2DE6C: 0x08B2E05C(a0); its v0 and v1 are stored at the globals 0x08D68D68 and 0x08D68D6C; a0 = 0x00090000 after.
 
-// 0x08A66AD0 (a0 = object): tag byte +4 = 0x22, vtable 0x08CD2DE0 at +0 (v0 and v1 = object), then the word +4 is
-// reloaded with its upper 24 bits cleared (`ins a2, zero, 8, 24`) and stored back (in the jump's delay slot); the
-// tail call goes to func_08A6972C with a0 = object + 8.
-void func_08A66AD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    rt.memory().store8(self + 0x4u, static_cast<std::uint8_t>(0x22u));
-    ctx.gpr[2] = 0x08CD2DE0u;
-    put(rt, self, 0x08CD2DE0u);
-    ctx.gpr[3] = self;
-    const u32 cleared = static_cast<std::uint8_t>(word(rt, self + 0x4u));
-    ctx.gpr[6] = cleared;
-    ctx.gpr[4] = self + 0x8u;
-    put(rt, self + 0x4u, cleared);
-    tail_call(ctx, 0x08A6972Cu, {self + 0x8u});
-}
-
 } // namespace
 } // namespace new_batch_main_1607
 } // namespace gt::game
@@ -220,4 +204,3 @@ NEWM(0x088A63F4u, func_088A63F4, Word);
 NEWM(0x08AA60ACu, func_08AA60AC, Word);
 NEWM(0x08AA60FCu, func_08AA60FC, Word);
 NEWM(0x08AC735Cu, func_08AC735C, Word);
-NEWM(0x08A66AD0u, func_08A66AD0, Word);

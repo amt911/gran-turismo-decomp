@@ -119,40 +119,6 @@ void func_089EB580(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// func_08A25498(self): the script module "MUnit" (D_08CAAFCC) registers its 28 methods, as func_08A2982C does: a string
-// from D_08CAAFCC (func_08A69B3C(sp, ..)), a 0x38-byte block (func_08A5BC20(0x38, 4)) built by func_08A7E914(block,
-// sp) and stored at sp[4], func_08A76AB4(self, sp + 4) takes it and func_08A69D68(sp) releases the string; then each
-// (name, handler) pair, from "GetCourseLengthString" to "GetUnitKeywordOfCourseHeight", goes to
-// func_08B86FB0(self[0], name, handler) (a zero self[0] first calls func_08A5BB7C("HModule")). v0 = self.
-void func_08A25498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_set(rt, ctx, 0x08A69B3Cu, {frame.at(0u), 0x08CAAFCCu});
-    const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    (void)call_set(rt, ctx, 0x08A7E914u, {block, frame.at(0u)});
-    put(rt, frame.at(4u), block);  // the delay slot of the next jal
-    (void)call_set(rt, ctx, 0x08A76AB4u, {self, frame.at(4u)});
-    (void)call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    struct Pair {
-        std::uint32_t name, handler;
-    };
-    static constexpr Pair kPairs[28] = {
-        {0x08CAAFDCu, 0x08A26940u}, {0x08CAAFF4u, 0x08A26744u}, {0x08CAB00Cu, 0x08A265F8u}, {0x08CAB020u, 0x08A25428u},
-        {0x08CAB038u, 0x08A25A48u}, {0x08CAB050u, 0x08A25A9Cu}, {0x08CAB068u, 0x08A26548u}, {0x08CAB07Cu, 0x08A25B54u},
-        {0x08CAB098u, 0x08A252E8u}, {0x08CAB0ACu, 0x08A25B9Cu}, {0x08CAB0C0u, 0x08A26498u}, {0x08CAB0D0u, 0x08A25C34u},
-        {0x08CAB0E8u, 0x08A25338u}, {0x08CAB0F8u, 0x08A25C7Cu}, {0x08CAB10Cu, 0x08A25D14u}, {0x08CAB124u, 0x08A25DA4u},
-        {0x08CAB13Cu, 0x08A25388u}, {0x08CAB14Cu, 0x08A263E8u}, {0x08CAB15Cu, 0x08A26340u}, {0x08CAB16Cu, 0x08A26290u},
-        {0x08CAB17Cu, 0x08A261E0u}, {0x08CAB194u, 0x08A25DECu}, {0x08CAB1B0u, 0x08A253D8u}, {0x08CAB1C8u, 0x08A26124u},
-        {0x08CAB1E4u, 0x08A26068u}, {0x08CAB1FCu, 0x08A25FACu}, {0x08CAB214u, 0x08A25EF0u}, {0x08CAB234u, 0x08A25E34u}};
-    for (const Pair &pair : kPairs) {
-        const std::uint32_t target = word(rt, self);
-        ctx.gpr[5] = 0x08CB0000u;  // the delay slot of the bnez
-        if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAAFD4u});
-        (void)call_set(rt, ctx, 0x08B86FB0u, {target, pair.name, pair.handler});
-    }
-    ctx.gpr[2] = self;
-}
-
 // func_088467D4(out, owner, set, value): a script property of the game condition (literal "MGameCondition"): a record of
 // a kind and three integers, func_08894100 (read) / func_0889410C (write) of func_08845798 on func_088458D0's
 // object. Reading (`set` 0) builds [kind, [v1, v2, v3]] (func_08A98C1C arrays of func_08A85B1C integers; the inner
@@ -235,5 +201,4 @@ void func_088467D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT127(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_127::name, gt::ReturnKind::kind)
 HOT127(0x089EB580u, func_089EB580, Word);
-HOT127(0x08A25498u, func_08A25498, Word);  // parked in batch 127 (0 in the full gate); compared in the fast gate in batch 132
 HOT127(0x088467D4u, func_088467D4, Word);

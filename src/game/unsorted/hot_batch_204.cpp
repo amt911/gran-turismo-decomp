@@ -547,29 +547,6 @@ void func_08A238A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // released with 0x08A5B9EC, then 0x08A83160 takes the stack slot with v0 and v1. Last, 0x08A5BAD8 (when a0 differs from the
 // slot) and 0x08A5B9EC release the slot.
 void func_08A33BD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = frame.at(4u); G[18] = G[4]; G[4] = G[19]; call_here(rt, ctx, 0x08A33604u); G[4] = 0x08CACCECu; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16] + 0x14u; call_here(rt, ctx, 0x08B1B668u); G[16] = G[2]; G[17] = G[3]; G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); G[6] = G[16]; G[7] = G[17]; call_here(rt, ctx, 0x08A83160u); G[4] = G[18]; if (G[18] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-void func_08A3A520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    const float scale = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = word(rt, self + 0x14u);
-    ctx.gpr[2] = owner;
-    if (owner == 0u) return;
-    ctx.fpr[12] = float_at(rt, self + 0x28u);
-    call_here(rt, ctx, 0x08A3A4CCu);
-    const float extent = float_at(rt, self + 0x28u);
-    ctx.fpr[13] = scale;
-    ctx.fpr[12] = extent;
-    ctx.gpr[6] = flag;
-    if (0.0f < extent) {
-        call_args(rt, ctx, 0x08ABCA10u, {word(rt, self + 0x14u), mode, flag});
-    } else {
-        ctx.fpr[12] = scale;
-        call_args(rt, ctx, 0x08ABC958u, {word(rt, self + 0x14u), mode, flag});
-    }
-    put(rt, self + 0x18u, ctx.gpr[2]);
-}
 // 0x08A3AC40: scale (f20) = 0.0, or the result of the method at +0x54 of the object at word(a3) when a2 > 0. 0x08A3A9D0 (a1 as it
 // came in) fills a stack slot with an object, 0x08A3A4CC takes that object with the scale in f12, and 0x08A5B9EC releases the slot.
 // f20 is restored on exit.
@@ -855,7 +832,6 @@ HOT204(0x08A0B1A4u, func_08A0B1A4, Word);
 // HOT204(0x08A14650u, func_08A14650, Word);  // no comparable synthetic case yet
 // HOT204(0x08A238A8u, func_08A238A8, Word);  // no comparable synthetic case yet
 // HOT204(0x08A33BD4u, func_08A33BD4, Word);  // no comparable synthetic case yet
-HOT204(0x08A3A520u, func_08A3A520, Word);
 // HOT204(0x08A3AC40u, func_08A3AC40, Word);  // no comparable synthetic case yet
 // HOT204(0x08A738A8u, func_08A738A8, Word);  // no comparable synthetic case yet
 // HOT204(0x08A83824u, func_08A83824, Word);  // no comparable synthetic case yet
