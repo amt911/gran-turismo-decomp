@@ -590,7 +590,6 @@ void func_08B394E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = v0;
     ctx.gpr[3] = vtable_c;
 }
-void func_08B51508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = load16(G[5]); if (G[3] == 0x3C00u) { G[2] = 3u; return; } if (G[3] < 0x3C01u) { G[2] = G[3] == 0x3Cu ? 2u : 1u; return; } if (G[3] == 0xFEFFu) G[2] = 2u; else if (G[3] == 0xFFFEu) G[2] = 3u; else G[2] = 1u; }
 void func_08B5A270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; call_here(rt, ctx, 0x08B5A018u); G[16] = G[2]; G[7] = G[2]; G[2] = 0xFFu; G[4] = G[17]; G[5] = G[17] + 0x202u; G[6] = 2u; G[3] = 0u; if (G[16] != 0xFFu) { call_here(rt, ctx, 0x08B59B38u); G[2] = (G[16] << 4) + G[17]; G[3] = word(rt, G[2] + 8u); } G[2] = G[3]; } G[16] = s0; G[17] = s1; }
 // 0x08B627A0: compares the words at +4 of a0 and a1 — equal returns 1; different returns 0 unless a3 is below 4, in
 // which case a1's vtable entry at +0x14 is called (a0 = a1, a1 = the original a0) and its result returned.
@@ -608,45 +607,6 @@ void func_08B627A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
     call_set(rt, ctx, word(rt, word(rt, right) + 0x14u), {right, left});
-}
-// Copies the string at a1 into a0 with room for a2 bytes, stopping after the terminator. When the room runs out first, the rest of the
-// string is only counted. v0 = the number of bytes after the first copied one (the count of the rest).
-void func_08B7E820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 dest = G[4];
-    u32 src = G[5];
-    const u32 limit = G[6];
-    u32 counted = 0u;
-    u32 byte = signed_byte(rt, src);
-    bool countRest = true;
-    if (limit != 0u) {
-        store8(dest, byte);
-        countRest = false;
-        if (byte != 0u) {
-            u32 out = dest + 1u;
-            src += 1u;
-            for (;;) {
-                counted += 1u;
-                byte = signed_byte(rt, src);
-                if (counted == limit) {
-                    countRest = true;
-                    break;
-                }
-                src += 1u;
-                store8(out, byte);
-                out += 1u;
-                if (byte == 0u) break;
-            }
-        }
-    }
-    if (countRest) {
-        while (byte != 0u) {
-            src += 1u;
-            byte = signed_byte(rt, src);
-            counted += 1u;
-        }
-    }
-    G[7] = counted;
-    G[2] = counted;
 }
 // Compares two records: the counts at +0x10 first (v0 = their difference when they differ). Equal counts compare the
 // entries from +0x14 on, from the last back to the first (4 bytes each): v0 = 0 when all are equal, else 1 or -1 at the
@@ -956,10 +916,8 @@ HOT190(0x08B29D9Cu, func_08B29D9C, DoubleWord);
 HOT190(0x08B33624u, func_08B33624, Word);
 HOT190(0x08B39548u, func_08B39548, Word);
 HOT190(0x08B394E4u, func_08B394E4, Word);
-HOT190(0x08B51508u, func_08B51508, Word);
 // HOT190(0x08B5A270u, func_08B5A270, Word);  // no comparable synthetic case yet
 HOT190(0x08B627A0u, func_08B627A0, Word);
-HOT190(0x08B7E820u, func_08B7E820, Word);
 HOT190(0x08B81B0Cu, func_08B81B0C, Word);
 HOT190(0x08B85A90u, func_08B85A90, Word);
 HOT190(0x08BA6614u, func_08BA6614, Word);

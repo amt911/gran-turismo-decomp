@@ -294,21 +294,6 @@ void func_08B84270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B068u, {0x08D74100u, handle});
 }
 
-// func_08B83C84(a0, a1, a2): 0x80420100 while the word at 0x08D740F8 is 0, 0x80420005 when a0 is 0 or not 64-aligned, else the import
-// func_08C7B058(0x08D74100, a0, a1, a2).
-void func_08B83C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
-    ctx.gpr[7] = a2;
-    if (word(rt, 0x08D740F8u) == 0u) {
-        ctx.gpr[2] = 0x80420100u;
-    } else if (a0 == 0u || (a0 & 0x3Fu) != 0u) {
-        ctx.gpr[2] = 0x80420005u;
-    } else {
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B058u, {0x08D74100u, a0, a1, a2});
-    }
-}
-
 // func_08B590D0(): func_08C7AC48(0) (an import); then, when the state's word +0x34 is non-zero, func_08C7AC20(it, 0); the word is cleared.
 void func_08B590D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_guest(rt, ctx, 0x08C7AC48u, {0u});
@@ -677,7 +662,6 @@ HOT76(0x08B4BA68u, func_08B4BA68, Word);
 HOT76(0x08B52E00u, func_08B52E00, Word);
 HOT76(0x08B49F3Cu, func_08B49F3C, Float);
 HOT76(0x08B84270u, func_08B84270, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
-HOT76(0x08B83C84u, func_08B83C84, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
 // HOT76(0x08B590D0u, func_08B590D0, Word);  // not comparable: import stub 0x08C7AC48 (sceGe_user::0xB287BD61) (99 cases)
 // HOT76(0x08B58E84u, func_08B58E84, Word);  // not comparable: import stub 0x08C7AC48 (sceGe_user::0xB287BD61) (99 cases)
 HOT76(0x08B58E28u, func_08B58E28, Word);  // not comparable: import stub 0x08C7AC08 (sceDisplay::0x289D82FE) (99 cases)

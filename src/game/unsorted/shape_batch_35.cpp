@@ -320,23 +320,6 @@ void func_08B59AEC(Runtime &rt, AllegrexContext &ctx) {
     const u32 count = call(rt, ctx, 0x08B59F44u, {0x08D6DE70u});
     ctx.gpr[2] = count << 13;
 }
-// Swaps the two links of every node of the ring.
-void func_08B5C054(Runtime &rt, AllegrexContext &ctx) {
-    const u32 head = ctx.gpr[4];
-    u32 node = head;
-    u32 next = 0u;
-    u32 previous = 0u;
-    do {
-        next = word(rt, node);
-        previous = word(rt, node + 4u);
-        put(rt, node + 4u, next);
-        put(rt, node, previous);
-        node = next;
-    } while (head != next);
-    ctx.gpr[5] = node;
-    ctx.gpr[2] = next;
-    ctx.gpr[3] = previous;
-}
 // Destructor: leaves the base's tables and destroys the base.
 void func_08BE7370(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -515,7 +498,6 @@ SHAPE35(0x08AF9298u, func_08AF9298, DoubleWord);
 SHAPE35(0x08B24A3Cu, func_08B24A3C, DoubleWord);
 SHAPE35(0x08B4AC78u, func_08B4AC78, Void);
 SHAPE35(0x08B59AECu, func_08B59AEC, Word);
-SHAPE35(0x08B5C054u, func_08B5C054, Word);
 SHAPE35(0x08BE7368u, func_08BE7368, Word);
 SHAPE35(0x08BE7504u, func_08BE7504, Word);
 SHAPE35(0x08C45CD8u, func_08C45CD8, Word);

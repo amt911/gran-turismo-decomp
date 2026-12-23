@@ -814,25 +814,6 @@ void func_08B5314C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put(rt, object + 0x1Cu, object);
 }
-// 0x08B64F08 (a0 = an object): installs the vtable at 0x08CDC170, initialises the member at a0 + 8 through 0x08B61BC8, releases the pointer at
-// a0 + 0x18 through 0x08B61FC0 when the byte at a0 + 0xC is set and the pointer is there, calls 0x08B5C280 on the object and tail-calls
-// 0x08B64654 with a0 = the object.
-void func_08B64F08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-        put(rt, object, 0x08CDC170u);
-        call_set(rt, ctx, 0x08B61BC8u, {object + 0x8u});
-        if (load8(object + 0xCu) != 0u) {
-            const u32 pointer = word(rt, object + 0x18u);
-            if (pointer != 0u) call_set(rt, ctx, 0x08B61FC0u, {pointer});
-        }
-        call_set(rt, ctx, 0x08B5C280u, {object});
-        ctx.gpr[4] = object;
-    }
-    jump(ctx, 0x08B64654u);
-}
 // 0x08B6594C (a0 = an object, a1 = a structure, a2 = a word): passes the object and the structure's member at a1 + 0x6C to 0x08B5C450, that
 // member and a2 to 0x08B5D1E0, and the structure with 1 to 0x08B6534C; v0 = a0.
 void func_08B6594C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[16] = G[5] + 0x6Cu; G[18] = G[5]; G[5] = G[16]; G[17] = G[6]; G[19] = G[4]; call_here(rt, ctx, 0x08B5C450u); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08B5D1E0u); G[4] = G[18]; G[5] = 1u; call_here(rt, ctx, 0x08B6534Cu); G[2] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -1030,7 +1011,6 @@ HOT191(0x08B3F360u, func_08B3F360, Word);
 HOT191(0x08B426A8u, func_08B426A8, Word);
 HOT191(0x08B4D650u, func_08B4D650, Word);
 HOT191(0x08B5314Cu, func_08B5314C, Word);
-HOT191(0x08B64F08u, func_08B64F08, Word);
 // HOT191(0x08B6594Cu, func_08B6594C, Word);  // no comparable synthetic case yet
 HOT191(0x08B82EC4u, func_08B82EC4, Word);
 HOT191(0x08B82F94u, func_08B82F94, Word);

@@ -958,30 +958,6 @@ void func_08B65038(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B5C280u, {self});
 }
-// Fill the record at a1 (-1, a2, a3, a0 at +0xC, flags 0x7FA at +0x10), set the value 0x08C7A888(a0) returns at 0x08D72CEC, link
-// the record at the head 0x08D72CF8 (old head at +0x14), then tail-call 0x08C7A8A8 with that value as a0.
-void func_08B768A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 record = ctx.gpr[5];
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[2] = 0x7FAu;
-    put(rt, record + 0xCu, ctx.gpr[4]);
-    put(rt, record, ctx.gpr[3]);
-    put(rt, record + 4u, ctx.gpr[6]);
-    put(rt, record + 8u, ctx.gpr[7]);
-    put(rt, record + 0x10u, ctx.gpr[2]);
-    call_here(rt, ctx, 0x08C7A888u);
-    const u32 value = ctx.gpr[2];
-    ctx.gpr[5] = high_half(0x08D72CF8u);
-    ctx.gpr[3] = word(rt, 0x08D72CF8u);
-    ctx.gpr[4] = value;
-    put(rt, record + 0x14u, ctx.gpr[3]);
-    ctx.gpr[3] = high_half(0x08D72CECu);
-    put(rt, 0x08D72CF8u, record);
-    put(rt, 0x08D72CECu, value);
-    jump(ctx, 0x08C7A8A8u);
-}
 void func_08BDD878(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     destroy_range(rt, ctx, 0x08BDD7D8u, 4u, 8u, 0x10u, frame.at(0x0u));
@@ -1257,7 +1233,6 @@ HOT189(0x08B5F1F8u, func_08B5F1F8, Word);
 HOT189(0x08B5F258u, func_08B5F258, Word);
 HOT189(0x08B64FC4u, func_08B64FC4, Word);
 HOT189(0x08B65038u, func_08B65038, Word);
-HOT189(0x08B768A4u, func_08B768A4, Word);
 HOT189(0x08BDD878u, func_08BDD878, Word);
 // HOT189(0x08BDDC68u, func_08BDDC68, Word);  // no comparable synthetic case yet
 HOT189(0x08C0DC90u, func_08C0DC90, Word);

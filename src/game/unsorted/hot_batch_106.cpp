@@ -54,16 +54,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
 
 
 
-// func_08B565F8(a0): sets bit 1 of the state block's flag word (+0x6C) and tail-calls func_08B56530(0x08D6D0E0, a0).
-// (The function list runs it on; the code after the jump belongs to the next functions.)
-void func_08B565F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = kGuState;
-    ctx.gpr[2] = word(rt, kGuFlags) | 2u;
-    ctx.gpr[5] = ctx.gpr[4];
-    put(rt, kGuFlags, ctx.gpr[2]);
-    tail_call(ctx, 0x08B56530u, {kGuCommandBlock});
-}
-
 // The end both paths of func_08B53D2C share: BASE, VADDR, VTYPE and PRIM(prim & 7, count) for `vertices` go to the
 // display list (t0 = the state block, as the asm leaves it).
 void emit_primitive(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t prim, std::uint32_t count,
@@ -371,7 +361,6 @@ void func_08BABCB0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 #define HOT106(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_106::name, gt::ReturnKind::kind)
 
 // HOT106REGS
-HOT106(0x08B565F8u, func_08B565F8, Word);
 HOT106(0x08B57AB8u, func_08B57AB8, Word);
 HOT106(0x08B53978u, func_08B53978, Word);
 HOT106(0x089641DCu, func_089641DC, Word);

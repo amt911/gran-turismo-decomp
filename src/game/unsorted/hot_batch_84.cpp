@@ -70,27 +70,6 @@ void func_08966BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, ctx.gpr[2] + 0x14u, 0.0f <= second ? second : 0.0f);
 }
 
-// func_08B644BC(size): the C++ allocator: n = size or 1; func_08B35DA0(n) answers the block; while it answers 0 the new-handler word at 0x08D721B4 is called when set (otherwise v0 = 0) and the allocation retried.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): size is never 0 (n = 1 is not taken) and the allocation never fails: the new-handler loop (handler call, retry, v0 = 0 without a handler) is read from the asm only.
-void func_08B644BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t size = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t count = size != 0u ? size : 1u;
-    ctx.gpr[4] = count;
-    std::uint32_t block = call_keep(rt, ctx, 0x08B35DA0u, {count});
-    while (block == 0u) {
-        const std::uint32_t handler = word(rt, 0x08D721B4u);
-        ctx.gpr[2] = handler;
-        if (handler == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        (void)call_keep(rt, ctx, handler, {});
-        ctx.gpr[4] = count;
-        block = call_keep(rt, ctx, 0x08B35DA0u, {count});
-    }
-}
-
 // func_08C46508(a, b): a vector of three floats: a[i] += b[i] (a[0] first, then a[1], then a[2]).
 // Branches: none (a straight line).
 void func_08C46508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -143,21 +122,6 @@ void func_08BAE7A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out + 8u, ctx.fpr[0]);
 }
 
-// func_08B9D834(this, object, base, index): this[0] = this[4] = 0, this[8] (byte) = 0 and func_08B9D7E0(this, base + object[0xC] + index * 116, 0) (an index of 29 words); v0 = this.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08B9D834(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], object = ctx.gpr[5], base = ctx.gpr[6], index = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t element = (base + word(rt, object + 0xCu)) + (((index << 5) - (index << 2)) + index) * 4u;
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-    ctx.gpr[5] = element;
-    ctx.gpr[6] = 0u;
-    rt.memory().store8(self + 8u, 0u);
-    (void)call_keep(rt, ctx, 0x08B9D7E0u, {self, element, 0u});
-    ctx.gpr[2] = self;
-}
-
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -167,14 +131,12 @@ void func_08B9D834(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT84(0x08966BF0u, func_08966BF0, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E4FCu, func_08B6E4FC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E268u, func_08B6E268, DoubleWord);
-HOT84(0x08B644BCu, func_08B644BC, Word);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);
 // Not registered (compared only on its empty-range early exit): HOT84(0x08BDD7D8u, func_08BDD7D8, Word);
 HOT84(0x08C46508u, func_08C46508, Word);
 HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
-HOT84(0x08B9D834u, func_08B9D834, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);

@@ -343,57 +343,6 @@ void func_08B2E314(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<std::uint32_t>(raised < high + 1 ? raised : high);
 }
 
-// func_08B5596C(index = a0, value = a1, block = a2): stores `value` (or a part of it) into one field of the block by index and answers a mask of the changed group: v0 = a0 = 0 for an index >= 0x16 and for 7 / 12 (the jump table at 0x08C95604 sends both to the empty case), then
-// 0/1/2: block[0x25] / [0x26] / [0x24] = byte (mask 0x200); 3/4: [0x18] / [0x19] (0x40); 5/6: [0x1C] / [0x1D] (0x80); 8/9/13: [0xA] / [8] / [9] (4); 10/11: [0x20] / [0x22] (0x100); 14: bits 6..2 of the word at +0x14 = value & 0x1F (0x20); 15: [0x15] = value (0x20); 16: [0x16] = value >> 4 arithmetic (0x20);
-// 17/18: [0] / [1] (1); 19/20: [4] / [5] (2); 21: [0x28] = value, [0x29] = value >> 8, [0x2A] = value >> 16 (0x400).
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (index < 0x16u) {`; `case 10u: put8(rt, block + 0x20u, value); mask = 0x100u; break;`; `case 11u: put8(rt, block + 0x22u, value); mask = 0x100u; break;`; `case 17u: put8(rt, block, value); mask = 1u; break;`; `case 18u: put8(rt, block + 1u, value); mask = 1u; break;`; `case 19u: put8(rt, block + 4u, value); mask = 2u; break;`; `case 20u: put8(rt, block + 5u, value); mask = 2u; break;`; `case 21u:`; `default: break;  // 7 and 12`.
-void func_08B5596C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t index = ctx.gpr[4];
-    const std::uint32_t value = ctx.gpr[5];
-    const std::uint32_t block = ctx.gpr[6];
-    std::uint32_t mask = 0u;
-    if (index < 0x16u) {
-        ctx.gpr[3] = 0x08C95604u;  // v1 = the jump table's base (case 21 replaces it with value >> 8)
-        switch (index) {
-        case 0u: put8(rt, block + 0x25u, value); mask = 0x200u; break;
-        case 1u: put8(rt, block + 0x26u, value); mask = 0x200u; break;
-        case 2u: put8(rt, block + 0x24u, value); mask = 0x200u; break;
-        case 3u: put8(rt, block + 0x18u, value); mask = 0x40u; break;
-        case 4u: put8(rt, block + 0x19u, value); mask = 0x40u; break;
-        case 5u: put8(rt, block + 0x1Cu, value); mask = 0x80u; break;
-        case 6u: put8(rt, block + 0x1Du, value); mask = 0x80u; break;
-        case 8u: put8(rt, block + 0xAu, value); mask = 4u; break;
-        case 9u: put8(rt, block + 8u, value); mask = 4u; break;
-        case 10u: put8(rt, block + 0x20u, value); mask = 0x100u; break;
-        case 11u: put8(rt, block + 0x22u, value); mask = 0x100u; break;
-        case 13u: put8(rt, block + 9u, value); mask = 4u; break;
-        case 14u: {
-            const std::uint32_t old = word(rt, block + 0x14u);
-            ctx.gpr[2] = (old & ~0x7Cu) | ((value & 0x1Fu) << 2);
-            put(rt, block + 0x14u, ctx.gpr[2]);
-            mask = 0x20u;
-            break;
-        }
-        case 15u: put8(rt, block + 0x15u, value); mask = 0x20u; break;
-        case 16u: put8(rt, block + 0x16u, static_cast<std::uint32_t>(signed_of(value) >> 4)); mask = 0x20u; break;
-        case 17u: put8(rt, block, value); mask = 1u; break;
-        case 18u: put8(rt, block + 1u, value); mask = 1u; break;
-        case 19u: put8(rt, block + 4u, value); mask = 2u; break;
-        case 20u: put8(rt, block + 5u, value); mask = 2u; break;
-        case 21u:
-            put8(rt, block + 0x2Au, static_cast<std::uint32_t>(signed_of(value) >> 16));
-            ctx.gpr[3] = static_cast<std::uint32_t>(signed_of(value) >> 8);
-            put8(rt, block + 0x29u, static_cast<std::uint32_t>(signed_of(value) >> 8));
-            put8(rt, block + 0x28u, value);
-            mask = 0x400u;
-            break;
-        default: break;  // 7 and 12
-        }
-    }
-    ctx.gpr[4] = mask;
-    ctx.gpr[2] = mask;
-}
-
 // func_08B7C830(dst = a0, src = a1, count = a2): strncpy. Bytes are copied up to and including the first zero, then the rest of the `count` bytes are zeroed; v0 = dst. The original copies four bytes per iteration (a count >= 4) and clears the tail with aligned word / halfword / byte stores; every path writes exactly the `count` bytes starting at dst
 // (checked against the zero-fill counts of the entry points 0x08B7C8FC / 904 / 90C / 914 and the tail loop at 0x08B7C8B4: remaining = bytes after the zero byte). It reads at most `count` source bytes (four at a time inside the 4-byte blocks, all within the count).
 void func_08B7C830(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -415,138 +364,6 @@ void func_08B7C830(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_088B29FC(self = a0): a forwarder: tail jump to func_088B2994(self[4]) (the load is in the delay slot).
 void func_088B29FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088B2994u, {word(rt, ctx.gpr[4] + 4u)});
-}
-
-// func_08B58874(mode = a0): one bit of the graphics library's dirty set per mode, handed to func_08B58814(state, 1 << n) as a tail jump (a0 = 0x08D6CE00, a1 = 1 << n; every other argument register stays the caller's). n = mode - 0x64 for modes 0x64..0x6A and 0x6C..0x75 (v0 = 1 for the first range,
-// 0 for 0x6C..0x6D, 1 for 0x6F..0x75), 7 for mode 2, 10 for mode 0x8002 (v0 = 0x8002). Modes 0x77 and 0x78 set a byte (state[0x148] / state[0x240] = 1) and a flag in the word at state + 0x6C (|= 8 / |= 0x200) and answer v0 = state. Every other mode (0, 1, 3..0x63, 0x6B, 0x6E, 0x76, 0x79..) returns with v0 = 0 (0x8002 for the modes above 0x78 that are not 0x8002).
-// v1 is the shift (mode - 0x64) or the new flag word as the original leaves it; the tail callee sets a2 / a3 itself before it reads them.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `const auto leave = [&](std::uint32_t v0, std::uint32_t v1) {`; `if (mode < 2u) {`; `if (shift < 7u) {`; `if (mode - 0x6Fu < 7u) {`; `if (mode == 0x78u) {`; `if (mode == 0x8002u) {`.
-void func_08B58874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t mode = ctx.gpr[4];
-    const auto bit = [&](std::uint32_t shift, std::uint32_t v0) {
-        ctx.gpr[2] = v0;
-        ctx.gpr[3] = shift;
-        tail_call(ctx, 0x08B58814u, {kGuState, 1u << (shift & 31u)});
-    };
-    const auto leave = [&](std::uint32_t v0, std::uint32_t v1) {
-        ctx.gpr[2] = v0;
-        ctx.gpr[3] = v1;
-    };
-    const auto flag = [&](std::uint32_t byte_offset, std::uint32_t flag_bits) {
-        const std::uint32_t flags = word(rt, kGuState + 0x6Cu);
-        put8(rt, kGuState + byte_offset, 1u);
-        put(rt, kGuState + 0x6Cu, flags | flag_bits);
-        ctx.gpr[2] = kGuState;
-        ctx.gpr[3] = flags | flag_bits;
-        ctx.gpr[4] = 1u;
-    };
-    if (mode < 0x6Eu) {
-        if (mode >= 0x6Cu) {
-            bit(mode - 0x64u, 0u);
-            return;
-        }
-        if (mode == 2u) {
-            bit(7u, 0u);
-            return;
-        }
-        const std::uint32_t shift = mode - 0x64u;
-        if (mode < 2u) {
-            leave(0u, shift);
-            return;
-        }
-        if (shift < 7u) {
-            bit(shift, 1u);
-            return;
-        }
-        ctx.gpr[5] = 1u;  // the delay slot of the beqz at 0x08B588A0 (modes 3..0x63 and 0x6B)
-        leave(0u, shift);
-        return;
-    }
-    if (mode == 0x77u) {
-        flag(0x148u, 8u);
-        return;
-    }
-    if (mode < 0x78u) {
-        const std::uint32_t shift = mode - 0x64u;
-        if (mode - 0x6Fu < 7u) {
-            bit(shift, 1u);
-            return;
-        }
-        leave(0u, shift);
-        return;
-    }
-    if (mode == 0x78u) {
-        flag(0x240u, 0x200u);
-        return;
-    }
-    if (mode == 0x8002u) {
-        bit(10u, 0x8002u);
-        return;
-    }
-    leave(0x8002u, 10u);
-}
-
-// func_08B52578(block = a0): the graphics library's colour-lookup upload. The 11 words at block + 0x18 are copied to 0x08D6D048 (block + 0x18 is also read below as t2: [0xA] a row count, [0xC] a type). The display-list pointer is state[0x5C] (state = 0x08D6CE00):
-// block[0] != 0: two command words (0x10000000 | (block[0] >> 24) << 16, 0x0A000000 | block[0] & 0xFFFFFF), state[0x27C] = 0x800, the pointer += 8. Otherwise four words 0x48000000 / 0x49000000 / 0x4A000000 / 0x4B000000 | (block[8] / [0xC] / [0x10] / [0x14] >> 8) & 0xFFFFFF, then for each row i = 0, 1, ... while
-// block[0x22] >= i + 1 (a do-while that runs at least once) three words from the row at block + 0x40 + 8 i: 0xA0000000 + (i << 24) | row[8] & 0xFFFFFF; 0xA8000000 + (i << 24) with bits 23..16 = row[0xB] and bits 10..0 = half row[0xC]; 0xB8000000 + (i << 24) with bits 15..8 = row[0xF] and bits 7..0 = row[0xE];
-// and for a type (block[0x24] - 4) & 0xFF < 4 two more: 0xB0000000 | block[0x44] & 0xFFFFFF and 0xB1000000 | row byte block[0x47] << 16. state[0x27C] = 0xFFF and the pointer are stored. Both arms end with state[0x278] = 0xFFF and state[0x6C] |= 0x80; v0 = state, v1 = the new flag word.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (first != 0u) {`; `} else {`; `if (signed_of(byte_u(rt, t2 + 0xAu)) < signed_of(row_index)) break;`; `if (((byte_u(rt, t2 + 0xCu) - 4u) & 0xFFu) < 4u) {`.
-void func_08B52578(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t block = ctx.gpr[4];
-    const std::uint32_t t2 = block + 0x18u;
-    for (std::uint32_t i = 0u; i != 11u; ++i) put(rt, 0x08D6D048u + 4u * i, word(rt, t2 + 4u * i));
-    const std::uint32_t first = word(rt, block);
-    if (first != 0u) {
-        const std::uint32_t list = word(rt, kGuState + 0x5Cu);
-        put(rt, list, 0x10000000u | ((first >> 24) << 16));
-        put(rt, list + 4u, 0x0A000000u | (word(rt, block) & 0xFFFFFFu));
-        put(rt, kGuState + 0x27Cu, 0x800u);
-        put(rt, kGuState + 0x5Cu, list + 8u);
-    } else {
-        const std::uint32_t list = word(rt, kGuState + 0x5Cu);
-        put(rt, list, 0x48000000u | ((word(rt, block + 8u) >> 8) & 0xFFFFFFu));
-        put(rt, list + 4u, 0x49000000u | ((word(rt, block + 0xCu) >> 8) & 0xFFFFFFu));
-        put(rt, list + 8u, 0x4A000000u | ((word(rt, block + 0x10u) >> 8) & 0xFFFFFFu));
-        put(rt, list + 0xCu, 0x4B000000u | ((word(rt, block + 0x14u) >> 8) & 0xFFFFFFu));
-        std::uint32_t out = list + 0x10u;
-        std::uint32_t row = block + 0x40u;
-        std::uint32_t t4 = 0xA0000000u;
-        std::uint32_t t5 = 0xA8000000u;
-        std::uint32_t t6 = 0xB8000000u;
-        std::uint32_t row_index = 0u;
-        for (;;) {
-            put(rt, out, (t4 & 0xFF000000u) | (word(rt, row + 8u) & 0xFFFFFFu));
-            const std::uint32_t row_byte = byte_u(rt, row + 0xBu);
-            const std::uint32_t row_half = half_u(rt, row + 0xCu);
-            ++row_index;
-            std::uint32_t second = (t5 & ~0xFF0000u) | (row_byte << 16);
-            second = (second & ~0x7FFu) | (row_half & 0x7FFu);
-            put(rt, out + 4u, second);
-            const std::uint32_t third_base = t6;  // the original copies t6 to a0 before it advances the three counters
-            t4 += 0x01000000u;
-            t5 += 0x01000000u;
-            t6 += 0x01000000u;
-            const std::uint32_t hi_byte = byte_u(rt, row + 0xFu);
-            const std::uint32_t lo_byte = byte_u(rt, row + 0xEu);
-            put(rt, out + 8u, (third_base & 0xFFFF0000u) | (hi_byte << 8) | lo_byte);
-            row += 8u;
-            out += 0xCu;
-            if (signed_of(byte_u(rt, t2 + 0xAu)) < signed_of(row_index)) break;
-        }
-        if (((byte_u(rt, t2 + 0xCu) - 4u) & 0xFFu) < 4u) {
-            put(rt, out, 0xB0000000u | (word(rt, block + 0x44u) & 0xFFFFFFu));
-            put(rt, out + 4u, 0xB1000000u | (byte_u(rt, block + 0x47u) << 16));
-            out += 8u;
-        }
-        put(rt, kGuState + 0x27Cu, 0xFFFu);
-        put(rt, kGuState + 0x5Cu, out);
-    }
-    const std::uint32_t flags = word(rt, kGuState + 0x6Cu);
-    put(rt, kGuState + 0x278u, 0xFFFu);
-    put(rt, kGuState + 0x6Cu, flags | 0x80u);
-    ctx.gpr[2] = kGuState;
-    ctx.gpr[3] = flags | 0x80u;
-    ctx.gpr[4] = 0xFFFu;
 }
 
 // func_08B57968(x = a0, kind = a1, f12): kind - 6 selects a case of the jump table at 0x08C95728 (5 entries; any other kind returns with v0 = 0). With s1 = x - 0x65:
@@ -1691,11 +1508,8 @@ void func_08C4EB54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { rb
 HOT99(0x08C20B4Cu, func_08C20B4C, Word);
 HOT99(0x08C23E60u, func_08C23E60, Word);
 HOT99(0x08B2E314u, func_08B2E314, Word);
-HOT99(0x08B5596Cu, func_08B5596C, Word);
 HOT99(0x08B7C830u, func_08B7C830, Word);
 HOT99(0x088B29FCu, func_088B29FC, Word);
-HOT99(0x08B58874u, func_08B58874, Word);
-HOT99(0x08B52578u, func_08B52578, Word);
 // HOT99(0x08B57968u, func_08B57968, Word);  // HOT99: 109 compared cases all take the f12 == constant arm of kind 7 (idempotent writes, none changed memory); the other four arms never ran
 // HOT99(0x08AE1D6Cu, func_08AE1D6C, Word);  // HOT99: the routes only reach the total <= 0 exit (the whole loop body never ran in 84 compared cases, none changed memory)
 HOT99(0x08B58218u, func_08B58218, Word);

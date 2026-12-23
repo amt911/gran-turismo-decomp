@@ -169,7 +169,6 @@ void func_08B097A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (v
 void func_08B1BE30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; tail_with_a0(ctx, ctx.gpr[5], 0x08B1BE28u); }
 void func_08B2DBE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; tail_with_a0(ctx, 6u, 0x08B2DBD8u); }
 void func_08C53F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; tail_with_a0(ctx, ctx.gpr[4] + 0x24u, 0x08B6166Cu); }
-void func_08B64344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0x08D70000u; ctx.gpr[5] = 1u; tail_with_a0(ctx, word(rt, 0x08D721B8u), 0x08C7AAC0u); }
 void func_089961CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0xFFFFFFFFu; put(rt, ctx.gpr[4] + 0x20u, 0u); }
 // func_089961CC with other constants:
 void func_089961B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0xFFFFFFFFu; put(rt, ctx.gpr[4] + 0x20u, 0u); }
@@ -210,7 +209,6 @@ HOT259(0x08B097A4u, func_08B097A4, Word);
 HOT259(0x08B1BE30u, func_08B1BE30, Word);
 HOT259(0x08B2DBE8u, func_08B2DBE8, Word);
 HOT259(0x08C53F8Cu, func_08C53F8C, Word);
-HOT259(0x08B64344u, func_08B64344, Word);
 HOT259(0x089961CCu, func_089961CC, Word);
 HOT259(0x089961B4u, func_089961B4, Word);
 // HOT259(0x08ACCD54u, func_08ACCD54, Word);  // no comparable synthetic case yet

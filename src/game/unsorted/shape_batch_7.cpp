@@ -281,16 +281,6 @@ void func_08B467DC(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Runs func_08B7807C when both bits 0 and 3 of the halfword at +0xC are set.
-void func_08B7B0A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 bits = rt.memory().load16(self + 0xCu) & 0x9u;
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = bits;
-    ctx.gpr[5] = 0x9u;
-    if (bits == 0x9u) gt::tail_call(ctx, 0x08B7807Cu, {self, 0x9u});
-}
-
 // The object at +0x20 when it has something at +4, else null.
 void func_08B88858(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0x20u);
@@ -1122,125 +1112,6 @@ void func_08BA6108(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = current;
 }
 
-// Drops a reference (+0x3FC) and destroys on the last one.
-void func_08B9B03C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x3FCu) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x3FCu, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-// func_08B9B03C with other constants:
-void func_08B9B1FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x10u) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x10u, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B270(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x3ECu) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x3ECu, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B2F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x10u) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x10u, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B354(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x74u) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x74u, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B3E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x1Cu) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x1Cu, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B458(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x1Cu) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x1Cu, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B4CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x4u) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x4u, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B510(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x4u) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x4u, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B56C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0xCu) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0xCu, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B624(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x4u) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x4u, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B668(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x4u) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x4u, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
-void func_08B9B6AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 count = word(rt, object + 0x4u) - 1u;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object;
-    put(rt, object + 0x4u, count);
-    if (count == 0xFFFFFFFFu) gt::tail_call(ctx, 0x08B64654u, {object});
-}
 void func_08BB941C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[5];
     const u32 count = word(rt, object + 0x4u) - 1u;
@@ -1436,7 +1307,6 @@ SHAPE7(0x08B32A74u, func_08B32A74, Word);
 SHAPE7(0x08B41AD0u, func_08B41AD0, Word);
 SHAPE7(0x08B447B0u, func_08B447B0, Word);
 SHAPE7(0x08B467DCu, func_08B467DC, Word);
-SHAPE7(0x08B7B0A8u, func_08B7B0A8, Word);
 SHAPE7(0x08B88858u, func_08B88858, Word);
 SHAPE7(0x08B8A600u, func_08B8A600, Word);
 SHAPE7(0x08B9B320u, func_08B9B320, Word);
@@ -1511,19 +1381,6 @@ SHAPE7(0x08B97564u, func_08B97564, Word);
 SHAPE7(0x08B994F4u, func_08B994F4, Word);
 SHAPE7(0x08BA3BD8u, func_08BA3BD8, Word);
 SHAPE7(0x08BA6108u, func_08BA6108, Word);
-SHAPE7(0x08B9B03Cu, func_08B9B03C, Word);
-SHAPE7(0x08B9B1FCu, func_08B9B1FC, Word);
-SHAPE7(0x08B9B270u, func_08B9B270, Word);
-SHAPE7(0x08B9B2F8u, func_08B9B2F8, Word);
-SHAPE7(0x08B9B354u, func_08B9B354, Word);
-SHAPE7(0x08B9B3E4u, func_08B9B3E4, Word);
-SHAPE7(0x08B9B458u, func_08B9B458, Word);
-SHAPE7(0x08B9B4CCu, func_08B9B4CC, Word);
-SHAPE7(0x08B9B510u, func_08B9B510, Word);
-SHAPE7(0x08B9B56Cu, func_08B9B56C, Word);
-SHAPE7(0x08B9B624u, func_08B9B624, Word);
-SHAPE7(0x08B9B668u, func_08B9B668, Word);
-SHAPE7(0x08B9B6ACu, func_08B9B6AC, Word);
 SHAPE7(0x08BB941Cu, func_08BB941C, Word);
 SHAPE7(0x08BB9460u, func_08BB9460, Word);
 SHAPE7(0x08BBC0F4u, func_08BBC0F4, Word);

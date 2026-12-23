@@ -58,26 +58,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 
 }  // namespace
 
-// 0x08B82FFC: when the word at 0x08D72E4C is 1, calls 0x08C7ABB8 on the four words of the table at 0x08D740D8.., then clears three
-// words; v0 = 0x80440002, or 0 after the clear.
-void func_08B82FFC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = 0x80440002u;
-    if (word(rt, 0x08D72E4Cu) == 1u) {
-        call(rt, ctx, 0x08C7ABB8u, {word(rt, 0x08D740D8u), 1u});
-        const u32 table = 0x08D740ECu;
-        call(rt, ctx, 0x08C7ABB8u, {word(rt, table), 1u});
-        call(rt, ctx, 0x08C7ABB8u, {word(rt, table + 4u), 1u});
-        call(rt, ctx, 0x08C7ABB8u, {word(rt, table + 8u), 1u});
-        put(rt, 0x08D740E4u, 0u);
-        put(rt, 0x08D72E4Cu, 0u);
-        put(rt, 0x08D740E0u, 0u);
-        result = 0u;
-    }
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x08AE91CC (a0 = object): walks the chain from object+0x1C while the link's word +8 is not negative; each node is ORed with the
 // object's flags (+0xC, mask 0x160) and its halfword +0x5C takes the object's +0x10 halfword +0x70.
 
@@ -160,7 +140,6 @@ void func_0890BCA8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p3::name, gt::ReturnKind::kind)
-NEWM(0x08B82FFCu, func_08B82FFC, Word);
 NEWM(0x08AAEAACu, func_08AAEAAC, Word);
 NEWM(0x089DA2ECu, func_089DA2EC, Word);
 NEWM(0x089DA3E4u, func_089DA3E4, Word);

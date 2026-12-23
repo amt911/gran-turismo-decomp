@@ -79,29 +79,6 @@ void func_08A32618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_08B6441C(this): when the byte this[0] is 0: func_08B64260(), func_08B643A8(this) and, when that answers 0, func_08B64344(); v0 = v1 = 1 when func_08B643A8 answered non-zero, else 0. A non-zero byte
-// leaves with 0 at once.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-zero byte (the first `beqz` falls to the return: v0 = v1 = 0) and func_08B643A8 answering 0 (func_08B64344 runs, then v0 = v1 = 0).
-void func_08B6441C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[3] = 0u;
-    if (byte_at(rt, self) != 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    (void)call_keep(rt, ctx, 0x08B64260u, {});
-    ctx.gpr[4] = self;
-    if (call_keep(rt, ctx, 0x08B643A8u, {self}) != 0u) {
-        ctx.gpr[3] = 1u;
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    (void)call_keep(rt, ctx, 0x08B64344u, {});
-    ctx.gpr[3] = 0u;
-    ctx.gpr[2] = 0u;
-}
-
 // func_08AE6B34(this): the node func_08AE655C(this, 0) (none: v0 = 0, nothing else) gets func_08AE85E8(this, D_08CDFDB8) and func_08AE6E4C(node + 0x28), node[0xC] = 0, and is moved in its circular list:
 // when node[0] is not the node itself, it is unlinked (node[0]->[4] = node[4]; node[4]->[0] = node[0]; both links back to the node), then inserted before the sentinel D_08D4098C (node[4] = sentinel, the old
 // last node (sentinel[0] before) becomes node[0], its [4] = node, sentinel[0] = node). v0 = sentinel when the node was moved, or func_08AE6E4C's answer.
@@ -251,30 +228,6 @@ void func_08C465EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = out + 4u;
 }
 
-// func_08B7C9E4(string, character): the last occurrence of `character` in the string, by repeated func_08B7BA50(position, character) (the first-occurrence search): v0 = the last non-zero answer, or 0
-// when there is none. A character of 0 is the tail call func_08B7BA50(string, 0) (the terminator's position).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a zero character (the tail call func_08B7BA50(string, 0)).
-void func_08B7C9E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t string = ctx.gpr[4], character = ctx.gpr[5];
-    if (character == 0u) {
-        ctx.gpr[2] = string;
-        tail_call(ctx, 0x08B7BA50u, {string, character});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    std::uint32_t position = string, last = 0u;
-    ctx.gpr[2] = string;
-    for (;;) {
-        ctx.gpr[4] = position;
-        const std::uint32_t found = call_keep(rt, ctx, 0x08B7BA50u, {position, character});
-        if (found == 0u) break;
-        last = found;
-        position = found + 1u;
-        ctx.gpr[2] = position;
-    }
-    ctx.gpr[2] = last;
-}
-
 // func_08C30E0C(address, count, argument): for count entries (4 bytes apart) starting at `address`, func_08B88F44(entry address, argument) runs for each non-null address. A zero count leaves at once.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-zero count: the whole loop (and the null-entry skip) was read from the asm only, every compared call had count 0 and left at once.
 void func_08C30E0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -411,7 +364,6 @@ void func_08B66524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT83(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_83::name, gt::ReturnKind::kind)
 HOT83(0x08BB9130u, func_08BB9130, Float);
 HOT83(0x08A32618u, func_08A32618, Word);
-HOT83(0x08B6441Cu, func_08B6441C, Word);
 // Not registered: installing func_08A9DD14 stops ~330 functions that run once at start-up from running at all (calls 0 instead of 1 on every
 // route), with 0 mismatches in the gate; its body matches the asm word for word, so the difference is in running its calls nested (call_guest).
 // See docs/FINDINGS.md. // HOT83(0x08A9DD14u, func_08A9DD14, Word);
@@ -421,7 +373,6 @@ HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
 HOT83(0x08C465ECu, func_08C465EC, Word);
-HOT83(0x08B7C9E4u, func_08B7C9E4, Word);
 HOT83(0x08C30E0Cu, func_08C30E0C, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08C3C6D4u, func_08C3C6D4, Word);

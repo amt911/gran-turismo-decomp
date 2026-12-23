@@ -36,9 +36,6 @@ bool positive(std::uint32_t value) { return static_cast<std::int32_t>(value) > 0
 
 #define G ctx.gpr
 
-void func_08B49628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08B495F8u); }
-void func_08B518E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08B51898u); }
-void func_08B520EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08B5209Cu); }
 void func_0880B774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[4] += 0x30u; jump(ctx, 0x08869244u); }
 void func_08BBC794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = G[5]; G[5] = G[6]; jump(ctx, 0x08C75EFCu); }
 void func_08BBD948(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = G[5]; G[5] = G[6]; jump(ctx, 0x08B957D8u); }
@@ -699,9 +696,6 @@ void func_08B47BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 } // namespace gt::game
 
 #define HOT167(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_167::name, gt::ReturnKind::kind)
-HOT167(0x08B49628u, func_08B49628, Word);
-HOT167(0x08B518E8u, func_08B518E8, Word);
-HOT167(0x08B520ECu, func_08B520EC, Word);
 // HOT167(0x0880B774u, func_0880B774, Word);  // no comparable synthetic case yet
 HOT167(0x08BBC794u, func_08BBC794, Word);
 HOT167(0x08BBD948u, func_08BBD948, Word);

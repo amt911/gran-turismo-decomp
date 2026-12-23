@@ -555,24 +555,6 @@ void func_08B5F444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = y;
 }
 
-// func_08B4B864(a0, a1): the tail jump func_08B4B7B4(a0, a1, a0) (a2 = a0 in the delay slot); the float registers pass through.
-void func_08B4B864(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[6] = ctx.gpr[4];
-    tail_call(ctx, 0x08B4B7B4u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6]});
-}
-
-// func_08B77BF4(a0): the tail jump func_08B7DC1C(a0, 0) (a1 = 0 in the delay slot).
-void func_08B77BF4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[5] = 0u;
-    tail_call(ctx, 0x08B7DC1Cu, {ctx.gpr[4], 0u});
-}
-
-// func_08B4BAA8(a0, a1): the tail jump func_08B4BA68(a0, a1, a1) (a2 = a1 in the delay slot).
-void func_08B4BAA8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[6] = ctx.gpr[5];
-    tail_call(ctx, 0x08B4BA68u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6]});
-}
-
 // func_08C31304(a0, a1): the tail jump func_08AA195C(a0, sign-extended low byte of a1).
 void func_08C31304(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = sext8(ctx.gpr[5]);
@@ -619,39 +601,6 @@ void func_0885E9F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t block = word(rt, ctx.gpr[4]);
     ctx.gpr[2] = block;
     tail_call(ctx, 0x088DAD54u, {word(rt, block + 0x5ACu)});
-}
-
-// func_08B6E268(a0, a1): the pair (a0, a1 with bit 31 cleared): v0 = a0, v1 = a3 = a1 & 0x7FFFFFFF.
-void func_08B6E268(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[7] = ctx.gpr[5] & 0x7FFFFFFFu;
-    ctx.gpr[2] = ctx.gpr[4];
-    ctx.gpr[3] = ctx.gpr[7];
-}
-
-// func_08B6E4FC(a0, a1): a0' = ((a0 | -a0) >> 31) | (a1 & 0x7FFFFFFF) (logical shift); v0 = (0x7FF00000 - a0') >> 31 (logical). a0 / a1 end as a0' / a1 & 0x7FFFFFFF.
-void func_08B6E4FC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t low = ctx.gpr[4];
-    const std::uint32_t folded = (-low | low) >> 31;
-    const std::uint32_t high = ctx.gpr[5] & 0x7FFFFFFFu;
-    const std::uint32_t combined = folded | high;
-    ctx.gpr[2] = (0x7FF00000u - combined) >> 31;
-    ctx.gpr[4] = combined;
-    ctx.gpr[5] = high;
-}
-
-// func_08B79998(s = a0, c = a1 & 0xFF, n = a2): the pointer to the first byte equal to c among the n bytes at s, or 0 (the original scans a word at a time when s is aligned and n >= 4; a word holding the byte is then scanned bytewise, so the result is the first match either way).
-void func_08B79998(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t start = ctx.gpr[4];
-    const std::uint32_t wanted = ctx.gpr[5] & 0xFFu;
-    const std::uint32_t count = ctx.gpr[6];
-    ctx.gpr[5] = wanted;
-    for (std::uint32_t i = 0u; i < count; ++i) {
-        if (byte_u(rt, start + i) == wanted) {
-            ctx.gpr[2] = start + i;
-            return;
-        }
-    }
-    ctx.gpr[2] = 0u;
 }
 
 // func_08B7C598(s1 = a0, s2 = a1, n = a2): a bounded case-insensitive compare of two byte strings through the table at 0x08C96BD9 (bit 0 = upper case; the first pass indexes it with the SIGN-extended byte, the last with the zero-extended one): at most n bytes; stops at the first pair whose lowered
@@ -856,9 +805,6 @@ HOT101(0x08909CB4u, func_08909CB4, Word);
 HOT101(0x0892EFB4u, func_0892EFB4, Word);
 HOT101(0x08BC264Cu, func_08BC264C, Word);
 HOT101(0x08B5F444u, func_08B5F444, Word);
-HOT101(0x08B4B864u, func_08B4B864, Word);
-HOT101(0x08B77BF4u, func_08B77BF4, DoubleWord);
-HOT101(0x08B4BAA8u, func_08B4BAA8, Word);
 HOT101(0x08C31304u, func_08C31304, Word);
 HOT101(0x08C3131Cu, func_08C3131C, Word);
 HOT101(0x08B52814u, func_08B52814, Word);
@@ -871,10 +817,7 @@ HOT101(0x0885E9ECu, func_0885E9EC, Word);
 HOT101(0x0885E9F8u, func_0885E9F8, Word);
 // HOT101(0x08ABCC1Cu, func_08ABCC1C, Word);  // HOT101: compared 0 in every run: every case is not comparable (the virtual callee reaches sce* imports that block or switch threads)
 // HOT101(0x08ABC9D0u, func_08ABC9D0, Word);  // HOT101: compared 0 in every run: every case is not comparable (the virtual callee reaches sce* imports that block or switch threads)
-HOT101(0x08B6E268u, func_08B6E268, DoubleWord);
-HOT101(0x08B6E4FCu, func_08B6E4FC, Word);
 // HOT101(0x08B93AE8u, func_08B93AE8, Word);  // HOT101: compared 6 times but the tree was empty in every case (the root pointer was zero): the walk never ran, so the compared cases prove nothing about it
-HOT101(0x08B79998u, func_08B79998, Word);
 HOT101(0x08B7C598u, func_08B7C598, Word);
 HOT101(0x08C46E38u, func_08C46E38, Word);
 HOT101(0x0891C35Cu, func_0891C35C, Word);

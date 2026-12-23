@@ -86,19 +86,6 @@ void func_08B2B8EC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = less ? 0xFFFFFFFFu : (right < left ? 1u : 0u);
 }
 
-// Calls the optional callback at a1+0x12E0 with a2 as its second argument.
-void func_08B5A2F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 callback = word(rt, ctx.gpr[5] + 0x12E0u);
-    ctx.gpr[5] = ctx.gpr[6];
-    if (callback != 0u) gt::tail_call(ctx, callback, {});
-}
-// func_08B5A2F8 with other constants:
-void func_08B5A314(Runtime &rt, AllegrexContext &ctx) {
-    const u32 callback = word(rt, ctx.gpr[5] + 0x12E4u);
-    ctx.gpr[5] = ctx.gpr[6];
-    if (callback != 0u) gt::tail_call(ctx, callback, {});
-}
-
 // Returns the field at +0xC, building it when it is still empty.
 void func_08B85160(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = word(rt, ctx.gpr[4] + 0xCu);
@@ -1613,8 +1600,6 @@ SHAPE6(0x08AD6080u, func_08AD6080, Word);
 SHAPE6(0x08B2A3D0u, func_08B2A3D0, Word);
 SHAPE6(0x08B2B8D0u, func_08B2B8D0, Word);
 SHAPE6(0x08B2B8ECu, func_08B2B8EC, Word);
-SHAPE6(0x08B5A2F8u, func_08B5A2F8, Word);
-SHAPE6(0x08B5A314u, func_08B5A314, Word);
 SHAPE6(0x08B85160u, func_08B85160, Word);
 SHAPE6(0x08B85190u, func_08B85190, Word);
 SHAPE6(0x08B85210u, func_08B85210, Word);

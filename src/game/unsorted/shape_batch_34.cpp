@@ -371,14 +371,6 @@ void func_08B4A57C(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = x;
 }
 
-// The 64-bit constant pair at 0x08C88094.
-void func_08B8C410(Runtime &rt, AllegrexContext &ctx) {
-    const GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[4] = 0x08C88094u;
-    ctx.gpr[2] = word(rt, 0x08C88094u);
-    ctx.gpr[3] = word(rt, 0x08C88094u + 4u);
-}
-
 // Constructor step: installs both vtables, then jumps to the base step.
 void func_08BAE4EC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -598,7 +590,6 @@ SHAPE34(0x08B2ED7Cu, func_08B2ED7C, Word);
 SHAPE34(0x08B4A528u, func_08B4A528, Void);
 SHAPE34(0x08B4A544u, func_08B4A544, Void);
 SHAPE34(0x08B4A57Cu, func_08B4A57C, Void);
-SHAPE34(0x08B8C410u, func_08B8C410, DoubleWord);
 SHAPE34(0x08BAE4ECu, func_08BAE4EC, Word);
 SHAPE34(0x08BAE508u, func_08BAE508, Word);
 SHAPE34(0x08BAE574u, func_08BAE574, Word);

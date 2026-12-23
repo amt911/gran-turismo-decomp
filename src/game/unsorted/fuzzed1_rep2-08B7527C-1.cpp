@@ -65,75 +65,6 @@ void write_string(Runtime &rt, AllegrexContext &ctx, u32 text) {
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B7527C — run the state pass until it or the callback answers.
 
-void func_08B7527C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry_callback = ctx.gpr[4];
-    const u32 entry_argument = ctx.gpr[5];
-    const u32 return_address = ctx.gpr[31];  // a2 of the first call: the original passes its own $ra
-    GuestFrame frame(ctx, 0xF20u);
-    const u32 state = ctx.gpr[29];
-    // The asm keeps a0 and a1 in the frame (sp+0xEB4 / sp+0xEB8), keeps the pass answer in sp+0xEB0, and re-reads all
-    // three after every call. The pass and the callback get the frame as their block, so they can change those slots:
-    // the re-reads below are what the asm does, not a shortcut.
-    put(rt, state + 0xEB4u, entry_callback);
-    put(rt, state + 0xEB8u, entry_argument);
-    // Every callee-saved register goes into the block too ($ra, $fp, $s7-$s0 from +0xEE4 down, $f31-$f20 from +0xF1C
-    // down) and is reloaded from it on exit, so a callee that rewrites a slot changes the register handed back.
-    put(rt, state + 0xEE4u, return_address);
-    put(rt, state + 0xEE0u, ctx.gpr[30]);
-    for (u32 i = 0; i < 8u; ++i) put(rt, state + 0xEC0u + 4u * i, ctx.gpr[16u + i]);
-    for (u32 i = 0; i < 12u; ++i) put(rt, state + 0xEF0u + 4u * i, ctx.fpr_bits(20u + i));
-    const auto restore_saved = [&] {
-        ctx.gpr[31] = word(rt, state + 0xEE4u);
-        ctx.gpr[30] = word(rt, state + 0xEE0u);
-        for (u32 i = 0; i < 8u; ++i) ctx.gpr[16u + i] = word(rt, state + 0xEC0u + 4u * i);
-        for (u32 i = 0; i < 12u; ++i) ctx.set_fpr_bits(20u + i, word(rt, state + 0xEF0u + 4u * i));
-    };
-    // Every call keeps v0, v1 and f0 as the callee leaves them: the asm reads v1 on the next path and f0 at the exits.
-    const auto run = [&](u32 target, std::initializer_list<u32> arguments) {
-        const gt::GuestResult result = gt::call_guest(rt, ctx, target, arguments, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-        return result.v0;
-    };
-    // 0x08B75318: v0 = 3 is stored to the answer slot, reloaded, then the epilogue runs. v1 and f0 are left as they are.
-    const auto finish_with_three = [&] {
-        put(rt, state + 0xEB0u, 3u);
-        ctx.gpr[2] = word(rt, state + 0xEB0u);
-        restore_saved();
-    };
-    run(0x08B7470Cu, {state, state + 0xF20u, return_address});
-    for (;;) {
-        const u32 status = run(0x08B7394Cu, {state, state + 0x4E8u});
-        put(rt, state + 0xEB0u, status);
-        if (status != 0u && status != 5u) {  // neither "0" nor "5": the pass failed
-            // 08B75310..08B75314: the `lw $v1` in the delay slot of `beq` runs on this path too, so v1 is the callback slot.
-            ctx.gpr[3] = word(rt, state + 0xEB4u);
-            finish_with_three();
-            return;
-        }
-        const u32 argument = word(rt, state + 0xEB8u);
-        const u32 callback = word(rt, state + 0xEB4u);
-        ctx.gpr[3] = callback;  // jalr $v1; v0 is still the pass answer
-        const gt::GuestResult result = gt::call_guest(rt, ctx, callback, {state, argument}, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-        if (result.v0 != 0u) {  // the callback stops the loop: v1 and f0 are the callback's
-            finish_with_three();
-            return;
-        }
-        const u32 answer = word(rt, state + 0xEB0u);  // reloaded: the callback may have written the slot
-        ctx.gpr[2] = answer;
-        ctx.gpr[3] = 5u;
-        if (answer == 5u) {  // the pass finished after the callback
-            restore_saved();
-            return;
-        }
-        run(0x08B75204u, {state, state + 0x4E8u});  // v1 = 5 is its input, as in the asm
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08911B80 — format two names from a source object and install two counted holders.
 
@@ -254,4 +185,3 @@ u32 member_record(Runtime &rt, AllegrexContext &ctx, const Member &member, u32 f
 } // namespace gt::game
 
 #define MAIN202(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_202_f1::name, gt::ReturnKind::kind)
-MAIN202(0x08B7527Cu, func_08B7527C, Word);

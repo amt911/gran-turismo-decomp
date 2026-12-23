@@ -248,8 +248,6 @@ void func_08B27460(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_08B27474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x38u); G[3] = G[2] + 1u; store8(G[2], G[5]); put(rt, G[4] + 0x38u, G[3]); }
 void func_08B3377C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08D6920Cu); G[2] = word(rt, 0x08D6920Cu) - 1u; put(rt, 0x08D6920Cu, G[2]); }
 void func_08B47AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5] < 0x515u ? 1u : 0u; G[2] = 0x514u; if (G[3] == 0u) G[5] = G[2]; store16(G[4], G[5]); }
-void func_08B531FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = (G[5] << 5) + G[4]; G[3] = word(rt, G[5] + 0x30u); G[2] = G[3] + G[4]; }
-void func_08B6E27C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[5] = (G[5] & 0x7FFFFFFFu) + 0x80100000u; G[2] = G[5] >> 31; }
 void func_08BD31AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 source = ctx.gpr[5];
     ctx.gpr[2] = source == 0u ? 0u : word(rt, source + 0x68u);
@@ -381,8 +379,6 @@ HOT169(0x08B27460u, func_08B27460, Word);
 HOT169(0x08B27474u, func_08B27474, Word);
 HOT169(0x08B3377Cu, func_08B3377C, Word);
 HOT169(0x08B47AD4u, func_08B47AD4, Word);
-HOT169(0x08B531FCu, func_08B531FC, Word);
-HOT169(0x08B6E27Cu, func_08B6E27C, Word);
 HOT169(0x08BD31ACu, func_08BD31AC, Word);
 HOT169(0x08BD31C0u, func_08BD31C0, Word);
 HOT169(0x08BFD1D0u, func_08BFD1D0, Word);

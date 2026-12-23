@@ -394,7 +394,6 @@ void func_08B4D05C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, dest + 0xCu, bits_of(w));
 }
 void func_08B5284C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for (std::uint32_t offset = 0u; offset < 0x20u; offset += 4u) put(rt, G[4] + offset, 0u); }
-void func_08B571D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x08D6CE00u; G[5] = word(rt, G[2] + 0x27Cu) | G[4]; G[3] = word(rt, G[2] + 0x6Cu) | 0x80u; put(rt, G[2] + 0x6Cu, G[3]); put(rt, G[2] + 0x27Cu, G[5]); }
 void func_08B5DF1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B5DE48u, 0x10u); G[2] = 0x08D726D8u; }
 void func_08B62318(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B62100u, 0x10u); G[2] = word(rt, G[2] + 4u) != 0u ? 1u : 0u; }
 void func_08B83B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = 0u; if (G[6] == 0u) return; do { G[3] += 1u; G[7] = G[3] < G[6] ? 1u : 0u; store8(G[4], G[5]); G[4] += 1u; } while (G[7] != 0u); }
@@ -486,7 +485,6 @@ HOT173(0x08B2F5ACu, func_08B2F5AC, Word);
 // HOT173(0x08B322A0u, func_08B322A0, Word);  // no comparable synthetic case yet
 HOT173(0x08B4D05Cu, func_08B4D05C, Word);
 HOT173(0x08B5284Cu, func_08B5284C, Word);
-HOT173(0x08B571D0u, func_08B571D0, Word);
 HOT173(0x08B5DF1Cu, func_08B5DF1C, Word);
 HOT173(0x08B62318u, func_08B62318, Word);
 HOT173(0x08B83B00u, func_08B83B00, Word);

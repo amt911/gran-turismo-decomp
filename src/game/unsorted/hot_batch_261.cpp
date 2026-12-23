@@ -137,30 +137,6 @@ void func_0898D854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 void func_08B1A174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[4] = G[4] + 0x10u; jump(ctx, 0x08B1A16Cu); } }
-// 0x08B52320: for a0 < 11 the value comes from the jump table at 0x08C955B8 indexed by a0: the four cases give 8, 0x10,
-// 0x20 and 4, every other entry gives 0. a0 >= 11 gives 0. a0 becomes the table entry; v1 is the table base (0x08C90000
-// when a0 >= 11).
-void func_08B52320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kJumpTable = 0x08C955B8u;
-    const u32 index = ctx.gpr[4];
-    if (index >= 0xBu) {
-        ctx.gpr[3] = 0x08C90000u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 entry = word(rt, (index << 2) + kJumpTable);
-    u32 value = 0u;
-    switch (entry) {
-    case 0x08B52344u: value = 8u; break;
-    case 0x08B52354u: value = 0x10u; break;
-    case 0x08B5235Cu: value = 0x20u; break;
-    case 0x08B52364u: value = 4u; break;
-    default: break;
-    }
-    ctx.gpr[4] = entry;
-    ctx.gpr[3] = kJumpTable;
-    ctx.gpr[2] = value;
-}
 // 0x0892B9DC: calls 0x08B2235C(a1, object). Then, when the word at object+0x2C is set, calls the function in slot +0xC of
 // that object's vtable with a0 = that object and a1 = word(object+0x260)+0x40. Finally clears the word at the address
 // stored at object+0x260.
@@ -184,6 +160,5 @@ HOT261(0x089010A0u, func_089010A0, Float);
 HOT261(0x0894D5F0u, func_0894D5F0, Word);
 HOT261(0x0898D854u, func_0898D854, Word);
 // HOT261(0x08B1A174u, func_08B1A174, Word);  // no comparable synthetic case yet
-HOT261(0x08B52320u, func_08B52320, Word);
 // HOT261(0x0892B9DCu, func_0892B9DC, Word);  // no comparable synthetic case yet
 // HOT261(0x089190BCu, func_089190BC, Word);  // no comparable synthetic case yet

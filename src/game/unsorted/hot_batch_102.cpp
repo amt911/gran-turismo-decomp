@@ -357,59 +357,6 @@ void func_08BB1D9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     result(last);
 }
 
-// func_08B51D60(state = a0): a token loop over the tokenizer func_08B51F38(state[0xC20]). Not state[0x14] == 1: return 1. Each token (a0 = state[0xC20] at its turn) has a flag byte +0xC and a signed byte +4; s2 follows the position (tokenizer's word +0x20 minus one) while the previous round was a token (s0), and a '<' (0x3C) token reports the text between s2 and the position to the callback state[0xC] (state[0x10], s2, length) when the depth counter s3 is positive and s2 differs. The next token then decides: none: return 2; '!' (0x21): func_08B51774 (zero: return 4); '?' (0x3F): func_08B51754 (zero: return 3); any other: func_08B51BF8 (1: s3 + 1, 2: s3 - 1, 0: return 5) and func_08B518F4. v0 = the returned code (also a0); 0 when the tokenizer is exhausted.
-// Branches the routes do not take (checked against the asm by hand): state[0x14] != 1 (return 1), the "<" callback report, the no-token returns (2), the "!" and "?" arms (returns 4 and 3) and a func_08B51BF8 answer of 0 (return 5).
-void func_08B51D60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t state = ctx.gpr[4];
-    const auto finish = [&](std::uint32_t value) {
-        ctx.gpr[4] = value;
-        ctx.gpr[2] = value;
-    };
-    if (word(rt, state + 0x14u) != 1u) return finish(1u);
-    std::uint32_t s0 = 1u, s2 = 0u;
-    std::int32_t s3 = 0;
-    while (true) {
-        const std::uint32_t token = call_set(rt, ctx, 0x08B51F38u, {word(rt, state + 0xC20u)});
-        ctx.gpr[5] = token;
-        if (token == 0u) return finish(0u);
-        std::uint32_t a0 = word(rt, state + 0xC20u);
-        const std::uint32_t last = word(rt, a0 + 0x20u) - 1u;
-        std::uint32_t kind = 0u;
-        if (s0 != 0u) s2 = last;
-        if (byte_u(rt, token + 0xCu) != 0u) kind = sext8(byte_u(rt, token + 4u));
-        s0 = 0u;
-        if (kind != 0x3Cu) continue;
-        if (s3 > 0 && s2 != last) {
-            const std::uint32_t callback = word(rt, state + 0xCu);
-            if (callback != 0u) {
-                ctx.gpr[2] = callback;
-                (void)call_set(rt, ctx, callback, {word(rt, state + 0x10u), s2, last - s2});
-                a0 = word(rt, state + 0xC20u);
-            }
-        }
-        const std::uint32_t next = call_set(rt, ctx, 0x08B51F38u, {a0});
-        if (next == 0u) return finish(2u);
-        const std::uint32_t next_kind = byte_u(rt, next + 0xCu) != 0u ? sext8(byte_u(rt, next + 4u)) : 0u;
-        if (next_kind == 0x21u) {
-            if (call_set(rt, ctx, 0x08B51774u, {state}) == 0u) return finish(4u);
-        } else if (next_kind == 0x3Fu) {
-            if (call_set(rt, ctx, 0x08B51754u, {state}) == 0u) return finish(3u);
-        } else {
-            const std::uint32_t code = call_set(rt, ctx, 0x08B51BF8u, {state});
-            if (code == 1u) {
-                ++s3;
-            } else if (code == 2u) {
-                --s3;
-            } else if (code == 0u) {
-                return finish(5u);
-            }
-            (void)call_set(rt, ctx, 0x08B518F4u, {state});
-        }
-        s0 = 1u;
-    }
-}
-
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
 // Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of the frame).
 void func_08951304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -957,7 +904,6 @@ HOT102(0x088AAC74u, func_088AAC74, Word);
 HOT102(0x08C3EEE0u, func_08C3EEE0, Word);
 HOT102(0x08BDBB44u, func_08BDBB44, Word);
 HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
-HOT102(0x08B51D60u, func_08B51D60, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
 HOT102(0x08BDABCCu, func_08BDABCC, Word);

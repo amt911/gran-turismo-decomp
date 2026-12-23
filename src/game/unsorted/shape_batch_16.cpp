@@ -230,26 +230,6 @@ void func_08AC6C60(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0xFFFFu;
 }
 
-// Destructor of an object with two vectors (32- and 16-byte elements); a1 is the object.
-void func_08B896E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    if (self == 0u) return;
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x2D8u});
-    call(rt, ctx, 0x08B891ACu, {word(rt, self + 0x23Cu), word(rt, self + 0x23Cu + 0x4u), frame.at(0x1u)});
-    const u32 wide = word(rt, self + 0x23Cu);
-    const u32 wideBytes = static_cast<u32>(static_cast<s32>(word(rt, self + 0x23Cu + 0x8u) - wide) >> 5) << 5u;
-    ctx.gpr[2] = wide;
-    ctx.gpr[5] = wideBytes;
-    if (wide != 0u) call(rt, ctx, 0x08A5BC54u, {wide, wideBytes, 4u});
-    call(rt, ctx, 0x08B891BCu, {word(rt, self + 0x230u), word(rt, self + 0x230u + 0x4u), frame.at(0x0u)});
-    const u32 narrow = word(rt, self + 0x230u);
-    const u32 narrowBytes = static_cast<u32>(static_cast<s32>(word(rt, self + 0x230u + 0x8u) - narrow) >> 4) << 4u;
-    ctx.gpr[2] = narrow;
-    if (narrow != 0u) call(rt, ctx, 0x08A5BC54u, {narrow, narrowBytes, 4u});
-    call(rt, ctx, 0x08B64654u, {self});
-}
-
 // Copies a buffer through a 4 KiB ring, flushing through the virtual at +0x120 each time it fills; returns the length.
 void func_08A88C48(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -868,7 +848,6 @@ SHAPE16(0x089A0980u, func_089A0980, Void);
 SHAPE16(0x089F7B14u, func_089F7B14, Void);
 SHAPE16(0x08A04E84u, func_08A04E84, Void);
 SHAPE16(0x08AC6C60u, func_08AC6C60, Word);
-SHAPE16(0x08B896E4u, func_08B896E4, Void);
 SHAPE16(0x08A88C48u, func_08A88C48, Word);
 SHAPE16(0x08B188D4u, func_08B188D4, Word);
 SHAPE16(0x088AF108u, func_088AF108, Word);

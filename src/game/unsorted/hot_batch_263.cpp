@@ -128,39 +128,6 @@ void func_08949D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B2F774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[5] < 0xEu ? ctx.gpr[5] : 0u;
 }
-// 0x08B2F774: the 14-entry jump table at 0x08C93A78 (read from the ELF's .rodata) sends a1 below 14 to the handler
-// that returns its own index — entry 13 goes to 0x08B2F798, which returns 13 — so the function returns a1 itself
-// when it is below 14, and 0 otherwise.
-// 0x08B56E20 (a0 = the object, a1 = a selector): for a selector below 16, the entry of the table at 0x08C95674 (read from the ELF's
-// .rodata) decides: 0x08B56E50/58/60/68 answer the words at object +0xD00/+0xD04/+0xD08/+0xD0C, 0x08B56E80 answers object +0x700 and
-// 0x08B56EB8 answers object +0x8C0; eight entries tail-call their handler (0x08B56C34, C94, F34, CF4, A88, D4C, DC0, B10) with a0 = the
-// object; any other entry answers 0. A selector of 16 or more answers 0.
-void func_08B56E20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 selector = ctx.gpr[5];
-    ctx.gpr[6] = object;
-    if (selector >= 0x10u) { ctx.gpr[2] = 0u; return; }
-    const u32 entry = word(rt, 0x08C95674u + (selector << 2));
-    const auto tail_call = [&](u32 target) { ctx.gpr[4] = object; jump(ctx, target); };
-    switch (entry) {
-    case 0x08B56E50u: ctx.gpr[2] = word(rt, object + 0xD00u); return;
-    case 0x08B56E58u: ctx.gpr[2] = word(rt, object + 0xD04u); return;
-    case 0x08B56E60u: ctx.gpr[2] = word(rt, object + 0xD08u); return;
-    case 0x08B56E68u: ctx.gpr[2] = word(rt, object + 0xD0Cu); return;
-    case 0x08B56E80u: ctx.gpr[2] = object + 0x700u; return;
-    case 0x08B56EB8u: ctx.gpr[2] = object + 0x8C0u; return;
-    case 0x08B56E70u: tail_call(0x08B56C34u); return;
-    case 0x08B56E78u: tail_call(0x08B56C94u); return;
-    case 0x08B56E88u: tail_call(0x08B56F34u); return;
-    case 0x08B56E90u: tail_call(0x08B56CF4u); return;
-    case 0x08B56E98u: tail_call(0x08B56A88u); return;
-    case 0x08B56EA0u: tail_call(0x08B56D4Cu); return;
-    case 0x08B56EA8u: tail_call(0x08B56DC0u); return;
-    case 0x08B56EB0u: tail_call(0x08B56B10u); return;
-    default: ctx.gpr[2] = 0u; return;
-    }
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -174,4 +141,3 @@ void func_08B56E20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT263(0x08926140u, func_08926140, Float);
 HOT263(0x08949D40u, func_08949D40, Float);
 HOT263(0x08B2F774u, func_08B2F774, Word);
-HOT263(0x08B56E20u, func_08B56E20, Word);

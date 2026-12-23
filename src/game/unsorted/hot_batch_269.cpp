@@ -179,8 +179,6 @@ void func_08AA5E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the 1 << count bit of the word before that entry and stores the value at entry + count; the next byte
 // decides whether to go on.
 void func_08B50D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50C8Cu); } }
-// func_08B50D70 with other constants:
-void func_08B4E72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B4E700u); } }
 void func_08B50C18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50BF8u); } }
 void func_08B50C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50C20u); } }
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
@@ -251,7 +249,6 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT269(0x088BCA94u, func_088BCA94, Word);
 HOT269(0x08AA5E90u, func_08AA5E90, Word);
 HOT269(0x08B50D70u, func_08B50D70, Word);
-HOT269(0x08B4E72Cu, func_08B4E72C, Word);
 HOT269(0x08B50C18u, func_08B50C18, Word);
 HOT269(0x08B50C84u, func_08B50C84, Word);
 HOT269(0x08B663B4u, func_08B663B4, Float);

@@ -27,48 +27,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Calls the worker and negates its float result when the two indices have an odd sum.
-void func_08B503EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 parity = (ctx.gpr[5] + ctx.gpr[6]) & 0x1u;
-    ctx.gpr[2] = parity;
-    if (parity == 0u) {
-        gt::tail_call(ctx, 0x08B503ACu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult result = call_guest(rt, ctx, 0x08B503ACu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = -result.f0;
-}
-// func_08B503EC with other constants:
-void func_08B50660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 parity = (ctx.gpr[5] + ctx.gpr[6]) & 0x1u;
-    ctx.gpr[2] = parity;
-    if (parity == 0u) {
-        gt::tail_call(ctx, 0x08B504F4u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult result = call_guest(rt, ctx, 0x08B504F4u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = -result.f0;
-}
-void func_08B50900(Runtime &rt, AllegrexContext &ctx) {
-    const u32 parity = (ctx.gpr[5] + ctx.gpr[6]) & 0x1u;
-    ctx.gpr[2] = parity;
-    if (parity == 0u) {
-        gt::tail_call(ctx, 0x08B507FCu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult result = call_guest(rt, ctx, 0x08B507FCu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = -result.f0;
-}
-
 // Records an owner and a cleared word on the object the getter returns.
 void func_08B7AD14(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = ctx.gpr[4];
@@ -844,9 +802,6 @@ void func_08B4D204(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE38(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_38::name, gt::ReturnKind::kind)
 
-SHAPE38(0x08B503ECu, func_08B503EC, Float);
-SHAPE38(0x08B50660u, func_08B50660, Float);
-SHAPE38(0x08B50900u, func_08B50900, Float);
 SHAPE38(0x08B7AD14u, func_08B7AD14, Word);
 SHAPE38(0x08B83184u, func_08B83184, Word);
 SHAPE38(0x08BD2ACCu, func_08BD2ACC, Word);

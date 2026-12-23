@@ -78,36 +78,6 @@ void func_08AD093C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x08B77D5C ---- exit(): runs the registered exit handlers, newest first, then calls 0x08B77654 with the status.
-void func_08B77D5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 status = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 reent = call(rt, ctx, 0x08B79E68u);
-    for (u32 block = word(rt, reent + 0x148u); block != 0u; block = word(rt, block)) {
-        const s32 count = static_cast<s32>(word(rt, block + 4u));
-        s32 index = count - 1;
-        if (index < 0) continue;
-        const u32 arguments = block + 0x88u;
-        u32 slot = block + 8u + static_cast<u32>(index) * 4u;
-        u32 argument = arguments + static_cast<u32>(index) * 4u;
-        s32 bit = static_cast<s32>(1u << (static_cast<u32>(index) & 31u));
-        ctx.gpr[4] = static_cast<u32>(index);  // a0 as the first handler without an argument sees it
-        for (s32 done = 0; done != count;) {
-            if ((word(rt, arguments + 0x80u) & static_cast<u32>(bit)) != 0u) {
-                const u32 handler = word(rt, slot);
-                (void)call(rt, ctx, handler, {status, word(rt, argument)});
-            } else {
-                const u32 handler = word(rt, slot);
-                (void)call(rt, ctx, handler);
-            }
-            ++done;
-            bit >>= 1;
-            slot -= 4u;
-            argument -= 4u;
-        }
-    }
-    (void)call(rt, ctx, 0x08B77654u, {status});
-}
-
 // ---- 0x08804220 ---- The main thread: splits the argument block, sets up the C library's per-thread data and the
 // constructors, runs main and exits with its result.
 void func_08804220(Runtime &rt, AllegrexContext &ctx) {
@@ -205,5 +175,4 @@ SHAPE61(0x08B645CCu, func_08B645CC, Void);
 SHAPE61(0x08B77B04u, func_08B77B04, Void);
 SHAPE61(0x08B52A48u, func_08B52A48, Void);
 SHAPE61(0x08AD093Cu, func_08AD093C, Void);
-SHAPE61(0x08B77D5Cu, func_08B77D5C, Void);
 SHAPE61(0x08804220u, func_08804220, Word);

@@ -89,23 +89,6 @@ u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
 
 // --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
 
-// 0x08B14708: 0x08B144F0(a0) with the caller's own a0; v0 = its result.
-// 0x08930844: 0x089306DC(1, 0); v0 = its result.
-// 0x08A1C0FC: 0x08B2D584(), then v0 = 0.
-// 0x08AE30C0 (a0 = object, a1 = second argument): 0x08ADA9A0(signed half at a0+0x1C, a1), then
-// v0 = the unsigned byte at the record it answers.
-// 0x08B31960: 0x08C7B1F8(); the `xori v0, v0, 1; sltiu v0, v0, 1` pair answers v0 == 1.
-// 0x08B61F9C: 0x08B7E89C(2, 0x08CB5B50, 0x1B) (a forwarder into 0x08B778B0), then the fatal
-// 0x08B6459C; no epilogue.
-void func_08B61F9C(Runtime &rt, AllegrexContext &ctx) {
-    std::unique_ptr<GuestFrame> frame(new GuestFrame(ctx, 0x10u));
-    call_set(rt, ctx, 0x08B7E89Cu, {2u, 0x08CB5B50u, 0x1Bu});
-    call_set(rt, ctx, 0x08B6459Cu, {});
-    // No epilogue: the code after the call (0x08B61FC0, `j 0x08B64654`), run with this frame still live.
-    ctx.gpr[31] = 0x08B61FC0u;
-    ctx.pc = 0x08B61FC0u;
-    frame.release();  // heap-held, released without its destructor
-}
 // 0x08B645CC: a0 = the word at 0x08CE0E08 (another function pointer), 0x08B645B4(a0); then
 // v0 = the old word at 0x08CE0E54 and that global receives a0. The wrapper does not return, so the
 // epilogue's two instructions are unreachable in the binary as well.
@@ -148,4 +131,3 @@ void func_08B61F9C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171_f14::name, gt::ReturnKind::kind)
-MAIN171(0x08B61F9Cu, func_08B61F9C, Word);

@@ -936,38 +936,6 @@ void func_08B796E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// Removes the key the object at a0 keeps at +0x37C from the 32-bucket table at 0x08D72D1C (its chain is followed while the
-// key is not in the bucket), clears that bucket's two words, and passes the owner from 0x08C7A888 to 0x08C7A8A8. v0 is the key,
-// or -1 when no bucket on the chain holds it (the owner is then still passed to 0x08C7A8A8).
-void func_08B7A0A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 key = word(rt, ctx.gpr[4] + 0x37Cu);
-    call_here(rt, ctx, 0x08C7A888u);
-    const u32 owner = ctx.gpr[2];
-    const u32 sign_bias = static_cast<u32>(static_cast<s32>(key) >> 31) >> 27;
-    const u32 offset = (((key + sign_bias) & 0x1Fu) - sign_bias) << 2;
-    u32 chain = 0x08D72D1Cu;
-    u32 bucket = chain + offset;
-    u32 result = key;
-    for (;;) {
-        if (word(rt, bucket + 0x84u) == key) {
-            put(rt, bucket + 0x84u, 0u);
-            ctx.gpr[5] = bucket;
-            put(rt, bucket + 4u, 0u);
-            call_args(rt, ctx, 0x08C7A8A8u, {owner});
-            break;
-        }
-        chain = word(rt, chain);
-        bucket = offset + chain;
-        if (chain == 0u) {
-            result = 0xFFFFFFFFu;
-            ctx.gpr[5] = bucket;
-            call_args(rt, ctx, 0x08C7A8A8u, {owner});
-            break;
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // Compares the u16 ranges [a0, a1) and [a2, a3) lexicographically: v0 = 1 when the first is smaller (a shorter prefix counts as
 // smaller), 0 when it is equal or larger.
 void func_08B8A72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1136,7 +1104,6 @@ HOT202(0x08B2DC98u, func_08B2DC98, Word);
 HOT202(0x08B3ED84u, func_08B3ED84, Word);
 HOT202(0x08B4135Cu, func_08B4135C, Word);
 HOT202(0x08B796E8u, func_08B796E8, Word);
-HOT202(0x08B7A0A8u, func_08B7A0A8, Word);
 HOT202(0x08B8A72Cu, func_08B8A72C, Word);
 // HOT202(0x08BD3088u, func_08BD3088, Word);  // no comparable synthetic case yet
 HOT202(0x08BDB740u, func_08BDB740, Word);

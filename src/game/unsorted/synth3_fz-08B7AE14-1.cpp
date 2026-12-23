@@ -307,95 +307,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // entry's list at +0x18 (head, tail, count); found without the flag: the member function is called at once on object + (adjustment >> 1)
 // (a virtual one, adjustment bit 0, through the vtable). v0 = 1 when found, else 0.
 
-// 0x08B7AE14 (a0 = arena): tears an arena down unless it is the main one (word at 0x08CE0E60: v0 = 0x08CE0000, a lui leftover). The block at
-// +0x40 gets 0x08B82318(arena, block) after its two words are set (+4 = word +0x44, +8 = 1 << that), then the chains at +0x48,
-// the 15 chains of the table at +0x4C (and the table), the circular chain at +0x148 (ending at the sentinel arena + 0x14C) and the
-// block at +0x54 are freed (0x08B82318 / 0x08B354A4); a callback at +0x3C (when +0x38 is set) is called with the arena, the flagged (bit
-// 0x80) 0x5C-byte records of the chain at +0x25C have their word +0x10 freed and cleared, and a last tail call frees the chain's head
-// (0x08B7ADCC(arena, word +0x25C)). v0 = whatever the last step left.
-void func_08B7AE14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arena = ctx.gpr[4];
-    u32 chain_head = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[2] = 0x08CE0000u;
-        if (word(rt, 0x08CE0E60u) == arena) return;
-        const u32 block = word(rt, arena + 0x40u);
-        if (block != 0u) {
-            put(rt, block + 4u, word(rt, arena + 0x44u));
-            put(rt, block + 8u, 1u << (word(rt, arena + 0x44u) & 31u));
-            call(rt, ctx, 0x08B82318u, {arena, block});
-        }
-        u32 node = word(rt, arena + 0x48u);
-        if (node != 0u) {
-            u32 next;
-            do {
-                next = word(rt, node);
-                call(rt, ctx, 0x08B82318u, {arena, node});
-                node = next;
-            } while (next != 0u);
-        }
-        u32 table = word(rt, arena + 0x4Cu);
-        if (table != 0u) {
-            for (u32 offset = 0u; offset != 0x3Cu; offset += 4u) {
-                u32 entry = word(rt, table + offset);
-                if (entry != 0u) {
-                    u32 next;
-                    do {
-                        next = word(rt, entry);
-                        call(rt, ctx, 0x08B354A4u, {arena, entry});
-                        entry = next;
-                    } while (next != 0u);
-                    table = word(rt, arena + 0x4Cu);
-                }
-            }
-            call(rt, ctx, 0x08B354A4u, {arena, table});
-        }
-        u32 ring = word(rt, arena + 0x148u);
-        if (ring != 0u && ring != arena + 0x14Cu) {
-            const u32 sentinel = arena + 0x14Cu;
-            u32 next;
-            do {
-                next = word(rt, ring);
-                call(rt, ctx, 0x08B354A4u, {arena, ring});
-                ring = next;
-            } while (sentinel != next);
-        }
-        const u32 extra = word(rt, arena + 0x54u);
-        u32 a1 = extra;  // a1 stays live into the callback call
-        if (extra != 0u) a1 = call_full(rt, ctx, 0x08B354A4u, {arena, extra}).a1;
-        ctx.gpr[2] = word(rt, arena + 0x38u);
-        if (ctx.gpr[2] == 0u) return;
-        ctx.gpr[2] = word(rt, arena + 0x3Cu);
-        call_full(rt, ctx, ctx.gpr[2], {arena, a1});
-        u32 records = arena + 0x25Cu;
-        while (records != 0u) {
-            const s32 count = static_cast<s32>(word(rt, records + 4u));
-            ctx.gpr[2] = static_cast<u32>(count - 1);
-            u32 record = word(rt, records + 8u);
-            if (count - 1 >= 0) {
-                u32 done = 0u;
-                do {
-                    ctx.gpr[2] = half_at(rt, record + 0xCu) & 0x80u;
-                    ++done;
-                    if (ctx.gpr[2] != 0u) {
-                        ctx.gpr[2] = word(rt, record + 0x10u);
-                        if (ctx.gpr[2] != 0u) {
-                            call(rt, ctx, 0x08B354A4u, {arena, ctx.gpr[2]});
-                            put(rt, record + 0x10u, 0u);
-                        }
-                    }
-                    record += 0x5Cu;
-                } while (static_cast<u32>(count) != done);
-            }
-            records = word(rt, records);
-        }
-        chain_head = word(rt, arena + 0x25Cu);
-        if (chain_head == 0u) return;
-    }
-    tail_call(ctx, 0x08B7ADCCu, {arena, chain_head});
-}
-
 // 0x088A4F94 (a0 = this): a destructor. Vtable words, 0x088A3750(this), the member at +0x318 (0x088A8420, then 0x08BAE078 / 0x08B35254 on
 // its handles at +0x338 / +0x33C and 0x08BAC238 / 0x08B35254 on +0x32C / +0x330), the object at +0x274 (virtual slot 0 with the word at +0x270;
 // both cleared), the four 0xC-byte sub-objects at +0x134..+0x158 and the four 0x1C-byte ones at +0xC4..+0x118 destroyed in reverse
@@ -648,4 +559,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_s3::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08B7AE14u, func_08B7AE14, Word);

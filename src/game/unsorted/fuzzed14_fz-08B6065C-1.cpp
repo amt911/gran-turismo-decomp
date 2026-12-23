@@ -198,62 +198,6 @@ void destroy_with_vectors(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B24A60(this + 0x40, 1) and 0x08B24A8C(ring, 1) (the ring first grows through 0x08B24A60(ring, 1) when its words +0x18 and +0xC
 // are equal). Stores the last destination at +0x60 and the one before it (or the 0x08B24AB8 answer) at +0x5C; tail call 0x08B3457C(this + 4).
 
-// 0x08B6065C (a0 = input buffer, a1 = output buffer): copies characters from the input buffer (get pointer +8, end +0xC; virtual slots
-// 0x24 / 0x28 refill / advance) to the output buffer (put pointer +0x14, end +0x18; virtual slot 0x30 writes a run, slot 0x34 one
-// character when full): runs of two or more go through slot 0x30, single characters straight to the put area or slot 0x34;
-// stops at an end-of-input (-1), a short write or a refused character. v0 = the number of characters copied.
-void func_08B6065C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEof = 0xFFFFFFFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 input = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    u32 copied = 0u;
-    u32 character;
-    if (word(rt, input + 8u) < word(rt, input + 0xCu)) {
-        character = byte_at(rt, word(rt, input + 8u));
-    } else {
-        character = call_virtual(rt, ctx, input, 0x24u, {input}).v0;
-    }
-    while (character != kEof) {
-        const u32 available = word(rt, input + 0xCu) - word(rt, input + 8u);
-        if (available >= 2u) {
-            const u32 written = call_virtual(rt, ctx, output, 0x30u, {output, word(rt, input + 8u), available}).v0;
-            put(rt, input + 8u, word(rt, input + 8u) + written);
-            copied += written;
-            if (written < available) break;
-            character = call_virtual(rt, ctx, input, 0x24u, {input}).v0;
-            continue;
-        }
-        u32 stored;
-        if (word(rt, output + 0x14u) < word(rt, output + 0x18u)) {
-            put_byte(rt, word(rt, output + 0x14u), character);
-            stored = character & 0xFFu;
-            put(rt, output + 0x14u, word(rt, output + 0x14u) + 1u);
-        } else {
-            stored = call_virtual(rt, ctx, output, 0x34u, {output, character & 0xFFu}).v0;
-        }
-        if (stored == kEof) break;
-        ++copied;
-        u32 consumed;
-        if (word(rt, input + 8u) < word(rt, input + 0xCu)) {
-            consumed = byte_at(rt, word(rt, input + 8u));
-            put(rt, input + 8u, word(rt, input + 8u) + 1u);
-        } else {
-            ctx.gpr[5] = stored;  // a1 is the stored character when the input is advanced
-            consumed = call_virtual(rt, ctx, input, 0x28u, {input}).v0;
-        }
-        if (consumed + 1u == 0u) {
-            character = kEof;
-        } else if (word(rt, input + 8u) < word(rt, input + 0xCu)) {
-            character = byte_at(rt, word(rt, input + 8u));
-        } else {
-            ctx.gpr[5] = 0xFFFFFFFFu;  // the delay slot of the test above left a1 = -1
-            character = call_virtual(rt, ctx, input, 0x24u, {input}).v0;
-        }
-    }
-    ctx.gpr[2] = copied;
-}
-
 // 0x08C252FC (a0 = this vector of words, a1 = other): the vector copy assignment. Words are copied with 0x08A6A23C(dest, source);
 // when the other has more elements than this one has room for, a new block is allocated (0x08A5BC20(bytes, 4)), filled by
 // 0x08C250A0, the old range destroyed (0x08C24F04) and freed (0x08A5BC54); otherwise the elements are copied over this one's and
@@ -617,4 +561,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_f14::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08B6065Cu, func_08B6065C, Word);

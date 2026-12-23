@@ -137,27 +137,6 @@ void func_08C32874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     assign_and_destroy(rt, ctx, out, frame.at(0u));
 }
 
-// Virtual slot 0x164 of the object at +0x14 (func_08A5BB7C reports 0x08C97DC4 when it is null).
-void func_08B86D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t object = word(rt, ctx.gpr[4] + 0x14u);
-    ctx.gpr[4] = 0x08C97DC4u;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C97DC4u});
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x164u);
-    call_set(rt, ctx, ctx.gpr[2], {object});
-}
-// func_08B86D30 with other constants:
-void func_08B86CEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t object = word(rt, ctx.gpr[4] + 0x14u);
-    ctx.gpr[4] = 0x08C97DC4u;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C97DC4u});
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x160u);
-    call_set(rt, ctx, ctx.gpr[2], {object});
-}
-
 // When the word +0x48 is set: func_08B2BB74(self), then a tail jump to func_08B2BB44(self).
 void func_08B2BC5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x10u);
@@ -538,8 +517,6 @@ HOT135(0x08AA9288u, func_08AA9288, Void);
 HOT135(0x08AA91F8u, func_08AA91F8, Void);
 HOT135(0x08C33360u, func_08C33360, Word);
 HOT135(0x08C32874u, func_08C32874, Void);
-HOT135(0x08B86D30u, func_08B86D30, Word);
-HOT135(0x08B86CECu, func_08B86CEC, Word);
 HOT135(0x08B2BC5Cu, func_08B2BC5C, Word);
 HOT135(0x08A44CCCu, func_08A44CCC, Word);
 HOT135(0x08A93D24u, func_08A93D24, Word);

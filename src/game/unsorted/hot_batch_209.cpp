@@ -674,40 +674,6 @@ void func_08A26548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B9A4C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08B9A4C4u); }
 void func_08BA3AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08BA3AD4u); }
-// Walks the children of a node (child pointers at +4, a pointer list of extra words at +8, ended by a zero)
-// and calls 08BA4830 on each with the same wanted node and this + extra; when the node is the wanted one, it calls its vtable slot +0xC instead and adds extra to v0.
-void func_08BA4830(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}});
-    const u32 self = ctx.gpr[4];
-    const u32 node = ctx.gpr[5];
-    const u32 wanted = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    if (node == wanted) {
-        const u32 vtable = word(rt, self);
-        ctx.gpr[3] = vtable;
-        call_here(rt, ctx, word(rt, vtable + 0xCu));
-        ctx.gpr[2] += extra;
-        return;
-    }
-    ctx.gpr[2] = 0u;
-    u32 cursor = word(rt, node + 4u);
-    if (cursor != 0u) {
-        ctx.gpr[2] = word(rt, cursor);
-        u32 extra_slot = word(rt, node + 8u);
-        if (ctx.gpr[2] != 0u) {
-            for (;;) {
-                const u32 child = ctx.gpr[2];
-                call_args(rt, ctx, 0x08BA4830u, {self, child, wanted, word(rt, extra_slot) + extra});
-                cursor += 4u;
-                extra_slot += 4u;
-                if (ctx.gpr[2] != 0u) break;
-                ctx.gpr[2] = word(rt, cursor);
-                if (ctx.gpr[2] == 0u) break;
-            }
-        }
-    }
-}
 void func_08B87B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     destroy_chain(rt, ctx);
 }
@@ -1390,7 +1356,6 @@ HOT209(0x08A26498u, func_08A26498, Word);
 HOT209(0x08A26548u, func_08A26548, Word);
 HOT209(0x08B9A4C4u, func_08B9A4C4, Word);
 HOT209(0x08BA3AD4u, func_08BA3AD4, Word);
-HOT209(0x08BA4830u, func_08BA4830, Word);
 HOT209(0x08B87B60u, func_08B87B60, Word);
 HOT209(0x08C01C34u, func_08C01C34, Word);
 HOT209(0x08A2F29Cu, func_08A2F29C, Word);

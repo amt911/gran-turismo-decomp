@@ -1030,30 +1030,6 @@ void func_08B78360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B877D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = word(rt, G[5]); G[17] = G[4]; G[4] = 0x08C97FCCu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x50u); G[4] = G[16]; call_here(rt, ctx, G[2]); put(rt, G[17] + 0x18u, G[2]); put(rt, G[17] + 0x1Cu, G[3]); } G[16] = s0; G[17] = s1; }
 void func_08B8897C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = word(rt, G[5]); G[17] = G[4]; G[4] = 0x08C9832Cu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x40u); G[4] = G[16]; call_here(rt, ctx, G[2]); put(rt, G[17] + 0x18u, G[2]); put(rt, G[17] + 0x1Cu, G[3]); } G[16] = s0; G[17] = s1; }
 void func_08B88AB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = word(rt, G[5]); G[17] = G[4]; G[4] = 0x08C98418u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x30u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[2] = G[2] != 0u ? 1u : 0u; store8(G[17] + 0x14u, G[2]); } G[16] = s0; G[17] = s1; }
-// Stores the vtable 0x08CBEDF8 at [a0], calls the virtual at +4 of the object at +0x38 when it is set, then stores
-// 0x08CB7440 at [a0] and tail-calls 0x08A7D4E4 with a0 = a0.
-void func_08B8E080(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 child = word(rt, self + 0x38u);
-        put(rt, self, 0x08CBEDF8u);
-        ctx.gpr[2] = 0x08CBEDF8u;
-        ctx.gpr[3] = child;
-        if (child != 0u) {
-            const u32 vtable = word(rt, child);
-            const u32 method = word(rt, vtable + 4u);
-            ctx.gpr[2] = vtable;
-            ctx.gpr[3] = method;
-            call_set(rt, ctx, method, {child});
-        }
-        put(rt, self, 0x08CB7440u);
-        ctx.gpr[2] = 0x08CB7440u;
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08A7D4E4u);
-}
 void func_08BB12AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second = ctx.gpr[5];
     const u32 third = ctx.gpr[6];
@@ -1309,7 +1285,6 @@ HOT187(0x08B78360u, func_08B78360, Word);
 // HOT187(0x08B877D4u, func_08B877D4, Word);  // no comparable synthetic case yet
 // HOT187(0x08B8897Cu, func_08B8897C, Word);  // no comparable synthetic case yet
 // HOT187(0x08B88AB0u, func_08B88AB0, Word);  // no comparable synthetic case yet
-HOT187(0x08B8E080u, func_08B8E080, Word);
 HOT187(0x08BB12ACu, func_08BB12AC, Word);
 HOT187(0x08BB8A64u, func_08BB8A64, Word);
 HOT187(0x08BD2E04u, func_08BD2E04, Word);

@@ -638,22 +638,6 @@ void func_08B40BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (static_cast<s32>(offset) < 0) return;
     jump(ctx, 0x08B40B48u);
 }
-// Compares the words at +4 of a0 and a1: when they differ returns 0; when equal writes 6 at a3+4, 8 at a3+0xC and a2 at a3,
-// and returns 1 (a0 = 1).
-void func_08B62884(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[2] = word(rt, ctx.gpr[5] + 4u);
-    ctx.gpr[4] = 0u;
-    if (ctx.gpr[3] != ctx.gpr[2]) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, ctx.gpr[7] + 4u, 6u);
-    ctx.gpr[4] = 1u;
-    put(rt, ctx.gpr[7] + 0xCu, 8u);
-    ctx.gpr[2] = 1u;
-    put(rt, ctx.gpr[7], ctx.gpr[6]);
-}
 // 0x08B92B58: copies 8-byte elements from [a0, a1) to a2, skipping a null destination; v0 = a2 + (a1 - a0).
 void func_08B92B58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 src = G[4];
@@ -1059,7 +1043,6 @@ HOT179(0x08B0CB94u, func_08B0CB94, Word);
 // HOT179(0x08B19FF4u, func_08B19FF4, Word);  // no comparable synthetic case yet
 HOT179(0x08B2C2E0u, func_08B2C2E0, Word);
 HOT179(0x08B40BE0u, func_08B40BE0, Word);
-HOT179(0x08B62884u, func_08B62884, Word);
 HOT179(0x08B92B58u, func_08B92B58, Word);
 HOT179(0x08B92BC0u, func_08B92BC0, Word);
 HOT179(0x08B93AB0u, func_08B93AB0, Word);

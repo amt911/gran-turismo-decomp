@@ -58,66 +58,6 @@ s32 truncate(AllegrexContext &ctx, float value) { return static_cast<s32>(ctx.fp
 // (>= 4 for mode 0, >= 40 for mode 1) and calls 0x0893B6EC when the byte at +0x74A is below 13; the value times 0x38D1B717 (capped
 // at 1.0) goes to +0x744 when it is at least 0.2 and above the stored one (or none is stored); v0 = 0x18 then.
 
-// 0x08B5CE18 (a0 = this, a1 = source, a2): copies a table object: this+0 = a2, +8 = the count (source +8); two arrays of `count`
-// words (source +4 and +0xC, allocated with 0x08B6461C) hold the same pointers, each non-null one counted with 0x08B6085C(p + 4, 1);
-// then +0x10 is a block of 6 words (zero) whose strings (source +0x10) are copied with 0x08B35F60 / 0x08B6461C / 0x08B79A88 until
-// the first null one. v0 = what the last call or the null test left (see the two exits).
-void func_08B5CE18(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    u32 count = word(rt, source + 8u);
-    put(rt, self, ctx.gpr[6]);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, count);
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x10u, 0u);
-    u32 array = call(rt, ctx, 0x08B6461Cu, {count << 2, count});  // a1 = the count (lw a1, 8(a1))
-    count = word(rt, self + 8u);
-    put(rt, self + 4u, array);
-    for (u32 index = 0u; count != 0u && index < count;) {
-        const u32 entry = word(rt, word(rt, source + 4u) + index * 4u);
-        put(rt, word(rt, self + 4u) + index * 4u, entry);
-        if (entry != 0u) {
-            call(rt, ctx, 0x08B6085Cu, {entry + 4u, 1u});
-            count = word(rt, self + 8u);
-        }
-        ++index;
-    }
-    array = call(rt, ctx, 0x08B6461Cu, {count << 2, count});  // a1 = the count, reloaded after the loop
-    count = word(rt, self + 8u);
-    put(rt, self + 0xCu, array);
-    for (u32 index = 0u; count != 0u && index < count;) {
-        const u32 entry = word(rt, word(rt, source + 0xCu) + index * 4u);
-        put(rt, word(rt, self + 0xCu) + index * 4u, entry);
-        if (entry != 0u) {
-            call(rt, ctx, 0x08B6085Cu, {entry + 4u, 1u});
-            count = word(rt, self + 8u);
-        }
-        ++index;
-    }
-    const u32 block = call(rt, ctx, 0x08B6461Cu, {0x18u, count});
-    put(rt, self + 0x10u, block);
-    for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(rt, block + offset, 0u);
-    ctx.gpr[5] = 0x18u;  // the zeroing loop's bound stays in a1
-    u32 offset = 0u;
-    do {
-        const u32 slot = word(rt, source + 0x10u) + offset;
-        const u32 text = word(rt, slot);
-        ctx.gpr[2] = slot;
-        if (text == 0u) return;
-        const u32 length = call(rt, ctx, 0x08B35F60u, {text});
-        const u32 size = length + 1u;
-        const u32 destination = word(rt, self + 0x10u) + offset;
-        const u32 copy = call(rt, ctx, 0x08B6461Cu, {size});
-        put(rt, destination, copy);
-        const u32 from = word(rt, word(rt, source + 0x10u) + offset);
-        const u32 to = word(rt, word(rt, self + 0x10u) + offset);
-        offset += 4u;
-        call(rt, ctx, 0x08B79A88u, {to, from, size});
-    } while (offset != 0x18u);
-}
-
 // 0x08B7721C (a0 = a size, a1 = output): looks the size up in the descending list of blocks at 0x08D72CF4 (the first block whose word
 // +0 is <= the size, 0x08B76AC0 takes the entry), and when that fails moves blocks of the list at 0x08D72CF8 into the first one,
 // kept sorted by word +0 (descending), until 0x08B76AC0 answers. The entry found gets 0x08C7A8A8(word 0x08D72CEC) and, when it
@@ -621,4 +561,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_f14::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08B5CE18u, func_08B5CE18, Word);

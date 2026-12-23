@@ -144,21 +144,6 @@ void func_08A68C18(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = vtable;
     put(rt, self + 4u, tag);
 }
-// Fills the half-words [a0, a1) with the half at a2; v0 = the end address (v0 untouched when the range is empty).
-void func_08B8A6D8(Runtime &rt, AllegrexContext &ctx) {
-    u32 cursor = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 value = half_at(rt, ctx.gpr[6]);
-    ctx.gpr[3] = value;
-    if (cursor != end) {
-        do {
-            put_half(rt, cursor, value);
-            cursor += 2u;
-        } while (end != cursor);
-        ctx.gpr[2] = cursor;
-        ctx.gpr[4] = cursor;
-    }
-}
 // Stores one vtable word at +0xA4 of every 0xAC-byte element in [a0, a1); v0 = the vtable (0x004C0000 when the range is empty:
 // the `lui` sits in the branch's delay slot).
 void func_08BD2D24(Runtime &rt, AllegrexContext &ctx) {
@@ -191,5 +176,4 @@ NEW_MAIN54(0x0880B72Cu, func_0880B72C, Word);
 NEW_MAIN54(0x08890B20u, func_08890B20, Word);
 NEW_MAIN54(0x088D61E0u, func_088D61E0, Float);
 NEW_MAIN54(0x08A68C18u, func_08A68C18, Word);
-NEW_MAIN54(0x08B8A6D8u, func_08B8A6D8, Word);
 NEW_MAIN54(0x08BD2D24u, func_08BD2D24, Word);
