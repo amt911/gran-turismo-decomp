@@ -4508,3 +4508,21 @@ clean: none of the cases they ran depended on that argument. The game with every
   `08B4173C` (a2; its table search also compared with t2 instead of the record's halfword).
 - A backtrace names the victim, not the culprit. What found it in three rounds was running everything decompiled *except* a group of the changed functions.
 - Before a PR of rewrites is queued: run the routes with `--decomp on`, not only the comparisons.
+
+## The harness gave the wrong reason for a case nobody could compare (2026-12-23)
+
+Shapes for 331 functions were being corrected, by hand and by a model, from the line "first not comparable: ... from 08B33300". Both halves misled:
+
+- **"from"** was a scan of the stack starting at `sp`. A function without a frame of its own shows there what an earlier call left: 203 of about 310 faults
+  named `08B33300`, which none of the ones read by hand calls. The line now says `in X ra Y` (function entered last, last return address), then `stack`.
+- **"first"** was the first case of all, a random one of generator v1. Two runs with different shapes gave the same reasons for the same 245 functions.
+  A function with a shape now reports the first case its shape makes.
+- Both looked plausible one at a time. Counting them (one address in two thirds of the faults; two runs identical) is what gave them away.
+
+## The same layout for every function beats one layout per function, to begin with (2026-12-23)
+
+Before a person or a model reads the asm of N functions without inputs, give all of them the same simple layouts by script. "`a0` points at an object of
+zeros" compared 69 of 329 in one minute with no mismatch; the model's last round had given 67 in hours. Alternating null members and members that point into
+a block of zeros (a C++ string whose text pointer is null reads the header 4 bytes before it) added 21. What these prove is thin (a null member is often the
+short path), so the comment of each line says that nobody read the asm for it.
+

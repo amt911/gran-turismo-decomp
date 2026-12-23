@@ -67,7 +67,9 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   1,000 s with 10 workers, and a hold of the CPU lock ends at 1,800 s).
   **Generator v2 (spec `2026-11-19-synthetic-pointer-graphs-design.md`):** after the 8 v1 cases each function gets `GT_SYNTH_V2` more (default 8, 0 = today's
   run exactly) whose arena words are only arena pointers, tables, zero, small ints and floats, so a chain of dereferences stays valid; optional
-  `config/synth_shapes.txt` lays out a register's struct. **Global holders (addendum 2026-11-20):** a shape line may also carry
+  `config/synth_shapes.txt` lays out a register's struct. A line may lay out up to four registers and hold objects inside objects
+  (`obj:NAME=struct:SIZE`, `field:+OFF=obj:NAME`, `reg:aX=obj:NAME+OFF`, `rest=KIND`; spec 2026-12-23; grammar at the top of the file). For many functions
+  without inputs, try the same generic layouts on all of them first (FINDINGS 2026-12-23). **Global holders (addendum 2026-11-20):** a shape line may also carry
   `global:0xADDR=struct:SIZE` (at most 4, ADDR in the ELF's `.data`/`.bss`) and its `field:` words; in that function's v2 cases the word at ADDR is
   poked to a fresh pointer-closed arena slot before both runs and restored after, so a function that first reads a null holder compares (v1 cases and
   every other function are untouched). The report prints `v2 cases: compared N, equal M` per function and, for a global-shaped one,
