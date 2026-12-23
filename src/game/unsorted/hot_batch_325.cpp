@@ -936,7 +936,7 @@ void func_088622CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 // 0x08875DB0 (a0 = self, a1 = holder of an owner pointer; s2 = 1 as the asm sets it): 0x0886B30C(word(self), word(word(holder) + 0x30)) runs first.
-// Then, while 0x0886BAEC(word(self)) answers 0: if the owner's cursor (+0x28) differs from its end (+0x2C), 0x08875AD8(self) runs and the cursor
+// Then, while 0x0886BAEC(word(self)) answers 0: if the owner's cursor (+0x28) differs from its end (+0x2C), 0x08875AD8(self, cursor) runs and the cursor
 // walks forward (+0x28 incremented each step) until it reaches the end or passes a zero byte; otherwise the owner's slot (owner + 0x10 + 8 * byte +0x25)
 // gives up its item at +8: its counts at +4 and +8 drop by one (ll/sc, one thread), and a count that was 1 calls the item's vtable +8, then +0xC.
 // Last, 0x0886BB1C(word(self)) runs and self's counter (+0x82C) drops by one while positive; v0 = counter - 1.
@@ -959,7 +959,8 @@ void func_08875DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (call_set(rt, ctx, 0x0886BAECu, {word(rt, self)}) != 0u) return;
         const u32 owner = word(rt, holder);
         if (word(rt, owner + 0x28u) != word(rt, owner + 0x2Cu)) {
-            call_set(rt, ctx, 0x08875AD8u, {self});
+            // a1 = the cursor: 0x08875AD8 hands it on to 0x08AB85F0, which builds a string from it.
+            call_set(rt, ctx, 0x08875AD8u, {self, word(rt, owner + 0x28u)});
             const u32 walk = word(rt, holder);
             bool found = true;
             for (;;) {

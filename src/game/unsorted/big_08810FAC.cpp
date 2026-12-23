@@ -238,7 +238,11 @@ void func_08810FAC(Runtime &rt, AllegrexContext &ctx) {
 
     // The tail call takes the owner's block, or +0x60 into it when both numbers are the same positive one.
     u32 argument = word(rt, self + 0x23Cu);
-    if (value > 0 && raw_value == other) argument += 0x60u;
+    ctx.gpr[2] = raw_value;  // v0 as the original leaves it for the tail call
+    if (value > 0 && raw_value == other) {
+        ctx.gpr[2] = argument;
+        argument += 0x60u;
+    }
     tail_call(ctx, 0x089DB5CCu, {object, argument});
 }
 

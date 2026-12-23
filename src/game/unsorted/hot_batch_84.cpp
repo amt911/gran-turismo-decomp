@@ -647,6 +647,8 @@ void func_089C4C20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08966E24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4], first = ctx.gpr[5], second = ctx.gpr[6];
     GuestFrame frame(ctx, 0x10u);
+    // The s0-s2 saves of the original: 0x0896A09C later reads the s2 slot as a value it never wrote.
+    for (unsigned i = 0u; i < 3u; ++i) put(rt, frame.at(4u * i), ctx.gpr[16u + i]);
     if (call_keep(rt, ctx, 0x08966174u, {self}) == 0u) return;
     if (first != 0u) {
         const std::uint32_t object = word(rt, self + 0x80u);
