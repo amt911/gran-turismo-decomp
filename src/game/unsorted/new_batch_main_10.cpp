@@ -268,44 +268,6 @@ void func_08ACDC00(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B35F60 turn into an amount; below the limit 0x08B7BB6C(destination, member) runs and v0 = 1, else 0;
 // 0x08B17AA8 releases the first result.
 
-// 0x08B2EE2C (a0 = the object): the word at +0 holds a state. 1: 0x08C7A8D0(word +0x10, 0, 0, 0, 0) and then a tail
-// call of 0x08C7A8C8(word +0x10) keeping the call's v0 — the pointer null returns 0 instead. 2: the byte at +4, zeroed
-// after 0x08C7B1E0(word +0xC) ran only when it was set (v0 = that call's result, else 0). Any other state returns 2.
-void func_08B2EE2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 tail = 0u;
-    u32 tail_argument = 0u;
-    u32 tail_second = 0u;
-    {
-        SavedRegisters saved(ctx, {16});
-        GuestFrame frame(ctx, 0x10u);
-        const u32 state = word(rt, self);
-        ctx.gpr[2] = 1u;
-        if (state == 1u) {
-            const u32 pointer = word(rt, self + 0x10u);
-            ctx.gpr[2] = pointer;
-            ctx.gpr[4] = pointer;
-            if (pointer != 0u) {
-                const GuestResult released = call_guest(rt, ctx, 0x08C7A8D0u, {pointer, 0u, 0u, 0u, 0u}, {});
-                ctx.gpr[2] = released.v0;
-                ctx.gpr[3] = released.v1;
-                ctx.fpr[0] = released.f0;
-                tail_argument = word(rt, self + 0x10u);
-                tail_second = released.a1;  // the tail call gets a1 as the callee left it
-                tail = 0x08C7A8C8u;
-            }
-        } else if (state == 2u) {
-            const u32 flag = rt.memory().load8(self + 4u);
-            ctx.gpr[2] = flag;
-            if (flag != 0u) call_set(rt, ctx, 0x08C7B1E0u, {word(rt, self + 0xCu)});
-            put_byte(rt, self + 4u, 0u);
-        } else {
-            ctx.gpr[2] = 2u;
-        }
-    }
-    if (tail != 0u) tail_call(ctx, tail, {tail_argument, tail_second});
-}
-
 // 0x08B87CAC (a0 = the object, a destructor): the vtable 0x08CB88A8 is stored at *this, the block at +0x44 (its -0xC
 // not being 0x08D74FD0) released through 0x08B60804(block - 4, -1) and, unless that answered positive,
 // 0x08B8542C(block - 0xC, sp); then 0x08B87B60(this + 0x2C, word +0x34), 0x08B87AB0(this + 0x14, word +0x1C) and
@@ -540,7 +502,6 @@ MAIN10(0x089B3F78u, func_089B3F78, Word);
 MAIN10(0x089D02B8u, func_089D02B8, Word);
 MAIN10(0x08ABFFA0u, func_08ABFFA0, Word);
 MAIN10(0x08ACDC00u, func_08ACDC00, Word);
-MAIN10(0x08B2EE2Cu, func_08B2EE2C, Word);
 MAIN10(0x08BE642Cu, func_08BE642C, Word);
 MAIN10(0x08C2045Cu, func_08C2045C, Word);
 MAIN10(0x08C54DE4u, func_08C54DE4, Word);

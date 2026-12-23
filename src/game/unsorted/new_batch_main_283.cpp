@@ -1284,61 +1284,6 @@ void release_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
     ctx.gpr[2] = call_indirect(rt, ctx, destructor, {object});
 }
 
-// 0x08B38160 (a0 = walker, a1 = node, a2 = value, a3 = extra): dispatches on the halfword at +8 of the object the
-// node's +4 points to (a jump table of six cases, everything else returns 0) and walks the node's +0x14 / +0x1C
-// children through 0x08B380C4, which stores an indexed entry built from the temporary pairs at sp+0 / sp+8.
-void func_08B38160(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    const u32 node = word(rt, ctx.gpr[5] + 4u);
-    switch (half(rt, node + 8u)) {
-    case 0:  // 0x08B381C8
-        ctx.gpr[2] = call(rt, ctx, 0x08B380C4u, {self, value, extra, node + 0xCu});
-        return;
-    case 1: {  // 0x08B38400: the counter once, then both children with it
-        const u32 index = next_index(rt, ctx, self);
-        call(rt, ctx, 0x08B38160u, {self, node + 0x14u, value, index});
-        ctx.gpr[2] = call(rt, ctx, 0x08B38160u, {self, node + 0x1Cu, index, extra});
-        return;
-    }
-    case 2:  // 0x08B38204: both children with the arguments unchanged
-        call(rt, ctx, 0x08B38160u, {self, node + 0x14u, value, extra});
-        ctx.gpr[2] = call(rt, ctx, 0x08B38160u, {self, node + 0x1Cu, value, extra});
-        return;
-    case 3: {  // 0x08B38230: two counters, an entry each, and the +0x14 child between them
-        const u32 first = next_index(rt, ctx, self);
-        const u32 second = next_index(rt, ctx, self);
-        call(rt, ctx, 0x08B380C4u, {self, value, first, 0x08D694D4u});
-        call(rt, ctx, 0x08B38160u, {self, node + 0x14u, first, second});
-        call(rt, ctx, 0x08B380C4u, {self, second, first, 0x08D694D4u});
-        ctx.gpr[2] = call(rt, ctx, 0x08B380C4u, {self, first, extra, 0x08D694D4u});
-        return;
-    }
-    case 4: {  // 0x08B382A8: two temporaries (kinds 2 and 3, the node's +0xA tag) released after their entries
-        const u16 tag = half(rt, node + 0xAu);
-        const u32 first = next_index(rt, ctx, self);
-        const u32 second = next_index(rt, ctx, self);
-        put(rt, frame.at(8u), 0x08CDA8E8u);
-        put(rt, frame.at(0xCu), make_object(rt, ctx, 2u, tag));
-        call(rt, ctx, 0x08B380C4u, {self, value, first, frame.at(8u)});
-        release_object(rt, ctx, word(rt, frame.at(0xCu)));
-        call(rt, ctx, 0x08B38160u, {self, node + 0x14u, first, second});
-        put(rt, frame.at(0u), 0x08CDA8E8u);
-        put(rt, frame.at(4u), make_object(rt, ctx, 3u, tag));
-        ctx.gpr[2] = call(rt, ctx, 0x08B380C4u, {self, second, extra, frame.at(0u)});
-        release_object(rt, ctx, word(rt, frame.at(4u)));
-        return;
-    }
-    case 5:  // 0x08B381E4
-        ctx.gpr[2] = call(rt, ctx, 0x08B380C4u, {self, value, extra, 0x08D694D4u});
-        return;
-    default:  // the sltiu test's zero
-        ctx.gpr[2] = 0u;
-        return;
-    }
-}
-
 // 0x08B36018 (a0 = destination, a1 = byte, a2 = count): the library's fill.
 void fill_bytes(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 byte, u32 count) {
     call(rt, ctx, 0x08B36018u, {destination, byte, count});
@@ -1371,7 +1316,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 free_argu
 } // namespace gt::game
 
 #define NEW233(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_233::name, gt::ReturnKind::kind)
-NEW233(0x08B38160u, func_08B38160, Word);
 
 // ---- from main-session batch 234 (draft e8344e3bdb7bb316fe3a12c6e0b7259a6d78ecea) ----
 // New batch 234 (main session): functions the recompiler emits that no src/ file defines or registers. Written by hand

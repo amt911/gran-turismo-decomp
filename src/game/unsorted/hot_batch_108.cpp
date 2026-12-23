@@ -279,23 +279,6 @@ void func_089962B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x120u, call_set(rt, ctx, 0x08B20A54u, {frame.at(0u), word(rt, p), 0u}));
 }
 
-// func_08B2213C(this, a1) -> 0 when bit 0 of the half at (this->+0x60->+0xF4)+2 is clear; else whether the low bytes
-// r1 = func_08B21410(this->+0x60->+0xF4, a1, 0) and r2 = func_08B21410(this->+0x5C->+0xF4, a1) give r1 & (r1 ^ r2) != 0.
-void func_08B2213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], second = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[6] = 0u;
-    const std::uint32_t first_object = word(rt, word(rt, self + 0x60u) + 0xF4u);
-    ctx.gpr[4] = first_object;
-    if ((half_u(rt, first_object + 2u) & 1u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t r1 = call_set(rt, ctx, 0x08B21410u, {first_object}) & 0xFFu;
-    const std::uint32_t r2 = call_set(rt, ctx, 0x08B21410u, {word(rt, word(rt, self + 0x5Cu) + 0xF4u), second}) & 0xFFu;
-    ctx.gpr[2] = (r1 & (r1 ^ r2)) != 0u ? 1u : 0u;
-}
-
 // func_08893D4C(this, i, record): copies the 32-byte record to entry i of (*this)->+8 (all eight words are read before
 // any is written) and raises (*this)->+4 to i when it was below.
 void func_08893D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -337,6 +320,5 @@ HOT108(0x08896658u, func_08896658, Word);
 HOT108(0x088FDCF4u, func_088FDCF4, Float);
 // HOT108(0x08918B48u, func_08918B48, Word);  // batch 108: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT108(0x089962B8u, func_089962B8, Word);
-HOT108(0x08B2213Cu, func_08B2213C, Word);
 HOT108(0x08893D4Cu, func_08893D4C, Word);
 // HOT108(0x088D2C30u, func_088D2C30, Word);  // batch 108: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

@@ -511,25 +511,6 @@ void func_08B15020(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// Leaf: maps a status code (compared as signed) to a class: 4 for 0x80020321; 0xA for 0x80020323..0x80020324, 0x80020193 and
-// 0x80020320; 2 for 0x80020325; 0x15 otherwise. Result in v0 and v1; a1 is left as 0x80020000.
-void func_08B1830C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const s32 code = static_cast<s32>(G[4]);
-    u32 result = 0x15u;
-    if (code == static_cast<s32>(0x80020321u)) {
-        result = 4u;
-    } else if (code > static_cast<s32>(0x80020321u)) {
-        if (code < static_cast<s32>(0x80020323u)) result = 0x15u;
-        else if (code <= static_cast<s32>(0x80020324u)) result = 0xAu;
-        else result = code == static_cast<s32>(0x80020325u) ? 2u : 0x15u;
-    } else if (G[4] == 0x80020193u || G[4] == 0x80020320u) {
-        result = 0xAu;
-    }
-    G[5] = 0x80020000u;
-    G[2] = result;
-    G[3] = result;
-}
 void func_08B38A14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     skip_blanks(rt, ctx);
@@ -830,7 +811,6 @@ HOT193(0x08ADEA5Cu, func_08ADEA5C, Word);
 HOT193(0x08AE3BE8u, func_08AE3BE8, Word);
 HOT193(0x08AFAAACu, func_08AFAAAC, Word);
 HOT193(0x08B15020u, func_08B15020, Word);
-HOT193(0x08B1830Cu, func_08B1830C, Word);
 HOT193(0x08B38A14u, func_08B38A14, Word);
 // HOT193(0x08B40080u, func_08B40080, Word);  // no comparable synthetic case yet
 HOT193(0x08B485C8u, func_08B485C8, Word);

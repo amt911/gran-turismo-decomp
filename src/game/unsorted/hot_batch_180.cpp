@@ -774,20 +774,6 @@ void func_08B2C3F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 void func_08B41F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5] & 0xFFFFu; G[5] = sext(G[17], 16u); G[16] = G[4]; call_here(rt, ctx, 0x08B41E58u); G[4] = G[16] + 0x8DCu; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B3F4D0u); }
-// When the word at +0x4898 of a0 is not negative: calls 0x08C7AEE8 with that word as a0, then stores -1 there.
-void func_08B46880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 handle = word(rt, self + 0x4898u);
-    ctx.gpr[2] = handle;
-    ctx.gpr[4] = handle;
-    if (static_cast<s32>(handle) >= 0) {
-        call_set(rt, ctx, 0x08C7AEE8u, {handle});
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        put(rt, self + 0x4898u, 0xFFFFFFFFu);
-    }
-}
 void func_08B56384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[4] + 0xD10u); G[2] = word(rt, G[4] + 0xD18u); G[3] = word(rt, G[4] + 0xD1Cu); G[5] <<= 2; G[8] = word(rt, G[4] + 0xD20u); G[9] = word(rt, G[4] + 0xD24u); G[5] += G[4]; G[6] = G[4]; G[4] = word(rt, G[5] + 0xD00u); G[2] |= G[8]; G[3] |= G[9]; put(rt, G[6] + 0xD18u, G[2]); G[5] = G[4]; put(rt, G[6] + 0xD1Cu, G[3]); jump(ctx, 0x08B57F2Cu); }
 void func_08B5B48C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1046,7 +1032,6 @@ HOT180(0x08B21858u, func_08B21858, Word);
 HOT180(0x08B28F50u, func_08B28F50, Word);
 HOT180(0x08B2C3F0u, func_08B2C3F0, Word);
 // HOT180(0x08B41F70u, func_08B41F70, Word);  // no comparable synthetic case yet
-HOT180(0x08B46880u, func_08B46880, Word);
 // HOT180(0x08B56384u, func_08B56384, Word);  // no comparable synthetic case yet
 HOT180(0x08B5B48Cu, func_08B5B48C, Word);
 HOT180(0x08B5B4F4u, func_08B5B4F4, Word);

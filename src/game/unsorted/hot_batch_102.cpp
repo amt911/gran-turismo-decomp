@@ -817,32 +817,6 @@ void func_089101F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08B31AB4(object = a0): v0 = 1 when a status read says so: the virtual slot 0x64 of the object (a0 = it) answering non-zero reads the status word with func_08C7AF30(sp) (v0 = (status == 4) when the call is not negative), otherwise slot 0x60 answering non-zero reads it with func_08C7AEF0(sp) (v0 = (status == 1)); everything else gives 0.
-// Branches the routes do not take (checked against the asm by hand): the slot-0x64 arm (status == 4) and a negative import answer.
-void func_08B31AB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20);
-    const std::uint32_t object = ctx.gpr[4];
-    if (call_virtual(rt, ctx, object, 0x64u, {object}) != 0u) {
-        ctx.gpr[4] = object;
-        if (signed_of(call_set(rt, ctx, 0x08C7AF30u, {frame.at(0u)})) < 0) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        ctx.gpr[2] = word(rt, frame.at(0u)) == 4u ? 1u : 0u;
-        return;
-    }
-    ctx.gpr[4] = object;
-    if (call_virtual(rt, ctx, object, 0x60u, {object}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (signed_of(call_set(rt, ctx, 0x08C7AEF0u, {frame.at(0u)})) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[2] = word(rt, frame.at(0u)) == 1u ? 1u : 0u;
-}
-
 // func_08B35418(): v0 = func_08C7A948() - 0x2800, or 0 when that value is below 0x2800 (unsigned).
 void func_08B35418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x10u);
@@ -992,7 +966,6 @@ HOT102(0x0895F7C0u, func_0895F7C0, Word);
 HOT102(0x08A77940u, func_08A77940, Word);
 HOT102(0x089101F0u, func_089101F0, Word);
 // HOT102(0x08B00E90u, func_08B00E90, Word);  // HOT102: writes memory but no compared case changed it (20 sampled cases and a dense race run of 3,000 cases, all equal: the cursor halfword it stores was already there and the iterator loop never ran)
-HOT102(0x08B31AB4u, func_08B31AB4, Word);
 HOT102(0x08B35418u, func_08B35418, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
 // HOT102(0x08B2DBF0u, func_08B2DBF0, Word);  // HOT102: compared 0 in every run: all 5 cases not comparable (the import func_08C7AF70 is not recordable)
 // HOT102(0x0897BB68u, func_0897BB68, Word);  // HOT102: compared 0 in every run: all 20 cases not comparable (its callees reach sce* imports that block or switch threads)

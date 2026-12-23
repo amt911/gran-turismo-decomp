@@ -729,25 +729,6 @@ void func_08AEFD90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // first word of each node of the list at 0x08D47460 (next at +8), then 0x08B10F7C on the first word of each node of the list at
 // 0x08D77350 (next at +0), then 0x08B174D4, and clears the byte.
 void func_08B10FE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = 0x08D40000u; G[2] = load8(0x08D47494u); if (G[2] == 0u) { G[2] = 0x08D40000u; G[16] = s0; G[17] = s1; jump(ctx, 0x08B2E064u); return; } G[16] = word(rt, 0x08D47460u); G[2] = 0x08D70000u; while (G[16] != 0u) { G[4] = word(rt, G[16]); call_here(rt, ctx, 0x08B105D0u); G[2] = word(rt, G[16] + 8u); G[16] = G[2]; } G[2] = 0x08D70000u; G[16] = word(rt, 0x08D77350u); while (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x08B10F7Cu); G[16] = word(rt, G[16]); } call_here(rt, ctx, 0x08B174D4u); store8(0x08D47494u, 0u); } G[16] = s0; G[17] = s1; }
-// Splits a0 (seconds) into three byte fields: hours = a0 / 3600, minutes = (a0 mod 3600) / 60, seconds = the rest (signed divisions done
-// by multiply-high and shift). Answers hours | minutes << 8 | seconds << 16 (the top byte is 0).
-void func_08B1B6A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 total = ctx.gpr[4];
-    const std::int64_t product = static_cast<std::int64_t>(static_cast<std::int32_t>(total)) * static_cast<std::int32_t>(0x91A2B3C5u);
-    const u32 sign = static_cast<u32>(static_cast<std::int32_t>(total) >> 31);
-    const u32 high = static_cast<u32>(static_cast<std::uint64_t>(product) >> 32);
-    const u32 hours = static_cast<u32>(static_cast<std::int32_t>(high + total) >> 11) - sign;
-    const u32 rest = total - hours * 3600u;
-    const std::int64_t product2 = static_cast<std::int64_t>(static_cast<std::int32_t>(rest)) * static_cast<std::int32_t>(0x88888889u);
-    const u32 sign2 = static_cast<u32>(static_cast<std::int32_t>(rest) >> 31);
-    const u32 high2 = static_cast<u32>(static_cast<std::uint64_t>(product2) >> 32);
-    const u32 minutes = static_cast<u32>(static_cast<std::int32_t>(high2 + rest) >> 5) - sign2;
-    const u32 seconds = rest - minutes * 60u;
-    ctx.gpr[3] = minutes & 0xFFu;
-    ctx.gpr[4] = seconds & 0xFFu;
-    ctx.gpr[2] = ((hours & 0xFFu) | ((minutes & 0xFFu) << 8) | ((seconds & 0xFFu) << 16)) & 0x00FFFFFFu;
-}
 // Waits while the byte at 0x08D68D4C is set (calling 0x08C7A988 with 100), calls 0x08C7A820 with the table 0x08CB542C and 0x03415002
 // (a2 = 0x08D68D48, a3 = 4, t0 = t1 = 0), calls 0x08B2D45C, then 0x08B2EE2C and 0x08B64654 on the word at 0x08D68D44 when set.
 // Tail-calls 0x08C7AA00 with a0 = the word at 0x08D68D48.
@@ -834,7 +815,6 @@ HOT203(0x08A25C7Cu, func_08A25C7C, Word);
 // HOT203(0x08ABBE60u, func_08ABBE60, Word);  // no comparable synthetic case yet
 HOT203(0x08AEFD90u, func_08AEFD90, Word);
 // HOT203(0x08B10FE8u, func_08B10FE8, Word);  // no comparable synthetic case yet
-HOT203(0x08B1B6A8u, func_08B1B6A8, Word);
 // HOT203(0x08B2D584u, func_08B2D584, Word);  // no comparable synthetic case yet
 // HOT203(0x08B61484u, func_08B61484, Word);  // no comparable synthetic case yet
 // HOT203(0x08C792ECu, func_08C792EC, Word);  // no comparable synthetic case yet

@@ -40,26 +40,6 @@ s32 trunc_w_s(float value) {
 // Asks the object held at a1+8 (virtual +0x20, argument a2) for a child and forwards to the child's virtual
 // +0x20 with a3; no child gives 0.0f.
 
-// 64-bit product of three words filled by func_08B3433C (+8, +0xC, +4 of its record); -1 when it fails.
-void func_08B34430(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const s32 status = static_cast<s32>(call(rt, ctx, 0x08B3433Cu, {frame.at(0u)}));
-    u32 low = 0xFFFFFFFFu;
-    u32 high = 0xFFFFFFFFu;
-    if (status >= 0) {
-        const u32 first = word(rt, frame.at(8u));
-        const u32 second = word(rt, frame.at(0xCu));
-        const u32 third = word(rt, frame.at(4u));
-        const u64 pair = static_cast<u64>(first) * second;
-        const u64 scaled = static_cast<u64>(static_cast<u32>(pair)) * third;
-        low = static_cast<u32>(scaled);
-        high = static_cast<u32>(scaled >> 32) + third * static_cast<u32>(pair >> 32);
-        ctx.gpr[6] = third;
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
 // Looks up func_088FE518(self+0x14) and hands record a1 (760 bytes each, table at +0xC0) to func_088E9054.
 
 // Sum of the three floats at +0xC of the item the virtual +0x1D0 returns; with the flag at +0x8C set the index
@@ -79,4 +59,3 @@ void func_08B34430(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3565(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3565_f1::name, gt::ReturnKind::kind)
-NEW3565(0x08B34430u, func_08B34430, DoubleWord);

@@ -473,31 +473,6 @@ void func_08ACD1F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B10EF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; bool tail = false; { G[3] = 0x08D40000u; G[2] = load8(0x08D47494u); GuestFrame frame(ctx, 0x10u); if (G[2] != 0u) tail = true; else { G[2] = 1u; store8(0x08D47494u, G[2]); call_here(rt, ctx, 0x08B17924u); G[16] = word(rt, 0x08D77350u); G[2] = 0x08D40000u; while (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x08B10E58u); G[16] = word(rt, G[16]); G[2] = 0x08D40000u; } G[16] = word(rt, 0x08D47460u); while (G[16] != 0u) { G[4] = word(rt, G[16]); call_here(rt, ctx, 0x08B10598u); G[2] = word(rt, G[16] + 8u); G[16] = G[2]; } } } G[16] = s0; if (tail) jump(ctx, 0x08B2E064u); }
 void func_08B14E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x50u); G[5] = G[6]; G[16] = G[4]; G[6] = G[7]; G[4] = frame.at(0u); G[7] = G[8]; G[8] = G[9] & 0xFFu; call_here(rt, ctx, 0x08B18534u); G[7] = frame.at(0u); G[6] = G[16]; G[8] = frame.at(0x30u); do { G[2] = word(rt, G[7]); G[3] = word(rt, G[7] + 4u); G[4] = word(rt, G[7] + 8u); G[5] = word(rt, G[7] + 0xCu); put(rt, G[6], G[2]); G[7] += 0x10u; G[6] += 0x10u; put(rt, G[6] - 0xCu, G[3]); put(rt, G[6] - 8u, G[4]); put(rt, G[6] - 4u, G[5]); } while (G[7] != G[8]); G[2] = word(rt, G[7] + 8u); G[3] = word(rt, G[7]); G[4] = word(rt, G[7] + 4u); put(rt, G[6] + 8u, G[2]); G[2] = G[16]; put(rt, G[6], G[3]); put(rt, G[6] + 4u, G[4]); } G[16] = s0; }
-// a0 = self, a1 = a source, a2 = a count. n = 0x08B28068(self, count, count) gives v0 and n = (v0 * 4 + 2) / 3 (multu by 0xAAAAAAAB,
-// high word >> 1, + 1). base = source + 4 * min(count, 0x8000). The records at self: +0x10 = base + 2n, +0x18 = source,
-// +0x20 = base, +0x28 = n. v0 = n.
-void func_08B28090(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 source = G[5];
-    const u32 count = G[6];
-    GuestFrame frame(ctx, 0x10u);
-    G[5] = count;
-    call_here(rt, ctx, 0x08B28068u);
-    const std::uint64_t product = static_cast<std::uint64_t>((G[2] << 2) + 2u) * 0xAAAAAAABu;
-    ctx.lo = static_cast<std::uint32_t>(product);
-    ctx.hi = static_cast<std::uint32_t>(product >> 32);
-    const u32 capped = count > 0x8000u ? 0x8000u : count;
-    const u32 base = source + (capped << 2);
-    const u32 n = (ctx.hi >> 1) + 1u;
-    const u32 end = base + (n << 1);
-    put(rt, self + 0x10u, end);
-    put(rt, self + 0x18u, source);
-    put(rt, self + 0x20u, base);
-    put(rt, self + 0x28u, n);
-    G[2] = n;
-    G[3] = end;
-    G[4] = base;
-}
 // 0x08B416B0: only when t0 == 12: walks the `count` records at a0+0x454 (a flag byte at +0x400, a key at +0x200),
 // finds the first whose flag is set and whose key is the signed halfword at a3+8, then stores a3's other halfword
 // (+0xA) at +0x16 of the object that record points to.
@@ -532,30 +507,6 @@ void func_08B416B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         keys += 4u;
         if (count == index + 1u) return;
-    }
-}
-// 0x08B48944: a0 = a record list (pointer at +0, count at +4, records at +8), a1 = delta: shifts the pointer and the
-// record base by the delta and calls 0x08B4891C(record, delta) for each of the count 8-byte records.
-void func_08B48944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 list = G[4];
-    const u32 delta = G[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 pointer = word(rt, list);
-    if (pointer != 0u) put(rt, list, delta + pointer);
-    const u32 records_before = word(rt, list + 8u);
-    if (records_before != 0u) put(rt, list + 8u, delta + records_before);
-    G[2] = word(rt, list + 4u);
-    if (static_cast<s32>(G[2]) > 0) {
-        u32 records = word(rt, list + 8u);
-        for (u32 index = 0u;; ++index) {
-            G[4] = records + (index << 3);
-            G[5] = delta;
-            call_here(rt, ctx, 0x08B4891Cu);
-            G[2] = word(rt, list + 4u);
-            G[2] = static_cast<s32>(index + 1u) < static_cast<s32>(G[2]) ? 1u : 0u;
-            if (G[2] == 0u) break;
-            records = word(rt, list + 8u);
-        }
     }
 }
 // 0x08B54E98: a0 = object, a1 = count: zeroes the seven words of each 0x1C-byte record after the 0x10-byte header,
@@ -826,9 +777,7 @@ HOT200(0x08A7BD0Cu, func_08A7BD0C, Word);
 HOT200(0x08ACD1F8u, func_08ACD1F8, Word);
 // HOT200(0x08B10EF0u, func_08B10EF0, Word);  // no comparable synthetic case yet
 // HOT200(0x08B14E34u, func_08B14E34, Word);  // no comparable synthetic case yet
-HOT200(0x08B28090u, func_08B28090, Word);
 HOT200(0x08B416B0u, func_08B416B0, Word);
-HOT200(0x08B48944u, func_08B48944, Word);
 HOT200(0x08B54E98u, func_08B54E98, Word);
 HOT200(0x08B6197Cu, func_08B6197C, Word);
 // HOT200(0x08B87CACu, func_08B87CAC, Word);  // no comparable synthetic case yet

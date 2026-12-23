@@ -177,21 +177,6 @@ void func_08BBB0DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object, 0x08CBF518u);
     ctx.gpr[2] = 0x08CBF518u;
 }
-void func_08A82014(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
-    ctx.gpr[2] = 1u;
-    ctx.gpr[4] = frame.at(0u);
-    if (mode == 1u) {
-        call_here(rt, ctx, 0x08A810F4u);
-        const u32 value = word(rt, frame.at(0u));
-        if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15FCu});
-        call_set(rt, ctx, 0x08A81F80u, {value, second});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
 // 0x08A69144 (a0 = the object): builds a pair of temporaries at sp (sp+4 the second), runs the body over them, drops the
 // object into the first one only when they differ, then releases both.
 void func_08A69144(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -991,7 +976,6 @@ HOT191(0x08C1251Cu, func_08C1251C, Word);
 HOT191(0x08C25104u, func_08C25104, Word);
 HOT191(0x08C30D44u, func_08C30D44, Word);
 HOT191(0x08BBB0DCu, func_08BBB0DC, Word);
-HOT191(0x08A82014u, func_08A82014, Word);
 HOT191(0x08A69144u, func_08A69144, Word);
 HOT191(0x08AB2F70u, func_08AB2F70, Word);
 HOT191(0x08AB5A68u, func_08AB5A68, Word);

@@ -1009,24 +1009,6 @@ void func_08B3EE18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-void func_08B48FA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mode = word(rt, ctx.gpr[4] + 0x10u);
-    const float input = ctx.fpr[12];
-    G[2] = 2u;
-    G[4] = static_cast<s32>(mode) < 3 ? 1u : 0u;
-    if (mode == 2u) {
-        ctx.fpr[0] = input * std::bit_cast<float>(0x3E61413Bu);
-        return;
-    }
-    ctx.fpr[0] = input;
-    G[2] = static_cast<s32>(mode) < 5 ? 1u : 0u;
-    if (G[4] != 0u) {
-        G[2] = 1u;
-        if (mode == 1u) ctx.fpr[0] = input * std::bit_cast<float>(0x3E874251u);
-        return;
-    }
-    if (G[2] != 0u) ctx.fpr[0] = std::bit_cast<float>(0x42C80000u) / input;
-}
 void func_08B78EC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_with_errno_pair(rt, ctx);
@@ -1191,7 +1173,6 @@ HOT194(0x08AEF9CCu, func_08AEF9CC, Float);
 HOT194(0x08AFAB80u, func_08AFAB80, Word);
 // HOT194(0x08B0A9F4u, func_08B0A9F4, Word);  // no comparable synthetic case yet
 HOT194(0x08B3EE18u, func_08B3EE18, Word);
-HOT194(0x08B48FA0u, func_08B48FA0, Float);
 HOT194(0x08B78EC8u, func_08B78EC8, Word);
 HOT194(0x08BE6C50u, func_08BE6C50, Word);
 // HOT194(0x08C2C46Cu, func_08C2C46C, Word);  // no comparable synthetic case yet

@@ -698,36 +698,6 @@ void func_08B1BB44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = ~(1u << (index & 31u));
     put(rt, self + 0x14u, word(rt, self + 0x14u) & G[2]);
 }
-// Zeroes the `+0x14 + +0x18` bytes at `buffer` (the count re-read each round, as the original does), then walks the list at
-// self+0x10 marking, with 1, the byte at `buffer` plus each node's virtual +0x10 answer (virtual called with a0 = self,
-// a1 = node). v0 ends as the terminating link (0).
-// Object a0 with a byte buffer a1: zeroes the bytes it covers (count +0x14 + +0x18), then calls the record's method 0x10
-// for each node of the list at +0x10 (node-link walk) and sets the byte at the returned index to 1.
-void func_08B2B828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 buffer = ctx.gpr[5];
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[2] = word(rt, self + 0x18u) + word(rt, self + 0x14u);
-    if (ctx.gpr[2] != 0u) {
-        u32 k = 0u;
-        do {
-            store8(buffer + k, 0u);
-            k += 1u;
-            ctx.gpr[2] = word(rt, self + 0x14u) + word(rt, self + 0x18u);
-        } while (k < ctx.gpr[2]);
-        ctx.gpr[2] = buffer + k;
-    }
-    u32 node = word(rt, self + 0x10u);
-    while (node != 0u) {
-        const u32 method = word(rt, word(rt, self) + 0x10u);
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = node;
-        call_here(rt, ctx, method);
-        store8(ctx.gpr[2] + buffer, 1u);
-        ctx.gpr[2] = word(rt, node);
-        node = ctx.gpr[2];
-    }
-}
 // Looks the element `key` belongs to up in the table at self: the count at +0x24 bounds the scan of the presence bytes at
 // +0x20, the first set one selects the bucket at self + 4*index, whose chain nodes keep the element at +0 and the next node
 // at +8; the element matches when its +8 word is `key`. v0 = the element, or 0 when the table or the chain has none.
@@ -1032,7 +1002,6 @@ HOT207(0x08A38B2Cu, func_08A38B2C, Word);
 // HOT207(0x08ACBC78u, func_08ACBC78, Word);  // no comparable synthetic case yet
 // HOT207(0x08B0E4B8u, func_08B0E4B8, Float);  // no comparable synthetic case yet
 HOT207(0x08B1BB44u, func_08B1BB44, Word);
-HOT207(0x08B2B828u, func_08B2B828, Word);
 HOT207(0x08B3F210u, func_08B3F210, Word);
 HOT207(0x08B3F2B8u, func_08B3F2B8, Word);
 HOT207(0x08B3F3D0u, func_08B3F3D0, Word);

@@ -365,22 +365,9 @@ void func_08AFEA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, dest + 8u, w2);
     jump(ctx, 0x08AFEA88u);
 }
-void func_08B120BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0x80A00032u; G[3] = 3u; if (G[4] == G[2]) { G[2] = G[3]; return; } G[3] = G[4] == 0u ? 0u : 2u; G[2] = G[3]; }
 void func_08B218A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B21894u, 0x10u); G[3] = load16(G[2]); G[2] += G[3]; }
 void func_08B26C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0xFFFFFFFFu; store16(G[4] + 4u, G[5]); store16(G[4] + 0xAu, G[2]); store16(G[4] + 0xEu, 0u); put(rt, G[4], 0u); store16(G[4] + 6u, G[2]); store16(G[4] + 8u, G[2]); store16(G[4] + 0xCu, 0u); }
 void func_08B29348(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x20u) + 1u; put(rt, G[4] + 0x20u, G[2]); if (G[2] != 0u) return; G[2] = word(rt, G[4] + 0x24u) + 1u; put(rt, G[4] + 0x24u, G[2]); }
-// Clamp arg+0x3F (signed): 0x10 below 0x10, 0x6F at or above 0x71, else the value itself.
-void func_08B2E2C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const s32 value = static_cast<s32>(ctx.gpr[4] + 0x3Fu);
-    const u32 below_start = value < 0x10 ? 1u : 0u;
-    const u32 below_end = value < 0x71 ? 1u : 0u;
-    const u32 clamped = below_start != 0u ? 0x10u : (below_end != 0u ? static_cast<u32>(value) : 0x6Fu);
-    ctx.gpr[4] = below_start;
-    ctx.gpr[3] = below_end;
-    ctx.gpr[5] = clamped;
-    ctx.gpr[2] = clamped;
-}
 // True when the signed argument is in [0, word(self+0x8F8)); the bound is signed.
 // Index range check: returns 1 when a1 (signed) is in [0, word(a0 + 0x8F8)), else 0. The count is read only for a
 // non-negative index. v0 and v1 both carry the result.
@@ -395,9 +382,6 @@ void func_08B2F5AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 void func_08B322A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08C7ADF0u, 0x10u); G[3] = high_half(0x08D6916Cu); store8(0x08D6916Cu, 0u); }
-void func_08B3E6E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); G[3] = 1u; if (G[2] != 0u) { G[2] = word(rt, G[4] + 0xCu); if (G[2] != 0u) { G[2] = G[3]; return; } } G[3] = 0u; G[2] = 0u; }
-void func_08B3EBD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = G[5] << 5; G[3] = G[5] < 0x20u ? 1u : 0u; G[5] <<= 3; G[2] -= G[5]; G[5] = 0u; if (G[3] != 0u) G[5] = G[4] + G[2]; G[2] = G[5]; }
-void func_08B3F940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] += 0x10u; G[6] = 6u; call_with(rt, ctx, 0x08B36170u, 0x10u); G[2] = G[2] < 1u ? 1u : 0u; }
 // Copy four floats from source into dest, swapping the middle two (dest+4 = source+8, dest+8 = source+4).
 void func_08B4D05C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 dest = ctx.gpr[4];
@@ -495,16 +479,11 @@ HOT173(0x08AE4120u, func_08AE4120, Word);
 HOT173(0x08AE65FCu, func_08AE65FC, Word);
 HOT173(0x08AE9E94u, func_08AE9E94, Word);
 HOT173(0x08AFEA94u, func_08AFEA94, Word);
-HOT173(0x08B120BCu, func_08B120BC, Word);
 HOT173(0x08B218A4u, func_08B218A4, Word);
 HOT173(0x08B26C84u, func_08B26C84, Word);
 HOT173(0x08B29348u, func_08B29348, Word);
-HOT173(0x08B2E2C0u, func_08B2E2C0, Word);
 HOT173(0x08B2F5ACu, func_08B2F5AC, Word);
 // HOT173(0x08B322A0u, func_08B322A0, Word);  // no comparable synthetic case yet
-HOT173(0x08B3E6E8u, func_08B3E6E8, Word);
-HOT173(0x08B3EBD0u, func_08B3EBD0, Word);
-HOT173(0x08B3F940u, func_08B3F940, Word);
 HOT173(0x08B4D05Cu, func_08B4D05C, Word);
 HOT173(0x08B5284Cu, func_08B5284C, Word);
 HOT173(0x08B571D0u, func_08B571D0, Word);

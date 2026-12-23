@@ -79,22 +79,6 @@ void func_08A32618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_08B488BC(this, -, a2): none when this[0] is 0 (v0 = 0). Otherwise func_08B48814(this) answers an index and func_08B4889C(this, index, a2) is the tail call.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this[0] == 0 (the `beqz` to 08B48908: v0 = 0, nothing else).
-void func_08B488BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a2 = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = word(rt, self);
-        if (ctx.gpr[3] == 0u) return;
-        const std::uint32_t index = call_keep(rt, ctx, 0x08B48814u, {self});
-        ctx.gpr[5] = index;
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08B4889Cu, {self, ctx.gpr[5], a2});
-}
-
 // func_08B6441C(this): when the byte this[0] is 0: func_08B64260(), func_08B643A8(this) and, when that answers 0, func_08B64344(); v0 = v1 = 1 when func_08B643A8 answered non-zero, else 0. A non-zero byte
 // leaves with 0 at once.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-zero byte (the first `beqz` falls to the return: v0 = v1 = 0) and func_08B643A8 answering 0 (func_08B64344 runs, then v0 = v1 = 0).
@@ -366,24 +350,6 @@ void func_08C1ED14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = answer;
 }
 
-// func_08B487B8(this): when the byte this[4] is set and the object this[0] is non-null, func_08B35254(object) runs; then the byte this[4] and the word this[0] are cleared. v0 is 0 unless that call ran.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this[0] == 0 with the byte set (the call is skipped).
-void func_08B487B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = rt.memory().load8(self + 4u);
-    if (ctx.gpr[2] != 0u) {
-        const std::uint32_t object = word(rt, self);
-        ctx.gpr[2] = object;
-        if (object != 0u) {
-            ctx.gpr[4] = object;
-            (void)call_keep(rt, ctx, 0x08B35254u, {object});
-        }
-    }
-    rt.memory().store8(self + 4u, 0u);
-    put(rt, self, 0u);
-}
-
 // func_08BE43E4(this, a1, a2): this[0] = a1; the 0x14-byte block func_08B62344(0x14) gets { D_08CC6958, 1, 1, a1, a2 } at +0, +4, +8, +0xC, +0x10, this[4] = block, and func_08B8E380(this + 4, a1, a1, 1) is
 // the tail call.
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
@@ -445,7 +411,6 @@ void func_08B66524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT83(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_83::name, gt::ReturnKind::kind)
 HOT83(0x08BB9130u, func_08BB9130, Float);
 HOT83(0x08A32618u, func_08A32618, Word);
-HOT83(0x08B488BCu, func_08B488BC, Word);
 HOT83(0x08B6441Cu, func_08B6441C, Word);
 // Not registered: installing func_08A9DD14 stops ~330 functions that run once at start-up from running at all (calls 0 instead of 1 on every
 // route), with 0 mismatches in the gate; its body matches the asm word for word, so the difference is in running its calls nested (call_guest).
@@ -461,6 +426,5 @@ HOT83(0x08C30E0Cu, func_08C30E0C, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08C3C6D4u, func_08C3C6D4, Word);
 HOT83(0x08C1ED14u, func_08C1ED14, Word);
-HOT83(0x08B487B8u, func_08B487B8, Word);
 HOT83(0x08BE43E4u, func_08BE43E4, Word);
 HOT83(0x08B66524u, func_08B66524, Float);

@@ -634,9 +634,6 @@ void func_08B0CE24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B14EC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); G[4] = G[5]; call_here(rt, ctx, 0x08C7A868u); G[4] = G[2]; } if (static_cast<std::int32_t>(G[2]) >= 0) { G[2] = 0u; return; } jump(ctx, 0x08B1830Cu); }
 void func_08B14F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); G[4] = G[5]; call_here(rt, ctx, 0x08C7A878u); G[4] = G[2]; } if (static_cast<std::int32_t>(G[2]) >= 0) { G[2] = 0u; return; } jump(ctx, 0x08B1830Cu); }
-void func_08B18B98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0u; if (G[4] == G[5]) return; G[6] = G[4]; do { G[4] = sext(load8(G[6]), 8u); G[3] = G[2] << 3; G[2] = (G[2] << 1) + G[3] + G[4]; G[6] += 1u; G[2] -= 0x30u; } while (G[6] != G[5]); }
-void func_08B1935C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4]); G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08B19354u); if (G[2] != 0u) return; } G[2] = 0u; }
-void func_08B1D7BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = G[4]; G[4] = 0x08D68A94u; call_with(rt, ctx, 0x08B1DEB4u, 0x10u); G[3] = 0u; if (G[2] != 0u) G[3] = word(rt, G[2]); G[2] = G[3] != 0u ? 1u : 0u; }
 // Fills 0x100 half-words starting at word(a0+0x14) with 0xFFFF, then sets a0+0x1E = 0x8000 and
 // a0+0x1C = 0x7FFF; v0 = 0xFFFF8000, v1 = 0x7FFF.
 void func_08B272A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -703,17 +700,6 @@ void func_08B40B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
     ctx.gpr[2] = result;
-}
-// Virtual call through the object's vtable (+0xA4) with a1 = -1, then continues at 08B1FDA4 with a0 = object + 0x2C.
-void func_08B46628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 method = word(rt, word(rt, self) + 0xA4u);
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, method);
-    }
-    tail_call(ctx, 0x08B1FDA4u, {self + 0x2Cu});
 }
 // Maps the state word read from *a0 to one of three constant addresses: 0 -> 0x08CB5708, 1 -> 0x08CB56FC, else 0x08CB5704.
 void func_08B48E10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1010,16 +996,12 @@ HOT178(0x08B09320u, func_08B09320, Word);
 HOT178(0x08B0CE24u, func_08B0CE24, Word);
 // HOT178(0x08B14EC0u, func_08B14EC0, Word);  // no comparable synthetic case yet
 // HOT178(0x08B14F64u, func_08B14F64, Word);  // no comparable synthetic case yet
-HOT178(0x08B18B98u, func_08B18B98, Word);
-HOT178(0x08B1935Cu, func_08B1935C, Word);
-HOT178(0x08B1D7BCu, func_08B1D7BC, Word);
 HOT178(0x08B272A0u, func_08B272A0, Word);
 HOT178(0x08B28E04u, func_08B28E04, Float);
 HOT178(0x08B2BB10u, func_08B2BB10, Word);
 HOT178(0x08B331B0u, func_08B331B0, Word);
 HOT178(0x08B3E744u, func_08B3E744, Word);
 HOT178(0x08B40B48u, func_08B40B48, Word);
-HOT178(0x08B46628u, func_08B46628, Word);
 HOT178(0x08B48E10u, func_08B48E10, Word);
 HOT178(0x08B48E44u, func_08B48E44, Word);
 HOT178(0x08B48E78u, func_08B48E78, Word);

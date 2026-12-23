@@ -736,18 +736,6 @@ void func_08B1CB80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 8u, call(rt, ctx, 0x08B35F60u, {word(rt, self)}));
     ctx.gpr[2] = self;
 }
-// Stores the vtable 0x08CD95E0 at self, runs 0x08B1FA64 with a0 = 0x08D68C8C and a1 = self + 0x2C, then tail-calls 0x08B28DC4 with a0 = self + 4.
-void func_08B23D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CD95E0u);
-        ctx.gpr[4] = 0x08D68C8Cu;
-        ctx.gpr[5] = self + 0x2Cu;
-        call_here(rt, ctx, 0x08B1FA64u);
-    }
-    tail_call(ctx, 0x08B28DC4u, {self + 4u});
-}
 void func_08B273CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -757,27 +745,6 @@ void func_08B273CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08B26CA8u, {word(rt, self + 0x48u), 0x1Eu});
     }
     tail_call(ctx, 0x08B26CA8u, {word(rt, self + 0x50u), 0x13u});
-}
-// Calls 0x08B26CA8 on the words at self + 0x40 (with 0x11E) and self + 0x48 (with 0x1E), then tail-calls it on self + 0x50 (with 0x13).
-void func_08B2797C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[5] = 0u; G[2] = load8(G[4] + 0x84u); G[3] = 1u; G[6] = sext(8u - G[2], 8u); if (G[2] != 0u) { call_here(rt, ctx, 0x08B278A0u); G[3] = G[2]; } G[2] = G[3]; }
-// Entry lookup: the table at a1 + 4 is indexed by word(a1) with its low bits cleared. If the entry is a2, a1 gets word(entry) + base + 4 and word(entry + 4) and v0 = a1; otherwise a1 = v0 = 0.
-void func_08B2BEE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[5];
-    const u32 base = word(rt, out);
-    const u32 entry = out + 4u + (base & ~3u);
-    ctx.gpr[4] = base;
-    ctx.gpr[3] = entry;
-    if (entry != ctx.gpr[6]) {
-        ctx.gpr[5] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 first = word(rt, entry);
-    const u32 second = word(rt, entry + 4u);
-    put(rt, out, base + first + 4u);
-    put(rt, out + 4u, second);
-    ctx.gpr[3] = second;
-    ctx.gpr[2] = out;
 }
 void func_08B2E1AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -790,74 +757,8 @@ void func_08B2E1AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B2E9F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = high_half(0x08D690F8u); G[2] = word(rt, 0x08D690F8u); G[4] = G[2]; if (G[2] != 0u) { G[2] = high_half(0x08D690F4u); store8(0x08D690F4u, 0u); call_here(rt, ctx, 0x08B1B99Cu); put(rt, 0x08D690F8u, 0u); } } G[16] = s0; }
 void func_08B2F0D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08D6915Cu); G[2] = load8(0x08D6915Cu); const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = high_half(0x08D69158u); if (G[2] != 0u) { G[4] = word(rt, 0x08D69158u); store8(0x08D6915Cu, 0u); call_here(rt, ctx, 0x08B1B99Cu); put(rt, 0x08D69158u, 0u); } } G[16] = s0; }
-// Once per boot: when a0 == 1 and a1 == 0xFFFF, calls 0x08B2F17C(0x1800, 1) and stores its result at 0x08D69164. Otherwise returns with v0 = 1, or 0xFFFF when a0 == 1.
-void func_08B2F808(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 kind = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = arg;
-    if (kind != 1u) return;
-    ctx.gpr[2] = 0xFFFFu;
-    ctx.gpr[4] = 0x1800u;
-    if (arg != 0xFFFFu) return;
-    ctx.gpr[5] = 1u;
-    call_here(rt, ctx, 0x08B2F17Cu);
-    ctx.gpr[3] = high_half(0x08D69164u);
-    put(rt, 0x08D69164u, ctx.gpr[2]);
-}
 void func_08B336F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = high_half(0x08D69208u); G[2] = word(rt, 0x08D69208u); G[4] = G[2]; if (static_cast<std::int32_t>(G[2]) > 0) { call_here(rt, ctx, 0x08C7B138u); G[4] = word(rt, 0x08D69208u); call_here(rt, ctx, 0x08C7A9C0u); put(rt, 0x08D69208u, 0u); } } G[16] = s0; }
-// Forwards to 0x08B3A6AC with a1 pointing at a block on the frame that holds the argument registers a1-t3 (sp + 0x24); that block's address is also the fifth argument.
-void func_08B3A3D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 block = frame.at(0x24u);
-    for (unsigned reg = 5u; reg <= 11u; ++reg) put(rt, block + 4u * (reg - 5u), ctx.gpr[reg]);
-    put(rt, frame.at(0u), block);
-    ctx.gpr[5] = block;
-    call_here(rt, ctx, 0x08B3A6ACu);
-}
-// If self + 0x28 holds a pointer, calls 0x08B7E89C(word(self + 0x2C), word(self + 0x20), that pointer) and clears the slot. Returns 0.
-void func_08B3E06C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0u}, {31u, 4u}});
-    const u32 self = ctx.gpr[4];
-    const u32 pointer = word(rt, self + 0x28u);
-    ctx.gpr[6] = pointer;
-    if (pointer != 0u) {
-        call_set(rt, ctx, 0x08B7E89Cu, {word(rt, self + 0x2Cu), word(rt, self + 0x20u), pointer});
-        put(rt, self + 0x28u, 0u);
-    }
-    ctx.gpr[2] = 0u;
-}
 void func_08B3F838(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[4] + 0x10u; store8(G[4] + 0x10u, 0u); for (std::uint32_t offset = 0u; offset < 0x10u; offset += 2u) store16(G[4] + offset, 0u); for (std::uint32_t offset = 0x11u; offset < 0x16u; ++offset) store8(G[4] + offset, 0u); }
-// 64-bit difference: the (v1:v0) that 0x08B2E05C(self) returns, minus the 64-bit value at self + 0x4890, borrow included.
-void func_08B462B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0u}, {31u, 4u}});
-    const u32 self = ctx.gpr[4];
-    call_here(rt, ctx, 0x08B2E05Cu);
-    const u32 low = ctx.gpr[2];
-    const u32 high = ctx.gpr[3];
-    const u32 sub_low = word(rt, self + 0x4890u);
-    const u32 sub_high = word(rt, self + 0x4894u);
-    const u32 diff = low - sub_low;
-    const u32 borrow = low < diff ? 1u : 0u;
-    ctx.gpr[4] = low;
-    ctx.gpr[2] = diff;
-    ctx.gpr[3] = high - sub_high - borrow;
-}
-// Calls 0x08B47AD4 with a0 kept and a2 as a1, then tail-calls 0x08B79A88(self + 0x18, the a1 it was given, the halfword at self).
-void func_08B47AE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 kept = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
-        ctx.gpr[5] = ctx.gpr[6];
-        call_here(rt, ctx, 0x08B47AD4u);
-    }
-    tail_call(ctx, 0x08B79A88u, {self + 0x18u, kept, load16(self)});
-}
 void func_08B47BC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -1133,20 +1034,12 @@ HOT181(0x08AFCFACu, func_08AFCFAC, Word);
 // HOT181(0x08B1A02Cu, func_08B1A02C, Word);  // no comparable synthetic case yet
 HOT181(0x08B1B268u, func_08B1B268, Word);
 HOT181(0x08B1CB80u, func_08B1CB80, Word);
-HOT181(0x08B23D68u, func_08B23D68, Word);
 HOT181(0x08B273CCu, func_08B273CC, Word);
-HOT181(0x08B2797Cu, func_08B2797C, Word);
-HOT181(0x08B2BEE0u, func_08B2BEE0, Word);
 HOT181(0x08B2E1ACu, func_08B2E1AC, Word);
 // HOT181(0x08B2E9F8u, func_08B2E9F8, Word);  // no comparable synthetic case yet
 // HOT181(0x08B2F0D4u, func_08B2F0D4, Word);  // no comparable synthetic case yet
-HOT181(0x08B2F808u, func_08B2F808, Word);
 // HOT181(0x08B336F0u, func_08B336F0, Word);  // no comparable synthetic case yet
-HOT181(0x08B3A3D0u, func_08B3A3D0, Word);
-HOT181(0x08B3E06Cu, func_08B3E06C, Word);
 HOT181(0x08B3F838u, func_08B3F838, Word);
-HOT181(0x08B462B8u, func_08B462B8, DoubleWord);
-HOT181(0x08B47AE8u, func_08B47AE8, Word);
 HOT181(0x08B47BC0u, func_08B47BC0, Word);
 HOT181(0x08B529C8u, func_08B529C8, Word);
 HOT181(0x08B52A08u, func_08B52A08, Word);

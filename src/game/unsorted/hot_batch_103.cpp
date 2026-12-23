@@ -282,25 +282,6 @@ void func_08B34B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, lock + 0x24u, ctx.gpr[3]);
 }
 
-// func_08B31C14(-, out = a1, length = a2): the console's MAC address: with length >= 6 sceWlanGetEtherAddr (0x08C7B1F0) fills a 6-byte buffer on the stack and, when it answers 0, the six bytes are copied to out; v0 = 1 then, else 0.
-// Branches the routes do not take (checked against the asm by hand): length < 6 (v0 = 0 with no import call) and sceWlanGetEtherAddr answering non-zero (v0 = 0, nothing copied).
-void func_08B31C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t out = ctx.gpr[5];
-    std::uint32_t answer = 0u;
-    ctx.gpr[4] = frame.at(0u);
-    if (ctx.gpr[6] >= 6u) {
-        const std::uint32_t status = call_set(rt, ctx, 0x08C7B1F0u, {frame.at(0u)});
-        ctx.gpr[5] = 1u;
-        if (status == 0u) {
-            for (std::uint32_t i = 0u; i < 6u; ++i) put8(rt, out + i, byte_u(rt, frame.at(i)));
-            ctx.gpr[3] = byte_u(rt, frame.at(5u));
-            answer = 1u;
-        }
-    }
-    ctx.gpr[2] = answer;
-}
-
 // func_08B84B5C(sub = a0, handler = a1, argument = a2): the sub-interrupt 0x1E hook: with a handler, sceKernelRegisterSubIntrHandler(0x1E, sub, handler, argument) (0x08C7A7F8) and, when that did not fail (v0 >= 0), sceKernelEnableSubIntr(0x1E, sub) (0x08C7A808); without one sceKernelReleaseSubIntrHandler(0x1E, sub) (0x08C7A800). v0 is the last import's.
 // Branches the routes do not take (checked against the asm by hand): the release arm (no handler: sceKernelReleaseSubIntrHandler) and a failing register call (v0 < 0: no sceKernelEnableSubIntr).
 void func_08B84B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -441,60 +422,6 @@ void func_08BFEBAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tr
 void func_08C1EEEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_insert_hint_signed(rt, ctx, 0x08C1EE14u, 0x08C1ED4Cu); }
 void func_08B940D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_insert_hint_signed(rt, ctx, 0x08B94000u, 0x08B93F38u); }
 
-
-// func_08B2BFDC(heap = a0, size = a1): the heap's allocate under its lock (func_08B344E0 / func_08B3457C with a0 = heap). The request is rounded up to a multiple of 4 and 0xC bytes of header are added (need); when the free-byte count heap[0xD] is below need nothing happens (v0 = 0). Otherwise the count drops by need and func_08B2BA24(heap) is asked: below 8 it makes room (func_08B2BC5C) and asks again, still below 8 gives the bytes back (the count is raised by need again, v0 = 0). With 8 or more (or after the retry) func_08B2BA7C(heap) names a block whose first word is the answer (s4) and func_08B2BE68(heap, size) tries to place the request: a non-zero answer is stored at block[1]; zero makes func_08B2BC5C run, takes the table entry heap[0x11] + 8 * func_08B2B9BC(heap, s4) as the block and tries func_08B2BE68 again: a non-zero answer is stored at block[1], zero hands the entry back (func_08B2BA34(heap, entry), the count raised by need, v0 = 0). v0 = s4 when a block was placed.
-// Branches the routes do not take (checked against the asm by hand): the not-enough-free-bytes return, the "level below 8" arm (func_08B2BC5C and the second check, the bytes given back) and the fallback when func_08B2BE68 places nothing (the table-entry arm, func_08B2BA34 and the bytes given back): every compared case places the request at once.
-void func_08B2BFDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t heap = ctx.gpr[4], request = ctx.gpr[5];
-    std::uint32_t result = 0u;  // s4
-    const std::uint32_t rounded = (request + 3u) & ~3u;
-    (void)call_set(rt, ctx, 0x08B344E0u, {heap});
-    const std::uint32_t need = rounded + 0xCu;
-    const std::uint32_t free_bytes = word(rt, heap + 0x34u);
-    ctx.gpr[3] = free_bytes - need;
-    const auto unlock = [&]() { (void)call_set(rt, ctx, 0x08B3457Cu, {heap}); };
-    if (free_bytes < need) {
-        unlock();
-        ctx.gpr[2] = result;
-        return;
-    }
-    put(rt, heap + 0x34u, free_bytes - need);
-    std::uint32_t level = call_set(rt, ctx, 0x08B2BA24u, {heap});
-    if (signed_of(level) < 8) {
-        (void)call_set(rt, ctx, 0x08B2BC5Cu, {heap});
-        level = call_set(rt, ctx, 0x08B2BA24u, {heap});
-        if (signed_of(level) < 8) {
-            put(rt, heap + 0x34u, word(rt, heap + 0x34u) + need);
-            unlock();
-            ctx.gpr[2] = result;
-            return;
-        }
-    }
-    const std::uint32_t block = call_set(rt, ctx, 0x08B2BA7Cu, {heap});
-    std::uint32_t entry = block;  // s0
-    result = word(rt, block);
-    std::uint32_t placed = call_set(rt, ctx, 0x08B2BE68u, {heap, rounded});
-    if (placed == 0u) {
-        (void)call_set(rt, ctx, 0x08B2BC5Cu, {heap});
-        entry = word(rt, heap + 0x44u);
-        const std::uint32_t index = call_set(rt, ctx, 0x08B2B9BCu, {heap, result});
-        entry += index << 3;
-        placed = call_set(rt, ctx, 0x08B2BE68u, {heap, rounded});
-        ctx.gpr[5] = entry;
-        if (placed == 0u) {
-            (void)call_set(rt, ctx, 0x08B2BA34u, {heap, entry});
-            result = 0u;
-            put(rt, heap + 0x34u, word(rt, heap + 0x34u) + need);
-            unlock();
-            ctx.gpr[2] = result;
-            return;
-        }
-    }
-    put(rt, entry + 4u, placed);
-    unlock();
-    ctx.gpr[2] = result;
-}
 
 // func_08B33C0C(path = a0, flags = a1, mode = a2): sceIoOpen (0x08C7A870) with bookkeeping. `tracked` = func_08B7C6BC(path, D_08CB54E8, 6) == 0 (the path starts with that 6-byte prefix). Each round: func_08B33AF4(), func_08B33948() when tracked, the open. Untracked: a non-zero func_08B2DE00() turns the answer into 0x80020321 and ends; otherwise the answer is returned as it is. Tracked: a negative answer other than 0x8002012F starts another round, 0x8002012F ends; a non-negative one is appended, under the lock D_08D69214 (func_08B34D40 / func_08B34D80), to the table D_08D6921C (count D_08D6925C) and returned.
 // Branches the routes do not take (checked against the asm by hand): an untracked path (func_08B2DE00 and the answer 0x80020321), a negative handle (the retry round, and the end on 0x8002012F): every compared case is a tracked open that succeeds and is appended to the table.
@@ -734,7 +661,6 @@ HOT103(0x08BF738Cu, func_08BF738C, Word);
 // HOT103(0x088B0520u, func_088B0520, Word);  // HOT103: writes memory but no compared case changed it (77 sampled cases and a dense dealer run of 3,000 cases, all equal: the list func_088AFB3C walks is empty at every call, only the lock is taken and released)
 HOT103(0x08B8FE44u, func_08B8FE44, Word);
 // HOT103(0x08B34B2Cu, func_08B34B2C, Word);  // HOT103: compared 0 in every run: all 101 sampled cases are not comparable (the caller owns the lock in every case and the thread sleeps: kernel isolation, sleep would block; 15,000-55,000 calls per route)
-HOT103(0x08B31C14u, func_08B31C14, Word);
 HOT103(0x08B84B5Cu, func_08B84B5C, Word);
 HOT103(0x0896BF44u, func_0896BF44, Word);
 HOT103(0x089958A0u, func_089958A0, Word);
@@ -745,7 +671,6 @@ HOT103(0x089E2DB0u, func_089E2DB0, Word);
 HOT103(0x08BFEBACu, func_08BFEBAC, Word);
 HOT103(0x08C1EEECu, func_08C1EEEC, Word);
 HOT103(0x08B940D8u, func_08B940D8, Word);
-HOT103(0x08B2BFDCu, func_08B2BFDC, Word);
 HOT103(0x08B33C0Cu, func_08B33C0C, Word);
 HOT103(0x08B2CE7Cu, func_08B2CE7C, Word);
 HOT103(0x08962A20u, func_08962A20, Word);

@@ -125,91 +125,6 @@ inline u32 trunc_word(AllegrexContext &ctx, float value) { return ctx.fpu_float_
 // 0x089AF5E8 / 0x089AB114 finish with the word at + 0x154; the float at + 0x120 is copied to + 0x150, which is also
 // what f0 holds at the exit.
 
-// 0x08B144F0 (a0 = the object, a1 = an argument handed on to 0x08B136A8): checks the 0x40-byte block its virtual at
-// vtable + 0x24 identifies. That virtual's two words seed 0x08B136A8 (which fills sp + 8); the name from 0x08B1262C is
-// looked up by 0x08B23A70 and 0x08C7A848 returns a status and a length; 0x08B33F44 then reads the block into a 64-byte
-// aligned frame buffer. The block's 0x40 bytes are folded with 0xCC, 0x08B13DC8 runs, and a CRC-32 with the table at
-// 0x08CD7EC8 must come out zero; the first 16 bytes must equal 0x08B136A8's output, the next 16 its second half, the
-// two words at + 0x20 / + 0x24 must match sp + 0x28 / sp + 0x2C, and the virtual's two words must equal the block's
-// + 0x28 / + 0x2C. Returns 1 when every check holds, 0 otherwise (v0 = a0 = the answer).
-void func_08B144F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x1D0u);
-    const u32 sp = frame.at(0u);
-    const GuestResult identity = call_virtual_full(rt, ctx, object, 0x24u, {object});
-    const auto failed = [&] {
-        ctx.gpr[4] = 0u;
-        ctx.gpr[2] = 0u;
-    };
-    if (call_set(rt, ctx, 0x08B136A8u, {sp + 8u, argument, identity.v0, identity.v1}) == 0u) {
-        failed();
-        return;
-    }
-    const u32 name_block = sp + 0x120u;
-    put(rt, sp + 0x124u, 0x80u);
-    put(rt, sp + 0x120u, sp + 0x12Cu);
-    put(rt, sp + 0x128u, 0u);
-    put8(rt, sp + 0x12Cu, 0u);
-    const u32 name = call_set(rt, ctx, 0x08B1262Cu, {name_block});
-    call_set(rt, ctx, 0x08B23A70u, {name, 0x08CB4BF4u});
-    const u32 status = call_set(rt, ctx, 0x08C7A848u, {word(rt, sp + 0x120u), sp + 0x48u});
-    put(rt, sp, status);
-    if (status != 0u) {
-        failed();
-        return;
-    }
-    const u32 length = word(rt, sp + 0x54u);
-    if (static_cast<s32>(length) <= 0) {
-        if (length != 0u || word(rt, sp + 0x50u) < 0x40u) {
-            failed();
-            return;
-        }
-    }
-    const u32 again = call_set(rt, ctx, 0x08B1262Cu, {name_block});
-    call_set(rt, ctx, 0x08B23A70u, {again, 0x08CB4BE4u});
-    const u32 block = (sp + 0xDFu) & ~((1u << 6u) - 1u);
-    // a1 is not set here: it keeps what 0x08B23A70 left in it, as in the original.
-    const u32 read = call_set(rt, ctx, 0x08B33F44u,
-                              {word(rt, sp + 0x120u), ctx.gpr[5], 0u, 0u, block, 0x40u, sp});
-    if (static_cast<s32>(word(rt, sp)) < 0 || read != 0x40u) {
-        failed();
-        return;
-    }
-    u32 key = 0xCCu;
-    for (u32 i = 0; i < 0x40u; ++i) {
-        key ^= byte_u(rt, block + i);
-        put8(rt, block + i, key);
-    }
-    call_set(rt, ctx, 0x08B13DC8u, {0u, block, 0x40u});
-    u32 crc = 0u;
-    for (u32 i = 0; i < 0x40u; ++i) {
-        crc = (crc << 8) ^ word(rt, 0x08CD7EC8u + ((byte_u(rt, block + i) ^ (crc >> 24)) << 2));
-    }
-    if (crc != 0u) {
-        failed();
-        return;
-    }
-    if (call_set(rt, ctx, 0x08B36170u, {sp + 8u, block, 0x10u}) != 0u) {
-        failed();
-        return;
-    }
-    if (call_set(rt, ctx, 0x08B36170u, {sp + 0x18u, block + 0x10u, 0x10u}) != 0u) {
-        failed();
-        return;
-    }
-    if (word(rt, sp + 0x28u) != word(rt, block + 0x20u) || word(rt, sp + 0x2Cu) != word(rt, block + 0x24u)) {
-        failed();
-        return;
-    }
-    const u32 expected_v0 = word(rt, block + 0x28u);
-    const u32 expected_v1 = word(rt, block + 0x2Cu);
-    const GuestResult now = call_virtual_full(rt, ctx, object, 0x24u, {object});
-    const bool same = now.v0 == expected_v0 && now.v1 == expected_v1;
-    ctx.gpr[4] = same ? 1u : 0u;
-    ctx.gpr[2] = ctx.gpr[4];
-}
-
 // 0x08C52070 (a0 = this list's sentinel node, a1 = the other list's sentinel): list copy-assignment. While both lists
 // still have nodes it copies each source value over the matching destination one (a value is the byte at +8, the words
 // at +0xC / +0x10 and a string: its buffer at +0x14 and its length at +0x18; the assignment frees the old buffer with
@@ -268,7 +183,6 @@ void func_08B144F0(Runtime &rt, AllegrexContext &ctx) {
 
 // v0 is compared for the Word ones, both halves for the pair 0x08C5F1C8 returns.
 #define NEW205(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_205_p9::name, gt::ReturnKind::kind)
-NEW205(0x08B144F0u, func_08B144F0, Word);
 
 } // namespace new_batch_main_205_p9
 } // namespace gt::game

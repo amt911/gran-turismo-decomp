@@ -547,44 +547,6 @@ void func_08AF7148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     store8(self + 0x17u, 0u);
 }
-// Hands out a0's buffer in chunks: while the total a2 is not used up, copies the chunk through 0x08B79A88 from the list at self + 0x20
-// (offset self + 0x28, length self + 0x24), advances the buffer, and calls the handler at self[0] +0x14 when the chunk reaches the
-// end. Returns a2 when it runs out, or the handler's negative answer.
-void func_08B3E1A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 running = ctx.gpr[5];
-    const u32 total = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[2] = total;
-    if (total == 0u) return;
-    u32 remaining = total;
-    for (;;) {
-        const u32 offset = word(rt, self + 0x28u);
-        const u32 room = word(rt, self + 0x24u) - offset;
-        u32 amount = remaining;
-        if (static_cast<s32>(room) < static_cast<s32>(remaining)) {
-            amount = room;
-            remaining -= room;
-        } else {
-            remaining = 0u;
-        }
-        call_set(rt, ctx, 0x08B79A88u, {word(rt, self + 0x20u) + offset, running, amount, offset});
-        const u32 advanced = word(rt, self + 0x28u) + amount;
-        const u32 length = word(rt, self + 0x24u);
-        running += amount;
-        ctx.gpr[2] = length;
-        ctx.gpr[3] = advanced;
-        ctx.gpr[4] = self;
-        put(rt, self + 0x28u, advanced);
-        if (advanced == length) {
-            const u32 vtable = word(rt, self);
-            ctx.gpr[3] = vtable;
-            if (static_cast<s32>(call_indirect(rt, ctx, word(rt, vtable + 0x14u), {self})) < 0) return;
-        }
-        if (remaining == 0u) break;
-    }
-    ctx.gpr[2] = total;
-}
 // Calls the handler at vtable +0x14 of self, then searches the chain at self + 0x30 for a node whose key equals a1. On a hit, calls
 // 0x08B3F7CC on a2 (with the node + 4) and on a3 (with node + 0x1A) when they are non-zero. Then the handler at vtable +0x18 of self
 // is called and v0 = 1 on a hit, else 0.
@@ -775,7 +737,6 @@ HOT216(0x089513D8u, func_089513D8, Word);
 // HOT216(0x08A83758u, func_08A83758, Word);  // no comparable synthetic case yet
 // HOT216(0x08A882A0u, func_08A882A0, Word);  // no comparable synthetic case yet
 HOT216(0x08AF7148u, func_08AF7148, Word);
-HOT216(0x08B3E1A8u, func_08B3E1A8, Word);
 // HOT216(0x08B47708u, func_08B47708, Word);  // no comparable synthetic case yet
 // HOT216(0x08B77D5Cu, func_08B77D5C, Word);  // no comparable synthetic case yet
 // HOT216(0x08BA61DCu, func_08BA61DC, Word);  // no comparable synthetic case yet

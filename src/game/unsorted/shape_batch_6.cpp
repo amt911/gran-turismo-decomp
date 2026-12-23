@@ -1504,20 +1504,6 @@ void func_08AD59E4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = value;
 }
 
-// Forwards the object at a1+0x54, or marks a1 with state 2.
-void func_08B108C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[5];
-    const u32 object = word(rt, owner + 0x54u);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) {
-        gt::tail_call(ctx, 0x08B0C3DCu, {});
-    } else {
-        ctx.gpr[2] = 2u;
-        put(rt, owner + 0xA8u, 2u);
-    }
-}
-
 // Skips a leading slash of the path and passes it on with a global object.
 void func_08B1DFC0(Runtime &rt, AllegrexContext &ctx) {
     const u32 path = ctx.gpr[4];
@@ -1870,7 +1856,6 @@ SHAPE6(0x08AD20A8u, func_08AD20A8, Word);
 SHAPE6(0x08AD20C8u, func_08AD20C8, Word);
 SHAPE6(0x08AD20E8u, func_08AD20E8, Word);
 SHAPE6(0x08AD59E4u, func_08AD59E4, Word);
-SHAPE6(0x08B108C8u, func_08B108C8, Word);
 SHAPE6(0x08B1DFC0u, func_08B1DFC0, Word);
 SHAPE6(0x08B2E230u, func_08B2E230, Word);
 SHAPE6(0x08B59394u, func_08B59394, Word);

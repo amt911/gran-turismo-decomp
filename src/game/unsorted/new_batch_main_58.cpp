@@ -87,51 +87,6 @@ void func_089ECD64(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08B33E50 (a0, a1, a2): retry loop around 0x08B33B30 (64-bit result in v0/v1) and 0x08B33D3C; 0x80020130 when the retries disagree.
-void func_08B33E50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    GuestResult first = call_guest(rt, ctx, 0x08B33B30u, {a0, a1, 0u, 0u, 1u}, {});
-    const u32 low = first.v0;
-    const u32 high = first.v1;
-    u32 result = low;
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-    if (static_cast<s32>(high) < 0) return;
-    for (;;) {
-        const u32 before = call(rt, ctx, 0x08B2DDE8u);
-        const u32 step = call(rt, ctx, 0x08B33D3Cu, {a0, a1, a2});
-        result = step;
-        const u32 after = call(rt, ctx, 0x08B2DDE8u);
-        if (static_cast<s32>(result) < 0) {
-            ctx.gpr[2] = result;
-            return;
-        }
-        if (before == after) {
-            if (call(rt, ctx, 0x08B2DE00u, {a0}) == 0u) {
-                ctx.gpr[2] = result;
-                return;
-            }
-        }
-        GuestResult again = call_guest(rt, ctx, 0x08B33B30u, {a0, a1, low, high, 0u}, {});
-        ctx.gpr[2] = again.v0;
-        ctx.gpr[3] = again.v1;
-        if (static_cast<s32>(again.v1) < 0) {
-            result = again.v0;
-            ctx.gpr[2] = result;
-            return;
-        }
-        if (again.v0 != low || again.v1 != high) {
-            result = 0x80020130u;
-            ctx.gpr[2] = result;
-            return;
-        }
-    }
-}
-
 // 0x08C2A304 (a0 = pointer-to-member holder, a1 = out, a2 = pointer to an object, t0): temporary at sp+4 (0x08A87380(sp+4, t0)); a first
 // pointer-to-member call (words +0x14 / +0x18 of a0: bit 0 of +0x18 selects a virtual slot through the vtable) on *a2 gives r; a second one
 // (+0x1C / +0x20) on r takes sp+4; the result is assigned (0x08B8C564) into the temporary at sp, copied to a1 unless equal; both are destroyed.
@@ -434,7 +389,6 @@ void func_08C4636C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW58(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_58::name, gt::ReturnKind::kind)
 NEW58(0x089ECD64u, func_089ECD64, Word);
-NEW58(0x08B33E50u, func_08B33E50, Word);
 NEW58(0x08C2A444u, func_08C2A444, Word);
 NEW58(0x0890F90Cu, func_0890F90C, Word);
 NEW58(0x08ACF390u, func_08ACF390, Word);

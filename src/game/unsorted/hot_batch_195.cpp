@@ -614,49 +614,6 @@ void func_08B18CEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = flag;
     ctx.gpr[3] = v1;
 }
-// Walks the list at [0x08D773E4] (entries: next at +0, object at +4). For each entry whose inner pointer (+0xC) is set, calls
-// 0x08B35FD8(inner, a0); the last entry whose answer is zero is the result. v0 = that entry, or 0 when there is none.
-void func_08B1E048(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 arg = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    u32 found = 0u;
-    u32 node = word(rt, 0x08D773E4u);
-    if (node != 0u) {
-        u32 entry = word(rt, node + 4u);
-        for (;;) {
-            const u32 inner = word(rt, entry + 0xCu);
-            if (inner != 0u) {
-                ctx.gpr[4] = inner;
-                ctx.gpr[5] = arg;
-                call_here(rt, ctx, 0x08B35FD8u);
-                if (ctx.gpr[2] == 0u) found = entry;
-            }
-            node = word(rt, node);
-            if (node == 0u) break;
-            entry = word(rt, node + 4u);
-        }
-    }
-    ctx.gpr[2] = found;
-}
-// Two guest queries on self + 8 (0x08B34D40 before, 0x08B34D80 after): the answer is 1 when the two words at self match a1 and a2,
-// else 0; it is returned in v0 after the second query.
-void func_08B1F4F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 expect_first = ctx.gpr[5];
-    const u32 expect_second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = self + 8u;
-    call_here(rt, ctx, 0x08B34D40u);
-    ctx.gpr[4] = self + 8u;
-    u32 same = 1u;
-    if (word(rt, self) != expect_first) {
-        same = 0u;
-    } else if (word(rt, self + 4u) != expect_second) {
-        same = 0u;
-    }
-    call_here(rt, ctx, 0x08B34D80u);
-    ctx.gpr[2] = same;
-}
 // Constructor of a two-link object at a0: vtable 0x08CDA928 at +0, the halfword a1 at +8, and the sub-objects' vtables at +0xC,
 // +0x14 and +0x1C. Links the records at a2 and a3 (their word at +4) at +0x18 and +0x20, and bumps each linked record's count
 // at +4 by one. v0 = the last count written, v1 = 0x08CDA8F8.
@@ -745,8 +702,6 @@ HOT195(0x08AA2244u, func_08AA2244, Word);
 // HOT195(0x08AC7F94u, func_08AC7F94, Word);  // no comparable synthetic case yet
 // HOT195(0x08B1297Cu, func_08B1297C, Word);  // no comparable synthetic case yet
 HOT195(0x08B18CECu, func_08B18CEC, Word);
-HOT195(0x08B1E048u, func_08B1E048, Word);
-HOT195(0x08B1F4F4u, func_08B1F4F4, Word);
 // HOT195(0x08B38C78u, func_08B38C78, Word);  // no comparable synthetic case yet
 // HOT195(0x08B628BCu, func_08B628BC, Word);  // no comparable synthetic case yet
 // HOT195(0x08C201ACu, func_08C201AC, Word);  // no comparable synthetic case yet

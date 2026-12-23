@@ -192,33 +192,6 @@ void func_08B9B6E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = fbits(last);
 }
 
-// func_08B3A410(out, range, step): a range {start = range[0], length = range[4]} is aligned to multiples of step: a step below 2 copies it; otherwise out[0] = start rounded up to a multiple of step and out[4]
-// = what is left of the length after the rounding (0 when the rounding passes the end), rounded down to a multiple of step. v0 = out.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a step below 2 (the copy of the range) and a length shorter than the rounding (`movn`: left = 0); the compared ranges all have a step of 2 or more and room after the rounding.
-void func_08B3A410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], range = ctx.gpr[5], step = ctx.gpr[6];
-    if (step < 2u) {
-        const std::uint32_t length = word(rt, range + 4u), start = word(rt, range);
-        ctx.gpr[2] = length;
-        ctx.gpr[3] = start;
-        put(rt, out + 4u, length);
-        put(rt, out, start);
-    } else {
-        const std::uint32_t start = word(rt, range), length = word(rt, range + 4u);
-        const std::uint32_t aligned = step * ((step + start - 1u) / step);
-        const std::uint32_t skipped = aligned - start;
-        std::uint32_t left = length - skipped;
-        if (length < skipped) left = 0u;
-        put(rt, out, aligned);
-        left = step * (left / step);
-        put(rt, out + 4u, left);
-        ctx.gpr[2] = left;
-        ctx.gpr[3] = aligned;
-    }
-    ctx.gpr[7] = out;
-    ctx.gpr[2] = out;
-}
-
 // func_08BD2CB8(this, delta): v0 = *this; a non-zero value gets delta added and stored back and func_088FBACC(the new value) runs as a tail call; zero leaves with v0 = 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): *this == 0 (the `beqz` to 08BD2CD4: v0 = 0, no store, no tail call).
 void func_08BD2CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -470,7 +443,6 @@ HOT85(0x08954F2Cu, func_08954F2C, Word);
 HOT85(0x0894F438u, func_0894F438, Word);
 HOT85(0x08C48120u, func_08C48120, Word);
 HOT85(0x08B9B6E0u, func_08B9B6E0, Word);
-HOT85(0x08B3A410u, func_08B3A410, Word);
 HOT85(0x08BD2CB8u, func_08BD2CB8, Word);
 HOT85(0x08B52D70u, func_08B52D70, Word);
 // Not registered: every compared case swaps two empty trees (no memory changed).

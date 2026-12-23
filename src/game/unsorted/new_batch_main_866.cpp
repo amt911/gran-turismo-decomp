@@ -84,31 +84,6 @@ private:
 // 0x3C gives the pair stored at +8 / +0xC of the output; 0x08B3FF90 builds a temporary from (a1 + 0x12), 0x08B3FA3C
 // completes it with 0x4E9D, and the member's slot 0x64 finishes with (a2 = the temporary, a3 = the flag), its v0 the answer.
 // =================================================================================================================
-void func_08B42618(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(ctx, {16, 17, 18, 19});
-    const u32 member = word(rt, self + 0xB0u);
-    const u32 vtable = word(rt, member);
-    ctx.gpr[4] = member;
-    ctx.gpr[3] = vtable;
-    const GuestResult setup = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {}, {});
-    put(rt, out + 8u, setup.v0);
-    ctx.gpr[3] = setup.v1;
-    put(rt, out + 0xCu, setup.v1);
-    const u32 temporary = frame.at(0u);
-    call_set(rt, ctx, 0x08B3FF90u, {temporary, value + 0x12u});
-    call_set(rt, ctx, 0x08B3FA3Cu, {temporary, 0x4E9Du});
-    const u32 member_again = word(rt, self + 0xB0u);
-    const u32 vtable_again = word(rt, member_again);
-    ctx.gpr[4] = member_again;
-    ctx.gpr[3] = vtable_again;
-    call_indirect(rt, ctx, word(rt, vtable_again + 0x64u), {member_again, out, temporary, flag});
-}
-
 
 // 0x08A5E338 (a0 = object, a1 = the destination, a3 = pointer to the range object): asserts *(a3) twice, runs that object's
 // vtable slot 0x50 twice, hands the second answer's (v0, v1) to 0x08B702B4(*(a0 + 0x18), *(a0 + 0x1C), v0, v1) and the
@@ -196,6 +171,5 @@ void func_08BDB668(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW866(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_866::name, gt::ReturnKind::kind)
-NEW866(0x08B42618u, func_08B42618, Word);
 NEW866(0x08A5E338u, func_08A5E338, Word);
 NEW866(0x08BDB668u, func_08BDB668, Word);

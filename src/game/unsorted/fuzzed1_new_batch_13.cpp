@@ -278,33 +278,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 // 0x08B2DD88: a handle at 0x08CE0C78 that is not negative is closed (0x08C7AF68) and set to -1, then a positive counter at
 // 0x08D68D64 is released (0x08C7A9C0) and cleared.
 
-// 0x08B343D0: 0x08B3433C(&local) fills a 16-byte block; for a negative answer v0 / v1 = -1, otherwise v0 / v1 is a 64-bit
-// product of the block's words (word +8 * word +0xC, then that low word times word +4 with word +0xC * the high word added).
-void func_08B343D0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const s32 answer = static_cast<s32>(call(rt, ctx, 0x08B3433Cu, {frame.at(0u)}));
-    u32 low = 0xFFFFFFFFu;
-    u32 high = 0xFFFFFFFFu;
-    if (answer >= 0) {
-        const u32 first = word(rt, frame.at(8u));
-        const u32 second = word(rt, frame.at(0xCu));
-        const u32 third = word(rt, frame.at(4u));
-        const std::uint64_t product = static_cast<std::uint64_t>(first) * second;
-        const u32 partial_low = static_cast<u32>(product);
-        const u32 partial_high = static_cast<u32>(product >> 32);
-        const std::uint64_t scaled = static_cast<std::uint64_t>(partial_low) * third;
-        // LO = the second product's high word, HI still holds it, then HI:LO += third * partial_high.
-        const std::uint64_t accumulator = (static_cast<std::uint64_t>(partial_high) << 32) |
-                                          static_cast<std::uint64_t>(static_cast<u32>(scaled >> 32));
-        low = static_cast<u32>(scaled);
-        high = static_cast<u32>(accumulator + static_cast<std::uint64_t>(third) * partial_high);
-    }
-    ctx.gpr[2] = low;   // `addu v0, a0, zero`
-    ctx.gpr[3] = high;  // `addu v1, a1, zero`
-    ctx.gpr[4] = low;
-    ctx.gpr[5] = high;
-}
-
 // 0x08B58E84 (a0 = object or 0): 0x08C7AAD8(a0) and 0x08C7AC48(0) set the graphics state up; the object is the argument's, or the
 // one at 0x08D6CE00 + 0x2D4 when it is null. 0x08C7AC40(word(object + 8), 0, word(0x08D6CE00 + 0x30), 0) answers a handle that
 // 0x08D6CE00 + 0x34 keeps.
@@ -480,4 +453,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_f1::name, gt::ReturnKind::kind)
-NEW13(0x08B343D0u, func_08B343D0, DoubleWord);

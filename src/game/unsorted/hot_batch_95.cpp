@@ -1194,40 +1194,6 @@ bool below_pair(psprecomp::Runtime &rt, std::uint32_t hi, std::uint32_t lo, std:
     if (hi != limit_hi) return false;
     return lo < word(rt, 0x08C93940u + offset);
 }
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (hi == 0u) {`; `if (lo < word(rt, table + 0x14u)) {`; `else if (lo >= 10000u) result = 4u;`; `} else if (lo < word(rt, table + 0x1Cu)) {`; `result = lo >= word(rt, table + 0x18u) ? 6u : 5u;`; `} else if (lo >= word(rt, table + 0x24u)) {`; `} else {`; `result = lo >= word(rt, table + 0x20u) ? 8u : 7u;`; `} else if (below_pair(rt, hi, lo, 0x70u)) {`; `if (below_pair(rt, hi, lo, 0x60u)) {`; `if (below_pair(rt, hi, lo, 0x58u)) result = below_pair(rt, hi, lo, 0x50u) ? 9u : 0xAu;`; `else result = 0xBu;`; `result = below_pair(rt, hi, lo, 0x68u) ? 0xCu : 0xDu;`; `} else if (below_pair(rt, hi, lo, 0x90u)) {`; `if (below_pair(rt, hi, lo, 0x80u)) result = below_pair(rt, hi, lo, 0x78u) ? 0xEu : 0xFu;`; `else result = below_pair(rt, hi, lo, 0x88u) ? 0x10u : 0x11u;`
-void func_08B29070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t lo = ctx.gpr[4], hi = ctx.gpr[5];
-    std::uint32_t result;
-    const std::uint32_t table = 0x08C93A00u;
-    if (hi == 0u) {
-        if (lo < word(rt, table + 0x14u)) {
-            if (lo < 100u) result = lo >= 10u ? 1u : 0u;
-            else if (lo >= 10000u) result = 4u;
-            else result = lo >= 1000u ? 3u : 2u;
-        } else if (lo < word(rt, table + 0x1Cu)) {
-            result = lo >= word(rt, table + 0x18u) ? 6u : 5u;
-        } else if (lo >= word(rt, table + 0x24u)) {
-            result = 9u;
-        } else {
-            result = lo >= word(rt, table + 0x20u) ? 8u : 7u;
-        }
-    } else if (below_pair(rt, hi, lo, 0x70u)) {
-        if (below_pair(rt, hi, lo, 0x60u)) {
-            if (below_pair(rt, hi, lo, 0x58u)) result = below_pair(rt, hi, lo, 0x50u) ? 9u : 0xAu;
-            else result = 0xBu;
-        } else {
-            result = below_pair(rt, hi, lo, 0x68u) ? 0xCu : 0xDu;
-        }
-    } else if (below_pair(rt, hi, lo, 0x90u)) {
-        if (below_pair(rt, hi, lo, 0x80u)) result = below_pair(rt, hi, lo, 0x78u) ? 0xEu : 0xFu;
-        else result = below_pair(rt, hi, lo, 0x88u) ? 0x10u : 0x11u;
-    } else {
-        result = 0x12u;
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[6] = result;
-}
-
 // func_08BD4270(this, arg): s2 = this + 0xC; func_08909B00(s2, arg); s6 = func_08BD2DC4(arg, (signed byte) this[0x24]). With this[0x20] == 1: p = func_08AF296C(arg) (s3), func_08BD3210(p, p[0], p[1]), fp = func_08BD2E5C(sp + 0x10, arg, 0); k = func_089099A0(s2) (0: skip to the end); k == 1: x = func_08906304(fp, this[4][0][0x30] + func_089099FC(s2, 0) * 48 + 4) and
 // func_08AF10C4(p, this) with f12 = x; otherwise func_08909A28(s2) / func_08909A38(s2) give (b, c) and func_08BD344C(sp + 0x50, b, c, sp + 0x20) with the record {sp[0x20] = p, this, s6, this[4][0], fp} (sp[0x24..0x30]); its five result words are copied to sp + 0x34..0x44. The end: func_08AF1124(p), func_08AF29C4(arg) and func_08AF1068(p, arg, (result ^ 1) & 0xFF).
 // With this[0x20] != 1: p = this[4]; func_089099A0(s2) == 0 ends; 1: func_08AFA170(p[0], func_089099FC(s2, 0), p, s6); otherwise (func_08909A28(s2), func_08909A38(s2)) = (b, c), sp[0] = p, sp[4] = s6, func_08AF8904(p[0], p), func_08BD2F8C(sp + 8, b, c, sp) and func_08AF8434(sp[8][0]), func_08AF8434(sp[0][0]). v0 = the last callee's.
@@ -1697,7 +1663,6 @@ HOT95(0x08A26940u, func_08A26940, Word);
 HOT95(0x08A43724u, func_08A43724, Word);
 HOT95(0x08A82864u, func_08A82864, Word);
 HOT95(0x08AF9010u, func_08AF9010, Word);
-HOT95(0x08B29070u, func_08B29070, Word);
 HOT95(0x08BD4270u, func_08BD4270, Word);
 HOT95(0x08BEFA18u, func_08BEFA18, Word);
 HOT95(0x08C13A68u, func_08C13A68, Word);

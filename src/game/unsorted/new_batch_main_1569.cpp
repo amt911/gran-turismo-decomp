@@ -128,24 +128,6 @@ void func_08ADC17C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// Reads the index at +0 and the limit at +8 of the state (unless the byte at +0xC is set); when index+1 < limit the
-// callee func_08B20824 is asked, and the answer's negation is the result. Either way the byte-sized result is in a2.
-void func_08B20878(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = 0u;
-    if (rt.memory().load8(self + 0xCu) == 0u) {
-        const u32 next = word(rt, self) + 1u;
-        result = 1u;
-        if (static_cast<s32>(next) < static_cast<s32>(word(rt, self + 8u))) {
-            const u32 answer = call(rt, ctx, 0x08B20824u, {self, next});
-            result = (answer ^ 1u) & 0xFFu;
-        }
-    }
-    ctx.gpr[6] = result;
-    ctx.gpr[2] = result;
-}
-
 // Calls func_08B3E73C on 32 consecutive 0x18-byte records from this, then tail-calls func_08B3EAE4 with this.
 void func_08B3EB30(Runtime &rt, AllegrexContext &ctx) {
     const u32 base = ctx.gpr[4];
@@ -392,7 +374,6 @@ NEW1569(0x08950688u, func_08950688, Word);
 NEW1569(0x0899A440u, func_0899A440, Word);
 NEW1569(0x08A8C0B4u, func_08A8C0B4, Word);
 NEW1569(0x08ADC17Cu, func_08ADC17C, Word);
-NEW1569(0x08B20878u, func_08B20878, Word);
 NEW1569(0x08B3EB30u, func_08B3EB30, Word);
 NEW1569(0x08B58464u, func_08B58464, Word);
 NEW1569(0x088C63A8u, func_088C63A8, Word);

@@ -985,23 +985,6 @@ void func_08C070FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     vector_assign<4u, 0x08C0672Cu, 0x08C06684u, 0x08C06560u, true>(rt, ctx);
 }
 
-// func_08B19F10(obj = a0): when the byte obj[0x60] is zero it is set to 1 and obj[0x5C] = func_08B1B92C(sp, a1, a2, 0) where sp[0] = 0x08B1A284 (a function address) and sp[4] = obj; otherwise v0 = that byte.
-// Branches the routes do not take (checked against the asm by hand): the byte at obj[0x60] is never already set in a compared case (the early return with v0 = that byte); 5 of the 10 calls are not comparable (func_08B1B92C reaches imports).
-void func_08B19F10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t obj = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[7] = 0u;
-    const std::uint32_t flag = byte_u(rt, obj + 0x60u);
-    ctx.gpr[2] = flag;
-    ctx.gpr[4] = frame.at(0u);
-    if (flag != 0u) return;
-    ctx.gpr[3] = 1u;
-    put8(rt, obj + 0x60u, 1u);
-    put(rt, frame.at(0u), 0x08B1A284u);
-    put(rt, frame.at(4u), obj);  // the delay slot of the jal
-    put(rt, obj + 0x5Cu, call_set(rt, ctx, 0x08B1B92Cu, {frame.at(0u), ctx.gpr[5], ctx.gpr[6], 0u}));
-}
-
 // func_08A12E38(owner = a0): block = func_08A5BC20(0x7C0, 4); func_08A12C54(block); sp[0] = block; func_089C15F4(owner, &sp[0]). v0 is the last call's.
 void func_08A12E38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t owner = ctx.gpr[4];
@@ -1100,7 +1083,6 @@ HOT100(0x08C34270u, func_08C34270, Word);
 HOT100(0x08B23A70u, func_08B23A70, Word);
 // HOT100(0x08C07E24u, func_08C07E24, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)
 // HOT100(0x08C070FCu, func_08C070FC, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)
-HOT100(0x08B19F10u, func_08B19F10, Word);
 // HOT100(0x08A12E38u, func_08A12E38, Word);  // HOT100: compared 0 in every run: every case is not comparable (the callees reach sce* imports that block or switch threads)
 // HOT100(0x08ACEB40u, func_08ACEB40, Word);  // HOT100: compared 0 in every run: every case is not comparable (the callees reach sce* imports that block or switch threads)
 // HOT100(0x08BDD7D8u, func_08BDD7D8, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)

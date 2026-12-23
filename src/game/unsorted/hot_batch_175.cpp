@@ -583,8 +583,6 @@ void func_08B0C208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 void func_08B0DBCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[4] + 0xF8u; put(rt, G[4] + 0x54u, G[3]); G[2] = 0x08B1094Cu; G[3] = 0x08B10590u; put(rt, G[4] + 0x6Cu, G[2]); put(rt, G[4] + 0x74u, G[3]); put(rt, G[4] + 0x78u, 0u); put(rt, G[4] + 0x70u, 0u); }
-void func_08B1257C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[2] = G[4] + 1u; G[4] = frame.at(0u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x08B12268u); G[3] = word(rt, frame.at(0u)); G[2] += G[3]; }
-void func_08B1B5E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[7] = (G[4] << 8) - (G[4] << 4); G[4] <<= 4; G[3] = (G[5] << 6) - (G[5] << 2); G[5] <<= 2; G[2] = (G[7] << 4) - G[7] + G[3] + G[6]; }
 // 0x08B21458: the byte at self + index + 5, or 0 when the signed index is negative or not below (byte(self + 4) + 7) >> 3.
 void func_08B21458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -597,7 +595,6 @@ void func_08B21458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = value;
     ctx.gpr[2] = value;
 }
-void func_08B24AE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 8u); G[5] = word(rt, G[4] + 0xCu); G[4] = word(rt, G[4] + 0x18u); G[3] += G[5]; G[2] = G[4] < G[3] ? 1u : 0u; if (G[2] != 0u) { G[2] = G[3] - G[4]; G[5] -= G[2]; } G[2] = G[5]; }
 // 0x08B27874: advance the cursor: `count` (a1) of 0 means all of the limit at +0x7C, then cap it at that limit;
 // +0x78 = base (+0x74) + count, +0x80 = base, byte +0x84 = byte(+0x90).
 void func_08B27874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -626,11 +623,6 @@ void func_08B2C42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, node, prev);
     put(rt, prev + 4u, node);
 }
-// 0x08B2C42C: insert the node at `prev + offset` into a doubly linked list, between `prev` and `prev`'s
-// next (the pointer at +4): the old next's back-pointer (at +0) is rewritten only when it is below the
-// limit at self + 8; the new node's links are then set both ways and v0 is the new node.
-void func_08B2C458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5] + 4u); G[3] = word(rt, G[4] + 4u); put(rt, G[4] + 0xCu, G[3]); put(rt, G[3], 0u); put(rt, G[3] + 4u, G[5]); G[2] = G[5] < word(rt, G[4] + 8u) ? 1u : 0u; if (G[2] != 0u) put(rt, G[5], G[3]); }
-
 #undef G
 #undef load8
 #undef load16
@@ -706,10 +698,6 @@ HOT175(0x08B09264u, func_08B09264, Word);
 HOT175(0x08B09538u, func_08B09538, Word);
 HOT175(0x08B0C208u, func_08B0C208, Word);
 HOT175(0x08B0DBCCu, func_08B0DBCC, Word);
-HOT175(0x08B1257Cu, func_08B1257C, Word);
-HOT175(0x08B1B5E0u, func_08B1B5E0, Word);
 HOT175(0x08B21458u, func_08B21458, Word);
-HOT175(0x08B24AE8u, func_08B24AE8, Word);
 HOT175(0x08B27874u, func_08B27874, Word);
 HOT175(0x08B2C42Cu, func_08B2C42C, Word);
-HOT175(0x08B2C458u, func_08B2C458, Word);

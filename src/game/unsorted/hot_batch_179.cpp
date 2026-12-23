@@ -622,27 +622,6 @@ void func_08B2C2E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x54u, ctx.gpr[2]);
     put(rt, self + 0x50u, 0u);
 }
-// Size-class index of a1: bits = 32 - clz(a1 - 1). Index = bits - 5 when that is below 16 (else 0xF); 0 when a1 == 0 or bits < 5.
-// a2 = 1 when bits < 5, v1 = 1 when the index is in range.
-void func_08B2C4A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 size = ctx.gpr[5];
-    const u32 bits = 32u - static_cast<u32>(std::countl_zero(size - 1u));
-    const bool small = bits < 5u;
-    u32 index = 0u;
-    ctx.gpr[3] = 32u;
-    ctx.gpr[6] = small ? 1u : 0u;
-    if (size != 0u) {
-        const u32 scaled = bits - 5u;
-        ctx.gpr[3] = scaled < 0x10u ? 1u : 0u;
-        index = 0xFu;
-        if (ctx.gpr[3] != 0u) index = scaled;
-        if (small) index = 0u;
-    }
-    ctx.gpr[4] = index;
-    ctx.gpr[2] = index;
-}
-void func_08B2FE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4] + 0xCu); G[4] = G[2]; G[3] = 0u; if (static_cast<std::int32_t>(G[2]) >= 0) { call_here(rt, ctx, 0x08C7AE80u); G[3] = static_cast<std::int32_t>(G[2]) >= 0 ? 1u : 0u; } G[2] = G[3]; }
 // Tail-jumps to 0x08B40B48 when t0 is 0xC and the 16-bit field at a3+8 is below 0x20 (unsigned) and the signed half at a3+0xA
 // is not negative (a2 = that half). Otherwise it returns; v0 is 0xC, or 0 when the field is out of range.
 void func_08B40BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1079,8 +1058,6 @@ HOT179(0x08B0CB94u, func_08B0CB94, Word);
 // HOT179(0x08B13358u, func_08B13358, Word);  // no comparable synthetic case yet
 // HOT179(0x08B19FF4u, func_08B19FF4, Word);  // no comparable synthetic case yet
 HOT179(0x08B2C2E0u, func_08B2C2E0, Word);
-HOT179(0x08B2C4A4u, func_08B2C4A4, Word);
-HOT179(0x08B2FE44u, func_08B2FE44, Word);
 HOT179(0x08B40BE0u, func_08B40BE0, Word);
 HOT179(0x08B62884u, func_08B62884, Word);
 HOT179(0x08B92B58u, func_08B92B58, Word);

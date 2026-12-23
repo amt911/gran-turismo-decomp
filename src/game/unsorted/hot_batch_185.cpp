@@ -973,17 +973,6 @@ void func_08B2DE94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = buffer;
     call_here(rt, ctx, 0x08B1B668u);
 }
-// Returns a0 + 0xB0 + a1 * 0x1A8 (a0 the table, a1 the index) when 0x08B2F5AC(a0, a1) answers non-zero, else 0.
-void func_08B2F854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 table = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    call_here(rt, ctx, 0x08B2F5ACu);
-    ctx.gpr[5] = 0u;
-    if (ctx.gpr[2] != 0u) ctx.gpr[5] = table + (index * 0x1A8u + 0xB0u);
-    ctx.gpr[2] = ctx.gpr[5];
-}
 // 1 unless 0x08B319FC(a0) answers 3; then 1 when the word at +0x18 is positive, else 0. That word is made once, through
 // 0x08B318E4(0x2C00), when it is still zero.
 void func_08B31A64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08B319FCu); G[3] = 3u; G[4] = 1u; if (G[2] == G[3]) { G[2] = word(rt, G[16] + 0x18u); G[4] = 0x2C00u; if (G[2] == 0u) { call_here(rt, ctx, 0x08B318E4u); put(rt, G[16] + 0x18u, G[2]); } G[4] = static_cast<std::int32_t>(G[2]) > 0 ? 1u : 0u; } G[2] = G[4]; } G[16] = s0; }
@@ -1005,21 +994,6 @@ void func_08B38074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[3] = index << 4;
     ctx.gpr[2] = 0xFFFFFFFFu;
-}
-// While the word at 0x08D69500 is non-zero: calls 0x08B40148 on a0, then 0x08B2E2B8(0x3E80). v0 ends as that word.
-void func_08B40860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 self = ctx.gpr[4];
-    u32 pending = word(rt, 0x08D69500u);
-    while (pending != 0u) {
-        ctx.gpr[4] = self;
-        call_here(rt, ctx, 0x08B40148u);
-        ctx.gpr[4] = 0x3E80u;
-        call_here(rt, ctx, 0x08B2E2B8u);
-        pending = word(rt, 0x08D69500u);
-    }
-    ctx.gpr[2] = pending;
 }
 void func_08B47C00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1432,10 +1406,8 @@ HOT185(0x08B0CF9Cu, func_08B0CF9C, Word);
 // HOT185(0x08B2235Cu, func_08B2235C, Word);  // no comparable synthetic case yet
 // HOT185(0x08B15360u, func_08B15360, Word);  // no comparable synthetic case yet
 HOT185(0x08B2DE94u, func_08B2DE94, Word);
-HOT185(0x08B2F854u, func_08B2F854, Word);
 // HOT185(0x08B31A64u, func_08B31A64, Word);  // no comparable synthetic case yet
 HOT185(0x08B38074u, func_08B38074, Word);
-HOT185(0x08B40860u, func_08B40860, Word);
 HOT185(0x08B47C00u, func_08B47C00, Word);
 HOT185(0x08B486A8u, func_08B486A8, Word);
 HOT185(0x08B486F8u, func_08B486F8, Word);

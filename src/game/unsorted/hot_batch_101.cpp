@@ -702,50 +702,6 @@ inline void find_halfword(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 // func_08C46E38(first = a0, last = a1, value_ref = a2): find_halfword.
 void func_08C46E38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_halfword(rt, ctx); }
 
-// func_08B2BF20(owner = a0, node = a1): inserts `node` into the singly linked list whose head is owner[0x38] and whose nodes hold their next pointer at +4, ordered by address: the head when node < head (or the list is empty), else after the last element that is not above node. node[4] = the following element; the previous one's next (or the head) = node.
-// Then the neighbours are merged by func_08B2BEE0(owner, previous, node) (the head case treats node as that answer) and, when its answer is not zero, the tail jump func_08B2BEE0(owner, answer, following); v0 = 0 when the answer is zero.
-// Branches the routes do not take (checked against the asm by hand): walking on past a node that is not above the new one (following = ahead): the insertion always happened at the first comparison.
-void func_08B2BF20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t owner = ctx.gpr[4];
-    const std::uint32_t node = ctx.gpr[5];
-    ctx.gpr[6] = node;
-    std::uint32_t following = word(rt, owner + 0x38u);
-    std::uint32_t previous = 0u;
-    if (following != 0u && !(node < following)) {
-        std::uint32_t ahead = word(rt, following + 4u);
-        for (;;) {
-            if (ahead == 0u) {
-                previous = following;
-                following = 0u;
-                break;
-            }
-            if (node < ahead) {
-                previous = following;
-                following = ahead;
-                break;
-            }
-            following = ahead;
-            ahead = word(rt, ahead + 4u);
-        }
-    }
-    put(rt, node + 4u, following);  // the delay slot of the bnez on `previous`
-    std::uint32_t answer;
-    if (previous == 0u) {
-        answer = node;
-        put(rt, owner + 0x38u, node);  // the delay slot of the j
-        ctx.gpr[2] = answer;
-    } else {
-        put(rt, previous + 4u, node);
-        ctx.gpr[5] = previous;
-        answer = call_set(rt, ctx, 0x08B2BEE0u, {owner, previous, node});
-    }
-    if (answer == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    tail_call(ctx, 0x08B2BEE0u, {owner, answer, following});
-}
-
 // func_0891C35C(object = a0): object[0] = 0x08CC5CA0 (a vtable), object[4] = 0, three embedded members at +0x2C / +0x58 / +0x84 are constructed with func_089263EC(member) and get the vtable word 0x08CC6178 stored (+0x2C and +0x58 in the delay slots of the calls, +0x84 after the third), then func_08926488(member, name, 1) with the names 0x08CDDBB8 / 0x08CDDBD0 / 0x08CDDBB8; finally the tail jump func_0891AA34(object).
 void func_0891C35C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x20u);
@@ -921,7 +877,6 @@ HOT101(0x08B6E4FCu, func_08B6E4FC, Word);
 HOT101(0x08B79998u, func_08B79998, Word);
 HOT101(0x08B7C598u, func_08B7C598, Word);
 HOT101(0x08C46E38u, func_08C46E38, Word);
-HOT101(0x08B2BF20u, func_08B2BF20, Word);
 HOT101(0x0891C35Cu, func_0891C35C, Word);
 HOT101(0x08AD337Cu, func_08AD337C, Word);
 HOT101(0x08C46D74u, func_08C46D74, Word);
