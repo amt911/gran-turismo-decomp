@@ -111,6 +111,36 @@ inline void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 // assigned into a second frame slot (func_08A85B1C), owner takes that slot over (func_08A5BAD8) unless it is the slot
 // itself, and the slot is destroyed. v0 is the last call's.
 void func_0881F1DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x10u), G[16]); G[18] = G[7]; G[17] = G[4]; if (static_cast<std::int32_t>(G[6]) > 0) { G[19] = frame.at(8u); G[4] = G[19]; call_here(rt, ctx, 0x0881BD98u); G[16] = word(rt, frame.at(8u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C98F48u; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x0881B068u); G[4] = G[19]; G[17] = G[2]; call_here(rt, ctx, 0x08A5B9ECu); G[16] = word(rt, G[18]); if (G[16] == 0u) { G[4] = 0x08C98EFCu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); put(rt, G[17] + 0x20u, G[2]); } else { G[18] = frame.at(4u); G[4] = G[18]; call_here(rt, ctx, 0x0881BD98u); G[16] = word(rt, frame.at(4u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C98F48u; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x0881B068u); G[16] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); G[5] = word(rt, G[16] + 0x20u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[5] = word(rt, frame.at(0u)); if (G[17] != frame.at(0u)) { G[4] = G[17]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[19] = word(rt, frame.at(0x1Cu)); G[16] = word(rt, frame.at(0x10u)); } }
+// func_0880AFAC(self): initialises self — func_08B85EB8 builds the text 0x08C98334 at frame +4 (through frame +1),
+// self->+0's virtual slot 0x108 runs with (self, &text), the text is released, func_08965B18's new object is retained
+// (func_08A5BA08) and installed at self->+0x38 with the old one released (func_08A5B930), then
+// func_08B8850C(self, 0x08CF6F14, 0x0880B53C) and four func_08B87108(self, key, handler) registrations. v0 is the last
+// call's.
+void func_0880AFAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
+    put(rt, frame.at(0x18u), ctx.gpr[18]);
+    put(rt, frame.at(0x10u), ctx.gpr[16]);
+    put(rt, frame.at(0x14u), ctx.gpr[17]);
+    const u32 slot = word(rt, word(rt, self) + 0x108u);
+    call_set(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08C98334u, frame.at(1u)});
+    call_set(rt, ctx, slot, {self, frame.at(4u)});
+    release_string(rt, ctx, frame.at(4u), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    const u32 object = call_set(rt, ctx, 0x08965B18u, {});
+    if (object != 0u) call_set(rt, ctx, 0x08A5BA08u, {object});
+    const u32 previous = word(rt, self + 0x38u);
+    if (previous != 0u) call_set(rt, ctx, 0x08A5B930u, {previous});
+    put(rt, self + 0x38u, object);
+    call_set(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x0880B53Cu});
+    call_set(rt, ctx, 0x08B87108u, {self, 0x08C9839Cu, 0x0880AD64u});
+    call_set(rt, ctx, 0x08B87108u, {self, 0x08C983A4u, 0x0880B2D8u});
+    call_set(rt, ctx, 0x08B87108u, {self, 0x08C983ACu, 0x0880AE0Cu});
+    call_set(rt, ctx, 0x08B87108u, {self, 0x08C983B0u, 0x0880B0F8u});
+    ctx.gpr[18] = word(rt, frame.at(0x18u));
+    ctx.gpr[16] = word(rt, frame.at(0x10u));
+    ctx.gpr[17] = word(rt, frame.at(0x14u));
+}
 // func_08A37998(self): initialises self — func_08B85EB8 builds the text 0x08CAD1C4 at frame +4 (through frame +1),
 // self->+0's virtual slot 0x108 runs with (self, &text), the text is released, func_08A76A94's new object is retained
 // (func_08A5BA08) and installed at self->+0x38 with the old one released (func_08A5B930), then
@@ -233,6 +263,7 @@ void func_08A37258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT229(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_229::name, gt::ReturnKind::kind)
 // HOT229(0x0881F1DCu, func_0881F1DC, Word);  // no comparable synthetic case yet
+HOT229(0x0880AFACu, func_0880AFAC, Word);
 HOT229(0x08A37998u, func_08A37998, Word);
 HOT229(0x08A39FA4u, func_08A39FA4, Word);
 // HOT229(0x08A7481Cu, func_08A7481C, Word);  // no comparable synthetic case yet

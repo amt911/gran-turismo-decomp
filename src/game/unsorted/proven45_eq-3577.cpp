@@ -72,6 +72,60 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 block) {
     call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0xCu), {block});
 }
 
+// Destructor: two owned objects, three shared blocks; the last block's disposal is a tail call.
+void func_088809E8(Runtime &rt, AllegrexContext &ctx) {
+    u32 tail = 0u;
+    u32 last = 0u;
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = ctx.gpr[4];
+        ctx.gpr[16] = self;
+        for (u32 offset = 4u; offset <= 8u; offset += 4u) {
+            const u32 owned = word(rt, self + offset);
+            if (owned == 0u) continue;
+            ctx.gpr[3] = word(rt, owned);
+            call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x2Cu), {owned});
+            put(rt, self + offset, 0u);
+        }
+        call(rt, ctx, 0x08880874u, {self});
+        u32 block = word(rt, self + 0x34u);
+        ctx.gpr[17] = block;
+        ctx.gpr[3] = block + 4u;
+        if (block != 0u) release(rt, ctx, block);
+        block = word(rt, self + 0x18u);
+        ctx.gpr[17] = block;
+        ctx.gpr[2] = 0x08CBF368u;
+        put(rt, self + 0x20u, 0x08CBF368u);
+        ctx.gpr[16] = self + 0xCu;
+        if (block != 0u) release(rt, ctx, block);
+        block = word(rt, self + 0x10u);
+        ctx.gpr[16] = block;
+        ctx.gpr[3] = block + 4u;
+        if (block != 0u) {
+            const u32 strong = word(rt, block + 4u);
+            put(rt, block + 4u, strong - 1u);
+            ctx.gpr[2] = 1u;
+            if (strong == 1u) {
+                ctx.gpr[3] = word(rt, block);
+                call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 8u), {block});
+                const u32 weak = word(rt, block + 8u);
+                put(rt, block + 8u, weak - 1u);
+                ctx.gpr[3] = block + 8u;
+                ctx.gpr[2] = 1u;
+                if (weak == 1u) {
+                    const u32 table = word(rt, block);
+                    ctx.gpr[2] = table;
+                    tail = word(rt, table + 0xCu);
+                    ctx.gpr[25] = tail;
+                    last = block;
+                }
+            }
+        }
+    }
+    if (last != 0u) tail_call(ctx, tail, {last});
+}
+
 // Receives a message into a local packet and forwards it, either to the registered handler or to the eight slots.
 
 // Constructor of a positioned object: copies the vectors given, sets the flags and runs the first update.
@@ -105,3 +159,4 @@ void copy_chunks(Runtime &rt, u32 &to, u32 &from, u32 count) {
 } // namespace gt::game
 
 #define NEW3577(address, name) GT_DECOMP(address, gt::game::new_batch_main_3577_p45::name, gt::ReturnKind::Word)
+NEW3577(0x088809E8u, func_088809E8);

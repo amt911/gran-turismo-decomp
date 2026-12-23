@@ -259,6 +259,53 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 // holder unless the holder is that temporary; both temporaries are released and v0 ends as the last release's answer.
 
 // --- 0x08808690 (a0 = this, a1 = a pointer to a text) ---------------------------------------------------------
+// 0x08B10204 builds a 0x50-byte value on the stack from word(a1); its 15 words are copied 60 bytes further down and, when
+// the first word is nonzero, 0x08A40C14(self, 0x08CF6ED8) runs and v0 = self. Otherwise 0x08A32A94(&length) publishes a
+// length, 0x08A32350(block, item, word(sp + 0x18), 1) attaches the item, 0x08B35254(item) finishes and
+// 0x08A40C24(self, item + 0x14) is called; v0 = self either way.
+void func_08808690(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 text = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0xA0u);
+    const u32 value = frame.at(0x50u);  // s0
+    const u32 block = frame.at(8u);     // the copy's destination
+    const u32 length_slot = frame.at(0u);
+    ctx.gpr[18] = self;  // s2
+    call_set(rt, ctx, 0x08B10204u, {value, word(rt, text), 1u});
+    copy_words(rt, block, value, 15u);  // 0x3C bytes: three 4-word rounds and three words
+    // Registers the copy and the delay slots leave behind, as the asm does before the branch below: a0 = the last
+    // word copied (the tail's load), a1 = the `lui` of the `beqz`'s delay slot (it runs on both paths), a2 = the copy's
+    // destination pointer after the loop (sp + 0x38), a3 = the loop bound (sp + 0x80).
+    ctx.gpr[4] = word(rt, frame.at(0x84u));
+    ctx.gpr[5] = 0x08CF0000u;
+    ctx.gpr[6] = frame.at(0x38u);
+    ctx.gpr[7] = frame.at(0x80u);
+    if (word(rt, block) != 0u) {
+        call_set(rt, ctx, 0x08A40C14u, {self, 0x08CF6ED8u});
+        ctx.gpr[2] = self;
+        return;
+    }
+    call_set(rt, ctx, 0x08A32A94u, {length_slot});
+    const u32 length = word(rt, length_slot);
+    ctx.gpr[17] = length;  // s1
+    u32 item = word(rt, frame.at(0x28u));
+    ctx.gpr[16] = item;    // s0, loaded in the `bnez`'s delay slot
+    if (length == 0u) {
+        call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98024u});
+        item = word(rt, frame.at(0x28u));  // read again after the call
+        ctx.gpr[16] = item;
+    }
+    call_set(rt, ctx, 0x08A32350u, {length, item, word(rt, frame.at(0x18u)), 1u});
+    call_set(rt, ctx, 0x08B35254u, {item});
+    const u32 published = word(rt, length_slot);
+    ctx.gpr[16] = published;
+    if (published == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98024u});
+    call_set(rt, ctx, 0x08A40C24u, {self, published + 0x14u});
+    call_set(rt, ctx, 0x08A5B9ECu, {length_slot});
+    ctx.gpr[2] = self;
+}
+
 // --- 0x08828374 (a0 = this, a1/a2 = a range, a3 = an object) --------------------------------------------------
 // 0x088248E4 fills a stack temporary from (a1, a2); its item (word + 0x14) is kept and the temporary released. With a
 // non-positive count 0x0885BBD8(item) answers a word pair that 0x08A5DEE8 copies into a second temporary, which is handed
@@ -303,3 +350,4 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p5::name, gt::ReturnKind::kind)
 
+NEW551(0x08808690u, func_08808690, Word);

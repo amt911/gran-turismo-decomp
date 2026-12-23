@@ -45,6 +45,29 @@ struct SavedS {
     }
 };
 
+// 0x08808CC8 (a0 = slot the new object goes into, a1 / a2 = members): allocates 0x1C bytes, constructs it, sets the
+// vtable and the two members at +0x14 / +0x18, then hands the block to 0x08A76AB4 with a0 and a frame word; v0 = its
+// result.
+void func_08808CC8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 slot = ctx.gpr[4];
+    const u32 arg1 = ctx.gpr[5];
+    const u32 arg2 = ctx.gpr[6];
+    SavedS saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 sp = frame.at(0);
+    ctx.gpr[19] = slot;
+    ctx.gpr[17] = arg1;
+    ctx.gpr[18] = arg2;
+    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x1Cu, 4u});
+    ctx.gpr[16] = block;  // the constructor's delay slot: s0 = the block, not the constructor's v0
+    call(rt, ctx, 0x08A76ACCu, {block});
+    put(rt, block, 0x08CB8BD8u);
+    call(rt, ctx, 0x08A80FA4u, {block + 0x14u, arg1});
+    call(rt, ctx, 0x08A983E8u, {block + 0x18u, arg2});
+    put(rt, sp, block);
+    call(rt, ctx, 0x08A76AB4u, {slot, sp});
+}
+
 // 0x0899C7F4 and 0x0899CA0C (a0 = slot, a1..t0 = builder arguments): allocate 0x2C bytes, build, then store the block
 // into *a0 through 0x089BA130; the two differ only in the builder (0x0899C6E0 / 0x0899C900).
 void build_2c_and_store(Runtime &rt, AllegrexContext &ctx, u32 builder) {
@@ -103,6 +126,7 @@ void func_089C3B74(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1733(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1733::name, gt::ReturnKind::kind)
+NEW1733(0x08808CC8u, func_08808CC8, Word);
 NEW1733(0x0899C7F4u, func_0899C7F4, Word);
 NEW1733(0x0899CA0Cu, func_0899CA0C, Word);
 NEW1733(0x089C3B74u, func_089C3B74, Word);

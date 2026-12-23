@@ -1487,6 +1487,30 @@ void func_08B66524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
+// func_088693CC(this, a1, a2): with the list this locked (func_08B344E0 .. func_08B3457C) the object func_0886A020(this + 0x1B0, a1, a2) is asked through its virtual slot 6 (offset 0x18); v0 = that answer,
+// 0 when there is no object.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): no object (the `beqz` with s0 = 0: v0 = 0).
+void func_088693CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x10u);
+    (void)call_keep(rt, ctx, 0x08B344E0u, {self});
+    ctx.gpr[5] = a1;
+    ctx.gpr[4] = self + 0x1B0u;
+    const std::uint32_t object = call_keep(rt, ctx, 0x0886A020u, {self + 0x1B0u, a1, a2});
+    ctx.gpr[4] = object;
+    std::uint32_t answer = 0u;
+    if (object != 0u) {
+        const std::uint32_t vtable = word(rt, object);
+        const std::uint32_t function = word(rt, vtable + 0x18u);
+        ctx.gpr[3] = vtable;
+        ctx.gpr[2] = function;
+        answer = call_keep(rt, ctx, function, {object});
+    }
+    ctx.gpr[4] = self;
+    (void)call_keep(rt, ctx, 0x08B3457Cu, {self});
+    ctx.gpr[2] = answer;
+}
+
 // func_089445D8(this, kind): a permission test for a kind 1..6 against the flag bytes of the record this[8]: kinds of 0 or less answer 6, kinds of 7 or more answer -1; a record whose byte +3 is 2, or whose
 // byte +0xE is set, answers 0. The bit of the kind (the jump table D_08C8B394: 1 -> 1, 2 -> 2, 3 -> 4, 4 -> 8, 5 and 6 -> 0x10) in the byte +0xB answers 0 when set; otherwise kind 3 answers 1 when
 // func_08944588(this) is non-zero (else 0), kind 2 answers 1 when the byte +0x541 is non-zero (else 0), and every other kind answers 1. v0 = v1 = the answer.
@@ -1636,5 +1660,6 @@ HOT83(0x08BE43E4u, func_08BE43E4, Word);
 HOT83(0x0890B2F4u, func_0890B2F4, Word);
 HOT83(0x0890B218u, func_0890B218, Word);
 HOT83(0x08B66524u, func_08B66524, Float);
+HOT83(0x088693CCu, func_088693CC, Word);
 HOT83(0x089445D8u, func_089445D8, DoubleWord);
 HOT83(0x08A782D8u, func_08A782D8, Word);

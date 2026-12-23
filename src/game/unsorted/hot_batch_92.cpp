@@ -1123,6 +1123,70 @@ void func_088A26E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A5B9ECu, {pC});
 }
 
+// func_08809E90(a0, a1, argc, args): (argc <= 0 returns) func_08809DBC(sp + 4) gives the object o = sp[4] (the holder is destroyed at once with func_08A5B9EC) and w = o[0x118]; the holder sp is built by func_088297A8(sp, args) and its object (null: func_08A5BB7C(D_08C98248)) gives s = func_088294D0(object); func_0885F3AC(s, 1) and func_08969B98(o, sp + 8, sp + 0xC, sp + 0x10, sp + 0x14)
+// fill four floats (a, b, c, d); f12 = a / D_08CDE764, f13 = b / D_08CDE760, f14 = c / D_08CDE764, f15 = d / D_08CDE760, f16 = 1.0f and func_0885E314(s, ...) runs; with argc >= 2 the virtual slot 0x3C of args[1] (null: func_08A5BB7C(D_08C981FC)) gives the second word (0 otherwise); w[0] = s and w[4] = that word.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(argc) <= 0) [the early return]`; `if (holder == 0u) [the call it guards]`; `if (!(signed_of(argc) < 2))`; `if (s0 == 0u) [the call it guards]`
+void func_08809E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t argc = ctx.gpr[6], args = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegs saved(ctx);
+    const std::uint32_t p0 = frame.at(0u), p4 = frame.at(4u), p8 = frame.at(8u), pC = frame.at(0xCu), p10 = frame.at(0x10u), p14 = frame.at(0x14u);
+    ctx.gpr[16] = p4;
+    ctx.gpr[4] = p4;
+    ctx.gpr[20] = args;
+    ctx.gpr[19] = argc;
+    if (signed_of(argc) <= 0) return;
+    (void)call_set(rt, ctx, 0x08809DBCu, {p4});
+    const std::uint32_t object = word(rt, p4);
+    ctx.gpr[18] = object;
+    (void)call_set(rt, ctx, 0x08A5B9ECu, {p4});
+    ctx.gpr[4] = p0;
+    ctx.gpr[5] = args;
+    ctx.gpr[21] = word(rt, object + 0x118u);  // the delay slot of the jal
+    (void)call_set(rt, ctx, 0x088297A8u, {p0, args});
+    const std::uint32_t holder = word(rt, p0);
+    ctx.gpr[16] = holder;
+    if (holder == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98248u});
+    const std::uint32_t value = call_set(rt, ctx, 0x088294D0u, {holder});
+    ctx.gpr[17] = value;
+    (void)call_set(rt, ctx, 0x08A5B9ECu, {p0});
+    ctx.gpr[5] = 1u;  // the delay slot of the jal
+    (void)call_set(rt, ctx, 0x0885F3ACu, {value, 1u});
+    ctx.gpr[4] = object;
+    ctx.gpr[5] = p8;
+    ctx.gpr[6] = pC;
+    ctx.gpr[7] = p10;
+    ctx.gpr[8] = p14;  // the delay slot of the jal
+    (void)call_set(rt, ctx, 0x08969B98u, {object, p8, pC, p10, p14});
+    ctx.fpr[0] = float_at(rt, 0x08CDE764u);
+    ctx.fpr[1] = float_at(rt, 0x08CDE760u);
+    ctx.fpr[12] = float_at(rt, p8);
+    ctx.fpr[14] = float_at(rt, p10);
+    ctx.fpr[15] = float_at(rt, p14);
+    ctx.fpr[13] = float_at(rt, pC);
+    ctx.fpr[12] = ctx.fpr[12] / ctx.fpr[0];
+    ctx.fpr[14] = ctx.fpr[14] / ctx.fpr[0];
+    ctx.fpr[15] = ctx.fpr[15] / ctx.fpr[1];
+    ctx.fpr[13] = ctx.fpr[13] / ctx.fpr[1];
+    mtc1(ctx, 16, 0x3F800000u);
+    ctx.gpr[4] = value;  // the delay slot of the jal
+    (void)call_keep(rt, ctx, 0x0885E314u, {value}, {ctx.fpr[12], ctx.fpr[13], ctx.fpr[14], ctx.fpr[15]});
+    ctx.gpr[2] = argc < 2u ? 1u : 0u;
+    ctx.gpr[3] = 0u;  // the delay slot of the bnez
+    std::uint32_t second = 0u;
+    if (!(signed_of(argc) < 2)) {
+        const std::uint32_t s0 = word(rt, args + 4u);
+        ctx.gpr[16] = s0;
+        if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C981FCu});
+        ctx.gpr[3] = word(rt, s0);
+        second = call_set_v0(rt, ctx, slot_of(rt, s0, 0x3Cu), {s0});
+        ctx.gpr[3] = second;
+    }
+    const std::uint32_t target = ctx.gpr[21];
+    put(rt, target, value);
+    put(rt, target + 4u, second);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // func_088890AC(this): n = func_088884D4(this); for i = 0..n-1 (n <= 0 returns): the virtual slot 0x28 of this fills the pair at sp = {object, counted} (this, i); the virtual slot 0x30 of `object` (when non-zero) runs; the counted holder c = sp[4] (when non-zero) loses one reference at c + 4 (when that was the last one the virtual slot 8
@@ -1183,6 +1247,51 @@ void func_088A26E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         release(true);
         ctx.gpr[4] = word(rt, self + 0u);  // the delay slot of the bnel (taken) or the last loaded word
     }
+}
+
+// func_088D31B0(this, a1, k): o = func_088DA588(this[0]) (zero returns); with e = D_08CDD244 + 24 * k (a table of 24-byte rows): o[0x10] = 0, then the row's word e[4] picks the virtual calls on o: 0 -> slot 0x10 (o, 1) and slot 0x1C (o, 0); 1 -> slot 0x10 (o, 0) and slot 0x1C (o, 1);
+// 2 -> slot 0x10 (o, 0) and slot 0x1C (o, 0); anything else none. When e[0xC] is non-zero v0 = e and it returns; else r = func_088D62FC(this[0] + 4): non-zero returns r, zero stores o[0x10] = func_088D30B0(this) (and returns it).
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (object == 0u) [the early return]`; `if (kind == 1u)`; `else if (kind == 2u)`; `else if (kind == 0u)`; `if (used != 0u) [the early return]`; `const std::uint32_t found = call_set(rt, ctx, 0x088D62FCu, {word(rt, self) + 4u})`; `if (found != 0u) [the early return]`; `const std::uint32_t created = call_set(rt, ctx, 0x088D30B0u, {self})`
+void func_088D31B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], k = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegs saved(ctx);
+    ctx.gpr[18] = self;
+    ctx.gpr[16] = k;
+    const std::uint32_t object = call_set(rt, ctx, 0x088DA588u, {word(rt, self)});
+    ctx.gpr[17] = object;  // the delay slot of the beqz
+    if (object == 0u) return;
+    constexpr std::uint32_t table = 0x08CDD244u;
+    ctx.gpr[19] = k << 5;
+    ctx.gpr[16] = k << 3;
+    const std::uint32_t entry = table + 24u * k;
+    put(rt, object + 0x10u, 0u);
+    const std::uint32_t kind = word(rt, entry + 4u);
+    ctx.gpr[3] = kind;
+    ctx.gpr[2] = 1u;
+    ctx.gpr[17] = object;
+    const auto call_slot = [&](std::uint32_t offset, std::uint32_t flag) {
+        ctx.gpr[3] = word(rt, object);
+        (void)call_set_v0(rt, ctx, slot_of(rt, object, offset), {object, flag});
+    };
+    if (kind == 1u) {
+        call_slot(0x10u, 0u);
+        call_slot(0x1Cu, 1u);
+    } else if (kind == 2u) {
+        call_slot(0x10u, 0u);
+        call_slot(0x1Cu, 0u);
+    } else if (kind == 0u) {
+        call_slot(0x10u, 1u);
+        call_slot(0x1Cu, 0u);
+    }
+    ctx.gpr[2] = entry;
+    const std::uint32_t used = word(rt, entry + 0xCu);
+    ctx.gpr[4] = used;
+    if (used != 0u) return;
+    const std::uint32_t found = call_set(rt, ctx, 0x088D62FCu, {word(rt, self) + 4u});
+    if (found != 0u) return;
+    const std::uint32_t created = call_set(rt, ctx, 0x088D30B0u, {self});
+    put(rt, object + 0x10u, created);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1787,6 +1896,7 @@ void func_08AF2ECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT92(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_92::name, gt::ReturnKind::kind)
 #define HOT92N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_92::name, gt::ReturnKind::kind)
 // Not registered (its 1 compared case, equal, changed no memory): HOT92(0x088890ACu, func_088890AC, Word);
+HOT92(0x088D31B0u, func_088D31B0, Word);
 // Not registered (17 compared cases in the fast gate and 3,000 dense ones on the race route (GT_DECOMP_DENSE, --decomp-cases 3000), all equal, none changed memory): HOT92(0x088F05BCu, func_088F05BC, Word);
 // Not registered (99 compared cases in the fast gate and 3,000 dense ones on the race route (GT_DECOMP_DENSE, --decomp-cases 3000), all equal, none changed memory): HOT92(0x088E6250u, func_088E6250, Word);
 HOT92(0x08A0F344u, func_08A0F344, Word);
@@ -1801,6 +1911,7 @@ HOT92(0x08BB2660u, func_08BB2660, Word);
 // Not registered (its 4 compared cases, equal, changed no memory): HOT92(0x0888AD94u, func_0888AD94, Word);
 HOT92(0x088A26E0u, func_088A26E0, Word);
 // Not registered (its only case stops on 'kernel isolation (LwMutex contention)' (not comparable), compared 0): HOT92(0x0897AAB4u, func_0897AAB4, Word);
+HOT92(0x08809E90u, func_08809E90, Word);
 // Not registered (calls 0 on all five routes of the fast gate although the batch-89 probe counted 1 hit: the original is only called from code the dispatcher does not see, so nothing is compared): HOT92(0x088FEB9Cu, func_088FEB9C, Word);
 // Not registered (its 2 compared cases, equal, changed no memory): HOT92(0x088F9F00u, func_088F9F00, Word);
 // Not registered (its 1 compared case, equal, changed no memory): HOT92(0x088F024Cu, func_088F024C, Word);

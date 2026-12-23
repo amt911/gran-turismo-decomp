@@ -62,6 +62,13 @@ void func_0885BBC8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = holder;
 }
 
+// 0x0885EF5C (a0 = object): calls func_0885E170(word(a0)); v0 = its result.
+void func_0885EF5C(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x0885E170u,
+         {word(rt, ctx.gpr[4]), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
+}
+
 // 0x08870448 (a0 = object, f12-f14): stores the three floats at +0x30/+0x34/+0x38 of word(a0 + 0xC); v0 = it.
 void func_08870448(Runtime &rt, AllegrexContext &ctx) {
     const u32 holder = word(rt, ctx.gpr[4] + 0xCu);
@@ -283,6 +290,7 @@ NEWM2(0x08817A0Cu, func_08817A0C, Word);
 NEWM2(0x0881ACA0u, func_0881ACA0, Word);
 NEWM2(0x08BB8ED0u, func_08BB8ED0, Word);
 NEWM2(0x0885BBC8u, func_0885BBC8, Word);
+NEWM2(0x0885EF5Cu, func_0885EF5C, Word);
 NEWM2(0x08870448u, func_08870448, Word);
 NEWM2(0x08AF2A70u, func_08AF2A70, Word);
 NEWM2(0x088728B0u, func_088728B0, Word);

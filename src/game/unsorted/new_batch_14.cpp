@@ -284,6 +284,25 @@ void func_08C76340(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // 0x08885E48 (a0 = this): the vtable 0x08CC16E8 is stored, 0x0888598C(this) runs, the owned object at +0xC is released
 // (0x08885CEC, then 0x08B64654) and cleared, then the vtable 0x08CBF428 is stored and 0x08B64654(this) finishes.
 
+// 0x088EEEB8 (a0 = an object holding an array of 0x240/0x90 elements from +4): the member at +8 is locked
+// (0x08B344E0), each element is prepared (0x088EED18) and the member is released (0x08B3457C) as a tail call.
+void func_088EEEB8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(ctx);
+    const u32 self = ctx.gpr[4];
+    const u32 member = self + 8u;
+    ctx.gpr[19] = member;
+    ctx.gpr[17] = self;
+    ctx.gpr[18] = 0x240u;
+    ctx.gpr[16] = 0u;
+    call(rt, ctx, 0x08B344E0u, {member});
+    u32 offset = 0u;
+    do {
+        call(rt, ctx, 0x088EED18u, {word(rt, self + 4u) + offset});
+        offset += 0x90u;
+    } while (offset != 0x240u);
+    tail_call(ctx, 0x08B3457Cu, {member});
+}
+
 // 0x088EF470 (a0 = this, a1 = slot 0..6, a2 = a value): the byte at +0x92 is set to 1; a slot below 7 and a value of 0 or
 // more (clamped to 250) make the eight records at this + 0x24 + index * 8 take the value in the slot's field (the jump table
 // at 0x08C8A104 orders them 1, 2, 3, 4, 0, 5, 6). v0 = 1 for a bad slot, 250 for a negative value, and the last table
@@ -665,6 +684,7 @@ void func_08AA5E24(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 NEW14(0x08B0C6B8u, func_08B0C6B8, Word);
 NEW14(0x08C3D0C8u, func_08C3D0C8, Word);
 NEW14(0x08C76340u, func_08C76340, Word);
+NEW14(0x088EEEB8u, func_088EEEB8, Word);
 NEW14(0x088EF470u, func_088EF470, Word);
 NEW14(0x089DA768u, func_089DA768, Float);
 NEW14(0x08A563E8u, func_08A563E8, Word);

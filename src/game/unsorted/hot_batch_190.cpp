@@ -292,6 +292,27 @@ void func_088374A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (G[2] == 0u) G[2] = word(rt, 0x08CDC60Cu);
 }
+// Initialises the object at a0 after 0x08A76ACC: vtable 0x08CBD348, then a2 at +0x18, a3 at +0x1C, the halfword t0 at +0x20
+// and a zero halfword at +0x22.
+void func_0884C590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+    const u32 object = G[4];
+    const u32 arg2 = G[6];
+    const u32 arg3 = G[7];
+    const u32 arg4 = G[8];
+    G[16] = object;
+    G[17] = arg4;
+    G[18] = arg2;
+    G[19] = arg3;
+    call_here(rt, ctx, 0x08A76ACCu);
+    G[2] = 0x08CBD348u;
+    put(rt, object, G[2]);
+    put(rt, object + 0x18u, arg2);
+    put(rt, object + 0x1Cu, arg3);
+    store16(object + 0x20u, arg4);
+    store16(object + 0x22u, 0u);
+}
 // 0x0884D3D8 is called on a0 and a1 (the source); its result is kept in s1. The source's word is the object (0x08C9D158 is the message
 // passed to 0x08A5BB7C when that word is null), and the object's vtable slot +0xDC is called with a0 = object and a1 = 0. The result
 // of that call becomes a1 for the tail call 0x088972BC with a0 = the result of 0x0884D3D8.
@@ -314,6 +335,25 @@ void func_0885BCC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         answer = 1u;
     }
     ctx.gpr[2] = answer;
+}
+// Calls 0x08897470 with a0 = a0 + 48 * a1 + 0x58 and a1 = a2. Then sets the byte at a0 + a1 + 0x40 to 1 and the word at
+// a0 + 4 * a1 + 0x44 to -1 (both from the original a0 and a1).
+void func_0885D868(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    const u32 table = G[4];
+    const u32 slot = G[5];
+    G[16] = table;
+    G[17] = slot;
+    G[4] = table + slot * 48u + 0x58u;
+    G[5] = G[6];
+    call_here(rt, ctx, 0x08897470u);
+    G[4] = table + slot * 4u;
+    G[17] = table + slot;
+    G[2] = 1u;
+    G[3] = 0xFFFFFFFFu;
+    store8(G[17] + 0x40u, G[2]);
+    put(rt, G[4] + 0x44u, G[3]);
 }
 // Leaf, no calls. For the two entries i = 0 and 1 of the table at a0: when the byte at a0 + i + 0x40 is non-zero and the word at
 // a0 + 4i + 0x44 is not -1, the word becomes -1 and the byte 0. Then the two words at a0 + 0x118 and a0 + 0x11C become -1.
@@ -2482,8 +2522,10 @@ HOT190(0x088298E8u, func_088298E8, Word);
 HOT190(0x0882C1D0u, func_0882C1D0, Word);
 HOT190(0x08835550u, func_08835550, Word);
 HOT190(0x088374A8u, func_088374A8, Word);
+HOT190(0x0884C590u, func_0884C590, Word);
 // HOT190(0x0884D550u, func_0884D550, Word);  // no comparable synthetic case yet
 HOT190(0x0885BCC0u, func_0885BCC0, Word);
+HOT190(0x0885D868u, func_0885D868, Word);
 HOT190(0x0885DA18u, func_0885DA18, Word);
 // HOT190(0x08860AD8u, func_08860AD8, Word);  // no comparable synthetic case yet
 HOT190(0x08884B1Cu, func_08884B1C, Word);

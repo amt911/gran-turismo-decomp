@@ -190,6 +190,35 @@ void func_08BE6674(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// 0x0882D4BC (a0 = a record, a1 / a2 / a3 = three keys): 0x08B85EB8(&temporary, a2, &byte), 0x0899C764(&value, a0, a1,
+// &temporary, a3) and 0x089A9324(a0, &value) fill the record and 0x08A5B9EC(&value) releases the temporary; then the string
+// at *(sp + 4) is dropped: 0x08B60804(data - 4, -1) and, when that is not positive, 0x08B8542C(data - 0xC, sp). The shared
+// empty string 0x08D74FD0 skips both and stays in v0.
+void func_0882D4BC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 record = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 second = ctx.gpr[6];
+    const u32 third = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(ctx, {16, 17, 18, 19, 20});
+    ctx.gpr[18] = frame.at(4u);   // s2 = sp + 4
+    ctx.gpr[20] = record;         // s4 = a0
+    ctx.gpr[19] = third;          // s3 = a3
+    ctx.gpr[17] = first;          // s1 = a1
+    ctx.gpr[16] = frame.at(8u);   // s0 = sp + 8
+    call_set(rt, ctx, 0x08B85EB8u, {frame.at(4u), second, frame.at(1u), third});
+    call_set(rt, ctx, 0x0899C764u, {frame.at(8u), record, first, frame.at(4u), third});
+    call_set(rt, ctx, 0x089A9324u, {record, frame.at(8u)});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
+    const u32 data = word(rt, frame.at(4u));
+    const u32 block = data - 0xCu;
+    ctx.gpr[2] = 0x08D74FD0u;  // lui / addiu v0
+    if (block == 0x08D74FD0u) return;
+    const u32 status = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
+    if (static_cast<s32>(status) > 0) return;
+    call_set(rt, ctx, 0x08B8542Cu, {block, frame.at(0u)});
+}
+
 // 0x08877354 (a0 = a factory): 0x08AB85F0 / 0x08AB856C build the temporary at sp + 4, the pair 0x08B77BF4 gives from its key
 // becomes a float through 0x08B71EC8; when the counter at the temporary's +0xC is positive, 0x088757B0(factory, 0x08CA0074)
 // is looked up and 0x08AF4458(found + 0xC, ..., f12 = the float) applies it. The string at *(sp + 4) is then dropped like
@@ -215,6 +244,43 @@ void func_08877354(Runtime &rt, AllegrexContext &ctx) {
     const u32 status = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
     if (static_cast<s32>(status) > 0) return;
     call_set(rt, ctx, 0x08B93554u, {block, frame.at(0u)});
+}
+
+// 0x0888B88C (a0 = object, a1 = index): when the object's +0xC answers with a word whose bit 1 is set and 0x088DB2C8(*(a0+4))
+// answers non-zero, *(*(a0+4) + 0x618) is cleared and the object's vtable slot 0x70 runs with (a0, *(a0+4) + 4, sp, 1, 0);
+// otherwise the halfword at *(a0 + 0x34) + index * 432 + 0x1560 is bumped and 0x088936A4(*(a0 + 0x18), sp + 8) gets a
+// record of 0x21 / index at +8 / +0x10. v0 = the last call's answer.
+void func_0888B88C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    GuestFrame frame(ctx, 0xB0u);
+    SavedRegisters saved(ctx, {16, 17});
+    ctx.gpr[16] = self;   // s0
+    ctx.gpr[17] = index;  // s1
+    const u32 state = call_set(rt, ctx, 0x0889417Cu, {word(rt, self + 0xCu)});
+    ctx.gpr[5] = index;  // a1 = s1 (the beqz's delay slot)
+    if ((word(rt, state) & 2u) != 0u) {
+        ctx.gpr[4] = self;            // a0 = s0
+        ctx.gpr[6] = frame.at(0u);    // a2 = sp
+        ctx.gpr[7] = 1u;              // a3 = 1
+        ctx.gpr[8] = 0u;              // t0 = 0
+        if (call_set(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u)}) != 0u) {
+            ctx.gpr[9] = 0u;  // t1 = 0 (the beqz's delay slot)
+            put_half(rt, frame.at(0u), index);
+            put8(rt, word(rt, word(rt, self + 4u) + 0x618u), 0u);
+            const u32 table = word(rt, self);
+            const u32 member = word(rt, self + 4u);
+            ctx.gpr[3] = table;  // lw v1, 0x0(s0)
+            call_indirect(rt, ctx, word(rt, table + 0x70u), {self, member + 4u, frame.at(0u), 1u, 0u});
+            return;
+        }
+    }
+    const u32 entry = word(rt, self + 0x34u) + index * 432u + 0x1560u;
+    put_half(rt, entry, half_u(rt, entry) + 1u);
+    put(rt, frame.at(8u), 0x21u);
+    ctx.gpr[5] = frame.at(8u);  // a1 = sp + 8
+    put(rt, frame.at(0x10u), index);
+    call_set(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(8u)});
 }
 
 // 0x08A5E338 (a0 = object, a1 = the destination, a3 = pointer to the range object): asserts *(a3) twice, runs that object's
@@ -293,6 +359,49 @@ void func_08BDB668(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08BDB598u, {table, hole, index});
 }
 
+// 0x08875138 (a0 = pointer to the object): the object's five refcounted slots at +0x834 .. +0x854 (8 bytes apart, the
+// pointer at +4 of each) are dropped from the last to the first: a count that reaches one runs the object's virtual slots
+// +8 and then, when the count at +8 reaches one too, +0xC. Then 0x0887BEB0(object + 0x814), 0x08AD0574(object + 0x3E0) and
+// 0x08AD0700(object + 0x10) run and 0x08B64654(object) finishes. v0 = 0x830 when the object is null.
+void func_08875138(Runtime &rt, AllegrexContext &ctx) {
+    const u32 holder = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(ctx, {16, 17, 18, 19});
+    const u32 object = word(rt, holder);
+    ctx.gpr[18] = object;             // s2
+    ctx.gpr[2] = object + 0x830u;     // the delay slot of the null test
+    if (object == 0u) return;
+    const u32 end = object + 0x830u;
+    ctx.gpr[19] = end;                // s3
+    if (end != 0u) {
+        u32 cursor = object + 0x858u;
+        ctx.gpr[17] = cursor;             // s1
+        while (cursor != end) {
+            cursor -= 8u;
+            ctx.gpr[17] = cursor;
+            const u32 slot = word(rt, cursor + 4u);
+            ctx.gpr[16] = slot;           // s0
+            if (slot == 0u) continue;
+            const u32 count = word(rt, slot + 4u);
+            put(rt, slot + 4u, count - 1u);  // the ll/sc drop
+            ctx.gpr[2] = 1u;
+            if (count != 1u) continue;
+            ctx.gpr[3] = word(rt, slot);  // lw v1, 0x0(s0)
+            call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 8u), {slot});
+            const u32 second = word(rt, slot + 8u);
+            put(rt, slot + 8u, second - 1u);
+            ctx.gpr[2] = 1u;
+            if (second != 1u) continue;
+            ctx.gpr[3] = word(rt, slot);
+            call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0xCu), {slot});
+        }
+    }
+    call_set(rt, ctx, 0x0887BEB0u, {object + 0x814u});
+    call_set(rt, ctx, 0x08AD0574u, {object + 0x3E0u});
+    call_set(rt, ctx, 0x08AD0700u, {object + 0x10u});
+    tail_call(ctx, 0x08B64654u, {object});
+}
+
 // 0x08BE81A0 (a0 = a container, a1 = an index): 0x089D76A8 builds a temporary value at sp (vtable 0x08CCFF88, a word -1 in
 // two places, 1.0f in the rest), then the count ((*(a0+0xAC) - *(a0+0xA8)) >> 5) / 24 decides: an index below it runs
 // 0x08BE6244(a0 + 0xA8, *(a0+0xA8) + 96 * index, *(a0+0xAC), &value), otherwise 0x08BE7DCC(a0 + 0xA8, *(a0+0xAC),
@@ -352,7 +461,10 @@ void func_08BED6FC(Runtime &rt, AllegrexContext &ctx) {
 NEW866(0x0888D82Cu, func_0888D82C, Word);
 NEW866(0x08B42618u, func_08B42618, Word);
 NEW866(0x08BE6674u, func_08BE6674, Word);
+NEW866(0x0882D4BCu, func_0882D4BC, Word);
 NEW866(0x08877354u, func_08877354, Word);
+NEW866(0x0888B88Cu, func_0888B88C, Word);
 NEW866(0x08A5E338u, func_08A5E338, Word);
 NEW866(0x08BDB668u, func_08BDB668, Word);
+NEW866(0x08875138u, func_08875138, Word);
 NEW866(0x08BED6FCu, func_08BED6FC, Word);

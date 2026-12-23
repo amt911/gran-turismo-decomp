@@ -104,8 +104,47 @@ void stream_insert(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 // a handle (else -1); a temporary built at sp (0x088297A8) is looked up through 0x088294D0, 0x0885EDF8, 0x088D7794 and 0x08A97A6C, whose
 // result at sp+4 is assigned into a0 (0x08A5BAD8) unless a0 is sp+4; both temporaries are destroyed.
 
+// 0x088EB868 (a0 = object, a1 = id): stores at +0x522 whether the +0x538 object's virtual +0x90 answers a1, calls 0x088EF438; when the
+// virtual +0xA0 answers non-zero the halves at +0x558 / +0x55C and the word at +0xA8 go through virtuals +0x84 / +0x58. The object's
+// virtual +0x50(a1) result r gives word r+0x38 (0 when r is null); tail call 0x08B09FA0(0x08B0979C(), that).
+void func_088EB868(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 id = ctx.gpr[5];
+    u32 owner;
+    u32 field = 0u;
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[18] = 0u;
+        ctx.gpr[16] = self;
+        u32 helper = word(rt, self + 0x538u);
+        ctx.gpr[17] = id;
+        const u32 answer = vcall(rt, ctx, helper, 0x90u, {helper});
+        const u32 matches = (answer ^ id) < 1u ? 1u : 0u;
+        const u32 target = word(rt, self + 0xACu);
+        ctx.gpr[2] = matches;
+        rt.memory().store8(self + 0x522u, static_cast<std::uint8_t>(matches));
+        call(rt, ctx, 0x088EF438u, {target, 0x15u, 1u, 0u});
+        helper = word(rt, self + 0x538u);
+        if (vcall(rt, ctx, helper, 0xA0u, {helper}) != 0u) {
+            helper = word(rt, self + 0x538u);
+            vcall(rt, ctx, helper, 0x84u, {helper, signed_half(rt, self + 0x558u)});
+            helper = word(rt, self + 0x538u);
+            vcall(rt, ctx, helper, 0x84u, {helper, signed_half(rt, self + 0x55Cu)});
+            helper = word(rt, self + 0x538u);
+            vcall(rt, ctx, helper, 0x58u, {helper, word(rt, self + 0xA8u)});
+        }
+        const u32 found = vcall(rt, ctx, self, 0x50u, {self, id});
+        if (found != 0u) field = word(rt, found + 0x38u);
+        ctx.gpr[18] = field;
+        owner = call(rt, ctx, 0x08B0979Cu);
+    }
+    tail_call(ctx, 0x08B09FA0u, {owner, field});
+}
+
 } // namespace
 } // namespace new_batch_main_3570_p3
 } // namespace gt::game
 
 #define MAIN3570(address, name) GT_DECOMP(address, gt::game::new_batch_main_3570_p3::name, gt::ReturnKind::Word)
+MAIN3570(0x088EB868u, func_088EB868);

@@ -236,6 +236,57 @@ void func_08BE191C(Runtime &rt, AllegrexContext &ctx) { insert_into_sorted_list(
 // output[0] = dx, output[1] = dy, f0 = the scale.
 
 // --- a bit string decoded onto an object (0x08879190) ---------------------------------------------------------------------
+// func_08879190(self = a0): decodes the bit string func_08AB856C builds from the two words at 0x08C8981C (with self and 2
+// through func_08875658) onto self's target: func_0886B2F4(self[0]) -> func_0886A950(name 0x08CA008C) must both answer,
+// then func_0886A9A0(self[0]'s object, 2) gives the target; the byte count at frame +0x14 must be 2 or more, then for
+// every character up to frame +8 (the string is the word at frame +4 indexed by the running index >> 2) a hex digit,
+// A-F or a-f is decoded (digit, a letter minus 0x37, lowercase minus 0x57) and its bit (index & 3) is passed to
+// func_088852D0(target, string + index, bit); a zero character ends it, a negative word frame +4 calls
+// func_088852C4(target, frame +8 != 0) instead. The temporary string at frame +0xC is released at the end.
+void func_08879190(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[16] = frame.at(0xCu);
+    ctx.gpr[17] = self;
+    call_set(rt, ctx, 0x08AB85F0u, {frame.at(0xCu)});
+    put(rt, frame.at(4u), word(rt, 0x08C8981Cu));
+    put(rt, frame.at(8u), word(rt, 0x08C8981Cu + 4u));  // the jal's delay slot (`lw $t1, 0x4($v0)`)
+    call_set(rt, ctx, 0x08875658u, {self, frame.at(4u), frame.at(0xCu), 2u});
+    const u32 bits = call_set(rt, ctx, 0x08AB856Cu, {frame.at(0xCu)});
+    ctx.gpr[18] = bits;
+    if (signed_of(word(rt, frame.at(0x14u))) >= 2) {
+        const u32 object = call_set(rt, ctx, 0x0886B2F4u, {word(rt, self)});
+        if (object != 0u && call_set(rt, ctx, 0x0886A950u, {object, 0x08CA008Cu}) != 0u) {
+            // func_0886A9A0 takes the object func_0886B2F4 answered and a 2 (the jal's delay slot), not the lookup's v0
+            const u32 target = call_set(rt, ctx, 0x0886A9A0u, {object, 2u});
+            ctx.gpr[17] = target;
+            if (signed_of(word(rt, frame.at(4u))) < 0) {
+                call_set(rt, ctx, 0x088852C4u, {target, word(rt, frame.at(8u)) != 0u ? 1u : 0u});
+            } else if (signed_of(word(rt, frame.at(8u))) > 0) {
+                u32 character = sext8(byte_u(rt, bits));
+                u32 index = 0u;
+                while (character != 0u) {
+                    const u32 position = word(rt, frame.at(4u)) + index;  // the beqz's delay slot: the current index
+                    const u32 digit = character - 0x30u;
+                    const bool is_digit = digit < 0xAu;
+                    const u32 lower = character - 0x61u;
+                    const bool is_hex = is_digit || ((character - 0x41u) < 6u) || (lower < 6u);
+                    if (is_hex) {
+                        const u32 shift = lower < 0x1Au ? 0x20u : 0u;  // `movz v0, zero, v1` keeps 0x20 for a lowercase
+                        const u32 value = is_digit ? digit : character - shift - 0x37u;
+                        call_set(rt, ctx, 0x088852D0u, {target, position, (value >> (index & 3u)) & 1u});
+                    }
+                    ++index;
+                    if (!(signed_of(index) < signed_of(word(rt, frame.at(8u))))) break;
+                    character = sext8(byte_u(rt, bits + static_cast<u32>(signed_of(index) >> 2)));
+                }
+            }
+        }
+    }
+    release_string(rt, ctx, word(rt, frame.at(0xCu)), frame.at(0u));
+}
+
 // --- a format-and-append loop over NUL-separated pieces (0x08C6F004) ------------------------------------------------------
 // func_08C6F004(output = a0, source = a1, begin = a2, end = a3): formats the pieces of `source` (separated by NULs, from
 // func_08C74968(slot, begin, end, slot2)) into `output`, which starts as the empty string 0x08D77498 + 0xC. Each pass
@@ -275,6 +326,7 @@ void func_08BE191C(Runtime &rt, AllegrexContext &ctx) { insert_into_sorted_list(
 } // namespace gt::game
 
 #define MAIN199(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_199::name, gt::ReturnKind::kind)
+MAIN199(0x08879190u, func_08879190, Word);
 MAIN199(0x08BD0978u, func_08BD0978, Word);
 MAIN199(0x08BE191Cu, func_08BE191C, Word);
 

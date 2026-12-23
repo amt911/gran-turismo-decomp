@@ -530,6 +530,35 @@ void func_08860500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Runs 08B9AB4C on frame+4, 08B9A958 on a0+0x10 with frame+4, 08B8ED98 on frame+0x10, then 08B8FE44 on (word frame+4, word frame+8,
 // frame+0). A nonzero word frame+4 goes to 08B35254. Finally 0896275C runs on a0 and the words +0x30 and +0x2C of a0 are cleared.
 void func_0887B060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[16] = frame.at(4u); G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08B9AB4Cu); G[5] = G[16]; G[4] = G[17] + 0x10u; call_here(rt, ctx, 0x08B9A958u); G[4] = frame.at(0x10u); call_here(rt, ctx, 0x08B8ED98u); G[4] = word(rt, frame.at(4u)); G[5] = word(rt, frame.at(8u)); G[6] = frame.at(0u); call_here(rt, ctx, 0x08B8FE44u); G[2] = word(rt, frame.at(4u)); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08B35254u); G[4] = G[17]; call_here(rt, ctx, 0x0896275Cu); put(rt, G[17] + 0x30u, 0u); put(rt, G[17] + 0x2Cu, 0u); } G[16] = s0; G[17] = s1; }
+// Calls 0886B120 (then 0886BAEC) on a1 while bit 2 of the word at +0x16EC of a0 is set; both must return 0, and then the bit is cleared.
+// Returns v0 = 1 when the word at +0x16F0 is not negative, 0 when a call blocked.
+void func_088819D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17];
+    std::uint32_t result = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const std::uint32_t self = G[4];
+        const std::uint32_t arg = G[5];
+        G[16] = self;
+        G[17] = arg;
+        bool blocked = false;
+        if (((word(rt, self + 0x16ECu) >> 2) & 1u) != 0u) {
+            G[4] = arg;
+            call_here(rt, ctx, 0x0886B120u);
+            if (G[2] != 0u) {
+                blocked = true;
+            } else {
+                G[4] = arg;
+                call_here(rt, ctx, 0x0886BAECu);
+                if (G[2] != 0u) blocked = true;
+                else put(rt, self + 0x16ECu, word(rt, self + 0x16ECu) & ~(1u << 2));
+            }
+        }
+        if (!blocked) result = (static_cast<std::int32_t>(word(rt, self + 0x16F0u)) >= 0) ? 1u : 0u;
+    }
+    G[2] = result;
+    G[16] = s0; G[17] = s1;
+}
 // The 16-byte record at a1 gets the four words at +0x30..+0x3C of the object returned by the virtual call (slot +0x34 of *(a0 + 0x48)) with
 // the table entry a2 (a signed half-word at a0 + 0x7C + 2 * a2) as argument, when 0 <= a2 < the half-word at a0 + 0x7A. Returns v0 = 1 if it
 // filled the record, 0 otherwise.
@@ -593,6 +622,33 @@ void func_088A6628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Calls 088DB5C4 on the word at a0 (f12 is kept in f20). f0 is 0.0; when the result is nonzero, calls 088DB5C4 on the word at a0 again, then
 // 088FAC80 with a0 = frame, a1 = that result, a2 = a1 of the entry and f12 = f20. f0 = the float at frame+4, or 0.0 when it is negative.
 void func_088D2C8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x30u); G[17] = G[5]; G[16] = G[4]; put(rt, frame.at(0x20u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; G[4] = word(rt, G[4]); call_here(rt, ctx, 0x088DB5C4u); ctx.fpr[0] = 0.0f; if (G[2] != 0u) { G[4] = word(rt, G[16]); call_here(rt, ctx, 0x088DB5C4u); ctx.fpr[12] = ctx.fpr[20]; G[4] = frame.at(0u); G[5] = G[2]; G[6] = G[17]; call_here(rt, ctx, 0x088FAC80u); ctx.fpr[0] = float_at(rt, frame.at(4u)); ctx.fpr[1] = 0.0f; if (ctx.fpr[0] < ctx.fpr[1]) ctx.fpr[0] = ctx.fpr[1]; } } G[16] = s0; G[17] = s1; ctx.fpr[20] = f20; }
+// Calls 088D9F80 on (a0, a1). When it returns nonzero: calls 088E89E4 with a0 = the word at +0xC0 plus a1 * 760, then 088F8D58 on the word
+// at +0x14C with a1; a nonzero result is tail-called to 088F8924 as its a0.
+void func_088DA964(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17];
+    bool tail = false;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const std::uint32_t self = G[4];
+        const std::uint32_t index = G[5];
+        G[17] = self;
+        G[16] = index;
+        call_here(rt, ctx, 0x088D9F80u);
+        if (G[2] != 0u) {
+            G[4] = word(rt, self + 0xC0u) + index * 760u;
+            call_here(rt, ctx, 0x088E89E4u);
+            G[4] = word(rt, self + 0x14Cu);
+            G[5] = index;
+            call_here(rt, ctx, 0x088F8D58u);
+            if (G[2] != 0u) {
+                G[4] = G[2];
+                tail = true;
+            }
+        }
+    }
+    G[16] = s0; G[17] = s1;
+    if (tail) jump(ctx, 0x088F8924u);
+}
 // Calls the virtual slot +0x1C of the object at *a0 with (a1, a2). Then, when the word at +4 of a0 is nonzero, tail-calls its slot +0x1C with
 // the object as a0 and the same a1 and a2. Otherwise v0 = 0.
 void func_088E43D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; std::uint32_t target = 0u; { GuestFrame frame(ctx, 0x10u); G[18] = G[6]; G[16] = G[4]; G[4] = word(rt, G[4]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1Cu); G[17] = G[5]; call_here(rt, ctx, G[2]); G[2] = word(rt, G[16] + 4u); G[5] = G[17]; G[6] = G[18]; G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x1Cu); target = G[25]; } } G[16] = s0; G[17] = s1; G[18] = s2; if (target != 0u) jump(ctx, target); }
@@ -1965,10 +2021,12 @@ HOT196(0x08B0D5FCu, func_08B0D5FC, DoubleWord);
 // HOT196(0x0880AF30u, func_0880AF30, Word);  // no comparable synthetic case yet
 // HOT196(0x08860500u, func_08860500, Word);  // no comparable synthetic case yet
 // HOT196(0x0887B060u, func_0887B060, Word);  // no comparable synthetic case yet
+HOT196(0x088819D0u, func_088819D0, Word);
 HOT196(0x088854DCu, func_088854DC, Word);
 // HOT196(0x088A117Cu, func_088A117C, Word);  // no comparable synthetic case yet
 HOT196(0x088A6628u, func_088A6628, Word);
 // HOT196(0x088D2C8Cu, func_088D2C8C, Word);  // no comparable synthetic case yet
+HOT196(0x088DA964u, func_088DA964, Word);
 // HOT196(0x088E43D0u, func_088E43D0, Word);  // no comparable synthetic case yet
 HOT196(0x088E5300u, func_088E5300, Word);
 HOT196(0x088E6B84u, func_088E6B84, Word);

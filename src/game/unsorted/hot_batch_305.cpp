@@ -268,6 +268,51 @@ void func_08A03354(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = last;
     release_string(rt, ctx, last, frame.at(0x0u));
 }
+// 0x08A1FBA0 (a0 = object, a1 = count, a2 = holder; v0 = the last release's): with count <= 0 nothing happens.
+// Otherwise the holder's first word is looked up (0x08A82A5C, 0x08A76F20) and the object's virtual +0x40 (found) or
+// +0x3C (not found) answers it; that answer with its sign in a1 — or the v1 the +0x40 path leaves — is formatted into
+// sp + 0xC (0x80 bytes, 0x08ABE8B8), 0x08B85EB8 / 0x08A6D2D4 turn it into sp + 8, and sp + 0xC, sp + 8 and sp + 4
+// are released.
+void func_08A1FBA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const u32 count = ctx.gpr[5];
+    const u32 holder = ctx.gpr[6];
+    GuestFrame frame(ctx, 0xA0u);
+    SavedRegisters saved(rt, ctx, frame, {{18u, 0x98u}, {16u, 0x90u}, {31u, 0x9Cu}, {17u, 0x94u}});
+    ctx.gpr[18] = object;
+    ctx.gpr[16] = holder;
+    if (static_cast<s32>(count) <= 0) return;
+    const u32 text = word(rt, holder);
+    ctx.gpr[17] = text;
+    if (text == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
+    const u32 key = call_set(rt, ctx, 0x08A82A5Cu, {});
+    const u32 found = call_set(rt, ctx, 0x08A76F20u, {text, key});
+    const u32 node = word(rt, holder);
+    ctx.gpr[16] = node;
+    if (node == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
+    u32 value = 0u;
+    u32 high = 0u;
+    if (found != 0u) {
+        const u32 vtable = word(rt, node);
+        ctx.gpr[3] = vtable;  // the v1 a virtual that sets none leaves: the high word
+        ctx.gpr[17] = frame.at(0xCu);
+        value = call_set(rt, ctx, word(rt, vtable + 0x40u), {node});
+        high = ctx.gpr[3];
+    } else {
+        value = call_set(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
+        high = sra(value, 31);
+    }
+    ctx.gpr[17] = frame.at(0xCu);
+    ctx.gpr[16] = frame.at(0x4u);
+    call_set(rt, ctx, 0x08ABE8B8u, {value, high, frame.at(0xCu), 0x80u});
+    ctx.gpr[17] = frame.at(0x8u);
+    call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), frame.at(0xCu), frame.at(0x1u)});
+    call_set(rt, ctx, 0x08A6D2D4u, {frame.at(0x8u), frame.at(0x4u)});
+    if (object != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, frame.at(0x8u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
+    ctx.gpr[2] = 0x08D74FD0u;
+    release_string(rt, ctx, word(rt, frame.at(0x4u)), frame.at(0x0u));
+}
 // 0x089D64B8 (a0 = the object; v0 = the last call's): the object's virtual +0x108 is called with (object, text) after 0x08B85EB8(text, 0x08CA6E2C, sp + 1)
 // formats the text on the frame (+4); the text is released (unless it is the empty header 0x08D74FD0 its count 0x08B60804(data - 4, -1) drops and, with none
 // left, 0x08B8542C(header, sp) frees it). 0x08965418() gives a handle: it is released again (0x08A5BA08), the old one at +0x38 is released (0x08A5B930) and the
@@ -398,6 +443,40 @@ void func_0887BB3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, last);
     tail_call(ctx, target, {last, 0u, 0u, 0u});
 }
+// Forwards a call to the animation node held at the fifth argument's +0x134: with the second argument -1 it tail
+// calls the node's virtual method at vtable + 0x1C with (node, first); with no third argument it tail calls the
+// method at +0x24 with (node, first, second, 0); otherwise it asks 0x088DC90C (fifth, first, second, 1) and tail
+// calls +0x20 with (node, first, second, fourth) when that answered zero, or 0x088D74DC (fifth, first, second, 0).
+// A missing node returns untouched.
+void func_088DCBD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4], second = ctx.gpr[5], third = ctx.gpr[6], fourth = ctx.gpr[7], fifth = ctx.gpr[8];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0x18u}, {16u, 0x0u}});
+    ctx.gpr[21] = fourth;
+    ctx.gpr[20] = third;
+    ctx.gpr[19] = fifth;
+    ctx.gpr[18] = second;
+    ctx.gpr[17] = first;
+    const u32 node = word(rt, fifth + 0x134u);
+    ctx.gpr[16] = node;
+    if (node == 0u) return;
+    if (second == 0xFFFFFFFFu) {
+        tail_call(ctx, word(rt, word(rt, node) + 0x1Cu), {node, first});
+        return;
+    }
+    const u32 flag = fourth != 0u ? 1u : 0u;
+    if (third == 0u) {
+        tail_call(ctx, word(rt, word(rt, node) + 0x24u), {node, first, second, flag});
+        return;
+    }
+    const u32 checked = call_set(rt, ctx, 0x088DC90Cu, {fifth, first, second, flag});
+    if (checked == 0u) {
+        tail_call(ctx, word(rt, word(rt, node) + 0x20u), {node, first, second, fourth});
+        return;
+    }
+    tail_call(ctx, 0x088D74DCu, {fifth, first, second, 0u});
+}
+
 #undef G
 #undef load8
 #undef load16
@@ -412,7 +491,9 @@ HOT305(0x089E3AC0u, func_089E3AC0, Word);
 HOT305(0x089E3C0Cu, func_089E3C0C, Word);
 HOT305(0x089F0450u, func_089F0450, Word);
 HOT305(0x08A03354u, func_08A03354, Word);
+HOT305(0x08A1FBA0u, func_08A1FBA0, Word);
 HOT305(0x089D64B8u, func_089D64B8, Word);
 HOT305(0x08A0DDC0u, func_08A0DDC0, Word);
 // HOT305(0x0880B184u, func_0880B184, Word);  // no comparable synthetic case yet
 HOT305(0x0887BB3Cu, func_0887BB3C, Word);
+HOT305(0x088DCBD4u, func_088DCBD4, Word);

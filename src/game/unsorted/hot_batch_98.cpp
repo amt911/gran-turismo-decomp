@@ -1591,6 +1591,67 @@ void func_08C11D08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     descriptor_release(rt, ctx, desc, 0x08CCD990u, frame.at(0u));
 }
 
+// func_088A1D84(self, a1 = index, a2, a3, t0 = b0, t1 = b1, t2 = source, t3): o = self[8] + (int16)(self[0x10] + 2 * index) * 0x430; sp[0] = a2, sp[4] = t3; the slot 0x7C of o's vtable (o) answering 0 ends the call (v0 = 0). Otherwise e = self[0x4C] + h * 0x690 (h the halfword), mode m = (b0 ? 4 : 0) and, when `source` is not null,
+// m = 2 if b0 is clear and the slot 0x60 of source answers non-zero, k = func_088970D4(source + 0x20). func_0894D2E0(self[0x54], index, m, b1, e, k, self[0x20][index]), func_0894D484(self[0x54], index, a2, a3, 0), c = func_0894CFF8(self[0x54], index), the four floats of func_0895523C / 08955248 / 08955254 / 08955260 and the fifth of func_0895526C (c) go with 0.2f (0x3E4CCCCD)
+// to func_088AF2C8(self[0x50], index; f12..f17), the slot 0x10 of self[0x50] (index), the slot 0xDC of o (a2, a3), the slot 0x30 of o (0), r = func_088AF28C(self[0x50], index): o[0x1E4] = r, r[0x3FC] = c, r[0x3F8] = b1 (index when b1 == 1), func_0894D5A0(self[0x54], index), func_088AF2E0(self[0x50], index), func_088A386C(o, t3, index), func_088A3980(o, index, self + 4) and the tail call func_088A3718(o).
+// Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
+void func_088A1D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t index = ctx.gpr[5];
+    const std::uint32_t arg2 = ctx.gpr[6];
+    const std::uint32_t arg3 = ctx.gpr[7];
+    const std::uint32_t b0 = ctx.gpr[8] & 0xFFu;
+    const std::uint32_t b1 = ctx.gpr[9] & 0xFFu;
+    const std::uint32_t source = ctx.gpr[10];
+    const std::uint32_t arg_t3 = ctx.gpr[11];
+    GuestFrame frame(ctx, 0x50u);
+    const std::uint32_t halfword = sext16(half_u(rt, word(rt, self + 0x10u) + (index << 1u)));
+    const std::uint32_t object = word(rt, self + 8u) + halfword * 0x430u;
+    put(rt, frame.at(0u), arg2);
+    put(rt, frame.at(4u), arg_t3);
+    if (call_set_v0(rt, ctx, slot_of(rt, object, 0x7Cu), {object}) == 0u) {
+        ctx.gpr[2] = halfword << 4u;  // the delay slot of the test
+        return;
+    }
+    const std::uint32_t entry = word(rt, self + 0x4Cu) + halfword * 0x690u;
+    std::uint32_t mode;
+    std::uint32_t extra = 0u;
+    if (b0 != 0u) {
+        mode = 4u;
+        if (source != 0u) extra = call_set(rt, ctx, 0x088970D4u, {source + 0x20u});
+    } else if (source == 0u) {
+        mode = 0u;
+    } else {
+        mode = call_set_v0(rt, ctx, slot_of(rt, source, 0x60u), {source}) != 0u ? 2u : 0u;
+        extra = call_set(rt, ctx, 0x088970D4u, {source + 0x20u});
+    }
+    const std::uint32_t grid = word(rt, self + 0x54u);
+    (void)call_set(rt, ctx, 0x0894D2E0u, {grid, index, mode, b1, entry, extra, word(rt, word(rt, self + 0x20u) + (index << 2u))});
+    (void)call_set(rt, ctx, 0x0894D484u, {word(rt, self + 0x54u), index, word(rt, frame.at(0u)), arg3, 0u});
+    const std::uint32_t block = call_set(rt, ctx, 0x0894CFF8u, {word(rt, self + 0x54u), index});
+    const std::uint32_t layer = word(rt, self + 0x50u);
+    const float f23 = call_keep(rt, ctx, 0x0895523Cu, {block}, {}).f0;
+    const float f22 = call_keep(rt, ctx, 0x08955248u, {block}, {}).f0;
+    const float f21 = call_keep(rt, ctx, 0x08955254u, {block}, {}).f0;
+    const float f20 = call_keep(rt, ctx, 0x08955260u, {block}, {}).f0;
+    const float f17 = call_keep(rt, ctx, 0x0895526Cu, {block}, {}).f0;
+    (void)call_setf(rt, ctx, 0x088AF2C8u, {layer, index}, {f23, f22, f21, std::bit_cast<float>(0x3E4CCCCDu), f20, f17});
+    const std::uint32_t layer2 = word(rt, self + 0x50u);
+    (void)call_set_v0(rt, ctx, slot_of(rt, layer2, 0x10u), {layer2, index});
+    (void)call_set_v0(rt, ctx, slot_of(rt, object, 0xDCu), {object, word(rt, frame.at(0u)), arg3});
+    (void)call_set_v0(rt, ctx, slot_of(rt, object, 0x30u), {object, 0u});
+    const std::uint32_t record = call_set(rt, ctx, 0x088AF28Cu, {word(rt, self + 0x50u), index});
+    put(rt, object + 0x1E4u, record);
+    put(rt, record + 0x3FCu, block);
+    put(rt, record + 0x3F8u, b1);
+    if (b1 == 1u) put(rt, record + 0x3F8u, index);
+    (void)call_set(rt, ctx, 0x0894D5A0u, {word(rt, self + 0x54u), index});
+    (void)call_set(rt, ctx, 0x088AF2E0u, {word(rt, self + 0x50u), index});
+    (void)call_set(rt, ctx, 0x088A386Cu, {object, word(rt, frame.at(4u)), index});
+    (void)call_set(rt, ctx, 0x088A3980u, {object, index, self + 4u});
+    tail_call(ctx, 0x088A3718u, {object, index, self + 4u});
+}
+
 // The release of a counted block (the asm's ll / sc pairs, one thread: a plain load and store; v0 = 1 and a0 = the old count after each): the strong count at c[4] is decremented and, when it was 1, the virtual slot 8 of c runs; then the weak count at c[8] is decremented and, when that was 1, the slot 0xC.
 inline void release_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t counted) {
     std::uint32_t old = word(rt, counted + 4u);
@@ -2427,6 +2488,7 @@ HOT98(0x088DFB68u, func_088DFB68, Word);
 HOT98(0x08BED9A0u, func_08BED9A0, Word);
 HOT98(0x08C0D538u, func_08C0D538, Word);
 HOT98(0x08C11D08u, func_08C11D08, Word);
+HOT98(0x088A1D84u, func_088A1D84, Word);
 HOT98(0x0889ED00u, func_0889ED00, Word);
 HOT98(0x0896E380u, func_0896E380, Word);
 HOT98(0x08A539ACu, func_08A539AC, Word);

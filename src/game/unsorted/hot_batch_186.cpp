@@ -162,6 +162,24 @@ void func_08817DD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (slot >= 0x64u) slot -= 0x64u;
     ctx.gpr[2] = base + slot * 148u + 0x10u;
 }
+void func_08818210(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0xB0u);
+    const u32 stack_0 = word(rt, frame.at(0xB0u));
+    const u32 stack_1 = byte_at(rt, frame.at(0xB4u));
+    const u32 stack_2 = byte_at(rt, frame.at(0xB8u));
+    const u32 stack_3 = word(rt, frame.at(0xBCu));
+    const u32 record = frame.at(0x0u);
+    set_byte(rt, record + 4u, 3u);
+    set_byte(rt, record + 5u, stack_0);
+    put(rt, record, ctx.gpr[5]);
+    put(rt, record + 8u, stack_1);
+    set_byte(rt, record + 0xCu, stack_2);
+    put(rt, record + 0x10u, ctx.gpr[6]);
+    set_byte(rt, record + 0x14u, ctx.gpr[8]);
+    put(rt, record + 0x18u, ctx.gpr[10]);
+    put(rt, record + 0x1Cu, stack_3);
+    call(rt, ctx, 0x08818168u, {ctx.gpr[4], record, ctx.gpr[6], stack_2, ctx.gpr[8], ctx.gpr[9], ctx.gpr[10]});
+}
 u32 registered_object(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 slot) {
     constexpr u32 kLock = 0x08CE2AE0u;
     GuestFrame frame(ctx, 0x10u);
@@ -2304,6 +2322,7 @@ void func_08C76D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT186(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_186::name, gt::ReturnKind::kind)
 // HOT186(0x088056A4u, func_088056A4, Word);  // no comparable synthetic case yet
 HOT186(0x08817DD0u, func_08817DD0, Word);
+HOT186(0x08818210u, func_08818210, Word);
 HOT186(0x08820AC0u, func_08820AC0, Word);
 HOT186(0x08820B14u, func_08820B14, Word);
 HOT186(0x08835168u, func_08835168, Word);

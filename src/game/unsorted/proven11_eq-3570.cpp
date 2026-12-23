@@ -100,6 +100,47 @@ void stream_insert(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 }
 
 
+// 0x0882F97C (a0 = out, a1 = argument, a2 = a selector, a3 = pointer to an object): with a2 == 1 the virtual +0x3C of the object *a3 gives
+// a handle (else -1); a temporary built at sp (0x088297A8) is looked up through 0x088294D0, 0x0885EDF8, 0x088D7794 and 0x08A97A6C, whose
+// result at sp+4 is assigned into a0 (0x08A5BAD8) unless a0 is sp+4; both temporaries are destroyed.
+void func_0882F97C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    const u32 selector = ctx.gpr[6];
+    const u32 slot = ctx.gpr[7];
+    Saved saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 record = frame.at(0x0u);
+    const u32 result = frame.at(0x4u);
+    ctx.gpr[2] = 1u;
+    u32 handle = 0xFFFFFFFFu;
+    ctx.gpr[20] = handle;
+    ctx.gpr[19] = out;
+    ctx.gpr[18] = result;
+    ctx.gpr[17] = argument;
+    if (selector == 1u) {
+        const u32 object = word(rt, slot);
+        ctx.gpr[16] = object;
+        ctx.gpr[4] = 0x08C9A2B4u;
+        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu);
+        handle = vcall(rt, ctx, object, 0x3Cu, {object});
+        ctx.gpr[20] = handle;
+    }
+    call(rt, ctx, 0x088297A8u, {record, argument});
+    const u32 value = word(rt, record);
+    ctx.gpr[16] = value;
+    ctx.gpr[4] = 0x08C9A2F8u;
+    if (value == 0u) call(rt, ctx, 0x08A5BB7Cu);
+    const u32 first = call(rt, ctx, 0x088294D0u, {value});
+    const u32 second = call(rt, ctx, 0x0885EDF8u, {first});
+    const u32 third = call(rt, ctx, 0x088D7794u, {second, handle});
+    call(rt, ctx, 0x08A97A6Cu, {result, third});
+    ctx.gpr[4] = out;
+    if (out != result) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, result)});
+    call(rt, ctx, 0x08A5B9ECu, {result});
+    call(rt, ctx, 0x08A5B9ECu, {record});
+}
+
 // 0x088EB868 (a0 = object, a1 = id): stores at +0x522 whether the +0x538 object's virtual +0x90 answers a1, calls 0x088EF438; when the
 // virtual +0xA0 answers non-zero the halves at +0x558 / +0x55C and the word at +0xA8 go through virtuals +0x84 / +0x58. The object's
 // virtual +0x50(a1) result r gives word r+0x38 (0 when r is null); tail call 0x08B09FA0(0x08B0979C(), that).
@@ -109,3 +150,4 @@ void stream_insert(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 } // namespace gt::game
 
 #define MAIN3570(address, name) GT_DECOMP(address, gt::game::new_batch_main_3570_p11::name, gt::ReturnKind::Word)
+MAIN3570(0x0882F97Cu, func_0882F97C);

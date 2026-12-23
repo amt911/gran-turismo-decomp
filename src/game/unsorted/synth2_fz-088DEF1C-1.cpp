@@ -69,6 +69,96 @@ void release_rep(Runtime &rt, AllegrexContext &ctx, u32 data, u32 empty_rep, u32
 // 0x088DA788 (two floats at +0/+4) and, by the mode word of the 0x088DB5C4 record, probes 0x088FB0C8 / 0x088FB144 and dispatches the
 // object's +0x70 (mode 1) / +0x6C (mode 2) virtual or 0x0888D088.
 
+// 0x088DEF1C (a0 = object): walks the object's slots (record stride 0x2F8 at the +0xC0 table, count from 0x088D9F80); per slot, when
+// 0x088E88C4 accepts it, the state word +0x2C8 selects: 1 runs the start-up (virtuals at +0x5CC / +0x148 / +0x14C, 0x088E82AC,
+// 0x088D9BBC), 3 the 0x088DEDE0 step and anything else 0x088DE3F0; a rejected slot with the object's wait flag handled through
+// 0x088D9E58 / 0x08B344E0 / 0x088D9C24 / 0x08B3457C. Ends with a tail call of 0x088DD8E0(object); v0 = 0 there.
+void func_088DEF1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    {
+    GuestFrame frame(ctx, 0x30u);
+    u32 flag = 0u;  // s6
+    if (call(rt, ctx, 0x088D4C9Cu, {object + 4u}) != 0u) flag = rt.memory().load8(object + 0x5BCu) == 0u ? 1u : 0u;
+    s32 index = 0;
+    u32 offset = 0u;
+    for (;;) {
+        const u32 slots = call(rt, ctx, 0x088D9F80u, {object});
+        if (!(index < static_cast<s32>(slots))) break;
+        ctx.gpr[2] = word(rt, object + 0xC0u);
+        const u32 slot = ctx.gpr[2] + offset;
+        const u32 a2 = word(rt, object + 0x90u);
+        const u32 a3 = word(rt, object + 0x94u);
+        ctx.gpr[6] = a2;
+        ctx.gpr[7] = a3;
+        const bool unused = word(rt, slot + 0x1Cu) < 1u;  // s2
+        if (call(rt, ctx, 0x088E88C4u, {slot, ctx.gpr[5], a2, a3}) != 0u) {
+            const u32 state = word(rt, slot + 0x2C8u);
+            bool advance = true;  // the three branches that end in the common "clear the wait record" tail
+            u32 step_result = 0u;
+            if (state == 1u) {
+                ctx.gpr[5] = 0u;
+                if (call(rt, ctx, 0x088DE24Cu, {object, 0u, 0u}) == 0u) {
+                    ++index;
+                    offset += 0x2F8u;
+                    continue;
+                }
+                u32 target = word(rt, object + 0x5CCu);
+                if (target != 0u) {
+                    ctx.gpr[5] = static_cast<u32>(index);
+                    call_indirect(rt, ctx, word(rt, word(rt, target) + 0x18u), {target, static_cast<u32>(index)});
+                }
+                if (call(rt, ctx, 0x088E85E8u, {slot}) != 0u) {
+                    target = word(rt, object + 0x148u);
+                    ctx.gpr[5] = static_cast<u32>(index);
+                    call_indirect(rt, ctx, word(rt, word(rt, target) + 0x38u), {target, static_cast<u32>(index)});
+                }
+                target = word(rt, object + 0x148u);
+                ctx.gpr[5] = static_cast<u32>(index);
+                call_indirect(rt, ctx, word(rt, word(rt, target) + 0x28u), {target, static_cast<u32>(index)});
+                target = word(rt, object + 0x14Cu);
+                ctx.gpr[5] = static_cast<u32>(index);
+                call_indirect(rt, ctx, word(rt, word(rt, target) + 0xCu), {target, static_cast<u32>(index)});
+                call(rt, ctx, 0x088E82ACu, {slot});
+                ctx.gpr[5] = 0u;
+                call(rt, ctx, 0x088D9BBCu, {object, 0u, 0u});
+                ctx.gpr[2] = 0u;
+            } else {
+                ctx.gpr[5] = static_cast<u32>(index);
+                if (state == 3u) {
+                    step_result = call(rt, ctx, 0x088DEDE0u, {object, static_cast<u32>(index), unused ? 1u : 0u});
+                } else {
+                    step_result = call(rt, ctx, 0x088DE3F0u, {object, static_cast<u32>(index)});
+                }
+                if (step_result == 0u) advance = false;
+            }
+            if (advance) {
+                put(rt, slot + 0x2D0u, 0u);
+                put(rt, slot + 0x2D4u, 0u);
+                rt.memory().store8(slot + 0x2B4u, 1u);
+                ctx.gpr[2] = 0u;
+            }
+        } else if (flag != 0u) {
+            if (call(rt, ctx, 0x088D9E58u, {object}) == 0u && word(rt, slot + 4u) != 3u) {
+                call(rt, ctx, 0x08B344E0u, {object + 0xC8u});
+                if (rt.memory().load8(slot + 0x2B4u) != 0u) {
+                    put(rt, slot + 0x2C8u, 3u);
+                    const GuestResult pair = call_keepf(rt, ctx, 0x088D9C24u, {object, ctx.gpr[5], word(rt, object + 0x90u), word(rt, object + 0x94u)}, {});
+                    put(rt, slot + 0x2D0u, pair.v0);
+                    put(rt, slot + 0x2D4u, pair.v1);
+                    rt.memory().store8(slot + 0x2B4u, 0u);
+                }
+                call(rt, ctx, 0x08B3457Cu, {object + 0xC8u});
+            }
+        }
+        ++index;
+        offset += 0x2F8u;
+    }
+    }
+    ctx.gpr[2] = 0u;
+    ctx.gpr[4] = object;
+    tail_call(ctx, 0x088DD8E0u, {object});
+}
+
 // 0x088173AC (a0 = holder, a1 = record, a2 = a word kept at sp+0x10): clears bit 14 of the +0xE0 flags of the object at holder+4,
 // sets state 7 on the object at holder+0 and sizes it (0x089DE054 / 0x089DE1BC with 4 * the halfword count at record+4); then for each
 // index halfword at record+0x558 (last to first) places a pair of floats from the record (+0x2288/+0x228C of its 8-byte entry) through
@@ -144,3 +234,4 @@ s32 trunc_w_s(float value) {
 } // namespace gt::game
 
 #define NEW118(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_118_s2::name, gt::ReturnKind::kind)
+NEW118(0x088DEF1Cu, func_088DEF1C, Word);

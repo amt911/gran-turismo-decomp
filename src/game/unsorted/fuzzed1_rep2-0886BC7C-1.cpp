@@ -38,6 +38,40 @@ struct Saved {
     }
 };
 
+void func_0886BC7C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    // a1 on the way out to the tail call: the loop leaves it as the index (asm delay slot
+    // `addu $a1, $s0`); when the loop never runs it keeps the value the first call left.
+    u32 tail_a1 = ctx.gpr[5];
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[18] = self;
+        const s32 count = static_cast<s32>(call(rt, ctx, 0x0886B2E0u, {self}));
+        if (count > 0) {
+            ctx.gpr[17] = static_cast<u32>(count);
+            u32 index = 0u;
+            ctx.gpr[16] = 0u;
+            do {
+                const u32 item = call(rt, ctx, 0x0886BC5Cu, {self, index});
+                ++index;
+                ctx.gpr[16] = index;
+                if (item != 0u) {
+                    const u32 part = call(rt, ctx, 0x0886A9A0u, {item, 5u});
+                    if (part != 0u) {
+                        const GuestResult result = call_guest(rt, ctx, 0x0886F89Cu, {part}, {0.0f});
+                        ctx.gpr[2] = result.v0;
+                        ctx.gpr[3] = result.v1;
+                        ctx.fpr[0] = result.f0;
+                    }
+                }
+            } while (static_cast<u32>(count) != index);
+            tail_a1 = index;
+        }
+    }
+    tail_call(ctx, 0x0886B1A0u, {self, tail_a1});
+}
+
 
 
 
@@ -63,3 +97,4 @@ u32 start_service(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3566_f1::name, gt::ReturnKind::Word)
+NEWM(0x0886BC7Cu, func_0886BC7C);

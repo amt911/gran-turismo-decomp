@@ -481,6 +481,45 @@ void release_shared_object(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // that this receives; otherwise 0x08B35254 releases the buffer and 0x08A76AAC(&result, 0x08CF6ED8) makes the empty one.
 // The chosen temporary is released either way.
 
+// 0x088424D8 (a0 = passed on, a1 = a key, a2 = a count, a3 = a pair of holders): 0x088418B4(&temporary, a1) takes an entry
+// (assert 0x08C9C584) that 0x0884177C answers and the temporary is released; 0x0888EB74(entry) answers a first value that
+// a positive count replaces with the +0x3C virtual of word(a3), and two or more units add the same virtual of
+// word(a3 + 4) as a third argument. 0x0888EBF4(entry, first, third) decides whether 0x0884F674(&result) is built into this.
+void func_088424D8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 holders = ctx.gpr[7];
+    const u32 count = ctx.gpr[6];
+    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u});
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[21] = self;
+    ctx.gpr[20] = holders;
+    ctx.gpr[18] = count;
+    ctx.gpr[17] = frame.at(0x4u);
+    call_set(rt, ctx, 0x088418B4u, {frame.at(0x4u), ctx.gpr[5]});
+    const u32 entry_holder = word(rt, frame.at(0x4u));
+    if (entry_holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9C584u});
+    const u32 entry = call_set_value(rt, ctx, 0x0884177Cu, {entry_holder});
+    ctx.gpr[19] = entry;
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
+    u32 first = call_set_value(rt, ctx, 0x0888EB74u, {entry});
+    if (signed_less(0u, count)) {
+        const u32 item = word(rt, holders);
+        if (item == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9C520u});
+        first = call_virtual(rt, ctx, item, 0x3Cu, {item}).v0;
+    }
+    u32 third = 0u;
+    if (!signed_less(count, 2u)) {
+        const u32 item = word(rt, holders + 4u);
+        if (item == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9C520u});
+        third = call_virtual(rt, ctx, item, 0x3Cu, {item}).v0;
+    }
+    const u32 answer = call_set_value(rt, ctx, 0x0888EBF4u, {entry, first, third});
+    if (answer == 0u) return;
+    call_set(rt, ctx, 0x0884F674u, {frame.at(0u), answer});
+    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
 // 0x08A1C5CC (a0 = this): a name is built on the stack from the literal 0x08CAA224 (0x08B85EB8 with a flag byte), the
 // object's vtable word +0x108 handles (this, name) and the temporary is released. 0x08A76A94 answers a value that
 // 0x08A5BA08 retains; the old word(this + 0x38) is released (0x08A5B930) and the new one stored. 0x08B8850C(this,
@@ -581,3 +620,4 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p38::name, gt::ReturnKind::kind)
+NEW19(0x088424D8u, func_088424D8, Word);

@@ -70,6 +70,43 @@ u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset) {
     return ctx.gpr[2];
 }
 
+// Releases the holder at +0x18 and then the one at +0x10 of a0. For each: the use count (word +4) that drops from 1 calls
+// the object's virtual +8; then the weak count (word +8) that drops from 1 calls its virtual +0xC. For the second holder the
+// last virtual is a tail jump (table +0xC, a0 = holder). Every exit restores $ra to the caller's value, as the asm's
+// epilogue does, and the v0/v1 values are those the last ll/sc (or the entry) left.
+void func_08873FA4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 ra = ctx.gpr[31];
+    const u32 self = ctx.gpr[4];
+    u32 holder = 0u;
+    u32 target = 0u;
+    bool tail = false;
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[17] = self;
+        const u32 first = word(rt, self + 0x18u);
+        ctx.gpr[16] = first;
+        if (first != 0u && drop_count(rt, ctx, first + 4u) == 1u) {
+            call_virtual(rt, ctx, first, 8u);
+            if (drop_count(rt, ctx, first + 8u) == 1u) call_virtual(rt, ctx, first, 0xCu);
+        }
+        holder = word(rt, self + 0x10u);
+        ctx.gpr[16] = holder;
+        if (holder != 0u && drop_count(rt, ctx, holder + 4u) == 1u) {
+            call_virtual(rt, ctx, holder, 8u);
+            if (drop_count(rt, ctx, holder + 8u) == 1u) {
+                const u32 table = word(rt, holder);
+                ctx.gpr[2] = table;
+                target = word(rt, table + 0xCu);
+                ctx.gpr[25] = target;
+                tail = true;
+            }
+        }
+    }
+    ctx.gpr[31] = ra;
+    if (tail) tail_call(ctx, target, {holder});
+}
+
 // Per row: row[i] = 0.25 * (sum of squares of the row's samples) + 0.75 * row[i]; then the peak magnitude of the samples goes
 // to t1 and 08B49D7C of the mean of the rows to t2.
 
@@ -86,3 +123,4 @@ u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3571_p36::name, gt::ReturnKind::Word)
+NEWM(0x08873FA4u, func_08873FA4);

@@ -506,6 +506,30 @@ void func_088DADB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = whole;
     ctx.fpr[0] = std::bit_cast<float>(whole);
 }
+// Stores a2, a3, a1 (halfword) and t0, t1 (bytes) in a frame at sp, then calls the virtual at +0xF4 of the object at +0x538
+// of a0 with (object, 0, -1, 5, sp, 0x10) as its arguments.
+void func_088ED088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 a1 = ctx.gpr[5];
+    const u32 a2 = ctx.gpr[6];
+    const u32 a3 = ctx.gpr[7];
+    const u32 t0 = ctx.gpr[8];
+    const u32 t1 = ctx.gpr[9];
+    put(rt, frame.at(0u), a2);
+    put(rt, frame.at(4u), a3);
+    store16(frame.at(8u), a1);
+    store8(frame.at(0xAu), t0);
+    store8(frame.at(0xBu), t1);
+    const u32 object = word(rt, ctx.gpr[4] + 0x538u);
+    const u32 target = word(rt, word(rt, object) + 0xF4u);
+    ctx.gpr[4] = object;
+    ctx.gpr[5] = 0u;
+    ctx.gpr[6] = 0xFFFFFFFFu;
+    ctx.gpr[7] = 5u;
+    ctx.gpr[8] = frame.at(0u);
+    ctx.gpr[9] = 0x10u;
+    call_indirect(rt, ctx, target, {});
+}
 // Dispatch through the 8-byte entry (target, flags) of the table at 0x08CDD78C selected by byte +0x100 of a0. A zero target
 // returns. Otherwise a0 moves by flags >> 1, and with flags bit 0 set the target is first read through the word at a0 + target.
 // Then it jumps to the target.
@@ -2396,6 +2420,7 @@ HOT184(0x088DADB4u, func_088DADB4, Word);
 HOT184(0x088DC8C0u, func_088DC8C0, Word);
 HOT184(0x088E72E0u, func_088E72E0, Word);
 HOT184(0x088E8348u, func_088E8348, Word);
+HOT184(0x088ED088u, func_088ED088, Word);
 HOT184(0x088F1C40u, func_088F1C40, Word);
 HOT184(0x088F2CECu, func_088F2CEC, Word);
 HOT184(0x088F7490u, func_088F7490, Word);

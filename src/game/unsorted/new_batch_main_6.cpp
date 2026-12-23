@@ -482,6 +482,38 @@ void func_08C37CC0(Runtime &rt, AllegrexContext &ctx) {
 // 0x088D2C30 (a0 = an object, a1 = an argument): the object's +0x14C member answers its vtable slot 0x2C; when that is
 // non-null its slot 0x18 runs with (answer, a1) and its v0 is the result (0 when the first answer is null).
 
+// 0x088EF554 (a0 = an object, a1 = an index, a2 = a value): sets the byte at +0x92, then, for an index below 0x33 and a
+// non-negative value, clamps the value into the pair at 0x08C89F6C + 8 * index and jumps to the case block at
+// 0x08C8A120 + 4 * index with (clamped, low, raised, object). The case blocks write halfwords into this function's own
+// frame (sp + 6..sp + 26) and the shared exit at 0x088EF7AC pops it, so sp stays lowered on the dispatch path instead of
+// a GuestFrame's scope, and the two early exits pop it themselves.
+void func_088EF554(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    const s32 value = static_cast<s32>(ctx.gpr[6]);
+    const u32 entry_sp = ctx.gpr[29];
+    ctx.gpr[29] = entry_sp - 0x20u;
+    rt.memory().store8(self + 0x92u, 1u);
+    if (index >= 0x33u) {
+        ctx.gpr[29] = entry_sp;
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    if (value < 0) {
+        ctx.gpr[29] = entry_sp;
+        ctx.gpr[2] = 0x08C90000u;  // the `lui v0, 0x48` in the branch's delay slot
+        return;
+    }
+    const u32 pair = 0x08C89F6Cu + index * 8u;
+    const s32 low = static_cast<s32>(word(rt, pair));
+    const s32 high = static_cast<s32>(word(rt, pair + 4u));
+    const s32 raised = value > low ? value : low;  // `max a2, a2, a1`
+    const s32 clamped = high < raised ? high : raised;  // `min a0, a0, a2`
+    const u32 target = word(rt, 0x08C8A120u + index * 4u);
+    ctx.gpr[2] = target;
+    tail_call(ctx, target, {static_cast<u32>(clamped), static_cast<u32>(low), static_cast<u32>(raised), self});
+}
+
 // 0x088FE308 (a0 = an object): 0x08B344E0(object + 0x10), byte +0xB = 0, 0x0896275C(object->+0x10), 0x08B36018 of
 // object->+0x44 with (0, 0x20), then a tail call 0x08B3457C(object + 0x10).
 
@@ -677,6 +709,7 @@ NEW_MAIN6(0x08A82E68u, func_08A82E68, Word);
 NEW_MAIN6(0x08B8897Cu, func_08B8897C, Word);
 NEW_MAIN6(0x08B88AB0u, func_08B88AB0, Word);
 NEW_MAIN6(0x08C37CC0u, func_08C37CC0, Word);
+NEW_MAIN6(0x088EF554u, func_088EF554, Word);
 NEW_MAIN6(0x0892CE18u, func_0892CE18, Word);
 NEW_MAIN6(0x0892CF40u, func_0892CF40, Word);
 NEW_MAIN6(0x0892D108u, func_0892D108, Word);

@@ -222,6 +222,47 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 specific_me
 // copied at self + word(source->+X - 0xC) (X = 4 and 0); then func_08C771D4(self + 4) and
 // func_08C54A7C(self + word(self->+0 - 0xC), self + 4).
 
+// 0x0880B938(self): the interval is the signed word at +0xF0 of the object 0x08CFFAAC points to, as a number times
+// 1e-6, clamped to [1/60, 0.05]; takes the lock at self, passes the interval in f12 to func_08869444(self + 0x30),
+// then a tail jump to the unlock func_08B3457C(self). s0 = self and f20 = interval are live across the calls.
+void func_0880B938(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    ctx.gpr[2] = 0x08D00000u;
+    ctx.gpr[3] = word(rt, 0x08CFFAACu);
+    {
+        GuestFrame frame(ctx, 0x20u);
+        put(rt, frame.at(0u), ctx.gpr[16]);
+        put(rt, frame.at(0x10u), std::bit_cast<u32>(ctx.fpr[20]));
+        put(rt, frame.at(4u), ctx.gpr[31]);
+
+        const float lower = std::bit_cast<float>(0x3C888889u);
+        const float upper = std::bit_cast<float>(0x3D4CCCCEu);
+        const float scale = std::bit_cast<float>(0x358637BDu);
+        const float rate = static_cast<float>(signed_of(word(rt, ctx.gpr[3] + 0xF0u))) * scale;
+        float interval = lower;
+        float second = lower;  // f2
+        if (!(rate < lower)) {
+            second = rate;
+            interval = rate < upper ? rate : upper;
+        }
+        ctx.fpr[0] = scale;
+        ctx.fpr[1] = rate;
+        ctx.fpr[2] = second;
+        ctx.fpr[20] = interval;
+        ctx.gpr[16] = self;
+
+        call_keep(rt, ctx, 0x08B344E0u, {self});
+        ctx.fpr[12] = ctx.fpr[20];
+        call_keep(rt, ctx, 0x08869444u, {ctx.gpr[16] + 0x30u}, {ctx.fpr[20]});
+
+        ctx.gpr[4] = ctx.gpr[16];
+        ctx.gpr[31] = word(rt, frame.at(4u));
+        ctx.gpr[16] = word(rt, frame.at(0u));
+        ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x10u)));
+    }
+    tail_call(ctx, 0x08B3457Cu, {ctx.gpr[4]});
+}
+
 // 0x0880D148(self, text) / 0x0880D1E0: builds a string at frame +4 from text (past a leading '/'), passes it with
 // self->+4 to `lookup`, releases the string (shared rep 0x08D74FD0, func_08B8542C) and answers the lookup's result.
 void text_lookup(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
@@ -483,3 +524,4 @@ void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p16::name, gt::ReturnKind::Word)
+MAIN11(0x0880B938u, func_0880B938);

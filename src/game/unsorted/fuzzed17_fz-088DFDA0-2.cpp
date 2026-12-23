@@ -109,6 +109,65 @@ void release_counted_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 mark
 // 0x08B2E2B8 and passes again, up to 900 times. v0 = 1 (nothing changed, or the table is empty) or 0 (the 3 entry,
 // the retries ran out, or the early exits, which wait a few cycles first).
 
+// 0x088DFDA0 (a0 = this, a1 = a flag kept as a byte): with the flag set, 0x088E5148(this + 0x640, this + 0x138,
+// 0x088D9F80(this)) and 0x088E4B80 are called; then, when this + 0x27 is set, the object at this + 0x618 either gives
+// 0x088DC858 a non-zero answer or is handed to 0x088E4C28 through the local record; the records at this + 0xC0 (0x2F8
+// bytes apart, as many as 0x088D9F80(this) answers) with a word +0xC and a byte +0x10 are released one by one
+// (0x088E6864, or 0x088E68F8 when one of the two is zero); 0x088E6A14 and 0x088E698C finish with the two counts
+// 0x088D9F80 and 0x088DA160 answer, after 0x088E6B0C/0x088E6B84 chose by 0x088FE2A4(this + 0x14).
+void func_088DFDA0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 flag = ctx.gpr[5] & 0xFFu;
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x50u);
+    ctx.gpr[18] = self;  // s2
+    if (flag != 0u) {
+        const u32 first = word(rt, self + 0x138u);
+        const u32 second = word(rt, self + 0x640u);
+        const u32 value = call(rt, ctx, 0x088D9F80u, {self});
+        call(rt, ctx, 0x088E5148u, {second, first, value});
+        call(rt, ctx, 0x088E4B80u, {word(rt, self + 0x640u), word(rt, self + 0x138u)});
+    }
+    if (byte_at(rt, self + 0x27u) != 0u) {
+        const u32 holder = word(rt, self + 0x618u);
+        ctx.gpr[16] = holder;
+        if (call(rt, ctx, 0x088DC858u, {self, word(rt, holder + 0x22Cu)}) == 0u) {
+            call(rt, ctx, 0x088D2674u, {holder, frame.at(0u)});
+            call(rt, ctx, 0x088E4C28u, {word(rt, self + 0x640u), word(rt, holder + 0x22Cu),
+                                        word(rt, holder + 0x230u), 0u, word(rt, holder + 0x234u), frame.at(0u)});
+        }
+    }
+    u32 index = 0u;   // s0
+    u32 offset = 0u;  // s1
+    ctx.gpr[17] = offset;
+    for (;;) {
+        ctx.gpr[21] = index;
+        const u32 count = call(rt, ctx, 0x088D9F80u, {self});
+        if (!(static_cast<s32>(index) < static_cast<s32>(count))) break;
+        const u32 record = word(rt, self + 0xC0u) + offset;
+        if (word(rt, record + 0xCu) != 0u) {
+            if (byte_at(rt, record + 0x10u) != 0u) {
+                call(rt, ctx, 0x088E6864u, {word(rt, self + 0x640u), index});
+            } else {
+                call(rt, ctx, 0x088E68F8u, {word(rt, self + 0x640u), index});  // a1 = s0, the loop test's delay slot
+            }
+        } else {
+            call(rt, ctx, 0x088E68F8u, {word(rt, self + 0x640u), index});  // a1 = s0, the loop test's delay slot
+        }
+        ++index;
+        offset += 0x2F8u;
+    }
+    if (call(rt, ctx, 0x088FE2A4u, {word(rt, self + 0x14u), index}) != 0u) {  // a1 = s0: the loop test's delay slot
+        call(rt, ctx, 0x088E6B0Cu, {word(rt, self + 0x640u)});
+    } else {
+        call(rt, ctx, 0x088E6B84u, {word(rt, self + 0x640u)});
+    }
+    const u32 screen = word(rt, self + 0x640u);
+    const u32 count = call(rt, ctx, 0x088D9F80u, {self});
+    call(rt, ctx, 0x088E6A14u, {screen, count});
+    call(rt, ctx, 0x088E698Cu, {word(rt, self + 0x640u), call(rt, ctx, 0x088DA160u, {self})});
+}
+
 // The low half of `value * factor`, taken as a signed 32-bit word and divided by 100 (the original's magic 0x51EB851F).
 u32 hundredth_of(u16 value, u16 factor) {
     const s32 low = std::bit_cast<s32>(static_cast<u32>(value) * static_cast<u32>(factor));
@@ -652,3 +711,4 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_f17::name, gt::ReturnKind::kind)
+NEW22(0x088DFDA0u, func_088DFDA0, Word);

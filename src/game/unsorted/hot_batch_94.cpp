@@ -1545,6 +1545,77 @@ void func_08933C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
+// func_088A0BD8(self, a1, a2, f12): a constructor. With x = f12: self[0] = D_08CC2590 (0x08CC2590), self[4] = D_08CC26B4, self[8] = a1 (a2 when a1 is zero), self[0xC] = a2 (a1 when a2 is zero), self[0x10] = 1.0f - x, self[0x14] = x; four 0x1C-byte entries from self + 0x18 (+0 = D_08CC2C68, +0x14 = D_08CC4110, +0x18 = 0) and four 0x14-byte entries from self + 0x88 (D_08CC3630); then, four times (i = 0..3), func_088A8B14(sp + 0x14,
+// self[8] + 0x170 + 0xB8 * i + 8, self[0xC] + 0x170 + 0xB8 * i + 8, x) builds a record whose fields go to the i-th entry of the first list (+4, +8, +0xC, +0x10, +0x18) and the i-th entry of the second list gets the two addresses self[8 / 0xC] + 0x450 + 0x24 * i + 8 (the first, or the second when the first is zero; the second when non-zero) with 1.0f - x and x. v0 = 4, v1 = the last second address, f0 = the last record's float at +0x24 of sp.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (a1 == 0u) a3 = a2;`; `if (a2 == 0u) a2 = a1;`; `if (v1 == 0u) a0 = v0;`; `if (v0 != 0u) v1 = v0;`
+void func_088A0BD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s2 = ctx.gpr[4];
+    std::uint32_t a1 = ctx.gpr[5], a2 = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x70u);
+    SavedFloat save20(ctx, 20u), save21(ctx, 21u);
+    const float x = ctx.fpr[12];
+    const float one_minus_x = 1.0f - x;
+    ctx.fpr[0] = 1.0f;
+    ctx.fpr[21] = one_minus_x;
+    ctx.fpr[20] = x;
+    std::uint32_t a3 = a1;
+    if (a1 == 0u) a3 = a2;  // movz a3, a2, a1
+    if (a2 == 0u) a2 = a1;  // movz a2, a1, a2
+    put(rt, s2, 0x08CC2590u);
+    put(rt, s2 + 4u, 0x08CC26B4u);
+    put(rt, s2 + 0xCu, a2);
+    put(rt, s2 + 8u, a3);
+    put_float(rt, s2 + 0x10u, one_minus_x);
+    put_float(rt, s2 + 0x14u, x);
+    for (std::uint32_t v0 = s2 + 0x18u, i = 0u; i != 4u; ++i, v0 += 0x1Cu) {
+        put(rt, v0, 0x08CC2C68u);
+        put(rt, v0 + 0x14u, 0x08CC4110u);
+        put(rt, v0 + 0x18u, 0u);
+    }
+    for (std::uint32_t v1 = s2 + 0x88u, i = 0u; i != 4u; ++i, v1 += 0x14u) put(rt, v1, 0x08CC3630u);
+    const std::uint32_t fp = frame.at(0x14u), s7 = frame.at(0x28u), s6 = frame.at(0u);
+    std::uint32_t s4 = 0x450u, s1 = s2 + 0x88u, s3 = 0x170u, s0 = s2 + 0x18u;
+    for (std::uint32_t s5 = 0u; s5 != 4u;) {
+        const std::uint32_t first = word(rt, s2 + 8u) + s3 + 8u, second = word(rt, s2 + 0xCu) + s3 + 8u;
+        ctx.fpr[12] = x;
+        ctx.gpr[5] = first;
+        ctx.gpr[6] = second;
+        ctx.gpr[4] = fp;  // the delay slot of the jal
+        (void)call_keep(rt, ctx, 0x088A8B14u, {fp, first, second}, {x});
+        const std::uint32_t record_4 = word(rt, frame.at(0x18u)), record_8 = word(rt, frame.at(0x1Cu)), record_c = word(rt, frame.at(0x20u)), record_10 = word(rt, frame.at(0x24u)), record_18 = word(rt, frame.at(0x2Cu));
+        ++s5;
+        put(rt, s0 + 4u, record_4);
+        put(rt, s0 + 0xCu, record_c);
+        s3 += 0xB8u;
+        put(rt, s0 + 8u, record_8);
+        put(rt, s0 + 0x10u, record_10);
+        put(rt, s0 + 0x18u, record_18);
+        s0 += 0x1Cu;
+        std::uint32_t v1 = word(rt, s2 + 8u), v0 = word(rt, s2 + 0xCu);
+        put(rt, s7, 0x08CC2760u);
+        v1 = v1 + s4 + 8u;
+        v0 = v0 + s4 + 8u;
+        std::uint32_t a0 = v1;
+        if (v1 == 0u) a0 = v0;  // movz a0, v0, v1
+        if (v0 != 0u) v1 = v0;  // movn v1, v0, v0
+        put(rt, s1 + 4u, a0);
+        s4 += 0x24u;
+        put(rt, s1 + 8u, v1);
+        put(rt, fp, 0x08CBF428u);
+        put(rt, s6, 0x08CC2790u);
+        put_float(rt, s1 + 0xCu, one_minus_x);
+        put_float(rt, s1 + 0x10u, x);
+        s1 += 0x14u;
+        put(rt, frame.at(4u), a0);
+        put(rt, frame.at(8u), v1);
+        put_float(rt, frame.at(0xCu), one_minus_x);
+        put_float(rt, frame.at(0x10u), x);  // the delay slot of the bne
+        ctx.fpr[0] = float_at(rt, frame.at(0x24u));
+        ctx.gpr[2] = 4u;
+        ctx.gpr[3] = v1;
+    }
+}
+
 // func_089AF6A0(self): func_089C9C34(&a) fills the smart pointer a = sp[0x14] (a null one calls func_08A5BB7C(D_08CA518C), which returns at once); a string t = D_08CA51DC (func_08B85EB8(&t, ..)) is handed with a to func_089C5D04(&r, a, &t), self[0xB8] takes r (func_08A5BAD8(self + 0xB8, r) unless it is the temporary) and r and t are released; func_089A5CF0(&b) fills b = sp[0x18];
 // self[0xB8] (null: func_08A5BB7C(D_08CA50D4)) gets func_08A7BFD0(self[0xB8], &b, name D_08CA51EC) and self[0xBC] = b; func_089E2350(&c) fills c = sp[0x1C]; b (null: func_08A5BB7C(D_08CA5170)) gets func_08A7BFD0(b, &c, name D_08CA51F8); self[0xC0] = c, or b[0xF4] when c is zero (with b null the original still reads the word at 0xF4); func_089AF5E8(self, 1), func_08BFA998(self + 0x12C, 10) and c, b, a are destroyed (func_08A5B9EC).
 // v0 = the last call's result.
@@ -1967,6 +2038,7 @@ HOT94(0x08C4BB10u, func_08C4BB10, Word);
 HOT94(0x08BF1768u, func_08BF1768, Word);
 HOT94(0x08C0E3B8u, func_08C0E3B8, Word);
 HOT94(0x08933C5Cu, func_08933C5C, Word);
+HOT94(0x088A0BD8u, func_088A0BD8, Word);
 HOT94(0x089AF6A0u, func_089AF6A0, Word);
 // Not registered (compared once on the options route of the coverage run (equal, changed memory) but not reached in the later fast runs, and its sabotage was not detected: its call comes at the end of a route and depends on the wall-clock): HOT94(0x0888C2B8u, func_0888C2B8, Word);
 HOT94(0x08AE6620u, func_08AE6620, Word);

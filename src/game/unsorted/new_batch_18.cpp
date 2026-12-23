@@ -479,6 +479,44 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // block's words +0x18 / +0x1C come from 0x08B2DEE4()'s two answers, and word +0x6C from 0x088CEF68(word(a1 + 0x628))
 // when the flag is set (0 when that word is empty).
 
+// 0x088A6FB4 (a0 = this): the record at word(this) + 384 * byte(word(this) + 8) + 0x38 answers 0x08932558's pair, then
+// 0x088A61A4(this) and 0x088A5A48(this, sp + 4, sp). The float at sp + 4 times 10, truncated and byte-swapped, goes to
+// halfword +0x4BA; the f0 0x088A5AE4 leaves, times 10000, to +0x4BC; and 0x08930EBC(pair, sp, sp + 4) decides whether
+// +0x4BE takes the byte-swapped word at sp + 4 or 0xFFFF.
+void func_088A6FB4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[19] = self;         // s3
+    ctx.gpr[18] = frame.at(4u); // s2
+    const u32 table = word(rt, self);
+    const s32 count = signed_byte_at(rt, table + 8u);
+    const GuestResult pair = call_set_both(rt, ctx, 0x08932558u, {table + static_cast<u32>(count) * 384u + 0x38u});
+    ctx.gpr[16] = pair.v0;  // s0
+    ctx.gpr[17] = pair.v1;  // s1, in the next jal's delay slot
+    call_set(rt, ctx, 0x088A61A4u, {self});
+    call_set(rt, ctx, 0x088A5A48u, {self, frame.at(4u), frame.at(0u)});
+    const float scaled = psp_mul(float_at(rt, frame.at(4u)), 10.0f);
+    const s32 tenths = trunc_w_s(scaled);
+    const u32 field = word(rt, self);
+    put16(rt, field + 0x4BAu, swap_halves(static_cast<u32>(tenths) & 0xFFFFu));
+    const float after = call_setf(rt, ctx, 0x088A5AE4u, {self, static_cast<u32>(tenths)}).f0;
+    const s32 hundredths = trunc_w_s(psp_mul(after, 10000.0f));
+    const u32 second_field = word(rt, self);
+    put16(rt, second_field + 0x4BCu, swap_halves(static_cast<u32>(hundredths) & 0xFFFFu));
+    call_set(rt, ctx, 0x088A5A0Cu, {self, static_cast<u32>(hundredths)});
+    const u32 answer = call_set(rt, ctx, 0x08930EBCu, {ctx.gpr[16], ctx.gpr[17], frame.at(0u), frame.at(4u)});
+    const u32 third_field = word(rt, self);
+    if (answer == 0u) {
+        put16(rt, third_field + 0x4BEu, 0xFFFFu);
+        ctx.gpr[2] = third_field;
+        return;
+    }
+    const u32 swapped = swap_halves(word(rt, frame.at(4u)));
+    put16(rt, third_field + 0x4BEu, swapped);
+    ctx.gpr[2] = swapped;
+}
+
 // 0x088B0520 (a0 = a container): under the lock at a0 + 0x20, 0x088AFB3C walks the nodes of the container (the end is
 // a0 + 0xC): each node takes 0x08B5F444(node, end), releases the counted block at +0x18 (count at +8, virtual +0xC at
 // zero) and the shared block at +0x10, and 0x08B35254(node) finishes it while the count at a0 + 0x1C falls. The lock is
@@ -936,6 +974,7 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW18(address, name, kind) GT_DECOMP(address, gt::game::new_batch_18::name, gt::ReturnKind::kind)
 
+NEW18(0x088A6FB4u, func_088A6FB4, Word);
 NEW18(0x089E2548u, func_089E2548, Word);
 NEW18(0x08A4AE9Cu, func_08A4AE9C, Word);
 NEW18(0x08A54718u, func_08A54718, Word);

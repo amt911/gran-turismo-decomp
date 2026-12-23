@@ -142,6 +142,38 @@ GuestResult call_leaving_registers(Runtime &rt, AllegrexContext &ctx, u32 target
     return result;
 }
 
+// 0x08856E5C(target, a1): the prologue stores the caller's s2, s1, s0, ra and f20 in the frame at +0x18, +0x14, +0x10,
+// +0x1C and +0x20 and the epilogue loads them back. func_088547C4 builds the temporary at frame +4 from a1; its word is
+// thrown as 0x08C9E188 when null, then func_08854678 and func_088A5AA0 (f0 -> f20) run, the temporary is destroyed,
+// func_08A87EEC builds the object at frame +0 with f12 = f20, and the target gets it when it is not that object.
+void func_08856E5C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 target = ctx.gpr[4];
+    const u32 a1 = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    put(rt, frame.at(0x18u), ctx.gpr[18]);
+    put(rt, frame.at(0x14u), ctx.gpr[17]);
+    put(rt, frame.at(0x10u), ctx.gpr[16]);
+    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
+    put(rt, frame.at(0x20u), std::bit_cast<u32>(ctx.fpr[20]));
+    const u32 temporary = frame.at(4u);
+    call_leaving_registers(rt, ctx, 0x088547C4u, {temporary, a1});
+    u32 value = word(rt, temporary);
+    ctx.gpr[4] = 0x08C9E188u;
+    if (value == 0u) call_leaving_registers(rt, ctx, kReportNull, {0x08C9E188u});
+    value = call_leaving_registers(rt, ctx, 0x08854678u, {value}).v0;
+    const float made = call_leaving_registers(rt, ctx, 0x088A5AA0u, {value}).f0;
+    ctx.fpr[20] = made;
+    call_leaving_registers(rt, ctx, kDestroy, {temporary});
+    call_leaving_registers(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {made});
+    if (target != frame.at(0u)) call_leaving_registers(rt, ctx, kAssign, {target, word(rt, frame.at(0u))});
+    call_leaving_registers(rt, ctx, kDestroy, {frame.at(0u)});
+    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
+    ctx.gpr[18] = word(rt, frame.at(0x18u));
+    ctx.gpr[17] = word(rt, frame.at(0x14u));
+    ctx.gpr[16] = word(rt, frame.at(0x10u));
+    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x20u)));
+}
+
 // 0x088578B0(target): the same start; func_088A6608's word, then func_08932598 of it, gives the value object at
 // frame +0 through func_08A97A6C.
 
@@ -247,3 +279,4 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p13::name, gt::ReturnKind::kind)
+NEW534(0x08856E5Cu, func_08856E5C, Word);

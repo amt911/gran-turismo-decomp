@@ -222,6 +222,37 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 // zero below 0x3A99, 0 for a large value (after 0x2710 ticks) or a non-zero small one (after 0x3E8 ticks); v0 = the
 // flag, as the listing leaves it in v1.
 
+// 0x0887A038(destination, source): func_08AB85F0 builds the temporary at frame +4 and two func_08AB856C calls read
+// it, the word goes into the destination through func_088757EC and the source through func_08879E14; then the
+// temporary's cell is released (func_08B60804 with -1) and freed with func_08B93554 when the count was not positive.
+// When the representation is the constant 0x08D75298 the listing leaves v0 = that constant and v1 = the cell.
+void func_0887A038(Runtime &rt, AllegrexContext &ctx) {
+    const u32 destination = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    const u32 temporary = frame.at(4u);
+    call_keep(rt, ctx, 0x08AB85F0u, {temporary, source});
+    call_keep(rt, ctx, 0x08AB856Cu, {temporary});
+    const u32 value = call_keep(rt, ctx, 0x08AB856Cu, {temporary}).v0;
+    call_keep(rt, ctx, 0x088757ECu, {destination, value});
+    call_keep(rt, ctx, 0x08879E14u, {destination, source});
+    const u32 cell = word(rt, temporary);
+    const u32 representation = cell - 0xCu;
+    if (representation == 0x08D75298u) {
+        // beq taken at 0x0887A09C: a0 = cell - 4 (delay slot), a1 = -1, v0 = the constant, v1 = cell.
+        ctx.gpr[4] = cell - 4u;
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        ctx.gpr[3] = cell;
+        ctx.gpr[2] = 0x08D75298u;
+        return;
+    }
+    const GuestResult references = call_keep(rt, ctx, 0x08B60804u, {cell - 4u, 0xFFFFFFFFu});
+    // a0 = representation and a1 = the frame (set before the bgtz at 0x0887A0B0, delay slot at 0x0887A0B4).
+    ctx.gpr[4] = representation;
+    ctx.gpr[5] = frame.at(0u);
+    if (signed_of(references.v0) <= 0) call_keep(rt, ctx, 0x08B93554u, {representation, frame.at(0u)});
+}
+
 // 0x08895BFC(self): zeroes the func_08B36018 range word(self) + 0x20 .. word(self + 4), then fills the record
 // func_08894B60 returns with zeros (and the byte-swapped word at +0x14), resets the object's counters and zeroes the
 // two func_0892B440 blocks.
@@ -231,3 +262,4 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p13::name, gt::ReturnKind::kind)
+NEW534(0x0887A038u, func_0887A038, Word);

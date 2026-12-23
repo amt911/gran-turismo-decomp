@@ -39,6 +39,29 @@ struct Saved {
 };
 
 
+void func_088A5E5C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 target = ctx.gpr[5];
+    u32 last;
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x20u);
+        ctx.gpr[19] = 9u;
+        ctx.gpr[18] = target;
+        ctx.gpr[17] = self;
+        ctx.gpr[16] = 0u;
+        call(rt, ctx, 0x088A5D50u, {word(rt, self)});
+        call(rt, ctx, 0x0892BF7Cu, {target, 9u});
+        for (u32 slot = 0u; slot != 9u; ++slot) {
+            const u32 record = word(rt, word(rt, self) + 0x4C0u);
+            ctx.gpr[16] = slot + 1u;
+            call(rt, ctx, 0x0892C4B8u, {target, record, slot, slot + 0x64u, 0xFFFFFFFFu});
+        }
+        last = word(rt, self);
+    }
+    tail_call(ctx, 0x088A5748u, {last});
+}
+
 
 
 u32 start_service(Runtime &rt, AllegrexContext &ctx) {
@@ -63,3 +86,4 @@ u32 start_service(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3566_p11::name, gt::ReturnKind::Word)
+NEWM(0x088A5E5Cu, func_088A5E5C);

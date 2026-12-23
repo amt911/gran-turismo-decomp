@@ -161,6 +161,44 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 ctor, u32 convert
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
+// 0x0885CF00 (a0 = a holder of one object): walks the records of the object at word(a0) (count at +4, records at
+// word(owner), stride 0x188) and, for a record whose bytes +0x16/+0x17 say "pending" and whose byte +4 is zero, builds a
+// name (0x08B37640(sp, 0x08C9F57C, index)) and hands it to 0x0885D480; when the lookup 0x08862150(word(a0 + 4), index)
+// answers nothing, 0x0885D5E0 finishes the record. Then the holder is rebuilt: the answer of 0x088622CC is kept and the
+// object's word +0x10 goes to 0x0885E6E0 with a zero. v0 = the answer of 0x088622CC.
+void func_0885CF00(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[18] = self;  // s2
+    u32 owner = word(rt, self);
+    if (static_cast<s32>(word(rt, owner + 4u)) > 0) {
+        u32 index = 0u;   // s1
+        u32 offset = 0u;  // s3
+        for (;;) {
+            const u32 record = word(rt, owner) + offset;  // s0
+            if (byte_at(rt, record + 0x16u) != 0u && byte_at(rt, record + 0x17u) == 0u) {
+                if (signed_byte_at(rt, record + 4u) == 0) {
+                    call_set(rt, ctx, 0x08B37640u,
+                             {frame.at(0u), 0x08C9F57Cu, index, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
+                    call_set(rt, ctx, 0x0885D480u, {record, frame.at(0u)});
+                }
+                if (call_set(rt, ctx, 0x08862150u, {word(rt, self + 4u), index}) == 0u)
+                    call_set(rt, ctx, 0x0885D5E0u, {record, ctx.gpr[5]});  // a1 = what 0x08862150 left there
+            }
+            ++index;
+            owner = word(rt, self);  // the reload sits before the count test
+            if (!(static_cast<s32>(index) < static_cast<s32>(word(rt, owner + 4u)))) break;
+            offset += 0x188u;
+        }
+    }
+    call_set(rt, ctx, 0x08B2E2B8u, {0x000493E0u});
+    const u32 answer = call_set(rt, ctx, 0x088622CCu, {word(rt, self + 4u)});  // s0
+    const u32 object = word(rt, self);
+    call_set(rt, ctx, 0x0885E6E0u, {word(rt, self + 4u), 0u, word(rt, object + 0x10u)});
+    ctx.gpr[2] = answer;
+}
+
 // 0x0887B0DC (a0 = this): releases the helper at +4 through its virtual +0x18 and then +4 (an empty slot only stores the
 // zero), then the object at +0 through its virtual +0x6C and +4 the same way. When bit 30 of the word +0x24 is clear
 // v0 = 0; otherwise the `count` (word +0xC, signed) entries at this + 0x2C (stride 0x38) are released with 0x0887B060,
@@ -294,3 +332,4 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_f14::name, gt::ReturnKind::kind)
+NEW965(0x0885CF00u, func_0885CF00, Word);

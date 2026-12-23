@@ -367,6 +367,70 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // +0x24, +0x20 and +0x28 (0x08860B3C, 0x0885F550, 0x08861FD0, 0x08860C2C) before 0x0885E7DC(this) runs. The state is
 // closed with 0x088D435C(sp) and v0 = the session.
 
+// 0x08869514 (a0 = this): the state at this + 0x90 is reset (0x0890B56C, 0x0890B3D8) and, when 0x08869E84(this + 0x1B0,
+// 0) answers non-zero, 0x08869EC0(this + 0x1B0) and 0x08869ECC(this + 0x1B0, 0) answer a count that 0x0890B3E0 takes with 1.0
+// and that lands in the state's word +0x30; a non-zero count also reaches 0x0890B00C(count, state + 0x20, state + 8, count,
+// state + 0xFC != 0). Then 0x08869ECC(this + 0x1B0, 0) answers what a 0x30-byte record at sp holds (this + 0x1A0, state's
+// words +0x20, +8, +0x10, +0x18, +0x28, that answer, 0, 0, state + 0xE0, a zero byte, 0) that 0x089098B8 takes; the object at
+// this + 0x1C0 gets its virtuals +0x30(&record) and +0x14(), and 0x08B344E0(this) / 0x08B3457C(this) bracket them, with a
+// final +0x30(object, 0).
+void func_08869514(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 state = self + 0x90u;
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x50u);
+    ctx.gpr[19] = self;            // s3
+    ctx.gpr[18] = state;           // s2
+    ctx.gpr[20] = self + 0x1B0u;   // s4
+    call(rt, ctx, 0x0890B56Cu, {state});
+    call(rt, ctx, 0x0890B3D8u, {state});
+    if (call(rt, ctx, 0x08869E84u, {self + 0x1B0u, 0u}) != 0u) {
+        // a1 = 0 is set before each of these calls (the asm clears it again at 08869558 / 08869570).
+        const u32 prepared = call(rt, ctx, 0x08869EC0u, {self + 0x1B0u, 0u});
+        ctx.gpr[17] = prepared;  // s1: the delay slot of the next jal copies v0 before that call runs
+        const u32 count = call(rt, ctx, 0x08869ECCu, {self + 0x1B0u, 0u});
+        ctx.gpr[16] = count;  // s0
+        call(rt, ctx, 0x0890B3E0u, {state, prepared, 0u}, {1.0f});
+        put(rt, state + 0x30u, count);
+        if (count != 0u) {
+            call(rt, ctx, 0x0890B00Cu,
+                 {count, word(rt, state + 0x20u), word(rt, state + 8u), prepared,
+                  word(rt, state + 0xFCu) != 0u ? 1u : 0u});
+        }
+    }
+    const u32 flags = word(rt, state + 0xE0u);  // lw s0, 0xE0(s2) is the delay slot of the jal: read before the call
+    ctx.gpr[16] = flags;
+    const u32 result = call(rt, ctx, 0x08869ECCu, {self + 0x1B0u, 0u});
+    // The asm loads a2 / a3 / t0 / t1 / t2 first and only then stores the record (088695CC .. 08869614): the two
+    // regions may overlap, so every load comes before the first store.
+    const u32 third = word(rt, state + 0x28u);
+    const u32 field_20 = word(rt, state + 0x20u);
+    const u32 field_8 = word(rt, state + 8u);
+    const u32 field_10 = word(rt, state + 0x10u);
+    const u32 field_18 = word(rt, state + 0x18u);
+    put(rt, frame.at(4u), field_20);
+    put(rt, frame.at(8u), field_8);
+    put(rt, frame.at(0xCu), field_10);
+    put(rt, frame.at(0x10u), field_18);
+    put(rt, frame.at(0x14u), third);
+    put(rt, frame.at(0x18u), result);
+    put(rt, frame.at(0x24u), flags);
+    put(rt, frame.at(0u), self + 0x1A0u);
+    put(rt, frame.at(0x1Cu), 0u);
+    put(rt, frame.at(0x20u), 0u);
+    put_byte(rt, frame.at(0x28u), 0u);
+    put(rt, frame.at(0x2Cu), 0u);
+    call(rt, ctx, 0x089098B8u, {frame.at(0u), 0u});
+    const u32 listener = word(rt, self + 0x1C0u);
+    call_indirect(rt, ctx, word(rt, word(rt, listener) + 0x30u), {listener, frame.at(0u)});
+    call(rt, ctx, 0x08B344E0u, {self});
+    const u32 other = word(rt, self + 0x1C0u);
+    call_indirect(rt, ctx, word(rt, word(rt, other) + 0x14u), {other});
+    call(rt, ctx, 0x08B3457Cu, {self});
+    const u32 last = word(rt, self + 0x1C0u);
+    call_indirect(rt, ctx, word(rt, word(rt, last) + 0x30u), {last, 0u});
+}
+
 // 0x088B0AA0 (a0 = a string object, a1 = a source that may be null): the object's word 0 becomes the shared empty string
 // 0x08D752A4 (and nothing else runs when the source is null); otherwise 0x088B04F4(&local, source) and
 // 0x08B957D8(object, &local) build the string, and the local's block is released. Then, refreshing the object's word after
@@ -651,3 +715,4 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_f23::name, gt::ReturnKind::kind)
+NEW22(0x08869514u, func_08869514, Word);

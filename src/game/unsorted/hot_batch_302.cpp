@@ -249,6 +249,58 @@ void func_088DC1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
+// 0x088E5C88: clears two records of the object's sub-objects (halfword -1 at +0x128 and +0x178, words zero) and runs four entries of
+// 0x90 bytes from *object+0x210 through func_08B36018 (zeroed), with a -1 halfword and the flags cleared. Then func_088E511C(object):
+// when that returns 0 and a1's low byte is set, the first sub-object's virtual +0x14 is tail-called with the sub-object (the result is
+// its v0). Otherwise the result is func_088E511C's.
+void func_088E5C88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const u32 flag = ctx.gpr[5] & 0xFFu;
+    bool tail = false;
+    u32 result = 0u;
+    u32 tail_target = 0u;
+    {
+        GuestFrame frame(ctx, 0x30u);
+        SavedRegisters saved(rt, ctx, frame, {{23u, 0x1Cu}, {22u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x20u}});
+        ctx.gpr[5] = 0u;
+        ctx.gpr[6] = 0u;
+        ctx.gpr[7] = 0u;
+        const u32 record = word(rt, object) + 0x128u;
+        put(rt, record + 0x8u, 0u);
+        put(rt, record + 0xCu, 0u);
+        store16(record + 0x2u, 0u);
+        put(rt, record + 0x4u, 0u);
+        store16(record, 0xFFFFFFFFu);
+        const u32 second = word(rt, object) + 0x178u;
+        store16(second, 0xFFFFFFFFu);
+        put(rt, second + 0x8u, 0u);
+        put(rt, second + 0xCu, 0u);
+        store16(second + 0x2u, 0u);
+        put(rt, second + 0x4u, 0u);
+        for (u32 index = 0; index < 4; ++index) {
+            const u32 base = word(rt, object) + 0x210u + index * 0x90u;
+            const u32 entry = base + 0x8u;
+            call_set(rt, ctx, 0x08B36018u, {entry, 0u, 0x80u});
+            store16(base + 0x8u, 0xFFFFFFFFu);
+            put(rt, entry + 0x84u, 0u);
+            store8(entry + 0x88u, 0u);
+            store8(entry + 0x89u, 0u);
+            put(rt, entry + 0x80u, 0u);
+        }
+        const u32 r = call_set(rt, ctx, 0x088E511Cu, {object});
+        result = r;
+        if (r == 0u && flag != 0u) {
+            const u32 inner = word(rt, object);
+            const u32 vtable = word(rt, inner);
+            result = vtable;
+            ctx.gpr[4] = inner;
+            tail_target = word(rt, vtable + 0x14u);
+            tail = true;
+        }
+        ctx.gpr[2] = result;
+    }
+    if (tail) jump(ctx, tail_target);
+}
 // 0x088EE010: a countdown at object+0x518. After the decrement, while the value is below 4, func_088ECF3C and func_088ECFB0 run on it
 // modulo 4 (signed). At zero the callbacks run and the countdown is reloaded with 0x3C: func_08B344E0 on +0x1C8; the virtual +0x64
 // (argument +0x120) when +0x548 is not -1, equals +0x54C and +0x124 is set; the byte flag +0x528 (virtual +0x74, argument -1); the byte
@@ -299,6 +351,56 @@ void func_088EE010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = result;
     }
     if (tail) jump(ctx, 0x088EDEB4u);
+}
+// 0x08A1F7C0: does nothing unless the count (a1) is positive. With two or more, the virtual +0x3C of the second list entry gives a
+// value (a3); the first entry's virtual +0x40 gives a result that goes with a3 to func_08ABE3A4. Then func_08B85EB8, func_08A6D2D4,
+// func_08A5BAD8 (object, *frame+8) and func_08A5B9EC run on the frame's pieces, and the header is released with func_08B60804 and
+// func_08B8542C unless it is the empty header 0x08D74FD0. Null entries are reported through 0x08CAA480.
+void func_08A1F7C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const s32 count = static_cast<s32>(ctx.gpr[5]);
+    const u32 list = ctx.gpr[6];
+    GuestFrame frame(ctx, 0xB0u);
+    SavedRegisters saved(rt, ctx, frame, {{20u, 0xA0u}, {17u, 0x94u}, {31u, 0xA4u}, {19u, 0x9Cu}, {18u, 0x98u}, {16u, 0x90u}});
+    if (count > 0) {
+        // The callees spill s0-s4 where later stale reads find them: keep the original's values.
+        ctx.gpr[20] = object;
+        ctx.gpr[17] = list;
+        u32 middle = 0u;
+        if (count >= 2) {
+            const u32 second = word(rt, list + 0x4u);
+            ctx.gpr[19] = 0u;
+            ctx.gpr[16] = second;
+            if (second == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
+            middle = call_set(rt, ctx, word(rt, word(rt, second) + 0x3Cu), {second});
+        }
+        ctx.gpr[19] = middle;
+        const u32 first = word(rt, list);
+        ctx.gpr[16] = first;
+        if (first == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
+        const u32 vtable = word(rt, first);
+        ctx.gpr[16] = frame.at(0xCu);
+        ctx.gpr[17] = frame.at(0x4u);
+        ctx.gpr[18] = frame.at(0x8u);
+        ctx.gpr[3] = vtable;  // the v1 a virtual that sets none leaves
+        const u32 res = call_set(rt, ctx, word(rt, vtable + 0x40u), {first});
+        // The virtual answers 64 bits: v1 (the high word) is the second argument.
+        call_set(rt, ctx, 0x08ABE3A4u, {res, ctx.gpr[3], 3u, middle, frame.at(0xCu), 0x80u});
+        call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), frame.at(0xCu), frame.at(0x1u)});
+        call_set(rt, ctx, 0x08A6D2D4u, {frame.at(0x8u), frame.at(0x4u)});
+        const u32 extra = word(rt, frame.at(0x8u));
+        ctx.gpr[5] = extra;
+        if (object != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {object, extra});
+        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
+        const u32 data = word(rt, frame.at(0x4u));
+        const u32 header = data - 0xCu;
+        ctx.gpr[16] = header;
+        ctx.gpr[2] = 0x08D74FD0u;  // lui/addiu before the empty-string test
+        if (header != 0x08D74FD0u) {
+            const u32 c = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
+            if (static_cast<s32>(c) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
+        }
+    }
 }
 // 0x08A2E128: with a2 >= 4 (signed), calls the virtual +0x3C of each of the four entries of the list at a3 (entry 3 is a tail call)
 // and passes the result with the global at 0x08CF6648 and the index to func_08B0997C; entry 3 is passed the global read after
@@ -546,7 +648,9 @@ void func_088666F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT302(0x08A98CDCu, func_08A98CDC, Word);
 HOT302(0x0883EB00u, func_0883EB00, Word);
 HOT302(0x088DC1F0u, func_088DC1F0, Word);
+HOT302(0x088E5C88u, func_088E5C88, Word);
 HOT302(0x088EE010u, func_088EE010, Word);
+HOT302(0x08A1F7C0u, func_08A1F7C0, Word);
 HOT302(0x08A2E128u, func_08A2E128, Word);
 HOT302(0x08A36104u, func_08A36104, Word);
 HOT302(0x08A80D88u, func_08A80D88, Word);

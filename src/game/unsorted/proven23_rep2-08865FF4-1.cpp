@@ -423,6 +423,80 @@ void construct_object(Runtime &rt, AllegrexContext &ctx) {
 // virtuals and its byte +0xB cleared; the record's byte +0x19 becomes 1, 0x088F8A84(this + 0x5B4, index, record + 0x24)
 // runs and both locals are released (0x088978B4 at sp + 0x70, then sp + 0x40). v0 = 1 when the byte was set, else 0.
 
+// 0x08865FF4 (a0 = this): nothing when this's word +8 or its byte +0x18 is clear; with the byte +0x19 set,
+// 0x0892BB10() answers a state whose words +0x20 and +0x28 are taken, and bit 7 of (the state's +0x20 except this's
+// +0x1C) selects whether 0x088DE9CC(this's word +8) and 0x088D9CCC answer a positive flag (else the byte +0x24); without
+// it the same two calls answer that flag and this's +0x1C/+0x20 are cleared. The flag then runs 0x088DA0BC(this's word +8)
+// and, when that answers non-zero, 0x08865F7C(this, the other flag) or 0x088D7744(this's word +8, flag) and, when this's
+// word +0x10 is set, 0x088936A4(word, &record of the flag and the 0x088DE9CC answer).
+void func_08865FF4(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0xC0u);
+    const u32 self = ctx.gpr[4];
+    ctx.gpr[16] = self;
+    const u32 object = word(rt, self + 8u);
+    ctx.gpr[3] = object;
+    if (object == 0u) return;  // v0 stays what the caller had
+    ctx.gpr[2] = rt.memory().load8(self + 0x18u);
+    if (ctx.gpr[2] == 0u) return;
+    if (word(rt, self + 4u) == 0u) return;
+    bool flag;  // s1
+    u32 kind;   // s3
+    // Every call goes through call_floats: the asm leaves the callee's v1 and f0 behind, and several exits keep them.
+    if (rt.memory().load8(self + 0x19u) != 0u) {
+        // a0 is word(self + 4) here (the original loads it before the jal; the callee takes it as its argument).
+        const GuestResult state = call_floats(rt, ctx, 0x0892BB10u, {word(rt, self + 4u)}, {});
+        const u32 value = word(rt, state.v0 + 0x20u);  // s2
+        const u32 other = word(rt, state.v0 + 0x28u);  // s4
+        ctx.gpr[18] = value;
+        ctx.gpr[20] = other;
+        // The asm computes this in v1 (lw / xor / and / ext); v1 keeps it on the flag-clear exit, where no call follows.
+        const u32 mask = value & (value ^ word(rt, self + 0x1Cu));
+        ctx.gpr[3] = mask;
+        flag = ((mask >> 7) & 1u) != 0u;
+        if (flag) {
+            if (call_floats(rt, ctx, 0x088DE9CCu, {word(rt, self + 8u)}, {}).v0 != 0u) {
+                ctx.gpr[2] = rt.memory().load8(self + 0x24u);
+                kind = ctx.gpr[2] == 0u ? 1u : 0u;
+            } else if (call_floats(rt, ctx, 0x088D9CCCu, {word(rt, self + 8u)}, {}).v0 != 0u) {
+                kind = 0u;
+            } else {
+                kind = 1u;
+            }
+        } else {
+            kind = 0u;
+        }
+        put(rt, self + 0x1Cu, value);
+        put(rt, self + 0x20u, other);
+    } else {
+        if (call_floats(rt, ctx, 0x088DE9CCu, {object}, {}).v0 != 0u) {
+            ctx.gpr[2] = rt.memory().load8(self + 0x24u);
+            flag = ctx.gpr[2] != 0u;
+        } else {
+            flag = call_floats(rt, ctx, 0x088D9CCCu, {word(rt, self + 8u)}, {}).v0 != 0u;
+        }
+        kind = 0u;
+        put(rt, self + 0x1Cu, 0u);
+        put(rt, self + 0x20u, 0u);
+    }
+    ctx.gpr[17] = flag ? 1u : 0u;
+    ctx.gpr[19] = kind;
+    if (!flag) return;
+    if (call_floats(rt, ctx, 0x088DA0BCu, {word(rt, self + 8u)}, {}).v0 == 0u) return;
+    if (call_floats(rt, ctx, 0x088DE9CCu, {word(rt, self + 8u)}, {}).v0 != 0u) {
+        call_floats(rt, ctx, 0x08865F7Cu, {self, kind}, {});
+    } else {
+        call_floats(rt, ctx, 0x088D7744u, {word(rt, self + 8u), kind}, {});
+    }
+    ctx.gpr[2] = word(rt, self + 0x10u);
+    if (ctx.gpr[2] == 0u) return;
+    rt.memory().store8(frame.at(8u), static_cast<std::uint8_t>(kind));
+    put(rt, frame.at(0u), 0u);
+    const u32 answer = call_floats(rt, ctx, 0x088DE9CCu, {word(rt, self + 8u)}, {}).v0;
+    rt.memory().store8(frame.at(9u), static_cast<std::uint8_t>(answer));
+    call_floats(rt, ctx, 0x088936A4u, {word(rt, self + 0x10u), frame.at(0u)}, {});
+}
+
 // 0x088726B8 (a0 = this, a1 = a position, a2 = three floats, f12 = an angle that is negated first): a 4x4 matrix at sp
 // (a translation of the negated angle at +8, ones on its diagonal) is built with 0x08B4E648(matrix, a1) and a second at
 // sp + 0x60 (ones on its diagonal, the three floats in its last column) with 0x08B4E9D4(matrix, &second); the three
@@ -446,3 +520,4 @@ void construct_object(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW110(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_110_p23::name, gt::ReturnKind::kind)
+NEW110(0x08865FF4u, func_08865FF4, Word);

@@ -186,6 +186,40 @@ private:
 // 0x0889844C (a0 = object): stores vtable 0x08CC20A8, releases the helpers at +0x38 and +0x30 through slot 4 of their
 // tables (their word +4) and clears the slots, 0x088F897C(object) runs and 0x08B64654(object) finishes.
 
+// 0x088CFA9C (a0 = this, f12 / f13 = two floats): the prologue stores $ra at 0x24($sp), $f20 at 0x30($sp) and $s0 at
+// 0x20($sp). 0x088D390C(*(this + 0x61C), &first, &second, 6) fills the two three-float records at $sp and $sp + 0xC,
+// then 0x088D2DE0(*(this + 0x61C), f12 = the first argument minus the second record's middle float, $a1 the value the
+// first callee left in it) answers one, and $f0 is its absolute value (c.lt.s against zero, so a NaN is left alone).
+// $ra, $s0 and $f20 are loaded back from the frame on the way out, as 0x088CFB00 / 0x088CFB04 / 0x088CFB08 do.
+void func_088CFA9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const float scale = ctx.fpr[12];
+    const float other = ctx.fpr[13];
+    GuestFrame frame(ctx, 0x40u);
+    put(rt, frame.at(0x24u), ctx.gpr[31]);  // sw $ra, 0x24($sp)
+    put_float(rt, frame.at(0x30u), ctx.fpr[20]);  // swc1 $f20, 0x30($sp): the caller's $f20, before mov.s $f20, $f12
+    ctx.fpr[20] = scale;
+    ctx.fpr[12] = other;
+    put(rt, frame.at(0x20u), ctx.gpr[16]);  // sw $s0, 0x20($sp), before $s0 is reloaded below
+    ctx.fpr[13] = 0.0f;
+    const u32 block = word(rt, word(rt, self) + 0x61Cu);
+    ctx.gpr[16] = block;
+    const GuestResult primed = call_setf(rt, ctx, 0x088D390Cu, {block, frame.at(0u), frame.at(0xCu), 6u}, {other, 0.0f});
+    // $a1 is not written again before the next jal: it keeps the value the first callee left in it.
+    ctx.gpr[5] = primed.a1;
+    ctx.gpr[4] = ctx.gpr[16];
+    ctx.fpr[12] = ctx.fpr[20] - float_at(rt, frame.at(0x10u));  // the jal's delay slot: sub.s $f12, $f20, $f12
+    call_setf(rt, ctx, 0x088D2DE0u, {block}, {ctx.fpr[12]});
+    ctx.fpr[1] = ctx.fpr[0];
+    ctx.fpr[0] = 0.0f;
+    if (ctx.fpr[1] < ctx.fpr[0])  // c.lt.s $f1, $f0, then bc1tl with neg.s $f1, $f1 in its delay slot
+        ctx.fpr[1] = -ctx.fpr[1];
+    ctx.fpr[0] = ctx.fpr[1];
+    ctx.gpr[31] = word(rt, frame.at(0x24u));  // lw $ra, 0x24($sp)
+    ctx.gpr[16] = word(rt, frame.at(0x20u));  // lw $s0, 0x20($sp)
+    ctx.fpr[20] = float_at(rt, frame.at(0x30u));  // lwc1 $f20, 0x30($sp)
+}
+
 // 0x088E798C (a0 = this, a1 = a value, f13 = a float): 0x088D390C(*(this + 0x61C), &first, &second, 6) primes a pair,
 // then 0x088E7894(this, value, &first, &second) runs with f12 = the float argument.
 
@@ -394,6 +428,7 @@ private:
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_f1::name, gt::ReturnKind::kind)
+NEW16(0x088CFA9Cu, func_088CFA9C, Float);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

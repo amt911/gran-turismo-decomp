@@ -103,6 +103,49 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // 0x08C7A9D0(thread, a0, a1) starts it. v0 = 0. The block after the first two calls is statically dead (both of its
 // guards read a `lui 0x0000` pointer), so only its `a0 = 0x08C87C78` survives here.
 
+// 0x08833EB8 (a0 = the output object, a2 > 0 = set, a3 = the source): the object 0x0885EDF8(0x088294D0(...)) carries the
+// flag at +0x624. Set: the source object's virtual +0x3C feeds the byte (v0 = 0 / 1). Get: the byte becomes a string
+// (0x08A85B1C) assigned to a0 (0x08A5BAD8).
+void func_08833EB8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 output = ctx.gpr[4];
+    const s32 mode = static_cast<s32>(ctx.gpr[6]);
+    const u32 source = ctx.gpr[7];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[18] = source;  // s2
+    ctx.gpr[17] = output;  // s1
+    if (mode > 0) {
+        const u32 temporary = frame.at(8u);  // s3
+        call_set(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
+        const u32 object = word(rt, temporary);
+        ctx.gpr[16] = object;
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
+        const u32 answer = call_set(rt, ctx, 0x0885EDF8u, {call_set(rt, ctx, 0x088294D0u, {object})});
+        ctx.gpr[17] = answer;  // s1, in the destructor's delay slot
+        call_set(rt, ctx, 0x08A5B9ECu, {temporary});
+        const u32 target = word(rt, source);
+        ctx.gpr[16] = target;
+        if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
+        const u32 flag = call_indirect(rt, ctx, word(rt, word(rt, target) + 0x3Cu), {target});
+        const u32 stored = flag != 0u ? 1u : 0u;
+        put8(rt, answer + 0x624u, stored);
+        ctx.gpr[2] = stored;
+        return;
+    }
+    const u32 temporary = frame.at(4u);  // s2
+    call_set(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
+    const u32 object = word(rt, temporary);
+    ctx.gpr[16] = object;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
+    const u32 answer = call_set(rt, ctx, 0x0885EDF8u, {call_set(rt, ctx, 0x088294D0u, {object})});
+    ctx.gpr[16] = answer;
+    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
+    const u32 flag = rt.memory().load8(answer + 0x624u) != 0u ? 1u : 0u;
+    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), flag});
+    if (output != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
 // 0x0883932C (a0 = the output object): 0x08838FBC(sp + 4) answers a descriptor whose object is 0x08838DC4(descriptor)
 // and 0x0893205C(object) a count. For each index, 0x08932100(object, index) answers a key and 0x08A5DEE8(sp, -, key,
 // descriptor) a string (element = word(descriptor + 0x14) + index * 4) assigned over that element. Finally a0 is
@@ -197,3 +240,4 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p13::name, gt::ReturnKind::kind)
+NEWMAIN550(0x08833EB8u, func_08833EB8, Word);

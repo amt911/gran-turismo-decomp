@@ -206,6 +206,29 @@ void move_reference(Runtime &rt, AllegrexContext &ctx) {
 
 
 // --- 0x0881AF30: the index of the first member whose two words are both -1, or 0x1E -----------------------------
+// a0 = a base object, a1 ignored: member i sits at base + 0x354 + 8*i and is handed to 0x088A5EE0, which answers in v0/v1.
+void func_0881AF30(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    u32 cursor = ctx.gpr[4] + 0x354u;
+    ctx.gpr[16] = cursor;
+    ctx.gpr[18] = 0xFFFFFFFFu;
+    ctx.gpr[19] = 0x1Eu;
+    u32 index = 0u;
+    ctx.gpr[17] = index;
+    for (;;) {
+        const u32 member = cursor;
+        cursor += 8u;  // the `jal` delay slot advances before the call
+        ctx.gpr[16] = cursor;
+        const GuestResult found = call_pair(rt, ctx, 0x088A5EE0u, {member});
+        if (found.v0 == 0xFFFFFFFFu && found.v1 == 0xFFFFFFFFu) break;
+        ++index;
+        ctx.gpr[17] = index;
+        if (index == 0x1Eu) break;
+    }
+    ctx.gpr[2] = index;
+}
+
 // --- 0x088390FC and 0x08A1D6B8: releases the reference at +0x14 through its virtual, resets the base, then frees ------------
 void destroy_with_vtable(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     const u32 self = ctx.gpr[4];
@@ -735,6 +758,7 @@ NEW15(0x08B2E98Cu, func_08B2E98C, Word);
 NEW15(0x08B48CFCu, func_08B48CFC, Word);
 NEW15(0x08BAC354u, func_08BAC354, Word);
 NEW15(0x08C4B3C0u, func_08C4B3C0, Word);
+NEW15(0x0881AF30u, func_0881AF30, Word);
 NEW15(0x088390FCu, func_088390FC, Word);
 NEW15(0x088757ECu, func_088757EC, Word);
 NEW15(0x088DD870u, func_088DD870, Word);

@@ -126,6 +126,56 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
+// 0x088F3140 (a0 = the object, a1 = a source of three floats): 0x088F3084(object) runs first, and the block at object + 4, (source's word +0xC) << 6 bytes on,
+// gives f12 = its float at +0x14 and a scale at +8. 0x08B580F0(sp, sp + 4) then splits into two values (low at sp, high at sp + 4): their sum and difference
+// times the scale, against the source's x, y and z, fill a 3x4 matrix on the frame at +8 — rows (difference + x, sum + y, z, x - sum), (difference + y, z,
+// sum + x, y - difference), (z, x - difference, y - sum, z). 0x088F2F90(object, sp + 8, (byte at +2 >> 6) << 5 + 0x08C8A2A0, the first call's answer, the
+// same, 4) draws it.
+void func_088F3140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4], source = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x60u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x54u}, {20u, 0x50u}, {19u, 0x4Cu}, {17u, 0x44u}, {18u, 0x48u}, {16u, 0x40u}});
+    const u32 local = frame.at(0x0u);
+    ctx.gpr[19] = self;
+    ctx.gpr[17] = source;
+    const u32 block = word(rt, self + 0x4u) + (word(rt, source + 0xCu) << 6u);
+    ctx.gpr[16] = block;
+    call_set(rt, ctx, 0x088F3084u, {self, source});
+    const u32 produced = ctx.gpr[2];
+    ctx.gpr[20] = produced;
+    ctx.fpr[12] = float_at(rt, block + 0x14u);
+    ctx.gpr[18] = (load8(block + 0x2u) >> 6u) << 5u;
+    call_set(rt, ctx, 0x08B580F0u, {local, local + 0x4u});
+    const float low = float_at(rt, local);
+    const float high = float_at(rt, local + 0x4u);
+    const float scale = float_at(rt, block + 0x8u);
+    const float x = float_at(rt, source);
+    const float y = float_at(rt, source + 0x4u);
+    const float z = float_at(rt, source + 0x8u);
+    const float sum = psp_mul(scale, high + low);
+    const float difference = psp_mul(high - low, scale);
+    const float r0c0 = difference + x;
+    const float r0c1 = sum + y;
+    const float r0c3 = x - sum;
+    const float r1c0 = difference + y;
+    const float r1c2 = sum + x;
+    const float r1c3 = y - difference;
+    const float r2c1 = x - difference;
+    const float r2c2 = y - sum;
+    put_float(rt, local + 0x8u, r0c0);
+    put_float(rt, local + 0xCu, r0c1);
+    put_float(rt, local + 0x10u, z);
+    put_float(rt, local + 0x14u, r0c3);
+    put_float(rt, local + 0x18u, r1c0);
+    put_float(rt, local + 0x1Cu, z);
+    put_float(rt, local + 0x20u, r1c2);
+    put_float(rt, local + 0x24u, r1c3);
+    put_float(rt, local + 0x28u, z);
+    put_float(rt, local + 0x2Cu, r2c1);
+    put_float(rt, local + 0x30u, r2c2);
+    put_float(rt, local + 0x34u, z);
+    call_set(rt, ctx, 0x088F2F90u, {self, local + 0x8u, ctx.gpr[18] + 0x08C8A2A0u, produced, produced, 4u});
+}
 // 0x08909B60 (a0 = the grid, f12 / f13 / f14 = a point): the row and column come from (f12 - grid+0x18) * grid+0x28 and (f14 - grid+0x1C) *
 // grid+0x2C, each scaled by the grid's +0x10 / +0x12 counts and truncated, then clamped inside those counts; the cell list at
 // [grid+0x14 + 4 * (row + rows * column)] is walked and its node at +4 / +8 / +0xC nearest the point wins (v0, v1 = the node, v0 = 0 for none).
@@ -536,6 +586,7 @@ void func_08918D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT256(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_256::name, gt::ReturnKind::kind)
+HOT256(0x088F3140u, func_088F3140, Word);
 HOT256(0x08909B60u, func_08909B60, Word);
 // HOT256(0x08938CB4u, func_08938CB4, Word);  // no comparable synthetic case yet
 HOT256(0x0895FE5Cu, func_0895FE5C, Word);

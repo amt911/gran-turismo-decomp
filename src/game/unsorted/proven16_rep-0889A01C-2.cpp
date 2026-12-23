@@ -118,6 +118,23 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 // this + 0x10; v0 = this.
 
 // ---- 0x0889A01C ----
+// (a0 = a float out slot, a1 = an owner.) holder = *(a1 + 0xB04), object = *holder; the virtual at object's vtable
+// +0x6C, called with a0 = holder and a1 = object, answers a float that is stored at *a0. Registered Float, as batch
+// 149 had it (the value is f0; v0 is the callee's).
+void func_0889A01C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 out = ctx.gpr[4];
+    // The original saves s0 and ra in its frame before the call (sw $s0, 0($sp); sw $ra, 4($sp)) and restores them
+    // after it; those two words stay in memory at exit, so the frame writes them too.
+    put(rt, frame.at(0x4u), ctx.gpr[31]);
+    put(rt, frame.at(0x0u), ctx.gpr[16]);
+    ctx.gpr[16] = out; // s0 holds the out slot across the call; the callee may spill it
+    const u32 holder = word(rt, ctx.gpr[5] + 0xB04u);
+    const u32 object = word(rt, holder);
+    call_indirect(rt, ctx, word(rt, object + 0x6Cu), {holder, object});
+    put_float(rt, ctx.gpr[16], ctx.fpr[0]);
+    ctx.gpr[16] = word(rt, frame.at(0x0u));
+}
+
 // ---- the member-only destructors ----
 
 // ---- 0x08ABCE2C ----
@@ -180,3 +197,4 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 } // namespace gt::game
 
 #define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172_p16::name, gt::ReturnKind::kind)
+NEW172(0x0889A01Cu, func_0889A01C, Float);

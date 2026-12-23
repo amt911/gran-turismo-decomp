@@ -174,6 +174,35 @@ void call_through_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 // --- 96-byte functions ----------------------------------------------------------------------------------------------
 
+// 0x0880BAD8 (a0 = object, a1 = a slot, a2 = a slot, f12 = a scale): 0x08B344E0 locks the object, 0x08869BB4(self + 0x30, the
+// words at a1 and a2) gets the scale as f12, and 0x08B3457C unlocks it (a tail call). f20 carries the scale over the calls.
+void func_0880BAD8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 second = ctx.gpr[6];
+    const float value = ctx.fpr[12];
+    {
+        SavedRegisters saved(ctx, 7u);  // s0, s1, s2
+        SavedFloat saved_f20(ctx, 20u);
+        GuestFrame frame(ctx, 0x20u);
+        // The prologue's stores, in asm order: the caller's f20, ra, s2, s1, s0 (the callees read this frame).
+        put_float(rt, frame.at(0x10u), ctx.fpr[20]);
+        put(rt, frame.at(0xCu), ctx.gpr[31]);
+        put(rt, frame.at(0x8u), ctx.gpr[18]);
+        put(rt, frame.at(0x4u), ctx.gpr[17]);
+        put(rt, frame.at(0x0u), ctx.gpr[16]);
+        ctx.fpr[20] = value;
+        ctx.gpr[16] = self;
+        ctx.gpr[17] = first;
+        ctx.gpr[18] = second;
+        call(rt, ctx, 0x08B344E0u, {self});
+        ctx.fpr[12] = ctx.fpr[20];
+        call_keeping(rt, ctx, 0x08869BB4u, {self + 0x30u, word(rt, first), word(rt, second)}, {ctx.fpr[20]});
+    }
+    // The epilogue restores s0-s2, f20 and sp before the `j` (its delay slot), so the tail callee sees them restored.
+    tail_call(ctx, 0x08B3457Cu, {self});
+}
+
 // Three functions (a0 unused, a1 = a slot, a2 = a slot): 0x088297A8 fills a local smart pointer; the object it holds is
 // 0x088294D0's argument, the local is released (0x08A5B9EC), and the object goes through a converter and then the function's own
 // second step. A null object trips the assert at 0x08A5BB7C with 0x08C9A2F8 first.
@@ -453,3 +482,4 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p16::name, gt::ReturnKind::kind)
+NEW13(0x0880BAD8u, func_0880BAD8, Word);

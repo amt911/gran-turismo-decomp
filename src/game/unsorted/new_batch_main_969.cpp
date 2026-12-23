@@ -220,6 +220,43 @@ void register_indexed_object(Runtime &rt, AllegrexContext &ctx, u32 size, u32 in
 // 0x08B60804 / 0x08B8542C, the node is released (0x08A5BC54 with 0x18 and 4), word(this + 0x14) is decremented and the walk
 // ends at a2. v0 = the decremented count.
 
+// 0x08830A78 (a0 = a holder): 0x088297A8(&temporary) fills it (assert 0x08C9A2F8) and it is released. The chain
+// 0x08B0979C(temporary) -> 0x08B0980C -> 0x08B089D4 -> 0x08B2B5E0 -> 0x08B36018(last, 0, third) ends in a buffer: when the
+// word at the fourth answer is nonzero, 0x08B79A88 copies it and 0x08A44D9C(&result, buffer, third, 1) builds the result
+// that this receives; otherwise 0x08B35254 releases the buffer and 0x08A76AAC(&result, 0x08CF6ED8) makes the empty one.
+// The chosen temporary is released either way.
+void func_08830A78(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
+    GuestFrame frame(ctx, 0x30u);
+    const u32 temporary = frame.at(0x4u);
+    const u32 result = frame.at(0x8u);
+    ctx.gpr[19] = out;
+    ctx.gpr[20] = result;
+    call_set(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
+    if (word(rt, temporary) == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
+    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
+    const u32 first = call_set_value(rt, ctx, 0x08B0979Cu, {temporary});
+    const u32 second = call_set_value(rt, ctx, 0x08B0980Cu, {first});
+    ctx.gpr[16] = second;
+    const u32 third = call_set_value(rt, ctx, 0x08B089D4u, {second});
+    ctx.gpr[18] = third;
+    const u32 fourth = call_set_value(rt, ctx, 0x08B2B5E0u, {third});
+    ctx.gpr[17] = fourth;  // s1 = the fourth answer, kept across the clearing call below
+    call_set(rt, ctx, 0x08B36018u, {fourth, 0u, third});  // its answer is not kept
+    if (word(rt, second) != 0u) {
+        call_set(rt, ctx, 0x08B79A88u, {fourth, word(rt, second), third});
+        call_set(rt, ctx, 0x08A44D9Cu, {result, fourth, third, 1u});
+        if (out != result) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, result)});
+        call_set(rt, ctx, 0x08A5B9ECu, {result});
+        return;
+    }
+    call_set(rt, ctx, 0x08B35254u, {fourth});
+    call_set(rt, ctx, 0x08A76AACu, {frame.at(0u), 0x08CF6ED8u});
+    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
 // 0x088424D8 (a0 = passed on, a1 = a key, a2 = a count, a3 = a pair of holders): 0x088418B4(&temporary, a1) takes an entry
 // (assert 0x08C9C584) that 0x0884177C answers and the temporary is released; 0x0888EB74(entry) answers a first value that
 // a positive count replaces with the +0x3C virtual of word(a3), and two or more units add the same virtual of
@@ -341,3 +378,4 @@ void release_shared_object(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 } // namespace gt::game
 
 #define NEW969(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_969::name, gt::ReturnKind::kind)
+NEW969(0x08830A78u, func_08830A78, Word);

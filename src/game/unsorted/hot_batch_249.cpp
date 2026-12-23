@@ -89,6 +89,70 @@ void func_08A6DB54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // is positive, and out of its second object when it is at least 2, reads the smart pointer 0x0881BD98 yields and hands
 // 0x0881F5CC the pointer plus both words.
 void func_0881F9E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); G[21] = 0u; put(rt, frame.at(0x20u), G[20]); G[20] = G[4]; put(rt, frame.at(0x1Cu), G[19]); G[19] = G[5]; put(rt, frame.at(0x18u), G[18]); G[18] = G[7]; put(rt, frame.at(0x14u), G[17]); G[17] = G[6]; put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x10u), G[16]); if (static_cast<std::int32_t>(G[6]) > 0) { G[16] = word(rt, G[7]); if (G[16] == 0u) { G[4] = 0x08C98EFCu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x30u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[21] = G[2]; } G[2] = static_cast<std::int32_t>(G[17]) < 2 ? 1u : 0u; G[17] = 0u; if (G[2] == 0u) { G[16] = word(rt, G[18] + 4u); if (G[16] == 0u) { G[4] = 0x08C98EFCu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x30u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[17] = G[2]; } G[5] = G[19]; G[4] = frame.at(0u); call_here(rt, ctx, 0x0881BD98u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C98F48u; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x0881B068u); G[16] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; G[5] = G[20]; G[6] = G[21]; G[7] = G[17]; call_here(rt, ctx, 0x0881F5CCu); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
+// 0x088B5414 (a0 = the request, a1 = its value): advertises 0x08CC3288 in the graphics state (+0x6C of 0x08CE3000)
+// and counts the request, and on the matching pair (1, 0xFFFF) sets the 0x08D75F5C descriptor up and tail-jumps to
+// 0x08B77B1C; the pair (0, 0xFFFF) instead advertises 0x08CC3200. Anything else answers 0xFFFF (or the count's value).
+void func_088B5414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t request = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    put(rt, frame.at(4u), ctx.gpr[31]);
+    put(rt, frame.at(0u), ctx.gpr[16]);
+    ctx.gpr[8] = request;
+    ctx.gpr[2] = 1u;
+
+    if (request == 1u) {
+        ctx.gpr[2] = 0xFFFFu;
+        if (ctx.gpr[5] == 0xFFFFu) {
+            const std::uint32_t counter = word(rt, 0x08D75F48u);
+            const std::uint32_t high = word(rt, 0x08D75F4Cu);
+            const std::uint32_t next = counter + 1u;
+            const std::uint32_t carry = next < counter ? 1u : 0u;
+            const std::uint32_t high_next = carry + high;
+            const std::uint32_t table = 0x08CC3288u;
+            put(rt, 0x08CE3034u, table);
+            put(rt, 0x08D75F48u, next);
+            put(rt, 0x08D75F4Cu, high_next);
+            ctx.gpr[2] = table;
+            if (next == request && high_next == 0u) {
+                const std::uint32_t descriptor = 0x08D75F50u;
+                ctx.gpr[2] = 0x08D70000u;
+                ctx.gpr[16] = descriptor;
+                if (sext(load8(descriptor), 8) == 0u) {
+                    ctx.gpr[4] = descriptor;
+                    call_here(rt, ctx, 0x08B6441Cu);
+                    if (ctx.gpr[2] != 0u) {
+                        const std::uint32_t block = 0x08D75F5Cu;
+                        const std::uint32_t linked = 0x08D75F68u;
+                        put(rt, block + 0x18u, 0x1001u);
+                        put(rt, block + 0x0Cu, linked);
+                        put(rt, block + 0x10u, 0u);
+                        put(rt, block + 4u, 0u);
+                        put(rt, block + 8u, 0u);
+                        put(rt, block + 0x14u, linked);
+                        put(rt, block + 0x1Cu, 0u);
+                        put(rt, block + 0x20u, 0u);
+                        put(rt, block + 0x24u, 0u);
+                        put(rt, block, 0u);
+                        ctx.gpr[4] = descriptor;
+                        call_here(rt, ctx, 0x08B64494u);
+                        ctx.gpr[4] = 0x088B4E94u;
+                        ctx.gpr[16] = word(rt, frame.at(0u));
+                        jump(ctx, 0x08B77B1Cu);
+                        return;
+                    }
+                }
+            }
+        }
+    } else {
+        ctx.gpr[2] = 0xFFFFu;
+        if (request == 0u && ctx.gpr[5] == 0xFFFFu) {
+            put(rt, 0x08CE3034u, 0x08CC3200u);
+            ctx.gpr[2] = 0x08CC3200u;
+        }
+    }
+
+    ctx.gpr[16] = word(rt, frame.at(0u));
+}
 // 0x089D04F4 (a0 = the object): its destructor body: writes the two vtable words (+0 and +0x38), destroys the four smart
 // pointers at +0x17C..+0x188 and the element array at +0x160 (0x08C02614 per element plus its buffer), then the
 // container at +0x154, the refcounted +0x150 and the base destructor 0x08995714.
@@ -174,6 +238,7 @@ void func_08AC2324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT249(0x08C79B94u, func_08C79B94, Word);  // no comparable synthetic case yet
 // HOT249(0x08A6DB54u, func_08A6DB54, Word);  // no comparable synthetic case yet
 // HOT249(0x0881F9E4u, func_0881F9E4, Word);  // no comparable synthetic case yet
+HOT249(0x088B5414u, func_088B5414, Word);
 // HOT249(0x089D04F4u, func_089D04F4, Word);  // no comparable synthetic case yet
 // HOT249(0x08A9DEE4u, func_08A9DEE4, Word);  // no comparable synthetic case yet
 HOT249(0x08B51400u, func_08B51400, Float);

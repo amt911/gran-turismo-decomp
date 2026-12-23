@@ -254,6 +254,53 @@ void func_08A5AA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08A44E1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x24u), G[21]); G[20] = G[5]; G[19] = G[7]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xD8u); G[18] = G[4]; call_here(rt, ctx, G[2]); G[16] = word(rt, G[19]); G[17] = G[2]; if (G[16] == 0u) { G[4] = 0x08CADDF4u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xD8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = frame.at(0u); if (G[17] == G[2]) { G[3] = word(rt, G[18]); G[4] = G[18]; G[2] = word(rt, G[3] + 0xDCu); G[5] = 0u; call_here(rt, ctx, G[2]); G[16] = word(rt, G[19]); G[21] = G[2]; if (G[16] == 0u) { G[4] = 0x08CADDF4u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[4] = G[16]; G[5] = 0u; G[2] = word(rt, G[3] + 0xDCu); G[17] = frame.at(4u); call_here(rt, ctx, G[2]); G[3] = word(rt, G[18]); G[16] = G[2]; G[2] = word(rt, G[3] + 0xD8u); G[4] = G[18]; call_here(rt, ctx, G[2]); G[6] = G[2]; G[5] = G[16]; G[4] = G[21]; call_here(rt, ctx, 0x08B36170u); G[5] = G[2] == 0u ? 1u : 0u; G[4] = G[17]; call_here(rt, ctx, 0x08A97A6Cu); G[5] = word(rt, frame.at(4u)); if (G[20] != G[17]) { G[4] = G[20]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[5] = 0u; call_here(rt, ctx, 0x08A97A6Cu); G[5] = word(rt, frame.at(0u)); if (G[20] != frame.at(0u)) { G[4] = G[20]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); G[21] = word(rt, frame.at(0x24u)); }  } }
 void func_08A44F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x24u), G[21]); G[20] = G[5]; G[19] = G[7]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xD8u); G[18] = G[4]; call_here(rt, ctx, G[2]); G[16] = word(rt, G[19]); G[17] = G[2]; if (G[16] == 0u) { G[4] = 0x08CADDF4u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xD8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = frame.at(0u); if (G[17] == G[2]) { G[3] = word(rt, G[18]); G[4] = G[18]; G[2] = word(rt, G[3] + 0xDCu); G[5] = 0u; call_here(rt, ctx, G[2]); G[16] = word(rt, G[19]); G[21] = G[2]; if (G[16] == 0u) { G[4] = 0x08CADDF4u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[4] = G[16]; G[5] = 0u; G[2] = word(rt, G[3] + 0xDCu); G[17] = frame.at(4u); call_here(rt, ctx, G[2]); G[3] = word(rt, G[18]); G[16] = G[2]; G[2] = word(rt, G[3] + 0xD8u); G[4] = G[18]; call_here(rt, ctx, G[2]); G[6] = G[2]; G[5] = G[16]; G[4] = G[21]; call_here(rt, ctx, 0x08B36170u); G[5] = G[2] != 0u ? 1u : 0u; G[4] = G[17]; call_here(rt, ctx, 0x08A97A6Cu); G[5] = word(rt, frame.at(4u)); if (G[20] != G[17]) { G[4] = G[20]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[5] = 1u; call_here(rt, ctx, 0x08A97A6Cu); G[5] = word(rt, frame.at(0u)); if (G[20] != frame.at(0u)) { G[4] = G[20]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); G[21] = word(rt, frame.at(0x24u)); }  } }
+// 0x08A4AAA4 (a0 = the object, a1 = a count, a2 = a pointer to a handle): 0x08B85EB8(sp+0xC, 0x08CAEFD4, sp+2) formats the text. With a count
+// above 0 the handle at *a2 is used (0x08CAED38 is reported when it is null): its vtable +0xC is called with (sp+8, handle), and the text at sp+8
+// is released. Then 0x08B0E9B0(text) gives (v0, v1) to 0x08A83160 (sp+4); the object's own handle is released (0x08A5BAD8) when it is not sp+4,
+// 0x08A5B9EC releases sp+4 and the text at sp+0xC is released.
+void func_08A4AAA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const s32 count = static_cast<s32>(ctx.gpr[5]);
+    const u32 handle_slot = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}, {18u, 0x18u}, {16u, 0x10u}, {19u, 0x1Cu}, {17u, 0x14u}});
+    const u32 text = frame.at(0xCu);
+    ctx.gpr[18] = text;
+    ctx.gpr[19] = object;
+    ctx.gpr[16] = ctx.gpr[5];
+    ctx.gpr[17] = handle_slot;
+    // Releases the text stored at `text_slot`: header = text - 0xC; unless it is the empty header 0x08D74FD0, its count drops and the
+    // header is freed (0x08B8542C with the out slot) when none is left.
+    auto release_text = [&](u32 text_slot, u32 out_slot) {
+        const u32 stored = word(rt, frame.at(text_slot));
+        const u32 header = stored - 0xCu;
+        ctx.gpr[16] = header;
+        if (header != 0x08D74FD0u) {
+            const u32 remaining = call_set(rt, ctx, 0x08B60804u, {stored - 0x4u, 0xFFFFFFFFu});
+            if (static_cast<s32>(remaining) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(out_slot)});
+        }
+    };
+    call_set(rt, ctx, 0x08B85EB8u, {text, 0x08CAEFD4u, frame.at(0x2u)});
+    if (count > 0) {
+        const u32 handle = word(rt, handle_slot);
+        ctx.gpr[17] = handle;
+        if (handle == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
+        const u32 vtable = word(rt, handle);
+        ctx.gpr[3] = vtable;
+        const u32 target = word(rt, vtable + 0xCu);
+        ctx.gpr[16] = frame.at(0x8u);
+        call_set(rt, ctx, target, {frame.at(0x8u), handle});
+        call_set(rt, ctx, 0x08B855E0u, {text, frame.at(0x8u)});
+        release_text(0x8u, 0x1u);
+    }
+    const u32 value = call_set(rt, ctx, 0x08B0E9B0u, {word(rt, text)});
+    ctx.gpr[16] = frame.at(0x4u);
+    call_set(rt, ctx, 0x08A83160u, {frame.at(0x4u), ctx.gpr[5], value, ctx.gpr[3]});
+    ctx.gpr[5] = word(rt, frame.at(0x4u));
+    if (object != frame.at(0x4u)) call_set(rt, ctx, 0x08A5BAD8u, {object, ctx.gpr[5]});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
+    release_text(0xCu, 0x0u);
+}
 void func_08A95378(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x24u), G[21]); G[20] = G[5]; G[19] = G[7]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xD8u); G[18] = G[4]; call_here(rt, ctx, G[2]); G[16] = word(rt, G[19]); G[17] = G[2]; if (G[16] == 0u) { G[4] = 0x08CB211Cu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xD8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = frame.at(0u); if (G[17] == G[2]) { G[3] = word(rt, G[18]); G[4] = G[18]; G[2] = word(rt, G[3] + 0xDCu); G[5] = 0u; call_here(rt, ctx, G[2]); G[16] = word(rt, G[19]); G[21] = G[2]; if (G[16] == 0u) { G[4] = 0x08CB211Cu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[4] = G[16]; G[5] = 0u; G[2] = word(rt, G[3] + 0xDCu); G[17] = frame.at(4u); call_here(rt, ctx, G[2]); G[3] = word(rt, G[18]); G[16] = G[2]; G[2] = word(rt, G[3] + 0xD8u); G[4] = G[18]; call_here(rt, ctx, G[2]); G[6] = G[2]; G[5] = G[16]; G[4] = G[21]; call_here(rt, ctx, 0x08B36170u); G[5] = G[2] == 0u ? 1u : 0u; G[4] = G[17]; call_here(rt, ctx, 0x08A97A6Cu); G[5] = word(rt, frame.at(4u)); if (G[20] != G[17]) { G[4] = G[20]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[5] = 0u; call_here(rt, ctx, 0x08A97A6Cu); G[5] = word(rt, frame.at(0u)); if (G[20] != frame.at(0u)) { G[4] = G[20]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); G[21] = word(rt, frame.at(0x24u)); }  } }
 // 0x08AA0528 (a0 = the out pointer, a1 = an argument): 0x08B85EB8(sp+8, a1, sp+1) formats the text at sp+8; 0x08A69530 turns it into a handle,
 // and the text is released (0x08B60804, and 0x08B8542C with sp+0 when none is left). With a handle, 0x08A9DD14(sp+0xC) and 0x08A85C88(sp+0x10)
@@ -327,6 +374,7 @@ HOT303(0x08A314B0u, func_08A314B0, Word);
 HOT303(0x08A5AA18u, func_08A5AA18, Word);
 // HOT303(0x08A44E1Cu, func_08A44E1C, Word);  // no comparable synthetic case yet
 // HOT303(0x08A44F5Cu, func_08A44F5C, Word);  // no comparable synthetic case yet
+HOT303(0x08A4AAA4u, func_08A4AAA4, Word);
 // HOT303(0x08A95378u, func_08A95378, Word);  // no comparable synthetic case yet
 HOT303(0x08AA0528u, func_08AA0528, Word);
 // HOT303(0x08C27E30u, func_08C27E30, Word);  // no comparable synthetic case yet

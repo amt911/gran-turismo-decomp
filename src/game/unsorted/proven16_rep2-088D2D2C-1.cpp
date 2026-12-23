@@ -112,6 +112,31 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 // 0x08B28FDC (f12..f16 arguments, one float answer): x = (f13 - f12) - f15; e = f16 - f15;
 // r = 0x08B28E04(1; x, e, f14, f15, f16); result = f12 + f14 * (f15 + r), with the entry values of f12 / f14 / f15.
 
+// 0x088D2D2C (a0 = self, a1 = pointer to an object whose first word is the argument): value = 0x088DB5C4(*a1);
+// two floats (f13, then f12) at sp+0 / sp+4; 0x088FB5D8(self, value, sp). v0 = self.
+// ra, s0, f21 and f20 are spilled before *a1 is read and reloaded from the frame on exit; the callees see
+// s0 = self, f21 = f12 and f20 = f13.
+void func_088D2D2C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 pointer = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    put(rt, frame.at(0x14u), ctx.gpr[31]);
+    put(rt, frame.at(0x10u), ctx.gpr[16]);
+    ctx.gpr[16] = ctx.gpr[4];
+    put_float(rt, frame.at(0x24u), ctx.fpr[21]);
+    ctx.fpr[21] = ctx.fpr[12];
+    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
+    ctx.fpr[20] = ctx.fpr[13];
+    const u32 value = call(rt, ctx, 0x088DB5C4u, {word(rt, pointer)});
+    put_float(rt, frame.at(0u), ctx.fpr[20]);
+    put_float(rt, frame.at(4u), ctx.fpr[21]);
+    call(rt, ctx, 0x088FB5D8u, {ctx.gpr[16], value, frame.at(0u)});
+    ctx.gpr[2] = ctx.gpr[16];
+    ctx.gpr[31] = word(rt, frame.at(0x14u));
+    ctx.gpr[16] = word(rt, frame.at(0x10u));
+    ctx.fpr[21] = float_at(rt, frame.at(0x24u));
+    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
+}
+
 // 0x08A18F74 (a0 = self, a1 = argument): block = 0x08A7BCC0(a1); 0x08A5D5A0(self, block); vtable 0x08CD0618; then
 // 0x089BAC3C(self+0x14, &local) with local = a1.
 
@@ -152,3 +177,4 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p16::name, gt::ReturnKind::kind)
+NEWM1616(0x088D2D2Cu, func_088D2D2C, Word);
