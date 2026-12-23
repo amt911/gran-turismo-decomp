@@ -746,5 +746,31 @@ int main() {
         const gt::ChildReport r = gt::parse_child_report("0 0 0 0 3\n\noriginal: random\n[v1-end]\n[v2] 0 0 0 8 0\n[v2-skip] original: shaped\n", false, true);
         check(r.ok && r.first_skip == "original: shaped", "[v2-skip] replaces the v1 cases' reason");
     }
+    // rest=KIND: the words of a block that no field names
+    {
+        std::string error;
+        const auto shapes = gt::parse_shapes(
+            "08912340 reg:a0=obj:o+0x8 obj:o=struct:32 field:+0x0=word:0x08CC1C58 rest=obj:n+0x4 field:+0x10=int:6..6 obj:n=struct:16 rest=word:0\n"
+            "08912344 reg:a0=obj:o obj:o=struct:16 field:+0x4=bytes:\"abcde\" rest=word:0\n", &error);
+        check(error.empty() && shapes.size() == 2u, "rest= parses, before or after the fields of its block");
+        const gt::SynthInputs made = gt::make_synth_case_v2(0x08912340u, 1u, 1u, layout, &shapes);
+        const auto at = [&](std::uint32_t address) { return made.arena[(address - layout.arena_base) / 4u]; };
+        const std::uint32_t o = made.gpr[0] - 8u, n = at(o + 4u) - 4u;
+        check(at(o) == 0x08CC1C58u && at(o + 0x10u) == 6u, "the named fields keep their values");
+        check(at(o + 8u) == n + 4u && at(o + 0x14u) == n + 4u && at(o + 0x1Cu) == n + 4u, "every other word of the block takes the rest");
+        check(at(n) == 0u && at(n + 4u) == 0u && at(n + 12u) == 0u, "each block has its own rest");
+        const gt::SynthInputs text = gt::make_synth_case_v2(0x08912344u, 1u, 1u, layout, &shapes);
+        const std::uint32_t t = (text.gpr[0] - layout.arena_base) / 4u;
+        check(text.arena[t] == 0u && text.arena[t + 1u] == 0x64636261u && (text.arena[t + 2u] & 0xFFFFu) == 0x65u && text.arena[t + 3u] == 0u, "a text is not overwritten");
+        const auto rejects = [&](const char *line, const char *why) {
+            std::string e;
+            gt::parse_shapes(line, &e);
+            check(!e.empty(), why);
+        };
+        rejects("08912340 rest=word:0 reg:a0=struct:16\n", "a rest= before any block is rejected");
+        rejects("08912340 reg:a0=struct:16 rest=word:0 rest=ptr\n", "a second rest= of the same block is rejected");
+        rejects("08912340 reg:a0=struct:16 rest=bytes:\"a\"\n", "rest= takes no text");
+        rejects("08912340 reg:a0=struct:16 rest=obj:n\n", "a rest= that names no object is rejected");
+    }
     return failures == 0 ? 0 : 1;
 }

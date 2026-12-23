@@ -109,6 +109,7 @@ struct ShapeField {
     ShapeFieldKind kind{ShapeFieldKind::Pointer};  // Pointer: a pointer-closed arena slot; Integer: [low, high]; Word: value
     std::uint32_t low{}, high{};                   // Integer: the drawn range (span at most 65535)
     std::uint32_t value{};                         // Word: the literal written at `offset`; SelfPointer, ObjectPointer: the offset in the slot pointed at
+    bool rest{false};                              // `rest=`: every word of the slot no other field covers (the parser expands it)
     std::string text;                              // Bytes: ASCII (1..64 characters, no spaces) written at `offset`, NUL-terminated;
                                                    // ObjectPointer: the object's name
 };
@@ -140,7 +141,7 @@ struct Shape {
     std::vector<ObjectShape> objects;  // at most 6, each named by at least one field
 };
 // `ADDRESS [reg:aX=struct:SIZE|obj:NAME[+OFF]]... [global:0xADDR=struct:SIZE]... [obj:NAME=struct:SIZE]... [field:+OFFSET=ptr|int:LOW..HIGH|word:VALUE|
-// self:+OFF|obj:NAME[+OFF]|bytes:TEXT]...` per line, `#` comments: a `field:` belongs to the `reg:`/`global:`/`obj:` before it. A global address must lie in [globals_begin, globals_end)
+// self:+OFF|obj:NAME[+OFF]|bytes:TEXT]... [rest=KIND]` per line, `#` comments: a `field:` belongs to the `reg:`/`global:`/`obj:` before it. A global address must lie in [globals_begin, globals_end)
 // (the ELF's .data/.bss at run time); with no range given a `global:` word is an error. A `word:` VALUE must lie in the ELF
 // image [0x08804000, 0x08DF74AC) or be 0. An error line is described in *error.
 // A case count from the environment: decimal digits only (error otherwise), clamped to `maximum`.

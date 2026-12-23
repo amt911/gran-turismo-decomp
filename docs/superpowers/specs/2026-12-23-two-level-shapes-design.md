@@ -25,6 +25,15 @@ A register may also point inside a named object, `reg:aX=obj:NAME+OFF` (added wh
 without a case are jumps that move `this` back (`a0 - 0x38`) to a second base class: with `struct:` a register is always the start of its block, so the
 words before it were random. Such a `reg:` has no fields of its own.
 
+`rest=KIND` gives a kind to every word of a block that no field names, so a layout like "an object full of zeros" is one word instead of 128 fields.
+
+## Generic layouts, tried by a script
+
+No model and no asm: a script gives every pending function the same layout (an object of zeros, one whose members are empty containers, strings, objects
+with a real table...) and the comparison says which ones the original completes. The first, zeros, compared 69 of 329 functions in a minute with no
+mismatch. These lines say so in their comment, because nobody read the asm for them: they prove less than a shape derived from it (a null member often
+means the short path).
+
 ## Where a case faulted
 
 The report of a case the original could not run now names the function entered last and the last return address. The list it printed before is a scan of

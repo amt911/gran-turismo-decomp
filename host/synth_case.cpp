@@ -535,12 +535,17 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                 shape.objects.push_back(object);
                 slot_fields = &shape.objects.back().fields;
                 slot_size = object.size;
-            } else if (word.rfind("field:+", 0) == 0) {
+            } else if (word.rfind("field:+", 0) == 0 || word.rfind("rest=", 0) == 0) {
                 if (slot_fields == nullptr) { fail("field before a reg, global or obj"); ok = false; break; }
                 const std::size_t eq = word.find('=');
                 if (eq == std::string::npos) { fail("bad field"); ok = false; break; }
                 ShapeField field;
-                if (!parse_u32(word.substr(7, eq - 7), false, field.offset)) { fail("bad field offset"); ok = false; break; }
+                field.rest = word[0] == 'r';
+                if (!field.rest && !parse_u32(word.substr(7, eq - 7), false, field.offset)) { fail("bad field offset"); ok = false; break; }
+                if (field.rest)
+                    for (const ShapeField &seen : *slot_fields)
+                        if (seen.rest) { fail("duplicate rest"); ok = false; break; }
+                if (!ok) break;
                 const std::string kind = word.substr(eq + 1);
                 if (kind == "ptr") {
                     field.kind = ShapeFieldKind::Pointer;
@@ -577,6 +582,7 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                     field.text = text;
                 } else { fail("bad field kind"); ok = false; break; }
                 if (field.kind == ShapeFieldKind::Bytes) {
+                    if (field.rest) { fail("rest takes no text"); ok = false; break; }
                     if (static_cast<std::uint64_t>(field.offset) + field.text.size() + 1u > slot_size) { fail("field outside the struct"); ok = false; break; }
                 } else {
                     if (field.offset % 4u != 0u) { fail("unaligned field"); ok = false; break; }
@@ -586,6 +592,23 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
             } else { fail("unknown word"); ok = false; }
         }
         if (!ok) continue;
+        const auto expand_rest = [](std::vector<ShapeField> &fields, std::uint32_t size) {
+            const auto rest = std::find_if(fields.begin(), fields.end(), [](const ShapeField &field) { return field.rest; });
+            if (rest == fields.end()) return;
+            ShapeField each = *rest;
+            each.rest = false;
+            fields.erase(rest);
+            std::vector<bool> covered(size / 4u, false);
+            for (const ShapeField &field : fields) {
+                const std::uint32_t bytes = field.kind == ShapeFieldKind::Bytes ? static_cast<std::uint32_t>(field.text.size()) + 1u : 4u;
+                for (std::uint32_t at = field.offset / 4u; at <= (field.offset + bytes - 1u) / 4u && at < covered.size(); ++at) covered[at] = true;
+            }
+            for (each.offset = 0u; each.offset / 4u < covered.size(); each.offset += 4u)
+                if (!covered[each.offset / 4u]) fields.push_back(each);
+        };
+        for (RegisterShape &target : shape.regs) expand_rest(target.fields, target.size);
+        for (GlobalShape &global : shape.globals) expand_rest(global.fields, global.size);
+        for (ObjectShape &object : shape.objects) expand_rest(object.fields, object.size);
         if (shape.regs.empty() && shape.globals.empty()) { fail("no reg"); continue; }
         std::vector<bool> used(shape.objects.size(), false);
         const auto check_name = [&](const std::string &name, std::uint32_t offset) {

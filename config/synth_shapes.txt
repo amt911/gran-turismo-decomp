@@ -4,7 +4,7 @@
 #
 # Grammar, `#` starts a comment:
 #
-#   ADDRESS [reg:aX=struct:SIZE|obj:NAME[+OFF]]... [global:0xADDR=struct:SIZE]... [obj:NAME=struct:SIZE]... [field:+OFFSET=KIND]...
+#   ADDRESS [reg:aX=struct:SIZE|obj:NAME[+OFF]]... [global:0xADDR=struct:SIZE]... [obj:NAME=struct:SIZE]... [field:+OFFSET=KIND]... [rest=KIND]
 #   KIND = ptr | int:LOW..HIGH | word:VALUE | self:+OFF | obj:NAME[+OFF] | bytes:TEXT
 #
 # - ADDRESS is the function the shape is for (16-bit hex, no 0x). A line needs a `reg:` or a `global:`.
@@ -18,6 +18,7 @@
 #   a fifth global on a line, or a missing `=struct:SIZE` is a parse error.
 # - `obj:NAME=struct:SIZE` (up to 6 per line; NAME is 1-8 characters of a-z 0-9 _) is one more block, at a fresh slot, that fields point at with
 #   `obj:NAME` or `obj:NAME+OFF`: an object one level down, a node that points back at its head. A name no field or register uses is an error.
+# - `rest=KIND` gives KIND (not bytes:) to every word of its block that no field: names.
 # - `field:+OFFSET=KIND` belongs to the `reg:`, `global:` or `obj:` word before it (a field before any of
 #   them is an error). OFFSET is 4-aligned and inside that slot. `ptr` fills the word with a pointer-closed arena slot;
 #   `int:L..H` fills an integer in the range (span at most 65535); `word:VALUE` writes that literal 32-bit word, the same in
