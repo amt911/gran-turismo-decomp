@@ -495,33 +495,6 @@ void func_088EC13C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // floats in the frame (a1 = the frame), and the object's three floats (+0, +4, +8) get them. Otherwise the three words are zeroed.
 // Returns the object.
 void func_089176EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; G[2] = word(rt, G[5] + 4u); G[5] = frame.at(0u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x58u); call_here(rt, ctx, G[3]); ctx.fpr[1] = float_at(rt, frame.at(4u)); ctx.fpr[2] = float_at(rt, frame.at(8u)); ctx.fpr[0] = float_at(rt, frame.at(0u)); put_float(rt, G[16] + 4u, ctx.fpr[1]); put_float(rt, G[16], ctx.fpr[0]); put_float(rt, G[16] + 8u, ctx.fpr[2]); } else { put(rt, G[16], 0u); put(rt, G[16] + 4u, 0u); put(rt, G[16] + 8u, 0u); } G[2] = G[16]; } G[16] = s0; }
-// 0x08947AD8 (a0 = the object, leaf): f0 = min(1.0, b / ((s * k) / (c + (s * k + c)))), where s = (the float at +0x57C + the float at
-// +0x580) * (the signed half at +0x58E), k = 0x38DBC304, c = the float at 0x08CF2EA4 and b = the float at +0x534. The object's part is
-// the word at +8, left in v1.
-void func_08947AD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 part = word(rt, ctx.gpr[4] + 8u);
-    ctx.gpr[3] = part;
-    ctx.gpr[2] = sext(load16(part + 0x58Eu), 16u);
-    const float scale = static_cast<float>(static_cast<std::int32_t>(ctx.gpr[2]));
-    const float sum = float_at(rt, part + 0x57Cu) + float_at(rt, part + 0x580u);
-    const float k = std::bit_cast<float>(0x38DBC304u);
-    const float c = float_at(rt, 0x08CF2EA4u);
-    const float product = sum * scale * k;
-    const float sum_with_c = product + c;
-    const float denominator = c + sum_with_c;
-    float ratio = float_at(rt, part + 0x534u) / (product / denominator);
-    if (1.0f < ratio) ratio = 1.0f;
-    // the registers the asm leaves behind
-    ctx.gpr[2] = 0x08CF0000u;
-    ctx.gpr[1] = 0x38DBC304u;
-    ctx.fpr[1] = k;
-    ctx.fpr[2] = sum_with_c;
-    ctx.fpr[3] = denominator;
-    ctx.fpr[4] = 1.0f;
-    ctx.fpr[5] = float_at(rt, part + 0x534u);
-    ctx.gpr[1] = 0x3F800000u;
-    ctx.fpr[0] = ratio;
-}
 // 0x089B5D48 (a0 = the object, a1 = a limit): follows the object's chain from the word at +0x124 then +0xF4. For each object whose word
 // +0xE0 lacks bit 0x1000 the count (from 0) is checked against the limit: at the limit it stops, otherwise it counts and calls
 // 0x08968A38(object), whose non-zero result is the next object. Returns the last object (0 when the chain is empty).
@@ -930,7 +903,6 @@ HOT192(0x088E5C1Cu, func_088E5C1C, Word);
 // HOT192(0x088EABC8u, func_088EABC8, Word);  // no comparable synthetic case yet
 // HOT192(0x088EC13Cu, func_088EC13C, Word);  // no comparable synthetic case yet
 // HOT192(0x089176ECu, func_089176EC, Word);  // no comparable synthetic case yet
-HOT192(0x08947AD8u, func_08947AD8, Float);
 HOT192(0x089B5D48u, func_089B5D48, Word);
 HOT192(0x089C1A1Cu, func_089C1A1C, Word);
 // HOT192(0x089C66F4u, func_089C66F4, Word);  // no comparable synthetic case yet

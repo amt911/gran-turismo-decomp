@@ -105,17 +105,6 @@ void store_record_byte(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 // --- functions ----------------------------------------------------------------------------------------------------
 
-// 0x089833AC (a0 = object): f0 = (float at +0xA0 + 21.0) * float at +0xC0; at = 0x41A80000 (21.0), f1 = 21.0, f2 = scale.
-void func_089833AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float base = float_at(rt, self + 0xA0u);
-    const float scale = float_at(rt, self + 0xC0u);
-    ctx.gpr[1] = 0x41A80000u;
-    ctx.fpr[1] = 21.0f;
-    ctx.fpr[2] = scale;
-    ctx.fpr[0] = psp_mul(base + 21.0f, scale);
-}
-
 // 0x08A4D2D4: 0x08A50758(word(a0 + 0x78)).
 void func_08A4D2D4(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x08A50758u, 0x78u); }
 // func_08A4D2D4 with other constants:
@@ -213,7 +202,6 @@ void func_08A66AD0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1607::name, gt::ReturnKind::kind)
-NEWM(0x089833ACu, func_089833AC, Float);
 NEWM(0x08A4D2D4u, func_08A4D2D4, Word);
 NEWM(0x0885E2D4u, func_0885E2D4, Word);
 NEWM(0x08AD609Cu, func_08AD609C, Word);

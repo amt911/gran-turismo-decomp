@@ -89,8 +89,6 @@ void func_08B09944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_08B09954(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4] + 0u) + 0x30u; G[6] = 0x7Fu; jump(ctx, 0x08B7C830u); }
 void func_08B09964(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4] + 0u) + 0xB0u; G[6] = 0x2u; jump(ctx, 0x08B7C830u); }
 void func_088728B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = G[4] + 0xCu; G[4] = word(rt, G[4] + 0x5Cu); jump(ctx, 0x08872834u); }
-// func_08875860 with other constants:
-void func_08985DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[6] = G[5]; G[5] = 0x08CA38E0u; jump(ctx, 0x089EC820u); }
 void func_08887094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     element_8(rt, ctx, 8u);
 }
@@ -160,7 +158,6 @@ void func_0892B7D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = byte_at(rt, self + 4u) ^ 1u;
     set_byte(rt, self + 4u, ctx.gpr[2]);
 }
-void func_08955324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[4] + 8u); G[2] = word(rt, G[5] + 1680u); G[3] = word(rt, G[5] + 0x694u); }
 void func_08938EF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 8u); G[5] <<= 4; G[2] += G[5]; }
 // func_08938EF0 with other constants:
 void func_08909C74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 52u); G[5] <<= 4; G[2] += G[5]; }
@@ -307,7 +304,6 @@ HOT168(0x08B09944u, func_08B09944, Word);
 HOT168(0x08B09954u, func_08B09954, Word);
 HOT168(0x08B09964u, func_08B09964, Word);
 // HOT168(0x088728B0u, func_088728B0, Word);  // no comparable synthetic case yet
-HOT168(0x08985DD4u, func_08985DD4, Word);
 HOT168(0x08887094u, func_08887094, Word);
 HOT168(0x088884C4u, func_088884C4, Word);
 // HOT168(0x088A5CC0u, func_088A5CC0, Word);  // no comparable synthetic case yet
@@ -339,7 +335,6 @@ HOT168(0x0892A7E0u, func_0892A7E0, Word);
 HOT168(0x08A76734u, func_08A76734, Word);
 HOT168(0x08A76754u, func_08A76754, Word);
 HOT168(0x0892B7D0u, func_0892B7D0, Word);
-HOT168(0x08955324u, func_08955324, DoubleWord);
 HOT168(0x08938EF0u, func_08938EF0, Word);
 HOT168(0x08909C74u, func_08909C74, Word);
 HOT168(0x089401FCu, func_089401FC, Word);

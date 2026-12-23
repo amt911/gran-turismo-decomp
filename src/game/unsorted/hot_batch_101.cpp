@@ -99,19 +99,6 @@ void func_088E43C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, 0x08CE9C54u, ctx.gpr[4]);
 }
 
-// func_08965DDC(object = a0, value = a1): the low four bits of object[0xE0] become the low four bits of ((a1 & 0xFF) | (object[0xE0] & 0xE)); v0 = the new word, v1 = old & 0xE, a1 = the or'ed value.
-void func_08965DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t old = word(rt, object + 0xE0u);
-    const std::uint32_t kept = old & 0xEu;
-    const std::uint32_t merged = (ctx.gpr[5] & 0xFFu) | kept;
-    const std::uint32_t result = insert_bits(old, merged, 0u, 4u);
-    ctx.gpr[3] = kept;
-    ctx.gpr[5] = merged;
-    ctx.gpr[2] = result;
-    put(rt, object + 0xE0u, result);
-}
-
 // func_0885E778(object = a0): the same with 1: block[0x9C] = 1. v0 = 1, v1 = object[0].
 void func_0885E778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t block = word(rt, ctx.gpr[4]);
@@ -899,7 +886,6 @@ HOT101(0x088693C4u, func_088693C4, Word);
 HOT101(0x0887BD88u, func_0887BD88, Word);
 HOT101(0x088E43C0u, func_088E43C0, Word);
 // HOT101(0x0891FEF0u, func_0891FEF0, Word);  // HOT101: writes memory but no compared case changed it (5 cases: the word was already -1)
-HOT101(0x08965DDCu, func_08965DDC, Word);
 // HOT101(0x0885E788u, func_0885E788, Word);  // HOT101: writes memory but no compared case changed it (4 cases: the byte was already zero)
 HOT101(0x0885E778u, func_0885E778, Word);
 HOT101(0x08B54F24u, func_08B54F24, Word);

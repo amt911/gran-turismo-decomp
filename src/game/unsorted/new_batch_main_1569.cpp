@@ -368,22 +368,6 @@ void func_088FBC40(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// func_0893ECA4(this) must answer non-zero; then the float at (word +8)->+0x77C times 8 plus 0.5, truncated toward zero.
-void func_08940154(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 ok = call(rt, ctx, 0x0893ECA4u, {self});
-    u32 result = 0u;
-    if (ok != 0u) {
-        const float scale = std::bit_cast<float>(0x41000000u);  // 8.0f
-        const float bias = std::bit_cast<float>(0x3F000000u);   // 0.5f
-        const float value = float_at(rt, word(rt, self + 8u) + 0x77Cu);
-        result = trunc_w_s(psp_mul(value, scale) + bias);
-    }
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-
 // Two-word range at this: func_08C24F04(first, second, sp); then the byte count (end - begin, rounded down to words)
 // goes to func_08A5BC54 with a 4-byte alignment when begin is non-null.
 
@@ -477,7 +461,6 @@ NEW1569(0x08B401DCu, func_08B401DC, Word);
 NEW1569(0x088A75A0u, func_088A75A0, Word);
 NEW1569(0x088DB1B0u, func_088DB1B0, Word);
 NEW1569(0x088FBC40u, func_088FBC40, Word);
-NEW1569(0x08940154u, func_08940154, Word);
 NEW1569(0x08AA274Cu, func_08AA274C, Word);
 NEW1569(0x08AA27FCu, func_08AA27FC, Word);
 NEW1569(0x08AC29DCu, func_08AC29DC, Word);

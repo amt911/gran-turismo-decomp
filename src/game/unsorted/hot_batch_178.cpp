@@ -392,8 +392,6 @@ void func_08958940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 void func_08961374(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4]); for (;;) { if (G[3] == G[4]) return; G[2] = word(rt, G[3] + 8u); if (G[5] == G[2]) { G[5] = G[3]; jump(ctx, 0x08BDFFD0u); return; } G[3] = word(rt, G[3]); } }
-void func_0897E39C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[1] = float_at(rt, G[4] + 0x20Cu); G[1] = 0x3F666666u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[2] = float_at(rt, G[4] + 0x208u); ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[0]); G[2] = ctx.fpr[1] < ctx.fpr[2] ? 1u : 0u; }
-void func_0897E3D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x089BD4DCu); G[4] = G[2]; G[5] = 0u; } if (G[2] == 0u) return; jump(ctx, 0x089A2BF8u); }
 // Decrements the count at a0+0x4BC by a1 while the flag byte at a0+0x4C0 is set; clears both when the
 // count reaches zero. Returns 1 when the count was decremented, else 0.
 void func_0898D8A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1004,8 +1002,6 @@ HOT178(0x08941750u, func_08941750, Word);
 HOT178(0x08944388u, func_08944388, Word);
 HOT178(0x08958940u, func_08958940, Float);
 // HOT178(0x08961374u, func_08961374, Word);  // no comparable synthetic case yet
-HOT178(0x0897E39Cu, func_0897E39C, Word);
-HOT178(0x0897E3D0u, func_0897E3D0, Word);
 HOT178(0x0898D8A0u, func_0898D8A0, Word);
 HOT178(0x089BAC4Cu, func_089BAC4C, Word);
 HOT178(0x089BB23Cu, func_089BB23C, Word);

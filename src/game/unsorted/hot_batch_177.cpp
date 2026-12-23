@@ -291,7 +291,6 @@ void func_08930140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x089364ACu, {found, self, 0u});
 }
-void func_08977760(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] += 0x19Cu; G[5] = 0u; G[3] = 0u; G[6] = 4u; do { G[2] = word(rt, G[4]); G[3] += 1u; G[4] += 4u; G[2] = G[2] != 0u ? 1u : 0u; G[5] += G[2]; } while (G[3] != G[6]); G[2] = G[5]; }
 // 0x0898D9E8: adds a3 to the accumulator at a1, subtracting a2 once when the sum is not below a2 and clamping
 // a negative result by adding a2; v0 = 1 when the sum was below a2, 0 otherwise.
 void func_0898D9E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -650,7 +649,6 @@ HOT177(0x089116A0u, func_089116A0, Word);
 HOT177(0x089280F4u, func_089280F4, Float);
 HOT177(0x08930110u, func_08930110, Word);
 HOT177(0x08930140u, func_08930140, Word);
-HOT177(0x08977760u, func_08977760, Word);
 HOT177(0x0898D9E8u, func_0898D9E8, Word);
 HOT177(0x0899D0D0u, func_0899D0D0, Word);
 HOT177(0x089BA9B4u, func_089BA9B4, Word);

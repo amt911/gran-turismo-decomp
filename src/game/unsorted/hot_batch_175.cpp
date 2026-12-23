@@ -334,7 +334,6 @@ void func_0892A92C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = 0xFFFFE000u;
     ctx.gpr[2] = rounded;
 }
-void func_0895EDD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[1] = 0x40C90FDBu; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[14] = psp_mul(ctx.fpr[14], ctx.fpr[0]); ctx.fpr[13] = psp_mul(ctx.fpr[13], ctx.fpr[13]); ctx.fpr[12] = psp_mul(ctx.fpr[14], ctx.fpr[12]); ctx.fpr[14] = psp_mul(ctx.fpr[14], ctx.fpr[12]); ctx.fpr[13] = ctx.fpr[14] / ctx.fpr[13]; put(rt, G[5], bits_of(ctx.fpr[14])); put(rt, G[4], bits_of(ctx.fpr[13])); }
 void func_0896147C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -674,7 +673,6 @@ HOT175(0x0891A9B4u, func_0891A9B4, Word);
 HOT175(0x0891A9E0u, func_0891A9E0, Word);
 HOT175(0x089281B8u, func_089281B8, Word);
 HOT175(0x0892A92Cu, func_0892A92C, Word);
-HOT175(0x0895EDD8u, func_0895EDD8, Word);
 HOT175(0x0896147Cu, func_0896147C, Word);
 HOT175(0x089CDFC4u, func_089CDFC4, Word);
 HOT175(0x089E6B00u, func_089E6B00, Word);

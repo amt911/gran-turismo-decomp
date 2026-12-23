@@ -478,7 +478,6 @@ void func_089479EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.fpr[0] = psp_mul(factor, ctx.fpr[12]);
 }
-void func_08957AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0xCu); ctx.fpr[1] = ctx.fpr[12]; ctx.fpr[0] = 0.0f; ctx.fpr[12] = float_at(rt, G[2] + 0x1410u); const bool low = ctx.fpr[1] <= ctx.fpr[12]; ctx.fpr[2] = float_at(rt, G[2] + 0x1414u); if (low) return; const bool high = ctx.fpr[2] <= ctx.fpr[1]; G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; ctx.fpr[2] = ctx.fpr[2] - ctx.fpr[12]; ctx.fpr[12] = ctx.fpr[1] - ctx.fpr[12]; if (high) return; ctx.fpr[0] = ctx.fpr[12] / ctx.fpr[2]; }
 void func_089B4D94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CCB198u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CCB3D4u; G[4] += 0x22Cu; put(rt, G[16] + 0x38u, G[2]); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x089E2430u); }
 void func_089DA90C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1833,7 +1832,6 @@ HOT182(0x089383E4u, func_089383E4, Word);
 HOT182(0x08939370u, func_08939370, Word);
 HOT182(0x0893B9C8u, func_0893B9C8, Word);
 HOT182(0x089479ECu, func_089479EC, Float);
-HOT182(0x08957AD4u, func_08957AD4, Float);
 // HOT182(0x089B4D94u, func_089B4D94, Word);  // no comparable synthetic case yet
 HOT182(0x089DA90Cu, func_089DA90C, Word);
 HOT182(0x08C0810Cu, func_08C0810C, Word);

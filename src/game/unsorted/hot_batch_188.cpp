@@ -162,36 +162,6 @@ void func_088FDFE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x088FE308: calls 0x08B344E0(block) with block = a0 + 0x10, clears the byte at +0xB, calls 0x0896275C(word(a0) + 0x10), then
 // 0x08B36018(word(a0) + 0x44, 0, 0x20); tail-calls 0x08B3457C(block).
 void func_088FE308(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x10u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[16]); store8(G[16] + 0xBu, 0u); G[4] += 0x10u; call_here(rt, ctx, 0x0896275Cu); G[4] = word(rt, G[16]); G[5] = 0u; G[6] = 0x20u; G[4] += 0x44u; call_here(rt, ctx, 0x08B36018u); G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B3457Cu); }
-// 0x0897767C: if the byte at a0+0x1B4 is 0, calls 0x08977260(a0); when the object it returns has a nonzero byte at +0x6E,
-// tail-calls the method at its vtable's +0x16C with a0 = object and f12 = f12 at entry. Otherwise returns (v0 = the byte or the byte at +0x6E).
-void func_0897767C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}, {52u, 0x10u}});
-        const u32 self = G[4];
-        const u32 flag = load8(self + 0x1B4u);
-        G[2] = flag;
-        ctx.fpr[20] = ctx.fpr[12];
-        if (flag == 0u) {
-            call_here(rt, ctx, 0x08977260u);
-            const u32 object = G[2];
-            const u32 enabled = load8(object + 0x6Eu);
-            G[3] = object;
-            G[2] = enabled;
-            ctx.fpr[12] = ctx.fpr[20];
-            G[4] = object;
-            if (enabled != 0u) {
-                const u32 vtable = word(rt, object);
-                G[2] = vtable;
-                target = word(rt, vtable + 0x16Cu);
-                tail = true;
-            }
-        }
-    }
-    if (tail) jump(ctx, target);
-}
 void func_0899E2A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CCB5F8u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CCB850u; put(rt, G[16] + 0x38u, G[2]); G[4] += 0x16Cu; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x168u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x164u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x160u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x089A29E4u); }
 // 0x089C6A58 (a0 = object): the object's word 0 becomes the vtable 0x08CCD338. When its pointer at +0x240 is set and is neither
 // the object's end pointer (+0x4D0, kept in a1 as the asm does) nor zero, the function at the first word of that pointer is called
@@ -761,7 +731,6 @@ void func_08C75524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT188(0x088F8DB4u, func_088F8DB4, Word);
 HOT188(0x088FDFE0u, func_088FDFE0, Word);
 // HOT188(0x088FE308u, func_088FE308, Word);  // no comparable synthetic case yet
-HOT188(0x0897767Cu, func_0897767C, Word);
 // HOT188(0x0899E2A8u, func_0899E2A8, Word);  // no comparable synthetic case yet
 // HOT188(0x089C6A58u, func_089C6A58, Word);  // no comparable synthetic case yet
 HOT188(0x089CE09Cu, func_089CE09C, Word);

@@ -321,49 +321,6 @@ void func_08A4163C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Fills a scratch pair (frame +0 / +4) through 0x08A40E90; the object at +0 (0x08A5BB7C when it is null) is passed with the
 // scratch to 0x08A416BC; the scratch is copied into a0 (0x08A5BAD8) when they differ, and both are released (0x08A5B9EC).
 void func_08A417A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = frame.at(0u); G[17] = frame.at(4u); call_here(rt, ctx, 0x08A40E90u); G[4] = 0x08CADBFCu; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[17]; G[5] = G[16]; call_here(rt, ctx, 0x08A416BCu); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Loops over the rows of the object at a0: the count is the result of its virtual at +0x1C8 (called with a0 = object), and
-// row i (0x30 bytes each, from the table at +0xA8) gets the floats of a1 at +0x20 and +0x24. Returns 0.
-void func_08974618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    u32 index = 0u;
-    u32 offset = 0u;
-    for (;;) {
-        const u32 vtable = word(rt, object);
-        ctx.gpr[4] = object;
-        call_here(rt, ctx, word(rt, vtable + 0x1C8u));
-        const bool more = static_cast<s32>(index) < static_cast<s32>(ctx.gpr[2]);
-        ++index;
-        ctx.gpr[2] = more ? 1u : 0u;
-        if (!more) break;
-        const u32 row = offset + word(rt, object + 0xA8u);
-        put_float(rt, row + 0x20u, float_at(rt, source));
-        offset += 0x30u;
-        put_float(rt, row + 0x24u, float_at(rt, source + 4u));
-    }
-}
-// As 0x08974618, with the floats stored at row +0x28 and +0x2C. Returns 0.
-void func_08974698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    u32 index = 0u;
-    u32 offset = 0u;
-    for (;;) {
-        const u32 vtable = word(rt, object);
-        ctx.gpr[4] = object;
-        call_here(rt, ctx, word(rt, vtable + 0x1C8u));
-        const bool more = static_cast<s32>(index) < static_cast<s32>(ctx.gpr[2]);
-        ++index;
-        ctx.gpr[2] = more ? 1u : 0u;
-        if (!more) break;
-        const u32 row = offset + word(rt, object + 0xA8u);
-        put_float(rt, row + 0x28u, float_at(rt, source));
-        offset += 0x30u;
-        put_float(rt, row + 0x2Cu, float_at(rt, source + 4u));
-    }
-}
 // Fills a scratch pair (frame +0 / +4) through 0x089FDB7C; the object at +0 (0x08A5BB7C when it is null) gives its field +0x14 to
 // 0x08A85B1C on the scratch; the scratch is copied into a0 (0x08A5BAD8) when they differ, and both are released (0x08A5B9EC).
 void func_089FDC8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = frame.at(0u); G[17] = frame.at(4u); call_here(rt, ctx, 0x089FDB7Cu); G[4] = 0x08CA8818u; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[5] = word(rt, G[16] + 0x14u); G[4] = G[17]; call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -551,52 +508,6 @@ void func_08934120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = answer;
     ctx.gpr[3] = answer;
-}
-// Reads the signed byte at a1 + 4 as a kind and maps it to a mode (2 -> 2; 0 -> 0; 3 -> 3; 4 -> 4; other -> 1), calls
-// 0x089525D4(a0, mode), then stores the byte at a1 + 0xD into the byte at [a0 + 8] + 0xB. Answers that byte.
-void func_0894052C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const s32 kind = static_cast<std::int8_t>(load8(arg + 4u));
-    u32 mode = 1u;
-    if (kind == 2) {
-        mode = 2u;
-    } else if (kind < 3) {
-        mode = kind == 0 ? 0u : 1u;
-    } else if (kind == 3) {
-        mode = 3u;
-    } else if (kind == 4) {
-        mode = 4u;
-    }
-    const u32 target = word(rt, self + 8u);
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = mode;
-    call_here(rt, ctx, 0x089525D4u);
-    const u32 value = load8(arg + 0xDu);
-    ctx.gpr[2] = value;
-    store8(target + 0xBu, value);
-}
-// Float answer: the 0x08949D40(a0) float scales the byte record at [a0 + 8] + 0x5F8 (clamped to 1 when 0x0895BBB4(table) is nonzero)
-// indexed into the table at [a0 + 0xC] + 0x270 (word +0x58 of entry n), and the product is clamped to 0 when not positive.
-void func_0894A0DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 table = word(rt, self + 0xCu) + 0x270u;
-    ctx.gpr[4] = self;
-    call_here(rt, ctx, 0x08949D40u);
-    const float scale = ctx.fpr[0];
-    const u32 record = word(rt, self + 8u);
-    u32 index = load8(record + 0x5F8u);
-    ctx.gpr[4] = table;
-    call_here(rt, ctx, 0x0895BBB4u);
-    if (ctx.gpr[2] != 0u && index > 1u) index = 1u;
-    const u32 address = table + (index << 2);
-    float value = scale * float_at(rt, address + 0x58u);
-    if (value <= 0.0f) value = 0.0f;
-    ctx.gpr[2] = address;
-    ctx.fpr[0] = value;
-    ctx.fpr[1] = 0.0f;
 }
 // Calls the virtual +0x19C (with the object itself) of every object on the list at [a0 + 0x84] (linked through +0x54). Then the virtual
 // +0x1A4 of a0 answers: nonzero stores the word at +0x88 into +0x9C, zero stores the word at +0x84; the answer is the stored word.
@@ -981,8 +892,6 @@ HOT197(0x08ADE4ACu, func_08ADE4AC, Word);
 // HOT197(0x08A86748u, func_08A86748, Word);  // no comparable synthetic case yet
 // HOT197(0x08A4163Cu, func_08A4163C, Word);  // no comparable synthetic case yet
 // HOT197(0x08A417A4u, func_08A417A4, Word);  // no comparable synthetic case yet
-HOT197(0x08974618u, func_08974618, Word);
-HOT197(0x08974698u, func_08974698, Word);
 // HOT197(0x089FDC8Cu, func_089FDC8C, Word);  // no comparable synthetic case yet
 // HOT197(0x08A39C4Cu, func_08A39C4C, Word);  // no comparable synthetic case yet
 // HOT197(0x08864A74u, func_08864A74, Word);  // no comparable synthetic case yet
@@ -997,8 +906,6 @@ HOT197(0x088F6678u, func_088F6678, Word);
 HOT197(0x088F8804u, func_088F8804, Word);
 // HOT197(0x08918068u, func_08918068, Word);  // no comparable synthetic case yet
 HOT197(0x08934120u, func_08934120, Word);
-HOT197(0x0894052Cu, func_0894052C, Word);
-HOT197(0x0894A0DCu, func_0894A0DC, Float);
 // HOT197(0x08991E44u, func_08991E44, Word);  // no comparable synthetic case yet
 // HOT197(0x089B22A4u, func_089B22A4, Word);  // no comparable synthetic case yet
 // HOT197(0x089C3A14u, func_089C3A14, Word);  // no comparable synthetic case yet

@@ -115,37 +115,6 @@ void func_08A71C1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = mask & value;
 }
 
-// The state byte at +0x778 of the object `*(a0 + 8)` points to, from its float +0x6C4 against two thresholds of the
-// table at 0x08CF334C (+0x70: 4, +0x38: 2, else 0); byte +0x779 cleared and the state's 28-byte table row (0x08CF334C +
-// 28 * state) copied: words +8, +0xC, +0x14, +0x18 to +0x77C..+0x788.
-void func_08954AEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kTable = 0x08CF334Cu;
-    const std::uint32_t object = word(rt, ctx.gpr[4] + 8u);
-    const std::uint32_t out = object + 0x778u;
-    const float value = float_at(rt, object + 0x6C4u);
-    ctx.fpr[1] = value;
-    if (float_at(rt, kTable + 0x70u) <= value) {
-        rt.memory().store8(out, 4u);
-    } else if (float_at(rt, kTable + 0x38u) <= value) {
-        rt.memory().store8(out, 2u);
-    } else {
-        rt.memory().store8(out, 0u);
-    }
-    const std::uint32_t state = rt.memory().load8(out);
-    rt.memory().store8(out + 1u, 0u);
-    const std::uint32_t row = (state << 5u) - (state << 2u) + kTable;
-    put(rt, out + 0x4u, word(rt, row + 0x8u));
-    put(rt, out + 0x8u, word(rt, row + 0xCu));
-    put(rt, out + 0xCu, word(rt, row + 0x14u));
-    put(rt, out + 0x10u, word(rt, row + 0x18u));
-    ctx.fpr[0] = float_at(rt, row + 0x14u);
-    ctx.fpr[1] = float_at(rt, row + 0x18u);
-    ctx.gpr[2] = row;
-    ctx.gpr[3] = state << 2u;
-    ctx.gpr[4] = kTable;
-    ctx.gpr[5] = out;
-}
-
 // Reads 4 bytes through the stream's virtual slot 0x110 (self, &local, 4) and stores them in *a1 as a big-endian word
 // (zero first, as the original). Two functions with this exact body: 0x08AA1B84 and 0x08AA1C2C.
 void read_big_endian_word(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -718,7 +687,6 @@ HOT135(0x0889605Cu, func_0889605C, Word);
 HOT135(0x08C24C50u, func_08C24C50, Word);
 HOT135(0x08C31354u, func_08C31354, Word);
 HOT135(0x08A71C1Cu, func_08A71C1C, Word);
-HOT135(0x08954AECu, func_08954AEC, Void);
 HOT135(0x08AA1B84u, read_big_endian_word, Word);
 HOT135(0x08AA9288u, func_08AA9288, Void);
 HOT135(0x08AA91F8u, func_08AA91F8, Void);

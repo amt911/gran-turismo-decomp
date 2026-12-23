@@ -31,41 +31,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return result.v0;
 }
 
-void func_089795AC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = frame.at(0x14u);
-    const u32 result = frame.at(0x00u);
-    const u32 list = frame.at(0x28u);
-    call(rt, ctx, 0x08978000u, {source});  // a1 is the caller's Ref holder
-    const u32 holder = word(rt, source);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2F94u});
-    call(rt, ctx, 0x089772F4u, {holder, frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u), frame.at(0x24u)});
-    call(rt, ctx, 0x08A98C1Cu, {list, 4u});
-
-    for (u32 index = 0u; index < 4u; ++index) {
-        const u32 object = word(rt, list);
-        const float number = float_at(rt, frame.at(0x18u + index * 4u));
-        const u32 value = frame.at(0x10u - index * 4u);
-        const u32 slot = word(rt, object + 0x14u) + index * 4u;
-        call(rt, ctx, 0x08A87EECu, {value}, {number});
-        const u32 data = word(rt, value);
-        ctx.gpr[5] = data;
-        if (slot != value) call(rt, ctx, 0x08A5BAD8u, {slot, data});
-        call(rt, ctx, 0x08A5B9ECu, {value});
-    }
-
-    call(rt, ctx, 0x08A983E8u, {result, list});
-    const u32 data = word(rt, result);
-    ctx.gpr[5] = data;
-    if (out != result) call(rt, ctx, 0x08A5BAD8u, {out, data});
-    call(rt, ctx, 0x08A5B9ECu, {result});
-    call(rt, ctx, 0x08A5B9ECu, {list});
-    call(rt, ctx, 0x08A5B9ECu, {source});
-}
-
 } // namespace
 } // namespace big_089795AC
 } // namespace gt::game
 
-GT_DECOMP(0x089795ACu, gt::game::big_089795AC::func_089795AC, gt::ReturnKind::Word);

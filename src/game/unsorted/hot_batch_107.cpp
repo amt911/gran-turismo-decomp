@@ -319,15 +319,6 @@ void func_08C4ACD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[3] = psp_mul(ctx.fpr[3], ctx.fpr[0]);
     put_float(rt, v + 8u, ctx.fpr[3]);
 }
-// func_0894F1A0(i) -> the float table at 0x08CF2F2C, entry i - 1 (entry 9 when i - 1 is not below 10).
-void func_0894F1A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t index = ctx.gpr[4] - 1u;
-    ctx.gpr[3] = index < 10u ? 1u : 0u;
-    if (ctx.gpr[3] == 0u) index = 9u;
-    ctx.gpr[2] = 0x08CF2F2Cu;
-    ctx.gpr[4] = (index << 2) + 0x08CF2F2Cu;
-    ctx.set_fpr_bits(0u, word(rt, ctx.gpr[4]));
-}
 // func_08BBBE68(to, from): copies four floats.
 void func_08BBBE68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     for (std::uint32_t i = 0u; i < 4u; ++i) {
@@ -541,7 +532,6 @@ HOT107(0x08BBBECCu, func_08BBBECC, Word);
 HOT107(0x08AF2724u, func_08AF2724, Word);
 HOT107(0x088CEFE8u, func_088CEFE8, Float);
 HOT107(0x08C4ACD0u, func_08C4ACD0, Word);
-HOT107(0x0894F1A0u, func_0894F1A0, Float);
 HOT107(0x08BBBE68u, func_08BBBE68, Word);
 HOT107(0x08BAE364u, func_08BAE364, Word);
 // HOT107(0x08AD58D8u, func_08AD58D8, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

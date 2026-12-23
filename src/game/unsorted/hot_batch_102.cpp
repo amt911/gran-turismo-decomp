@@ -505,107 +505,6 @@ void func_089594D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = lui_of(0x08CF3564u);
 }
 
-// func_0895871C(): the same kind of byte-to-float conversion for the block at 0x08CDE1D8: float 0x08CF34D0 = byte[0] * 0.1f; with n = byte[3] > 0: for i below n, float 0x08CF34D4 + 4i = (float)byte[0x08CDE1DC + i] * the float 0x3E8E38E4 and float 0x08CF34F4 + 4i = (float)byte[0x08CDE1E4 + i] / (float)byte[1]; then func_08946734(0x08CF3514, n, 0x08CF34D4, 0x08CF34F4, 0, 0) and the floats at 0x08CF34D0 + 0x50..0x6C come from the bytes at 0x08CDE1D8 + 0x14.. (signed 0x15 / 0x19 divided by 100.0f; +0x14 and +0x16 times 0x3E8E38E4; +0x17, +0x18, +0x1A and +0x1B times the float 0x3AE4C388). v0 = 0x08CF34D0.
-// Branches the routes do not take (checked against the asm by hand): a zero count byte at 0x08CDE1DB (no table loop).
-void func_0895871C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const auto as_float = [](std::uint32_t integer) { return static_cast<float>(static_cast<std::int32_t>(integer)); };
-    const float tenth = std::bit_cast<float>(0x3DCCCCCDu);
-    const float ninth = std::bit_cast<float>(0x3E8E38E4u);
-    const float small = std::bit_cast<float>(0x3AE4C388u);
-    const std::uint32_t base = 0x08CDE1D8u;
-    put_float(rt, 0x08CF34D0u, as_float(byte_u(rt, base)) * tenth);
-    const std::uint32_t count = byte_u(rt, base + 3u);
-    const float divisor = as_float(byte_u(rt, base + 1u));
-    if (signed_of(count) > 0) {
-        for (std::uint32_t i = 0u; i < count; ++i) {
-            const std::uint32_t a = byte_u(rt, 0x08CDE1E4u + i), b = byte_u(rt, 0x08CDE1E4u + i - 8u);
-            put_float(rt, 0x08CF34D4u + 4u * i, as_float(b) * ninth);
-            put_float(rt, 0x08CF34F4u + 4u * i, as_float(a) / divisor);
-        }
-    }
-    ctx.gpr[5] = count;
-    (void)call_set(rt, ctx, 0x08946734u, {0x08CF3514u, count, 0x08CF34D4u, 0x08CF34F4u, 0u, 0u});
-    const float f9 = as_float(sext8(byte_u(rt, base + 0x15u))) / 100.0f;
-    const float f10 = as_float(sext8(byte_u(rt, base + 0x19u))) / 100.0f;
-    const float f3 = as_float(byte_u(rt, base + 0x14u));
-    const float f4 = as_float(byte_u(rt, base + 0x18u));
-    const float f5 = as_float(byte_u(rt, base + 0x16u));
-    const float f6 = as_float(byte_u(rt, base + 0x1Au));
-    const float f7 = as_float(byte_u(rt, base + 0x17u));
-    const float f2 = as_float(byte_u(rt, base + 0x1Bu));
-    const std::uint32_t out = 0x08CF34D0u;
-    put_float(rt, out + 0x6Cu, f2 * small);
-    put_float(rt, out + 0x50u, f3 * ninth);
-    put_float(rt, out + 0x54u, f4 * ninth);
-    put_float(rt, out + 0x58u, f9);
-    put_float(rt, out + 0x5Cu, f10);
-    put_float(rt, out + 0x60u, f5 * small);
-    put_float(rt, out + 0x64u, f6 * small);
-    put_float(rt, out + 0x68u, f7 * small);
-    ctx.gpr[2] = out;
-}
-
-// func_089572C4(object = a0): s0 = object[8] (a state block), s2 = object[0xC] (a table block), s3 = object[0] + 0x37C. func_0895549C(object); dot = s0[0x6CC] * s0[0x34] + s0[0x6D0] * s0[0x38] + s0[0x6D4] * s0[0x3C], x = s0[0x6C4]; s0[0x680] = s0[0x67C]; f22 = 1 - s0[0x67C]; f21 = func_08B4A430(dot, x) (float arguments f12 / f13); f20 = x * x * (s3[4] + (1 - s3[4]) * f22) * s2[0x1400], times func_08954AB8(object) when byte s2[0x52] is 8, negated when x >= 0 -> s0[0x684]. g = s3[8] + f22 * (1 - s3[8]); with f21 made positive: above 0.17435 the factor is 0, between 0.0869 and 0.17435 the linear ramp (0.17435 - f21) / 0.0869, else 1; s0[0x688 + 4i] = g * x * x * factor * s2[0x1404 + 4i] for i = 0, 1; tail jump func_089582AC(object).
-// Branches the routes do not take (checked against the asm by hand): byte s2[0x52] == 8 (the extra factor from func_08954AB8) and a negative x (the negation was applied in every compared case).
-void func_089572C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x40u);
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t s0 = word(rt, object + 8u), s2 = word(rt, object + 0xCu), s3 = word(rt, object) + 0x37Cu;
-    const float one = 1.0f;
-    (void)call_set(rt, ctx, 0x0895549Cu, {object});
-    float f12 = psp_mul(float_at(rt, s0 + 0x6CCu), float_at(rt, s0 + 0x34u));
-    float f1 = psp_mul(float_at(rt, s0 + 0x6D0u), float_at(rt, s0 + 0x38u));
-    float f2 = float_at(rt, s0 + 0x6D4u);
-    const float f4 = float_at(rt, s0 + 0x3Cu);
-    const float f13 = float_at(rt, s0 + 0x6C4u);
-    const float f3 = float_at(rt, s0 + 0x67Cu);
-    f12 = f12 + f1;
-    f2 = psp_mul(f2, f4);
-    put_float(rt, s0 + 0x680u, f3);
-    const float f24 = psp_mul(f13, f13);
-    f12 = f12 + f2;
-    const float f22 = one - f3;
-    float f21 = call_setf(rt, ctx, 0x08B4A430u, {}, {f12, f13}).f0;
-    f1 = float_at(rt, s3 + 4u);
-    f2 = float_at(rt, s2 + 0x1400u);
-    float f0 = one - f1;
-    const std::uint32_t kind = byte_u(rt, s2 + 0x52u);
-    f0 = psp_mul(f0, f22);
-    f1 = f1 + f0;
-    f1 = psp_mul(f24, f1);
-    float f20 = psp_mul(f1, f2);
-    if (kind == 8u) {
-        f0 = call_setf(rt, ctx, 0x08954AB8u, {object}, {}).f0;
-        f20 = psp_mul(f20, f0);
-    }
-    f0 = float_at(rt, s0 + 0x6C4u);
-    f2 = 0.0f;
-    if (f2 <= f0) f20 = -f20;
-    put_float(rt, s0 + 0x684u, f20);
-    const bool negative = f21 < f2;
-    f1 = float_at(rt, s3 + 8u);
-    f0 = one - f1;
-    f0 = psp_mul(f22, f0);
-    f1 = f1 + f0;
-    if (negative) f21 = -f21;
-    f0 = std::bit_cast<float>(0x3E32B8C2u);
-    if (f0 < f21) {
-        f1 = f2;
-    } else {
-        f2 = std::bit_cast<float>(0x3DB2B8C2u);
-        if (f2 < f21) {
-            f0 = f0 - f21;
-            f0 = f0 / f2;
-            f1 = psp_mul(f1, f0);
-        }
-    }
-    f12 = psp_mul(f1, f24);
-    for (std::uint32_t i = 0u; i < 2u; ++i) put_float(rt, s0 + 0x688u + 4u * i, psp_mul(f12, float_at(rt, s2 + 0x1404u + 4u * i)));
-    ctx.gpr[4] = object;
-    tail_call(ctx, 0x089582ACu, {object});
-}
-
 // func_08BDABCC(first = a0, last = a1, depth = a2): the introsort loop for 8-byte elements whose first word points at a string (keys compared with func_08B35FD8). Fewer than 0x88 bytes: return 1. Depth zero, or the iteration count reaching the depth after a round: the tail jump func_08BDAA80(first, last, last, a3) (v0 = 0); a3 is the caller's s0 when the depth is zero at entry and the last split (s0) otherwise. Each round the pivot (median of the first, middle ((count / 2) * 8 bytes in) and last element by key, the same order of tests as the float version) is copied to the frame at sp + 0..7 and func_08BDA6D8(first, last, &pivot, last key) splits at s0; func_08BDABCC(s0, last, depth - 1, s0) sorts the upper part and the loop goes on with last = s0.
 // Branches the routes do not take (checked against the asm by hand): the whole loop: every compared case was under 0x88 bytes, so the strcmp-based pivot choice, the split calls, the recursion and both tail jumps (a3 = the caller's s0 when the depth is zero at entry) were read from the asm only.
 void func_08BDABCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1029,23 +928,6 @@ void func_08B35418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = now < 0x2800u ? 0u : now - 0x2800u;
 }
 
-// func_0896264C(object = a0, value = a1): func_08B34888(object + 0x40) (the lock); func_08BE4120(object + 8, value); n = func_08BE3B38(object + 8, 0x80); when n equals object[0x3C], func_08B34CA0(object + 0x40); then the tail jump func_08B34B24(object + 0x40) (the unlock, a0 = object + 0x40). v1 = object[0x3C].
-// Branches the routes do not take (checked against the asm by hand): the count differing from object[0x3C] (func_08B34CA0 skipped).
-void func_0896264C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t object = ctx.gpr[4], value = ctx.gpr[5];
-    const std::uint32_t lock = object + 0x40u, inner = object + 8u;
-    (void)call_set(rt, ctx, 0x08B34888u, {lock});
-    (void)call_set(rt, ctx, 0x08BE4120u, {inner, value});
-    const std::uint32_t count = call_set(rt, ctx, 0x08BE3B38u, {inner, 0x80u});
-    const std::uint32_t expected = word(rt, object + 0x3Cu);
-    ctx.gpr[3] = expected;
-    ctx.gpr[4] = lock;
-    if (count == expected) (void)call_set(rt, ctx, 0x08B34CA0u, {lock});
-    ctx.gpr[4] = lock;
-    tail_call(ctx, 0x08B34B24u, {lock});
-}
-
 // The two singleton-string getters: a holder fetched with func_088248E4 (null reports through func_08A5BB7C(0x08C99B4C) and is read anyway), field +0x14 of it, the holder released with func_08A5B9EC, then `resolver(field)` and func_08A97A6C(sp, answer) fill a frame string that func_08A5BAD8(out, *(sp)) copies into `out` unless out is that frame address, and func_08A5B9EC(sp) ends it.
 inline void fetch_singleton_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t resolver) {
     GuestFrame frame(ctx, 0x20);
@@ -1182,8 +1064,6 @@ HOT102(0x08B51D60u, func_08B51D60, Word);
 HOT102(0x08A03FFCu, func_08A03FFC, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
-HOT102(0x0895871Cu, func_0895871C, Word);
-HOT102(0x089572C4u, func_089572C4, Word);
 HOT102(0x08BDABCCu, func_08BDABCC, Word);
 HOT102(0x088D1BD0u, func_088D1BD0, Word);
 HOT102(0x0895F7C0u, func_0895F7C0, Word);
@@ -1195,7 +1075,6 @@ HOT102(0x08B31AB4u, func_08B31AB4, Word);
 HOT102(0x08B35418u, func_08B35418, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
 // HOT102(0x08B2DBF0u, func_08B2DBF0, Word);  // HOT102: compared 0 in every run: all 5 cases not comparable (the import func_08C7AF70 is not recordable)
 // HOT102(0x0897BB68u, func_0897BB68, Word);  // HOT102: compared 0 in every run: all 20 cases not comparable (its callees reach sce* imports that block or switch threads)
-HOT102(0x0896264Cu, func_0896264C, Word);
 // HOT102(0x08825AE8u, func_08825AE8, Word);  // HOT102: compared 0 in every run: its one case is not comparable (func_0885D010 reaches an sce* import that blocks)
 HOT102(0x08825B74u, func_08825B74, Word);
 // HOT102(0x08B098A8u, func_08B098A8, Word);  // HOT102: compared 0 in every run: all 5 cases not comparable (its callees reach sce* imports that block or switch threads)

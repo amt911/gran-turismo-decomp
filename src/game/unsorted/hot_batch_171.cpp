@@ -158,9 +158,6 @@ void func_08937DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08937E04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     construct_unbound(rt, ctx, 0x08CC67D8u);
 }
-void func_089416B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] &= 0xFFu; ctx.fpr[1] = static_cast<float>(static_cast<std::int32_t>(G[4])); G[1] = 0x42C80000u; ctx.fpr[0] = 100.0f / ctx.fpr[1]; }
-void func_0895F158(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 8u); G[4] = 5u; G[3] = load8(G[2] + 0x67Au) ^ 0x14u; G[2] = G[3] != 0u ? 5u : 4u; }
-void func_08965B78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[5] = 0x34u; G[6] = 4u; if (G[4] == 0u) return; jump(ctx, 0x08A5BC54u); }
 void func_08974788(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     indexed_slot(rt, ctx, 48u, 0x20u);
 }
@@ -332,9 +329,6 @@ HOT171(0x08937B28u, func_08937B28, Word);
 HOT171(0x08937DE8u, func_08937DE8, Word);
 HOT171(0x08937DCCu, func_08937DCC, Word);
 HOT171(0x08937E04u, func_08937E04, Word);
-HOT171(0x089416B8u, func_089416B8, Float);
-HOT171(0x0895F158u, func_0895F158, Word);
-HOT171(0x08965B78u, func_08965B78, Word);
 HOT171(0x08974788u, func_08974788, Word);
 HOT171(0x089747A4u, func_089747A4, Word);
 HOT171(0x089952D8u, func_089952D8, Word);

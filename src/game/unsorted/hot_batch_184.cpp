@@ -443,29 +443,6 @@ void func_08945E80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, target + 0x72Cu, 0u);
     ctx.gpr[2] = target;
 }
-// For the object at word(a0 + 8) whose table at word(a0 + 0xC) has its kind byte (+0x140F) below 9 and in mask 0x166: its
-// float at +0x68C grows by f12 times the table's float at +0x141C times the object's float at +0x610.
-void func_089582AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4] + 0xCu);
-    const u32 object = word(rt, ctx.gpr[4] + 8u);
-    ctx.gpr[5] = table;
-    ctx.gpr[4] = object;
-    const u32 kind = load8(table + 0x140Fu);
-    const u32 mask = (1u << (kind & 31u)) & 0x166u;
-    const bool in_range = kind < 9u;
-    ctx.gpr[2] = mask;
-    ctx.gpr[3] = in_range ? 1u : 0u;
-    if (!in_range || mask == 0u) return;
-    ctx.fpr[0] = float_at(rt, table + 0x141Cu);
-    ctx.fpr[2] = float_at(rt, object + 0x610u);
-    ctx.fpr[1] = float_at(rt, object + 0x68Cu);
-    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[12]);
-    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[2]);
-    ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0];
-    put(rt, object + 0x68Cu, bits_of(ctx.fpr[1]));
-}
-void func_08959AC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 8u); ctx.fpr[1] = float_at(rt, G[2] + 0x708u); ctx.fpr[0] = float_at(rt, G[2] + 0x6FCu); ctx.fpr[0] = ctx.fpr[0] - ctx.fpr[1]; ctx.fpr[1] = 0.0f; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[12]); G[2] = high_half(0x08CF3548u); if (ctx.fpr[1] < ctx.fpr[0]) { ctx.fpr[0] = float_at(rt, 0x08CF3548u); G[1] = 0xBC88AB7Cu; ctx.fpr[1] = std::bit_cast<float>(G[1]); ctx.fpr[0] = psp_mul(ctx.fpr[12], ctx.fpr[0]); ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]); ctx.fpr[12] = ctx.fpr[12] + ctx.fpr[0]; } ctx.fpr[0] = ctx.fpr[12]; }
-void func_08959B0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 8u); ctx.fpr[1] = float_at(rt, G[2] + 0x70Cu); ctx.fpr[0] = float_at(rt, G[2] + 0x700u); ctx.fpr[0] = ctx.fpr[0] - ctx.fpr[1]; ctx.fpr[1] = 0.0f; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[12]); G[2] = high_half(0x08CF3544u); if (ctx.fpr[1] < ctx.fpr[0]) { ctx.fpr[0] = float_at(rt, 0x08CF3544u); G[1] = 0xBC88AB7Cu; ctx.fpr[1] = std::bit_cast<float>(G[1]); ctx.fpr[0] = psp_mul(ctx.fpr[12], ctx.fpr[0]); ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]); ctx.fpr[12] = ctx.fpr[12] + ctx.fpr[0]; } ctx.fpr[0] = ctx.fpr[12]; }
 void func_08966370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     state_has_all(rt, ctx, 0x280u);
@@ -1340,9 +1317,6 @@ HOT184(0x08926250u, func_08926250, Word);
 HOT184(0x08938638u, func_08938638, Word);
 HOT184(0x0893C91Cu, func_0893C91C, Float);
 HOT184(0x08945E80u, func_08945E80, Word);
-HOT184(0x089582ACu, func_089582AC, Word);
-HOT184(0x08959AC0u, func_08959AC0, Float);
-HOT184(0x08959B0Cu, func_08959B0C, Float);
 HOT184(0x08966370u, func_08966370, Word);
 HOT184(0x08966434u, func_08966434, Word);
 // HOT184(0x08994DC4u, func_08994DC4, Word);  // no comparable synthetic case yet

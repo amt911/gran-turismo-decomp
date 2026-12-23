@@ -435,32 +435,6 @@ void func_0896457C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call(rt, ctx, 0x08A5B9ECu, {slot});
     }
 }
-// 1 when 0x08966174 returns non-zero and the word at word(self + 0x80) + 0x30 has bit 0x400 set; else 0.
-void func_0896716C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call_here(rt, ctx, 0x08966174u);
-    u32 result = 0u;
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[3] = word(rt, self + 0x80u);
-        result = (word(rt, ctx.gpr[3] + 0x30u) & 0x400u) != 0u ? 1u : 0u;
-    }
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-// 1 when 0x08966174 returns non-zero and the word at word(self + 0x80) + 0x30 has bit 0x800 set; else 0.
-void func_089671B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call_here(rt, ctx, 0x08966174u);
-    u32 result = 0u;
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[3] = word(rt, self + 0x80u);
-        result = (word(rt, ctx.gpr[3] + 0x30u) & 0x800u) != 0u ? 1u : 0u;
-    }
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
 // As 0896457C for the object at self + 0x24, with 0x08A76AAC(slot, 0x08CF6ED8) first (slot = sp + 0).
 void func_0896D65C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -1375,8 +1349,6 @@ HOT183(0x0893205Cu, func_0893205C, Word);
 HOT183(0x08939FA4u, func_08939FA4, Word);
 HOT183(0x08939F5Cu, func_08939F5C, Word);
 HOT183(0x0896457Cu, func_0896457C, Word);
-HOT183(0x0896716Cu, func_0896716C, Word);
-HOT183(0x089671B4u, func_089671B4, Word);
 HOT183(0x0896D65Cu, func_0896D65C, Word);
 // HOT183(0x08978574u, func_08978574, Word);  // no comparable synthetic case yet
 HOT183(0x0898949Cu, func_0898949C, Word);

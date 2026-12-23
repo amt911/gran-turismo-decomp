@@ -135,21 +135,6 @@ inline void destroy_elements(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     (void)call_keep(rt, ctx, 0x08B61FC0u, {element - 4u});
 }
 
-// func_0894D934(): o = func_0894CF58(); a state byte s = o[0x270]; v0 = the class of the state: 0 -> 0, 1 -> 1, 2 -> 3, 3 -> 2, 4..7 -> 4, 8 -> 2, 9 -> 3, 10 -> 2, 11 -> 3, anything above 11 -> 2 (a jump table at 0x08C8B3E8 for s < 12; read from the ELF's words).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a state of 12 or more (the `beqz v0` at 0x0894D94C: v0 = 2) never ran; which of the twelve jump-table entries the cases used is not told by any branch, so the table (read from the ELF's words at D_08C8B3E8) is checked against the asm only.
-void func_0894D934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t object = call_keep(rt, ctx, 0x0894CF58u, {});
-    const std::uint32_t state = byte_u(rt, object + 0x270u);
-    ctx.gpr[3] = state;
-    static constexpr std::uint32_t kClass[12] = {0u, 1u, 3u, 2u, 4u, 4u, 4u, 4u, 2u, 3u, 2u, 3u};
-    if (state < 12u) {  // the jump through the table leaves v1 = the table and a0 = the entry
-        ctx.gpr[3] = 0x08C8B3E8u;
-        ctx.gpr[4] = word(rt, 0x08C8B3E8u + state * 4u);
-    }
-    ctx.gpr[2] = state < 12u ? kClass[state] : 2u;
-}
-
 // func_08A83AC0(this, out, a2, ptr): o = *ptr (null: func_08A5BB7C(D_08CB168C) runs first); lo:hi = o's vtable slot 0x40 called with (o); flag = (this[0x1C]:this[0x18]) < lo:hi as a signed 64-bit compare; func_08A97A6C(sp, flag), unless `out` is sp func_08A5BAD8(out, [sp]);
 // func_08A5B9EC(sp). v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object *ptr is never null (the `bnez s0` at 0x08A83AEC), the flag is always 0: the high words are equal (`slt` at 0x08A83B10 never 1, the `bne s3, v1` at 0x08A83B20 never taken) and the low word of this is never below the answer's (`beqz v0` at 0x08A83B28 always taken: a1 = 1 at 0x08A83B30 never ran), and `out` is never the holder at sp (`beq s1, sp` at 0x08A83B3C).
@@ -268,7 +253,6 @@ void func_0881D450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT87(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_87::name, gt::ReturnKind::kind)
 #define HOT87N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_87::name, gt::ReturnKind::kind)
-HOT87(0x0894D934u, func_0894D934, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x08AC2BD8u, func_08AC2BD8, Word);
 // Not registered (no compared case changed memory): HOT87(0x08B8ECACu, func_08B8ECAC, Word);
 HOT87(0x08A83AC0u, func_08A83AC0, Word);

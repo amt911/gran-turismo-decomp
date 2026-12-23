@@ -1036,59 +1036,6 @@ void func_0894CA04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out + 4u, best_h);
 }
 
-// func_0894F1C8(out, src, flag): converts the byte record src into the float record out. With u(k) = (float)src[k] and the scales 0.01f (0x3C23D70A) / 0.1f (0x3DCCCCCD): out[0] = u(8) * 0.01f, out[4] = u(9) * 0.01f, out[8] = u(0xA) * 0.01f, the bytes out[0xC..0xF] = bits 0..3 of src[5]; out[0x10] = u(0xC) * 0.01f, out[0x14] = u(0xD) * 0.01f, out[0x18] = u(0xE) * 0.01f, the bytes out[0x1C..0x1F] = bits 4..7 of src[5]; out[0x24] = u(0) * 0.1f, out[0x28] = u(1) * 0.01f, out[0x20] = u(2) * 0.1f, out[0x2C] = u(3) * 0.01f.
-// The bytes out[0x30] / out[0x32] = (the low halfword of the word out[0xC] / out[0x1C] is non-zero and out[0] / out[0x10] != 0.0f), out[0x31] / out[0x33] = (the high halfword of that word is non-zero and out[8] / out[0x18] != 0.0f). Then, when func_08945628() answers non-zero and (flag & 0xFF) == 0: out[0x24] = func_0894F130() when src[0] != 0, else the integer 0, and out[0x28] = u(1) * 0x3E8E38E4.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if ((flags & 0xFFFFu) != 0u && !(first == 0.0f)) low = 1u;`; `if ((flags >> 16u) != 0u && !(float_at(rt, out + second_offset) == 0.0f)) high = 1u;`; `if (ready == 0u || flag != 0u) return;`; `if (first_byte != 0u) {`
-void func_0894F1C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t out = ctx.gpr[4], src = ctx.gpr[5], flag = ctx.gpr[6] & 0xFFu;
-    const auto u = [&](std::uint32_t offset) { return static_cast<float>(static_cast<std::int32_t>(byte_u(rt, src + offset))); };
-    const float hundredth = std::bit_cast<float>(0x3C23D70Au), tenth = std::bit_cast<float>(0x3DCCCCCDu);
-    const std::uint32_t bits = byte_u(rt, src + 5u);
-    const float f3 = psp_mul(u(8u), hundredth);
-    put_float(rt, out, f3);
-    put_float(rt, out + 4u, psp_mul(u(9u), hundredth));
-    put8(rt, out + 0xCu, bits & 1u);
-    put8(rt, out + 0xDu, (bits >> 1u) & 1u);
-    put8(rt, out + 0xEu, (bits >> 2u) & 1u);
-    put8(rt, out + 0xFu, (bits >> 3u) & 1u);
-    put_float(rt, out + 8u, psp_mul(u(0xAu), hundredth));
-    const auto summaries = [&](std::uint32_t flags_offset, std::uint32_t second_offset, std::uint32_t low_flag, std::uint32_t high_flag, float first) {
-        const std::uint32_t flags = word(rt, out + flags_offset);
-        std::uint32_t low = 0u;
-        if ((flags & 0xFFFFu) != 0u && !(first == 0.0f)) low = 1u;
-        put8(rt, out + low_flag, low);
-        std::uint32_t high = 0u;
-        if ((flags >> 16u) != 0u && !(float_at(rt, out + second_offset) == 0.0f)) high = 1u;
-        put8(rt, out + high_flag, high);
-    };
-    summaries(0xCu, 8u, 0x30u, 0x31u, f3);
-    const float f3b = psp_mul(u(0xCu), hundredth);
-    put_float(rt, out + 0x10u, f3b);
-    put_float(rt, out + 0x14u, psp_mul(u(0xDu), hundredth));
-    put8(rt, out + 0x1Cu, (bits >> 4u) & 1u);
-    put8(rt, out + 0x1Du, (bits >> 5u) & 1u);
-    put8(rt, out + 0x1Eu, (bits >> 6u) & 1u);
-    put8(rt, out + 0x1Fu, bits >> 7u);
-    put_float(rt, out + 0x18u, psp_mul(u(0xEu), hundredth));
-    summaries(0x1Cu, 0x18u, 0x32u, 0x33u, f3b);
-    put_float(rt, out + 0x24u, psp_mul(u(0u), tenth));
-    put_float(rt, out + 0x28u, psp_mul(u(1u), hundredth));
-    put_float(rt, out + 0x20u, psp_mul(u(2u), tenth));
-    put_float(rt, out + 0x2Cu, psp_mul(u(3u), hundredth));  // the delay slot of the jal
-    const std::uint32_t ready = call_set(rt, ctx, 0x08945628u, {});
-    if (ready == 0u || flag != 0u) return;
-    const std::uint32_t first_byte = byte_u(rt, src);
-    if (first_byte != 0u) {
-        ctx.gpr[4] = first_byte;  // the callee converts its a0 (the byte just loaded)
-        const float value = call_keep(rt, ctx, 0x0894F130u, {first_byte}, {}).f0;
-        put_float(rt, out + 0x24u, value);
-    } else {
-        put(rt, out + 0x24u, 0u);
-    }
-    put_float(rt, out + 0x28u, psp_mul(u(1u), std::bit_cast<float>(0x3E8E38E4u)));
-}
-
 // func_08954898(): a leaf that converts the six 8-byte records at D_08CDE160 (0x08CDE160, bytes b0..b7) into the six 0x1C-byte float records at D_08CF334C (0x08CF334C): +0 = 10 * b0 * 0x3E8E38E4, +4 = 10 * b1 * 0x3E8E38E4, +8 = 5 * b2 * 0x3A83126F, +0xC = (signed b3) * 0x3C8EFA35, +0x10 = b5 / 100.0f, +0x14 = b6 * 0x3A83126F, +0x18 = b7 * 0x3A83126F; then from the bytes at D_08CDE160 + 0x30..0x32 the floats +0xA8 = b30 * 0x3A83126F, +0xAC = b31 * 0x3C8EFA35, +0xB0 = b32 * 0x3A83126F, +0xB8 = record0[8], and
 // +0xB4 = 0 (the float 0.0 bits) when d = record2[8] - record0[8] is 0.0f, else 1.0f / d; +0xBC = the word at +0xC, +0xC0 = the word at +0x7C, +0xC4 = the word at +0x44, +0xC8 = the word at +0x60 (copies of words the loop stored); then for i = 0..2 (p = 0x08CF340C + 4 * i): d = p[0] - p[-4]; p[0x18] = 0 (the integer 0) when d == 0.0f else 1.0f / (d * 3.0f); p[0xC] = (float)i / 3.0f; the last store is +0xD8 = 1.0f (it overwrites i = 0's p[0x18]). v0 = 0x08CF334C.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (d0 == 0.0f) put_float(rt, out + 0xB4u, 0.0f);`; `if (d == 0.0f) put(rt, p + 0x18u, 0u);`
@@ -1132,72 +1079,6 @@ void func_08954898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put_float(rt, out + 0xD8u, 1.0f);
     ctx.gpr[2] = out;
-}
-
-// func_08956B20(self): r = self[8] (s4), q = self[0xC] (s6), t = func_089551B0(self) (the record s1; the delay slot of the jal that follows copies the first call's v0), k = func_0895549C(self) (f0, f20). The angle r[0x704] is wrapped once into [-pi, pi] (pi = 0x40490FDB, 2 pi = 0x40C90FDB) and t[0x3C] gets the same 2 pi; when func_0894CCB8() answers non-zero the two angles r[0x6FC], r[0x700] are wrapped the same way together with t[0x34], t[0x38].
-// For each of the four entries i = 0..3: o = func_08955300(self, i); a = (o[0x34] * q[0x320 + 4 * (i >> 1)]) * k, or 0.0f when the byte r[0xF] is set; a += o[0x20] is wrapped (up to twice, by 2 pi, adding the same 2 pi to t[0x88 + 4 * i]) and stored in o[0x20]. Then t[0x1C], t[0x20..0x30] = t[0], t[4..0x14] and t[0x108] = t[0x18] (words), func_08956540(self) runs and the tail call func_089503E0(self) ends.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (pi <= angle) {`; `} else if (angle <= -pi) {`; `if (call_set(rt, ctx, 0x0894CCB8u, {}) != 0u) {`; `for (std::uint32_t i = 0u; i != 2u; ++i) {`; `if (pi <= value) {`; `} else if (value <= -pi) {`; `for (std::uint32_t round = 0u; round != 2u; ++round) {`; `} else if (a <= -pi) {`
-void func_08956B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t r = word(rt, self + 8u);
-    const std::uint32_t t = call_set(rt, ctx, 0x089551B0u, {self});
-    const std::uint32_t q = word(rt, self + 0xCu);  // the delay slot of the jal
-    const float k = call_keep(rt, ctx, 0x0895549Cu, {self}, {}).f0;
-    const float pi = std::bit_cast<float>(0x40490FDBu), two_pi = std::bit_cast<float>(0x40C90FDBu);
-    float angle = float_at(rt, r + 0x704u);
-    if (pi <= angle) {
-        angle = angle - two_pi;
-        put_float(rt, r + 0x704u, angle);
-        put_float(rt, t + 0x3Cu, float_at(rt, t + 0x3Cu) - two_pi);
-    } else if (angle <= -pi) {
-        angle = angle + two_pi;
-        put_float(rt, r + 0x704u, angle);
-        put_float(rt, t + 0x3Cu, float_at(rt, t + 0x3Cu) + two_pi);
-    }
-    if (call_set(rt, ctx, 0x0894CCB8u, {}) != 0u) {
-        for (std::uint32_t i = 0u; i != 2u; ++i) {
-            const float value = float_at(rt, r + 0x6FCu + 4u * i);
-            if (pi <= value) {
-                put_float(rt, r + 0x6FCu + 4u * i, value - two_pi);
-                put_float(rt, t + 0x34u + 4u * i, float_at(rt, t + 0x34u + 4u * i) - two_pi);
-            } else if (value <= -pi) {
-                put_float(rt, r + 0x6FCu + 4u * i, value + two_pi);
-                put_float(rt, t + 0x34u + 4u * i, float_at(rt, t + 0x34u + 4u * i) + two_pi);
-            }
-        }
-    }
-    for (std::uint32_t i = 0u; i != 4u; ++i) {
-        const std::uint32_t entry = call_set(rt, ctx, 0x08955300u, {self, i});
-        const float weight = float_at(rt, q + ((i >> 1u) << 2u) + 0x320u);
-        const float scaled = psp_mul(float_at(rt, entry + 0x34u), weight);
-        float a = psp_mul(k, scaled);
-        if (byte_u(rt, r + 0xFu) != 0u) a = 0.0f;
-        a = a + float_at(rt, entry + 0x20u);
-        for (std::uint32_t round = 0u; round != 2u; ++round) {
-            if (pi <= a) {
-                a = a - two_pi;
-                put_float(rt, t + 4u * i + 0x88u, float_at(rt, t + 4u * i + 0x88u) - two_pi);
-            } else if (a <= -pi) {
-                a = a + two_pi;
-                put_float(rt, t + 4u * i + 0x88u, float_at(rt, t + 4u * i + 0x88u) + two_pi);
-            } else {
-                break;
-            }
-        }
-        put_float(rt, entry + 0x20u, a);
-    }
-    const std::uint32_t w1 = word(rt, t), w2 = word(rt, t + 4u), w3 = word(rt, t + 8u), w4 = word(rt, t + 0xCu), w5 = word(rt, t + 0x10u), w6 = word(rt, t + 0x14u), w0 = word(rt, t + 0x18u);
-    put(rt, t + 0x1Cu, w1);
-    put(rt, t + 0x108u, w0);
-    put(rt, t + 0x20u, w2);
-    put(rt, t + 0x24u, w3);
-    put(rt, t + 0x28u, w4);
-    put(rt, t + 0x2Cu, w5);
-    put(rt, t + 0x30u, w6);
-    (void)call_set(rt, ctx, 0x08956540u, {self});
-    ctx.gpr[4] = self;
-    tail_call(ctx, 0x089503E0u, {self});
 }
 
 // func_0895B8C4(self, f12 = x) -> v0: 0 when func_0895B59C(self) answers zero, otherwise 1 after two weights are stored. r = self[8] (s0), q = self[0xC] (s2), w = r + 0x778 (s3, w[4] = w[8] = 0 first), T = D_08CF35A0 (0x08CF35A0). func_08B498AC(sp + 4, sp, f12 = r[0x51C]) fills the pair {sp[0], sp[4]}. With T[0x2C] != 0: t = x when T[0x30] != 0, else r[0x6F8];
@@ -1908,9 +1789,7 @@ HOT96(0x08926EA0u, func_08926EA0, Float);
 HOT96(0x0893B494u, func_0893B494, Word);
 // HOT96(0x0893CBCCu, func_0893CBCC, Void);  // HOT96: 3000 dense race cases (12,088 calls) and 83 fast-gate cases, none changed memory
 HOT96(0x0894CA04u, func_0894CA04, Void);
-HOT96(0x0894F1C8u, func_0894F1C8, Void);
 HOT96(0x08954898u, func_08954898, Word);
-HOT96(0x08956B20u, func_08956B20, Word);
 // HOT96(0x0895B8C4u, func_0895B8C4, Word);  // HOT96: 3000 dense race cases (12,092 calls) and 83 fast-gate cases, none changed memory
 // HOT96(0x0895C140u, func_0895C140, Word);  // HOT96: 3000 dense race cases (12,088 calls) and 83 fast-gate cases, none changed memory
 HOT96(0x089AA708u, func_089AA708, Word);

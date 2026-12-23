@@ -175,39 +175,6 @@ void func_0893B6EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         store8(state + 0x748u, static_cast<std::uint8_t>(mode));
     }
 }
-// 0x0894E87C (a0 = the object, a1 = index, a2 = flag (low byte), f12 = x, f13 = y; result in f0, v0 = object + (index >> 1) * 4 for an even index, 1 for an odd one): a mixed value from
-// the object's tables of floats. index < 2: x * [+0x1390] times the float at +0x138 + side * 4 (side = index & 1; the other side when x < 0). Otherwise the
-// byte +0x146C picks: 1 gives -x * [+0x1468] scaled the same way; 5 with the flag set gives y scaled the same way; anything else (5 with no flag too) starts from 0
-// and is not scaled. The offset float [+0x1398 + (index >> 1) * 4] is subtracted for an even index and added for an odd one.
-void func_0894E87C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const s32 index = static_cast<s32>(ctx.gpr[5]);
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    const float x = ctx.fpr[12];
-    const float y = ctx.fpr[13];
-    ctx.gpr[6] = flag;
-    const u32 side = static_cast<u32>(index) & 1u;
-    const auto side_scale = [&]() { return float_at(rt, object + 0x138u + 4u * ((0.0f <= x) ? side : 1u - side)); };
-    float value = 0.0f;
-    if (index < 2) {
-        value = psp_mul(psp_mul(x, float_at(rt, object + 0x1390u)), side_scale());
-    } else {
-        const u32 kind = load8(object + 0x146Cu);
-        if (kind == 1u) {
-            value = psp_mul(psp_mul(-x, float_at(rt, object + 0x1468u)), side_scale());
-        } else if (kind == 5u && flag != 0u) {
-            value = psp_mul(y, side_scale());
-        }
-    }
-    const u32 entry = object + ((static_cast<u32>(index >> 1)) << 2);
-    const float offset = float_at(rt, entry + 0x1398u);
-    if (side == 0u) value = value - offset;
-    else value = value + offset;
-    ctx.gpr[2] = (side == 0u) ? entry : 1u; // an odd index loads v0 = 1 before the add
-    ctx.gpr[7] = side;
-    ctx.fpr[1] = value;
-    ctx.fpr[0] = value;
-}
 // 0x08B03170 (a0 = the object, a1 = a point, a2 = a second argument, a3 = optional float out): walks the 0x10-byte entries of the object from +0xE0 for ((word +0x1FC >> 12)
 // & 0xF) of them, the entry address in the stack word at frame + 0 (the callees read it there). For each entry 0x08C46364(0x08C45D84(&cursor), a2) gives a value that
 // ends the walk with -1 (nothing written) when it is above 0; otherwise 0x08BBBEC4(a1, 0x08C45D7C(&cursor)) is the distance: when it is above 0 and the value is higher than the
@@ -597,7 +564,6 @@ void func_088DF63C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT322(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_322::name, gt::ReturnKind::kind)
 // HOT322(0x088D4014u, func_088D4014, Word);  // no comparable synthetic case yet
 HOT322(0x0893B6ECu, func_0893B6EC, Word);
-HOT322(0x0894E87Cu, func_0894E87C, Word);
 HOT322(0x08B03170u, func_08B03170, Word);
 // HOT322(0x08B03CE4u, func_08B03CE4, Word);  // no comparable synthetic case yet
 // HOT322(0x08B047D0u, func_08B047D0, Word);  // no comparable synthetic case yet

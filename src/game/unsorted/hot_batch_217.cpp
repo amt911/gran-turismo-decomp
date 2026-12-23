@@ -744,36 +744,6 @@ void func_08945DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.fpr[20] = saved20;
 }
-void func_08990FFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call_set(rt, ctx, 0x08994FD4u, {self});
-    put(rt, self, 0x08CCC840u);
-    put(rt, self + 0x38u, 0x08CCCA9Cu);
-    call_set(rt, ctx, 0x08A399C0u, {self + 0x12Cu, 0x08CF6ED8u});
-    const u32 sub = self + 0x130u;
-    call_set(rt, ctx, 0x08984824u, {sub});
-    put(rt, self + 0x220u, 0u);
-    put(rt, self + 0x224u, 0u);
-    for (u32 index = 0u; index != 0x80u; ++index) put(rt, self + 0x228u + index * 4u, 0x08D74FD0u + 0xCu);
-    put(rt, self + 0x4A8u, 0u);
-    put(rt, self + 0x4ACu, 0u);
-    put(rt, self + 0x4B0u, 0u);
-    put(rt, self + 0x4B4u, 1u);
-    put(rt, self + 0x4B8u, 0u);
-    put(rt, self + 0x4BCu, 0u);
-    store8(self + 0x4C0u, 0u);
-    store8(sub + 0xC4u, 1u);
-    store8(sub + 0x38u, 0u);
-    put(rt, sub + 0x3Cu, 0u);
-    store8(sub + 0x36u, 1u);
-    put(rt, self + 0x120u, 1u);
-    const u32 flags = word(rt, self + 0xE0u) | 0x40000u;
-    put(rt, self + 0xE0u, flags);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = flags;
-    ctx.gpr[4] = 0x40000u;
-}
 void func_089C1D64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -990,7 +960,6 @@ HOT217(0x088A7628u, func_088A7628, Word);
 HOT217(0x088E8DE0u, func_088E8DE0, Word);
 HOT217(0x088F8734u, func_088F8734, Word);
 HOT217(0x08945DB0u, func_08945DB0, Word);
-HOT217(0x08990FFCu, func_08990FFC, Word);
 HOT217(0x089C1D64u, func_089C1D64, Word);
 HOT217(0x08A33850u, func_08A33850, Word);
 // HOT217(0x08A5B5C0u, func_08A5B5C0, Word);  // no comparable synthetic case yet

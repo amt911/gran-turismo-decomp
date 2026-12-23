@@ -448,22 +448,6 @@ void func_08967234(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = result;
     ctx.fpr[0] = value;
 }
-// Returns the word at +0x1B0 of self as a float divided by 60. When that word is negative it is halved first (low bit kept, logical shift) and doubled as a float.
-void func_089775D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 raw = word(rt, ctx.gpr[4] + 0x1B0u);
-    const u32 shifted = raw >> 1u;
-    const u32 halved = (raw & 1u) | shifted;
-    float as_float = static_cast<float>(static_cast<std::int32_t>(raw));
-    if (static_cast<std::int32_t>(raw) < 0) {
-        as_float = static_cast<float>(static_cast<std::int32_t>(halved));
-        as_float = as_float + as_float;
-    }
-    ctx.fpr[1] = as_float;
-    ctx.fpr[0] = as_float / 60.0f;
-    G[2] = raw;
-    G[3] = shifted;
-    G[4] = halved;
-}
 void func_089893DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 member = word(rt, ctx.gpr[4] + 0x1E0u);
     {
@@ -1130,7 +1114,6 @@ HOT179(0x08966F40u, func_08966F40, Word);
 HOT179(0x08966F78u, func_08966F78, Word);
 HOT179(0x089671FCu, func_089671FC, Float);
 HOT179(0x08967234u, func_08967234, Float);
-HOT179(0x089775D8u, func_089775D8, Float);
 HOT179(0x089893DCu, func_089893DC, Word);
 HOT179(0x08989414u, func_08989414, Word);
 HOT179(0x0899166Cu, func_0899166C, Word);

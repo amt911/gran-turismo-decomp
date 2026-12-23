@@ -429,56 +429,6 @@ void func_08B059D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 0u;
     }
 }
-// 0x08952400 (a0 = a flag (low byte), f12 / f13 / f14 = floats x, y, z; v0 = a class 0-4): y = 0, or y * x above 0 with x * (y - x) below 0, answers 4 when the flag is set and x * z is above 0, else 1.
-// Otherwise x is placed against 0 and y (the limit register is 0 there: the delay slot of the branch clears it): "span" is x above 0 with y < x, or x below 0 with x < y (3 for a clear flag or
-// y * z <= 0, else 2); "compare" is x above 0 with x <= y, or x = 0 (y <= x gives the "upper" test, else 2 when x < z, else 0); "upper" is x below 0 with y <= x (0 when x <= y, else 2 when z < x, else 0).
-void func_08952400(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 flag = ctx.gpr[4] & 0xFFu;
-    const float x = ctx.fpr[12];
-    const float y = ctx.fpr[13];
-    const float z = ctx.fpr[14];
-    ctx.gpr[4] = flag;
-    const bool positive = flag != 0u && (0.0f < psp_mul(x, z));
-    const auto finish = [&](u32 code) {
-        ctx.gpr[2] = code;
-    };
-    const auto upper_case = [&]() -> u32 {
-        if (x <= y) return 0u;
-        return (z < x) ? 2u : 0u;
-    };
-    const auto compare_case = [&]() -> u32 {
-        if (y <= x) return upper_case();
-        return (x < z) ? 2u : 0u;
-    };
-    if (y == 0.0f) {
-        finish(positive ? 4u : 1u);
-        return;
-    }
-    // The delay slot of the branch on x * (y - x) clears the limit register: the limit is 0 whenever x is placed.
-    const float limit = 0.0f;
-    if (!(psp_mul(y, x) <= 0.0f) && !(0.0f <= psp_mul(x, y - x))) {
-        finish(positive ? 4u : 1u);
-        return;
-    }
-    enum class Route { kSpan, kCompare, kUpper };
-    Route route = Route::kCompare;
-    if (x <= limit) {
-        if (limit <= x) route = Route::kCompare;
-        else if (!(x < y)) route = Route::kUpper;
-        else route = Route::kSpan;
-    } else if (y < x) {
-        route = Route::kSpan;
-    }
-    if (route == Route::kSpan) {
-        if (flag == 0u) finish(3u);
-        else finish((psp_mul(y, z) <= 0.0f) ? 3u : 2u);
-    } else if (route == Route::kCompare) {
-        finish(compare_case());
-    } else {
-        finish(upper_case());
-    }
-}
 // 0x08A010D0 (a0 = the object, a1 = the target object; v0 = the last callee's): nothing without the member word(object + 0x10C). With it: the frame block {0, 0, f, 0, f, 0, g, g, 0} at
 // frame + 0x10 (f = the float member +0x18, g = the float +0x1C) is built, a = 0x089A8B68(target) and b = 0x089A8B80(target) are read, the virtual +0x110 of the target runs (target, 2), the byte
 // +0x118 of the target becomes 1 and its word +0x11C the member, the virtual +0x108 runs (target, frame block of ones, 0x...), then 0x089A9654(target, frame + 0x10, 0, f12 = a, f13 = b, f14 = 0),
@@ -533,5 +483,4 @@ HOT320(0x08C69864u, func_08C69864, Word);
 HOT320(0x089B7CF8u, func_089B7CF8, Word);
 HOT320(0x08A265F8u, func_08A265F8, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);
-HOT320(0x08952400u, func_08952400, Word);
 HOT320(0x08A010D0u, func_08A010D0, Word);

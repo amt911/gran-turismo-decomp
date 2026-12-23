@@ -69,66 +69,7 @@ void append_object(Runtime &rt, AllegrexContext &ctx, u32 self, u32 object, u32 
     call_keep(rt, ctx, 0x08A5B9ECu, {holder});
 }
 
-void func_0897C134(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 self = ctx.gpr[4];
-    const u32 row = ctx.gpr[5];
-    const u32 column = ctx.gpr[6];
-    const u32 effect = ctx.gpr[7];
-    const bool done = rt.memory().load8(self + 0x203u) != 0u && rt.memory().load8(self + 0x202u) != 0u && column == 1u;
-    if (done) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_keep(rt, ctx, 0x089AA95Cu, {effect, frame.at(0x18u), frame.at(0x1Cu)});
-    const u32 state = call_keep(rt, ctx, 0x089AAC8Cu, {effect});
-    if (state == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 width = (word(rt, state + 0x138u) & 0x20u) != 0u ? 8u : 4u;
-    const s32 first = static_cast<s32>(call_keep(rt, ctx, 0x08977904u, {self, row, column, width}));
-    const s32 second = static_cast<s32>(call_keep(rt, ctx, 0x089773A8u, {self, row, column}));
-    const u32 tile = (row << 1) + self + column + 0x14Au;
-    const float f12 = float_at(rt, frame.at(0x18u));
-    const float f13 = float_at(rt, frame.at(0x1Cu));
-
-    if (first < 0) {
-        if (rt.memory().load8(tile) != 0u || second < 0) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const u32 object = build_object(rt, ctx, 0x3Cu, (column << 3) + static_cast<u32>(second), effect, state, row, f12, f13);
-        put(rt, object, kMeshVtable);
-        append_object(rt, ctx, self, object, frame.at(0xCu), frame.at(0u));
-        call_keep(rt, ctx, 0x089773BCu, {self, row, column, static_cast<u32>(first)});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-
-    u32 created = 0u;
-    if (second >= 0 && first != second) {
-        const u32 object = build_object(rt, ctx, 0x3Cu, (column << 3) + static_cast<u32>(second), effect, state, row, f12, f13);
-        put(rt, object, kMeshVtable);
-        append_object(rt, ctx, self, object, frame.at(0x14u), frame.at(8u));
-        rt.memory().store8(tile, 1u);
-        created = 1u;
-    }
-    const u32 byte = rt.memory().load8(tile);
-    if (byte == 0u) {
-        ctx.gpr[2] = created;
-        return;
-    }
-    const u32 object = build_object(rt, ctx, 0x40u, (column << 3) + static_cast<u32>(first), effect, state, row, f12, f13);
-    put(rt, object, kRenderVtable);
-    rt.memory().store8(object + 0x3Cu, byte < 2u ? 0u : 1u);
-    append_object(rt, ctx, self, object, frame.at(0x10u), frame.at(4u));
-    call_keep(rt, ctx, 0x089773BCu, {self, row, column, static_cast<u32>(first)});
-    ctx.gpr[2] = 1u;
-}
-
 } // namespace
 } // namespace big_0897C134
 } // namespace gt::game
 
-GT_DECOMP(0x0897C134u, gt::game::big_0897C134::func_0897C134, gt::ReturnKind::Word);

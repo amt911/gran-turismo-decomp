@@ -341,34 +341,6 @@ void func_0893C2C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         store8(dest + 0x140Du, ctx.gpr[3]);
     }
 }
-// 0x08941978 (a0 = the object, a1 = the record, a2 = a flag byte, f12 = a factor; leaf): the record's byte at +3 times 0.25 goes to
-// the object's +0x40; the same byte times 0.25 times 9.8 goes to +0x44. A nonzero flag replaces them with f12 times the second
-// value at +0x44 and the first times f12 at +0x40. Returns the record byte in v0.
-void func_08941978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    const float quarter = std::bit_cast<float>(0x3E800000u);
-    const float rate = std::bit_cast<float>(0x411CCCCDu);
-    const float input = ctx.fpr[12];
-    ctx.gpr[2] = load8(record + 3u);
-    const float first = psp_mul(static_cast<float>(static_cast<s32>(ctx.gpr[2])), quarter);
-    put_float(rt, object + 0x40u, first);
-    const float third = psp_mul(first, input);
-    const float second = psp_mul(psp_mul(static_cast<float>(static_cast<s32>(load8(record + 3u))), quarter), rate);
-    const float scaled = psp_mul(input, second);
-    put_float(rt, object + 0x44u, second);
-    if (flag != 0u) {
-        put_float(rt, object + 0x44u, scaled);
-        put_float(rt, object + 0x40u, third);
-    }
-    ctx.gpr[6] = flag;
-    ctx.fpr[0] = second;
-    ctx.fpr[1] = rate;
-    ctx.fpr[2] = quarter;
-    ctx.fpr[3] = third;
-    ctx.fpr[12] = scaled;
-}
 // 0x08947BA4 (a0 = ?, f0 =): 0x08947B98(a0)'s value is normalised between the floats at 0x08CF2EB8 (bottom) and 0x08CF2EBC (top): 1.0f when it is
 // at or above the top, 0.0f when it is at or below the bottom, else (value - bottom) / (top - bottom).
 void func_08947BA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1496,7 +1468,6 @@ HOT189(0x088FFFF8u, func_088FFFF8, Word);
 HOT189(0x08932BFCu, func_08932BFC, Word);
 HOT189(0x08932CE0u, func_08932CE0, Word);
 HOT189(0x0893C2C0u, func_0893C2C0, Word);
-HOT189(0x08941978u, func_08941978, Word);
 HOT189(0x08947BA4u, func_08947BA4, Float);
 HOT189(0x089797C0u, func_089797C0, Word);
 HOT189(0x0897D8D0u, func_0897D8D0, Word);

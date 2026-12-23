@@ -122,24 +122,6 @@ void func_08B3FB28(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x089659E0 (a0 = self, a1, a2 = a value): 0x089B9EA4 first; then the vtable 0x08CC6970 at +0 and a2 at +0x20. v0 = the vtable;
-// a2 nonzero tail-calls 0x08A5BA08(a2, a1).
-void func_089659E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 s0 = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x089B9EA4u, {self, a1, s0});
-        put(rt, self, 0x08CC6970u);
-        put(rt, self + 0x20u, s0);
-        ctx.gpr[2] = 0x08CC6970u;
-    }
-    if (s0 == 0u) return;
-    ctx.gpr[4] = s0;
-    tail_call(ctx, 0x08A5BA08u, {s0, a1});
-}
-
 // 0x08967324 (a0 = self, a1 = out1, a2 = out2): a nonzero out1 gets the byte from 0x0896716C(a0, a1, a2); a nonzero out2 gets the
 // byte from 0x089671B4(a0). v0 is the last call's answer (the entry v0 when neither store happens).
 
@@ -295,7 +277,6 @@ NEW1570(0x08B0D30Cu, func_08B0D30C);
 NEW1570(0x08B0D364u, func_08B0D364);
 NEW1570(0x08B0D3BCu, func_08B0D3BC);
 NEW1570(0x08B3FB28u, func_08B3FB28);
-NEW1570(0x089659E0u, func_089659E0);
 NEW1570(0x0896A040u, func_0896A040);
 NEW1570(0x0896A300u, func_0896A300);
 NEW1570(0x0899360Cu, func_0899360C);

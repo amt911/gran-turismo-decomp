@@ -499,74 +499,6 @@ void func_088F2BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = slot_word;
     put(rt, self + 0x198u, 0x1234u);
 }
-// Scale of the pair at self+0x57C / +0x580 by the factor f12. self = word(a0+8), cfg = word(a0+0xC)+0x170. The flag byte
-// self+0x579 selects the test: flag clear, the sum runs while the signed half at +0x58E is below the half at cfg+0xCC and
-// otherwise the flag is set; flag set, the sum runs while the half is below (cfg+0xCC - 0x1F4), and the flag is cleared
-// then. The result (sum * f12, or 0) minus f1 goes to func_0894BFF4 in f12 (f13 = +0x590), with a0 = cfg and a1 = self.
-// v0 and v1 are left as the emitter leaves them.
-void func_08949128(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = word(rt, ctx.gpr[4] + 8u);
-    const u32 cfg = word(rt, ctx.gpr[4] + 0xCu) + 0x170u;
-    const u32 limit = load16(cfg + 0xCCu);
-    const s32 half = static_cast<s32>(sext(load16(self + 0x58Eu), 16u));
-    bool sum = false;
-    if (load8(self + 0x579u) == 0u) {
-        ctx.gpr[3] = limit;
-        ctx.gpr[2] = 1u;
-        if (half < static_cast<s32>(limit)) {
-            sum = true;
-        } else {
-            store8(self + 0x579u, 1u);
-        }
-    } else {
-        const u32 threshold = limit - 0x1F4u;
-        const bool less = half < static_cast<s32>(threshold);
-        ctx.gpr[2] = threshold;
-        ctx.gpr[3] = less ? 1u : 0u;
-        if (less) {
-            store8(self + 0x579u, 0u);
-            sum = true;
-        }
-    }
-    if (sum) {
-        ctx.fpr[0] = float_at(rt, self + 0x57Cu);
-        ctx.fpr[1] = float_at(rt, self + 0x580u);
-        ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[1];
-        ctx.fpr[0] = ctx.fpr[0] * ctx.fpr[12];
-    } else {
-        ctx.fpr[1] = float_at(rt, self + 0x580u);
-        ctx.fpr[0] = 0.0f;
-    }
-    ctx.fpr[12] = ctx.fpr[0] - ctx.fpr[1];
-    ctx.fpr[13] = float_at(rt, self + 0x590u);
-    ctx.gpr[4] = cfg;
-    ctx.gpr[5] = self;
-    jump(ctx, 0x0894BFF4u);
-}
-// Scan of the four entries that func_08955300(a0, i) returns for i = 0..3: the first one whose float at +0x90 is not 0 ends
-// the scan with v0 = 1, otherwise v0 = 0. f20 is 0 during the scan (saved in the frame) and restored at the end.
-void func_0895C0C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float f20 = ctx.fpr[20];
-    const u32 owner = ctx.gpr[4];
-    bool found = false;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0x10u), bits_of(f20));
-        ctx.fpr[20] = 0.0f;
-        for (u32 index = 0u; index != 4u; ++index) {
-            ctx.gpr[4] = owner;
-            ctx.gpr[5] = index;
-            call_here(rt, ctx, 0x08955300u);
-            ctx.fpr[0] = float_at(rt, ctx.gpr[2] + 0x90u);
-            if (!(ctx.fpr[0] == ctx.fpr[20])) {
-                found = true;
-                break;
-            }
-        }
-        ctx.gpr[2] = found ? 1u : 0u;
-    }
-    ctx.fpr[20] = f20;
-}
 void func_089B0044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[4] = 0x08CF4ACCu; G[16] = G[5]; call_here(rt, ctx, 0x08B344E0u); G[4] = G[16]; if (G[16] != 0u) call_here(rt, ctx, 0x08A5BA08u); G[2] = word(rt, G[17] + 0x40u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u); G[4] = G[17]; put(rt, G[17] + 0x40u, G[16]); G[5] = G[16]; call_here(rt, ctx, 0x089AFE84u); G[4] = 0x08CF4ACCu; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B3457Cu); }
 // A gauge refresh: when bit 9 of the word at self + 0x60 is set, 0x08A0F8C8 refreshes the object, its result is kept at
 // self + 0x78, and the tail call 0x089C1A1C runs with (self, self + 0x90) and f12 = 1.0 -- or, when the byte at self + 0xC8
@@ -899,8 +831,6 @@ HOT195(0x088758FCu, func_088758FC, Word);
 HOT195(0x088E6B0Cu, func_088E6B0C, Word);
 // HOT195(0x088E798Cu, func_088E798C, Word);  // no comparable synthetic case yet
 HOT195(0x088F2BE8u, func_088F2BE8, Word);
-HOT195(0x08949128u, func_08949128, Word);
-HOT195(0x0895C0C8u, func_0895C0C8, Word);
 // HOT195(0x089B0044u, func_089B0044, Word);  // no comparable synthetic case yet
 // HOT195(0x089CFD28u, func_089CFD28, Word);  // no comparable synthetic case yet
 // HOT195(0x089DA4E0u, func_089DA4E0, Float);  // no comparable synthetic case yet

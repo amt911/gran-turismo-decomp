@@ -134,25 +134,6 @@ void func_08B53814(Runtime &rt, AllegrexContext &ctx) {
     if (initialise == 1u && priority == 0xFFFFu) gt::tail_call(ctx, 0x08B54F34u, {0x08D695C8u});
 }
 
-// Sets the vtable and releases the member at +4 if there is one.
-void func_0894CEF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 member = word(rt, self + 0x4u);
-    ctx.gpr[3] = 0x08CC6818u;
-    ctx.gpr[5] = member;
-    put(rt, self, 0x08CC6818u);
-    if (member != 0u) gt::tail_call(ctx, 0x0894CE2Cu, {self, member});
-}
-// func_0894CEF8 with other constants:
-void func_0894CF1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 member = word(rt, self + 0x4u);
-    ctx.gpr[3] = 0x08CC6818u;
-    ctx.gpr[5] = member;
-    put(rt, self, 0x08CC6818u);
-    if (member != 0u) gt::tail_call(ctx, 0x0894CE2Cu, {self, member});
-}
-
 // A value of the object at +8, offset and scaled by two globals.
 void func_08954E5C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0x8u);
@@ -1453,8 +1434,6 @@ SHAPE7(0x08B1E00Cu, func_08B1E00C, Word);
 SHAPE7(0x08B49504u, func_08B49504, Word);
 SHAPE7(0x08B495F8u, func_08B495F8, Word);
 SHAPE7(0x08B53814u, func_08B53814, Word);
-SHAPE7(0x0894CEF8u, func_0894CEF8, Void);
-SHAPE7(0x0894CF1Cu, func_0894CF1C, Void);
 SHAPE7(0x08954E5Cu, func_08954E5C, Float);
 SHAPE7(0x089C1AB0u, func_089C1AB0, Word);
 SHAPE7(0x089C1A88u, func_089C1A88, Word);

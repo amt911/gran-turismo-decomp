@@ -163,47 +163,6 @@ void update_float_field(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 read_
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
 }
 
-// 0x0898F454 (a0 = the output string, a1 unused, a2 = a count, a3 = pointer to the source object): the 0x08981620 shape, but
-// the looked-up object's field block sits at +0x130 (the flag byte at +0x1F4, the floats at +0x1EC and +0x170), so it is
-// written out instead of going through update_float_field.
-void func_0898F454(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {18u, 0x18u}});
-    if (static_cast<s32>(count) > 0) {
-        const u32 handle = frame.at(0u);
-        call(rt, ctx, 0x0898E170u, {handle});
-        const u32 holder = word(rt, handle);
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3CB8u});
-        const u32 object = word(rt, source);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3C7Cu});
-        const float value = call_virtual(rt, ctx, word(rt, word(rt, object) + 0x54u), {object}).f0;
-        const u32 fields = holder + 0x130u;
-        put8(rt, fields + 0xC4u, 1u);
-        put_float(rt, fields + 0xBCu, value);
-        put_float(rt, fields + 0x40u, value);
-        call(rt, ctx, 0x08A5B9ECu, {handle});
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    call(rt, ctx, 0x0898E170u, {handle});
-    const u32 object = word(rt, handle);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3CB8u});
-    const float value = float_at(rt, object + 0x1ECu);
-    const u32 text = frame.at(8u);
-    call_floats(rt, ctx, 0x08A87EECu, {text}, {value});
-    // The original loads a1 = the temporary's word in the `beq` delay slot, so it holds that value at the next call
-    // whether or not the assignment runs (its $a1 is not the previous callee's anymore); the decompiled side has to
-    // set it the same way, before the branch.
-    const u32 appended = word(rt, text);
-    ctx.gpr[5] = appended;
-    if (out != text) call(rt, ctx, 0x08A5BAD8u, {out, appended});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
-}
-
 // --- text-builder pairs, 4 sites ---
 
 // a0 = the text, a2 = 0 for the read shape and nonzero for the write one, a3 = a pointer to the holder: read forms the text
@@ -278,4 +237,3 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p20::name, gt::ReturnKind::kind)
-NEW190(0x0898F454u, func_0898F454, Word);

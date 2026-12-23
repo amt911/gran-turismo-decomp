@@ -352,74 +352,6 @@ void func_08AC864C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AEC01Cu, {0x08AC8928u});
 }
 
-// A control value of the current car, by the device kind and the wanted input (f0).
-void func_08957930(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 input = ctx.gpr[5];
-    const u32 pad = word(rt, self + 0xCu);
-    if (rt.memory().load8(pad + 0x52u) == 8u) {
-        ctx.gpr[2] = 1u;
-        if (input == 0u) {
-            gt::tail_call(ctx, 0x08954E80u, {self});
-            return;
-        }
-        ctx.fpr[2] = -1.0f;
-        ctx.fpr[0] = -1.0f;
-        if (input == 1u) gt::tail_call(ctx, 0x08954E5Cu, {self});
-        return;
-    }
-    const u32 type = rt.memory().load8(pad + 0x140Fu);
-    s32 available = 0;
-    if (type < 9u) {
-        const u32 bit = 1u << type;
-        if ((bit & 0x166u) != 0u) {
-            available = 1;
-        } else if ((bit & 0x8u) != 0u) {
-            available = 2;
-        } else if ((bit & 0x10u) != 0u) {
-            available = 4;
-        }
-    }
-    ctx.gpr[2] = 4u;
-    float result = -1.0f;
-    if (s32(input) < available) {
-        const u32 car = word(rt, self + 8u);
-        if (type != 4u) {
-            const u32 entry = (input << 2u) + car;
-            ctx.gpr[2] = entry;
-            result = float_at(rt, entry + 0x610u);
-        } else if (input == 1u) {
-            ctx.gpr[2] = 1u;
-            const float value = float_at(rt, car + 0x614u);
-            result = 0.0f < value ? value : 0.0f;
-        } else if (input == 2u) {
-            ctx.gpr[2] = 3u;
-            const float brake = float_at(rt, car + 0x614u);
-            float total = float_at(rt, car + 0x610u);
-            if (brake < 0.0f) total = total - brake;
-            result = 1.0f < total ? 1.0f : total;
-        } else if (input == 3u) {
-            ctx.gpr[2] = 3u;
-            const float brake = float_at(rt, car + 0x614u);
-            float total = float_at(rt, car + 0x610u);
-            if (0.0f < brake) total = total + brake;
-            result = 1.0f < total ? 1.0f : total;
-        } else if (s32(input) >= 2) {
-            ctx.gpr[2] = 3u;
-            result = 0.0f;
-        } else if (input == 0u) {
-            ctx.gpr[2] = 1u;
-            const float value = float_at(rt, car + 0x614u);
-            result = value < 0.0f ? -value : 0.0f;
-        } else {
-            ctx.gpr[2] = 1u;
-            result = 0.0f;
-        }
-    }
-    ctx.fpr[2] = result;
-    ctx.fpr[0] = result;
-}
-
 // Mode 2: builds a text from the arguments through an object's methods; otherwise a default one.
 void func_08A1C704(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[4];
@@ -570,7 +502,6 @@ SHAPE21(0x088A6DECu, func_088A6DEC, Word);
 SHAPE21(0x08A92F60u, func_08A92F60, Word);
 SHAPE21(0x08B67100u, func_08B67100, Float);
 SHAPE21(0x08AC864Cu, func_08AC864C, Word);
-SHAPE21(0x08957930u, func_08957930, Float);
 SHAPE21(0x08A1C704u, func_08A1C704, Word);
 SHAPE21(0x088171E4u, func_088171E4, Word);
 SHAPE21(0x08839FDCu, func_08839FDC, Word);

@@ -153,30 +153,6 @@ void func_08929AB8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[5] != 0u ? 0u : 0x08CF28DCu;
 }
 
-// Float of the table at +0x330, indexed by half the argument.
-void func_08956740(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4] + 0xCu);
-    const u32 slot = (static_cast<u32>(static_cast<s32>(ctx.gpr[5]) >> 1) << 2) + table;
-    ctx.gpr[2] = table;
-    ctx.gpr[5] = slot;
-    ctx.fpr[0] = float_at(rt, slot + 0x330u);
-}
-// func_08956740 with other constants:
-void func_08956E6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4] + 0xCu);
-    const u32 slot = (static_cast<u32>(static_cast<s32>(ctx.gpr[5]) >> 1) << 2) + table;
-    ctx.gpr[2] = table;
-    ctx.gpr[5] = slot;
-    ctx.fpr[0] = float_at(rt, slot + 0x318u);
-}
-void func_08956E84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4] + 0xCu);
-    const u32 slot = (static_cast<u32>(static_cast<s32>(ctx.gpr[5]) >> 1) << 2) + table;
-    ctx.gpr[2] = table;
-    ctx.gpr[5] = slot;
-    ctx.fpr[0] = float_at(rt, slot + 0x328u);
-}
-
 // Clears +0x78 when flag 0x200 is set, then continues in the shared routine.
 void func_089C1760(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -691,9 +667,6 @@ SHAPE5(0x08926548u, func_08926548, Void);
 SHAPE5(0x0892962Cu, func_0892962C, Word);
 SHAPE5(0x08929AA0u, func_08929AA0, Word);
 SHAPE5(0x08929AB8u, func_08929AB8, Word);
-SHAPE5(0x08956740u, func_08956740, Float);
-SHAPE5(0x08956E6Cu, func_08956E6C, Float);
-SHAPE5(0x08956E84u, func_08956E84, Float);
 SHAPE5(0x089C1760u, func_089C1760, Word);
 SHAPE5(0x089C4B0Cu, func_089C4B0C, Word);
 SHAPE5(0x089D6F70u, func_089D6F70, Float);

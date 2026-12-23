@@ -190,13 +190,6 @@ void func_0895579C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load8(owner + 0x74Bu) & 0x1u;
 }
 
-// Forwards to 0895601C with 1.0.
-void func_08956088(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[1] = 0x3F800000u;
-    ctx.fpr[12] = std::bit_cast<float>(0x3F800000u);
-    gt::tail_call(ctx, 0x0895601Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
 // Sets the flag at +0x18 and clears +0x14.
 void func_089916D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
@@ -445,7 +438,6 @@ SHAPE32(0x08917A20u, func_08917A20, Word);
 SHAPE32(0x0892C7A8u, func_0892C7A8, Word);
 SHAPE32(0x089335E0u, func_089335E0, Word);
 SHAPE32(0x0895579Cu, func_0895579C, Word);
-SHAPE32(0x08956088u, func_08956088, Word);
 SHAPE32(0x089916D8u, func_089916D8, Word);
 SHAPE32(0x089A3F44u, func_089A3F44, Word);
 SHAPE32(0x089C4AFCu, func_089C4AFC, Word);

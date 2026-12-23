@@ -616,29 +616,6 @@ void func_0893A61C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_args(rt, ctx, 0x08939F54u, {owner});
     ctx.gpr[2] = found;
 }
-// Calls 0x08959180, then 0x0894CFF8 (a0 owner, a1 arg) gives the unit. When the owner's +0x1C handle is set: 0x089593B8 takes the first
-// call's answer, 0x08959B58 the unit, 0x08958D40 the owner, 0x0895A0D8 the unit with a scratch slot (a2 = 0x08958D40's answer), and finally the handle's
-// virtual +8 runs with (arg, scratch). Answers the handle (0 when not set) or the last call's v0.
-void func_08958DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    call_here(rt, ctx, 0x08959180u);
-    const u32 first = ctx.gpr[2];
-    const u32 unit = call_args(rt, ctx, 0x0894CFF8u, {owner, arg});
-    const u32 handle = word(rt, owner + 0x1Cu);
-    ctx.gpr[2] = handle;
-    if (handle != 0u) {
-        call_args(rt, ctx, 0x089593B8u, {first});
-        call_args(rt, ctx, 0x08959B58u, {unit});
-        call_args(rt, ctx, 0x08958D40u, {owner});
-        ctx.gpr[6] = ctx.gpr[2];
-        call_args(rt, ctx, 0x0895A0D8u, {unit, frame.at(0u)});
-        const u32 object = word(rt, owner + 0x1Cu);
-        ctx.gpr[6] = frame.at(0u);
-        call_args(rt, ctx, word(rt, word(rt, object) + 8u), {object, arg});
-    }
-}
 // Initialises the object at a0: its vtable 0x08CB92F8 at +0 and 0x08CB9530 at +0x38 (the sub-object link), then the calls 0x08965B78 on
 // its +0x80 member and 0x08968F98 on its +0xD0 member. When the table at +0xCC is not the static one (0x08D74FD0), 0x08B60804 measures it,
 // and a non-positive answer reports through 0x08B8542C. Finally 0x08A5B9EC on +0xA0 and 0x089B8884 on +0x84 run, and 0x089BBAC8 on the object.
@@ -658,28 +635,6 @@ void func_0896BB6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_args(rt, ctx, 0x08A5B9ECu, {self + 0xA0u});
     call_args(rt, ctx, 0x089B8884u, {self + 0x84u});
     call_args(rt, ctx, 0x089BBAC8u, {self});
-}
-// For a2 > 0: 0x08978000 fills a handle at the frame's +0; when the handle is null 0x08A5BB7C reports with 0x08CA2F94. 0x089797C0 turns
-// the handle (with a3) into a value, which 0x08A85B1C stores in the frame's +4 scratch; when a0 differs from it, 0x08A5BAD8 takes a0 and
-// the scratch's word. Both scratch slots are released through 0x08A5B9EC.
-void func_08979820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 kind = ctx.gpr[7];
-    const u32 count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 handle_slot = frame.at(0u);
-    const u32 value_slot = frame.at(4u);
-    if (static_cast<s32>(count) > 0) {
-        ctx.gpr[4] = handle_slot;
-        call_here(rt, ctx, 0x08978000u);
-        const u32 handle = word(rt, handle_slot);
-        if (handle == 0u) call_args(rt, ctx, 0x08A5BB7Cu, {0x08CA2F94u});
-        const u32 value = call_args(rt, ctx, 0x089797C0u, {handle, kind});
-        call_args(rt, ctx, 0x08A85B1Cu, {value_slot, value});
-        if (owner != value_slot) call_args(rt, ctx, 0x08A5BAD8u, {owner, word(rt, value_slot)});
-        call_args(rt, ctx, 0x08A5B9ECu, {value_slot});
-        call_args(rt, ctx, 0x08A5B9ECu, {handle_slot});
-    }
 }
 // Clamp helper for 0899D174 / 0899D214: stores `value` at a0's +0x120, clamps it into the range +0x124 .. +0x128 (storing each clamp),
 // and when the result is not `base` (the old +0x120) sets 0x60 in the flags at +0x13C. Answers bit 5 of the flags.
@@ -1064,9 +1019,7 @@ HOT205(0x088F7B48u, func_088F7B48, Word);
 HOT205(0x08910C84u, func_08910C84, Word);
 // HOT205(0x08928880u, func_08928880, Word);  // no comparable synthetic case yet
 HOT205(0x0893A61Cu, func_0893A61C, Word);
-HOT205(0x08958DF8u, func_08958DF8, Word);
 HOT205(0x0896BB6Cu, func_0896BB6C, Word);
-HOT205(0x08979820u, func_08979820, Word);
 HOT205(0x0899D174u, func_0899D174, Word);
 HOT205(0x0899D214u, func_0899D214, Word);
 HOT205(0x089A8A78u, func_089A8A78, Word);

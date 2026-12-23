@@ -91,37 +91,6 @@ void func_08B644BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08966E24(this, first, second): when func_08966174(this) answers non-zero, the object o = this[0x80] takes the float *first at +0 when it differs from o's (a NaN counts as different) and the float *second at +4 likewise;
-// each store sets bit 2 of this[0xE4]. A null pointer skips its float. v0: 0 when func_08966174 answered 0, else what the last executed load / or left.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08966174 always answers non-zero (the early exit with v0 = 0 is not taken) and both pointers are always non-null (the skips of a null pointer are not taken).
-void func_08966E24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], first = ctx.gpr[5], second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    // The s0-s2 saves of the original: 0x0896A09C later reads the s2 slot as a value it never wrote.
-    for (unsigned i = 0u; i < 3u; ++i) put(rt, frame.at(4u * i), ctx.gpr[16u + i]);
-    if (call_keep(rt, ctx, 0x08966174u, {self}) == 0u) return;
-    if (first != 0u) {
-        const std::uint32_t object = word(rt, self + 0x80u);
-        ctx.gpr[2] = object;
-        ctx.fpr[1] = float_at(rt, first);
-        ctx.fpr[0] = float_at(rt, object);
-        if (!(ctx.fpr[0] == ctx.fpr[1])) {
-            put_float(rt, object, ctx.fpr[1]);
-            ctx.gpr[2] = word(rt, self + 0xE4u) | 4u;
-            put(rt, self + 0xE4u, ctx.gpr[2]);
-        }
-    }
-    if (second == 0u) return;
-    const std::uint32_t object = word(rt, self + 0x80u);
-    ctx.gpr[2] = object;
-    ctx.fpr[1] = float_at(rt, second);
-    ctx.fpr[0] = float_at(rt, object + 4u);
-    if (ctx.fpr[0] == ctx.fpr[1]) return;
-    put_float(rt, object + 4u, ctx.fpr[1]);
-    ctx.gpr[2] = word(rt, self + 0xE4u) | 4u;
-    put(rt, self + 0xE4u, ctx.gpr[2]);
-}
-
 // func_08C46508(a, b): a vector of three floats: a[i] += b[i] (a[0] first, then a[1], then a[2]).
 // Branches: none (a straight line).
 void func_08C46508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -248,7 +217,6 @@ HOT84(0x08966BF0u, func_08966BF0, Word);
 HOT84(0x08B644BCu, func_08B644BC, Word);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);
-HOT84(0x08966E24u, func_08966E24, Word);
 // Not registered (compared only on its empty-range early exit): HOT84(0x08BDD7D8u, func_08BDD7D8, Word);
 HOT84(0x08C46508u, func_08C46508, Word);
 HOT84(0x088F6844u, func_088F6844, Word);

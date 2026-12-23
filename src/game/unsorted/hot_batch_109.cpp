@@ -567,22 +567,6 @@ void func_088DD870(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = matches;
 }
 
-// func_0899261C(self, value): func_08A005C0(self, value); when value is self->+0x120: func_0896A824(value, 1),
-// func_089663BC(self->+0x120, 1) and a tail jump to func_089662F8(self->+0x120, 1).
-void func_0899261C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08A005C0u, {});
-    ctx.gpr[2] = word(rt, self + 0x120u);
-    ctx.gpr[4] = value;
-    ctx.gpr[5] = 1u;
-    if (value != ctx.gpr[2]) return;
-    call_set(rt, ctx, 0x0896A824u, {value, 1u});
-    call_set(rt, ctx, 0x089663BCu, {word(rt, self + 0x120u), 1u});
-    tail_call(ctx, 0x089662F8u, {word(rt, self + 0x120u), 1u});
-}
-
 // func_08B34060(): once, while the word at 0x08D69274 is not positive, it becomes func_08B2ECAC(0x08CB54F0, 0x08B34270, 0)
 // and func_08C7A820(0x08CB54FC, 0x02415821, &value, 4, 0, 0) gets it.
 void func_08B34060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1245,7 +1229,6 @@ HOT109(0x088DB0ACu, func_088DB0AC, Word);
 // HOT109(0x08ADC27Cu, func_08ADC27C, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x08841A60u, func_08841A60, Word);
 // HOT109(0x088DD870u, func_088DD870, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT109(0x0899261Cu, func_0899261C, Word);
 // HOT109(0x08B34060u, func_08B34060, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x08893B0Cu, func_08893B0C, Word);
 // HOT109(0x08A2B5DCu, func_08A2B5DC, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
