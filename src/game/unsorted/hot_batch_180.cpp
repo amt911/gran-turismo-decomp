@@ -1214,9 +1214,6 @@ void func_08BE90D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[16] = saved_s0;
 }
-void func_08BE9218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[6] = G[16] + 4u; G[4] = G[5]; G[7] = 0u; G[5] = G[16]; G[8] = 0u; call_here(rt, ctx, 0x08969B98u); G[2] = G[16]; } G[16] = s0; }
-void func_08BE93EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[7] = G[16]; G[4] = G[5]; G[8] = G[16] + 4u; G[6] = 0u; G[5] = 0u; call_here(rt, ctx, 0x0896A35Cu); G[2] = G[16]; } G[16] = s0; }
-void func_08BE9428(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[6] = G[16] + 4u; G[4] = G[5]; G[7] = 0u; G[5] = G[16]; G[8] = 0u; call_here(rt, ctx, 0x0896A35Cu); G[2] = G[16]; } G[16] = s0; }
 // Base constructor 0x08B1E334(self, a1, a2 & 0xFF), vtable 0x08CD1D40 at self, self+0x14 = 0, then tail-call 0x08B1E1C0(self).
 void func_08C1A47C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1490,9 +1487,6 @@ HOT180(0x08BC34A0u, func_08BC34A0, Word);
 HOT180(0x08BC34DCu, func_08BC34DC, Word);
 HOT180(0x08BE72E0u, func_08BE72E0, Word);
 HOT180(0x08BE90D8u, func_08BE90D8, Word);
-HOT180(0x08BE9218u, func_08BE9218, Word);
-HOT180(0x08BE93ECu, func_08BE93EC, Word);
-HOT180(0x08BE9428u, func_08BE9428, Word);
 HOT180(0x08C1A47Cu, func_08C1A47C, Word);
 HOT180(0x08C1A4FCu, func_08C1A4FC, Word);
 HOT180(0x08C2D8E0u, func_08C2D8E0, Word);

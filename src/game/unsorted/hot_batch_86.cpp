@@ -74,45 +74,6 @@ inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int
 inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 
 
-// func_08BEBECC(this, ref, a2): a pointer-to-member call: obj = *ref, adjusted = obj + ((this[0x18] as signed) >> 1); the function is this[0x14] itself, or when bit 0 of this[0x18] is set the vtable word at (vtable of adjusted) + this[0x14];
-// r = function(adjusted, obj, this[0x14], this[0x18]); then s0 = r + (this[0x28] >> 1) and the second function is this[0x24] itself or, with bit 0 of this[0x28], the vtable word at (vtable of s0) + this[0x24];
-// func_08BE9098(sp, a2) fills the frame and the second function is called with (s0, sp). v0 is its.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): bit 0 of this[0x18] and of this[0x28] is always 0 (a non-virtual pointer-to-member: the function is this[0x14] / this[0x24] itself); the virtual form (the vtable word at (vtable of the object) + the offset, 0x08BEBF14-0x08BEBF1C and 0x08BEBF40-0x08BEBF50) is read from the asm only.
-void func_08BEBECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], ref = ctx.gpr[5], a2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[18] = a2;
-    ctx.gpr[17] = self;
-    const std::uint32_t flags = word(rt, self + 0x18u);
-    const std::uint32_t object = word(rt, ref);
-    const std::uint32_t field = word(rt, self + 0x14u);
-    const std::uint32_t adjusted = object + static_cast<std::uint32_t>(signed_of(flags) >> 1);
-    std::uint32_t function = field;
-    if ((flags & 1u) != 0u) function = word(rt, word(rt, adjusted) + field);
-    ctx.gpr[2] = function;
-    ctx.gpr[7] = flags;
-    ctx.gpr[6] = field;
-    ctx.gpr[5] = object;
-    ctx.gpr[4] = adjusted;
-    const std::uint32_t result = call_keep(rt, ctx, function, {adjusted, object, field, flags});
-    ctx.gpr[4] = result;
-    const std::uint32_t second_flags = word(rt, self + 0x28u);
-    const std::uint32_t target = result + static_cast<std::uint32_t>(signed_of(second_flags) >> 1);
-    ctx.gpr[16] = target;
-    const std::uint32_t second_field = word(rt, self + 0x24u);
-    std::uint32_t second = second_field;
-    if ((second_flags & 1u) != 0u) second = word(rt, word(rt, target) + second_field);
-    ctx.gpr[17] = second;
-    ctx.gpr[5] = a2;
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08BE9098u, {frame.at(0u), a2});
-    ctx.gpr[4] = target;
-    ctx.gpr[5] = frame.at(0u);
-    ctx.gpr[17] = second;
-    (void)call_keep(rt, ctx, second, {target, frame.at(0u)});
-}
-
 // func_089E18BC / func_089E19BC (out, a1, mode, ref): a flag of bit `bit` in the word o[0x1B0] of the object o that func_089E1104 answers through its holder (null: func_08A5BB7C(D_08CA77A4) first). With mode == 0 `out` receives the flag through
 // func_08A97A6C(sp + 8, (o[0x1B0] >> bit) & 1) (copied with func_08A5BAD8 unless it is sp + 8) and both holders are destroyed (func_08A5B9EC). With mode < 0 nothing happens (v0 stays); with mode > 0 the flag is set to the low bit of the answer
 // of the vtable slot 0x30 of *ref (a null *ref runs func_08A5BB7C(D_08CA7770) first): o[0x1B0] = o[0x1B0] with bit `bit` replaced, and the holder is destroyed. v0 is the last call's.
@@ -624,7 +585,6 @@ void func_08827F50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Not registered (compared 0 in the fast gate): HOT86(0x088733F4u, func_088733F4, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x088A34BCu, func_088A34BC, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x0889844Cu, func_0889844C, Word);
-HOT86(0x08BEBECCu, func_08BEBECC, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08C34270u, func_08C34270, Word);
 // Not registered (no compared case changed memory in 22097 calls' samples): HOT86(0x08872E18u, func_08872E18, Word);
 HOT86(0x089E18BCu, func_089E18BC, Word);

@@ -148,41 +148,6 @@ void func_08B5A878(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = float_at(rt, second);
     ctx.fpr[1] = float_at(rt, second + 4u);
 }
-// Element `index` of the vector at self+0xA8 (64-byte records; begin word +0xA8, end word +0xAC). Calls func_089D76A8(sp),
-// func_089FA09C(sp+0x20) after storing 0x08CCFC90 at sp, then func_089FA09C(sp+0x30). With count = (end - begin) >> 6:
-// index < count calls func_08BE5CB8(vector, begin + index*64, end, sp), otherwise func_08BE8700(vector, end, index - count, sp).
-// Then func_089F9B74(sp+0x30) and func_089F9B74(sp+0x20) after storing 0x08CCFC90 at sp; returns func_089D6684(sp)'s v0.
-void func_08BE8A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x54u}, {20u, 0x50u}, {16u, 0x40u}, {31u, 0x58u}, {19u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}});
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 vector = self + 0xA8u;
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x089D76A8u);
-    ctx.gpr[2] = 0x08CCFC90u;
-    put(rt, frame.at(0u), ctx.gpr[2]);
-    ctx.gpr[4] = frame.at(0x20u);
-    call_here(rt, ctx, 0x089FA09Cu);
-    ctx.gpr[4] = frame.at(0x30u);
-    call_here(rt, ctx, 0x089FA09Cu);
-    const u32 begin = word(rt, vector);
-    const u32 end = word(rt, vector + 4u);
-    const u32 count = sra(end - begin, 6);
-    if (index < count) {
-        call_set(rt, ctx, 0x08BE5CB8u, {vector, begin + (index << 6), end, frame.at(0u)});
-    } else {
-        call_set(rt, ctx, 0x08BE8700u, {vector, end, index - count, frame.at(0u)});
-    }
-    ctx.gpr[2] = 0x08CCFC90u;
-    ctx.gpr[4] = frame.at(0x30u);
-    put(rt, frame.at(0u), ctx.gpr[2]);
-    call_here(rt, ctx, 0x089F9B74u);
-    ctx.gpr[4] = frame.at(0x20u);
-    call_here(rt, ctx, 0x089F9B74u);
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x089D6684u);
-}
 void func_08C19A58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[19]); G[19] = frame.at(4u); put(rt, frame.at(0x18u), G[18]); G[18] = G[4]; G[4] = G[19]; put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[16] = word(rt, G[8] + 4u); G[17] = word(rt, G[8]); call_here(rt, ctx, 0x08A23C8Cu); G[3] = word(rt, frame.at(4u)); G[4] = sra(G[16], 1); G[16] &= 1u; G[8] = G[17]; G[5] = G[3] + G[4]; if (G[16] != 0u) { G[5] = G[3] + G[4]; G[2] = word(rt, G[5]); G[2] += G[17]; G[8] = word(rt, G[2]); } G[16] = frame.at(8u); G[4] = G[16]; G[17] = frame.at(0xCu); call_here(rt, ctx, G[8]); G[4] = G[17]; G[5] = G[16]; call_here(rt, ctx, 0x08A6D2D4u); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(0xCu)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[3] = word(rt, frame.at(8u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 // Gated virtual call: when a2 == 1, s4 = virtual +0x3C of the object at a3 (0x08A5BB7C reports a zero object). Then
 // 0x088297A8 on a stack slot with a1; 0x08A5BB7C reports a zero word of the slot; 0x088294D0, 0x0885EDF8 and 0x088D7794
@@ -336,7 +301,6 @@ void func_089AAA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT239(0x08BDEE7Cu, func_08BDEE7C, Word);  // no comparable synthetic case yet
 // HOT239(0x08B4211Cu, func_08B4211C, Word);  // no comparable synthetic case yet
 HOT239(0x08B5A878u, func_08B5A878, Word);
-HOT239(0x08BE8A4Cu, func_08BE8A4C, Word);
 // HOT239(0x08C19A58u, func_08C19A58, Word);  // no comparable synthetic case yet
 // HOT239(0x0882F97Cu, func_0882F97C, Word);  // no comparable synthetic case yet
 HOT239(0x088CD208u, func_088CD208, Word);

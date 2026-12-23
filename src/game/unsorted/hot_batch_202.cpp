@@ -1132,54 +1132,6 @@ void func_08BDB9EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// Copies `count` (a1) records of 0x30 bytes from a2 to the cursor a0, one after the other (the cursor steps 0x30 and a null
-// cursor skips the copy). Each copy takes every word and float of the source except the first word, which becomes the
-// vtable 0x08CCDE00. v0 = 0x08CD0000 when count is 0.
-void func_08BE654C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CD0000u;
-    if (ctx.gpr[5] == 0u) return;
-    const u32 vtable = 0x08CCDE00u;
-    const u32 source = ctx.gpr[6];
-    ctx.gpr[11] = vtable;
-    ctx.gpr[10] = source + 0x20u;
-    ctx.gpr[9] = source + 0x28u;
-    u32 cursor = ctx.gpr[4];
-    u32 dest = ctx.gpr[4];
-    u32 count = 0u;
-    do {
-        count += 1u;
-        if (cursor != 0u) {
-            ctx.fpr[0] = float_at(rt, source + 0xCu);
-            ctx.fpr[1] = float_at(rt, source + 0x10u);
-            ctx.gpr[2] = word(rt, source + 4u);
-            ctx.gpr[3] = word(rt, source + 8u);
-            ctx.fpr[2] = float_at(rt, source + 0x14u);
-            ctx.fpr[3] = float_at(rt, source + 0x18u);
-            ctx.fpr[4] = float_at(rt, source + 0x1Cu);
-            put(rt, dest + 4u, ctx.gpr[2]);
-            put(rt, dest + 8u, ctx.gpr[3]);
-            put_float(rt, dest + 0xCu, ctx.fpr[0]);
-            put_float(rt, dest + 0x10u, ctx.fpr[1]);
-            put_float(rt, dest + 0x14u, ctx.fpr[2]);
-            put_float(rt, dest + 0x18u, ctx.fpr[3]);
-            put_float(rt, dest + 0x1Cu, ctx.fpr[4]);
-            put(rt, dest, vtable);
-            ctx.fpr[0] = float_at(rt, source + 0x20u);
-            put_float(rt, dest + 0x20u, ctx.fpr[0]);
-            ctx.fpr[1] = float_at(rt, ctx.gpr[10] + 4u);
-            put_float(rt, dest + 0x24u, ctx.fpr[1]);
-            ctx.fpr[0] = float_at(rt, source + 0x28u);
-            put_float(rt, dest + 0x28u, ctx.fpr[0]);
-            ctx.fpr[1] = float_at(rt, ctx.gpr[9] + 4u);
-            put_float(rt, dest + 0x2Cu, ctx.fpr[1]);
-        }
-        cursor += 0x30u;
-        dest += 0x30u;
-    } while (ctx.gpr[5] != count);
-    ctx.gpr[4] = cursor;
-    ctx.gpr[7] = dest;
-    ctx.gpr[8] = count;
-}
 // Appends the byte in a1 (sign-extended from 8 bits) to the string object at a0. When the capacity is below length + 1 or the
 // buffer is shared (refcount > 0), 08C75840(this, length + 1) makes room first. The byte goes at the old length, the length
 // becomes length + 1, the refcount 0, and the terminator byte from 0x08CDBE28 follows it. v0 = this.
@@ -1284,6 +1236,5 @@ HOT202(0x08B8A72Cu, func_08B8A72C, Word);
 // HOT202(0x08BD3088u, func_08BD3088, Word);  // no comparable synthetic case yet
 HOT202(0x08BDB740u, func_08BDB740, Word);
 HOT202(0x08BDB9ECu, func_08BDB9EC, Word);
-HOT202(0x08BE654Cu, func_08BE654C, Word);
 HOT202(0x08C75E68u, func_08C75E68, Word);
 // HOT202(0x08C799C4u, func_08C799C4, Word);  // no comparable synthetic case yet

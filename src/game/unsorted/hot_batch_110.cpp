@@ -584,27 +584,6 @@ void func_08AD3E70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08AD3D7Cu, {handle});
 }
 
-// func_088E0984(self, key, a2, a3, t0, t1) -> under the lock at self + 0x5E8: 0 unless e = func_088FE5B4(self->+0x14, key),
-// self->+0x5D0 and self->+0x5D4 are all set; then func_088F9CE4(self->+0x5D4, e, key, a2, a3, t0, t1, 1).
-void func_088E0984(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const std::uint32_t third = ctx.gpr[6];
-    const std::uint32_t fourth = ctx.gpr[7];
-    const std::uint32_t fifth = ctx.gpr[8];
-    const std::uint32_t sixth = ctx.gpr[9];
-    const std::uint32_t lock = self + 0x5E8u;
-    GuestFrame frame(ctx, 0x30u);
-    call_set(rt, ctx, kLock, {lock});
-    std::uint32_t result = 0u;
-    const std::uint32_t entry = call_set(rt, ctx, 0x088FE5B4u, {word(rt, self + 0x14u), key});
-    if (entry != 0u && word(rt, self + 0x5D0u) != 0u && word(rt, self + 0x5D4u) != 0u) {
-        result = call_set(rt, ctx, 0x088F9CE4u, {word(rt, self + 0x5D4u), entry, key, third, fourth, fifth, sixth, 1u});
-    }
-    call_set(rt, ctx, kUnlock, {lock});
-    ctx.gpr[2] = result;
-}
-
 // func_08B0E6B0(self): under the lock at self + 4: self->+0xEC, +0x104 and +0x108 are cleared. With no list at
 // self->+0xFC, the byte self->+0x68 is taken (and cleared) and self's virtual slot 0x24 runs; otherwise each node of the
 // list (next at +8) has its object (+0)'s virtual slot 8 run and self->+0x104 counts them. After the unlock, a tail jump
@@ -1039,7 +1018,6 @@ HOT110(0x089547A0u, func_089547A0, Word);
 // HOT110(0x08ACB3B4u, func_08ACB3B4, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08ACEF04u, func_08ACEF04, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08AD3E70u, func_08AD3E70, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT110(0x088E0984u, func_088E0984, Word);
 // HOT110(0x08B0E6B0u, func_08B0E6B0, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08B327ACu, func_08B327AC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT110(0x0887871Cu, func_0887871C, Word);

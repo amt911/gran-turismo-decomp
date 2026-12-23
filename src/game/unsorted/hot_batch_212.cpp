@@ -844,48 +844,6 @@ void func_08B8782C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = slot;
     call_here(rt, ctx, 0x08A5B9ECu);
 }
-// Copies `count` (a1) records of 0x40 bytes from the source (a2) to the destination (a0), one per iteration: the word at
-// +4, +8 and five floats at +0xC..+0x1C, the vtable word 0x08CCFC90 at +0, then 0x089FA280 on the first and the second
-// half (+0x20 and +0x30). A null destination skips the copy and still advances by 0x40.
-void func_08BE84CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 count = G[5];
-    const u32 source = G[6];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        if (count != 0u) {
-            G[2] = 0x08CD0000u;
-            u32 destination = G[4];
-            u32 index = 0u;
-            do {
-                index += 1u;
-                G[4] = destination + 0x20u;
-                G[5] = source + 0x20u;
-                if (destination != 0u) {
-                    G[2] = word(rt, source + 4u);
-                    G[3] = word(rt, source + 8u);
-                    ctx.fpr[0] = float_at(rt, source + 0xCu);
-                    ctx.fpr[1] = float_at(rt, source + 0x10u);
-                    ctx.fpr[2] = float_at(rt, source + 0x14u);
-                    ctx.fpr[3] = float_at(rt, source + 0x18u);
-                    ctx.fpr[4] = float_at(rt, source + 0x1Cu);
-                    put(rt, destination + 4u, G[2]);
-                    put(rt, destination + 8u, G[3]);
-                    put_float(rt, destination + 0xCu, ctx.fpr[0]);
-                    put_float(rt, destination + 0x10u, ctx.fpr[1]);
-                    put_float(rt, destination + 0x14u, ctx.fpr[2]);
-                    put_float(rt, destination + 0x18u, ctx.fpr[3]);
-                    put_float(rt, destination + 0x1Cu, ctx.fpr[4]);
-                    put(rt, destination, 0x08CCFC90u);
-                    call_here(rt, ctx, 0x089FA280u);
-                    G[4] = destination + 0x30u;
-                    G[5] = source + 0x30u;
-                    call_here(rt, ctx, 0x089FA280u);
-                }
-                destination += 0x40u;
-            } while (count != index);
-        }
-    }
-}
 // Walks the tree of records from a1 (the child at +0xC is visited first, then the chain at +8): each node's child goes
 // through this function again, and the node's pointer at +0x1C is released (0x08B60804, 0x08B8542C when the count is not
 // positive) before 0x08A69D68 and 0x08A5BC54 finish it. A node whose pointer is the 0x08D74FD0 empty representation is skipped.
@@ -1005,6 +963,5 @@ HOT212(0x08AE0BACu, func_08AE0BAC, Word);
 // HOT212(0x08B1A338u, func_08B1A338, Word);  // no comparable synthetic case yet
 HOT212(0x08B14724u, func_08B14724, Word);
 HOT212(0x08B8782Cu, func_08B8782C, Word);
-HOT212(0x08BE84CCu, func_08BE84CC, Word);
 HOT212(0x08C2BA70u, func_08C2BA70, Word);
 // HOT212(0x08C7A064u, func_08C7A064, Word);  // no comparable synthetic case yet

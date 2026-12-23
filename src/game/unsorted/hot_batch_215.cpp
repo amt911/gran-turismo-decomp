@@ -808,42 +808,6 @@ void func_08B94D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = block;
     ctx.gpr[3] = count;
 }
-// 0x08BE7134: calls 0x089D76A8 on a frame slot, then with count = (end - base) >> 3 and limit = count * 0xCCCCCCCD (low word, as
-// the emitter's mult) takes element base + index * 40 into 0x08BE5DC0 when index < limit, else index - limit into 0x08BE6DB8;
-// the slot is set to 0x08CCE6E0 and 0x089D6684 runs on it, its result returned.
-void func_08BE7134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 container = self + 0xA8u;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 scratch = frame.at(0u);
-    ctx.gpr[4] = scratch;
-    call_here(rt, ctx, 0x089D76A8u);
-    const u32 base = word(rt, self + 0xA8u);
-    const u32 end = word(rt, container + 4u);
-    const u32 count = static_cast<u32>(static_cast<s32>(end - base) >> 3);
-    const u32 limit = count * 0xCCCCCCCDu;
-    const u32 element = base + index * 40u;
-    const bool below = index < limit;
-    put(rt, scratch, 0x08CCE6E0u);
-    put(rt, frame.at(0x20u), 0u);
-    put(rt, frame.at(0x24u), 0u);
-    ctx.gpr[4] = container;
-    ctx.gpr[7] = scratch;
-    if (below) {
-        ctx.gpr[5] = element;
-        ctx.gpr[6] = end;
-        call_here(rt, ctx, 0x08BE5DC0u);
-    } else {
-        ctx.gpr[5] = end;
-        ctx.gpr[6] = index - limit;
-        call_here(rt, ctx, 0x08BE6DB8u);
-    }
-    ctx.gpr[2] = 0x08CCE6E0u;
-    ctx.gpr[4] = scratch;
-    put(rt, scratch, 0x08CCE6E0u);
-    call_here(rt, ctx, 0x089D6684u);
-}
 // 0x08BF981C: allocates a 0x18-byte node (0x08A5BC20) and links it into the tree at self + 4 (0x08B5F2B8). When a1 is 0 and a2 is
 // not the header, the node goes left if the word at a3 is below the word at a2 + 0x10 (unsigned). A set node gets the pair at a3
 // at +0x10 / +0x14, and the count at self + 0x14 grows by one. v0 = node, v1 = new count.
@@ -1061,7 +1025,6 @@ HOT215(0x08B618ACu, func_08B618AC, DoubleWord);
 HOT215(0x08B659B4u, func_08B659B4, Word);
 // HOT215(0x08B77654u, func_08B77654, Word);  // no comparable synthetic case yet
 HOT215(0x08B94D30u, func_08B94D30, Word);
-HOT215(0x08BE7134u, func_08BE7134, Word);
 HOT215(0x08BF981Cu, func_08BF981C, Word);
 HOT215(0x08C013ACu, func_08C013AC, Word);
 HOT215(0x08C1ED4Cu, func_08C1ED4C, Word);

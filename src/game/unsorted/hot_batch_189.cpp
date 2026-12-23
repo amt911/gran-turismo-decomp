@@ -232,27 +232,6 @@ void func_088D0F38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x088DA9E0 (a0 = an object, a1 = an index; v0 =): 0x088D9F80(a0, a1) first; when it returns non-zero, v0 is the signed maximum of -1 and
-// word(word(a0 + 0xC0) + index * 760 + 0x1FC), else -1.
-void func_088DA9E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = index;
-    call_here(rt, ctx, 0x088D9F80u);
-    const u32 offset = ((index << 7) - (index << 5) - index) << 3;
-    ctx.gpr[4] = offset;
-    u32 best = 0xFFFFFFFFu;
-    if (ctx.gpr[2] != 0u) {
-        const u32 entry = word(rt, self + 0xC0u) + offset;
-        ctx.gpr[4] = word(rt, entry + 0x1FCu);
-        best = static_cast<s32>(ctx.gpr[4]) > static_cast<s32>(best) ? ctx.gpr[4] : best;
-    }
-    ctx.gpr[3] = best;
-    ctx.gpr[2] = best;
-}
 void func_088DE874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x088D9E58u); if (G[2] == 0u) { G[2] = load8(G[16] + 0x20u); G[4] = G[16]; if (G[2] != 0u) { call_here(rt, ctx, 0x088DC48Cu); G[4] = G[16]; call_here(rt, ctx, 0x088D9E58u); } } else { G[2] = load8(G[16] + 0x21u); G[4] = G[16]; if (G[2] != 0u) call_here(rt, ctx, 0x088DE740u); } } G[16] = s0; }
 // 0x088E4754 (a0 = a pointer to an object, a1 = an index; v0 =): 0x08B344E0(word(a0) + 0x1C8) first; then the signed byte at
 // cell + 0x460 (cell = a1 + word(a0)) is read and zeroed, 0x08B3457C(word(a0) + 0x1C8) is called, and v0 is that byte.
@@ -2118,7 +2097,6 @@ HOT189(0x0885E5BCu, func_0885E5BC, Word);
 // HOT189(0x088BBD58u, func_088BBD58, Float);  // no comparable synthetic case yet
 HOT189(0x088CF108u, func_088CF108, Word);
 HOT189(0x088D0F38u, func_088D0F38, Word);
-HOT189(0x088DA9E0u, func_088DA9E0, Word);
 // HOT189(0x088DE874u, func_088DE874, Word);  // a synthetic case mismatched: to fix
 // HOT189(0x088E4754u, func_088E4754, Word);  // no comparable synthetic case yet
 HOT189(0x088E4AA8u, func_088E4AA8, Word);

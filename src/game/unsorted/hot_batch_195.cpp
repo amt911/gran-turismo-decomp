@@ -1119,51 +1119,6 @@ void func_08B4FBBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B628BC: calls 0x08B62884(self, a1, a2, a3). When that answers 0, calls the virtual slot +0x18 of the object at self+8 with
 // the object as a0 and a1..a3 as they came in, and returns its answer; otherwise returns 1.
 void func_08B628BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4]; G[18] = G[7]; G[17] = G[6]; G[16] = G[5]; call_here(rt, ctx, 0x08B62884u); G[5] = G[16]; G[6] = G[17]; G[7] = G[18]; G[3] = 1u; if (G[2] == 0u) { G[4] = word(rt, G[19] + 8u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x18u); call_here(rt, ctx, G[2]); G[3] = G[2]; } G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// 0x08BE6B5C: copies the 0x28-byte records from a0 up to a1 onto the array at a3 (which advances too). A copied record gets the tag
-// 0x08CCE6E0 at +0, words +4 and +8, floats +0xC..+0x1C and +0x20 / +0x24. a3 == 0 skips the copy but still advances the source.
-// Returns the advanced destination (v0 = a3).
-void func_08BE6B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    G[7] = G[6];
-    if (G[4] != G[5]) {
-        G[6] = 0x08CCE6E0u;
-        const u32 end = G[5];
-        u32 source = G[4];
-        u32 dest = G[7];
-        do {
-            if (dest != 0u) {
-                const u32 word_a = word(rt, source + 4u);
-                const u32 word_b = word(rt, source + 8u);
-                const float f0 = float_at(rt, source + 0xCu);
-                const float f1 = float_at(rt, source + 0x10u);
-                const float f2 = float_at(rt, source + 0x14u);
-                const float f3 = float_at(rt, source + 0x18u);
-                const float f4 = float_at(rt, source + 0x1Cu);
-                put(rt, dest + 4u, word_a);
-                put(rt, dest + 8u, word_b);
-                put_float(rt, dest + 0xCu, f0);
-                put_float(rt, dest + 0x10u, f1);
-                put_float(rt, dest + 0x14u, f2);
-                put_float(rt, dest + 0x18u, f3);
-                put_float(rt, dest + 0x1Cu, f4);
-                const float f5 = float_at(rt, source + 0x20u);
-                const float f6 = float_at(rt, source + 0x24u);
-                put(rt, dest, G[6]);
-                put_float(rt, dest + 0x20u, f5);
-                put_float(rt, dest + 0x24u, f6);
-                ctx.fpr[0] = f5;
-                ctx.fpr[1] = f6;
-                ctx.fpr[2] = f2;
-                ctx.fpr[3] = f3;
-                ctx.fpr[4] = f4;
-            }
-            source += 0x28u;
-            dest += 0x28u;
-        } while (end != source);
-        G[4] = source;
-        G[7] = dest;
-    }
-    G[2] = G[7];
-}
 // 0x08C201AC: a1 is passed to 0x08A6158C twice; the second answer names an object whose first word is its vtable. Its slot +0xC4 is
 // called with the first answer as a1 (after 0x08CB0284 is reported through 0x08A5BB7C when the object is null). Then a1 (a0 = the
 // same a1) and the first answer are tail-called into 0x08A61584.
@@ -1258,6 +1213,5 @@ HOT195(0x08B1F4F4u, func_08B1F4F4, Word);
 // HOT195(0x08B38C78u, func_08B38C78, Word);  // no comparable synthetic case yet
 HOT195(0x08B4FBBCu, func_08B4FBBC, Word);
 // HOT195(0x08B628BCu, func_08B628BC, Word);  // no comparable synthetic case yet
-HOT195(0x08BE6B5Cu, func_08BE6B5C, Word);
 // HOT195(0x08C201ACu, func_08C201AC, Word);  // no comparable synthetic case yet
 // HOT195(0x08C79ED8u, func_08C79ED8, Word);  // no comparable synthetic case yet

@@ -269,22 +269,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 }
 void func_088BBD58(Runtime &rt, AllegrexContext &ctx) { float_field_copy(rt, ctx, 0u, 0x18u); }
 
-// 0x088DE874 (a0 = object): 0x088D9E58(self) selects the byte to test - a zero answer tests +0x20 (0x088DC48C), a nonzero one
-// +0x21 (0x088DE740) - and 0x088D9E58(self) runs again.
-void func_088DE874(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 first = call(rt, ctx, 0x088D9E58u, {self});
-    if (first == 0u) {
-        if (rt.memory().load8(self + 0x20u) != 0u) call(rt, ctx, 0x088DC48Cu, {self});
-    } else {
-        if (rt.memory().load8(self + 0x21u) != 0u) call(rt, ctx, 0x088DE740u, {self});
-    }
-    call(rt, ctx, 0x088D9E58u, {self});
-}
-
 // 0x088E4754 (a0 = object holding a lock at +0, a1 = an offset): the lock at word(self) + 0x1C8 is taken (0x08B344E0), the signed
 // byte at a1 + word(self) + 0x460 is read and cleared, the lock is released (0x08B3457C); v0 = that byte, sign-extended.
 
@@ -704,7 +688,6 @@ NEW13(0x0883D8C8u, func_0883D8C8, Word);
 NEW13(0x0883F8E8u, func_0883F8E8, Word);
 NEW13(0x088824F8u, func_088824F8, Word);
 NEW13(0x088BBD58u, func_088BBD58, Float);
-NEW13(0x088DE874u, func_088DE874, Word);
 NEW13(0x088F2D38u, func_088F2D38, Word);
 NEW13(0x08905F54u, func_08905F54, Word);
 NEW13(0x08AA6178u, func_08AA6178, Word);

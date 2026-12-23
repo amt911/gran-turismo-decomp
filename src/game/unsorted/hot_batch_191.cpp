@@ -659,28 +659,6 @@ void func_088984E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 handler = word(rt, word(rt, object) + 0x14u);
     call_set(rt, ctx, handler, {object, second, built, alpha});
 }
-// 0x088E0C50 (a0 = the object): when the word at +0x5D0 and the word at +0x5D4 are both set, 0x08B344E0 on the object's +0x5E8 part, then
-// 0x088F9F00 on the word at +0x5D4; the part is tail-called into 0x08B3457C. Otherwise returns the first word that was zero (0).
-void func_088E0C50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        const u32 object = ctx.gpr[4];
-        ctx.gpr[16] = object;
-        const u32 first = word(rt, object + 0x5D0u);
-        ctx.gpr[2] = first;
-        if (first == 0u) return;
-        const u32 second = word(rt, object + 0x5D4u);
-        ctx.gpr[2] = second;
-        if (second == 0u) return;
-        const u32 part = object + 0x5E8u;
-        ctx.gpr[17] = part;
-        call_set(rt, ctx, 0x08B344E0u, {part});
-        call_set(rt, ctx, 0x088F9F00u, {word(rt, object + 0x5D4u)});
-        ctx.gpr[4] = part;
-    }
-    jump(ctx, 0x08B3457Cu);
-}
 // 0x088E65E0 (a0 = the object, a1 = a byte, a2 = an argument): 0x088E511C(object, a1) is called with the register as it is; when it
 // returns non-zero, 0x088E6548(object) and then the method at +0x68 of the vtable of the object's word at +0x0 are called with
 // (that word, a1 & 0xFF, a2). The result is 1 either way.
@@ -1762,7 +1740,6 @@ HOT191(0x089F0054u, func_089F0054, Word);
 // HOT191(0x08869D70u, func_08869D70, Word);  // no comparable synthetic case yet
 // HOT191(0x08885E48u, func_08885E48, Word);  // no comparable synthetic case yet
 HOT191(0x088984E4u, func_088984E4, Word);
-HOT191(0x088E0C50u, func_088E0C50, Word);
 HOT191(0x088E65E0u, func_088E65E0, Word);
 HOT191(0x088E855Cu, func_088E855C, DoubleWord);
 HOT191(0x088FB2D0u, func_088FB2D0, Word);

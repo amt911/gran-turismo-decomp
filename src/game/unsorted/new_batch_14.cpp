@@ -406,47 +406,6 @@ void func_08B85860(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // is zero the word at answer + 8 (reversed) plus word(this) is the value, otherwise the word at answer + 8; the result comes
 // back byte-reversed again, in v0.
 
-// 0x088DC718 (a0 = this): 0x088E4AA8(word(this + 0x640)) decides: the halfword at word(this + 0x130) + 0x10 goes to its
-// +0xA, or its +0xA is cleared; then word(this + 0x640), when present, takes (0xB, 1, 0) as a tail call (0x088E4360).
-void func_088DC718(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    if (call(rt, ctx, 0x088E4AA8u, {word(rt, self + 0x640u)}) != 0u) {
-        const u32 object = word(rt, self + 0x130u);
-        rt.memory().store16(object + 0xAu, rt.memory().load16(object + 0x10u));
-    } else {
-        rt.memory().store16(word(rt, self + 0x130u) + 0xAu, 0u);
-    }
-    const u32 object = word(rt, self + 0x640u);
-    if (object == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    tail_call(ctx, 0x088E4360u, {object, 0xBu, 1u, 0u});
-}
-
-// 0x088E0B78 and 0x088E0BE4 (a0 = this, a1 = a value, a2 passed on): when the words at +0x5D0 and +0x5D4 are not both set,
-// the member at +0x5E8 is locked and released (0x08B344E0, 0x08B3457C) and the value re-read; then the word at +0x5D4 takes
-// the value through 0x088F9E38 (0x088E0B78) or 0x088F9C80 (0x088E0BE4) as a tail call.
-void func_088E0BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 member = self + 0x5E8u;
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = member;
-    ctx.gpr[16] = self;
-    u32 target = word(rt, self + 0x5D4u);
-    if (word(rt, self + 0x5D0u) == 0u || target == 0u) {
-        call(rt, ctx, 0x08B344E0u, {member});
-        call(rt, ctx, 0x08B3457Cu, {member});
-        target = word(rt, self + 0x5D4u);
-    }
-    tail_call(ctx, 0x088F9C80u, {target, value, ctx.gpr[6]});
-}
-
 // 0x088E66C0 (a0 = this): the object word(this) has its member at +0xEC locked (0x08B344E0), its virtual at vtable +0x50 runs
 // with -1 and a found entry gets the byte +7 set to 1, the member is released (0x08B3457C) and 0x088E511C(this) answers.
 // v0 = that answer with its low bit flipped (`xori 1`).
@@ -520,6 +479,4 @@ NEW14(0x08C41934u, func_08C41934, Word);
 NEW14(0x08C41A04u, func_08C41A04, Word);
 NEW14(0x0880A048u, func_0880A048, Word);
 NEW14(0x0880BDC8u, func_0880BDC8, Word);
-NEW14(0x088DC718u, func_088DC718, Word);
-NEW14(0x088E0BE4u, func_088E0BE4, Word);
 NEW14(0x08AA5E24u, func_08AA5E24, Word);

@@ -179,38 +179,6 @@ void func_0887F458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // object at block+0x38 with (object, block+4). When the float at word(block+0xC)+0x6C4 is at least the threshold 0x415E38E4, it writes
 // 0x2BF20 to word(word(block+0x24)+8). Then 0x088B19F4(word(block+4), block+4, 0xC8), and when that returns 0 the float at block+0x120 is 1.0.
 void func_088B4894(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[6] = 0xC8u; G[5] = 0u; G[17] = G[4]; G[16] = G[4] + 4u; G[4] = G[4] + 0xF0u; call_here(rt, ctx, 0x08B36018u); G[4] = G[16]; call_here(rt, ctx, 0x088C37C0u); G[4] = word(rt, G[17] + 0x38u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xCu); G[5] = G[16]; call_here(rt, ctx, G[2]); G[3] = word(rt, G[16] + 8u); G[1] = 0x415E38E4u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[1] = float_at(rt, G[3] + 0x6C4u); const bool ge = ctx.fpr[0] <= ctx.fpr[1]; G[2] = 0x20000u; if (ge) { G[3] = word(rt, G[16] + 0x24u); G[2] = 0x2BF20u; put(rt, G[3] + 8u, G[2]); } G[4] = word(rt, G[17] + 4u); call_here(rt, ctx, 0x088B19F4u); if (G[2] == 0u) { G[1] = 0x3F800000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); put_float(rt, G[17] + 0x120u, ctx.fpr[0]); } } G[16] = s0; G[17] = s1; }
-// 0x088DD8E0 (a0 = a state block): count = 0x088D9F80(block). Then for each of the count records of 0x2F8 bytes from word(block+0xC0)
-// (kind at +4, flag at +0x1C): kind 1 adds to the kind-1 total (+0x5A4) and, when the flag is 0, to +0x5AC; every kind but 3 adds to
-// +0x5A0 and, when the flag is 0, to +0x5A8. The result (v0) is 0.
-void func_088DD8E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 block = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
-    ctx.gpr[16] = block;
-    call_here(rt, ctx, 0x088D9F80u);
-    const s32 count = static_cast<s32>(ctx.gpr[2]);
-    u32 kind_one = 0u, kind_one_zero = 0u, not_three = 0u, not_three_zero = 0u;
-    u32 offset = 0u;
-    for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(rt, block + 0xC0u) + offset;
-        const u32 kind = word(rt, entry + 4u);
-        const bool zero_flag = word(rt, entry + 0x1Cu) == 0u;
-        if (kind == 1u) {
-            kind_one += 1u;
-            if (zero_flag) kind_one_zero += 1u;
-        }
-        if (kind != 3u) {
-            not_three += 1u;
-            if (zero_flag) not_three_zero += 1u;
-        }
-        offset += 0x2F8u;
-    }
-    put(rt, block + 0x5ACu, kind_one_zero);
-    put(rt, block + 0x5A0u, not_three);
-    put(rt, block + 0x5A4u, kind_one);
-    put(rt, block + 0x5A8u, not_three_zero);
-    ctx.gpr[2] = 0u;
-}
 // 0x088EB7C4 (a0 = a component): calls 0x088EB530(component), then stores the results of the object at +0x538's vtable entries
 // 0x94, 0x90 and 0x98 at +0x548, +0x54C and +0x550, and calls entry 0xBC. A nonzero result returns 6; otherwise the component's vtable
 // entry 0x10 is called and the result is 0.
@@ -577,7 +545,6 @@ HOT206(0x0880461Cu, func_0880461C, Word);
 // HOT206(0x08833954u, func_08833954, Word);  // no comparable synthetic case yet
 // HOT206(0x0887F458u, func_0887F458, Word);  // no comparable synthetic case yet
 // HOT206(0x088B4894u, func_088B4894, Word);  // no comparable synthetic case yet
-HOT206(0x088DD8E0u, func_088DD8E0, Word);
 // HOT206(0x088EB7C4u, func_088EB7C4, Word);  // no comparable synthetic case yet
 // HOT206(0x088EC328u, func_088EC328, Word);  // no comparable synthetic case yet
 HOT206(0x088ED4BCu, func_088ED4BC, Word);

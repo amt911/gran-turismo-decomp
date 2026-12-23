@@ -352,33 +352,6 @@ void func_088BBE4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x088BB57Cu, {target, high_flag});
 }
-// Forwards to a sub-object: while the word at self+0x5C8 is set, 0x08917918(obj, 1) runs; it returns early when that
-// result is 7, and again after a second call (on the same word) when the result is 6. Otherwise the object's vtable
-// slot +0x30 is tail-called with (obj, self, a1).
-void func_088D9DD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    u32 target = 0u;
-    u32 object = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 first = word(rt, self + 0x5C8u);
-        ctx.gpr[2] = first;
-        if (first == 0u) return;
-        const u32 state = call(rt, ctx, 0x08917918u, {first, 1u});
-        ctx.gpr[3] = 7u;
-        if (state == 7u) return;
-        const u32 again = call(rt, ctx, 0x08917918u, {word(rt, self + 0x5C8u), 1u});
-        ctx.gpr[3] = 6u;
-        if (again == 6u) return;
-        object = word(rt, self + 0x5C8u);
-        const u32 table = word(rt, object);
-        ctx.gpr[2] = table;
-        target = word(rt, table + 0x30u);
-        ctx.gpr[25] = target;
-    }
-    if (target != 0u) tail_call(ctx, target, {object, self, argument});
-}
 // Slot = word(self+0xC0) + 760 * a1: 0x088E89CC(slot, a1); owner = 0x088F8D58(word self+0x14C, a1); then
 // 0x088F8938(owner), the owner's vtable slot +0x10 is called with (owner, 0), and the vtable slot +0x1C is tail-called
 // with (owner, 0).
@@ -723,32 +696,6 @@ void func_08BBEC68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Copies a run of 16-byte records from [a0, a1) to the buffer at a2. For each record, 0x08B9432C(dest, source) runs when dest is
 // not null, then the record's words at +0xC, +4 and +8 are stored at dest. Returns (v0) the destination after the last record.
 void func_08BBF048(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[5]; G[17] = G[4]; G[16] = G[6]; if (G[4] != G[5]) { G[18] = G[4]; do { G[4] = G[16]; G[5] = G[17]; G[18] += 0x10u; if (G[16] != 0u) { call_here(rt, ctx, 0x08B9432Cu); G[2] = word(rt, G[17] + 0xCu); G[3] = word(rt, G[17] + 4u); G[4] = word(rt, G[17] + 8u); put(rt, G[16] + 0xCu, G[2]); put(rt, G[16] + 4u, G[3]); put(rt, G[16] + 8u, G[4]); } G[17] = G[18]; G[16] += 0x10u; } while (G[19] != G[18]); } G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Sets the vtable at a0 to 0x08CCBA90 and calls 0x08A5B9EC on the members at +0x3C and +0x38. 0x08B856B0 then reads the range
-// +0x2C..+0x34 into a frame slot; the storage at +0x2C (size: the range rounded down to words) goes to 0x08A5BC54 when it is not
-// null, and 0x08974124(self) ends the function.
-void func_08BE75C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CCBA90u);
-    ctx.gpr[4] = self + 0x3Cu;
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[4] = self + 0x38u;
-    call_here(rt, ctx, 0x08A5B9ECu);
-    const u32 range = self + 0x2Cu;
-    ctx.gpr[4] = word(rt, range);
-    ctx.gpr[5] = word(rt, range + 4u);
-    ctx.gpr[6] = frame.at(0u);
-    call_here(rt, ctx, 0x08B856B0u);
-    const u32 begin = word(rt, range);
-    const u32 end = word(rt, range + 8u);
-    const u32 bytes = static_cast<u32>(static_cast<s32>(end - begin) >> 2) << 2;
-    ctx.gpr[4] = begin;
-    ctx.gpr[5] = bytes;
-    ctx.gpr[6] = 4u;
-    if (begin != 0u) call_here(rt, ctx, 0x08A5BC54u);
-    ctx.gpr[4] = self;
-    call_here(rt, ctx, 0x08974124u);
-}
 // Sets the vtable at a0 to 0x08CD5E58. When the node at (a0 + 0x14) - 0xC is not the sentinel 0x08D74FD0, 0x08B60804(node - 4, -1)
 // runs and, if it returns <= 0, 0x08B8542C(node, frame slot). Then the vtable becomes 0x08CD5E30 and 0x08A5B9EC(self + 0xC) and
 // 0x08A5BB5C(self) run.
@@ -936,7 +883,6 @@ HOT199(0x08B71C58u, func_08B71C58, Word);
 // HOT199(0x088A2364u, func_088A2364, Word);  // no comparable synthetic case yet
 // HOT199(0x088BBC70u, func_088BBC70, Word);  // no comparable synthetic case yet
 HOT199(0x088BBE4Cu, func_088BBE4C, Word);
-HOT199(0x088D9DD0u, func_088D9DD0, Word);
 // HOT199(0x088DA8DCu, func_088DA8DC, Word);  // no comparable synthetic case yet
 HOT199(0x088E5148u, func_088E5148, Word);
 // HOT199(0x088E698Cu, func_088E698C, Word);  // no comparable synthetic case yet
@@ -965,7 +911,6 @@ HOT199(0x08B18FA8u, func_08B18FA8, Word);
 // HOT199(0x08B63A70u, func_08B63A70, Word);  // no comparable synthetic case yet
 // HOT199(0x08BBEC68u, func_08BBEC68, Word);  // no comparable synthetic case yet
 // HOT199(0x08BBF048u, func_08BBF048, Word);  // no comparable synthetic case yet
-HOT199(0x08BE75C4u, func_08BE75C4, Word);
 HOT199(0x08C3BFB8u, func_08C3BFB8, Word);
 HOT199(0x08C3EA44u, func_08C3EA44, Word);
 HOT199(0x08C5A1C4u, func_08C5A1C4, Word);

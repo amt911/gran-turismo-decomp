@@ -192,22 +192,6 @@ void func_088390FC(Runtime &rt, AllegrexContext &ctx) { destroy_with_vtable(rt, 
 // --- 0x0887E908: two base-class initialisers, a released reference at +0x70, then the object's teardown ---------------------
 
 // --- 0x088DD870: how many of the first N entries have a type word of 1 and a field at +0x1FC that is not below -1 -----------
-void func_088DD870(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 count = call_set(rt, ctx, 0x088D9F80u, {self});
-    u32 matched = 0u;
-    u32 offset = 0u;
-    for (s32 index = 0; index < static_cast<s32>(count); ++index) {
-        const u32 entry = word(rt, self + 0xC0u) + offset;
-        if (word(rt, entry + 4u) == 1u && static_cast<s32>(word(rt, entry + 0x1FCu)) >= -1) ++matched;
-        offset += 0x2F8u;
-    }
-    ctx.gpr[2] = matched;
-}
-
 // --- 0x088E6A9C: stores two words in the object a member lookup returns, then finishes on the member ----------------------
 
 // --- 0x088E6F94: the same lookup, returning the signed halfword at +0x1C of what it found (0 when nothing) ------------------
@@ -586,7 +570,6 @@ NEW15(0x08B48CFCu, func_08B48CFC, Word);
 NEW15(0x08BAC354u, func_08BAC354, Word);
 NEW15(0x08C4B3C0u, func_08C4B3C0, Word);
 NEW15(0x088390FCu, func_088390FC, Word);
-NEW15(0x088DD870u, func_088DD870, Word);
 NEW15(0x088EF034u, func_088EF034, Word);
 NEW15(0x088F1CC0u, func_088F1CC0, Word);
 NEW15(0x08909928u, func_08909928, Word);

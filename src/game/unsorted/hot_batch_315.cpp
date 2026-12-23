@@ -543,76 +543,6 @@ void func_089CA288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // object), each word read behind a null check (0x08A5BB7C(0x08CA6378), 0x08CA6384 for object + 0x3C). 0x089C83A4(object) and
 // 0x08B2E05C() close the body, and the string on sp + 8 is released like the one above with sp as the free slot.
 void func_089C9F24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x24u), G[21]); G[18] = G[5]; G[5] = 0x08CA0000u; G[16] = frame.at(0x4u); G[5] = 0x08CA6680u; G[20] = frame.at(0x8u); G[19] = G[4]; G[4] = G[16]; G[17] = G[6]; G[6] = frame.at(0x2u); G[21] = G[7] & 0xFFu; call_here(rt, ctx, 0x08B85EB8u); G[6] = G[16]; G[4] = G[20]; G[5] = G[17]; call_here(rt, ctx, 0x089C8818u); G[4] = word(rt, frame.at(0x4u)); G[2] = 0x08D70000u; G[22] = 0x08D74FD0u; G[16] = G[4] + 0xFFFFFFF4u; { const bool tk = G[16] == G[22]; G[4] = G[4] + 0xFFFFFFFCu; if (!tk) { G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); { const bool tk = static_cast<std::int32_t>(G[2]) > 0; G[4] = G[16]; if (!tk) { G[5] = frame.at(0x1u); call_here(rt, ctx, 0x08B8542Cu); } } } } G[17] = 0u; call_here(rt, ctx, 0x08B2E05Cu); G[4] = G[19]; call_here(rt, ctx, 0x089C843Cu); G[4] = G[20]; G[5] = G[18]; call_here(rt, ctx, 0x089C9CE4u); { const bool tk = G[2] == 0u; if (!tk) { G[16] = word(rt, G[19] + 0x3Cu); { const bool tk = G[16] != 0u; if (tk) { G[4] = G[16]; } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6384u; call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; } } G[5] = G[18]; call_here(rt, ctx, 0x08A7CE50u); G[16] = word(rt, G[18] + 0x0u); { const bool tk = G[16] != 0u; if (tk) { G[4] = G[16]; } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6378u; call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; } } G[5] = G[20]; call_here(rt, ctx, 0x089B47ECu); G[16] = word(rt, G[18] + 0x0u); { const bool tk = G[16] != 0u; if (tk) { G[3] = word(rt, G[16] + 0x0u); } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6378u; call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16] + 0x0u); } } G[2] = word(rt, G[3] + 0x12Cu); { const std::uint32_t tg = G[2]; G[4] = G[16]; call_here(rt, ctx, tg); } G[16] = word(rt, G[18] + 0x0u); { const bool tk = G[16] != 0u; if (tk) { G[3] = word(rt, G[16] + 0x0u); } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6378u; call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16] + 0x0u); } } G[4] = G[16]; G[2] = word(rt, G[3] + 0x130u); { const std::uint32_t tg = G[2]; G[17] = 0x1u; call_here(rt, ctx, tg); } { const bool tk = G[21] == 0u; if (!tk) { G[16] = word(rt, G[18] + 0x0u); { const bool tk = G[16] != 0u; if (tk) { G[3] = word(rt, G[16] + 0x0u); } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6378u; call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16] + 0x0u); } } G[4] = G[16]; G[5] = G[19]; G[2] = word(rt, G[3] + 0x150u); { const std::uint32_t tg = G[2]; G[17] = 0x1u; call_here(rt, ctx, tg); } } } } } G[4] = G[19]; call_here(rt, ctx, 0x089C83A4u); call_here(rt, ctx, 0x08B2E05Cu); G[4] = word(rt, frame.at(0x8u)); G[16] = G[4] + 0xFFFFFFF4u; { const bool tk = G[22] == G[16]; G[2] = G[17]; if (!tk) { G[4] = G[4] + 0xFFFFFFFCu; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); { const bool tk = static_cast<std::int32_t>(G[2]) > 0; G[2] = G[17]; if (!tk) { G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08B8542Cu); G[2] = G[17]; } } } }  G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[17] = word(rt, frame.at(0x14u)); G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); }  } }
-// 0x088DE3F0 (a0 = the object, a1 = an index; v0 = 1 when the entry's body ran): 0x088DE24C(object, 0, 0) must answer non-zero
-// and the entry at word(object + 0xC0) + index * 0x2F8 must have a word +4 of 1. The entry's +0x1C != 0 and +0xC go along to
-// 0x088F8D58(object + 0x14C, index) (kept for the callbacks), then 0x088DA0BC(object) gates a virtual +0x40 on object + 0x148
-// (index, the flag, the kept value); virtual +0x14 on object + 0x134 (index, flag, entry + 0xC, kept) and +0x18 on
-// object + 0x5CC (index) follow, 0x088E85E8(entry) gates a virtual +0x38 on object + 0x148, then +0x28 (same, index) and +0xC
-// on object + 0x14C (index). 0x088E82AC(entry) and, when object + 0x11C is set, that callback with (index, sp, object + 0x128)
-// and the entry's four words on the stack; then 0x088DB3CC(object, index), 0x088E46BC(object + 0x640, index) only when the
-// entry's +0x1C is clear, 0x088E8A84(entry), 0x088E7F1C(entry) and 0x088DC180(object + 0x130, index, 0, -1). Whether or not
-// that body ran, 0x088D9BBC(object, 0, 0) follows.
-void func_088DE3F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x28u}, {21u, 0x24u},
-                                          {20u, 0x20u}, {19u, 0x1Cu}});
-    ctx.gpr[17] = object;
-    u32 ran = 0u;
-    if (call_set(rt, ctx, 0x088DE24Cu, {object, 0u, 0u}) != 0u) {
-        // The index's record, 760 bytes: ((index << 7) - (index << 5) - index) << 3.
-        const u32 stride = ((index << 7) - (index << 5) - index) << 3;
-        const u32 entry = word(rt, object + 0xC0u) + stride;
-        if (word(rt, entry + 0x4u) == 1u) {
-            const u32 flag = word(rt, entry + 0x1Cu) != 0u ? 1u : 0u;
-            const u32 extra = word(rt, entry + 0xCu);
-            const u32 kept = call_set(rt, ctx, 0x088F8D58u, {word(rt, object + 0x14Cu), index});
-            if (call_set(rt, ctx, 0x088DA0BCu, {object}) != 0u) {
-                const u32 handler = word(rt, object + 0x148u);
-                call_indirect(rt, ctx, word(rt, word(rt, handler) + 0x40u), {handler, index, flag, kept});
-            }
-            const u32 first_handler = word(rt, object + 0x134u);
-            if (first_handler != 0u) {
-                // `jalr v1`: unlike the v0 calls below it leaves v0 alone, so no call_indirect here.
-                call_set(rt, ctx, word(rt, word(rt, first_handler) + 0x14u),
-                         {first_handler, index, flag, extra, kept});
-            }
-            const u32 second_handler = word(rt, object + 0x5CCu);
-            if (second_handler != 0u) {
-                call_indirect(rt, ctx, word(rt, word(rt, second_handler) + 0x18u), {second_handler, index});
-            }
-            if (call_set(rt, ctx, 0x088E85E8u, {entry}) != 0u) {
-                const u32 handler = word(rt, object + 0x148u);
-                call_indirect(rt, ctx, word(rt, word(rt, handler) + 0x38u), {handler, index});
-            }
-            const u32 handler = word(rt, object + 0x148u);
-            call_indirect(rt, ctx, word(rt, word(rt, handler) + 0x28u), {handler, index});
-            const u32 third_handler = word(rt, object + 0x14Cu);
-            call_indirect(rt, ctx, word(rt, word(rt, third_handler) + 0xCu), {third_handler, index});
-            call_set(rt, ctx, 0x088E82ACu, {entry});
-            const u32 callback = word(rt, object + 0x11Cu);
-            if (callback != 0u) {
-                const u32 argument = word(rt, object + 0x128u);
-                put(rt, frame.at(0x0u), word(rt, entry));
-                put(rt, frame.at(0x8u), argument);
-                put(rt, frame.at(0x4u), word(rt, entry + 0x1Cu));
-                put(rt, frame.at(0xCu), word(rt, entry + 0xCu));
-                call_indirect(rt, ctx, callback, {index, frame.at(0u), argument});
-            }
-            call_set(rt, ctx, 0x088DB3CCu, {object, index});
-            const u32 gate = word(rt, object + 0x640u);
-            if (gate != 0u && word(rt, entry + 0x1Cu) == 0u) call_set(rt, ctx, 0x088E46BCu, {gate, index});
-            call_set(rt, ctx, 0x088E8A84u, {entry, 0u});
-            call_set(rt, ctx, 0x088E7F1Cu, {entry});
-            call_set(rt, ctx, 0x088DC180u, {word(rt, object + 0x130u), index, 0u, 0xFFFFFFFFu});
-            ran = 1u;
-        }
-        call_set(rt, ctx, 0x088D9BBCu, {object, 0u, 0u});
-    }
-    ctx.gpr[2] = ran;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -642,4 +572,3 @@ HOT315(0x08A9D0D4u, func_08A9D0D4, Word);
 HOT315(0x089C7CD4u, func_089C7CD4, Word);
 // HOT315(0x089CA288u, func_089CA288, Word);  // no comparable synthetic case yet
 // HOT315(0x089C9F24u, func_089C9F24, Word);  // no comparable synthetic case yet
-HOT315(0x088DE3F0u, func_088DE3F0, Word);

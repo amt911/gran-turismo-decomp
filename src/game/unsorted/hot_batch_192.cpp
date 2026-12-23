@@ -591,32 +591,6 @@ void func_088D4768(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B09298u, {argument1, object + 0x28u * entry});
     ctx.gpr[2] = 0x1u;
 }
-// When a1 >= 0 and 0x088D9F80 returns a value above a1 (signed) and the word at a0 + 0x14C is nonzero, tail-calls 0x088F8D58(that word, a1). Otherwise v0 = 0.
-void func_088DA5F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 limit = ctx.gpr[5];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = limit;
-        ctx.gpr[17] = self;
-        if (static_cast<s32>(limit) >= 0) {
-            call_here(rt, ctx, 0x088D9F80u);
-            const bool above = static_cast<s32>(limit) < static_cast<s32>(ctx.gpr[2]);
-            ctx.gpr[2] = above ? 1u : 0u;
-            if (above) {
-                const u32 next = word(rt, self + 0x14Cu);
-                ctx.gpr[2] = next;
-                ctx.gpr[5] = limit;
-                ctx.gpr[4] = next;
-                tail = next != 0u;
-            }
-        }
-        if (!tail) ctx.gpr[2] = 0u;
-    }
-    if (tail) jump(ctx, 0x088F8D58u);
-}
 // 0x088DC718 (a0 = the object): through 0x088E4AA8 on the object's word +0x640; then the 16-bit field at +0xA of the record at +0x130
 // is cleared, or takes the 16-bit field at +0x10 when that call returned non-zero. A non-zero +0x640 is tail-called through
 // 0x088E4360 with a1 = 0xB, a2 = 1, a3 = 0; a zero one returns with v0 = 0.
@@ -1154,7 +1128,6 @@ void func_08BBAE34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = dst;
 }
-void func_08BE95AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); G[8] = frame.at(0u); G[5] = 0u; G[6] = 0u; G[7] = 0u; G[16] = G[4]; put_float(rt, frame.at(0x10u), ctx.fpr[12]); call_here(rt, ctx, 0x0896A35Cu); G[1] = 0xBF000000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[1] = float_at(rt, frame.at(0u)); G[4] = G[16]; G[6] = frame.at(0x10u); ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[0]; ctx.fpr[0] = float_at(rt, frame.at(0x10u)); G[5] = 0u; G[7] = 0u; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; G[8] = 0u; put_float(rt, frame.at(0x10u), ctx.fpr[1]); call_here(rt, ctx, 0x0896A9C4u); } G[16] = s0; }
 // Scales the float the first callee (0x0896A35C) writes at the scratch slot: f12 is kept at frame+0x10 and the callee gets
 // (self, 0, scratch, 0); then frame+0x10 = scratch * -0.5 + f12 goes to 0x0896A9C4 as (self, &frame+0x10, 0, 0, 0).
 void func_08BE9618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1277,7 +1250,6 @@ HOT192(0x0886B47Cu, func_0886B47C, Word);
 HOT192(0x08891014u, func_08891014, Word);
 HOT192(0x088C9630u, func_088C9630, Word);
 HOT192(0x088D4768u, func_088D4768, Word);
-HOT192(0x088DA5F4u, func_088DA5F4, Word);
 // HOT192(0x088DC718u, func_088DC718, Word);  // no comparable synthetic case yet
 // HOT192(0x088E0B78u, func_088E0B78, Word);  // no comparable synthetic case yet
 HOT192(0x088E5C1Cu, func_088E5C1C, Word);
@@ -1318,7 +1290,6 @@ HOT192(0x08B59210u, func_08B59210, Word);
 HOT192(0x08B8509Cu, func_08B8509C, Word);
 // HOT192(0x08BAC354u, func_08BAC354, Word);  // no comparable synthetic case yet
 HOT192(0x08BBAE34u, func_08BBAE34, Word);
-HOT192(0x08BE95ACu, func_08BE95AC, Word);
 HOT192(0x08BE9618u, func_08BE9618, Word);
 // HOT192(0x08C4B0D0u, func_08C4B0D0, Word);  // no comparable synthetic case yet
 HOT192(0x08C512F4u, func_08C512F4, Word);

@@ -191,37 +191,6 @@ void func_088DA260(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Forwards to the member's method, zero without a member.
-void func_088DA820(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x5C8u);
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = member;
-    ctx.gpr[4] = member;
-    ctx.gpr[5] = 0u;
-    if (member == 0u) return;
-    const u32 table = word(rt, member);
-    const u32 method = word(rt, table + 0x18u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {member, 0u});
-}
-// func_088DA820 with other constants:
-void func_088DA850(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x5C8u);
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = member;
-    ctx.gpr[4] = member;
-    ctx.gpr[5] = 0u;
-    if (member == 0u) return;
-    const u32 table = word(rt, member);
-    const u32 method = word(rt, table + 0x3Cu);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {member, 0u});
-}
-
 // Reads two signed halves into the outputs that are given and returns a byte.
 void func_088F1170(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -789,8 +758,6 @@ SHAPE36(0x088CE3A4u, func_088CE3A4, Word);
 SHAPE36(0x088CE448u, func_088CE448, Word);
 SHAPE36(0x088D6AA0u, func_088D6AA0, Void);
 SHAPE36(0x088DA260u, func_088DA260, Void);
-SHAPE36(0x088DA820u, func_088DA820, Word);
-SHAPE36(0x088DA850u, func_088DA850, Word);
 SHAPE36(0x088F1170u, func_088F1170, Word);
 SHAPE36(0x088F8A58u, func_088F8A58, Void);
 SHAPE36(0x088FA374u, func_088FA374, Word);

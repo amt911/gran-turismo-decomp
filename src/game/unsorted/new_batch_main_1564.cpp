@@ -166,26 +166,6 @@ void func_08AF27F4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AF1280u, {found});
 }
 
-// 0x088DF394 (a0 = object): 0x088D9E58(a0) gates it; when it answers non-zero, the byte +0x5B8 is read and, when
-// zero, byte +0x25 is cleared. v0 = that byte (0 when the gate says no).
-void func_088DF394(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 value;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 gate = call(rt, ctx, 0x088D9E58u, {self});
-        if (gate == 0u) {
-            value = 0u;
-        } else {
-            value = rt.memory().load8(self + 0x5B8u);
-            if (value == 0u) put8(rt, self + 0x25u, 0u);
-        }
-    }
-    ctx.gpr[2] = value;
-}
-
 // 0x0892FABC (a0, a1, a2): 0x0892F95C's v0:v1 pair; v0 = 1 unless both are 0xFFFFFFFF (then 0).
 void func_0892FABC(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -425,7 +405,6 @@ NEW1564(0x08B339FCu, func_08B339FC, Word);
 NEW1564(0x089557FCu, func_089557FC, Word);
 NEW1564(0x08AE1CBCu, func_08AE1CBC, Word);
 NEW1564(0x08AF27F4u, func_08AF27F4, Word);
-NEW1564(0x088DF394u, func_088DF394, Word);
 NEW1564(0x0892FABCu, func_0892FABC, Word);
 NEW1564(0x089893A4u, func_089893A4, Word);
 NEW1564(0x08AF5630u, func_08AF5630, Word);
