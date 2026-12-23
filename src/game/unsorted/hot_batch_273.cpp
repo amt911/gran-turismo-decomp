@@ -195,11 +195,6 @@ void func_08B1EA48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x08BDF054(first = a0, last = a1, dest = a2): copies each 0x10-byte record of [first, last) onto the next
-// 0x10-byte record from dest — the halfword tag, then a word vector at +4 / +8 of sra(word(+8) - word(+4), 2)
-// elements, allocated with 0x08B35DA0(elements << 2) when the magic-multiply test is nonzero, and filled by
-// 0x08BDEAD8(begin, end, block, sp); +0xC takes block + that byte count. v0 = the dest cursor at the end.
-void func_08BDF054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); G[21] = G[5]; put(rt, frame.at(0x1Cu), G[19]); G[19] = G[4]; put(rt, frame.at(0x10u), G[16]); G[16] = G[6]; put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); if (G[5] != G[4]) { G[2] = 0xB6DB0000u; G[22] = 0xB6DB6DB7u; G[3] = G[4]; do { G[18] = G[3] + 4u; G[19] += 0x10u; G[17] = G[16] + 4u; if (G[16] != 0u) { G[2] = load16(G[3]); G[4] = 0u; G[20] = 0u; store16(G[16], G[2]); G[3] = word(rt, G[3] + 4u); G[2] = word(rt, G[18] + 4u); put(rt, G[16] + 4u, 0u); G[2] -= G[3]; G[2] = sra(G[2], 2); const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[2])) * static_cast<std::int64_t>(static_cast<std::int32_t>(G[22])); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); put(rt, G[17] + 4u, 0u); G[3] = ctx.lo; put(rt, G[17] + 8u, 0u); if (G[3] != 0u) { G[20] = G[2] << 2; G[4] = G[20]; call_here(rt, ctx, 0x08B35DA0u); G[4] = G[2]; } put(rt, G[17] + 4u, G[4]); G[2] = G[4] + G[20]; G[6] = G[4]; put(rt, G[17], G[4]); G[7] = frame.at(0u); G[5] = word(rt, G[18] + 4u); G[4] = word(rt, G[18]); put(rt, G[17] + 8u, G[2]); call_here(rt, ctx, 0x08BDEAD8u); put(rt, G[17] + 4u, G[2]); } G[3] = G[19]; G[16] += 0x10u; } while (G[19] != G[21]); } G[2] = G[16]; G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 // 0x08BDF244(first = a0, last = a1, dest = a2): the same copy as 0x08BDF054 (tag halfword, the vector at +4 / +8
 // of sra(word(+8) - word(+4), 2) elements through the magic-multiply test, 0x08B35DA0 and 0x08BDEAD8, the byte count
 // at +0xC); v0 = the dest cursor.
@@ -327,11 +322,6 @@ void func_08BDF33C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         out += 0x10u;
     }
 }
-// 0x08BE7730(first = a0, last = a1, source = a2): copies the record at source onto every 0x60-byte record of
-// [first, last) — the words at +4 / +8, the five floats at +0xC..+0x1C, then the two sub-objects at +0x20 and +0x40
-// (each through 0x089641C4(record + 0x20, source + 0x20) when the two differ, plus the word at +0x30 / +0x50).
-// v0 = word(source + 4) as the loop leaves it, untouched when the range is empty.
-void func_08BE7730(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); auto &F = ctx.fpr; put(rt, frame.at(0x1Cu), G[23]); G[23] = G[5]; put(rt, frame.at(4u), G[17]); G[17] = G[6]; put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x18u), G[22]); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(8u), G[18]); put(rt, frame.at(0u), G[16]); if (G[4] != G[5]) { G[16] = G[4]; G[20] = G[4]; G[22] = G[6] + 0x20u; G[21] = G[6] + 0x40u; G[2] = word(rt, G[17] + 4u); while (true) { G[3] = word(rt, G[17] + 8u); F[0] = float_at(rt, G[17] + 0xCu); F[1] = float_at(rt, G[17] + 0x10u); F[2] = float_at(rt, G[17] + 0x14u); F[3] = float_at(rt, G[17] + 0x18u); F[4] = float_at(rt, G[17] + 0x1Cu); G[18] = G[16] + 0x20u; G[20] += 0x60u; G[19] = G[16] + 0x40u; put(rt, G[16] + 4u, G[2]); G[5] = G[22]; G[4] = G[18]; put(rt, G[16] + 8u, G[3]); put_float(rt, G[16] + 0xCu, F[0]); put_float(rt, G[16] + 0x10u, F[1]); put_float(rt, G[16] + 0x14u, F[2]); put_float(rt, G[16] + 0x18u, F[3]); put_float(rt, G[16] + 0x1Cu, F[4]); G[16] = G[20]; if (G[18] != G[22]) { call_here(rt, ctx, 0x089641C4u); G[3] = word(rt, G[22] + 0x10u); put(rt, G[18] + 0x10u, G[3]); } G[4] = G[19]; G[5] = G[21]; if (G[19] != G[21]) { call_here(rt, ctx, 0x089641C4u); G[3] = word(rt, G[21] + 0x10u); put(rt, G[19] + 0x10u, G[3]); } if (G[20] == G[23]) break; G[2] = word(rt, G[17] + 4u); } } G[23] = word(rt, frame.at(0x1Cu)); G[22] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
 // 0x08C28418(self = a0, owner = a1, range = a2, pair = a3): 0x08A5BC20(0x24, 4) makes a 0x24-byte object and
 // 0x08A80214(object, owner) prepares it; the vtable 0x08CD4180 goes to +0, the range's words to +0x14 / +0x18 (the
 // +0x18 half cleared when the range's first word is 0x08B867AC and its second is 0) and the pair's words to
@@ -393,10 +383,8 @@ void func_08C2A444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT273(0x08B0066Cu, func_08B0066C, Word);  // no comparable synthetic case yet
 // HOT273(0x08B0E5B8u, func_08B0E5B8, Word);  // no comparable synthetic case yet
 HOT273(0x08B1EA48u, func_08B1EA48, Word);
-HOT273(0x08BDF054u, func_08BDF054, Word);
 HOT273(0x08BDF244u, func_08BDF244, Word);
 HOT273(0x08BDF14Cu, func_08BDF14C, Word);
 HOT273(0x08BDF33Cu, func_08BDF33C, Word);
-HOT273(0x08BE7730u, func_08BE7730, Word);
 HOT273(0x08C28418u, func_08C28418, Word);
 // HOT273(0x08C2A444u, func_08C2A444, Word);  // no comparable synthetic case yet

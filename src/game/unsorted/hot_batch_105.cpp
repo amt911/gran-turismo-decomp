@@ -305,59 +305,6 @@ void func_08B58EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08C7AAD8u, {});
 }
 
-// func_08B5730C(mode, kind, value): unless mode is 2 or kind is past 4, appends GE commands with value to the display
-// list, by kind (jump table at 0x08C956B4, read from the ELF: 0x08B57360, 0x08B57384, 0x08B573DC, 0x08B5733C,
-// 0x08B573B8): 0 -> 0x55 | value; 1 -> 0x56 | value, 0x58 | value >> 24; 2 -> 0x55 | value, 0x56 | value,
-// 0x58 | value >> 24; 3 -> 0x54 | value; 4 -> 0x57 | value (each with value's low 24 bits).
-void func_08B5730C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t kind = ctx.gpr[5], value = ctx.gpr[6];
-    ctx.gpr[2] = 2u;
-    ctx.gpr[8] = value;
-    if (ctx.gpr[4] == 2u) return;
-    ctx.gpr[2] = kind < 5u ? 1u : 0u;
-    ctx.gpr[3] = lui_of(0x08C956B4u);
-    if (kind >= 5u) return;
-    static constexpr std::uint32_t kTargets[5] = {0x08B57360u, 0x08B57384u, 0x08B573DCu, 0x08B5733Cu, 0x08B573B8u};
-    ctx.gpr[4] = kTargets[kind];
-    const std::uint32_t list = word(rt, kGuListPointer);
-    const std::uint32_t low = value & 0x00FFFFFFu;
-    const auto one = [&](std::uint32_t command) {  // kinds 0, 3, 4
-        ctx.gpr[3] = kGuState;
-        ctx.gpr[5] = list;
-        ctx.gpr[2] = command | low;
-        ctx.gpr[4] = list + 4u;
-        put(rt, list, ctx.gpr[2]);
-        put(rt, kGuListPointer, list + 4u);
-    };
-    switch (kind) {
-    case 0u: one(0x55000000u); break;
-    case 3u: one(0x54000000u); break;
-    case 4u: one(0x57000000u); break;
-    case 1u:
-        ctx.gpr[5] = kGuState;
-        ctx.gpr[4] = list;
-        ctx.gpr[2] = 0x56000000u | low;
-        ctx.gpr[3] = 0x58000000u | (value >> 24);
-        ctx.gpr[6] = list + 8u;
-        put(rt, list, ctx.gpr[2]);
-        put(rt, list + 4u, ctx.gpr[3]);
-        put(rt, kGuListPointer, list + 8u);
-        break;
-    default:  // 2
-        ctx.gpr[6] = kGuState;
-        ctx.gpr[5] = list;
-        ctx.gpr[2] = 0x55000000u | low;
-        ctx.gpr[3] = 0x56000000u | low;
-        ctx.gpr[4] = 0x58000000u | (value >> 24);
-        ctx.gpr[7] = list + 12u;
-        put(rt, list, ctx.gpr[2]);
-        put(rt, list + 4u, ctx.gpr[3]);
-        put(rt, list + 8u, ctx.gpr[4]);
-        put(rt, kGuListPointer, list + 12u);
-        break;
-    }
-}
-
 // func_08B4FE74(out, u, v): the rotation (a quaternion, through func_08B4BB00) that takes u to v. d = dot(u, v)
 // (func_08B4A9A0); when d + 1 > 1.9999 (0x3FFFFCB9) out is the identity (0, 0, 0, 1); when d + 1 > 0 the axis is
 // cross(u, v) (func_08B4A9D0) scaled by 1 / sqrt(func_08B4A720(axis)) (func_08B4A5E8) and the angle is
@@ -932,7 +879,6 @@ HOT105(0x08B4C0F8u, func_08B4C0F8, Word);
 HOT105(0x08B54288u, func_08B54288, Word);
 HOT105(0x08B54264u, func_08B54264, Word);
 HOT105(0x08B58EE4u, func_08B58EE4, Word);
-HOT105(0x08B5730Cu, func_08B5730C, Word);
 HOT105(0x08B4FE74u, func_08B4FE74, Word);
 HOT105(0x08B4E648u, func_08B4E648, Word);
 HOT105(0x08B4E734u, func_08B4E734, Word);

@@ -1340,57 +1340,6 @@ void func_08AEB320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 0u;
     }
 }
-// a0 = a vector perpendicular to the vector at a1: (-y, x, 0) when x != 0, else (0, -z, y) when y != 0, else (z, 0, -x) when
-// z != 0, else a copy of the vector at a2. (Each read follows the previous store, as the original does.)
-// 0x08AED010: with a1 scaled by 4 (sa), word(self + 0x2094) + sa is divided by word(self + 0x2098) (lo = quotient, hi = remainder; INT_MIN / -1
-// gives 0x80000000, hi 0). The 64-bit counter at +0x60A8 / +0x60AC (words) gets a1 (sign-extended) added. A zero divisor is reported with
-// rt.unsupported ("special? not lowered yet") and returns. Otherwise the remainder goes to +0x2094, 0x08C7AA20 is called with a0 = word(self + 0x1C)
-// and a1 = 1, then sa is subtracted from word(self + 0x209C) and 0x08C7AA08 is called with the same a0 and a1 = 1.
-void func_08AED010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 amount = ctx.gpr[5];
-    const u32 amount_sign = sra(amount, 31);
-    const u32 scaled = amount << 2;
-    ctx.gpr[2] = amount;
-    ctx.gpr[5] = 1u;
-    ctx.gpr[6] = word(rt, self + 0x60A8u);
-    ctx.gpr[7] = word(rt, self + 0x60ACu);
-    const u32 divisor = word(rt, self + 0x2098u);
-    ctx.gpr[8] = divisor;
-    const u32 dividend = word(rt, self + 0x2094u) + scaled;
-    ctx.gpr[4] = dividend;
-    if (divisor != 0u) {
-        if (dividend == 0x80000000u && divisor == 0xFFFFFFFFu) {
-            ctx.lo = 0x80000000u;
-            ctx.hi = 0u;
-        } else {
-            ctx.lo = static_cast<u32>(static_cast<s32>(dividend) / static_cast<s32>(divisor));
-            ctx.hi = static_cast<u32>(static_cast<s32>(dividend) % static_cast<s32>(divisor));
-        }
-    }
-    ctx.gpr[6] += amount;
-    ctx.gpr[4] = ctx.gpr[6] < amount ? 1u : 0u;
-    ctx.gpr[7] += amount_sign;
-    ctx.gpr[7] += ctx.gpr[4];
-    put(rt, self + 0x60A8u, ctx.gpr[6]);
-    put(rt, self + 0x60ACu, ctx.gpr[7]);
-    if (divisor == 0u) {
-        rt.unsupported(0x08AED068u, 0x000001CDu, "special? not lowered yet");
-        return;
-    }
-    ctx.gpr[6] = 0u;
-    ctx.gpr[4] = word(rt, self + 0x1Cu);
-    ctx.gpr[9] = ctx.hi;
-    put(rt, self + 0x2094u, ctx.gpr[9]);
-    call_here(rt, ctx, 0x08C7AA20u);
-    ctx.gpr[3] = word(rt, self + 0x209Cu);
-    ctx.gpr[4] = word(rt, self + 0x1Cu);
-    ctx.gpr[5] = 1u;
-    ctx.gpr[3] -= scaled;
-    put(rt, self + 0x209Cu, ctx.gpr[3]);
-    call_here(rt, ctx, 0x08C7AA08u);
-}
 // 0x08AF7504: when word(self + 0x2C) is set (the object), a 0x0C-byte record at its +0x26-based offset (a half at self + 0x26, times 12)
 // gets the values 0x08AF7420 and 0 in the stack words +0x10 and +0x14, 0x08C3FFD4 is called on it, and the call's two results fill +0x18..+0x24.
 // Then 0x08C3FF20 is called with the stack words (0x08AF7320, 0) and the block at word(self + 0x1C) + (half at self + 0x16) * 32; its first word
@@ -1541,10 +1490,6 @@ void func_08B13038(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = base + (((low | high) >> shift) & 0xFFFu);
 }
 void func_08B3209C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[6] = 8u; G[17] = G[4]; G[4] = frame.at(8u); G[16] = G[5] + 0xCu; G[2] = word(rt, G[5]); G[5] += 4u; put(rt, frame.at(8u), 0u); put(rt, frame.at(4u), G[2]); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(0x10u), 0u); put(rt, frame.at(0x14u), 0u); put(rt, frame.at(0x18u), 0u); put(rt, frame.at(0u), 0u); call_here(rt, ctx, 0x08B7C830u); G[2] = frame.at(0x10u); G[3] = (load8(G[16]) | (load8(G[16] + 1u) << 8) | (load8(G[16] + 2u) << 16) | (load8(G[16] + 3u) << 24)); G[6] = load8(G[16] + 5u); G[5] = load8(G[16] + 4u); put(rt, G[17] + 8u, 0u); G[4] = frame.at(0u); store8(G[2], G[3]); store8(G[2] + 1u, G[3] >> 8); store8(G[2] + 2u, G[3] >> 16); store8(G[2] + 3u, G[3] >> 24); store8(frame.at(0x14u), G[5]); store8(frame.at(0x15u), G[6]); put(rt, frame.at(0x18u), 0u); call_here(rt, ctx, 0x08C7AEE0u); G[2] >>= 31; G[2] ^= 1u; } G[16] = s0; G[17] = s1; }
-// Links a new 16-byte node (allocated by 0x08B62344) into the bucket a1 * 4 of the list at a0 + 4: the node takes vtable 0x08CDA8F8
-// then 0x08CDA8E8, a1's link (a3 + 4, its count bumped) at +4, a2 at +8 and the bucket's old head at +0xC; the bucket then points at it.
-// Answers 0x08CDA8E8 in v0.
-void func_08B380C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = 0x10u; G[19] = G[6]; G[17] = G[7]; G[16] = G[5] << 2; call_here(rt, ctx, 0x08B62344u); G[3] = G[2]; G[2] = word(rt, G[18] + 4u); G[4] = word(rt, G[17] + 4u); G[5] = G[2] + G[16]; G[2] = 0x08CDA8F8u; G[6] = word(rt, G[5]); put(rt, G[3], G[2]); put(rt, G[3] + 4u, G[4]); if (G[4] != 0u) { G[2] = word(rt, G[4] + 4u) + 1u; put(rt, G[4] + 4u, G[2]); } G[2] = 0x08CDA8E8u; put(rt, G[3], G[2]); put(rt, G[3] + 8u, G[19]); put(rt, G[3] + 0xCu, G[6]); put(rt, G[5], G[3]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 // When there is an object at +0x2C, a 12-byte block (0x08A5BC20, align 4) pointing back at it is made and handed to 0x08B5C078
 // with self + 0x30; then a fresh 0x30-byte node with two empty circular list heads (at +4 and +0x1C) replaces the object.
 // Hands a record's buffer to its functions: when the record at a0 has a size at +4 and a3 is non-zero, it runs 0x08B47AB8 on a
@@ -1941,14 +1886,12 @@ HOT204(0x08AA49B8u, func_08AA49B8, Word);
 HOT204(0x08AD7CC0u, func_08AD7CC0, Word);
 HOT204(0x08AD9E74u, func_08AD9E74, Word);
 HOT204(0x08AEB320u, func_08AEB320, Word);
-HOT204(0x08AED010u, func_08AED010, Word);
 HOT204(0x08AF7504u, func_08AF7504, Word);
 HOT204(0x08AF89B4u, func_08AF89B4, Word);
 // HOT204(0x08B01154u, func_08B01154, Word);  // no comparable synthetic case yet
 HOT204(0x08B0B1F8u, func_08B0B1F8, Word);
 HOT204(0x08B13038u, func_08B13038, Word);
 // HOT204(0x08B3209Cu, func_08B3209C, Word);  // no comparable synthetic case yet
-HOT204(0x08B380C4u, func_08B380C4, Word);
 HOT204(0x08B47F3Cu, func_08B47F3C, Word);
 HOT204(0x08B4F678u, func_08B4F678, Word);
 HOT204(0x08B5C2F8u, func_08B5C2F8, Word);

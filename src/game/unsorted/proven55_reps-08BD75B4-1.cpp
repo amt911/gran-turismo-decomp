@@ -111,68 +111,6 @@ inline float wrap_into_range(float value, float step) {
 // a0 points at the word holding the real object; func_08892684 runs in the caller's frame with that word.
 
 // --- 0x08BD75B4: build a counted wrapper for the source's object and store it into the destination ---------------
-// a0 = destination (two words), a1 = source (word +0 = the object asked through func_089625E0, word +4 = a shared
-// object), a2/a3 = extra arguments for func_089625E0. The shared object's use count is bumped four times while the
-// new 0x18-byte wrapper (vtable 0x08CC2FA8, holding the created object, the source's word and the shared object) is
-// built and stored, and released three times on the way out, so it ends one higher; a release that finds the last
-// use runs the dispose / delete slots. A zero source word stores two zeros instead. v0 = the destination.
-void func_08BD75B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];      // s3
-    const u32 source = ctx.gpr[5];           // s0
-    const u32 argument1 = ctx.gpr[6];        // the call's a1 (the asm moves a2 into a1)
-    const u32 argument2 = ctx.gpr[7];        // the call's a2
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = destination;
-    ctx.gpr[16] = source;
-    ctx.gpr[5] = argument1;   // `addu $a1, $a2` before the branch on every path
-    ctx.gpr[6] = argument2;   // `addu $a2, $a3` in the branch's delay slot on every path
-    const u32 object = word(rt, source);
-    if (object == 0u) {
-        put(rt, destination, 0u);
-        put(rt, destination + 4u, 0u);
-        ctx.gpr[2] = destination;
-        return;
-    }
-    const u32 created = call_keep(rt, ctx, 0x089625E0u, {object, argument1, argument2}).v0;  // s2
-    const u32 shared = word(rt, source + 4u);   // s1
-    const u32 held = word(rt, source);          // s4: read again after the call, in the `beqz`'s delay slot
-    ctx.gpr[18] = created;
-    ctx.gpr[17] = shared;
-    ctx.gpr[20] = held;
-    if (shared != 0u) count_up(rt, ctx, shared + 4u);
-    put(rt, destination, created);
-    const u32 slot = destination + 4u;          // s0, set in the `beqz`'s delay slot so it always happens
-    ctx.gpr[16] = slot;
-    if (shared != 0u) {
-        count_up(rt, ctx, shared + 4u);
-        count_up(rt, ctx, shared + 4u);
-    }
-    const u32 wrapper = call_keep(rt, ctx, 0x08B62344u, {0x18u}).v0;
-    put(rt, wrapper + 4u, 1u);
-    put(rt, wrapper, 0x08CC2FA8u);
-    put(rt, wrapper + 8u, 1u);
-    put(rt, wrapper + 0xCu, created);
-    put(rt, wrapper + 0x10u, held);
-    put(rt, wrapper + 0x14u, shared);
-    if (shared != 0u) count_up(rt, ctx, shared + 4u);
-    put(rt, slot, wrapper);
-    if (shared != 0u) release_shared(rt, ctx, shared);
-    if (word(rt, slot) == 0u) call_keep(rt, ctx, 0x0896264Cu, {held, created});
-    ctx.gpr[4] = held;
-    ctx.gpr[5] = created;   // `addu $a1, $s2` sits in the delay slot of 08BD7734 / 08BD7718: always runs
-    if (shared != 0u) release_shared(rt, ctx, shared);
-    ctx.gpr[4] = slot;
-    ctx.gpr[5] = created;
-    ctx.gpr[6] = created;
-    call_keep(rt, ctx, 0x08B8E380u, {slot, created, created});
-    // `addiu $v1, $s1, 4` in the delay slot of `bnez $s1` (08BD778C): runs on every path, so v1 = s1 + 4 at exit
-    // (4 when s1 == 0) and the release below starts from it.
-    ctx.gpr[3] = shared + 4u;
-    if (shared != 0u) release_shared(rt, ctx, shared);
-    ctx.gpr[2] = destination;
-}
-
 // --- 0x08A760B4: the replace paths of a 4-byte-element container --------------------------------------------------
 // The empty and the one-element source share one body: a scratch object is built at sp, the destination's storage
 // is resized against its own end, the scratch is released and one element goes to 0x08A6A23C.
@@ -271,4 +209,3 @@ void release_text(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 frame_base) {
 } // namespace gt::game
 
 #define NEW213(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_213_p55::name, gt::ReturnKind::kind)
-NEW213(0x08BD75B4u, func_08BD75B4, Word);

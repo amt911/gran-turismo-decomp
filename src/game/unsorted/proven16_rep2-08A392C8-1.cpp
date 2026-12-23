@@ -298,64 +298,9 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 // v0 = a0.
 
 // --- 0x08A392C8 (a1 = passed on, a2 = a mode, a3 = a pair of holders) -----------------------------------------
-// Mode 1 takes the float of the +0x54 virtual of word(a3) as the second argument (the first is 0); below 2 the pair is
-// (0, 1.0f); 2 and above takes word(a3)'s float for the first argument and word(a3 + 4)'s for the second.
-// 0x08A391F0(&holder, a1) answers an object that 0x08A38F98 receives with the two floats, then the holder is released.
-void func_08A392C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    const u32 holders = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = argument;  // s2
-    ctx.gpr[17] = holders;   // s1
-    // f21 / f20 are spilled into the frame and reloaded from it: an input pointer may read these two slots.
-    put(rt, frame.at(0x24u), std::bit_cast<u32>(ctx.fpr[21]));
-    put(rt, frame.at(0x20u), std::bit_cast<u32>(ctx.fpr[20]));
-    // s0 = the object; a null one is reported first and then used all the same.
-    const auto load_object = [&](u32 slot) {
-        ctx.gpr[16] = word(rt, slot);
-        if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD34Cu});
-    };
-    const auto object_float = [&] {
-        const u32 object = ctx.gpr[16];
-        return call_virtual(rt, ctx, object, 0x54u, {object}).f0;
-    };
-    if (mode == 1u) {
-        load_object(holders);
-        const u32 object = ctx.gpr[16];
-        const u32 table = word(rt, object);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = word(rt, table + 0x54u);
-        ctx.fpr[21] = 0.0f;  // the jalr's delay slot
-        ctx.fpr[20] = call_set(rt, ctx, ctx.gpr[2], {object}).f0;
-    } else {
-        ctx.fpr[20] = std::bit_cast<float>(0x3F800000u);
-        ctx.fpr[21] = 0.0f;
-        if (!signed_less(mode, 2u)) {
-            load_object(holders);
-            const float first = object_float();
-            ctx.gpr[16] = word(rt, holders + 4u);
-            ctx.fpr[21] = first;
-            if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD34Cu});
-            ctx.fpr[20] = object_float();
-        }
-    }
-    call_set(rt, ctx, 0x08A391F0u, {frame.at(0u), argument});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    ctx.fpr[12] = ctx.fpr[21];
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD378u});
-    (void)call_setf(rt, ctx, 0x08A38F98u, {object}, {ctx.fpr[21], ctx.fpr[20]});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.fpr[21] = std::bit_cast<float>(word(rt, frame.at(0x24u)));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x20u)));
-}
-
 } // namespace
 } // namespace new_batch_main_551_p16
 } // namespace gt::game
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p16::name, gt::ReturnKind::kind)
 
-NEW551(0x08A392C8u, func_08A392C8, Word);

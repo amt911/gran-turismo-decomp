@@ -64,50 +64,6 @@ void copy_vector(Runtime &rt, u32 to, u32 from) {
 
 // 1 when the 64-bit id at self is valid, its record is found, `kind` is 20 and the record's words +0x98/+0x9C are -1.
 
-// Looks the entry up and converts its word +0xC (soft double) times `scale` to a 64-bit integer, optionally rounded
-// by func_08ADCF48; -1 when there is no entry.
-void func_08ADD114(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x0Cu), ctx.gpr[19]);
-    ctx.gpr[19] = ctx.gpr[6];
-    put(rt, frame.at(0x10u), ctx.gpr[20]);
-    ctx.gpr[20] = ctx.gpr[7];
-    put(rt, frame.at(0x08u), ctx.gpr[18]);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    ctx.fpr[20] = ctx.fpr[12];
-    put(rt, frame.at(0x14u), ctx.gpr[31]);
-    put(rt, frame.at(0x04u), ctx.gpr[17]);
-    put(rt, frame.at(0x00u), ctx.gpr[16]);
-    ctx.gpr[18] = call(rt, ctx, 0x08ADBE98u, {ctx.gpr[4], ctx.gpr[5], 0u});
-    u32 low = 0xFFFFFFFFu;
-    u32 high = 0xFFFFFFFFu;
-    if (ctx.gpr[18] != 0u) {
-        const GuestResult value = call_full(rt, ctx, 0x08B71CE0u, {word(rt, ctx.gpr[18] + 0xCu)});
-        ctx.gpr[16] = value.v0;
-        ctx.gpr[17] = value.v1;
-        const GuestResult factor = call_full(rt, ctx, 0x08B70F28u, {}, {ctx.fpr[20]});
-        const GuestResult product =
-            call_full(rt, ctx, 0x08B71394u, {ctx.gpr[16], ctx.gpr[17], factor.v0, factor.v1});
-        const GuestResult integer = call_full(rt, ctx, 0x08B6F300u, {product.v0, product.v1});
-        low = integer.v0;
-        high = integer.v1;
-        if (ctx.gpr[19] != 0u) {
-            // The original leaves a1 as func_08B6F300 left it.
-            low = call(rt, ctx, 0x08ADCF48u, {ctx.gpr[18], integer.a1, integer.v0, integer.v1, ctx.gpr[20]});
-            high = static_cast<u32>(static_cast<s32>(low) >> 31);
-        }
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-    ctx.gpr[31] = word(rt, frame.at(0x14u));
-    ctx.gpr[20] = word(rt, frame.at(0x10u));
-    ctx.gpr[19] = word(rt, frame.at(0x0Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x08u));
-    ctx.gpr[17] = word(rt, frame.at(0x04u));
-    ctx.gpr[16] = word(rt, frame.at(0x00u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-}
-
 // Per-update step: keeps the new value at +0x84, accumulates its change at +0x8C and, past the thresholds, writes the
 // clamped fraction (value * 64, truncated, / 64) to +0x88.
 
@@ -116,4 +72,3 @@ void func_08ADD114(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3568_p16::name, gt::ReturnKind::kind)
-NEWM(0x08ADD114u, func_08ADD114, DoubleWord);

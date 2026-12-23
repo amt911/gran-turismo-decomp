@@ -53,40 +53,6 @@ void allocate_construct_store_wide(Runtime &rt, AllegrexContext &ctx, u32 size, 
 
 // 0x08A8956C: allocate 0x148, construct with a1, store the object, sink 0x08A71E10.
 
-// 0x08A89EB0: block = allocate(0x18, 4); ctor(block, a1); local = block (not the constructor's result); sink(this, &local).
-void func_08A89EB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x18u), saved_s2);
-    put(rt, frame.at(0x14u), saved_s1);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), saved_s0);
-    // Callees save these registers to their own frames, so they hold what the original holds.
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = arg;
-
-    const auto invoke = [&](u32 target, std::initializer_list<u32> arguments) {
-        const auto result = call_guest(rt, ctx, target, arguments, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-        return result.v0;
-    };
-    const u32 block = invoke(kAllocate, {0x18u, 4u});
-    ctx.gpr[16] = block;
-    invoke(0x08A89D64u, {block, arg});
-    put(rt, frame.at(0u), block);
-    invoke(0x08A76AB4u, {self, frame.at(0u)});
-
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-}
-
 // 0x08A940BC: allocate 0x28, construct with a1, sink 0x08A71E10.
 
 // 0x08A95150: allocate 0x24, construct with (0, a1, 0x10), sink 0x08A76AB4.
@@ -98,4 +64,3 @@ void func_08A89EB0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM1147(address, name) GT_DECOMP(address, gt::game::new_batch_main_1147_p14::name, gt::ReturnKind::Word)
-NEWM1147(0x08A89EB0u, func_08A89EB0);

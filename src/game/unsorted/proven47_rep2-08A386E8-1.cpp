@@ -103,92 +103,6 @@ u32 decrement_word(Runtime &rt, u32 address) {
 // last one again the function ends in a jump to its virtual 0xC with a0 = the object. v0 is the vtable word 0x08CBF368 when the
 // object at +0x18 was null, 1 where a decrement stopped the walk, and the last virtual's answer where it ran to the end.
 
-// 0x08A386E8 (out = a0, source = a1, mode = a2, argument = a3): mode below 2 builds one value from 08A38038(sp, source) and
-// interpolates (0.0, 1.0) through 08B1EFBC(object + 0x14, ...); 2 and up builds two through 08A87CD8(sp+0x14 / sp+0x10, argument /
-// argument + 4), reads each object's virtual 0x54 (into f21 and f20) and interpolates those. 08A87EEC(sp+0xC or sp+4, f12 = the
-// answer) makes the result, which 08A5BAD8 assigns to `out` unless it is the temporary itself; the temporaries are released with
-// 08A5B9EC. v0 = the last release's.
-void func_08A386E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    SavedF saved_f(ctx, 20u, 21u);
-    // Every callee's v0, v1, f0 and a1 carry on to the next call and to the exit.
-    const auto keep = [&ctx](const GuestResult &result) {
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.gpr[5] = result.a1;
-        ctx.fpr[0] = result.f0;
-    };
-    const auto direct = [&](u32 target, std::initializer_list<u32> arguments) {
-        keep(call_guest(rt, ctx, target, arguments, {}));
-    };
-    const auto virtual_54 = [&](u32 object) {
-        const u32 table = word(rt, object);
-        ctx.gpr[3] = table;
-        const u32 target = word(rt, table + 0x54u);
-        ctx.gpr[2] = target;
-        keep(call_guest(rt, ctx, target, {object}, {}));
-    };
-    ctx.gpr[6] = static_cast<s32>(mode) < 2 ? 1u : 0u;
-    ctx.gpr[21] = source;
-    ctx.gpr[19] = out;
-    ctx.gpr[17] = argument;
-    if (static_cast<s32>(mode) >= 2) {
-        ctx.gpr[18] = frame.at(0x14u);
-        direct(0x08A87CD8u, {frame.at(0x14u), argument});
-        u32 object = word(rt, frame.at(0x14u));
-        ctx.gpr[16] = object;
-        if (object == 0u) direct(0x08A5BB7Cu, {0x08CAD2A4u});
-        ctx.gpr[20] = frame.at(0x10u);
-        virtual_54(object);
-        ctx.fpr[21] = ctx.fpr[0];  // mov.s in the release's delay slot
-        direct(0x08A5B9ECu, {frame.at(0x14u)});
-        direct(0x08A87CD8u, {frame.at(0x10u), argument + 4u});
-        object = word(rt, frame.at(0x10u));
-        ctx.gpr[16] = object;
-        if (object == 0u) direct(0x08A5BB7Cu, {0x08CAD2A4u});
-        ctx.gpr[17] = frame.at(8u);
-        virtual_54(object);
-        ctx.fpr[20] = ctx.fpr[0];
-        direct(0x08A5B9ECu, {frame.at(0x10u)});
-        direct(0x08A38038u, {frame.at(8u), source});
-        object = word(rt, frame.at(8u));
-        ctx.gpr[16] = object;
-        ctx.fpr[12] = ctx.fpr[21];
-        if (object == 0u) direct(0x08A5BB7Cu, {0x08CAD29Cu});
-        ctx.fpr[12] = ctx.fpr[21];
-        ctx.fpr[13] = ctx.fpr[20];
-        ctx.gpr[16] = frame.at(0xCu);
-        keep(call_guest(rt, ctx, 0x08B1EFBCu, {object + 0x14u}, {ctx.fpr[12], ctx.fpr[13]}));
-        ctx.fpr[12] = ctx.fpr[0];
-        direct(0x08A87EECu, {frame.at(0xCu)});
-        ctx.gpr[5] = word(rt, frame.at(0xCu));  // loaded in the branch's delay slot
-        if (out != frame.at(0xCu)) direct(0x08A5BAD8u, {out, ctx.gpr[5]});
-        direct(0x08A5B9ECu, {frame.at(0xCu)});
-        direct(0x08A5B9ECu, {frame.at(8u)});
-    } else {
-        direct(0x08A38038u, {frame.at(0u), source});
-        const u32 object = word(rt, frame.at(0u));
-        ctx.gpr[16] = object;
-        ctx.fpr[12] = 0.0f;
-        if (object == 0u) direct(0x08A5BB7Cu, {0x08CAD29Cu});
-        ctx.fpr[12] = 0.0f;
-        ctx.fpr[13] = 1.0f;
-        keep(call_guest(rt, ctx, 0x08B1EFBCu, {object + 0x14u}, {ctx.fpr[12], ctx.fpr[13]}));
-        ctx.fpr[12] = ctx.fpr[0];
-        ctx.gpr[16] = frame.at(4u);
-        direct(0x08A87EECu, {frame.at(4u)});
-        ctx.gpr[5] = word(rt, frame.at(4u));  // loaded in the branch's delay slot
-        if (out != frame.at(4u)) direct(0x08A5BAD8u, {out, ctx.gpr[5]});
-        direct(0x08A5B9ECu, {frame.at(4u)});
-        direct(0x08A5B9ECu, {frame.at(0u)});
-    }
-}
-
 // 0x089C9F24 (self = a0, holder = a1, second = a2, flag = a3's low byte): builds the temporaries at sp+4 (08B85EB8(sp+4,
 // 0x08CA6680, sp+2)) and sp+8 (089C8818(sp+8, second, sp+4)), releases sp+4 early (a word at 0x08D74FD0 marks a shared header: skip
 // 08B60804/08B8542C) and takes the lock 08B2E05C (no arguments set -> a0 as the previous call left it). 089C843C(self), then when
@@ -247,4 +161,3 @@ void func_08A386E8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW560(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_560_p47::name, gt::ReturnKind::kind)
-NEW560(0x08A386E8u, func_08A386E8, Word);

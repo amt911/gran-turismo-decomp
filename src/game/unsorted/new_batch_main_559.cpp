@@ -165,56 +165,6 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 // virtual +0x164(this) run, then 0x089A9314(this, 0x08CCEA78), 0x08A5B970(object), 0x08A5BC6C() and
 // 0x089FD82C(0x08CCEA78) and 0x08B3457C(0x08CF4A04) finish.
 
-// 0x08A52D3C (a0 = a destination object, a1 = a word kept in a local, a2 = a size that may be negative, a3 = an argument,
-// t0 = another argument): 0x08A52AA8(&first, &word) runs; with a non-negative size, 0x08A5BC20(0x44, 4) answers a block that
-// 0x08A5B70C(block, &first, size) fills and 0x08A52AB0(&second, block) adopts (the first is assigned the second then
-// released). The record at &first gets its +0x15C virtual(0) and its +0x120 virtual, whose answer and a 0x18-byte block
-// (0x08A5BC20(0x18, 4)) 0x08A56018(block, 0, answer, a3, t0) takes into a block that 0x08A5BAB8(&third, block) adopts,
-// 0x08A57B54(destination, &first, &third, 0) runs and both locals are released. v0 = the destination.
-void func_08A52D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x50u);
-    const u32 destination = ctx.gpr[4];
-    const s32 size = static_cast<s32>(ctx.gpr[6]);
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    SavedRegisters saved(ctx);
-    ctx.gpr[19] = frame.at(0x14u);        // s3
-    ctx.gpr[21] = destination;            // s5
-    ctx.gpr[17] = static_cast<u32>(size);  // s1
-    ctx.gpr[23] = third;                  // s7
-    ctx.gpr[22] = fourth;                 // s6
-    ctx.gpr[20] = frame.at(8u);           // s4
-    ctx.gpr[18] = frame.at(0xCu);         // s2
-    put(rt, frame.at(0x10u), ctx.gpr[5]);
-    call(rt, ctx, 0x08A52AA8u, {frame.at(0x14u), frame.at(0x10u)});
-    if (size >= 0) {
-        const u32 block = call(rt, ctx, 0x08A5BC20u, {0x44u, 4u});
-        ctx.gpr[16] = block;  // s0
-        call(rt, ctx, 0x08A5B70Cu, {block, frame.at(0x14u), static_cast<u32>(size)});
-        put(rt, frame.at(4u), block);
-        call(rt, ctx, 0x08A52AB0u, {frame.at(0xCu), frame.at(4u)});
-        if (frame.at(0x14u) != frame.at(0xCu)) {
-            call(rt, ctx, 0x08A5BAD8u, {frame.at(0x14u), word(rt, frame.at(0xCu))});
-        }
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    }
-    const u32 record = word(rt, frame.at(0x14u));
-    if (record == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF4A8u});
-    call_virtual(rt, ctx, word(rt, word(rt, record) + 0x15Cu), {record, 0u});
-    const u32 other = word(rt, frame.at(0x14u));
-    if (other == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF4A8u});
-    const u32 answer = call_virtual(rt, ctx, word(rt, word(rt, other) + 0x120u), {other});
-    ctx.gpr[17] = answer;  // s1 holds the virtual's answer, not the block below
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    ctx.gpr[16] = block;  // s0
-    call(rt, ctx, 0x08A56018u, {block, 0u, answer, third, fourth});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08A5BAB8u, {frame.at(8u), frame.at(0u)});
-    call(rt, ctx, 0x08A57B54u, {destination, frame.at(0x14u), frame.at(8u), 0u});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-    ctx.gpr[2] = destination;
-}
-
 // 0x08AAAB6C (a0 = this, a1 = a key): this's word +4 (0x08A5BB7C reporting 0x08CB30B0 when missing) is the holder;
 // 0x08B85EB8(&local, key, &marker) then 0x08C31D6C(this + 8, &local) answer a node: when it differs from this + 0xC, its
 // block (word +0x10) and the key's are compared through 0x08B36170 (the counts' difference, the call's non-zero answer
@@ -262,4 +212,3 @@ void func_08A52D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW559(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_559::name, gt::ReturnKind::kind)
-NEW559(0x08A52D3Cu, func_08A52D3C, Word);

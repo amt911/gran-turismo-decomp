@@ -510,53 +510,6 @@ void func_08A14778(Runtime &rt, AllegrexContext &ctx) {
     call_keep(rt, ctx, 0x08A2A218u, {owner, frame.at(0u)});
 }
 
-// 0x08A243FC (a0 = a destination object, a1 = a count, a2 = two objects): nothing when the count (signed) is below 2 (`slti a1, a1, 2`
-// + `bnez`); else 0x08A6C410(&first, a2) and 0x08A6C410(&second, a2 + 4) then 0x08ABB9E8(0) answer a record; the first's +0xC virtual
-// fills a local, the second's +0xC virtual a second local, 0x08ABBAE0(record, first-local, second-local) answers another whose
-// 0x08A97A6C(&result, record) the destination is assigned from (0x08A5BAD8, unless it is the result's own address), and both
-// locals' strings and the three temporaries are released.
-void func_08A243FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 objects = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[19] = destination;  // s3
-    ctx.gpr[16] = objects;      // s0
-    if (count < 2) return;
-    const u32 first_slot = frame.at(0x10u);
-    const u32 second_slot = frame.at(0x14u);
-    ctx.gpr[21] = first_slot;   // s5
-    call_keep(rt, ctx, 0x08A6C410u, {first_slot, objects});
-    ctx.gpr[20] = second_slot;  // s4
-    call_keep(rt, ctx, 0x08A6C410u, {second_slot, objects + 4u});
-    u32 result = call(rt, ctx, 0x08ABB9E8u, {0u});
-    const u32 first = word(rt, first_slot);
-    ctx.gpr[16] = first;
-    ctx.gpr[18] = result;       // s2
-    if (first == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAACD8u});
-    ctx.gpr[3] = word(rt, first);
-    call_indirect(rt, ctx, word(rt, word(rt, first) + 0xCu), {frame.at(0xCu), first});
-    const u32 second = word(rt, second_slot);
-    ctx.gpr[16] = second;
-    ctx.gpr[17] = word(rt, frame.at(0xCu));  // s1
-    if (second == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAACD8u});
-    ctx.gpr[3] = word(rt, second);
-    call_indirect(rt, ctx, word(rt, word(rt, second) + 0xCu), {frame.at(8u), second});
-    result = call(rt, ctx, 0x08ABBAE0u, {result, ctx.gpr[17], word(rt, frame.at(8u))});
-    ctx.gpr[18] = result;
-    ctx.gpr[17] = kEmptyString;
-    release_string(rt, ctx, 16u, word(rt, frame.at(8u)), frame.at(1u));
-    release_string(rt, ctx, 16u, word(rt, frame.at(0xCu)), frame.at(0u));
-    const u32 local = frame.at(4u);
-    ctx.gpr[16] = local;
-    call_keep(rt, ctx, 0x08A97A6Cu, {local, result});
-    if (destination != local) call_keep(rt, ctx, 0x08A5BAD8u, {destination, word(rt, local)});
-    call_keep(rt, ctx, 0x08A5B9ECu, {local});
-    call_keep(rt, ctx, 0x08A5B9ECu, {second_slot});
-    call_keep(rt, ctx, 0x08A5B9ECu, {first_slot});
-}
-
 // 0x08A4037C (a0 = this): 0x08B85EB8(&name, 0x08CADA50, &flag) fills a string slot (the delay slot loads the virtual at
 // word(vtable + 0x108) into s1), the virtual runs with (this, &name — the slot's address, not its content), the string is released,
 // a replacement from 0x08A76A94 takes the place of the object held at +0x38 (0x08A5BA08 on the new one, 0x08A5B930 on the old one) and
@@ -647,130 +600,12 @@ void func_08A582D0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x1Cu, 0u);
 }
 
-// 0x08A9C340 (a0 = this): when this's byte +0x7C is already set the function returns with that byte as v0; else it is set,
-// 0x08A920E0(0) answers a list whose nodes (next at +0x10) get their +4 virtuals and then their +8 virtuals called (no arguments set),
-// 0x08AA0AA4(&local) answers an object that replaces this + 0x34 when it is not already that address, 0x08A5BC20(0x38, 4) answers an
-// object that 0x08A7E914 initializes with 0x08CF6F0C and this + 0x38 takes (0x08A76AB4(&second, &object) before the assignment),
-// then 0x08A7BE18(this[+0x38], this[+0x34]) and 0x08A7BFD0(this[+0x34], this + 0x3C / + 0x40, 0x08CF6F38 / 0x08CF6FEC) run
-// (0x08A5BB7C reporting a missing object at 0x08CB2570).
-void func_08A9C340(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;  // s2
-    const u32 flag = byte_at(rt, self + 0x7Cu);
-    ctx.gpr[2] = flag;
-    if (flag != 0u) return;
-    put_byte(rt, self + 0x7Cu, 1u);
-    const u32 list = call(rt, ctx, 0x08A920E0u, {0u});
-    ctx.gpr[17] = list;  // s1
-    if (list != 0u) {
-        for (u32 node = list; node != 0u; node = word(rt, node + 0x10u)) {
-            ctx.gpr[16] = node;
-            call_indirect(rt, ctx, word(rt, node + 4u), {});
-        }
-        for (u32 node = list; node != 0u; node = word(rt, node + 0x10u)) {
-            ctx.gpr[16] = node;
-            call_indirect(rt, ctx, word(rt, node + 8u), {});
-        }
-    }
-    const u32 local = frame.at(8u);
-    ctx.gpr[16] = local;
-    ctx.gpr[17] = self + 0x34u;
-    call_keep(rt, ctx, 0x08AA0AA4u, {local});
-    if (self + 0x34u != local) call_keep(rt, ctx, 0x08A5BAD8u, {self + 0x34u, word(rt, local)});
-    call_keep(rt, ctx, 0x08A5B9ECu, {local});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    ctx.gpr[17] = frame.at(4u);
-    ctx.gpr[16] = object;
-    ctx.gpr[19] = self + 0x38u;  // s3
-    call_keep(rt, ctx, 0x08A7E914u, {object, 0x08CF6F0Cu});
-    put(rt, frame.at(0u), object);
-    call_keep(rt, ctx, 0x08A76AB4u, {frame.at(4u), frame.at(0u)});
-    if (self + 0x38u != frame.at(4u)) call_keep(rt, ctx, 0x08A5BAD8u, {self + 0x38u, word(rt, frame.at(4u))});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    u32 held = word(rt, self + 0x38u);
-    ctx.gpr[16] = held;
-    if (held == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    call_keep(rt, ctx, 0x08A7BE18u, {held, word(rt, self + 0x34u)});
-    held = word(rt, self + 0x34u);
-    ctx.gpr[16] = held;
-    if (held == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    call_keep(rt, ctx, 0x08A7BFD0u, {held, self + 0x3Cu, 0x08CF6F38u});
-    held = word(rt, self + 0x34u);
-    ctx.gpr[16] = held;
-    if (held == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    call_keep(rt, ctx, 0x08A7BFD0u, {held, self + 0x40u, 0x08CF6FECu});
-}
-
 // 0x08ABEF54 (a0 = this): the vtable word 0x08CD6390 is stored, 0x08ABF6C0(this + 0x144) and 0x08B28DC4(this + 0x11C) run, then
 // sixteen entries (0x10 bytes apart, downwards from this + 0x110 / +0x114 / +0x118): the +0x110 word is cleared whatever happens
 // (the delay slot of the test of the +0x118 word); when the +0x118 word is set and the +0x114 array pointer is not null, the array
 // of 0x20-byte elements (their count in the word before it) is destroyed from the last element down through the first virtual of
 // each (the loop stops when the element is the array start), its storage (array - 4) is freed (0x08B61FC0), the +0x118 block too
 // when set, and both words are cleared. The vtable word 0x08CD63D8 is stored last and stays in v0.
-
-// 0x08AC9B54 (a0 = this, a1 = a pointer to a 64-bit key whose low word is read and whose high word is its sign, `sra 31`):
-// 0x08AC99A4(key) answers a record whose +0x28 is the answer when found; otherwise 0x08AC99F4(key) answers a new one, 0x08B62344(0x14)
-// a block that 0x08AD5590 sets up and 0x08AD5524(block, a1) fills: failing, the block is released through its virtual +4 and
-// 0x08AC9240(record) runs, v0 = 0; succeeding, 0x08AD542C(block), 0x08ADC988(block[+0x10], &local) answers an entry that goes to
-// 0x08AD36AC(record, entry), the block is appended to the record's list at +0x30 (0x08C3D12C when it is full), 0x08AC963C(record,
-// block[+0x10], &local, entry, 0, 0) runs and the record gets this at +0x28 and itself at +0x2C. v0 = record + 0x28, or 0.
-void func_08AC9B54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x830u);
-    ctx.gpr[19] = self;      // s3
-    ctx.gpr[17] = argument;  // s1
-    const u32 low = word(rt, argument);
-    const u32 sign = static_cast<u32>(static_cast<s32>(low) >> 31);
-    const u32 existing = call(rt, ctx, 0x08AC99A4u, {low, sign});
-    ctx.gpr[16] = existing;  // s0
-    ctx.gpr[2] = existing + 0x28u;
-    if (existing != 0u) return;
-    const u32 key = word(rt, argument);
-    const u32 record = call(rt, ctx, 0x08AC99F4u, {key, static_cast<u32>(static_cast<s32>(key) >> 31)});
-    ctx.gpr[16] = record;
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x14u});
-    ctx.gpr[18] = block;     // s2
-    call_keep(rt, ctx, 0x08AD5590u, {block});
-    if (call(rt, ctx, 0x08AD5524u, {block, argument}) == 0u) {
-        if (block != 0u) {
-            ctx.gpr[3] = word(rt, block);
-            call_indirect(rt, ctx, word(rt, word(rt, block) + 4u), {block});
-        }
-        call_keep(rt, ctx, 0x08AC9240u, {record});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_keep(rt, ctx, 0x08AD542Cu, {block});
-    const u32 payload = word(rt, block + 0x10u);
-    ctx.gpr[20] = payload;       // s4
-    ctx.gpr[21] = frame.at(4u);  // s5
-    const u32 entry = call(rt, ctx, 0x08ADC988u, {payload, frame.at(4u)});
-    ctx.gpr[17] = entry;         // s1
-    call_keep(rt, ctx, 0x08AD36ACu, {record, entry});
-    put(rt, frame.at(0u), block);
-    const u32 list = record + 0x30u;
-    const u32 end = word(rt, list + 4u);
-    if (end == word(rt, list + 8u)) {
-        call_keep(rt, ctx, 0x08C3D12Cu, {list, end, frame.at(0u)});
-    } else if (end == 0u) {
-        put(rt, list + 4u, 4u);  // `beql $a1, $zero` runs `$a1 += 4` and skips the store
-    } else {
-        put(rt, end, block);
-        put(rt, list + 4u, word(rt, list + 4u) + 4u);
-    }
-    call_keep(rt, ctx, 0x08AC963Cu, {record, payload, frame.at(4u), entry, 0u, 0u});
-    if (record == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[2] = record + 0x28u;
-    put(rt, record + 0x28u, self);
-    put(rt, record + 0x2Cu, record);
-}
 
 // 0x08AD17C4 (a0 = this, a1 = four floats): the four floats fill the four rows of a local 4x4 matrix; each row goes to 0x08B4A6A0
 // with f12 = its component * -2 (f20 holds -2 and is restored at the end); the diagonal terms get 1 added, the three top-right terms
@@ -840,71 +675,6 @@ void func_08AD17C4(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[20] = saved_f20;
 }
 
-// 0x08AE1D6C (a0 = an argument the callback gets, a1 = a limit kept aside, a2 = an end position, a3 = a table, t0 = a count,
-// t1 = a start position, t2 = a length, t3 = a flags pointer that may be null): when a1 | a2 is zero both become -1; while the
-// position is below the length (signed; the loop is skipped when the length is not positive), the span is the rest (capped,
-// `min`, by a2 - start when a2 is not negative), every table entry (0xC bytes apart, its word +4) at or after the start and before
-// start + span is reported through 0x08AE0CD8(a0, index) while the table, the span and the count are all positive; the start then
-// becomes start + span, except that when a2 is not negative and start + span >= a2 it becomes the a1 limit and the flags word (when
-// there is one) gets bit 8 set. v0 = the final start.
-void func_08AE1D6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 callback_argument = ctx.gpr[4];
-    u32 limit = ctx.gpr[5];
-    u32 end = ctx.gpr[6];
-    const u32 table = ctx.gpr[7];
-    const s32 count = static_cast<s32>(ctx.gpr[8]);
-    u32 start = ctx.gpr[9];
-    const s32 length = static_cast<s32>(ctx.gpr[10]);
-    const u32 flags = ctx.gpr[11];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[30] = static_cast<u32>(count);  // fp
-    ctx.gpr[22] = static_cast<u32>(length); // s6
-    ctx.gpr[21] = end;                      // s5
-    ctx.gpr[20] = start;                    // s4
-    if ((limit | end) == 0u) {
-        limit = 0xFFFFFFFFu;
-        end = 0xFFFFFFFFu;
-        ctx.gpr[21] = end;
-    }
-    ctx.gpr[23] = 0u;  // s7
-    if (length > 0) {
-        s32 position = 0;
-        const bool end_is_set = static_cast<s32>(end) >= 0;
-        const bool has_table = table != 0u;
-        const bool has_count = count > 0;
-        do {
-            s32 span = length - position;
-            if (end_is_set) {
-                const s32 room = static_cast<s32>(end - start);
-                if (room < span) span = room;
-            }
-            ctx.gpr[18] = static_cast<u32>(span);  // s2
-            const u32 span_end = start + static_cast<u32>(span);
-            ctx.gpr[19] = span_end;                // s3
-            if (has_table && span > 0 && has_count) {
-                for (s32 index = 0; index < count; ++index) {
-                    const s32 value = swd(rt, table + 4u + static_cast<u32>(index) * 0xCu);
-                    if (value >= static_cast<s32>(start) && value < static_cast<s32>(span_end)) {
-                        ctx.gpr[17] = static_cast<u32>(index) + 1u;  // s1
-                        ctx.gpr[16] = table + 4u + (static_cast<u32>(index) + 1u) * 0xCu;
-                        call_keep(rt, ctx, 0x08AE0CD8u, {callback_argument, static_cast<u32>(index)});
-                    }
-                }
-            }
-            start = span_end;
-            if (end_is_set && static_cast<s32>(span_end) >= static_cast<s32>(end)) {
-                start = limit;
-                if (flags != 0u) put(rt, flags, word(rt, flags) | 0x100u);
-            }
-            ctx.gpr[20] = start;
-            position += span;
-            ctx.gpr[23] = static_cast<u32>(position);
-        } while (position < length);
-    }
-    ctx.gpr[2] = start;
-}
-
 // 0x08AF2D20: rotates the three words of the record 0x08AF296C() answers through the three frame words at sp + 4 / +8 / +0xC (the
 // record's words are replaced by the older frame words: 0, 0 and 0 on the first round), then 0x08C3F8BC(first, second) runs and a
 // nonzero first word is released (0x08B35254); v0 = the first word (loaded just before the test) when it is zero, else the
@@ -952,12 +722,8 @@ NEW111(0x089DBCE8u, func_089DBCE8, Word);
 NEW111(0x089F88A0u, func_089F88A0, Word);
 NEW111(0x089FFE38u, func_089FFE38, Word);
 NEW111(0x08A14778u, func_08A14778, Word);
-NEW111(0x08A243FCu, func_08A243FC, Word);
 NEW111(0x08A4037Cu, func_08A4037C, Word);
 NEW111(0x08A58394u, func_08A58394, Word);
 NEW111(0x08A582D0u, func_08A582D0, Word);
-NEW111(0x08A9C340u, func_08A9C340, Word);
-NEW111(0x08AC9B54u, func_08AC9B54, Word);
 NEW111(0x08AD17C4u, func_08AD17C4, Word);
-NEW111(0x08AE1D6Cu, func_08AE1D6C, Word);
 NEW111(0x08AF2D20u, func_08AF2D20, Word);

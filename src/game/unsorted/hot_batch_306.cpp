@@ -554,50 +554,6 @@ void func_08A1F8FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// 0x08A7C6D4 (a3 = slot, a2 = mode): 0x08A7C3A4 fills a frame cell (+0x10); mode 1 reads the object from the slot and calls its virtual
-// +0x5C with (+0xC, object), then 0x08A76AA0, 0x08C2045C (cell, +0xC, +8) and releases +8 and +0xC; mode 2 does the same through the slot's
-// object with (+4, object) and 0x08A76ABC, 0x08C2045C and 0x08A69D68. Other modes only release the cell. Ends with 0x08A5B9EC on the cell.
-void func_08A7C6D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[6];
-    const u32 slot = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x30u}, {18u, 0x28u}, {16u, 0x20u}, {31u, 0x34u}, {19u, 0x2Cu}, {17u, 0x24u}});
-    ctx.gpr[20] = frame.at(0x10u);
-    ctx.gpr[18] = slot;
-    ctx.gpr[16] = mode;
-    call_set(rt, ctx, 0x08A7C3A4u, {frame.at(0x10u), ctx.gpr[5]});
-    if (mode == 1) {
-        const u32 first = word(rt, frame.at(0x10u));
-        ctx.gpr[19] = first;
-        if (first == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1360u});
-        const u32 obj = word(rt, slot);
-        ctx.gpr[16] = obj;
-        if (obj == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1350u});
-        const u32 vtable = word(rt, obj);
-        ctx.gpr[17] = frame.at(0xCu);
-        ctx.gpr[16] = frame.at(0x8u);
-        call_set(rt, ctx, word(rt, vtable + 0x5Cu), {frame.at(0xCu), obj});
-        call_set(rt, ctx, 0x08A76AA0u, {frame.at(0x8u)});
-        call_set(rt, ctx, 0x08C2045Cu, {first, frame.at(0xCu), frame.at(0x8u)});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-        call_set(rt, ctx, 0x08A69D68u, {frame.at(0xCu)});
-    } else if (mode == 2) {
-        const u32 first = word(rt, frame.at(0x10u));
-        ctx.gpr[19] = first;
-        if (first == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1360u});
-        const u32 obj = word(rt, slot);
-        ctx.gpr[17] = obj;
-        if (obj == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1350u});
-        const u32 vtable = word(rt, obj);
-        ctx.gpr[16] = frame.at(0x4u);
-        call_set(rt, ctx, word(rt, vtable + 0x5Cu), {frame.at(0x4u), obj});
-        call_set(rt, ctx, 0x08A76ABCu, {frame.at(0x0u), slot + 0x4u});
-        call_set(rt, ctx, 0x08C2045Cu, {first, frame.at(0x4u), frame.at(0x0u)});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x0u)});
-        call_set(rt, ctx, 0x08A69D68u, {frame.at(0x4u)});
-    }
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-}
 // 0x08A84B28 (a0 = object): 0x08B85EB8 formats the text on the frame (+4), the object's virtual +0x108 is called with (object, text),
 // the text is released (unless it is the empty header 0x08D74FD0), 0x08A5CF74 gives a handle that is released (0x08A5BA08) and stored at
 // object +0x38 (the old one is released by 0x08A5B930); then 0x08C2A004 twice with the two 16-byte blocks of the frame (+0x20/+0x18, +0x10/+8).
@@ -673,6 +629,5 @@ HOT306(0x089B99E4u, func_089B99E4, Word);
 HOT306(0x0883E9A8u, func_0883E9A8, Word);
 HOT306(0x08A53D4Cu, func_08A53D4C, Word);
 HOT306(0x08A1F8FCu, func_08A1F8FC, Word);
-HOT306(0x08A7C6D4u, func_08A7C6D4, Word);
 HOT306(0x08A84B28u, func_08A84B28, Word);
 // HOT306(0x08A95220u, func_08A95220, Word);  // no comparable synthetic case yet

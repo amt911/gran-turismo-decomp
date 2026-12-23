@@ -100,68 +100,6 @@ struct ScopedStackPointer {
 // this[0x10..0x18] = cross(third, first); the translation is a1 and w = 1.0f.
 
 // --- 08AE22E8: clamps two range bounds to +/-0x1000 for sound category `index` (< 0x20), stores them when they changed,
-// then walks the category's active objects and notifies each one (0x08ADDF88). Returns the last value the asm leaves
-// in v0.
-void func_08AE22E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[4];
-    s32 low = static_cast<s32>(ctx.gpr[5]);
-    s32 high = static_cast<s32>(ctx.gpr[6]);
-    GuestFrame frame(ctx, 0x30u);
-    ScopedStackPointer stack(ctx);
-    // The prologue's spills (the original's layout), visible to callees once the body lowers sp.
-    put(rt, frame.at(0x10u), ctx.gpr[16]);  // sw s0
-    put(rt, frame.at(0x14u), ctx.gpr[17]);  // sw s1
-    put(rt, frame.at(0x18u), ctx.gpr[18]);  // sw s2
-    put(rt, frame.at(0x1Cu), ctx.gpr[30]);  // sw fp
-    put(rt, frame.at(0x20u), ctx.gpr[31]);  // sw ra
-    ctx.gpr[18] = index;
-    const u32 base = frame.at(0u);  // the frame, fixed: sp itself drops with the alloca
-    ctx.gpr[30] = base;  // fp = sp
-    // The epilogue reloads these from the frame, whatever a callee did to them.
-    auto reload = [&]() {
-        ctx.gpr[16] = word(rt, base + 0x10u);
-        ctx.gpr[17] = word(rt, base + 0x14u);
-        ctx.gpr[18] = word(rt, base + 0x18u);
-        ctx.gpr[30] = word(rt, base + 0x1Cu);
-        ctx.gpr[31] = word(rt, base + 0x20u);
-    };
-    if (index >= 0x20u) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) == 0u) {
-            ctx.gpr[2] = 0x08CE0000u;  // the branch delay slot's lui v0
-            { reload(); return; }
-        }
-        ctx.gpr[2] = call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90FE4u, 0xCF5u, 0x08C9140Cu, index});
-        { reload(); return; }
-    }
-    low = low < -0x1000 ? -0x1000 : (low < 0x1000 ? low : 0x1000);
-    high = high < -0x1000 ? -0x1000 : (high < 0x1000 ? high : 0x1000);
-    const u32 table = 0x08D40674u;
-    const u32 entry = table + index * 8u;
-    if (word(rt, entry + 0x34u) == static_cast<u32>(low)) {
-        ctx.gpr[2] = word(rt, entry + 0x38u);  // v0 left by the delay-slot load
-        if (ctx.gpr[2] == static_cast<u32>(high)) { reload(); return; }
-    }
-    put(rt, entry + 0x38u, static_cast<u32>(high));
-    put(rt, entry + 0x34u, static_cast<u32>(low));
-    call(rt, ctx, 0x08AEB808u, {index});
-    ctx.gpr[29] -= ((word(rt, table + 0x28u) * 4u) + 0xFu) & ~0xFu;
-    const u32 array = ctx.gpr[29];
-    const s32 filled = static_cast<s32>(call(rt, ctx, 0x08ADE268u, {array}));
-    ctx.gpr[2] = call(rt, ctx, 0x08AEB82Cu, {array});  // the return value when nothing was filled
-    if (filled <= 0) { reload(); return; }
-    u32 slot = array;
-    s32 remaining = filled;
-    for (;;) {
-        const u32 object = word(rt, slot);
-        remaining -= 1;
-        slot += 4u;
-        const s32 category = half_s(rt, object + 0x20u);
-        ctx.gpr[2] = static_cast<u32>(category);
-        if (category == static_cast<s32>(index)) ctx.gpr[2] = call(rt, ctx, 0x08ADDF88u, {object, 1u});
-        if (remaining == 0) { reload(); return; }
-    }
-}
-
 // --- 088B4178: copies a guest text stream into this's buffer (up to this->length bytes, counting only non-negative
 // characters in this->count at +0x10), then moves the collected bit mask into the member at +8 when its length differs.
 
@@ -445,4 +383,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_f21::name, gt::ReturnKind::kind)
-NEW21(0x08AE22E8u, func_08AE22E8, Word);

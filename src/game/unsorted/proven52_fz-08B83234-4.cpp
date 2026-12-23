@@ -325,105 +325,6 @@ void refill_state1(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 row) {
     mix_channel(rt, slot, row);
 }
 
-// func_08B83234 (08B83234, 0x8CC bytes): the sound-system pump. It answers 0 on every exit.
-void func_08B83234(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const auto at = [&frame](u32 offset) { return frame.at(offset); };
-    // Prologue saves, then the frame variables the asm keeps in memory (a callee can change them, so every read goes
-    // back to memory): 0 = a1, 4 = the pass, 8 = rows that decoded anything, 0xC = the row, 0x10 = slots decoded in
-    // this row, 0x14 = pass << 3, 0x18 = the row buffer's offset, 0x1C = the current channel slot's address.
-    put(rt, at(0x44u), ctx.gpr[31]);
-    put(rt, at(0x40u), ctx.gpr[30]);
-    put(rt, at(0x3Cu), ctx.gpr[23]);
-    put(rt, at(0x38u), ctx.gpr[22]);
-    put(rt, at(0x34u), ctx.gpr[21]);
-    put(rt, at(0x30u), ctx.gpr[20]);
-    put(rt, at(0x2Cu), ctx.gpr[19]);
-    put(rt, at(0x28u), ctx.gpr[18]);
-    put(rt, at(0x24u), ctx.gpr[17]);
-    put(rt, at(0x20u), ctx.gpr[16]);
-    put(rt, at(0x0u), ctx.gpr[5]);
-    put(rt, at(0x4u), 0u);
-    if (word(rt, kMixGate) == 0u) {
-        for (;;) {
-            const u32 pass = word(rt, at(0x4u));
-            const u32 pass_again = word(rt, at(0x4u));
-            put(rt, at(0x8u), 0u);
-            const u32 pass_shift = pass << 3;                          // a3
-            const u32 pass_offset = (pass_shift - pass_again) << 8;    // v1
-            put(rt, at(0x14u), pass_shift);
-            put(rt, at(0x18u), pass_offset);
-            put(rt, at(0xCu), 0u);
-            for (;;) {
-                const u32 row_buffer = word(rt, at(0x18u)) + kMixRows; // s4
-                put(rt, at(0x10u), 0u);
-                fill_bytes(rt, row_buffer, 0x70u, 0u);
-                put(rt, at(0x1Cu), kChannels);
-                for (u32 slot = 0; slot != 8u; ++slot) {
-                    const u32 chan = kChannels + (slot << 6);
-                    if (word(rt, chan + kPlaying) != 0u) {
-                        const u32 decoded = word(rt, at(0x10u));
-                        const u32 flags = word(rt, chan + kFlags);
-                        put(rt, at(0x10u), decoded + 1u);
-                        if ((flags & 0x400u) != 0u) {
-                            mix_channel(rt, slot, row_buffer);
-                        } else if ((flags & 0x100u) != 0u) {
-                            const u32 source = word(rt, chan + kSource);
-                            playback_channel(rt, ctx, slot, row_buffer, flags, source, at(0x1Cu));
-                        } else if (word(rt, chan + kSource) == 0u) {
-                            mix_channel(rt, slot, row_buffer);
-                        } else {
-                            fill_bytes(rt, word(rt, kStageBuffer), 0x70u, 0u);
-                            switch (byte_at(rt, chan + kFlags)) {
-                            case 0: refill_state0(rt, ctx, slot, row_buffer); break;
-                            case 1: refill_state1(rt, ctx, slot, row_buffer); break;
-                            case 2: refill_state2(rt, ctx, slot, row_buffer); break;
-                            default: mix_channel(rt, slot, row_buffer); break;
-                            }
-                        }
-                    }
-                    put(rt, at(0x1Cu), word(rt, at(0x1Cu)) + 0x40u);
-                }
-                // 08B83304: the row, the "any decoded" word and the next row's offset, all through memory.
-                const u32 row = word(rt, at(0xCu));
-                const u32 any = word(rt, at(0x8u));
-                const u32 offset = word(rt, at(0x18u));
-                const u32 decoded = word(rt, at(0x10u));
-                put(rt, at(0xCu), row + 1u);
-                put(rt, at(0x8u), any | decoded);
-                put(rt, at(0x18u), offset + 0x70u);
-                if (!(static_cast<s32>(row + 1u) < 0x10)) break;
-            }
-            if (word(rt, at(0x8u)) == 0u) {
-                call(rt, ctx, 0x08C7AA10u, {word(rt, kLogContext), 1u, 0x20u, 0u, 0u});
-            }
-            const u32 pass_now = word(rt, at(0x4u));
-            const u32 shift_now = word(rt, at(0x14u));
-            const u32 output_now = word(rt, at(0x0u));
-            const u32 queue = word(rt, output_now + 4u);
-            call(rt, ctx, 0x08C7ABA0u, {queue, 0x8000u, ((shift_now - pass_now) << 8) + kMixRows});
-            const u32 pass_last = word(rt, at(0x4u));
-            const u32 gate = word(rt, kMixGate);
-            put(rt, at(0x4u), pass_last ^ 1u);
-            if (gate != 0u) break;
-        }
-    }
-    const u32 output = word(rt, at(0x0u));
-    call(rt, ctx, 0x08C7ABA0u, {word(rt, output + 4u), 0u, 0u});
-    call(rt, ctx, 0x08C7AAA8u, {0u});
-    ctx.gpr[31] = word(rt, at(0x44u));
-    ctx.gpr[30] = word(rt, at(0x40u));
-    ctx.gpr[23] = word(rt, at(0x3Cu));
-    ctx.gpr[22] = word(rt, at(0x38u));
-    ctx.gpr[21] = word(rt, at(0x34u));
-    ctx.gpr[20] = word(rt, at(0x30u));
-    ctx.gpr[19] = word(rt, at(0x2Cu));
-    ctx.gpr[18] = word(rt, at(0x28u));
-    ctx.gpr[17] = word(rt, at(0x24u));
-    ctx.gpr[16] = word(rt, at(0x20u));
-    ctx.gpr[2] = 0u;
-}
-
 // --- func_088F4C70 (0x8C8 bytes): the two draw-list entries of a scene element ------------
 // The frame slots this function uses as vectors (three floats each) and matrices (four words each).
 constexpr u32 kScratchOut = 0x54u;  // a copy of the item's position
@@ -464,7 +365,6 @@ u32 trunc_unsigned(float value) {
 } // namespace
 
 #define NEW1049(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1049_p52::name, gt::ReturnKind::kind)
-NEW1049(0x08B83234u, func_08B83234, Word);
 
 } // namespace new_batch_main_1049_p52
 } // namespace gt::game

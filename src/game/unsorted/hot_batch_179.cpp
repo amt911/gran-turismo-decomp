@@ -1155,38 +1155,6 @@ void func_08B93AB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = result;
 }
-// 0x08BABCBC: adds func_08894D88(a0)'s result to the sign-extended byte at a1, storing the low byte back through a1.
-void func_08BABCBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    const u32 saved_s1 = G[17];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 pointer = G[5];
-        G[16] = sext(load8(pointer), 8u);
-        G[17] = pointer;
-        call_here(rt, ctx, 0x08894D88u);
-        G[16] += G[2];
-        store8(G[17], G[16]);
-    }
-    G[16] = saved_s0;
-    G[17] = saved_s1;
-}
-// 0x08BABCF4: same as 0x08BABCBC (adds func_08894D88(a0)'s result to the byte at a1).
-void func_08BABCF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    const u32 saved_s1 = G[17];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 pointer = G[5];
-        G[16] = sext(load8(pointer), 8u);
-        G[17] = pointer;
-        call_here(rt, ctx, 0x08894D88u);
-        G[16] += G[2];
-        store8(G[17], G[16]);
-    }
-    G[16] = saved_s0;
-    G[17] = saved_s1;
-}
 // 0x08BBB848: copies 4-byte elements as two halfwords from [a0, a1) to a2, skipping a null destination;
 // v0 = a2 + (a1 - a0).
 void func_08BBB848(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1315,8 +1283,6 @@ void func_08BF114C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = dst;
 }
-// 0x08C01EA4: copies (a1 - a0) bytes from a0 to a2, skipping a null destination; v0 = a2 + (a1 - a0).
-void func_08C01EA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[6]; if (G[4] != G[5]) { G[2] = G[5] - G[4]; G[5] = G[6] + G[2]; G[6] = G[4]; do { G[6] += 1u; if (G[3] != 0u) { G[2] = load8(G[4]); store8(G[3], G[2]); } G[3] += 1u; G[4] = G[6]; } while (G[3] != G[5]); } G[2] = G[3]; }
 // 0x08C01F80: copies (a1 - a0) bytes from a0 to a2, skipping a null destination; v0 = a2 + (a1 - a0).
 void func_08C01F80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 src = G[4];
@@ -1684,8 +1650,6 @@ HOT179(0x08B62884u, func_08B62884, Word);
 HOT179(0x08B92B58u, func_08B92B58, Word);
 HOT179(0x08B92BC0u, func_08B92BC0, Word);
 HOT179(0x08B93AB0u, func_08B93AB0, Word);
-HOT179(0x08BABCBCu, func_08BABCBC, Word);
-HOT179(0x08BABCF4u, func_08BABCF4, Word);
 HOT179(0x08BBB848u, func_08BBB848, Word);
 HOT179(0x08BDD8D8u, func_08BDD8D8, Word);
 HOT179(0x08BDD910u, func_08BDD910, Word);
@@ -1696,7 +1660,6 @@ HOT179(0x08BE953Cu, func_08BE953C, Word);
 HOT179(0x08BE9574u, func_08BE9574, Word);
 HOT179(0x08BF0DCCu, func_08BF0DCC, Word);
 HOT179(0x08BF114Cu, func_08BF114C, Word);
-HOT179(0x08C01EA4u, func_08C01EA4, Word);
 HOT179(0x08C01F80u, func_08C01F80, Word);
 HOT179(0x08C066F4u, func_08C066F4, Word);
 HOT179(0x08C1A1E4u, func_08C1A1E4, Word);

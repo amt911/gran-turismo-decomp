@@ -239,35 +239,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 
 // 0x08A83FB8: the exclusive OR again, with 0x08A83160 making the value and this module's assert text.
 
-// 0x08A886C8 (a0 = the object, a1 = the destination, a3 = the source): the flag is "the object's float at +0x14 is
-// <= what the object at *a3 returns from its virtual at +0x54"; 0x08A97A6C(sp, flag) makes the value, which is then
-// assigned into *a1 and destroyed. s0 (the source's object), s1 (the destination) and $f20 (the limit) live in their
-// registers across the calls, spilled to the frame and reloaded from it in the original's order: a0 or a3 may point
-// into the frame.
-void func_08A886C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    ctx.gpr[16] = word(rt, source);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = destination;
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    ctx.fpr[20] = float_at(rt, self + 0x14u);
-    if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB195Cu});
-    const u32 object = ctx.gpr[16];
-    const GuestResult result = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x54u), {object}, {});
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), ctx.fpr[20] <= result.f0 ? 1u : 0u});
-    if (ctx.gpr[17] != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[31] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-}
-
 // 0x08A9D8AC (a0 = the key, a1 = the object, a2 = the value): under the object's +0x4C lock, 0x08A76AB4(key,
 // 0x08CF6ED8) and 0x08A7BFD0(object's word at +0x38, key, value) (asserted at 0x08CB2570); v0 = the key after the lock
 // releases.
@@ -309,4 +280,3 @@ void func_08A886C8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p16::name, gt::ReturnKind::kind)
-MAIN181(0x08A886C8u, func_08A886C8, Word);

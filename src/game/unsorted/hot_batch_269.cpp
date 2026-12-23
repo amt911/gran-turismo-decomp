@@ -445,47 +445,6 @@ void func_08B50D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (v
 void func_08B4E72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B4E700u); } }
 void func_08B50C18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50BF8u); } }
 void func_08B50C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50C20u); } }
-// 0x08B64260: a one-time state machine on the byte at 0x08D721C4. When that byte is zero it calls 0x08C7A888, advances the byte at +1 of
-// the same record, and either finishes with 0x08B641D0 (when the advanced count reaches 1, storing it at 0x08D721C4) or waits on 0x08C7A988(100)
-// until the byte is non-zero. Then it tail-jumps to 0x08C7AAC8 with a0 = the word at 0x08D721B8, a1 = 1 and a2 = 0 (v0 = 0x08D70000).
-void func_08B64260(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 flag = 0x08D721C4u;
-    const u32 handle_addr = 0x08D721B8u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-        ctx.gpr[17] = 0x08D70000u;
-        ctx.gpr[2] = sext(load8(flag), 8);
-        if (ctx.gpr[2] == 0u) {
-            call_here(rt, ctx, 0x08C7A888u);
-            ctx.gpr[4] = ctx.gpr[2];
-            ctx.gpr[3] = load8(flag + 1u) + 1u;
-            ctx.gpr[16] = sext(ctx.gpr[3], 8);
-            ctx.gpr[3] = 1u;
-            store8(flag + 1u, ctx.gpr[16]);
-            if (ctx.gpr[16] == ctx.gpr[3]) {
-                call_here(rt, ctx, 0x08C7A8A8u);
-                call_here(rt, ctx, 0x08B641D0u);
-                store8(flag, ctx.gpr[16]);
-            } else {
-                call_here(rt, ctx, 0x08C7A8A8u);
-                ctx.gpr[2] = sext(load8(flag), 8);
-                if (ctx.gpr[2] == 0u) {
-                    do {
-                        ctx.gpr[4] = 0x64u;
-                        call_here(rt, ctx, 0x08C7A988u);
-                        ctx.gpr[3] = sext(load8(flag), 8);
-                    } while (ctx.gpr[3] == 0u);
-                }
-            }
-        }
-        ctx.gpr[2] = 0x08D70000u;
-        ctx.gpr[4] = word(rt, handle_addr);
-        ctx.gpr[5] = 1u;
-        ctx.gpr[6] = 0u;
-    }
-    jump(ctx, 0x08C7AAC8u);
-}
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
 // an integral value comes back unchanged, a fraction is cleared (magnitude increased by one unit when the
 // value is negative), and a NaN or infinity is doubled and returned. The mask shifted by the exponent picks
@@ -566,7 +525,6 @@ HOT269(0x08B50D70u, func_08B50D70, Word);
 HOT269(0x08B4E72Cu, func_08B4E72C, Word);
 HOT269(0x08B50C18u, func_08B50C18, Word);
 HOT269(0x08B50C84u, func_08B50C84, Word);
-HOT269(0x08B64260u, func_08B64260, Word);
 HOT269(0x08B663B4u, func_08B663B4, Float);
 HOT269(0x08C4FC50u, func_08C4FC50, Word);
 // HOT269(0x08850B84u, func_08850B84, Word);  // no comparable synthetic case yet

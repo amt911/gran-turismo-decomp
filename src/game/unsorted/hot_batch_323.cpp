@@ -1074,63 +1074,6 @@ void func_08887678(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { no
 void func_088B6F80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { range_through_polygon_nearest(rt, ctx); }
 void func_088EDEB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { send_pending_packets(rt, ctx); }
 void func_089D0704(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_with_strings(rt, ctx); }
-// 0x08A04704 (a0 = the result string, a2 = the mode, a3 = a pointer to a pointer; v0 = the last call's): a scratch object at frame + 0xC is made by 0x08A03E58 and ends the function (0x08A5B9EC) on every path. Mode 0: with
-// holder = word(frame + 0xC) (null reports 0x08A5BB7C(0x08CA8D40)) the string 0x08A85B1C(frame + 8, word(holder + 0x30)) is assigned to the result (0x08A5BAD8, unless it is the same object) and destroyed.
-// Mode 1: word(frame + 0xC) as s3 (null reports the same), the object word(*a3) (null reports 0x08A5BB7C(0x08CA8D38)) answers through its virtual +0x3C a value that 0x089F9ED4(frame + 4, value) and
-// 0x08A0B0CC(frame + 0x10, frame + 4) turn into an object assigned (0x089641C4 and the word +0x10 from frame + 0x20) to s3 + 0x20 (unless it is the same); the frame + 4 string is released (0x08B60804(rep - 4, -1)
-// not above 0 calls 0x08B8542C(rep, frame)) unless it is the shared empty one at 0x08D74FD0. Any other mode does nothing.
-void func_08A04704(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const u32 mode = ctx.gpr[6];
-    const u32 pointer = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x40u}, {18u, 0x38u}, {16u, 0x30u}, {17u, 0x34u}, {31u, 0x44u}, {19u, 0x3Cu}});
-    const u32 scratch = frame.at(0xCu);
-    ctx.gpr[20] = scratch;
-    ctx.gpr[18] = result;
-    ctx.gpr[16] = mode;
-    ctx.gpr[17] = pointer;
-    call_set(rt, ctx, 0x08A03E58u, {scratch});
-    ctx.gpr[2] = 1u;
-    if (mode == 0u) {
-        u32 holder = word(rt, frame.at(0xCu));
-        ctx.gpr[16] = holder;
-        if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8D40u});
-        const u32 argument = word(rt, holder + 0x30u);
-        const u32 temp = frame.at(8u);
-        ctx.gpr[16] = temp;
-        call_set(rt, ctx, 0x08A85B1Cu, {temp, argument});
-        if (result != temp) call_set(rt, ctx, 0x08A5BAD8u, {result, word(rt, frame.at(8u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {temp});
-    } else if (mode == 1u) {
-        const u32 owner = word(rt, frame.at(0xCu));
-        ctx.gpr[19] = owner;
-        if (owner == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8D40u});
-        u32 object = word(rt, pointer);
-        ctx.gpr[16] = object;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8D38u});
-        const u32 table = word(rt, object);
-        const u32 text = frame.at(4u);
-        const u32 produced = frame.at(0x10u);
-        ctx.gpr[16] = text;
-        ctx.gpr[18] = produced;
-        ctx.gpr[17] = owner + 0x20u;
-        const u32 value = call_indirect(rt, ctx, word(rt, table + 0x3Cu), {object});
-        call_set(rt, ctx, 0x089F9ED4u, {text, value});
-        call_set(rt, ctx, 0x08A0B0CCu, {produced, text});
-        if (owner + 0x20u != produced) {
-            call_set(rt, ctx, 0x089641C4u, {owner + 0x20u, produced});
-            put(rt, owner + 0x30u, word(rt, frame.at(0x20u)));
-        }
-        const u32 data = word(rt, text);
-        const u32 representation = data - 0xCu;
-        ctx.gpr[16] = representation;
-        if (representation != 0x08D74FD0u) {
-            if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call_set(rt, ctx, 0x08B8542Cu, {representation, frame.at(0u)});
-        }
-    }
-    call_set(rt, ctx, 0x08A5B9ECu, {scratch});
-}
 void func_08AD7EB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     const u32 side = ctx.gpr[5];
@@ -1464,7 +1407,6 @@ HOT323(0x08887678u, func_08887678, Word);
 HOT323(0x088B6F80u, func_088B6F80, Word);
 HOT323(0x088EDEB4u, func_088EDEB4, Word);
 HOT323(0x089D0704u, func_089D0704, Word);
-HOT323(0x08A04704u, func_08A04704, Word);
 HOT323(0x08AD7EB0u, func_08AD7EB0, Word);
 HOT323(0x08ADDF88u, func_08ADDF88, Word);
 HOT323(0x08AE8D50u, func_08AE8D50, Word);

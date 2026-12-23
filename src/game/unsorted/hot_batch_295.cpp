@@ -263,7 +263,6 @@ void func_08B11BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B36018u, {self + 0x12Cu, 0u, 0x80u});
     tail_call(ctx, 0x08B36018u, {self + 0x2D4u, 0u, 0x200u});
 }
-void func_08B396D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x1Cu), G[19]); G[17] = G[4]; G[18] = G[5]; G[16] = G[6]; call_here(rt, ctx, 0x08B3A1C4u); G[2] = word(rt, G[17] + 4u); if (G[2] != 0u) { G[3] = word(rt, G[16]); G[2] = 1u; if (G[3] == G[2]) { G[4] = G[18]; call_here(rt, ctx, 0x08B39148u); G[19] = frame.at(8u); put(rt, G[16], G[2]); G[5] = G[18]; G[6] = G[16]; G[4] = G[19]; call_here(rt, ctx, 0x08B396D4u); G[2] = word(rt, frame.at(0xCu)); if (G[2] != 0u) { G[4] = 0x24u; call_here(rt, ctx, 0x08B62344u); G[4] = G[2]; G[5] = 2u; G[6] = G[17]; G[7] = G[19]; G[16] = G[2]; call_here(rt, ctx, 0x08B38C78u); G[2] = 0x08CDA8F8u; put(rt, frame.at(0u), G[2]); put(rt, frame.at(4u), G[16]); if (G[16] != 0u) { G[2] = word(rt, G[16] + 4u); G[2] += 1u; put(rt, G[16] + 4u, G[2]); } G[2] = 0x08CDA908u; put(rt, frame.at(0u), G[2]); if (G[17] != frame.at(0u)) { G[4] = word(rt, G[17] + 4u); G[3] = word(rt, frame.at(4u)); if (G[4] != 0u) { G[2] = word(rt, G[4] + 4u); G[2] -= 1u; put(rt, G[4] + 4u, G[2]); if (G[2] == 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 4u); call_here(rt, ctx, G[2]); } G[3] = word(rt, frame.at(4u)); } put(rt, G[17] + 4u, G[3]); if (G[3] != 0u) { G[2] = word(rt, G[3] + 4u); G[2] += 1u; put(rt, G[3] + 4u, G[2]); } } G[4] = frame.at(0u); call_here(rt, ctx, 0x08C50CCCu); } G[4] = G[19]; call_here(rt, ctx, 0x08C50CCCu); } } G[2] = G[17]; G[17] = word(rt, frame.at(0x14u)); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0x1Cu)); }  } }
 // 0x08B77524 (a0 = a code, a1 = a value, a2 = a fifth word): the code goes through its own selector first (1 -> 0x08C7A918, 2 -> 0x08C7A920, 0 ->
 // 0x08C7A910, anything else stays) and a negative one answers -9. The translated code goes through the same three calls, and its value with 0x08C7A880
 // (value, a1 as its calls leave it, a1's incoming device value, that value's sign extension, the incoming a2) is the answer.
@@ -351,7 +350,6 @@ void func_08C2605C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT295(0x08AFC230u, func_08AFC230, Word);
 HOT295(0x08B058A0u, func_08B058A0, Word);
 HOT295(0x08B11BF0u, func_08B11BF0, Word);
-HOT295(0x08B396D4u, func_08B396D4, Word);
 HOT295(0x08B77524u, func_08B77524, Word);
 HOT295(0x08B7EE5Cu, func_08B7EE5C, Word);
 // HOT295(0x08BA8C48u, func_08BA8C48, Word);  // no comparable synthetic case yet

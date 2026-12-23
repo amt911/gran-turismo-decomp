@@ -55,32 +55,6 @@ void allocate_construct_store_wide(Runtime &rt, AllegrexContext &ctx, u32 size, 
 
 // 0x08A89EB0: allocate 0x18, construct with a1, sink 0x08A76AB4.
 
-// 0x08A940BC: allocate 0x28, construct with a1, store the block (not the ctor's result), sink 0x08A71E10.
-void func_08A940BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    const u32 a3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    // Prologue saves, written before the first jal as the asm does: s2 @0x18, s1 @0x14, ra @0x1C, s0 @0x10.
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = arg;
-    const u32 block = call(rt, ctx, kAllocate, {0x28u, 4u});
-    // s0 = block (delay slot of the ctor jal, v0 still the allocator's); the ctor's result is not used.
-    ctx.gpr[16] = block;
-    // Allocator leaves a2 = (0x28 < 5) = 0 for the constructor.
-    call(rt, ctx, 0x08A93D24u, {block, arg, 0u, a3});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08A71E10u, {self, frame.at(0u)});
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x08A95150: allocate 0x24, construct with (0, a1, 0x10), sink 0x08A76AB4.
 
 // 0x08A96060: allocate 0x18, construct with a1 sign-extended from a byte (seb), sink 0x08A76AB4.
@@ -90,4 +64,3 @@ void func_08A940BC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM1147(address, name) GT_DECOMP(address, gt::game::new_batch_main_1147_p5::name, gt::ReturnKind::Word)
-NEWM1147(0x08A940BCu, func_08A940BC);

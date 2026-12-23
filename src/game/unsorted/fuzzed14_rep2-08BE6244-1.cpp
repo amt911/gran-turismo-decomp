@@ -90,80 +90,6 @@ void release_counted_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 mark
     release_counted(rt, ctx, word(rt, slot), marker);
 }
 
-// 0x08BE6244 (a0 = a container whose word +4 is an end pointer, a1 = destination, a2 = source): assigns
-// ((end - source) >> 5) / 3 records of 0x60 bytes one by one — two words, five floats, then the sub-objects at +0x20 and
-// +0x40 (each assigned through 0x089641C4 unless it already is that address, its word +0x10 copied after) — then
-// 0x08BE59D4(destination cursor, end, &local) finishes and the container's end pointer is reduced by the distance from
-// the destination to the source with its low five bits cleared. v0 = the destination start.
-// self (a0), source (a2) and self + 4 live in the frame slots at sp + 0x18, + 0x10 and + 0x14, and the tail block reads
-// them back from there after the call (the callee may have written them, and a destination pointer may have during the
-// loop), so they are spilled and re-read here instead of kept in C++ locals.
-void func_08BE6244(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[30] = destination;  // move fp, a1
-    ctx.gpr[17] = destination;  // move s1, a1: the destination cursor
-    put(rt, frame.at(0x18u), self);              // sw $a0, 0x18($sp)
-    const u32 old_end = word(rt, self + 4u);     // lw $v1, 0x4($a0), before a2 is spilled
-    put(rt, frame.at(0x10u), source);            // sw $a2, 0x10($sp)
-    const u32 shifted = static_cast<u32>(static_cast<s32>(old_end - source) >> 5);
-    const u32 count = shifted * 0xAAAAAAABu;  // the `mult`'s low word: (end - source) / 96
-    ctx.gpr[23] = count;         // s7
-    ctx.gpr[22] = 0u;            // s6: the records done
-    put(rt, frame.at(0x14u), self + 4u);         // sw $v0, 0x14($sp), the `blez`'s delay slot
-    u32 cursor = destination;
-    if (static_cast<s32>(count) > 0) {
-        for (u32 i = 0u; i != count; ++i) {
-            const u32 from = source + i * 0x60u;
-            const u32 first = word(rt, from + 4u);
-            const u32 second = word(rt, from + 8u);
-            ctx.fpr[0] = float_at(rt, from + 0xCu);
-            ctx.fpr[1] = float_at(rt, from + 0x10u);
-            ctx.fpr[2] = float_at(rt, from + 0x14u);
-            ctx.fpr[3] = float_at(rt, from + 0x18u);
-            ctx.fpr[4] = float_at(rt, from + 0x1Cu);
-            const u32 first_member = cursor + 0x20u;
-            const u32 first_source = from + 0x20u;
-            const u32 second_member = cursor + 0x40u;
-            const u32 second_source = from + 0x40u;
-            ctx.gpr[20] = first_member;    // s4
-            ctx.gpr[18] = first_source;    // s2
-            ctx.gpr[21] = second_member;   // s5
-            ctx.gpr[19] = second_source;   // s3
-            put(rt, cursor + 4u, first);
-            ctx.gpr[22] = i + 1u;          // s6
-            put(rt, cursor + 8u, second);
-            ctx.gpr[16] = from + 0x60u;    // s0: the next source record by the time the calls run
-            put_float(rt, cursor + 0xCu, ctx.fpr[0]);
-            put_float(rt, cursor + 0x10u, ctx.fpr[1]);
-            put_float(rt, cursor + 0x14u, ctx.fpr[2]);
-            put_float(rt, cursor + 0x18u, ctx.fpr[3]);
-            put_float(rt, cursor + 0x1Cu, ctx.fpr[4]);
-            cursor += 0x60u;
-            ctx.gpr[17] = cursor;          // s1 likewise
-            if (first_member != first_source) {
-                call(rt, ctx, 0x089641C4u, {first_member, first_source});
-                put(rt, first_member + 0x10u, word(rt, first_source + 0x10u));
-            }
-            if (second_member != second_source) {
-                call(rt, ctx, 0x089641C4u, {second_member, second_source});
-                put(rt, second_member + 0x10u, word(rt, second_source + 0x10u));
-            }
-        }
-    }
-    const u32 end_slot = word(rt, frame.at(0x14u));                        // lw $a0, 0x14($sp)
-    call(rt, ctx, 0x08BE59D4u, {cursor, word(rt, end_slot), frame.at(0u)});
-    const u32 kept_self = word(rt, frame.at(0x18u));                       // lw $v0, 0x18($sp)
-    const u32 kept_source = word(rt, frame.at(0x10u));                     // lw $a0, 0x10($sp)
-    const u32 new_end = word(rt, kept_self + 4u) - ((kept_source - destination) & ~31u);
-    put(rt, word(rt, frame.at(0x18u)) + 4u, new_end);                      // lw $v0, 0x18($sp); sw $v1, 0x4($v0)
-    ctx.gpr[3] = new_end;   // v1, as the asm leaves it
-    ctx.gpr[2] = destination;
-}
-
 // 0x0885F938 (a0 = this, a1 = an index, a2 = two 0x30-byte records, a3 = a value, t0 = a count (a negative one is
 // taken as zero), t1 and t2 = two flags kept as bytes): for both records, 0x088D698C(this + 0x5AC) counts something and
 // a positive answer gets 0x08897130(record); unless 0x088977D4(record) answers -1, the record's flags are set
@@ -727,4 +653,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_f14::name, gt::ReturnKind::kind)
-NEW22(0x08BE6244u, func_08BE6244, Word);

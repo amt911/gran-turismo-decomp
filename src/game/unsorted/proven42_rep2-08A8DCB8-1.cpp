@@ -65,70 +65,6 @@ GuestResult to_double(Runtime &rt, AllegrexContext &ctx, u32 low, u32 high, u32 
 }
 
 
-void func_08A8DCB8(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kNullSource = 0x08CB1C98u;
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[20] = self;
-    const u32 present = word(rt, source);
-    ctx.gpr[2] = present;
-    ctx.gpr[19] = source;
-    if (present == 0u) return;
-    const u32 member = self + 0x74u;
-    ctx.gpr[18] = member;
-    run(rt, ctx, 0x08B88F44u, {frame.at(0xCu), member});
-    u32 object = word(rt, source);
-    ctx.gpr[16] = object;
-    // The branch delay slot leaves a1 = object + 0x10 at the assert too.
-    if (object == 0u) run(rt, ctx, 0x08A5BB7Cu, {kNullSource, 0x10u});
-    run(rt, ctx, 0x08B855E0u, {member, object + 0x10u});
-    const u32 current = word(rt, self + 0x74u);
-    const u32 other = word(rt, frame.at(0xCu));
-    const u32 current_length = word(rt, current - 0xCu);
-    ctx.gpr[17] = current_length;
-    put(rt, frame.at(0x10u), current_length);
-    const u32 other_length = word(rt, other - 0xCu);
-    ctx.gpr[16] = other_length;
-    const u32 smaller = other_length < current_length ? frame.at(0x14u) : frame.at(0x10u);
-    put(rt, frame.at(0x14u), other_length);
-    const u32 order = run(rt, ctx, 0x08B36170u, {current, other, word(rt, smaller), smaller}).v0;
-    ctx.gpr[21] = frame.at(4u);
-    if (order == 0u && current_length == other_length) {
-        ctx.gpr[17] = kEmptyRep;
-    } else {
-        run(rt, ctx, 0x08A9DD14u, {frame.at(4u)});
-        const u32 made = word(rt, frame.at(4u));
-        ctx.gpr[17] = made;
-        ctx.gpr[16] = frame.at(8u);
-        if (made == 0u) run(rt, ctx, 0x08A5BB7Cu, {0x08CB1D6Cu});
-        run(rt, ctx, 0x08A9CD70u, {frame.at(8u), made, member});
-        const u32 text = run(rt, ctx, 0x08A67270u, {frame.at(8u)}).v0;
-        run(rt, ctx, 0x08A8C628u, {self, text});
-        const u32 chars = word(rt, frame.at(8u));
-        ctx.gpr[17] = kEmptyRep;
-        const u32 rep = chars - 0xCu;
-        ctx.gpr[16] = rep;
-        if (rep != kEmptyRep) {
-            const u32 count = run(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu}).v0;
-            if (static_cast<s32>(count) <= 0) run(rt, ctx, 0x08B8542Cu, {rep, frame.at(1u)});
-        }
-        run(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    }
-    object = checked(rt, ctx, source, kNullSource);
-    const u32 chars = word(rt, frame.at(0xCu));
-    const u32 value = word(rt, object + 0x14u);
-    const u32 rep = chars - 0xCu;
-    ctx.gpr[16] = rep;
-    ctx.gpr[2] = value;
-    put(rt, self + 0x78u, value);
-    if (rep == kEmptyRep) return;
-    const u32 count = run(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu}).v0;
-    if (static_cast<s32>(count) <= 0) run(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
-}
-
 void copy_pair(Runtime &rt, u32 to, u32 from) {
     rt.memory().store8(to, rt.memory().load8(from));
     rt.memory().store8(to + 1u, rt.memory().load8(from + 1u));
@@ -142,4 +78,3 @@ void copy_pair(Runtime &rt, u32 to, u32 from) {
 }  // namespace gt::game
 
 #define NEW3576(address, name) GT_DECOMP(address, gt::game::new_batch_main_3576_p42::name, gt::ReturnKind::Word)
-NEW3576(0x08A8DCB8u, func_08A8DCB8);

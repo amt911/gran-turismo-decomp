@@ -74,90 +74,6 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 block) {
 
 // Destructor: two owned objects, three shared blocks; the last block's disposal is a tail call.
 
-// Receives a message into a local packet and forwards it, either to the registered handler or to the eight slots.
-void func_08B46AA0(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x80u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 address = frame.at(2);
-    ctx.gpr[22] = address;
-    ctx.gpr[20] = self;
-    ctx.gpr[17] = source;
-    call(rt, ctx, 0x08B3FA98u, {address, source});
-    const u32 socket = word(rt, source);
-    ctx.gpr[16] = socket;
-    const u32 raw = call(rt, ctx, 0x08B3F8A0u, {address});
-    const u32 received = call(rt, ctx, 0x08C7AE38u, {socket, raw, frame.at(0), 0u, 1u});
-    ctx.gpr[18] = received;
-    if (static_cast<s32>(received) < 0) return;
-
-    if (word(rt, self + 0x18u) != 0u) {
-        const u32 packet_name = frame.at(0x1C);
-        const u32 name = frame.at(0x32);
-        ctx.gpr[16] = packet_name;
-        ctx.gpr[17] = name;
-        call(rt, ctx, 0x08B3FA98u, {packet_name});
-        call(rt, ctx, 0x08B3FA98u, {name});
-        put(rt, frame.at(0x18), 0u);
-        ctx.gpr[21] = self + 0x70u;
-        call(rt, ctx, 0x08B3F838u, {packet_name});
-        call(rt, ctx, 0x08B3F838u, {name});
-        rt.memory().store8(frame.at(0x48), 0u);
-        const u32 packet = frame.at(0x18);
-        ctx.gpr[16] = packet;
-        rt.memory().store8(frame.at(0x49), 0u);
-        rt.memory().store8(frame.at(0x4A), 0u);
-        put(rt, frame.at(0x4C), 0u);
-        put(rt, frame.at(0x50), 0u);
-        put(rt, frame.at(0x54), 0u);
-        put(rt, frame.at(0x58), 0u);
-        put(rt, frame.at(0x18), received);
-        call(rt, ctx, 0x08B3F8C0u, {packet_name, self + 0x70u});
-        call(rt, ctx, 0x08B3F7CCu, {name, address});
-        call(rt, ctx, 0x08B3FA3Cu, {name, rt.memory().load16(frame.at(0))});
-        const u32 handler = word(rt, self + 0x18u);
-        const u32 cookie = word(rt, self + 0x1Cu);
-        rt.memory().store8(frame.at(0x4A), 0u);
-        if (call_indirect(rt, ctx, handler, {packet, cookie}) == 0u) {
-            ctx.gpr[3] = word(rt, self);
-            call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0xACu), {self, packet});
-            return;
-        }
-    } else {
-        ctx.gpr[21] = self + 0x70u;
-    }
-
-    const u32 table = word(rt, self);
-    u32 slot = self + 0x489Cu;
-    u32 count = 0u;
-    ctx.gpr[17] = slot;
-    ctx.gpr[19] = count;
-    ctx.gpr[3] = table;
-    const u32 entry = call_indirect(rt, ctx, word(rt, table + 0xA0u), {self, 0x2400u});
-    put(rt, entry, received);
-    const u32 entry_name = entry + 0x1Au;
-    ctx.gpr[18] = entry_name;
-    ctx.gpr[16] = entry;
-    call(rt, ctx, 0x08B3F8C0u, {entry + 4u, self + 0x70u});
-    call(rt, ctx, 0x08B3F7CCu, {entry_name, address});
-    const u32 port = rt.memory().load16(frame.at(0));
-    ctx.gpr[21] = 8u;
-    call(rt, ctx, 0x08B3FA3Cu, {entry_name, port});
-    rt.memory().store8(entry + 0x30u, 1u);
-    rt.memory().store8(entry + 0x32u, 0u);
-    call(rt, ctx, 0x08B46904u, {self, entry});
-    do {
-        const u32 matched = call(rt, ctx, 0x08B3F964u, {slot, entry_name});
-        ++count;
-        const u32 current = slot;
-        slot += 0x16u;
-        ctx.gpr[19] = count;
-        ctx.gpr[17] = slot;
-        if (matched != 0u) call(rt, ctx, 0x08B3F838u, {current});
-    } while (count != 8u);
-}
-
 // Constructor of a positioned object: copies the vectors given, sets the flags and runs the first update.
 
 // Copies `count` bytes in 16-byte chunks (by halfwords in 8-byte chunks when either side is not word aligned).
@@ -189,4 +105,3 @@ void copy_chunks(Runtime &rt, u32 &to, u32 &from, u32 count) {
 } // namespace gt::game
 
 #define NEW3577(address, name) GT_DECOMP(address, gt::game::new_batch_main_3577_p48::name, gt::ReturnKind::Word)
-NEW3577(0x08B46AA0u, func_08B46AA0);

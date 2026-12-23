@@ -394,64 +394,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // entry whose first word equals the key; a hit copies a2 / a3 with 0x08B3F7CC (to entry+4 / entry+0x1A when non-null), runs this vtable
 // slot 0x18 and answers 1; no hit runs slot 0x18 too and answers 0.
 
-// 0x08BA61DC (a0 = this, a1 = an output of three floats): a position (x, y, z, w = 1) is built on the frame: from the object at
-// +8 through 0x088854DC (when its half at +0x7A is positive; w from 1.0, the others 0) or from the floats at the object at +0x10's
-// block (+0x30: y/x/z order); 0x08B4A774(frame, +8 or +0xC, frame, +0x10) runs and the first three floats are copied out.
-void func_08BA61DC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    // The caller's $s1 / $s0 / $ra go to the frame; $s0 = this and $s1 = out stay live across the calls.
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = ctx.gpr[5];
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    ctx.gpr[16] = self;
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-    const u32 object = word(rt, self + 8u);
-    const s32 count = static_cast<std::int16_t>(half_at(rt, object + 0x7Au));
-    ctx.gpr[2] = static_cast<u32>(count);
-    ctx.gpr[3] = object;
-    if (count > 0) {
-        ctx.fpr[0] = float_bits(0x3F800000u);
-        put(rt, frame.at(0xC), 0x3F800000u);
-        put(rt, frame.at(0), 0u);
-        put(rt, frame.at(4), 0u);
-        put(rt, frame.at(8), 0u);
-        call(rt, ctx, 0x088854DCu, {object, frame.at(0), 0u});
-        call(rt, ctx, 0x08B4A774u, {frame.at(0), word(rt, ctx.gpr[16] + 8u), frame.at(0)});
-    } else {
-        const u32 third = word(rt, self + 0x10u);
-        const u32 second = word(rt, self + 0xCu);
-        const u32 block = word(rt, third + 0x30u);
-        const u32 base = block + 4u;
-        ctx.gpr[2] = block;
-        ctx.gpr[3] = base;
-        const u32 z = word(rt, base + 8u);
-        const u32 x = word(rt, block + 4u);
-        const u32 y = word(rt, base + 4u);
-        put(rt, frame.at(8), z);
-        ctx.fpr[1] = float_bits(x);
-        ctx.fpr[2] = float_bits(y);
-        ctx.fpr[0] = float_bits(0x3F800000u);
-        put(rt, frame.at(0), x);
-        put(rt, frame.at(4), y);
-        put(rt, frame.at(0xC), 0x3F800000u);
-        call(rt, ctx, 0x08B4A774u, {frame.at(0), second, frame.at(0), third});
-    }
-    const u32 y = word(rt, frame.at(4));
-    const u32 z = word(rt, frame.at(8));
-    const u32 x = word(rt, frame.at(0));
-    ctx.fpr[2] = float_bits(y);
-    ctx.fpr[1] = float_bits(z);
-    ctx.fpr[0] = float_bits(x);
-    const u32 out = ctx.gpr[17];
-    put(rt, out + 4u, y);
-    put(rt, out, x);
-    put(rt, out + 8u, z);
-    ctx.gpr[31] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x08BA8AA8 (a0 = this): destructor: vtable 0x08CC18E0; the shared control block at +0x1C loses its strong (+4) and weak (+8) counts
 // and runs its vtable slots 8 / 0xC when each reaches zero; 0x08B8E5D8(+8, +0xC, frame), 0x08B35254(+8) when set; vtable 0x08CBF518.
 
@@ -493,4 +435,3 @@ void func_08BA61DC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p16::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08BA61DCu, func_08BA61DC, Word);

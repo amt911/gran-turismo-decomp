@@ -77,47 +77,6 @@ GuestResult to_double(Runtime &rt, AllegrexContext &ctx, u32 low, u32 high) {
     return step(rt, ctx, 0x08B71328u, {half.v0, half.v1, half.v0, half.v1});
 }
 
-void func_08A5E4E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 holder = ctx.gpr[7];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[21] = output;
-    ctx.gpr[20] = holder;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0u;
-    const u32 high = word(rt, self + 0x1Cu);
-    const u32 low = word(rt, self + 0x18u);
-    ctx.gpr[17] = high;
-    ctx.gpr[16] = low;
-    const GuestResult numerator = to_double(rt, ctx, low, high);
-    ctx.gpr[18] = numerator.v0;
-    ctx.gpr[19] = numerator.v1;
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    if (object == 0u) step(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x50u);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = table;
-    const GuestResult size = step(rt, ctx, target, {object});
-    ctx.gpr[16] = size.v0;
-    ctx.gpr[17] = size.v1;
-    const GuestResult denominator = to_double(rt, ctx, size.v0, size.v1);
-    ctx.gpr[6] = denominator.v0;
-    ctx.gpr[7] = denominator.v1;
-    const GuestResult quotient =
-        step(rt, ctx, 0x08B6683Cu, {numerator.v0, numerator.v1, denominator.v0, denominator.v1});
-    const GuestResult converted = step(rt, ctx, 0x08B6F1B8u, {quotient.v0, quotient.v1});
-    const u32 local = frame.at(0u);
-    step(rt, ctx, 0x08A5DEE8u, {local, ctx.gpr[5], converted.v0, converted.v1});
-    const u32 made = word(rt, local);
-    ctx.gpr[5] = made;
-    if (output != local) step(rt, ctx, 0x08A5BAD8u, {output, made});
-    step(rt, ctx, 0x08A5B9ECu, {local});
-}
-
 
 void copy_pair(Runtime &rt, u32 to, u32 from) {
     rt.memory().store8(to, rt.memory().load8(from));
@@ -132,4 +91,3 @@ void copy_pair(Runtime &rt, u32 to, u32 from) {
 }  // namespace gt::game
 
 #define NEW3576(address, name) GT_DECOMP(address, gt::game::new_batch_main_3576_p29::name, gt::ReturnKind::Word)
-NEW3576(0x08A5E4E0u, func_08A5E4E0);

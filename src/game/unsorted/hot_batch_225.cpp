@@ -376,9 +376,6 @@ void func_08BA716C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
     teardown_pair(rt, ctx, frame, 0x08CC1800u, false);
 }
-// List copy (0x20 frame), see copy_pair_list: the source pairs replace the destination pairs (new pointers gain a reference,
-// old ones lose one).
-void func_08BA7770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[22]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); G[21] = G[5]; G[20] = G[6]; if (G[4] != G[5]) { G[18] = G[4]; G[22] = 1u; do { G[2] = word(rt, G[20]); G[3] = word(rt, G[4] + 4u); put(rt, G[4], G[2]); G[17] = word(rt, G[20] + 4u); G[19] = G[4] + 4u; if (G[17] != G[3]) { if (G[17] != 0u) { G[3] = G[17] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[16] = word(rt, G[19]); if (G[16] != 0u) { G[3] = G[16] + 4u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[22]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[3] = G[16] + 8u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[22]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xCu); G[4] = G[16]; call_here(rt, ctx, G[2]); } } } put(rt, G[19], G[17]); } G[18] += 8u; G[4] = G[18]; } while (G[18] != G[21]); } G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[22] = word(rt, frame.at(0x18u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } }
 // Row update (0x30 frame; see row_update): table lookup 0x0897E844u, null objects 0x08CA3400u and 0x08CA36A8u, offset 0x140u.
 void func_08981904(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
@@ -477,9 +474,6 @@ void func_08BA6678(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // List copy (0x20 frame), see copy_pair_list: the source pairs replace the destination pairs (new pointers gain a reference,
 // old ones lose one).
-void func_08BA7880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[22]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); G[21] = G[5]; G[20] = G[6]; if (G[4] != G[5]) { G[18] = G[4]; G[22] = 1u; do { G[2] = word(rt, G[20]); G[3] = word(rt, G[4] + 4u); put(rt, G[4], G[2]); G[17] = word(rt, G[20] + 4u); G[19] = G[4] + 4u; if (G[17] != G[3]) { if (G[17] != 0u) { G[3] = G[17] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[16] = word(rt, G[19]); if (G[16] != 0u) { G[3] = G[16] + 4u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[22]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[3] = G[16] + 8u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[22]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xCu); G[4] = G[16]; call_here(rt, ctx, G[2]); } } } put(rt, G[19], G[17]); } G[18] += 8u; G[4] = G[18]; } while (G[18] != G[21]); } G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[22] = word(rt, frame.at(0x18u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } }
-// List copy (0x20 frame), see copy_pair_list: the source pairs replace the destination pairs (new pointers gain a reference,
-// old ones lose one).
 void func_08BA9388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[22]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); G[21] = G[5]; G[20] = G[6]; if (G[4] != G[5]) { G[18] = G[4]; G[22] = 1u; do { G[2] = word(rt, G[20]); G[3] = word(rt, G[4] + 4u); put(rt, G[4], G[2]); G[17] = word(rt, G[20] + 4u); G[19] = G[4] + 4u; if (G[17] != G[3]) { if (G[17] != 0u) { G[3] = G[17] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[16] = word(rt, G[19]); if (G[16] != 0u) { G[3] = G[16] + 4u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[22]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[3] = G[16] + 8u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[22]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xCu); G[4] = G[16]; call_here(rt, ctx, G[2]); } } } put(rt, G[19], G[17]); } G[18] += 8u; G[4] = G[18]; } while (G[18] != G[21]); } G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[22] = word(rt, frame.at(0x18u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } }
 // List copy (0x20 frame), see copy_pair_list: the source pairs replace the destination pairs (new pointers gain a reference,
 // old ones lose one).
@@ -487,9 +481,6 @@ void func_08BA9600(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     copy_pair_list(rt, ctx, frame);
 }
-// List copy (0x20 frame), see copy_pair_list: the source pairs replace the destination pairs (new pointers gain a reference,
-// old ones lose one).
-void func_08BDC228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[22]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); G[21] = G[5]; G[20] = G[6]; if (G[4] != G[5]) { G[18] = G[4]; G[22] = 1u; do { G[2] = word(rt, G[20]); G[3] = word(rt, G[4] + 4u); put(rt, G[4], G[2]); G[17] = word(rt, G[20] + 4u); G[19] = G[4] + 4u; if (G[17] != G[3]) { if (G[17] != 0u) { G[3] = G[17] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[16] = word(rt, G[19]); if (G[16] != 0u) { G[3] = G[16] + 4u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[22]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[3] = G[16] + 8u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[22]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xCu); G[4] = G[16]; call_here(rt, ctx, G[2]); } } } put(rt, G[19], G[17]); } G[18] += 8u; G[4] = G[18]; } while (G[18] != G[21]); } G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[22] = word(rt, frame.at(0x18u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } }
 // Row update (0x30 frame; see row_update): table lookup 0x0897E844u, null objects 0x08CA3400u and 0x08CA36A8u, offset 0x170u.
 void func_08981C1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
@@ -532,7 +523,6 @@ HOT225(0x08B978F0u, func_08B978F0, Word);
 HOT225(0x08B97A30u, func_08B97A30, Word);
 HOT225(0x08B982C8u, func_08B982C8, Word);
 HOT225(0x08BA716Cu, func_08BA716C, Word);
-HOT225(0x08BA7770u, func_08BA7770, Word);
 HOT225(0x08981904u, func_08981904, Word);
 HOT225(0x08981334u, func_08981334, Word);
 HOT225(0x0898C050u, func_0898C050, Word);
@@ -557,10 +547,8 @@ HOT225(0x08B98540u, func_08B98540, Word);
 HOT225(0x08B99C34u, func_08B99C34, Word);
 HOT225(0x08BA3C74u, func_08BA3C74, Word);
 HOT225(0x08BA6678u, func_08BA6678, Word);
-HOT225(0x08BA7880u, func_08BA7880, Word);
 // HOT225(0x08BA9388u, func_08BA9388, Word);  // no comparable synthetic case yet
 HOT225(0x08BA9600u, func_08BA9600, Word);
-HOT225(0x08BDC228u, func_08BDC228, Word);
 HOT225(0x08981C1Cu, func_08981C1C, Word);
 HOT225(0x0898C724u, func_0898C724, Word);
 HOT225(0x0898CA3Cu, func_0898CA3C, Word);

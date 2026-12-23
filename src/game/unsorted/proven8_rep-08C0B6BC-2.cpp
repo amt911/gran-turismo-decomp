@@ -171,58 +171,6 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     call_set(rt, ctx, 0x08A5B9ECu, {slot});
 }
 
-// 0x08C0B6BC: the holder constructor of make_holder, written out from the asm. Its register file differs from the shared
-// body: s2 = first, s3 = second, s4 = &slot, s5 = third's second word, s6 = fourth's second word, s7 = third's first word,
-// fp = fourth's first word. The 0x08A69D68 call gets a1 = first (the asm's a1 after the branch pair). The branch pair on
-// the 0x08B867AC magic leaves a1 = first and the +0x18 word = second on every path. Stores are in the asm's order.
-void func_08C0B6BC(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kVtable = 0x08CCFC00u;
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 pair = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 30u});
-    GuestFrame frame(ctx, 0x50u);
-    const u32 temp = frame.at(0x8u);
-    const u32 slot = frame.at(0x4u);
-    const u32 first = word(rt, pair);
-    const u32 second = word(rt, pair + 4u);
-    const u32 third_first = word(rt, third);
-    const u32 fourth_first = word(rt, fourth);
-    const u32 third_second = word(rt, third + 4u);
-    const u32 fourth_second = word(rt, fourth + 4u);
-    put(rt, frame.at(0x10u), self);  // reloaded for 0x08A7C5C8: a callee may rewrite the slot
-    ctx.gpr[16] = temp;
-    ctx.gpr[18] = first;
-    ctx.gpr[19] = second;
-    ctx.gpr[20] = slot;
-    ctx.gpr[21] = third_second;
-    ctx.gpr[22] = fourth_second;
-    ctx.gpr[23] = third_first;
-    ctx.gpr[30] = fourth_first;
-    call_set(rt, ctx, 0x08A69B3Cu, {temp, text});
-    const u32 object = call_set_value(rt, ctx, 0x08A5BC20u, {0x2Cu, 4u});
-    ctx.gpr[17] = object;
-    call_set(rt, ctx, 0x08A98220u, {object, temp});
-    // v0 / v1 / a2 as the branch pair leaves them.
-    ctx.gpr[2] = second;
-    ctx.gpr[3] = 0x08B867ACu;
-    ctx.gpr[6] = 0x08B80000u;
-    put(rt, object, kVtable);
-    put(rt, object + 0x18u, second);
-    put(rt, object + 0x14u, first);
-    put(rt, object + 0x20u, third_second);
-    put(rt, object + 0x1Cu, third_first);
-    put(rt, object + 0x28u, fourth_second);
-    put(rt, object + 0x24u, fourth_first);
-    call_set(rt, ctx, 0x08A69D68u, {temp, first});
-    put(rt, frame.at(0u), object);
-    call_set(rt, ctx, 0x08A5D414u, {slot, frame.at(0u)});
-    call_set(rt, ctx, 0x08A7C5C8u, {word(rt, frame.at(0x10u)), slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-}
-
 // --- list walkers (16 functions) ------------------------------------------------------------------------------------
 // a0 = self. `first_call(self)` prepares, `list_call(0)` answers the head of a singly linked list (next at +0x0C); for
 // every node, a name is built from two stack temporaries (0x08B85EB8(&text, node->word, &flag) then
@@ -637,4 +585,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p8::name, gt::ReturnKind::kind)
-NEW19(0x08C0B6BCu, func_08C0B6BC, Word);

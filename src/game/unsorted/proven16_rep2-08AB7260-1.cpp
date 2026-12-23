@@ -149,64 +149,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
 // memmoved in, the value stored between them, the old block released (0x08B64654) and begin/end/capacity updated.
 // v0 = the memmove's answer (in place) or the new capacity end.
 
-// 0x08AB7260 (a0 = this, a1 = an output object): 0x08AB7004(&local, this) answers a counted block in the local; 0x08B36170
-// is told the object at this + 0x14, the block and the smaller of the two words before them (its non-zero answer becomes the
-// count), and the block is released; then the count selects 0x08CB428C (non-zero: 0x08AB6F7C(&local2) and
-// 0x08A767EC(output, 0x08CB428C, local2, this + 0x14's object)) or 0x08CB42A0 (zero: the same with local2 and no fourth
-// argument), and the second block is released too.
-void func_08AB7260(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    // The prologue's saves are real stores: a pointer a callee answers may read them back.
-    put(rt, frame.at(0x28u), ctx.gpr[18]);
-    put(rt, frame.at(0x34u), ctx.gpr[21]);
-    put(rt, frame.at(0x38u), ctx.gpr[31]);
-    put(rt, frame.at(0x30u), ctx.gpr[20]);
-    put(rt, frame.at(0x2Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x24u), ctx.gpr[17]);
-    put(rt, frame.at(0x20u), ctx.gpr[16]);
-    ctx.gpr[18] = self;    // s2
-    ctx.gpr[21] = output;  // s5
-    call(rt, ctx, 0x08AB7004u, {frame.at(0xCu), self});
-    const u32 table = word(rt, self + 0x14u);
-    const u32 block = word(rt, frame.at(0xCu));  // s1
-    const u32 element = word(rt, table - 0xCu);  // a3
-    put(rt, frame.at(0x10u), element);
-    const u32 other = word(rt, block - 0xCu);  // v1: read after the store above, as the original
-    put(rt, frame.at(0x14u), other);
-    const u32 smaller_at = other < element ? frame.at(0x14u) : frame.at(0x10u);  // t0
-    u32 count = element - other;                                                 // s0
-    ctx.gpr[16] = count;                                                         // s0
-    ctx.gpr[17] = block;                                                         // s1
-    ctx.gpr[19] = block - 0xCu;                                                  // s3
-    ctx.gpr[2] = frame.at(0x10u);
-    ctx.gpr[3] = other;
-    ctx.gpr[7] = element;
-    ctx.gpr[8] = smaller_at;
-    const u32 grown = call(rt, ctx, 0x08B36170u, {table, block, word(rt, smaller_at)});
-    if (grown != 0u) count = grown;  // movn $s0, $v0, $v0
-    ctx.gpr[16] = count;
-    ctx.gpr[3] = 0x08D70000u;   // the `lui` of the next address
-    ctx.gpr[20] = 0x08D74FD0u;  // s4
-    release_counted(rt, ctx, block, frame.at(2u));  // the block read before 0x08B36170, not reloaded
-    if (count != 0u) {
-        call(rt, ctx, 0x08AB6F7Cu, {frame.at(8u), self});
-        const u32 object = word(rt, self + 0x14u);
-        call(rt, ctx, 0x08A767ECu, {output, 0x08CB428Cu, word(rt, frame.at(8u)), object});
-        const u32 second = word(rt, frame.at(8u));
-        ctx.gpr[16] = second - 0xCu;
-        release_counted(rt, ctx, second, frame.at(1u));
-    } else {
-        call(rt, ctx, 0x08AB6F7Cu, {frame.at(4u), self});
-        call(rt, ctx, 0x08A767ECu, {output, 0x08CB42A0u, word(rt, frame.at(4u))});  // a3 is not set here
-        const u32 second = word(rt, frame.at(4u));
-        ctx.gpr[16] = second - 0xCu;
-        release_counted(rt, ctx, second, frame.at(0u));
-    }
-}
-
 // 0x08821ADC (a0 and a1 = two objects): 0x08A6C410(&local, object) then the object's virtual +0xC(&other, object) answer two
 // blocks both times; 0x08B36170 is told the first block, the second and the smaller of their counts, its non-zero answer
 // becomes the count, and the count's sign bit is the result. The second block, the second local, the first block and the
@@ -711,4 +653,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p16::name, gt::ReturnKind::kind)
-NEW22(0x08AB7260u, func_08AB7260, Word);

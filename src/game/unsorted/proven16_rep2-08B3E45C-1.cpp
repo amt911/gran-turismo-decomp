@@ -146,83 +146,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
 // second holder and the object g = sp[4] (null: func_08A5BB7C(0x08CA56DC)) takes func_089C8294(g, sp + 8). Both holders
 // are destroyed with func_08A5B9EC, sp + 4 first, and v0 is that second call's answer.
 
-// 0x08B3E45C (a0 = object, then eleven more arguments, four of them on the caller's stack): builds the record at a0.
-// Stack argument at +0 is a u16 half (tenth), +4 a byte (eleventh), +8 a signed half (twelfth) and +0xC a word
-// (thirteenth); a1 is stored sign-extended as a half at +0, t2 / t3 are cut to bytes at +0x14 / +0x15, t0 goes to +0xC,
-// t1 to +0x10 and the stack word to +0x5C. func_08B3E280(object) runs first, then two func_08B2CB18(stack_word, t0, 0x10)
-// blocks whose answers func_08B36018 zeroes; a non-null a3 is copied in with func_08B79A88 instead. The stack half goes
-// to +0x16, the signed stack half to +0x28 and a non-null a2 is copied in with func_08B7C830(object + 0x34, a2, 0x20).
-// v0 is func_08B7C830's answer when a2 is non-null, the func_08B36018 answer otherwise.
-void func_08B3E45C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    const u32 sixth = ctx.gpr[9];
-    const u32 seventh = ctx.gpr[10] & 0xFFu;
-    const u32 eighth = ctx.gpr[11] & 0xFFu;
-    const u32 stack = ctx.gpr[29];
-    const u32 tenth = rt.memory().load16(stack);
-    const u32 eleventh = rt.memory().load8(stack + 4u);
-    const u32 twelfth = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(stack + 8u))));
-    const u32 thirteenth = word(rt, stack + 0xCu);
-    GuestFrame frame(ctx, 0x40u);
-    // The prologue saves s0-s7, fp and ra in the frame (the callees see that memory) and the epilogue reloads them.
-    struct Slot {
-        unsigned reg;
-        u32 offset;
-    };
-    constexpr std::array<Slot, 10> kSaved{{{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                                           {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}}};
-    for (const Slot &slot : kSaved) put(rt, frame.at(slot.offset), ctx.gpr[slot.reg]);
-    // The original spills the seventh and eighth byte and the sign-extended twelfth half to its frame (sp+0, +4, +8)
-    // before its first call; the callee sees that memory, so the spills are written here too.
-    put(rt, frame.at(0u), seventh);
-    put(rt, frame.at(4u), eighth);
-    put(rt, frame.at(8u), twelfth);
-    ctx.gpr[20] = object;
-    ctx.gpr[17] = fifth;
-    ctx.gpr[22] = third;
-    ctx.gpr[18] = fourth;
-    ctx.gpr[21] = thirteenth;
-    ctx.gpr[23] = sixth;
-    ctx.gpr[19] = eleventh;
-    ctx.gpr[30] = tenth;
-    ctx.gpr[16] = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(second)));
-    call_value(rt, ctx, 0x08B3E280u, {object});
-    rt.memory().store16(object, static_cast<std::uint16_t>(second));
-    rt.memory().store8(object + 8u, static_cast<std::uint8_t>(eleventh));
-    put(rt, object + 0xCu, fifth);
-    const u32 block = call_value(rt, ctx, 0x08B2CB18u, {thirteenth, fifth, 0x10u});
-    put(rt, object + 4u, block);
-    if (fourth != 0u) {
-        call_value(rt, ctx, 0x08B79A88u, {block, fourth, word(rt, object + 0xCu)});
-    } else {
-        call_value(rt, ctx, 0x08B36018u, {block, 0u, word(rt, object + 0xCu)});
-    }
-    put(rt, object + 0x10u, sixth);
-    // The three spilled values are reloaded from the frame after the calls, as the original does.
-    const u32 flag_a = word(rt, frame.at(0u));
-    const u32 size = word(rt, object + 0xCu);
-    rt.memory().store8(object + 0x14u, static_cast<std::uint8_t>(flag_a));
-    const u32 flag_b = word(rt, frame.at(4u));
-    rt.memory().store16(object + 0x16u, static_cast<std::uint16_t>(tenth));
-    rt.memory().store8(object + 0x15u, static_cast<std::uint8_t>(flag_b));
-    const u32 half = word(rt, frame.at(8u));
-    rt.memory().store16(object + 0x28u, static_cast<std::uint16_t>(half));
-    const u32 second_block = call_value(rt, ctx, 0x08B2CB18u, {thirteenth, size, 0x10u});
-    put(rt, object + 0x58u, second_block);
-    const u32 final = call_value(rt, ctx, 0x08B36018u, {second_block, 0u, word(rt, object + 0xCu)});
-    if (third != 0u) {
-        call_value(rt, ctx, 0x08B7C830u, {object + 0x34u, third, 0x20u});
-    } else {
-        ctx.gpr[2] = final;
-    }
-    put(rt, object + 0x5Cu, thirteenth);
-    for (const Slot &slot : kSaved) ctx.gpr[slot.reg] = word(rt, frame.at(slot.offset));
-}
-
 // 0x08B82420 (no arguments): a one-shot initializer of the memory-pool globals. A non-zero word at 0x08D72E4C means it
 // already ran and the function answers 0x80440001. Otherwise it stores the pool descriptors 0x08D72E54 and 0x08D72EC4 at
 // 0x08D740E4 / 0x08D740E0, clears 0x1FF bytes at 0x08D73CD4 and 0x1FF at 0x08D73ED4 (the loop stops one short of 0x200),
@@ -275,4 +198,3 @@ void func_08B3E45C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN196(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_196_p16::name, gt::ReturnKind::kind)
-MAIN196(0x08B3E45Cu, func_08B3E45C, Word);

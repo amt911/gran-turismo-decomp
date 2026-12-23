@@ -224,51 +224,6 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
 // sllv/srlv/srav with the movn pair for counts >= 32) and func_08A83160(sp, count & 0x20, low, high) builds a
 // value object that func_08A5BAD8 assigns to a1 unless it is the frame address; func_08A5B9EC releases it.
 
-// 0x08AC7548 (a0 = object with a handle at +0x2C, a1 = a buffer, a2 = a destination word): under the global
-// lock (func_08B344E0 / func_08B3457C) func_08C7AB40(handle, a1, a2, sp, sp + 4) runs with two frame words
-// cleared. A non-negative answer stores the byte (+0x29) = (sp[0] != 0) and answers 0; a negative one answers 1
-// and clears *a2 when it is one of the two Sony error codes (answer + 0x7F9CFFDD < 2), else answers 2 and sets
-// the byte at +0x28.
-void func_08AC7548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 buffer = ctx.gpr[5];
-    const u32 destination = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = destination;
-    ctx.gpr[16] = buffer;
-    call_set(rt, ctx, 0x08B344E0u, {self, buffer});
-    const u32 handle = word(rt, self + 0x2Cu);  // read before the frame words are cleared
-    put(rt, frame.at(0u), 0u);
-    ctx.gpr[16] = 0u;
-    put(rt, frame.at(4u), 0u);
-    const s32 status = static_cast<s32>(call_set(rt, ctx, 0x08C7AB40u,
-                                                {handle, buffer, destination, frame.at(0u), frame.at(4u)}));
-    u32 answer = 1u;
-    if (status < 0) {
-        if ((static_cast<u32>(status) + 0x7F9CFFDDu) < 2u) {
-            put(rt, destination, 0u);
-        } else {
-            rt.memory().store8(self + 0x28u, 1u);
-            answer = 2u;
-        }
-    } else {
-        rt.memory().store8(self + 0x29u, word(rt, frame.at(0u)) != 0u ? 1u : 0u);
-        answer = 0u;
-    }
-    ctx.gpr[16] = answer;
-    call_set(rt, ctx, 0x08B3457Cu, {self});
-    ctx.gpr[2] = answer;
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x08B471FC (a0 = object, a1 = holder pointer, a2 = a flag byte): func_08B3FA98(sp + 8, a1) then
 // func_08B3F8A0(sp + 8) names the record func_08C7AE50(holder's object, name, sp, a0 + 0x8D, sp + 4, 0, 1)
 // reads (sp + 4 = 0x2400). A non-negative answer with a clear flag calls the object's virtual +0xB0 with
@@ -316,4 +271,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p14::name, gt::ReturnKind::kind)
-NEW537(0x08AC7548u, func_08AC7548, Word);

@@ -53,44 +53,7 @@ private:
     u32 saved_[9];
 };
 
-void func_08A44F5C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 record = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 pointer_slot = ctx.gpr[7];
-    ctx.gpr[18] = record;
-    ctx.gpr[19] = pointer_slot;
-    ctx.gpr[20] = output;
-    const u32 first = call_indirect(rt, ctx, word(rt, word(rt, record) + 0xD8u), {record, output});
-    ctx.gpr[17] = first;
-    u32 pointer = word(rt, pointer_slot);
-    ctx.gpr[16] = pointer;
-    if (pointer == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CADDF4u});
-    const u32 second = call_indirect(rt, ctx, word(rt, word(rt, pointer) + 0xD8u), {pointer, output});
-    if (first != second) {
-        call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), 1u});
-        if (output != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-        call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    const u32 left = call_indirect(rt, ctx, word(rt, word(rt, record) + 0xDCu), {record, 0u});
-    ctx.gpr[21] = left;
-    pointer = word(rt, pointer_slot);
-    ctx.gpr[16] = pointer;
-    if (pointer == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CADDF4u});
-    ctx.gpr[17] = frame.at(4u);
-    const u32 right = call_indirect(rt, ctx, word(rt, word(rt, pointer) + 0xDCu), {pointer, 0u});
-    ctx.gpr[16] = right;
-    const u32 third = call_indirect(rt, ctx, word(rt, word(rt, record) + 0xD8u), {record, 0u});
-    const u32 compared = call(rt, ctx, 0x08B36170u, {left, right, third});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(4u), compared != 0u ? 1u : 0u});
-    if (output != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(4u))});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 }  // namespace
 }  // namespace big_08A44F5C
 }  // namespace gt::game
 
-GT_DECOMP(0x08A44F5Cu, gt::game::big_08A44F5C::func_08A44F5C, gt::ReturnKind::Word);

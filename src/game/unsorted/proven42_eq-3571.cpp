@@ -63,71 +63,8 @@ struct Saved {
 
 // Builds a string from the name 0x08CA6654, passes the argument to the object it names and hands the result to a0 (returned).
 
-// Walks the null-terminated list at a1, building a 0x3C-byte record per entry; answers the flag byte pointer (a2) of the first
-// entry whose record starts with 0, else 0.
-void func_08B0ED20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 entry = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0xB0u);
-    ctx.gpr[20] = self;
-    ctx.gpr[19] = extra;
-    ctx.gpr[17] = flag;
-    u32 next = word(rt, entry);
-    ctx.gpr[2] = next;
-    if (next != 0u) {
-        ctx.gpr[16] = entry;
-        ctx.gpr[21] = frame.at(0x50u);
-        ctx.gpr[22] = frame.at(0x10u);
-        ctx.gpr[18] = frame.at(0x80u);
-        do {
-            rt.memory().store8(flag, 0u);
-            const u32 item = word(rt, entry);
-            put(rt, frame.at(0u), flag);
-            put(rt, frame.at(4u), extra);
-            put(rt, frame.at(8u), 0u);
-            call(rt, ctx, 0x08B23928u, {frame.at(0u), item});
-            call(rt, ctx, 0x08B23A70u, {frame.at(0u), self});
-            call(rt, ctx, 0x08B0EC60u, {frame.at(0x50u), word(rt, frame.at(0u))});
-            u32 from = frame.at(0x50u);
-            u32 to = frame.at(0x10u);
-            do {
-                const u32 w0 = word(rt, from);
-                const u32 w1 = word(rt, from + 4u);
-                const u32 w2 = word(rt, from + 8u);
-                const u32 w3 = word(rt, from + 0xCu);
-                put(rt, to, w0);
-                from += 0x10u;
-                to += 0x10u;
-                put(rt, to - 0xCu, w1);
-                put(rt, to - 8u, w2);
-                put(rt, to - 4u, w3);
-            } while (from != frame.at(0x80u));
-            const u32 tail2 = word(rt, from + 8u);
-            const u32 tail0 = word(rt, from);
-            const u32 tail1 = word(rt, from + 4u);
-            put(rt, to + 8u, tail2);
-            put(rt, to, tail0);
-            put(rt, to + 4u, tail1);
-            const u32 head = word(rt, frame.at(0x10u));
-            entry += 4u;
-            ctx.gpr[16] = entry;
-            if (head == 0u) {
-                ctx.gpr[2] = flag;
-                return;
-            }
-            next = word(rt, entry);
-            ctx.gpr[2] = next;
-        } while (next != 0u);
-    }
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace
 } // namespace new_batch_main_3571_p42
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3571_p42::name, gt::ReturnKind::Word)
-NEWM(0x08B0ED20u, func_08B0ED20);

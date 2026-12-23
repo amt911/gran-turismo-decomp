@@ -185,52 +185,6 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
 
-// The make_holder body with the original's exact memory order for this member: a0 is stored at sp+0x10 on entry and
-// reloaded from there for the last call (the callees run in this frame and may overwrite it); the (sp+0) slot is written
-// after the 0x08A69D68 call, and that call takes a1 = the first pair word (the original sets a1 before its jal).
-void func_08BEA244(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 pair = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 30u});
-    GuestFrame frame(ctx, 0x50u);
-    const u32 temporary = frame.at(8u);  // s0 = sp + 8
-    const u32 slot = frame.at(4u);       // s4 = sp + 4
-    put(rt, frame.at(0x10u), self);      // sw a0, 0x10(sp)
-    ctx.gpr[16] = temporary;
-    ctx.gpr[20] = slot;
-    const u32 first = word(rt, pair);
-    const u32 second = word(rt, pair + 4u);
-    const u32 third_first = word(rt, third);
-    const u32 fourth_first = word(rt, fourth);
-    const u32 third_second = word(rt, third + 4u);
-    const u32 fourth_second = word(rt, fourth + 4u);
-    ctx.gpr[18] = first;
-    ctx.gpr[19] = second;
-    ctx.gpr[23] = third_first;
-    ctx.gpr[30] = fourth_first;
-    ctx.gpr[21] = third_second;
-    ctx.gpr[22] = fourth_second;
-    call(rt, ctx, 0x08A69B3Cu, {temporary, text});
-    const u32 object = call_value(rt, ctx, 0x08A5BC20u, {0x2Cu, 4u});
-    ctx.gpr[17] = object;
-    call(rt, ctx, 0x08A98220u, {object, temporary});
-    put(rt, object, 0x08CCDC00u);
-    put(rt, object + 0x14u, first);
-    put(rt, object + 0x18u, second);
-    put(rt, object + 0x20u, third_second);
-    put(rt, object + 0x1Cu, third_first);
-    put(rt, object + 0x28u, fourth_second);
-    put(rt, object + 0x24u, fourth_first);  // the delay slot of the finishing call
-    call(rt, ctx, 0x08A69D68u, {temporary, first});
-    put(rt, frame.at(0u), object);  // the delay slot of the next call (sw s1, 0(sp))
-    call(rt, ctx, 0x08A5D414u, {slot, frame.at(0u)});
-    call(rt, ctx, 0x08A7C5C8u, {word(rt, frame.at(0x10u)), slot});  // lw a0, 0x10(sp) before the call
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-}
-
 // --- singletons ----------------------------------------------------------------------------------------------------
 // 0x088F9B68 (a0 = a fresh record, a1 = the owner): stores the two vtables 0x08CC3F38 (at +0) and 0x08CC3F68 (at
 // word(a0 + 8)), allocates 0x4C bytes (0x08B62344) as the sub-record: its vtables 0x08CC3F68 / 0x08CC3FA0 / 0x08CC3FBC,
@@ -269,4 +223,3 @@ void func_08BEA244(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_p13::name, gt::ReturnKind::kind)
-MAIN193(0x08BEA244u, func_08BEA244, Word);

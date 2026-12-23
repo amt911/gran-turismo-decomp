@@ -1263,28 +1263,6 @@ void func_08AD3BA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08AD393Cu, {head, found});
 }
 void func_08AD78C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const float f20 = ctx.fpr[20]; const float f21 = ctx.fpr[21]; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = psp_mul(ctx.fpr[13], ctx.fpr[14]); put(rt, frame.at(0x14u), bits_of(f21)); ctx.fpr[21] = ctx.fpr[12]; ctx.fpr[12] = ctx.fpr[13] / ctx.fpr[14]; ctx.fpr[20] = std::sqrt(ctx.fpr[20]); G[16] = G[4]; call_here(rt, ctx, 0x08B847A8u); ctx.fpr[14] = ctx.fpr[0]; ctx.fpr[12] = ctx.fpr[21]; ctx.fpr[13] = ctx.fpr[20]; G[4] = G[16]; } G[16] = s0; ctx.fpr[21] = f21; ctx.fpr[20] = f20; jump(ctx, 0x08AD77F0u); }
-// Walks the list from a0 (node: +4 next, +8 a signed value; a negative value ends the walk). When a1 is set, stores each
-// node's value at a1 + 4 * i. v0 = the number of nodes.
-void func_08AD8C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 buffer = ctx.gpr[5];
-    ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[4] = 0u;
-    if (!(static_cast<s32>(word(rt, ctx.gpr[3] + 8u)) < 0)) ctx.gpr[4] = ctx.gpr[3];
-    u32 count = 0u;
-    if (ctx.gpr[4] != 0u) {
-        ctx.gpr[6] = buffer;
-        do {
-            ++count;
-            if (buffer != 0u) put(rt, ctx.gpr[6], word(rt, ctx.gpr[4] + 8u));
-            ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
-            ctx.gpr[6] += 4u;
-            if (static_cast<s32>(word(rt, ctx.gpr[3] + 8u)) < 0) ctx.gpr[3] = 0u;
-            ctx.gpr[4] = ctx.gpr[3];
-        } while (ctx.gpr[3] != 0u);
-    }
-    ctx.gpr[7] = count;
-    ctx.gpr[2] = count;
-}
 void func_08ADFD8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
@@ -1772,9 +1750,6 @@ void func_08B9737C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     excess_over_128(rt, ctx);
 }
-// Last position of the byte a1 in the buffer at *a0 at or before offset a2 (its length is the word at -0xC), searching down:
-// returns that position + 1, or -1 when there is none or the buffer is empty. v1 mirrors v0.
-void func_08B99550(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4]); G[2] = word(rt, G[4] - 0xCu); G[5] = sext(G[5] & 0xFFu, 8u); if (G[2] == 0u) { G[3] = 0xFFFFFFFFu; G[2] = G[3]; return; } G[2] -= 1u; G[3] = G[6] < G[2] ? 1u : 0u; if (G[3] != 0u) G[2] = G[6]; G[7] = G[2] + 1u; G[4] += G[7]; G[3] = G[7]; G[6] = 0u; for (;;) { const bool more = G[7] != G[6]; G[3] -= 1u; if (!more) { G[3] = 0xFFFFFFFFu; break; } G[2] = sext(load8(G[4] - 1u), 8u); G[6] += 1u; G[4] -= 1u; if (G[2] == G[5]) break; } G[2] = G[3]; }
 // Allocates a 0x14-byte object (func_08B62344) with vtable 0x08CC0DF8, copies the words at +8, +4, +0xC and the byte at +0x10
 // of a0 into it and returns it.
 void func_08B9EB34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2487,7 +2462,6 @@ HOT186(0x08ACB360u, func_08ACB360, Word);
 HOT186(0x08AD23E4u, func_08AD23E4, Float);
 HOT186(0x08AD3BA4u, func_08AD3BA4, Word);
 HOT186(0x08AD78C8u, func_08AD78C8, Word);
-HOT186(0x08AD8C5Cu, func_08AD8C5C, Word);
 HOT186(0x08ADFD8Cu, func_08ADFD8C, Word);
 HOT186(0x08AE2EB4u, func_08AE2EB4, Word);
 HOT186(0x08AE3568u, func_08AE3568, Word);
@@ -2519,7 +2493,6 @@ HOT186(0x08B88D14u, func_08B88D14, Word);
 HOT186(0x08B8C39Cu, func_08B8C39C, Word);
 HOT186(0x08B93BCCu, func_08B93BCC, Word);
 HOT186(0x08B9737Cu, func_08B9737C, Word);
-HOT186(0x08B99550u, func_08B99550, Word);
 HOT186(0x08B9EB34u, func_08B9EB34, Word);
 HOT186(0x08BC32D4u, func_08BC32D4, Word);
 HOT186(0x08B9EC60u, func_08B9EC60, Word);

@@ -214,31 +214,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // to a1 (a word at +4 and +8, five floats, two objects via 0x089FB570), then shrinks the container's end by one record and
 // destroys that record through its vtable's first virtual. v0 = a1, the buffer.
 
-// 0x08C07510 (a0 = lookup object, a2 = pointer to the source object, t0 = three-word argument): converts the three words at
-// t0 (0x08AA2AFC), then tail-calls the second indexed target with them in a1-a3.
-void func_08C07510(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[6];
-    const u32 argument = ctx.gpr[8];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[16] = argument;
-    ctx.gpr[17] = source;
-    const u32 first = call(rt, ctx, 0x08AA2AFCu, {argument});
-    ctx.gpr[20] = first;
-    const u32 second = call(rt, ctx, 0x08AA2AFCu, {argument + 4u});
-    ctx.gpr[19] = second;
-    const u32 third = call(rt, ctx, 0x08AA2AFCu, {argument + 8u});
-    ctx.gpr[16] = third;
-    const u32 base = word(rt, source);
-    ctx.gpr[17] = base;
-    const IndexedLookup lookup1 = first_lookup(rt, self, base);
-    const u32 value = call_indirect_result(rt, ctx, lookup1.target, {lookup1.at, lookup1.size, lookup1.table, lookup1.target}).v0;
-    const IndexedLookup lookup2 = second_lookup(rt, self, value);
-    tail_call(ctx, lookup2.target, {lookup2.at, first, second, third});
-}
-
 // 0x08C26328 (a0 = lookup object, a2 = pointer to the source object, t0 = two-word argument): fills two stack temporaries
 // from t0's two words (0x08A76ABC), calls the second indexed target with them, then releases both temporaries (sp first).
 
@@ -248,4 +223,3 @@ void func_08C07510(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p15::name, gt::ReturnKind::kind)
 
-NEW956(0x08C07510u, func_08C07510, Word);

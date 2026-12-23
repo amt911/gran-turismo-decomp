@@ -400,50 +400,6 @@ void func_08ADD8D8(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 08B666E8: resolves a 64-bit key (a0, a1) through 0x08B67E04 and the global at 0x08C96698; on the slow path it fills
-// a request record on the frame, runs 0x08B6E524 and returns the pair it produced. Returns (v0, v1).
-void func_08B666E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first_key = ctx.gpr[4];
-    const u32 second_key = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[17] = second_key;
-    ctx.gpr[16] = first_key;
-    const GuestResult resolved = call_guest(rt, ctx, 0x08B67E04u, {first_key}, {});
-    ctx.gpr[2] = resolved.v0;
-    ctx.gpr[3] = resolved.v1;
-    ctx.gpr[18] = resolved.v0;
-    ctx.gpr[19] = resolved.v1;
-    const u32 mode = word(rt, 0x08C96698u);
-    ctx.gpr[20] = mode;
-    if (mode != 0xFFFFFFFFu && call(rt, ctx, 0x08B6E4FCu, {first_key, second_key}) == 0u) {
-        const GuestResult next = call_guest(rt, ctx, 0x08B6E268u, {first_key, second_key}, {});
-        ctx.gpr[2] = next.v0;
-        ctx.gpr[3] = next.v1;
-        if (static_cast<s32>(call(rt, ctx, 0x08B71A90u,
-                                  {next.v0, next.v1, word(rt, 0x08CB65D8u), word(rt, 0x08CB65DCu)})) > 0) {
-            put(rt, frame.at(0u), 1u);
-            put(rt, frame.at(4u), 0x08CB5E30u);
-            put(rt, frame.at(8u), first_key);
-            put(rt, frame.at(0xCu), second_key);
-            put(rt, frame.at(0x10u), first_key);
-            put(rt, frame.at(0x14u), second_key);
-            put(rt, frame.at(0x18u), 0u);
-            put(rt, frame.at(0x1Cu), 0u);
-            put(rt, frame.at(0x20u), 0u);
-            // mode 2 skips the probe and goes straight to the failure code; a probe answering 0 does the same.
-            const bool failed = mode == 2u || call(rt, ctx, 0x08B6E524u, {frame.at(0u)}) == 0u;
-            if (failed) put(rt, call(rt, ctx, 0x08B77D40u, {}), 0x21u);
-            if (word(rt, frame.at(0x20u)) != 0u) {
-                put(rt, call(rt, ctx, 0x08B77D40u, {}), word(rt, frame.at(0x20u)));
-            }
-            ctx.gpr[18] = word(rt, frame.at(0x18u));
-            ctx.gpr[19] = word(rt, frame.at(0x1Cu));
-        }
-    }
-    ctx.gpr[2] = ctx.gpr[18];
-    ctx.gpr[3] = ctx.gpr[19];
-}
-
 // --- 08B78850: copies a0 into a0 (a0 = destination, a1 = block size, a2 = count, a3 = source cursor) block by block,
 // refilling the cursor through 0x08B7B0CC while there is room; returns the whole-block count on a full copy and the
 // number of blocks copied so far when the cursor runs dry.
@@ -542,6 +498,5 @@ NEW972(0x08B20330u, func_08B20330, Word);
 NEW972(0x08B201E0u, func_08B201E0, Word);
 NEW972(0x08B57968u, func_08B57968, Word);
 NEW972(0x08ADD8D8u, func_08ADD8D8, Word);
-NEW972(0x08B666E8u, func_08B666E8, DoubleWord);
 NEW972(0x08B78850u, func_08B78850, Word);
 NEW972(0x08B93734u, func_08B93734, Word);

@@ -51,30 +51,6 @@ void allocate_construct_store_wide(Runtime &rt, AllegrexContext &ctx, u32 size, 
     call(rt, ctx, 0x08A76AB4u, {self, frame.at(0u)});
 }
 
-// 0x08A8956C: allocate 0x148, construct with a1, store the block (not the constructor's result), sink 0x08A71E10.
-// s0..s2 and ra are saved at 0x10..0x1C; s2 = self and s1 = a1 are live from the allocator call, s0 = block from the
-// constructor call. a2 and a3 reach the constructor as the allocator leaves them.
-void func_08A8956C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = arg;
-    const u32 block = call(rt, ctx, kAllocate, {0x148u, 4u});
-    ctx.gpr[16] = block;
-    call(rt, ctx, 0x08A89448u, {block, arg});
-    put(rt, frame.at(0u), ctx.gpr[16]);
-    call(rt, ctx, 0x08A71E10u, {self, frame.at(0u)});
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x08A89EB0: allocate 0x18, construct with a1, sink 0x08A76AB4.
 
 // 0x08A940BC: allocate 0x28, construct with a1, sink 0x08A71E10.
@@ -88,4 +64,3 @@ void func_08A8956C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM1147(address, name) GT_DECOMP(address, gt::game::new_batch_main_1147_p13::name, gt::ReturnKind::Word)
-NEWM1147(0x08A8956Cu, func_08A8956C);

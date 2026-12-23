@@ -151,79 +151,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // virtual +8 and the count at +8 (its virtual +0xC when that was the last as well). v0 = the call's / the virtual's,
 // or 1 when a count was not the last reference.
 
-// 0x08BF48E4 (a0 = object, a2 = pointer to a source word, t0 = an argument of the two 0x08AA2A30 / 0x08AA2898 calls):
-// the object's size/table pairs at +0x14/+0x18 and +0x1C/+0x20 select two indexed calls (an odd size selects a word from
-// a table), the first with the source's word plus half the size, the second with the first's answer plus half the other
-// size; the second goes on as a tail call with the second argument and the float the middle call left in f0.
-void func_08BF48E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[6];
-    const u32 table_argument = ctx.gpr[8];
-    float produced;
-    u32 made;
-    u32 at2;
-    u32 target2;
-    u32 exit_v0;
-    u32 exit_v1;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        // The prologue's saves; the callee-saved registers then hold what the callees see (and may spill).
-        put(rt, frame.at(8u), ctx.gpr[18]);
-        ctx.gpr[18] = self;
-        put(rt, frame.at(0u), ctx.gpr[16]);
-        ctx.gpr[16] = table_argument;
-        put(rt, frame.at(0x10u), ctx.gpr[31]);
-        put(rt, frame.at(0xCu), ctx.gpr[19]);
-        put(rt, frame.at(4u), ctx.gpr[17]);
-        ctx.gpr[17] = source;
-        put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-        call(rt, ctx, 0x08AA2A30u, {table_argument});
-        // The jal 0x08AA2898 delay slot (addu $s3,$v0) runs before that call, so made is v0 of the first call.
-        made = ctx.gpr[2];
-        ctx.gpr[19] = made;
-        produced = call_floats(rt, ctx, 0x08AA2898u, {table_argument + 4u}, {}).f0;
-        const u32 size1 = word(rt, self + 0x18u);
-        ctx.gpr[17] = word(rt, source);
-        const u32 inner1 = word(rt, self + 0x14u);
-        const u32 at1 = ctx.gpr[17] + sra(size1, 1);
-        ctx.fpr[20] = produced;
-        ctx.gpr[3] = size1 & 1u;
-        u32 target1 = inner1;
-        if ((size1 & 1u) != 0u) {
-            ctx.gpr[2] = word(rt, at1) + inner1;
-            target1 = word(rt, ctx.gpr[2]);
-        }
-        // The asm leaves a2 = inner1 and a3 = target1 (both paths: the even one loads target1 = inner1 into a3 at 0x938)
-        // at the jalr; the tail call to target2 reads them as they are, so they stay set after the call.
-        ctx.gpr[6] = inner1;
-        ctx.gpr[7] = target1;
-        const u32 first = call_floats(rt, ctx, target1, {at1, size1, inner1, target1}, {}).v0;
-        const u32 size2 = word(rt, self + 0x20u);
-        at2 = first + sra(size2, 1);
-        if ((size2 & 1u) != 0u) {
-            const u32 inner2 = word(rt, self + 0x1Cu);
-            exit_v0 = word(rt, at2) + inner2;
-            exit_v1 = inner2;
-            target2 = word(rt, exit_v0);
-        } else {
-            target2 = word(rt, self + 0x1Cu);
-            exit_v0 = 0u;
-            exit_v1 = sra(size2, 1);
-        }
-        ctx.gpr[19] = word(rt, frame.at(0xCu));
-        ctx.gpr[18] = word(rt, frame.at(8u));
-        ctx.gpr[17] = word(rt, frame.at(4u));
-        ctx.gpr[16] = word(rt, frame.at(0u));
-        ctx.gpr[31] = word(rt, frame.at(0x10u));
-        ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-    }
-    ctx.fpr[12] = produced;
-    ctx.gpr[2] = exit_v0;
-    ctx.gpr[3] = exit_v1;
-    ctx.gpr[25] = target2;
-    tail_call(ctx, target2, {at2, made});
-}
-
 // 0x08C0EBC0 (a0 = container with its end pointer at +4, a1 = destination, a2 = source): copies the range
 // [a2, word(a0+4)) in 12-byte elements, each through 0x08C0E654 when destination and source differ, appends through
 // 0x08C0DCF0 and shrinks the container's size by the copied byte count with the low two bits cleared.
@@ -259,4 +186,3 @@ void func_08BF48E4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p23::name, gt::ReturnKind::kind)
-NEW540(0x08BF48E4, func_08BF48E4, Word);

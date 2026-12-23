@@ -53,60 +53,6 @@ void copy_vector(Runtime &rt, u32 to, u32 from) {
 
 // out = a * (1 - t) + b * t, over three floats.
 
-// Copies the 16 bytes at self to the third argument, then writes to the second the difference between the vector at
-// self[0xD8]+0x24 and what func_08BAC284 makes from the object at self+0x20.
-void func_08AFD67C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 copy = ctx.gpr[6];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    ctx.gpr[18] = out;
-    ctx.gpr[17] = frame.at(0x1Cu);
-    ctx.gpr[16] = self;
-    const u32 w1 = word(rt, self + 4u);
-    const u32 w2 = word(rt, self + 8u);
-    const u32 w0 = word(rt, self);
-    const u32 w3 = word(rt, self + 0xCu);
-    put(rt, copy + 4u, w1);
-    put(rt, copy + 8u, w2);
-    put(rt, copy, w0);
-    put(rt, copy + 0xCu, w3);
-    const u32 source = word(rt, self + 0xD8u);
-    const u32 vector = source + 0x24u;
-    // The vector goes through the float registers (lwc1/swc1), as in the original: f1 and f0 stay set at the call.
-    ctx.fpr[1] = std::bit_cast<float>(word(rt, vector));
-    put(rt, frame.at(0x10u), std::bit_cast<u32>(ctx.fpr[1]));
-    ctx.fpr[0] = std::bit_cast<float>(word(rt, vector + 4u));
-    put(rt, frame.at(0x14u), std::bit_cast<u32>(ctx.fpr[0]));
-    ctx.fpr[1] = std::bit_cast<float>(word(rt, vector + 8u));
-    put(rt, frame.at(0x18u), std::bit_cast<u32>(ctx.fpr[1]));
-    // The asm leaves these registers set when it calls func_08BAE278: a3 = self[4], t0 = self[8], v0 = vector, v1 = self[0xC].
-    ctx.gpr[7] = w1;
-    ctx.gpr[8] = w2;
-    ctx.gpr[2] = vector;
-    ctx.gpr[3] = w3;
-    const GuestResult first = call_full(rt, ctx, 0x08BAE278u, {self, frame.at(0x10u)});
-    put(rt, frame.at(0u), first.v0);
-    put(rt, frame.at(4u), first.v1);
-    put(rt, frame.at(0x30u), first.v0);
-    put(rt, frame.at(0x34u), first.v1);
-    const GuestResult second = call_full(rt, ctx, 0x08C45F80u, {self + 0x20u, frame.at(0u)});
-    put(rt, frame.at(8u), second.v0);
-    put(rt, frame.at(0x30u), second.v0);
-    put(rt, frame.at(0x34u), second.v1);
-    put(rt, frame.at(0xCu), second.v1);
-    const u32 high = word(rt, second.v1 + 4u);
-    const u32 low = word(rt, second.v1);
-    call(rt, ctx, 0x08BAC284u, {frame.at(0x1Cu), low, high});
-    call(rt, ctx, 0x08BAC428u, {out, word(rt, frame.at(8u)), frame.at(0x1Cu)});
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-}
-
 // When the mode at 0x08D69170 allows it and the 0x44-byte request builds, adds the caller's 8 bytes and third argument
 // to it and submits it; answers 0 otherwise.
 
@@ -126,4 +72,3 @@ void func_08AFD67C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3568_p16::name, gt::ReturnKind::kind)
-NEWM(0x08AFD67Cu, func_08AFD67C, Word);

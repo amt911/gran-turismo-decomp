@@ -730,24 +730,6 @@ void func_08A4DB60(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A4D79Cu, {ctx.gpr[4], ctx.gpr[5], arguments, 0x1u, 0x0u, ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
 }
 
-// Variadic virtual forwarder: records the va_list on the object and calls slot +0x20.
-void func_08A9E224(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 vtable = word(rt, self);
-    const u32 arguments = frame.at(0x18u);
-    put(rt, frame.at(0x18u), ctx.gpr[6]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x20u), ctx.gpr[8]);
-    put(rt, frame.at(0x24u), ctx.gpr[9]);
-    put(rt, frame.at(0x28u), ctx.gpr[10]);
-    put(rt, frame.at(0x2Cu), ctx.gpr[11]);
-    put(rt, self + 0x24u, arguments);
-    const u32 target = word(rt, vtable + 0x20u);
-    call_indirect(rt, ctx, target,
-                  {self, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-}
-
 // Pops the top 16-byte entry of a stack into four out words.
 void func_08AF2B20(Runtime &rt, AllegrexContext &ctx) {
     const u32 stack = word(rt, ctx.gpr[4]);
@@ -1003,7 +985,6 @@ SHAPE38(0x088FDB58u, func_088FDB58, Float);
 SHAPE38(0x088FDD90u, func_088FDD90, Float);
 SHAPE38(0x08949A68u, func_08949A68, Void);
 SHAPE38(0x08A4DB60u, func_08A4DB60, Word);
-SHAPE38(0x08A9E224u, func_08A9E224, Word);
 SHAPE38(0x08AF2B20u, func_08AF2B20, Void);
 SHAPE38(0x08AFC784u, func_08AFC784, Void);
 SHAPE38(0x08B4A95Cu, func_08B4A95C, Void);

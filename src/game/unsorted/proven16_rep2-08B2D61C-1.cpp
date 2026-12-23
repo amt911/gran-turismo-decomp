@@ -241,67 +241,6 @@ void destroy_similar_object(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0896BC0Cu, {self});
 }
 
-// 0x08B2D61C (a0 = an argument kept in s1, a1 and a2 = two words stored in the module's state 0x08D68D00): clears the
-// state block (0x08D68D00, 0x40 bytes, through 0x08B36018) ands its words +0x40, +0x44, +0x48, +0x4C, +0x50, +0x54, +0x58
-// and 0x08D68CF8, copies the a0 through 0x08B7C830(state, a0, 4), opens a channel (0x08C7AA18) whose handle goes to +0x48
-// (a negative one answers 1), allocates 0x14 bytes for +0x44 (0x08B62344, set up by 0x08B2EE10 and 0x08B2EEB8), starts it
-// (0x08B2D4E0: a negative answer releases the block and the handle and returns 3) and registers 0x03415001 on the handle
-// (0x08C7A820(a0 = 0x08CB542C, ..., &handle, 4, 0, 0): a negative answer releases both after 0x08B2D45C and returns 2).
-void func_08B2D61C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kState = 0x08D68D00u;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = ctx.gpr[4];  // s1
-    put(rt, kState + 0x54u, ctx.gpr[5]);
-    put(rt, kState + 0x50u, ctx.gpr[6]);
-    put(rt, kState + 0x58u, 0u);
-    put(rt, kState + 0x40u, 0u);
-    put_byte(rt, kState + 0x4Cu, 0u);
-    put(rt, kState - 8u, 0u);
-    put(rt, kState + 0x44u, 0u);
-    put(rt, kState + 0x48u, 0u);
-    ctx.gpr[16] = kState;  // s0
-    ctx.gpr[18] = 0x08D70000u;  // s2, s3: the high half of the state's addresses
-    ctx.gpr[19] = 0x08D70000u;
-    ctx.gpr[2] = 0x08D70000u;
-    ctx.gpr[3] = 0x08D70000u;
-    call(rt, ctx, 0x08B36018u, {kState, 0u, 0x40u});
-    call(rt, ctx, 0x08B7C830u, {kState, ctx.gpr[17], 4u});
-    const u32 handle = call(rt, ctx, 0x08C7AA18u, {0x08CB5438u, 0x08B2D314u, 0x20u, 0x1000u, 0x200000u, 0u});
-    put(rt, kState + 0x48u, handle);
-    if (static_cast<s32>(handle) < 0) {
-        ctx.gpr[2] = 1u;
-        ctx.gpr[3] = 1u;
-        return;
-    }
-    ctx.gpr[3] = 1u;
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x14u});
-    ctx.gpr[16] = block;  // s0
-    call(rt, ctx, 0x08B2EE10u, {block, 2u, 0x200u});
-    put(rt, kState + 0x44u, block);
-    call(rt, ctx, 0x08B2EEB8u, {block});
-    if (static_cast<s32>(call(rt, ctx, 0x08B2D4E0u, {})) < 0) {
-        // a1-t1 already hold the arguments of the registration below (set before the branch)
-        call(rt, ctx, 0x08B2EE2Cu, {word(rt, kState + 0x44u), 0x03415001u, kState + 0x48u, 4u, 0u, 0u});
-        (void)call(rt, ctx, 0x08C7AA00u, {word(rt, kState + 0x48u)});
-        ctx.gpr[2] = 3u;
-        ctx.gpr[3] = 3u;
-        return;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08C7A820u,
-                              {0x08CB542Cu, 0x03415001u, kState + 0x48u, 4u, 0u, 0u})) < 0) {
-        ctx.gpr[3] = 0u;  // delay slot of the branch
-        call(rt, ctx, 0x08B2D45Cu, {});
-        call(rt, ctx, 0x08B2EE2Cu, {word(rt, kState + 0x44u)});
-        (void)call(rt, ctx, 0x08C7AA00u, {word(rt, kState + 0x48u)});
-        ctx.gpr[2] = 2u;
-        ctx.gpr[3] = 2u;
-        return;
-    }
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = 0u;
-}
-
 // 0x08B48A74 (a0 = this, a1 = an argument of 0x08B0EC60, a2 = a count, a3 = a limit): with this's word +0 set the answer is
 // 1; otherwise 0x08B0EC60(&record, a1, a2, a3) fills 0x3C bytes at sp + 0x80 that are copied to sp, the count becomes
 // 0x08B35DA0(word sp+0x10) when a2 is zero (and this's byte +4 becomes 1) or the answer is 0 when the limit is smaller than
@@ -713,4 +652,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p16::name, gt::ReturnKind::kind)
-NEW22(0x08B2D61Cu, func_08B2D61C, Word);

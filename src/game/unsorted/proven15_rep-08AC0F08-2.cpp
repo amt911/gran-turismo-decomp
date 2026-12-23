@@ -213,73 +213,8 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // (stride 0x98, up to +0x980) whose first two words are not both zero are collected as three words each, up to the
 // count. 0x08B308FC(this, sp, the distance of the collected part, 4, 1, 1) takes them, sp = fp restoring the frame.
 
-// 0x08AC0F08 (a0 = this, a1 = ?, a2 = ?, a3 = a pair, t0 = a block, t1 = a flag byte): 0x08B0EA48(0) allocates. With an
-// allocation, byte(allocated + 0x68) = 1, word + 0x7C = 0, the a3 pair goes to (allocated + 0xF8) + 0x28 / +0x2C, the
-// flag byte to +0x10C, the block's four words to allocated + 0x6C..+0x78, then
-// 0x08B0DE84(allocated, a2, block[2], block[3]) runs and 0x08B0E560(this, allocated) finishes (tail call). Without one,
-// block[2] takes over (tail call with block[3]) when it is nonzero, else v0 = block + 8.
-void func_08AC0F08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[6];
-    const u32 pair = ctx.gpr[7];
-    const u32 block = ctx.gpr[8];
-    const u32 flag = ctx.gpr[9] & 0xFFu;
-    u32 tail_target = 0u;
-    u32 tail_first = 0u;
-    u32 tail_second = 0u;
-    {
-        SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u});
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[21] = self;    // s5
-        ctx.gpr[20] = flag;    // s4
-        ctx.gpr[19] = pair;    // s3
-        ctx.gpr[18] = block;   // s2
-        ctx.gpr[16] = argument;  // s0, the allocation call's delay slot
-        const u32 allocated = call_value(rt, ctx, 0x08B0EA48u, {0u});
-        ctx.gpr[17] = allocated;
-        if (allocated == 0u) {
-            const u32 target = word(rt, block + 8u);
-            ctx.gpr[5] = 0u;     // a1 = 0 (0x08AC0FD0, before the target test)
-            ctx.gpr[6] = 0xF8u;  // a2 = allocated + 0xF8 (0x08AC0F48) with allocated = 0
-            ctx.gpr[2] = block + 8u;  // the beqz's delay slot: what a plain return leaves
-            if (target != 0u) {
-                tail_target = target;
-                tail_first = word(rt, block + 0xCu);
-            }
-        } else {
-            const u32 header = allocated + 0xF8u;
-            put8(rt, header + 0x30u, 0u);
-            // Both pair words are read before the flag byte and the two stores (either may alias them).
-            const u32 pair_low = word(rt, pair);
-            const u32 pair_high = word(rt, pair + 4u);
-            put8(rt, header + 0x14u, flag);
-            put(rt, header + 0x28u, pair_low);
-            put(rt, header + 0x2Cu, pair_high);
-            put8(rt, allocated + 0x68u, 1u);
-            put(rt, allocated + 0x7Cu, 0u);
-            // All four block words are read before the first copy; the call gets those values, not a re-read.
-            const u32 block_3 = word(rt, block + 0xCu);
-            const u32 block_0 = word(rt, block);
-            const u32 block_1 = word(rt, block + 4u);
-            const u32 block_2 = word(rt, block + 8u);
-            put(rt, allocated + 0x6Cu, block_0);
-            put(rt, allocated + 0x70u, block_1);
-            put(rt, allocated + 0x74u, block_2);
-            put(rt, allocated + 0x78u, block_3);
-            ctx.gpr[2] = block_0;
-            ctx.gpr[3] = block_1;
-            call(rt, ctx, 0x08B0DE84u, {allocated, argument, block_2, block_3});
-            tail_target = 0x08B0E560u;
-            tail_first = self;
-            tail_second = allocated;
-        }
-    }
-    if (tail_target != 0u) tail_call(ctx, tail_target, {tail_first, tail_second});
-}
-
 } // namespace
 } // namespace new_batch_main_193_p15
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_p15::name, gt::ReturnKind::kind)
-MAIN193(0x08AC0F08u, func_08AC0F08, Word);

@@ -226,64 +226,6 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 // func_08B8542C(block - 0xC, sp); then func_08B87B60(this + 0x2C, word +0x34), func_08B87AB0(this + 0x14, word +0x1C) and
 // func_08A780B0(this), whose answer is v0.
 
-// 0x08BDA64C (a0 = first, a1 = last): a range shorter than 0x88 bytes is only handed to func_08BDA574 in a tail jump;
-// otherwise func_08BDA574(first, first + 0x80) runs and every 8-byte element from first + 0x80 on goes through
-// func_08BDA4F0(element, sp, element + 8), the pair copied to sp first. v0 = the last call's answer.
-void func_08BDA64C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 last = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const bool short_range = signed_of(last - first) < 0x88;
-    ctx.gpr[2] = short_range ? 1u : 0u;
-    if (short_range) {
-        {
-            // The prologue stores $s1, $ra and $s0 before the branch; the frame is gone before the tail jump.
-            GuestFrame frame(ctx, 0x20u);
-            put(rt, frame.at(0x14u), ctx.gpr[17]);
-            put(rt, frame.at(0x18u), ctx.gpr[31]);
-            put(rt, frame.at(0x10u), ctx.gpr[16]);
-        }
-        tail_call(ctx, 0x08BDA574u, {first, last, third});
-        return;
-    }
-    // The callees see $s0 = the cursor, $s1 = last and $ra = the return point of the `jal` (they may save them).
-    SavedRegisters saved(ctx, {16, 17, 31});
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    u32 cursor = first + 0x80u;
-    ctx.gpr[16] = cursor;
-    ctx.gpr[17] = last;
-    ctx.gpr[31] = 0x08BDA678u;
-    ctx.gpr[4] = first;
-    ctx.gpr[5] = cursor;
-    GuestResult answer = call_guest(rt, ctx, 0x08BDA574u, {first, cursor, third}, {});
-    ctx.gpr[2] = answer.v0;
-    ctx.gpr[3] = answer.v1;
-    ctx.fpr[0] = answer.f0;
-    while (cursor != last) {
-        // Both words are read before either is written: the element may overlap the pair on the stack.
-        const u32 low = word(rt, cursor);
-        const u32 high = word(rt, cursor + 4u);
-        const u32 element = cursor;
-        cursor += 8u;
-        put(rt, frame.at(0u), low);
-        put(rt, frame.at(4u), high);
-        ctx.gpr[2] = low;
-        ctx.gpr[3] = high;
-        ctx.gpr[4] = element;
-        ctx.gpr[5] = frame.at(0u);
-        ctx.gpr[6] = cursor;
-        ctx.gpr[16] = cursor;
-        ctx.gpr[31] = 0x08BDA6A4u;
-        answer = call_guest(rt, ctx, 0x08BDA4F0u, {element, frame.at(0u), cursor}, {});
-        ctx.gpr[2] = answer.v0;
-        ctx.gpr[3] = answer.v1;
-        ctx.fpr[0] = answer.f0;
-    }
-}
-
 // 0x08BEE82C (a0 = the list head, a1 = the key): walks the list from word(a0) while func_089FD6E0(key, node's word at
 // +8) answers nonzero: func_08B5C094(node), func_08A5B9EC(node + 8) and func_08A5BC54(node, 0xC, 4) free it. A head that
 // is the list itself returns it; otherwise v0 = the node that closed the walk.
@@ -307,4 +249,3 @@ void func_08BDA64C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p14::name, gt::ReturnKind::kind)
-NEW939(0x08BDA64Cu, func_08BDA64C, Word);

@@ -499,63 +499,6 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
     if (output != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(4u))});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
-// 0x08A95378: compare_records with its own body. The original's $a1 is not always the same as the one the caller
-// passed: a call leaves it as the callee left it, and the next call reads it unless the asm sets $a1 first. Every call
-// therefore carries $a1 forward (`guest` stores the callee's $a1), and each `lw $a1` of the asm's delay slots is set
-// where the asm sets it.
-void func_08A95378(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 message = 0x08CB211Cu;
-    const u32 record = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 pointer_slot = ctx.gpr[7];
-    ctx.gpr[20] = output;
-    ctx.gpr[19] = pointer_slot;
-    ctx.gpr[18] = record;
-    auto guest = [&rt, &ctx](u32 target, std::initializer_list<u32> arguments) -> u32 {
-        const GuestResult result = call_result(rt, ctx, target, arguments);
-        ctx.gpr[5] = result.a1;
-        return result.v0;
-    };
-    auto indirect = [&ctx, &guest](u32 target, std::initializer_list<u32> arguments) -> u32 {
-        ctx.gpr[2] = target;
-        return guest(target, arguments);
-    };
-    // jalr at 08A953A8: a0 = record, $a1 still the entry value.
-    const u32 first = indirect(word(rt, word(rt, record) + 0xD8u), {record});
-    ctx.gpr[17] = first;
-    const u32 pointer = word(rt, pointer_slot);
-    ctx.gpr[16] = pointer;
-    if (pointer == 0u) guest(message, {message});
-    // jalr at 08A953D0: vtbl +0xD8(pointer); a0 = pointer, $a1 left by the first callee.
-    const u32 second = indirect(word(rt, word(rt, pointer) + 0xD8u), {pointer});
-    if (first != second) {
-        guest(0x08A97A6Cu, {frame.at(0u), 0u});
-        ctx.gpr[5] = word(rt, frame.at(0u));  // delay slot of the beq at 08A9547C
-        if (output != frame.at(0u)) guest(0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-        guest(0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    // jalr at 08A953E8: vtbl +0xDC(record, 0).
-    const u32 left = indirect(word(rt, word(rt, record) + 0xDCu), {record, 0u});
-    ctx.gpr[21] = left;
-    const u32 pointer2 = word(rt, pointer_slot);
-    ctx.gpr[16] = pointer2;
-    if (pointer2 == 0u) guest(message, {message});
-    ctx.gpr[17] = frame.at(4u);  // addiu $s1, $sp, 4 in the delay slot of the jalr at 08A9541C
-    // jalr at 08A9541C: vtbl +0xDC(pointer, 0).
-    const u32 right = indirect(word(rt, word(rt, pointer2) + 0xDCu), {pointer2, 0u});
-    ctx.gpr[16] = right;
-    // jalr at 08A95430: vtbl +0xD8(record); $a1 left by the previous callee.
-    const u32 fourth = indirect(word(rt, word(rt, record) + 0xD8u), {record});
-    const u32 compared = guest(0x08B36170u, {left, right, fourth});
-    guest(0x08A97A6Cu, {frame.at(4u), compared < 1u ? 1u : 0u});
-    ctx.gpr[5] = word(rt, frame.at(4u));  // delay slot of the beq at 08A95454
-    if (output != frame.at(4u)) guest(0x08A5BAD8u, {output, word(rt, frame.at(4u))});
-    guest(0x08A5B9ECu, {frame.at(4u)});
-}
-
 // 0x08A72364 (a0 = this): 0x08B85EB8(sp + 4, 0x08CB0AC8, sp + 1) formats the class name and the virtual +0x108(this, sp + 4)
 // runs; the string at sp + 4 is released (0x08B60804 + maybe 0x08B8542C(sp)). 0x08A76A94() answers the new object (released
 // with 0x08A5BA08 when nonzero) that replaces word(this + 0x38) (0x08A5B930 on the old one). Then the native registrations
@@ -567,4 +510,3 @@ void func_08A95378(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p11::name, gt::ReturnKind::kind)
-NEW20(0x08A95378, func_08A95378, Word);

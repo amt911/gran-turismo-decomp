@@ -931,56 +931,6 @@ static float call_float(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     return result.f0;
 }
 
-// 0x08B2A680 (a0 = the object (two byte-swapped words), a1 = the end of a buffer, a2 = a key, a3 = a flag (low byte), f12 = a scale, f13 = a second scale; v0 = a1 - 8 when the checksum matches,
-// else -1): two passes of 0x08B2A370(object, a1, object, 4 / f12 = f13), then (flag set) 0x08B1EDE0(frame + 4, key ^ bswap(word(object))) and 0x08B2A634(object + 4, a1 - 4, frame + 4, 0, 0);
-// 0x08B2A370(object + 4, a1 - 4, object + 4, 4 / f12 = f12). The words at object + 0 / + 4 (swapped) then feed 0x08B1EDE0(frame + 0x9CC, bswap(w4) + bswap(w0)) and, with the pair
-// (bswap(w4) ^ bswap(w0), w0) stored at frame + 0 / +4, 0x08C4FE98(object + 8, a1 - 8, frame + 0x9CC, frame). The word at object + 4 becomes bswap(key ^ bswap(w4)) and
-// 0x08B29E88(0, object + 8, a1 - 8) is compared (xor) with bswap(word(object + 4)): equal gives a1 - 8.
-void func_08B2A680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 limit = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    const bool flag = (ctx.gpr[7] & 0xFFu) != 0u;
-    const float scale = ctx.fpr[12];
-    const float second_scale = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x13E0u);
-    SavedRegisters saved(rt, ctx, frame, {{52u, 0x13D0u}, {30u, 0x13C0u}, {23u, 0x13BCu}, {18u, 0x13A8u}, {17u, 0x13A4u}, {16u, 0x13A0u}, {22u, 0x13B8u}, {21u, 0x13B4u}, {20u, 0x13B0u}, {19u, 0x13ACu}, {31u, 0x13C4u}});
-    const u32 buffer = frame.at(4u);
-    const u32 end_minus_8 = limit - 8u;
-    const u32 end_minus_4 = limit - 4u;
-    const u32 second_word = object + 4u;
-    const u32 third_word = object + 8u;
-    ctx.fpr[20] = scale;
-    ctx.gpr[30] = key;
-    ctx.gpr[23] = buffer;
-    ctx.gpr[18] = object;
-    ctx.gpr[17] = limit;
-    ctx.gpr[16] = flag ? 1u : 0u;
-    ctx.gpr[22] = third_word;
-    ctx.gpr[21] = end_minus_8;
-    ctx.gpr[20] = end_minus_4;
-    ctx.gpr[19] = second_word;
-    call_float(rt, ctx, 0x08B2A370u, {object, limit, object, 4u}, {second_scale});
-    ctx.gpr[4] = buffer;
-    if (flag) {
-        call_set(rt, ctx, 0x08B1EDE0u, {buffer, key ^ __builtin_bswap32(word(rt, object))});
-        call_set(rt, ctx, 0x08B2A634u, {second_word, end_minus_4, buffer, 0u, 0u});
-    }
-    call_float(rt, ctx, 0x08B2A370u, {second_word, end_minus_4, second_word, 4u}, {scale});
-    const u32 first = word(rt, object);
-    const u32 second = word(rt, object + 4u);
-    put(rt, buffer, first);
-    call_set(rt, ctx, 0x08B1EDE0u, {frame.at(0x9CCu), __builtin_bswap32(second) + __builtin_bswap32(first)});
-    const u32 repeat_first = word(rt, object);
-    const u32 repeat_second = word(rt, object + 4u);
-    put(rt, frame.at(0u), __builtin_bswap32(repeat_second) ^ __builtin_bswap32(repeat_first));
-    put(rt, frame.at(4u), repeat_first);
-    call_set(rt, ctx, 0x08C4FE98u, {third_word, end_minus_8, frame.at(0x9CCu), frame.at(0u)});
-    const u32 updated = __builtin_bswap32(key ^ __builtin_bswap32(word(rt, object + 4u)));
-    put(rt, object + 4u, updated);
-    const u32 answer = call_set(rt, ctx, 0x08B29E88u, {0u, third_word, end_minus_8});
-    ctx.gpr[2] = (answer ^ __builtin_bswap32(word(rt, object + 4u))) == 0u ? end_minus_8 : 0xFFFFFFFFu;
-}
 void func_08B62EA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { query_flagged_entries(rt, ctx); }
 void func_08C5592C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { check_stream_block(rt, ctx, 8u); }
 void func_08C705A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { check_stream_block(rt, ctx, 0x10u); }
@@ -1268,7 +1218,6 @@ HOT325(0x08875DB0u, func_08875DB0, Word);
 // HOT325(0x088DFDA0u, func_088DFDA0, Word);  // no comparable synthetic case yet
 HOT325(0x08A98E14u, func_08A98E14, Word);
 HOT325(0x08A99CB0u, func_08A99CB0, Word);
-HOT325(0x08B2A680u, func_08B2A680, Word);
 HOT325(0x08B62EA0u, func_08B62EA0, Word);
 HOT325(0x08C5592Cu, func_08C5592C, Word);
 HOT325(0x08C705A4u, func_08C705A4, Word);

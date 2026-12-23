@@ -85,21 +85,6 @@ u32 decrement_refcount(Runtime &rt, u32 address) {
 }
 
 // ---- 0x08B376B4: variadic forwarder. The register arguments a1-a3 and t0-t3 are stored at sp+0x24, the
-// argument-list pointer (sp+0x24 itself) at sp+0, and 0x08B3A710 runs with a0 and those eight values. ----
-void func_08B376B4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x24u), ctx.gpr[5]);
-    put(rt, frame.at(0x28u), ctx.gpr[6]);
-    put(rt, frame.at(0x2Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x30u), ctx.gpr[8]);
-    put(rt, frame.at(0x34u), ctx.gpr[9]);
-    put(rt, frame.at(0x38u), ctx.gpr[10]);
-    put(rt, frame.at(0x3Cu), ctx.gpr[11]);
-    put(rt, frame.at(0u), frame.at(0x24u));
-    call(rt, ctx, 0x08B3A710u,
-         {ctx.gpr[4], frame.at(0x24u), ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-}
-
 // ---- 0x088F1F84: constructor. Stores the vtable at +0, initializes the base at +4 (the call takes self+4 in its
 // delay slot), clears +0x2C, installs the same sub-vtable at +0x30 and +0x438 (each with a zero word at +0x404 of
 // the sub-object), writes the magic 0x12345678 at +0x840, initializes +0x844, then the fields +0x9B8, +0x9BC,
@@ -276,6 +261,5 @@ void create_guarded(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 object, u3
 } // namespace gt::game
 
 #define NEW694(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_694::name, gt::ReturnKind::kind)
-NEW694(0x08B376B4u, func_08B376B4, Word);
 NEW694(0x08AD9C18u, func_08AD9C18, Word);
 NEW694(0x08C78868u, func_08C78868, Word);

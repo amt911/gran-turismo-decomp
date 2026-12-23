@@ -166,46 +166,6 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
 // decrement, virtual at +0xC at zero) and frees the block at +8 (0x08B60804 / 0x08B93554), then frees the node itself.
 
 // --- 0880B184: fills a text table: four words at +0xC..+0x18, three entries built from the strings at 0x08C98400,
-// 0x08C98408 and 0x08C98410 through 0x08A69B3C/0x08969160/0x08A7BFD0, each released afterwards, then the ready byte.
-void func_0880B184(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 option = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[20] = self;
-    for (u32 i = 0u; i < 4u; ++i) put(rt, self + 0xCu + i * 4u, 0u);
-    ctx.gpr[3] = 4u;
-    const u32 name_holder = frame.at(0xCu);
-    const u32 text = frame.at(0x10u);
-    ctx.gpr[16] = name_holder;
-    call(rt, ctx, 0x08969244u, {name_holder, option});
-    const u32 first = word(rt, frame.at(0xCu));
-    ctx.gpr[17] = first;
-    call(rt, ctx, 0x08A5B9ECu, {name_holder});
-    ctx.gpr[18] = frame.at(8u);
-    ctx.gpr[16] = text;
-    put(rt, self + 0xCu, first);
-    // One entry: the literal lives in its own stack slot, and the member is stored before the literal is released.
-    auto build = [&](u32 literal, u32 string_address, u32 object, u32 member) {
-        call(rt, ctx, 0x08A69B3Cu, {literal, string_address});
-        call(rt, ctx, 0x08969160u, {text});
-        call(rt, ctx, 0x08A7BFD0u, {object, text, literal});
-        const u32 value = word(rt, text);
-        ctx.gpr[17] = value;
-        call(rt, ctx, 0x08A5B9ECu, {text});
-        put(rt, self + member, value);
-        call(rt, ctx, 0x08A69D68u, {literal});
-    };
-    build(frame.at(8u), 0x08C98400u, first, 0x10u);
-    ctx.gpr[18] = frame.at(4u);
-    const u32 second = word(rt, self + 0x10u);
-    ctx.gpr[19] = second;
-    build(frame.at(4u), 0x08C98408u, second, 0x14u);
-    build(frame.at(0u), 0x08C98410u, second, 0x18u);
-    put_byte(rt, self + 8u, 1u);
-    ctx.gpr[2] = 1u;
-}
-
 // --- 0896275C: releases the two reference-counted members at +0 and +8 (each with the sub-object at +0x6C / +0x40 and a
 // pair of counters at +4 / +8 whose last release runs the virtual at +8 / +0xC); the last release is a tail call.
 
@@ -424,4 +384,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p27::name, gt::ReturnKind::kind)
-NEW21(0x0880B184u, func_0880B184, Word);

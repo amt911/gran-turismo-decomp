@@ -231,88 +231,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // the result goes through 0x08A6D2D4 into a1 and the frame strings are released. v0 = the last call's result.
 // Unsure (asm): a0 after the 0x08B5AEDC report (taken as the length of the string, the report not returning).
 
-// 0x08B94ED0 (a0 = tree, a1 = hint node, a2 = pointer to the key): an ordered-map insert with a hint (header = a0 + 4, leftmost +0xC,
-// rightmost +0x10, size +0x14, node key at +0x10, left child +0xC). A hint equal to the header appends after the rightmost node when the key is
-// larger (0x08B94D30(tree, 0, rightmost, key)), else falls back to the plain insert 0x08B94DF8(tree, key); a hint whose key is
-// larger or smaller than the new one is tried against its neighbour (0x08B5F174 previous / 0x08B5F100 next) and
-// 0x08B94D30 places the node, 0x08B94DF8 searches from the top when the hint is no use; an equal key answers the hint. v0 = the node.
-void func_08B94ED0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 tree = ctx.gpr[4];
-    const u32 hint = ctx.gpr[5];
-    const u32 key_address = ctx.gpr[6];
-    put(rt, frame.at(0x38u), ctx.gpr[18]);
-    put(rt, frame.at(0x34u), ctx.gpr[17]);
-    put(rt, frame.at(0x30u), ctx.gpr[16]);
-    put(rt, frame.at(0x3Cu), ctx.gpr[31]);
-    ctx.gpr[16] = hint;
-    ctx.gpr[17] = tree;
-    ctx.gpr[18] = key_address;
-    u32 result = hint;
-    // The key is read again after every neighbour call: the callee may have written it.
-    const auto key = [&] { return static_cast<s32>(word(rt, key_address)); };
-    const auto node_key = [&](u32 node) { return static_cast<s32>(word(rt, node + 0x10u)); };
-    const auto place = [&](u32 child, u32 parent) {
-        result = call(rt, ctx, 0x08B94D30u, {tree, child, parent, key_address});
-        ctx.gpr[16] = result;
-    };
-    // The plain insert answers a pair, which is copied through the frame (into `slot`, one per call site).
-    const auto insert = [&](u32 slot) {
-        result = call(rt, ctx, 0x08B94DF8u, {tree, key_address});
-        put(rt, frame.at(0x24u), ctx.gpr[3]);
-        ctx.gpr[16] = result;
-        ctx.gpr[3] = result;
-        put(rt, frame.at(0x20u), result);
-        const u32 flag = byte_at(rt, frame.at(0x24u));
-        put(rt, frame.at(slot), result);
-        put_byte(rt, frame.at(slot + 4u), flag);
-    };
-    if (tree + 4u == hint) {
-        u32 rightmost = 0u;
-        bool append = false;
-        if (word(rt, tree + 0x14u) != 0u) {
-            rightmost = word(rt, tree + 0x10u);
-            append = node_key(rightmost) < key();
-        }
-        if (append) place(0u, rightmost);
-        else insert(0x10u);
-    } else {
-        const s32 new_key = key();
-        const s32 hint_key = node_key(hint);
-        ctx.gpr[3] = static_cast<u32>(hint_key);
-        if (new_key < hint_key) {
-            if (hint == word(rt, tree + 0xCu)) {
-                place(hint, hint);
-            } else {
-                const u32 previous = call(rt, ctx, 0x08B5F174u, {hint});
-                if (node_key(previous) < key()) {
-                    if (word(rt, previous + 0xCu) != 0u) place(hint, hint);
-                    else place(0u, previous);
-                } else {
-                    insert(0x8u);
-                }
-            }
-        } else if (hint_key < new_key) {
-            if (word(rt, tree + 0x10u) == hint) {
-                place(0u, hint);
-            } else {
-                const u32 next = call(rt, ctx, 0x08B5F100u, {hint});
-                if (key() < node_key(next)) {
-                    if (word(rt, hint + 0xCu) != 0u) place(next, next);
-                    else place(0u, hint);
-                } else {
-                    insert(0x0u);
-                }
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[31] = word(rt, frame.at(0x3Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x38u));
-    ctx.gpr[17] = word(rt, frame.at(0x34u));
-    ctx.gpr[16] = word(rt, frame.at(0x30u));
-}
-
 // 0x08C3E380 (a0 = heap of 8-byte entries (first word, second word), a1 = hole index, a2 = length, t0 / t1 = the value being inserted):
 // the sift-down of a heap: while the hole has a right child (2 * hole + 2 < length) the larger child (compared by its second word as a
 // signed number, then by the first word unsigned) moves up into the hole; a hole whose only child is the last entry takes it; then
@@ -642,4 +560,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p16::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08B94ED0u, func_08B94ED0, Word);

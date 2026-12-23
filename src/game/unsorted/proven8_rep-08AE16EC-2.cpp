@@ -113,37 +113,6 @@ u32 clamp_level(u32 value) {
     return level < 0x80 ? value : 0x80u;
 }
 
-void func_08AE16EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 level = ctx.gpr[4];
-    const float amount = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x30u);
-    // Prologue spills, as the asm stores them: fp, ra, s1, s0, f20. The epilogue reloads them from these slots.
-    put(rt, frame.at(0x18u), ctx.gpr[30]);
-    ctx.gpr[30] = ctx.gpr[29];
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    ctx.gpr[16] = level;
-    put(rt, frame.at(0x20u), std::bit_cast<u32>(ctx.fpr[20]));
-    ctx.fpr[20] = amount;
-    call(rt, ctx, 0x08AEB808u, {level});
-    ctx.gpr[29] -= block_size(rt);
-    const u32 first = call(rt, ctx, 0x08ADE2B4u, {ctx.gpr[29], 0u});
-    ctx.gpr[17] = first;
-    call(rt, ctx, 0x08AEB82Cu, {ctx.gpr[4]});
-    const u32 clamped = clamp_level(ctx.gpr[16]);
-    ctx.gpr[16] = ctx.gpr[29];
-    const u32 converted = call(rt, ctx, 0x08ADFC5Cu, {clamped});
-    call_with_float(rt, ctx, 0x08AE0F64u, {ctx.gpr[16], ctx.gpr[17], converted}, ctx.fpr[20]);
-    ctx.gpr[29] = ctx.gpr[30];
-    const u32 base = ctx.gpr[29];
-    ctx.gpr[31] = word(rt, base + 0x1Cu);
-    ctx.gpr[30] = word(rt, base + 0x18u);
-    ctx.gpr[17] = word(rt, base + 0x14u);
-    ctx.gpr[16] = word(rt, base + 0x10u);
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, base + 0x20u));
-}
-
 
 // A variadic printer into a 0x400-byte buffer: formats, then hands the text on with the volume scaled to an integer.
 
@@ -156,4 +125,3 @@ void func_08AE16EC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3567_p8::name, gt::ReturnKind::kind)
-NEW3567(0x08AE16ECu, func_08AE16EC, Word);

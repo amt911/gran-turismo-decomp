@@ -46,52 +46,6 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 // func_0888ACDC(this = a0): 20, 4, 3 and 4 members of 0xA8 bytes each from +0, +0xD78, +0x1018 and +0x12B8 go
 // through 0x0888A86C, the byte at +0x1C34 is cleared, and the object tail-calls 0x0888AB4C with (this, 0).
 
-// func_08AE1554(this = a0, amount = a1 signed, f12 = a scale): 0x08AEB808(this, amount), then a 4-byte-per-entry
-// scratch buffer (the word at 0x08D4069C entries, rounded up to 16) on the stack: 0x08ADE4AC(buffer, this, 0)
-// fills it and 0x08AEB82C(buffer + 4 * filled, this, 0) makes the reader; the amount is clamped to [-0x80, 0x80],
-// 0x08ADFC5C(clamped) converts it, and 0x08AE0F64(buffer, filled, converted, scale) is the result. The
-// callee-saved registers are reloaded from the frame on the way out, as the original does: the scratch buffer
-// moves sp below this frame, so those slots are memory the callees see (and may write).
-void func_08AE1554(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 amount = static_cast<s32>(ctx.gpr[5]);
-    const float scale = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 base = frame.at(0u);
-    // The prologue, in the asm's order: the save of fp, then fp = sp, then the rest.
-    put(rt, base + 0x1Cu, ctx.gpr[30]);
-    ctx.gpr[30] = base;
-    put(rt, base + 0x20u, ctx.gpr[31]);
-    put(rt, base + 0x18u, ctx.gpr[18]);
-    put(rt, base + 0x14u, ctx.gpr[17]);
-    ctx.gpr[17] = ctx.gpr[5];
-    put(rt, base + 0x10u, ctx.gpr[16]);
-    ctx.gpr[16] = self;
-    put(rt, base + 0x30u, std::bit_cast<u32>(ctx.fpr[20]));
-    ctx.fpr[20] = scale;
-    (void)call(rt, ctx, 0x08AEB808u, {self, ctx.gpr[5]});
-    const u32 bytes = ((word(rt, 0x08D4069Cu) << 2) + 0xFu) & 0xFFFFFFF0u;
-    ctx.gpr[29] -= bytes;
-    const u32 buffer = ctx.gpr[29];
-    const u32 filled = call(rt, ctx, 0x08ADE4ACu, {buffer, self, 0u});
-    ctx.gpr[18] = filled;
-    // 0x08ADE4AC advances a0 past every entry it stores (a0 = buffer + 4 * filled on exit) and writes neither a1
-    // nor a2, so the reader call gets buffer + 4 * filled, this and 0.
-    (void)call(rt, ctx, 0x08AEB82Cu, {buffer + filled * 4u, self, 0u});
-    ctx.gpr[16] = buffer;
-    const s32 clamped = amount < -0x80 ? -0x80 : (amount < 0x80 ? amount : 0x80);
-    const u32 converted = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(clamped)});
-    (void)call_with_float(rt, ctx, 0x08AE0F64u, {buffer, filled, converted}, {scale});
-    // The epilogue: sp = fp, every callee-saved register from its slot, then sp += 0x40 (the frame's destructor).
-    ctx.gpr[29] = ctx.gpr[30];
-    ctx.gpr[31] = word(rt, ctx.gpr[29] + 0x20u);
-    ctx.gpr[30] = word(rt, ctx.gpr[29] + 0x1Cu);
-    ctx.gpr[18] = word(rt, ctx.gpr[29] + 0x18u);
-    ctx.gpr[17] = word(rt, ctx.gpr[29] + 0x14u);
-    ctx.gpr[16] = word(rt, ctx.gpr[29] + 0x10u);
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, ctx.gpr[29] + 0x30u));
-}
-
 // func_08A90F2C(this = a0, value = a1): 0x08A76ACC, vtable 0x08CB6C98, +0x14/+0x18 and +0x24 (their words +0x1C/+0x20
 // and +0x28/+0x2C) cleared; 0x08A5BC20(0x3C, 4) and 0x08AB50FC(value) build a value object, 0x08A5BAB8(+0x30, sp)
 // assigns it to the member at +0x30 (reported through 0x08A5BB7C(0x08CB1E08) when null), whose +0x34 becomes value.
@@ -170,4 +124,3 @@ void build_list(Runtime &rt, AllegrexContext &ctx, u32 message, u32 table, u32 t
 } // namespace gt::game
 
 #define NEW3443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3443_p20::name, gt::ReturnKind::kind)
-NEW3443(0x08AE1554u, func_08AE1554, Word);

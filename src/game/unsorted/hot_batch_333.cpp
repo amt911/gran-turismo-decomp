@@ -661,87 +661,6 @@ void func_08AEAB24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = end;
 }
-// 0x08AEE934 (a0 = an object, a1 = the address of a descriptor word, a2 = an offset, a3 = a buffer, t0 = a length, t1 = a pointer to a word that
-// stops the loop once nonzero): until that word is set, and while the object answers 0x08AEE5A0 (and 0x08AEE608), it seeks the descriptor
-// to the offset (0x08C7A880, 64-bit position, whence 0) and reads `length` bytes into the buffer (0x08C7A830, repeated until all arrived or an
-// error). A short or failed read, with the debug flag (bit 0 of 0x08CDFB3C) set, is reported (0x08AD83B8); a negative result lets the object
-// try to recover (0x08AEE5C8 / 0x08AEE8C0, wait 10000 us with 0x08C7A988, descriptor set to -1 and reopened by 0x08AEE744) before 0x08AEE6E0
-// finishes the round. v0 = what the asm leaves: the stop word, or the last call's / length leftovers on the early exits.
-void func_08AEE934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], slot = ctx.gpr[5], offset = ctx.gpr[6], buffer = ctx.gpr[7], length = ctx.gpr[8], stop_word = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {31u, 0x34u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[30] = offset;
-    ctx.gpr[23] = buffer;
-    ctx.gpr[22] = slot;
-    ctx.gpr[21] = object;
-    ctx.gpr[20] = stop_word;
-    ctx.gpr[19] = length;
-    const bool reads = static_cast<s32>(0u) < static_cast<s32>(length);
-    ctx.gpr[2] = reads ? 1u : 0u;
-    if (word(rt, stop_word) != 0u) return;
-    put(rt, frame.at(0x4u), ctx.gpr[2]);
-    for (;;) {
-        ctx.gpr[4] = object;
-        if (call_set(rt, ctx, 0x08AEE5A0u, {object}) != 0u) {
-            if (call_set(rt, ctx, 0x08AEE608u, {ctx.gpr[4]}) == 0u) return;
-        }
-        const u32 descriptor = word(rt, slot);
-        ctx.gpr[18] = descriptor;
-        call_set(rt, ctx, 0x08C7A880u, {descriptor, ctx.gpr[5], offset, static_cast<u32>(static_cast<s32>(offset) >> 31), 0u});
-        u32 moved = ctx.gpr[2];
-        ctx.gpr[17] = moved;
-        if (static_cast<s32>(ctx.gpr[3]) >= 0) {
-            ctx.gpr[2] = word(rt, frame.at(0x4u));
-            ctx.gpr[16] = 0u;
-            moved = 0u;
-            ctx.gpr[17] = 0u;
-            if (ctx.gpr[2] != 0u) {
-                u32 done = 0u;
-                u32 remaining = length;
-                for (;;) {
-                    const u32 got = call_set(rt, ctx, 0x08C7A830u, {descriptor, buffer + done, remaining});
-                    done += got;
-                    ctx.gpr[16] = done;
-                    moved = got;
-                    ctx.gpr[17] = got;
-                    if (static_cast<s32>(got) < 0) break;
-                    remaining = length - done;
-                    ctx.gpr[2] = remaining;
-                    if (!(static_cast<s32>(done) < static_cast<s32>(length))) {
-                        moved = done;
-                        ctx.gpr[17] = done;
-                        break;
-                    }
-                }
-            }
-        }
-        ctx.gpr[16] = 0x08CE0000u;
-        if (moved == length) return;
-        ctx.gpr[2] = 0x08C90000u;
-        if ((word(rt, 0x08CDFB3Cu) & 0x1u) != 0u) {
-            call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xC28u, 0x08C92524u, object, moved});
-        }
-        bool reopened = false;  // the reopen path jumps past 0x08AEE6E0, to the test of the stop word
-        if (static_cast<s32>(moved) < 0) {
-            ctx.gpr[6] = stop_word;
-            if (call_set(rt, ctx, 0x08AEE5C8u, {object}) != 0u) {
-                call_set(rt, ctx, 0x08AEE8C0u, {object, word(rt, slot)});
-                call_set(rt, ctx, 0x08C7A988u, {0x2710u});
-                const u32 old = word(rt, slot);
-                ctx.gpr[17] = old;
-                put(rt, slot, 0xFFFFFFFFu);
-                call_set(rt, ctx, 0x08AEE744u, {object, slot, frame.at(0x0u), stop_word});
-                if ((word(rt, 0x08CDFB3Cu) & 0x4u) != 0u) call_set(rt, ctx, 0x08AD8464u, {0x08C92510u, old, word(rt, slot)});
-                reopened = true;
-            }
-        }
-        if (!reopened) call_set(rt, ctx, 0x08AEE6E0u, {stop_word});
-        const u32 stop = word(rt, stop_word);
-        ctx.gpr[2] = stop;
-        if (stop != 0u) return;
-    }
-}
 // 0x08B6E74C (a0:a1 = a double x, a2 = n): ldexp / scalbn on the soft-float library (0x08B71394 multiplies, 0x08B71328 adds, 0x08B6EE10 is
 // copysign). Subnormals are first scaled by 2^54 (0x08CB68E0); inf / nan return x + x; an exponent that overflows (or n > 50000) gives
 // copysign(huge) x huge (0x08CB68F0), one below -53 (or n < -50000) copysign(tiny) x tiny (0x08CB68E8); a result that turns subnormal is
@@ -809,82 +728,6 @@ void func_08B6E74C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     mul(lo, hi, word(rt, 0x08CB68F8u), word(rt, 0x08CB68FCu));
     done();
 }
-// 0x08BFA724 (a0 = first, a1 = middle, a2 = last, a3 = len1, t0 = len2): std::__merge_without_buffer over 8-byte elements (an object
-// pointer and a tie-break word), ordered by the object's +0x134 then the second word. Two elements are swapped in place; otherwise the longer
-// half is split, the cut found in the other with lower_bound (0x08BFA370) or upper_bound (0x08BFA300), the middle rotated (0x08BF95F0), the
-// left part merged by recursion and the right part by looping.
-void func_08BFA724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}});
-    for (;;) {
-        const u32 first = ctx.gpr[4], middle = ctx.gpr[5], last = ctx.gpr[6], len1 = ctx.gpr[7], len2 = ctx.gpr[8];
-        ctx.gpr[19] = first;
-        ctx.gpr[18] = len2;
-        ctx.gpr[17] = len1;
-        ctx.gpr[16] = middle;
-        put(rt, frame.at(0x0u), last);
-        if (len1 == 0u || len2 == 0u) return;
-        if (len1 + len2 == 2u) {
-            ctx.gpr[2] = static_cast<s32>(len2) < static_cast<s32>(len1) ? 1u : 0u;
-            const u32 pm = word(rt, middle), pf = word(rt, first);
-            const s32 km = static_cast<s32>(word(rt, pm + 0x134u)), kf = static_cast<s32>(word(rt, pf + 0x134u));
-            ctx.gpr[6] = pm;
-            ctx.gpr[5] = pf;
-            ctx.gpr[4] = static_cast<u32>(km);
-            ctx.gpr[3] = static_cast<u32>(kf);
-            bool swap = km < kf;
-            ctx.gpr[2] = swap ? 1u : 0u;
-            if (!swap) {
-                ctx.gpr[2] = kf < km ? 1u : 0u;
-                if (kf < km) return;
-                const u32 m2 = word(rt, middle + 0x4u), f2 = word(rt, first + 0x4u);
-                ctx.gpr[3] = m2;
-                ctx.gpr[4] = f2;
-                swap = static_cast<s32>(m2) < static_cast<s32>(f2);
-                ctx.gpr[2] = swap ? 1u : 0u;
-                if (!swap) return;
-            }
-            const u32 m2 = word(rt, middle + 0x4u), f2 = word(rt, first + 0x4u);
-            ctx.gpr[3] = m2;
-            ctx.gpr[4] = f2;
-            put(rt, first + 0x4u, m2);
-            put(rt, first + 0x0u, pm);
-            put(rt, middle + 0x0u, pf);
-            put(rt, middle + 0x4u, f2);
-            return;
-        }
-        u32 cut1, cut2, len11, len22, moved;
-        if (static_cast<s32>(len2) < static_cast<s32>(len1)) {
-            len11 = sra((len1 >> 31) + len1, 1);
-            cut1 = first + (len11 << 3);
-            cut2 = call_set(rt, ctx, 0x08BFA370u, {middle, word(rt, frame.at(0x0u)), cut1});
-            len22 = sra(cut2 - middle, 3);
-            moved = len22;
-        } else {
-            len22 = sra((len2 >> 31) + len2, 1);
-            cut2 = middle + (len22 << 3);
-            cut1 = call_set(rt, ctx, 0x08BFA300u, {first, middle, cut2});
-            moved = sra(cut2 - middle, 3);
-            len11 = sra(cut1 - first, 3);
-        }
-        ctx.gpr[30] = len11;
-        ctx.gpr[22] = len22;
-        ctx.gpr[23] = moved;
-        ctx.gpr[20] = cut1;
-        ctx.gpr[21] = cut2;
-        const u32 new_middle = cut1 + (moved << 3);
-        ctx.gpr[16] = new_middle;
-        call_set(rt, ctx, 0x08BF95F0u, {cut1, middle, cut2, middle});
-        ctx.gpr[9] = new_middle;
-        call_set(rt, ctx, 0x08BFA724u, {first, cut1, new_middle, len11, len22, new_middle});
-        ctx.gpr[4] = new_middle;
-        ctx.gpr[5] = cut2;
-        ctx.gpr[6] = word(rt, frame.at(0x0u));
-        ctx.gpr[7] = len1 - len11;
-        ctx.gpr[8] = len2 - len22;
-        ctx.gpr[9] = new_middle;
-    }
-}
 // 0x088567F4 (a0 = the output string handle, a1 = a label record, a2 = a count, a3 = a pointer to an object pointer):
 // builds a text at sp+0x18 from a base string (0x088547C4 into sp+0xC, then 0x08854678 + 0x088A5A48 with sp+0x10 and
 // sp+0x14) and one formatted value: 0x08B48F04 gives a float (truncated by trunc.w.s), 0x08B48C30 a count and
@@ -932,9 +775,7 @@ HOT333(0x08C501E0u, func_08C501E0, Word);
 HOT333(0x0894AA7Cu, func_0894AA7C, Word);
 HOT333(0x08B5C7D0u, func_08B5C7D0, Word);
 HOT333(0x08AEAB24u, func_08AEAB24, Word);
-HOT333(0x08AEE934u, func_08AEE934, Word);
 HOT333(0x08B6E74Cu, func_08B6E74C, Word);
-HOT333(0x08BFA724u, func_08BFA724, Word);
 // HOT333(0x088567F4u, func_088567F4, Word);  // no comparable synthetic case yet
 // HOT333(0x08856AD8u, func_08856AD8, Word);  // no comparable synthetic case yet
 // HOT333(0x088E44BCu, func_088E44BC, Word);  // no comparable synthetic case yet

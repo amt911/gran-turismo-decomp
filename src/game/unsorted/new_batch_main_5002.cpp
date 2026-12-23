@@ -286,105 +286,6 @@ void emit_case(Runtime &rt, AllegrexContext &ctx, u32 target, u32 literal, u32 b
     release_string(rt, ctx, word(rt, temp), release_flag);
 }
 
-// 0x08A4BCF0 (a0 = an object, a1 = count, a2 = an array of 0x40-byte entries): asks the object for a list (its virtual at
-// slot 0xC fills a stack slot), allocates 0x40 bytes per item, and for every item appends the 0x08CAF034 header, the case
-// text selected by the item's first word, its +8 and +4 fields, and pushes the result into the vector at holder + 0x14.
-void func_08A4BCF0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x90u);
-    put(rt, frame.at(0x58u), ctx.gpr[4]);
-    if (static_cast<s32>(ctx.gpr[5]) <= 0) return;
-    float f0 = ctx.fpr[0];
-
-    const u32 first = word(rt, ctx.gpr[6]);
-    if (first == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
-    (void)call_virtual(rt, ctx, word(rt, word(rt, first) + 0x0Cu), {frame.at(0x40u), first}, f0);
-
-    const s32 total = static_cast<s32>(call(rt, ctx, 0x08B0F82Cu, {word(rt, frame.at(0x40u))}));
-    put(rt, frame.at(0x54u), static_cast<u32>(total));
-    if (total <= 0) {
-        release_string(rt, ctx, word(rt, frame.at(0x40u)), frame.at(0x00u));
-        return;
-    }
-
-    const u32 allocated = call(rt, ctx, 0x08B6461Cu, {static_cast<u32>(total) << 6});
-    put(rt, frame.at(0x50u), allocated);
-    (void)call(rt, ctx, 0x08B0F838u, {word(rt, frame.at(0x40u)), allocated, static_cast<u32>(total)});
-    (void)call(rt, ctx, 0x08A98A70u, {frame.at(0x44u)});
-
-    u32 entry = word(rt, frame.at(0x50u));
-    for (s32 index = 0; index != total; ++index, entry += 0x40u) {
-        (void)call(rt, ctx, 0x08A6BA44u, {frame.at(0x48u)});
-        const u32 stream = call(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAF034u});
-        (void)call(rt, ctx, 0x08B85EB8u, {frame.at(0x38u), entry + 0x0Cu, frame.at(0x0Au)});
-        (void)call(rt, ctx, 0x08A6D2D4u, {frame.at(0x3Cu), frame.at(0x38u)});
-        if (stream != frame.at(0x3Cu)) {
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {stream, word(rt, frame.at(0x3Cu))});
-        }
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x3Cu)});
-        release_string(rt, ctx, word(rt, frame.at(0x38u)), frame.at(0x05u));
-        (void)call(rt, ctx, 0x08A6D2D4u, {frame.at(0x4Cu), 0x08CFF348u});
-        switch (word(rt, entry)) {
-        case 2u: emit_case(rt, ctx, frame.at(0x4Cu), 0x08CAF044u, frame.at(0x08u), frame.at(0x28u), frame.at(0x03u)); break;
-        case 3u: emit_case(rt, ctx, frame.at(0x4Cu), 0x08CAF050u, frame.at(0x07u), frame.at(0x20u), frame.at(0x02u)); break;
-        case 1u: emit_case(rt, ctx, frame.at(0x4Cu), 0x08CAF03Cu, frame.at(0x09u), frame.at(0x30u), frame.at(0x04u)); break;
-        default: emit_case(rt, ctx, frame.at(0x4Cu), 0x08CAF05Cu, frame.at(0x06u), frame.at(0x18u), frame.at(0x01u)); break;
-        }
-
-        const GuestResult header = call_guest(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAEFE0u}, {});
-        ctx.gpr[2] = header.v0;
-        if (header.v0 != frame.at(0x4Cu)) {
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {header.v0, word(rt, frame.at(0x4Cu))});
-        }
-
-        const GuestResult offset_text = call_guest(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAF004u}, {});
-        ctx.gpr[2] = offset_text.v0;
-        const GuestResult offset_string = call_guest(rt, ctx, 0x08A83160u,
-                                                     {frame.at(0x14u), offset_text.a1, word(rt, entry + 8u), 0u}, {});
-        ctx.gpr[2] = offset_string.v0;
-        if (offset_text.v0 != frame.at(0x14u)) {
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {offset_text.v0, word(rt, frame.at(0x14u))});
-        }
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-
-        const GuestResult count_text = call_guest(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAEFF4u}, {});
-        ctx.gpr[2] = count_text.v0;
-        const GuestResult count_string = call_guest(rt, ctx, 0x08A83160u,
-                                                    {frame.at(0x10u), count_text.a1, word(rt, entry + 4u), 0u}, {});
-        ctx.gpr[2] = count_string.v0;
-        if (count_text.v0 != frame.at(0x10u)) {
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {count_text.v0, word(rt, frame.at(0x10u))});
-        }
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-
-        // The collected string into the holder's vector (end at +0x14 + 4, capacity at +0x14 + 8).
-        const u32 holder = word(rt, frame.at(0x44u));
-        if (holder == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CAF064u});
-        const u32 slot = holder + 0x14u;
-        (void)call(rt, ctx, 0x08A76ABCu, {frame.at(0x0Cu), frame.at(0x48u)});
-        const u32 end = word(rt, slot + 4u);
-        if (end == word(rt, slot + 8u)) {
-            (void)call(rt, ctx, 0x08B8A03Cu, {slot, word(rt, holder + 0x18u), frame.at(0x0Cu)});
-        } else if (end == 0u) {
-            put(rt, slot + 4u, 4u);
-        } else {
-            (void)call(rt, ctx, 0x08A76ABCu, {end, frame.at(0x0Cu)});
-            put(rt, slot + 4u, word(rt, slot + 4u) + 4u);
-        }
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x0Cu)});
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x4Cu)});
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x48u)});
-    }
-
-    const u32 block = word(rt, frame.at(0x50u));
-    if (block != 0u) (void)call(rt, ctx, 0x08B61FC0u, {block});
-    const u32 stored = word(rt, frame.at(0x58u));
-    if (stored != frame.at(0x44u)) {
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {stored, word(rt, frame.at(0x44u))});
-    }
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x44u)});
-    release_string(rt, ctx, word(rt, frame.at(0x40u)), frame.at(0x00u));
-}
-
 // 0x08820DF8 (a0 = a record): a debug dump. It builds a string at sp + 0x28, then dispatches on the record's first word:
 // 2 and 3 print the text behind one of its members, 4 and 5 format its +4 word (a number and a flag), and 0x20 prints the
 // sub-record's table index (its own 15-way switch), its +8/+0xC fields, optional +0x10/+0x14 data and its +4 word.
@@ -513,7 +414,6 @@ void func_08820DF8(Runtime &rt, AllegrexContext &ctx) {
 #define MAIN48(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_48::name, gt::ReturnKind::kind)
 MAIN48(0x08951F24u, func_08951F24, Word);
 MAIN48(0x08A517B4u, func_08A517B4, Word);
-MAIN48(0x08A4BCF0u, func_08A4BCF0, Word);
 MAIN48(0x08820DF8u, func_08820DF8, Word);
 
 // ===== merged from draft batch 51 (mergedrafts.sh) =====

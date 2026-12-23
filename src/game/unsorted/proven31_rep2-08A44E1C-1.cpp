@@ -499,75 +499,6 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
     if (output != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(4u))});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
-// 0x08A44E1C (a0 = a record, a1 = an output string, a3 = a pointer slot): the compare_records body with its own $a1.
-// Callee-visible registers follow the asm: a `jalr` (a virtual call) starts with $v0 = the target and $v1 = the object's
-// vtable word; a `jal` keeps $v0 and $v1 as the previous callee left them. $a1 is what the last callee left
-// (GuestResult::a1) wherever the asm does not set it, and $s0, $s1 and $s5 hold the values the asm gives them.
-void func_08A44E1C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 record = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 pointer_slot = ctx.gpr[7];
-    ctx.gpr[20] = output;
-    ctx.gpr[19] = pointer_slot;
-    ctx.gpr[18] = record;
-    u32 a1 = output;
-    // `jal target` with the given $a0.. ; afterwards $v0, $v1, $f0 and $a1 are what the callee left.
-    const auto jal = [&](u32 target, std::initializer_list<u32> arguments) {
-        const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-        a1 = result.a1;
-        return result;
-    };
-    // `jalr` through a vtable: $v0 = the target and $v1 = the object's vtable word when the callee starts.
-    const auto jalr = [&](u32 target, u32 vtable, std::initializer_list<u32> arguments) {
-        ctx.gpr[2] = target;
-        ctx.gpr[3] = vtable;
-        return jal(target, arguments);
-    };
-
-    const u32 record_vtable = word(rt, record);
-    const GuestResult first_call = jalr(word(rt, record_vtable + 0xD8u), record_vtable, {record, a1});
-    const u32 first = first_call.v0;
-    ctx.gpr[17] = first;
-    const u32 pointer = word(rt, pointer_slot);
-    ctx.gpr[16] = pointer;
-    if (pointer == 0u) jal(0x08A5BB7Cu, {0x08CADDF4u, a1});
-    const u32 pointer_vtable = word(rt, pointer);
-    const GuestResult second_call = jalr(word(rt, pointer_vtable + 0xD8u), pointer_vtable, {pointer, a1});
-    const u32 second = second_call.v0;
-    if (first != second) {
-        jal(0x08A97A6Cu, {frame.at(0u), 0u});
-        a1 = word(rt, frame.at(0u));
-        if (output != frame.at(0u)) jal(0x08A5BAD8u, {output, a1});
-        jal(0x08A5B9ECu, {frame.at(0u), a1});
-        return;
-    }
-
-    const u32 left_vtable = word(rt, record);
-    const GuestResult left_call = jalr(word(rt, left_vtable + 0xDCu), left_vtable, {record, 0u});
-    const u32 left = left_call.v0;
-    ctx.gpr[21] = left;
-    const u32 pointer2 = word(rt, pointer_slot);
-    ctx.gpr[16] = pointer2;
-    if (pointer2 == 0u) jal(0x08A5BB7Cu, {0x08CADDF4u, a1});
-    const u32 pointer2_vtable = word(rt, pointer2);
-    ctx.gpr[17] = frame.at(4u);
-    const GuestResult right_call = jalr(word(rt, pointer2_vtable + 0xDCu), pointer2_vtable, {pointer2, 0u});
-    const u32 right = right_call.v0;
-    ctx.gpr[16] = right;
-    const u32 third_vtable = word(rt, record);
-    const GuestResult third_call = jalr(word(rt, third_vtable + 0xD8u), third_vtable, {record, a1});
-    const GuestResult compared = jal(0x08B36170u, {left, right, third_call.v0});
-    jal(0x08A97A6Cu, {frame.at(4u), compared.v0 < 1u ? 1u : 0u});
-    a1 = word(rt, frame.at(4u));
-    if (output != frame.at(4u)) jal(0x08A5BAD8u, {output, a1});
-    jal(0x08A5B9ECu, {frame.at(4u), a1});
-}
-
 // 0x08A72364 (a0 = this): 0x08B85EB8(sp + 4, 0x08CB0AC8, sp + 1) formats the class name and the virtual +0x108(this, sp + 4)
 // runs; the string at sp + 4 is released (0x08B60804 + maybe 0x08B8542C(sp)). 0x08A76A94() answers the new object (released
 // with 0x08A5BA08 when nonzero) that replaces word(this + 0x38) (0x08A5B930 on the old one). Then the native registrations
@@ -579,4 +510,3 @@ void func_08A44E1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p31::name, gt::ReturnKind::kind)
-NEW20(0x08A44E1C, func_08A44E1C, Word);

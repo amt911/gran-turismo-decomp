@@ -337,87 +337,6 @@ void func_08AD90AC(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08806C44 (a0 = a string out, a1 = a key, a2 = a kind, a3 = a holder of seven objects): inserts a record into a sorted table of
 // --- 0x088175B8 (a0 = a host object): builds the table of 17 subsystem handles at 0x08CE2A38 once, registers each with the host and
 // --- 0x08A4AFB4 (a0 = a string out, a1 = a count, a2 = a smart pointer): when the count is positive, asks the pointed object (virtual +0xC)
-// for a block, copies its 0x3C-byte descriptor and writes the descriptor's fields as strings into a temporary, assigned to a0 --------------------
-void func_08A4AFB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 pointer = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x110u);
-    ctx.gpr[20] = output;  // s4
-    if (count <= 0) return;
-    u32 object = word(rt, pointer);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, kPanic, {0x08CAED38u});
-    const u32 vtable = word(rt, object);
-    const u32 method = word(rt, vtable + 0xCu);
-    ctx.gpr[18] = frame.at(0x70u);
-    ctx.gpr[17] = frame.at(0xB0u);
-    call_indirect(rt, ctx, method, {frame.at(0x1Cu), object});
-    const u32 block = word(rt, frame.at(0x1Cu));
-    ctx.gpr[16] = block;
-    call_set(rt, ctx, 0x08B0CE58u, {frame.at(0x70u)});
-    call_set(rt, ctx, 0x08B10204u, {frame.at(0xB0u), block, 1u});
-    for (u32 i = 0u; i < 60u; i += 4u) put(rt, frame.at(0x30u) + i, word(rt, frame.at(0xB0u) + i));
-    for (u32 i = 0u; i < 60u; i += 4u) put(rt, frame.at(0x70u) + i, word(rt, frame.at(0x30u) + i));
-    const u32 text = frame.at(0x20u);  // s3
-    ctx.gpr[19] = text;
-    call_set(rt, ctx, 0x08A76AACu, {text, 0x08CF6ED8u, word(rt, frame.at(100u))});
-    u32 builder = frame.at(0x24u);  // s2
-    if (word(rt, frame.at(0x70u)) == 0u) {
-        const u32 a1 = word(rt, frame.at(0x90u));
-        const u32 a2 = word(rt, frame.at(0x80u));
-        const u32 temporary = frame.at(0x28u);
-        ctx.gpr[16] = temporary;
-        call_set(rt, ctx, 0x08A44D9Cu, {temporary, a1, a2, 1u});
-        if (text != temporary) call_set(rt, ctx, kAssign, {text, word(rt, frame.at(0x28u))});
-        call_set(rt, ctx, kRelease, {temporary});
-        builder = frame.at(0x24u);
-    }
-    ctx.gpr[18] = builder;
-    call_set(rt, ctx, 0x08A6BA44u, {builder});
-    // Four labelled fields: the slot answers a string builder entry, the value comes from the descriptor.
-    struct Field {
-        u32 label;
-        u32 source;
-        u32 slot;
-    };
-    constexpr Field kFields[] = {{0x08CAEFD8u, 0x70u, 0x18u}, {0x08CAEFE0u, 0x74u, 0x14u}, {0x08CAEFE8u, 0x78u, 0x10u}, {0x08CAEFF4u, 0x88u, 0x0Cu}};
-    for (const Field &field : kFields) {
-        const u32 entry = call_set(rt, ctx, 0x08A6BBE8u, {builder, field.label});
-        const u32 value = word(rt, frame.at(field.source));
-        const u32 temporary = frame.at(field.slot);
-        ctx.gpr[16] = temporary;
-        ctx.gpr[17] = entry;
-        call_set(rt, ctx, kMakeString, {temporary, value});
-        if (entry != temporary) call_set(rt, ctx, kAssign, {entry, word(rt, temporary)});
-        call_set(rt, ctx, kRelease, {temporary});
-    }
-    const u32 entry = call_set(rt, ctx, 0x08A6BBE8u, {builder, 0x08CAF014u});
-    if (entry != text) call_set(rt, ctx, kAssign, {entry, word(rt, frame.at(0x20u))});
-    const u32 last = call_set(rt, ctx, 0x08A6BBE8u, {builder, 0x08CAF00Cu});
-    ctx.gpr[16] = last;
-    ctx.gpr[17] = frame.at(8u);
-    call_set(rt, ctx, kMakeString, {frame.at(8u), 0u});
-    if (last != frame.at(8u)) call_set(rt, ctx, kAssign, {last, word(rt, frame.at(8u))});
-    call_set(rt, ctx, kRelease, {frame.at(8u)});
-    ctx.gpr[16] = frame.at(4u);
-    call_set(rt, ctx, 0x08A76ABCu, {frame.at(4u), builder});
-    if (output != frame.at(4u)) call_set(rt, ctx, kAssign, {output, word(rt, frame.at(4u))});
-    call_set(rt, ctx, kRelease, {frame.at(4u)});
-    call_set(rt, ctx, kRelease, {builder});
-    call_set(rt, ctx, kRelease, {text});
-
-    const u32 data = word(rt, frame.at(0x1Cu));
-    const u32 header = data - 0xCu;
-    ctx.gpr[16] = header;
-    if (header != 0x08D74FD0u) {
-        if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-            call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-        }
-    }
-}
-
 // --- 0x088C2724 (a0 = this): sets up the record at this+0x24 from the three members at this+4.. and steers a follower object -----------
 // --- 0x089F2028 (a0 = a model, a1 = a sink object, a2 = a pair of floats at +0x18 / +0x1C, a3 / t0 = two weight tables): builds eight
 // --- 0x08904A8C (a0 = an output vector, a1 = a track object, a2 = a vector): finds the segment of the track the float at a2+4 falls in
@@ -429,5 +348,4 @@ void func_08A4AFB4(Runtime &rt, AllegrexContext &ctx) {
 
 NEWMAIN124(0x08892C28u, func_08892C28, Word);
 NEWMAIN124(0x08AD90ACu, func_08AD90AC, Word);
-NEWMAIN124(0x08A4AFB4u, func_08A4AFB4, Void);
 

@@ -173,64 +173,6 @@ void func_08A75738(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
     call(rt, ctx, 0x08A76ABCu, {self + 0x18u, argument});
 }
 
-// 0x08A9C1C0 (a0 = a destination object, a1 = a source object, a2 and a3 = pointers to two objects, t0, t1 and t2 =
-// three arguments): 0x08A76AA0(a0) runs first; with the object at (a2's object) + 0x30 holding a non-empty list (+0x1C to
-// +0x20, 4-byte entries), the object at a3 is checked (0x08A7BDBC) and, when that answers 0, gets
-// 0x08A7BE18(object, a1 + 0x34); 0x08A90BF4(object at a2, object at a3) runs, 0x08A62AB8(&local) answers a block that
-// 0x08A64008(&record, block, a2, t0, t1, t2) takes, the destination is assigned the record (0x08A5BAD8) and both the record
-// and the local are released. v0 = the destination.
-void func_08A9C1C0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x40u);
-    const u32 destination = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    const u32 sixth = ctx.gpr[9];
-    const u32 seventh = ctx.gpr[10];
-    SavedRegisters saved(ctx);
-    ctx.gpr[19] = destination;  // s3
-    ctx.gpr[20] = second;       // s4
-    ctx.gpr[17] = third;        // s1
-    ctx.gpr[18] = fourth;       // s2
-    ctx.gpr[21] = fifth;        // s5
-    ctx.gpr[22] = sixth;        // s6
-    ctx.gpr[23] = seventh;      // s7
-    call(rt, ctx, 0x08A76AA0u, {destination});
-    if (word(rt, third) == 0u) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    const u32 holder = word(rt, word(rt, third) + 0x30u);  // s0
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2580u});
-    if ((word(rt, holder + 0x20u) - word(rt, holder + 0x1Cu)) >> 2 == 0u) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    const u32 object = word(rt, fourth);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    if (call(rt, ctx, 0x08A7BDBCu, {object}) == 0u) {
-        const u32 other = word(rt, fourth);
-        ctx.gpr[16] = other;
-        if (other == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-        call(rt, ctx, 0x08A7BE18u, {other, word(rt, second + 0x34u)});
-    }
-    const u32 first_object = word(rt, third);
-    ctx.gpr[16] = first_object;
-    if (first_object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2588u});
-    call(rt, ctx, 0x08A90BF4u, {first_object, word(rt, fourth)});
-    call(rt, ctx, 0x08A62AB8u, {frame.at(4u)});
-    const u32 block = word(rt, frame.at(4u));
-    ctx.gpr[16] = block;
-    if (block == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2590u});
-    call(rt, ctx, 0x08A64008u, {frame.at(0u), block, third, fifth, sixth, seventh});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    ctx.gpr[2] = destination;
-}
-
 // 0x08ABF410 (a0 = this): the destructor 0x08ABEF54 also runs (vtable word 0x08CD6390 stored, 0x08ABF6C0(this + 0x144) and
 // 0x08B28DC4(this + 0x11C), then the 16 slots this + 0x110 / +0x114 / +0x118, 0x10 bytes apart downwards: the +0x110 word is
 // cleared for every slot, and the slots whose +0x118 word is set have their 0x20-byte elements at +0x114 (count in its word
@@ -307,5 +249,4 @@ void func_08ABF410(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 
 #define NEWMAIN976(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_976::name, gt::ReturnKind::kind)
 NEWMAIN976(0x08A75738u, func_08A75738, Word);
-NEWMAIN976(0x08A9C1C0u, func_08A9C1C0, Word);
 NEWMAIN976(0x08ABF410u, func_08ABF410, Word);

@@ -271,42 +271,6 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 // Then 0x08977260(this) goes through 0x089ABF68 / 0x089A9570 and byte +0x1B5 is cleared.
 
 // --- 0x08AF5A4C (a0 = a tree, a1 = an index, a2 = a destination, a3 = a base, t0 = a source) --------------------
-// The record at word(a0 + 0x9C) + 128 * a1: its signed halfword +8 names a sub tree that is walked first
-// (0x08B4E734(destination, a2) prepares it), a text is built with 0x08AF5830(a2, t0 + 24 * a1, record + 0x40,
-// t0 + 24 * a1 + 0xC, byte(record + 0xC)) and copied to a3 + 64 * a1 as 0x40 bytes, and the signed halfword +6 names
-// another sub tree walked the same way. Recursive.
-void func_08AF5A4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 destination = ctx.gpr[6];
-    const u32 base = ctx.gpr[7];
-    const u32 source = ctx.gpr[8];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 record = word(rt, tree + 0x9Cu) + (index << 7);  // s2
-    const s32 first_sub = signed_half_at(rt, record + 8u);     // s6
-    const u32 slot = index * 24u + source;                     // s5
-    ctx.gpr[23] = tree;         // s7
-    ctx.gpr[20] = source;       // s4
-    ctx.gpr[19] = base;         // s3
-    ctx.gpr[17] = index;        // s1
-    ctx.gpr[16] = destination;  // s0
-    ctx.gpr[21] = slot;         // s5
-    ctx.gpr[18] = record;       // s2
-    if (first_sub >= 0) {
-        call_set(rt, ctx, 0x08B4E734u, {frame.at(0x40u), destination});
-        call_set(rt, ctx, 0x08AF5A4Cu, {tree, static_cast<u32>(first_sub), frame.at(0x40u), base, source});
-    }
-    call_set(rt, ctx, 0x08AF5830u, {destination, slot, record + 0x40u, slot + 0xCu, byte_at(rt, record + 0xCu)});
-    call_set(rt, ctx, 0x08B79BACu, {base + (index << 6), destination, 0x40u});
-    const s32 second_sub = signed_half_at(rt, record + 6u);  // s1
-    ctx.gpr[17] = static_cast<u32>(second_sub);
-    if (second_sub >= 0) {
-        call_set(rt, ctx, 0x08B4E734u, {frame.at(0u), destination});
-        call_set(rt, ctx, 0x08AF5A4Cu, {tree, static_cast<u32>(second_sub), frame.at(0u), base, source});
-    }
-}
-
 // --- 0x08C0FC84 (a0 = this, a1 = a holder) --------------------------------------------------------------------
 // Two dispatch words at this + 0x18 and this + 0x20 select a handler: bit 0 set means the word is an index into the table
 // the holder's word points at (handler = word(word(table + index) + base), base = word(this + 0x14) / word(this + 0x1C)),
@@ -365,4 +329,3 @@ void func_08AF5A4C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p10::name, gt::ReturnKind::kind)
 
 NEW551(0x08AAF720u, func_08AAF720, Word);
-NEW551(0x08AF5A4Cu, func_08AF5A4C, Word);

@@ -469,28 +469,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 // a1 + 1, then grow the vector: func_08B85798 moves the elements (capacity >= count) or func_08B85F30 grows it
 // (capacity < count). The temporary from func_08A76AA0 is destroyed; v0 = that destruction's answer.
 
-// 0x08AD83B8 (a0 = the buffer, a1 = a text, a2, a3, t0, t1 = the arguments after the format): the text's first '/'
-// is skipped (func_08B7C9E4 with 0x2F) and func_08B37640 formats into 0x400 bytes at sp with the table 0x08C9084C and
-// the va-list words at sp+0x820; func_08B373EC then func_08AD8464 finish it. v0 = the last answer.
-void func_08AD83B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 buffer = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x830u);
-    put(rt, frame.at(0x820u), ctx.gpr[8]);
-    put(rt, frame.at(0x824u), ctx.gpr[9]);
-    put(rt, frame.at(0x828u), ctx.gpr[10]);
-    put(rt, frame.at(0x82Cu), ctx.gpr[11]);
-    const u32 found = call_set(rt, ctx, 0x08B7C9E4u, {text, 0x2Fu});
-    const u32 start = found != 0u ? found + 1u : text;
-    call_set(rt, ctx, 0x08B37640u, {frame.at(0u), 0x08C9084Cu, buffer, start, first, second});
-    call_set(rt, ctx, 0x08B373ECu, {frame.at(0x400u), frame.at(0u), frame.at(0x820u)});
-    // func_08AD8464 spills a1-t3 into its va list; the original's are the previous call's leftovers, passed here as they stand.
-    ctx.gpr[2] = call_set(rt, ctx, 0x08AD8464u,
-                          {frame.at(0x400u), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-}
-
 // 0x08B59F6C (a0 = a table, a1 = the wanted word): a hash probe. The index at +0x202 (0xFF ends it) picks a
 // 0x10-byte slot; its word at +8 is compared with the wanted one and the next index is the slot's byte at +3. A match
 // runs func_08B59BC0(a0, +0x202, index) and func_08B59D6C(a0, index), and answers 1; no match (or a null wanted
@@ -564,4 +542,3 @@ void func_08AD83B8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_13_p11::name, gt::ReturnKind::kind)
-NEW13(0x08AD83B8u, func_08AD83B8, Word);

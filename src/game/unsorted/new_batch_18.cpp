@@ -363,54 +363,6 @@ void flag_or_factor(Runtime &rt, AllegrexContext &ctx, u32 finder, u32 message, 
 // feeds the pair at this + 0x1C / +0x20 the same way, called with f12 = the first scale and f13 = the second. Its answer
 // becomes a string (0x08B8C564(sp, answer)) assigned to a1, and the temporary released.
 
-// 0x08BF6E48 (a0 = a container, a1 = a flag, a2 = an iterator, a3 = a value): unless the flag is set or the iterator is
-// the container's own first slot, 0x08B36170(word(a3), word(a2 + 0x10), one of two stack words) positions the new
-// entry and its negative answer asks for one. The 0x08A5BC20(0x18, 4) block's object at +0x10 takes 0x08B88F44(object,
-// a3) plus the counted pointer at a3 + 4, 0x08B5F2B8(flag, block, a2, a0 + 4) links it and the count at +0x14 rises.
-// v0 = the block.
-void func_08BF6E48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 iterator = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_slot = self + 4u;  // s4
-    ctx.gpr[21] = iterator;            // s5
-    ctx.gpr[20] = first_slot;
-    ctx.gpr[19] = value;               // s3
-    ctx.gpr[18] = self;                // s2
-    u32 new_entry = 1u;                // s6
-    if (flag == 0u && iterator != first_slot) {
-        new_entry = 0u;
-        const u32 left = word(rt, word(rt, value) - 0xCu);
-        const u32 right = word(rt, word(rt, iterator + 0x10u) - 0xCu);
-        put(rt, frame.at(0u), left);
-        put(rt, frame.at(4u), right);
-        const u32 chosen = (right < left) ? frame.at(4u) : frame.at(0u);
-        const u32 answer = call_set(rt, ctx, 0x08B36170u,
-                                   {word(rt, value), word(rt, iterator + 0x10u), word(rt, chosen), ctx.gpr[7], ctx.gpr[8],
-                                    ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-        const u32 difference = left - right;
-        const s32 placed = static_cast<s32>(answer != 0u ? answer : difference);
-        ctx.gpr[16] = static_cast<u32>(placed);  // s0
-        if (placed < 0) new_entry = 1u;
-    }
-    const u32 block = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    const u32 object = block + 0x10u;  // s0
-    ctx.gpr[17] = block;               // s1
-    ctx.gpr[16] = object;
-    if (object != 0u) {
-        call_set(rt, ctx, 0x08B88F44u, {object, value});
-        const u32 counted = word(rt, value + 4u);
-        put(rt, object + 4u, counted);
-        if (counted != 0u) call_set(rt, ctx, 0x08A5BA08u, {counted});
-    }
-    call_set(rt, ctx, 0x08B5F2B8u, {new_entry, block, iterator, first_slot});
-    put(rt, self + 0x14u, word(rt, self + 0x14u) + 1u);
-    ctx.gpr[2] = block;
-}
-
 // 0x08BF9DBC (first1 = a0, last1 = a1, first2 = a2, last2 = a3, out = t0): the merge of two sorted ranges of 8-byte
 // elements (a pointer and a word) into `out`: the element with the smaller key at +0x134 of the pointed-to object goes
 // first, equal keys compare their second word, and the rest of each range is copied. v0 = the end of the output.
@@ -741,53 +693,6 @@ void func_08ACD2EC(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B3E7FC(sp + 8, entry)), 0x08B42A90(this, 0x4E25, sp, 0x58, 0, 1, 0, 0) sends it and 0x08B41F70(this, the entry's
 // halfword) follows, then 0x08B402AC(this) and 0x08B43A38(this). v0 = 1 or 0.
 
-// 0x08BAF828 (a0 = a container, a1 = a flag, a2 = an iterator, a3 = a value): the same insert as 0x08BF6E48 but the entry
-// comes from 0x08B35DA0(0x1C), its object at +0x10 from 0x08B9432C, and the counted pointer at a3 + 4 / +8 is stored at
-// the block's +0x14 / +0x18, its count at +8 rising. 0x08B5F2B8(flag, block, a2, a0 + 4) links it, the count at +0x14
-// rises. v0 = the block.
-void func_08BAF828(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 iterator = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_slot = self + 4u;  // s4
-    ctx.gpr[21] = iterator;            // s5
-    ctx.gpr[20] = first_slot;
-    ctx.gpr[19] = self;                // s3
-    ctx.gpr[18] = value;               // s2
-    u32 new_entry = 1u;                // s6
-    if (flag == 0u && iterator != first_slot) {
-        new_entry = 0u;
-        const u32 left = word(rt, word(rt, value) - 0xCu);
-        const u32 right = word(rt, word(rt, iterator + 0x10u) - 0xCu);
-        put(rt, frame.at(0u), left);
-        put(rt, frame.at(4u), right);
-        const u32 chosen = (right < left) ? frame.at(4u) : frame.at(0u);
-        const u32 answer = call_set(rt, ctx, 0x08B36170u,
-                                   {word(rt, value), word(rt, iterator + 0x10u), word(rt, chosen), ctx.gpr[7], ctx.gpr[8],
-                                    ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-        const u32 difference = left - right;
-        const s32 placed = static_cast<s32>(answer != 0u ? answer : difference);
-        ctx.gpr[16] = static_cast<u32>(placed);  // s0
-        if (placed < 0) new_entry = 1u;
-    }
-    const u32 block = call_set(rt, ctx, 0x08B35DA0u, {0x1Cu});
-    const u32 object = block + 0x10u;  // s0
-    ctx.gpr[16] = object;
-    if (object != 0u) {
-        call_set(rt, ctx, 0x08B9432Cu, {object, value});
-        put(rt, block + 0x18u, word(rt, value + 8u));
-        put(rt, block + 0x14u, word(rt, value + 4u));  // the store sits in the beqz's delay slot
-        const u32 counted = word(rt, value + 8u);
-        if (counted != 0u) put(rt, counted + 8u, word(rt, counted + 8u) + 1u);
-    }
-    call_set(rt, ctx, 0x08B5F2B8u, {new_entry, block, iterator, first_slot});
-    put(rt, self + 0x14u, word(rt, self + 0x14u) + 1u);
-    ctx.gpr[2] = block;
-}
-
 // 0x08BDD028 (a0 = this): the vtable word 0x08CC5EE0 at +0 and three runs of three objects of 0x2C bytes destroyed through
 // their first virtual: at this + 0x1A0, this + 0x11C and this + 0x98 (each run down to this + 0x148, +0xC4 and +0x40).
 // Ends with 0x08925F98(this).
@@ -1069,13 +974,11 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW18(address, name, kind) GT_DECOMP(address, gt::game::new_batch_18::name, gt::ReturnKind::kind)
 
-NEW18(0x08BF6E48u, func_08BF6E48, Word);
 NEW18(0x088A6FB4u, func_088A6FB4, Word);
 NEW18(0x089E2548u, func_089E2548, Word);
 NEW18(0x08A4AE9Cu, func_08A4AE9C, Word);
 NEW18(0x08A54718u, func_08A54718, Word);
 NEW18(0x08ACD2ECu, func_08ACD2EC, Word);
-NEW18(0x08BAF828u, func_08BAF828, Word);
 NEW18(0x08BDD028u, func_08BDD028, Word);
 NEW18(0x089A5AB0u, func_089A5AB0, Word);
 NEW18(0x08BF6B98u, func_08BF6B98, Word);

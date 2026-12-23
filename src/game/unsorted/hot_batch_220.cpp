@@ -384,10 +384,6 @@ void func_08A5EF7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-// 0x08AA3850 (a0 = destination, a1 = count, a2 = a list of object pointers): the smallest f0 of the count objects' virtual +0x54
-// (0x08A5BB7C(0x08CB2BB8) when an entry is null) starts at FLT_MAX; 0x08A87EEC(frame, that f12) makes a value that 0x08A5BAD8 copies to
-// the destination unless it is the frame itself, and 0x08A5B9EC frees the frame. A count of zero or below leaves FLT_MAX.
-void func_08AA3850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put_float(rt, frame.at(0x30u), ctx.fpr[20]); G[21] = G[4]; G[19] = G[5]; G[1] = 0x7F7FFFFFu; ctx.fpr[20] = std::bit_cast<float>(G[1]); if (static_cast<std::int32_t>(G[5]) > 0) { G[17] = G[6]; G[18] = 0u; G[20] = 0x08CB0000u; G[16] = word(rt, G[17]); for (;;) { G[18] += 1u; G[17] += 4u; G[4] = 0x08CB2BB8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); if (!(ctx.fpr[20] < ctx.fpr[0])) ctx.fpr[20] = ctx.fpr[0]; if (G[19] == G[18]) break; G[16] = word(rt, G[17]); } } ctx.fpr[12] = ctx.fpr[20]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A87EECu); G[5] = word(rt, frame.at(0u)); if (G[21] != frame.at(0u)) { G[4] = G[21]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[21] = word(rt, frame.at(0x24u)); G[19] = word(rt, frame.at(0x1Cu)); G[20] = word(rt, frame.at(0x20u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } ctx.fpr[20] = f20; }
 // 0x08AA48E0 (a0 = the object, a1 = a mode word, a2 = a holder whose word +0 is a source; v0 = 1 or the last call's): only mode 1 does
 // anything: the source (null: 0x08A5BB7C(0x08CB2CD4)) has its virtual +0xC called with (sp + 4, source), 0x08AA43CC(sp + 4) makes a value
 // that 0x08A97A6C(sp + 8, value) stores at sp + 8; when the object and sp + 8 differ 0x08A5BAD8(object, sp + 8) moves it,
@@ -693,7 +689,6 @@ HOT220(0x08A33330u, func_08A33330, Word);
 // HOT220(0x08A58EF0u, func_08A58EF0, Word);  // no comparable synthetic case yet
 // HOT220(0x08A5EEA4u, func_08A5EEA4, Word);  // no comparable synthetic case yet
 HOT220(0x08A5EF7Cu, func_08A5EF7C, Word);
-HOT220(0x08AA3850u, func_08AA3850, Word);
 HOT220(0x08AA48E0u, func_08AA48E0, Word);
 HOT220(0x08AB4090u, func_08AB4090, Word);
 // HOT220(0x08ACC504u, func_08ACC504, Word);  // no comparable synthetic case yet

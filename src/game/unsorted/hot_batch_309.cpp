@@ -281,67 +281,6 @@ void func_08AA575C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (ctx.gpr[5] != 2u) return;
     pair_visit(rt, ctx, frame, ctx.gpr[4], ctx.gpr[6], 0x08AA553Cu);
 }
-// 0x08A7FA70 (a0 = the object, a1 = a second argument): 0x08AAB5DC(sp+0xC, a1) and 0x08A9DD14(sp+8) fill the first cells; the record in
-// sp+8 must be non-null (0x08A5BB7C asserts otherwise) and gives 0x08A9BC30's result, which goes to 0x08A7C0F0 with sp+0x10. Then 0x08AABA8C,
-// 0x08A7F8E8 and 0x08AAB710 run on the cells, and 0x08AABA8C returns the value 0x08AAB540 and 0x08B88F44 use. The cells are released
-// (0x08B60804 / 0x08B8542C) unless they hold the empty header 0x08D74FD0. Returns the object.
-void func_08A7FA70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x30u}, {17u, 0x24u}, {31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}});
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 out_a = frame.at(0x4u);
-    const u32 out_b = frame.at(0x8u);
-    const u32 out_c = frame.at(0xCu);
-    const u32 out_d = frame.at(0x10u);
-
-    ctx.gpr[4] = out_c;
-    call_here(rt, ctx, 0x08AAB5DCu);
-    ctx.gpr[4] = out_b;
-    call_here(rt, ctx, 0x08A9DD14u);
-
-    const u32 record = word(rt, out_b);
-    if (record == 0u) {
-        ctx.gpr[4] = 0x08CB1348u;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-    }
-    ctx.gpr[4] = record;
-    call_here(rt, ctx, 0x08A9BC30u);
-    ctx.gpr[5] = ctx.gpr[2];
-    ctx.gpr[4] = out_d;
-    call_here(rt, ctx, 0x08A7C0F0u);
-    ctx.gpr[4] = out_b;
-    call_here(rt, ctx, 0x08A5B9ECu);
-
-    ctx.gpr[4] = out_c;
-    ctx.gpr[5] = 0x08CB14A8u;
-    call_here(rt, ctx, 0x08AABA8Cu);
-    const u32 chosen = ctx.gpr[2];
-    ctx.gpr[6] = word(rt, out_d);
-    ctx.gpr[4] = out_a;
-    ctx.gpr[5] = argument;
-    ctx.gpr[7] = 0x08CB14B4u;
-    call_here(rt, ctx, 0x08A7F8E8u);
-    ctx.gpr[4] = chosen;
-    ctx.gpr[5] = out_a;
-    call_here(rt, ctx, 0x08AAB710u);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = 0x08CB14B8u;
-    call_here(rt, ctx, 0x08AABA8Cu);
-
-    release_handle(rt, ctx, word(rt, out_a), frame.at(0x1u));
-
-    ctx.gpr[4] = out_c;
-    call_here(rt, ctx, 0x08AAB540u);
-    ctx.gpr[5] = ctx.gpr[2];
-    ctx.gpr[4] = object;
-    call_here(rt, ctx, 0x08B88F44u);
-    ctx.gpr[4] = out_d;
-    call_here(rt, ctx, 0x08A5B9ECu);
-
-    release_handle(rt, ctx, word(rt, out_c), frame.at(0x0u));
-    ctx.gpr[2] = object;
-}
 // 0x0888D088 (a0 = the object, a1 = an index, a2 = a key, a3 = a limit, t0 = a byte): 0x0889410C(the word at +0xC) gives an entry whose kind
 // word picks the test: kind 1 takes the first non-zero of its +0xC / +0x8 / +0x4 words below the limit (unsigned); kind 2 first calls
 // 0x088DA1C8(the word at +4, key) and tests that count + 1 against the same words (signed); kind 4 calls 0x088CEF68 on the word at +4 +0x628
@@ -531,7 +470,6 @@ HOT309(0x08A3972Cu, func_08A3972C, Word);
 HOT309(0x08A34BACu, func_08A34BAC, Word);
 HOT309(0x08AA53C4u, func_08AA53C4, Word);
 HOT309(0x08AA575Cu, func_08AA575C, Word);
-HOT309(0x08A7FA70u, func_08A7FA70, Word);
 HOT309(0x0888D088u, func_0888D088, Word);
 HOT309(0x08A14980u, func_08A14980, Word);
 HOT309(0x08A6ED00u, func_08A6ED00, Word);

@@ -135,48 +135,6 @@ void call_leaving(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
     ctx.gpr[5] = result.a1;
 }
 
-// 0x08A41F4C (a0 = output): a temporary at sp+4 comes from 0x08A40E90 (which also reads the incoming a1), 0x08B88F44
-// builds sp+8 from its +0x44, and 0x08A6D2D4 builds sp+0xC from that, which is assigned to a0 when a0 is not sp+0xC;
-// all temporaries are destroyed. v0/v1/f0 = as the last destroy leaves them.
-void func_08A41F4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    const u32 saved_s3 = ctx.gpr[19];
-    const u32 saved_s4 = ctx.gpr[20];
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[20] = frame.at(4u);
-    ctx.gpr[18] = out;
-    ctx.gpr[19] = frame.at(8u);
-    ctx.gpr[17] = frame.at(0xCu);
-    call_leaving(rt, ctx, 0x08A40E90u, {frame.at(4u)});
-    const u32 object = word(rt, frame.at(4u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call_leaving(rt, ctx, 0x08A5BB7Cu, {0x08CADBFCu});
-    call_leaving(rt, ctx, 0x08B88F44u, {frame.at(8u), object + 0x44u});
-    call_leaving(rt, ctx, 0x08A6D2D4u, {frame.at(0xCu), frame.at(8u)});
-    if (out != frame.at(0xCu)) call_leaving(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0xCu))});
-    call_leaving(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    const u32 temporary = word(rt, frame.at(8u));
-    const u32 head = temporary - 0xCu;
-    ctx.gpr[16] = head;
-    ctx.gpr[2] = 0x08D74FD0u;
-    ctx.gpr[3] = temporary;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (head != 0x08D74FD0u) {
-        call_leaving(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
-        ctx.gpr[5] = frame.at(0u); // the branch's delay slot, taken or not
-        if (static_cast<s32>(ctx.gpr[2]) <= 0) call_leaving(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
-    }
-    call_leaving(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-    ctx.gpr[19] = saved_s3;
-    ctx.gpr[20] = saved_s4;
-}
-
 // 0x08AB3420 (a0 = output): a temporary at sp+8 comes from 0x08AB2D80, 0x08AB3330 builds sp+0xC from it, which
 // 0x08A6D2D4 turns into sp+4 for a0 (when a0 is not sp+4); all three temporaries are destroyed. v0 = the last head
 // call's result, or the head constant itself when there was nothing to release.
@@ -239,4 +197,3 @@ void func_08A41F4C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p14::name, gt::ReturnKind::kind)
-NEW540(0x08A41F4Cu, func_08A41F4C, Word);

@@ -114,56 +114,6 @@ void predicate_from_member_call(Runtime &rt, AllegrexContext &ctx, u32 compare) 
 // 0x08B2D4E0: a three-step open sequence. Each step records its number in 0x08D68CFC before the call; a negative answer
 // unwinds through 0x08B2D45C (which reads that word, not its own arguments). v0 = the last status read (s0).
 
-// 0x08C0E054 (a0 = first element, a1 = one past the last, a2 = output): for every 12-byte element a block of
-// (end - begin) rounded down to 32 bytes is allocated (0x08B35840) and the element moved into it (0x08C0D7F8); the output
-// triple gets begin / constructed-end / begin+size. v0 = the output cursor one past the last element written.
-void func_08C0E054(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    u32 source = ctx.gpr[4];
-    const u32 last = ctx.gpr[5];
-    u32 output = ctx.gpr[6];
-    // The prologue's spills, in the asm's order.
-    put(rt, frame.at(0x1Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x20u), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    if (source != last) {
-        do {
-            // `ins $s0, $zero, 0, 5`: the low five bits of the byte length are cleared.
-            const u32 bytes = (word(rt, source + 4u) - word(rt, source)) & ~0x1Fu;
-            put(rt, output + 4u, 0u);
-            put(rt, output, 0u);
-            put(rt, output + 8u, 0u);
-            // The callees save s0..s3, so they hold what the original holds at each call.
-            ctx.gpr[16] = bytes;
-            ctx.gpr[17] = output;
-            ctx.gpr[18] = source;
-            ctx.gpr[19] = last;
-            const u32 block = call_result(rt, ctx, 0x08B35840u, {0x10u, bytes}).v0;
-            const u32 limit = block + bytes;
-            put(rt, output, block);
-            put(rt, output + 4u, block);
-            // Both source words are read before output+8 is written (they may alias).
-            const u32 begin = word(rt, source);
-            const u32 end = word(rt, source + 4u);
-            put(rt, output + 8u, limit);
-            ctx.gpr[16] = limit;
-            ctx.gpr[18] = source + 0xCu;
-            const u32 constructed = call_result(rt, ctx, 0x08C0D7F8u, {begin, end, block, frame.at(0u)}).v0;
-            put(rt, output + 4u, constructed);
-            source += 0xCu;
-            output += 0xCu;
-        } while (last != source);
-    }
-    ctx.gpr[2] = output;
-    ctx.gpr[31] = word(rt, frame.at(0x20u));
-    ctx.gpr[19] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x08C3216C / 0x08C322AC (a0 = unused, a1 = tree, a2 = holder of the node): find the node (0x08C317CC / 0x08C318D0) into
 // the frame, then either release the helper's temporary with 0x08C3141C / 0x08C3144C or destroy the found node's value
 // through vtable slot 0xF4 and release the temporary. v0 = 0x08A5B9EC's answer.
@@ -330,4 +280,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p25::name, gt::ReturnKind::kind)
-NEW536(0x08C0E054u, func_08C0E054, Word);

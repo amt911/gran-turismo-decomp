@@ -1778,8 +1778,6 @@ void func_08BD2E5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     dispatch_event(rt, ctx, ctx.gpr[5]);
 }
-void func_08BF0E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[8] = G[4]; if (G[4] != G[5]) { G[9] = 0xFFFFFFFFu; for (;;) { G[3] = G[4]; G[2] = G[6]; G[7] = 3u; do { ctx.fpr[0] = float_at(rt, G[2]); G[7] -= 1u; put_float(rt, G[3], ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[2] + 4u); G[2] += 8u; put_float(rt, G[3] + 4u, ctx.fpr[1]); G[3] += 8u; } while (G[7] != G[9]); ctx.fpr[0] = float_at(rt, G[6] + 0x20u); G[8] += 0x24u; put_float(rt, G[4] + 0x20u, ctx.fpr[0]); if (G[8] == G[5]) break; G[4] = G[8]; } } }
-void func_08BF0F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[6]; if (G[4] != G[5]) { do { if (G[2] == 0u) G[4] += 0x24u; else { G[6] = G[2]; G[3] = G[4]; G[7] = 4u; do { ctx.fpr[0] = float_at(rt, G[3]); G[7] -= 1u; put_float(rt, G[6], ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[3] + 4u); G[3] += 8u; put_float(rt, G[6] + 4u, ctx.fpr[1]); G[6] += 8u; } while (G[7] != 0u); ctx.fpr[0] = float_at(rt, G[4] + 0x20u); put_float(rt, G[2] + 0x20u, ctx.fpr[0]); G[4] += 0x24u; } G[2] += 0x24u; } while (G[5] != G[4]); } }
 // 0x08BF0FB4(a0 = records, a1 = count, a2 = a block): copies the block (eight floats and the one at +0x20) into each of `count`
 // 0x24-byte records from a0 on, stepping a0 by 0x24. A null a0 only skips the copy. No calls; v0 = the block's end (+0x20) and
 // v1 = the record's end, as the last copy left them.
@@ -2110,8 +2108,6 @@ HOT187(0x08BBD1B8u, func_08BBD1B8, DoubleWord);
 HOT187(0x08BC4FB8u, func_08BC4FB8, Word);
 HOT187(0x08BD2E04u, func_08BD2E04, Word);
 HOT187(0x08BD2E5Cu, func_08BD2E5C, Word);
-HOT187(0x08BF0E34u, func_08BF0E34, Word);
-HOT187(0x08BF0F5Cu, func_08BF0F5C, Word);
 HOT187(0x08BF0FB4u, func_08BF0FB4, Word);
 // HOT187(0x08C1FF18u, func_08C1FF18, Word);  // no comparable synthetic case yet
 HOT187(0x08C281ACu, func_08C281AC, Word);

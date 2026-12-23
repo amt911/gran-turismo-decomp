@@ -172,54 +172,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // virtual +0xC into a temporary and, when the temporary's header says so, settles the table at self+0x14 (0x08B88FF8 lazily
 // builds it) and stores the character at table+offset; the temporary is released. v0 = the record's release.
 
-// 0x08A8B4E4 (a0 = self, a1 = output string, a3 = pointer to the object): takes the object's virtual +0x58 twice (its patch
-// words through 0x08B71EC8), combines the two floats (0x08B6728C, 0x08B70F28) and builds the string in a temporary that is
-// assigned to a1. v0 = the temporary's release.
-void func_08A8B4E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    // The prologue's saves are real memory writes made before the holder is read (it may point into this frame), and the
-    // epilogue reloads the registers from there.
-    put(rt, frame.at(0x1Cu), ctx.gpr[19]);
-    ctx.gpr[19] = out;
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    ctx.gpr[18] = holder;
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = self;
-    put(rt, frame.at(0x20u), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    put_float(rt, frame.at(0x30u), ctx.fpr[20]);
-    ctx.gpr[16] = word(rt, holder);
-    if (ctx.gpr[16] == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1BE8u});
-    // `lw v0, 0(s0); lw a1, 0x58(v0); jalr a1`: v0 is the vtable and a1 the target at the call.
-    ctx.gpr[2] = word(rt, ctx.gpr[16]);
-    const u32 first_target = word(rt, ctx.gpr[2] + 0x58u);
-    call_result(rt, ctx, first_target, {ctx.gpr[16], first_target});
-    const float first = call_result(rt, ctx, 0x08B71EC8u, {word(rt, self + 0x18u), word(rt, self + 0x1Cu)}).f0;
-    ctx.fpr[20] = first;
-    // The asm reloads s0 from the holder after the call (08A8B540) and tests it again.
-    ctx.gpr[16] = word(rt, holder);
-    if (ctx.gpr[16] == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1BE8u});
-    ctx.gpr[2] = word(rt, ctx.gpr[16]);
-    const u32 second_target = word(rt, ctx.gpr[2] + 0x58u);
-    const GuestResult patch = call_result(rt, ctx, second_target, {ctx.gpr[16], second_target});
-    const float second = call_result(rt, ctx, 0x08B71EC8u, {patch.v0, patch.v1}).f0;
-    const float combined = call_floats(rt, ctx, 0x08B6728Cu, {}, {first, second}).f0;
-    const GuestResult value = call_floats(rt, ctx, 0x08B70F28u, {}, {combined});
-    // a1 is not set by the asm here (it holds a leftover of the float callees); 08A8B098 overwrites a1 on entry.
-    call(rt, ctx, 0x08A8B098u, {frame.at(0u), ctx.gpr[5], value.v0, value.v1});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[31] = word(rt, frame.at(0x20u));
-    ctx.gpr[19] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x30u));
-}
-
 // 0x08AA3AF8 (a0 = the output string, a2 = pointer to the holder): three objects at holder+0/+4/+8 each answer float +0x54
 // (a, b, c); the result a + c*(b - a) is formatted into the output. v0 = the release.
 
@@ -270,4 +222,3 @@ void func_08A8B4E4(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p16::name, gt::ReturnKind::kind)
 
-NEW956(0x08A8B4E4u, func_08A8B4E4, Word);

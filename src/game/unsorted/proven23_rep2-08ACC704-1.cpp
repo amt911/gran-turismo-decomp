@@ -214,67 +214,6 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // released (func_08B8ED98) and func_0887B40C(self, 0, 0) finishes. v0 = that last call's result.
 
 // --- the display list's block set up (0x08ACC704) ------------------------------------------------------------------------
-// func_08ACC704(self = a0, mode = a1, third = a2, fourth = a3, fifth = t0): under the lock self + 0x60 (func_08B34888,
-// released by the tail jump to func_08B34B24) a block at self + 0x98 is set up: func_08ACC640(self), the word self + 0x94
-// becomes -1, self + 0x90 zero, and the word self + 0x9C takes 0 for a word 0x08D69524 of 13 or more, else the table at
-// 0x08C9070C (0, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xA, 0xB). Then func_08B2ED74(9, block + 8), block[0] = 0x2C4,
-// func_08B2E314(5, 1), (1, 2), (1, 1), (6, 0) into block + 0xC, +0x10, +0x14, +0x18, block + 0x23C = third, block + 0x38 =
-// fourth, block + 0x34 = mode; for mode 1, func_08B7C830(block + 0x3C, fifth, 0x200) and block's byte +0x23B cleared.
-// Bytes +0x284 and +0x244, word +0x240 cleared, then the self virtual slot 0x1C runs with self and byte self + 0x8C
-// becomes 1. v0 = that virtual call's, and the tail jump keeps it.
-void func_08ACC704(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    const u32 lock = self + 0x60u;
-    const u32 block = self + 0x98u;
-    u32 result;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x30u);
-        ctx.gpr[20] = lock;
-        ctx.gpr[17] = self;
-        ctx.gpr[23] = fifth;
-        ctx.gpr[22] = fourth;
-        ctx.gpr[21] = third;
-        ctx.gpr[19] = mode;
-        ctx.gpr[16] = block;
-        call_set(rt, ctx, 0x08B34888u, {lock});
-        call_set(rt, ctx, 0x08ACC640u, {self});
-        put(rt, self + 0x94u, 0xFFFFFFFFu);
-        put(rt, self + 0x90u, 0u);                      // `sw $zero, 0x90($s1)`, before the global is read
-        const u32 index = word(rt, 0x08D69524u);        // the `lw` at 08ACC768 sees that store (`lui`/`lw`, no `$gp`)
-        u32 selected = 0u;
-        if (index < 0xDu) {
-            static constexpr u32 kSelected[0xDu] = {0u, 1u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 0xAu, 0xBu};
-            selected = kSelected[index];
-        }
-        put(rt, block + 4u, selected);
-        call_set(rt, ctx, 0x08B2ED74u, {9u, block + 8u});
-        put(rt, block, 0x2C4u);
-        put(rt, block + 0xCu, call_set(rt, ctx, 0x08B2E314u, {5u, 1u}));
-        put(rt, block + 0x10u, call_set(rt, ctx, 0x08B2E314u, {1u, 2u}));
-        put(rt, block + 0x14u, call_set(rt, ctx, 0x08B2E314u, {1u, 1u}));
-        put(rt, block + 0x18u, call_set(rt, ctx, 0x08B2E314u, {6u, 0u}));
-        put(rt, block + 0x23Cu, third);
-        put(rt, block + 0x38u, fourth);
-        put(rt, block + 0x34u, mode);
-        if (mode == 1u) {
-            call_set(rt, ctx, 0x08B7C830u, {block + 0x3Cu, fifth, 0x200u});
-            put8(rt, block + 0x23Bu, 0u);
-        }
-        put8(rt, block + 0x284u, 0u);
-        put(rt, block + 0x240u, 0u);
-        put8(rt, block + 0x244u, 0u);
-        result = call_virtual_at(rt, ctx, self, 0x1Cu, {self});
-        put8(rt, self + 0x8Cu, 1u);
-        ctx.gpr[2] = result;
-    }
-    tail_call(ctx, 0x08B34B24u, {lock});
-}
-
 // --- a horizontal probe search (0x088BF1FC) -------------------------------------------------------------------------------
 // func_088BF1FC(self = a0, mode = a1, untraced = a2, reference = a3, output = t0, f12 = a scale): at most ten probes (one
 // when the scale is zero, ten from anything else - `bc1f`'s delay slot sets the count on both paths - with the scale
@@ -332,4 +271,3 @@ void func_08ACC704(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN199(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_199_p23::name, gt::ReturnKind::kind)
-MAIN199(0x08ACC704u, func_08ACC704, Word);

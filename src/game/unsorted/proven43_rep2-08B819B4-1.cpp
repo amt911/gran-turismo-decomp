@@ -284,65 +284,6 @@ GuestResult call_with_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std:
 // the vector at a2 (0x08B4C030/0x08B4BF18/0x08B4BE00 for case 0, then a tail call for the others).
 
 // --- 08B819B4: grows the bitset at a0 to hold a2 bits, shifts the words of the bitset at a1 in by (a2 & 31) and stores
-// the result through 0x08B82318. Returns the new bitset.
-void func_08B819B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[21] = self;
-    ctx.gpr[20] = count;
-    ctx.gpr[18] = source;
-    const u32 words = static_cast<u32>(static_cast<s32>(count) >> 5);
-    ctx.gpr[16] = words;
-    u32 capacity = word(rt, source + 8u);
-    const u32 needed = words + word(rt, source + 0x10u) + 1u;
-    ctx.gpr[22] = needed - 1u;
-    ctx.gpr[17] = needed;
-    u32 extra = word(rt, source + 4u);
-    while (static_cast<s32>(capacity) < static_cast<s32>(needed)) {
-        capacity <<= 1;
-        extra += 1u;
-    }
-    const u32 target = call(rt, ctx, 0x08B82260u, {self, extra});
-    ctx.gpr[19] = target;
-    // `to` runs on from the zeroed low words: the shifted words land above them.
-    u32 to = target + 0x14u;
-    if (static_cast<s32>(words) > 0) {
-        for (u32 i = 0u; i < words; ++i) {
-            put(rt, to, 0u);
-            to += 4u;
-        }
-    }
-    u32 from = source + 0x14u;
-    const u32 end = from + word(rt, source + 0x10u) * 4u;
-    const u32 shift = count & 0x1Fu;
-    // Both copy loops test at the bottom: the first word is copied even from an empty source.
-    if (shift == 0u) {
-        do {
-            const u32 value = word(rt, from);
-            from += 4u;
-            put(rt, to, value);
-            to += 4u;
-        } while (from < end);
-    } else {
-        const u32 back = 0x20u - shift;
-        u32 carry = 0u;
-        do {
-            put(rt, to, carry | (word(rt, from) << shift));
-            to += 4u;
-            carry = word(rt, from) >> back;  // read again after the store, as the original
-            from += 4u;
-        } while (from < end);
-        put(rt, to, carry);
-        if (carry != 0u) ctx.gpr[17] = needed + 1u;
-    }
-    put(rt, target + 0x10u, ctx.gpr[17] - 1u);
-    call(rt, ctx, 0x08B82318u, {self, source});
-    ctx.gpr[2] = target;
-}
-
 // --- 08BDE70C: copies the array of 0x1C-byte records from a0 to a2 (each record is a word plus two vector members at +4
 // and +0x10, rebuilt through 0x08B35DA0 + 0x08BDD8D8 / 0x08BDD910). Returns the advanced destination.
 
@@ -443,4 +384,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p43::name, gt::ReturnKind::kind)
-NEW21(0x08B819B4u, func_08B819B4, Word);

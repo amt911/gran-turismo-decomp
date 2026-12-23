@@ -103,57 +103,6 @@ void predicate_from_member_call(Runtime &rt, AllegrexContext &ctx, u32 compare) 
 // with a non-empty name the object's +0xC area is filled (0x08B0EB48, 0x180 bytes) and the open result stored: +4 = -1,
 // +8 = 0, +0 = handle, byte +0xC cleared when the handle is negative. v0 = 1 when opened, 0 otherwise.
 
-// 0x08AC7384 (a0 = object, a1/a2/a3 = three output words): the object is locked (0x08B344E0), 0x08C7AB30 reads three
-// words for the handle at +0x2C into the frame, they are copied to the outputs on success (byte +0x28 set on failure),
-// and the object is unlocked. v0 = 1 on success, 0 otherwise.
-void func_08AC7384(Runtime &rt, AllegrexContext &ctx) {
-    // s0-s4 and ra are spilled by the prologue and s0-s4 are live across the calls (the callees see and spill them).
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    const u32 saved_s3 = ctx.gpr[19];
-    const u32 saved_s4 = ctx.gpr[20];
-    {
-        GuestFrame frame(ctx, 0x30u);
-        const u32 self = ctx.gpr[4];
-        const u32 out_first = ctx.gpr[5];
-        const u32 out_second = ctx.gpr[6];
-        const u32 out_third = ctx.gpr[7];
-        put(rt, frame.at(0x10u), saved_s0);
-        ctx.gpr[16] = self;
-        put(rt, frame.at(0x24u), ctx.gpr[31]);
-        put(rt, frame.at(0x20u), saved_s4);
-        ctx.gpr[20] = out_third;
-        put(rt, frame.at(0x1Cu), saved_s3);
-        ctx.gpr[19] = out_second;
-        put(rt, frame.at(0x18u), saved_s2);
-        ctx.gpr[18] = out_first;
-        put(rt, frame.at(0x14u), saved_s1);
-        call(rt, ctx, 0x08B344E0u, {self});
-        const u32 status = call(rt, ctx, 0x08C7AB30u, {word(rt, self + 0x2Cu), frame.at(0u), frame.at(4u), frame.at(8u)});
-        ctx.gpr[17] = 0u;
-        if (static_cast<s32>(status) >= 0) {
-            const u32 second = word(rt, frame.at(4u));
-            const u32 third = word(rt, frame.at(8u));
-            const u32 first = word(rt, frame.at(0u));
-            ctx.gpr[17] = 1u;
-            put(rt, out_first, first);
-            put(rt, out_second, second);
-            put(rt, out_third, third);
-        } else {
-            put_byte(rt, self + 0x28u, 1u);
-        }
-        const u32 result = ctx.gpr[17];
-        call(rt, ctx, 0x08B3457Cu, {self});
-        ctx.gpr[2] = result;
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-    ctx.gpr[19] = saved_s3;
-    ctx.gpr[20] = saved_s4;
-}
-
 // 0x08B28524 (a0 = object): the +4 count must be positive; 0x08B28470 answering non-zero gives 1. Otherwise, when +0x64 is
 // above 0xFFFF it is clamped and 0x8000 bytes from the buffer at +0x5C (starting 0x7FFF in) are pushed through
 // 0x08B272D4 one at a time. v0 = 0x08B279BC's answer, or 1 on the early exit.
@@ -331,4 +280,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p14::name, gt::ReturnKind::kind)
-NEW536(0x08AC7384u, func_08AC7384, Word);

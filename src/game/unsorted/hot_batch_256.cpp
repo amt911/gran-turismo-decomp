@@ -532,11 +532,6 @@ void func_08B80324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_here(rt, ctx, 0x08B7807Cu);
     ctx.gpr[2] = ctx.gpr[2] != 0u ? 0xFFFFFFFFu : byte;
 }
-// 0x08BBFE68 (a1 = the list): 0x08B5C094(list), then every node reached from list + 0x18 (its +4 next) gets an entry at frame +4 and is
-// described by 0x08BBD1B8(list + 0x10, frame + 4) into frame +8 / +0x20, after which its virtual +4 runs; the reference at list + 0x10 loses
-// a count and its virtual +0xC on the last one, the buffer at list + 8 is released through 0x08B60804 / 0x08B93554 unless it is the
-// 0x08D75298 sentinel, and 0x08B35254(list) ends it with the word at list as the answer.
-void func_08BBFE68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x50u); const std::uint32_t entry = frame.at(4u); put(rt, frame.at(0x3Cu), G[19]); G[4] = G[5]; G[19] = G[5]; put(rt, frame.at(0x38u), G[18]); G[18] = G[19] + 8u; put(rt, frame.at(0x34u), G[17]); put(rt, frame.at(0x44u), G[31]); put(rt, frame.at(0x40u), G[20]); put(rt, frame.at(0x30u), G[16]); G[20] = word(rt, G[5]); call_here(rt, ctx, 0x08B5C094u); G[17] = word(rt, G[19] + 0x18u); G[2] = 0u; for (;;) { G[4] = G[18] + 0x10u; G[5] = entry; if (G[17] == 0u) break; G[16] = word(rt, G[17] + 4u); put(rt, entry, G[17]); put(rt, entry + 4u, G[2]); call_here(rt, ctx, 0x08BBD1B8u); put(rt, entry + 8u, G[2]); put(rt, entry + 0xCu, G[3]); put(rt, frame.at(0x20u), G[2]); put(rt, frame.at(0x24u), G[3]); G[2] = word(rt, G[17]); G[3] = word(rt, G[2] + 4u); G[4] = G[17]; call_here(rt, ctx, G[3]); G[2] = G[17]; G[17] = G[16]; } G[4] = word(rt, G[18] + 8u); G[3] = G[4] + 8u; if (G[4] != 0u) { G[5] = word(rt, G[3]); put(rt, G[3], G[5] - 1u); G[2] = 1u; if (G[5] == G[2]) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xCu); call_here(rt, ctx, G[2]); } } G[4] = word(rt, G[18]); G[2] = 0x08D75298u; G[16] = G[4] - 0xCu; G[4] -= 4u; if (G[16] != G[2]) { G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; if (static_cast<std::int32_t>(G[2]) <= 0) { G[5] = frame.at(0u); call_here(rt, ctx, 0x08B93554u); } } G[4] = G[19]; call_here(rt, ctx, 0x08B35254u); G[2] = G[20]; G[31] = word(rt, frame.at(0x44u)); G[20] = word(rt, frame.at(0x40u)); G[19] = word(rt, frame.at(0x3Cu)); G[18] = word(rt, frame.at(0x38u)); G[17] = word(rt, frame.at(0x34u)); G[16] = word(rt, frame.at(0x30u)); } } }
 // 0x0885CA48 (a0 = the object, a1 = an index): the record at the object's word + 0x188 * index has a list at +0x1C (all -1 means nothing
 // to do); twice over 0x0885D56C(record, i) gives values that 0x08860FF8(object + 4, list, kept, value) takes while kept counts them, and
 // when fewer than two were kept the same run of 0x0885DA7C(record, i) / 0x08860FF8 / 0x0885D8CC(record, kept, i) runs; v0 is the last
@@ -602,7 +597,6 @@ HOT256(0x08A4E084u, func_08A4E084, Word);
 HOT256(0x08A818A0u, func_08A818A0, Word);
 // HOT256(0x08B33D3Cu, func_08B33D3C, Word);  // no comparable synthetic case yet
 HOT256(0x08B80324u, func_08B80324, Word);
-HOT256(0x08BBFE68u, func_08BBFE68, Word);
 // HOT256(0x0885CA48u, func_0885CA48, Word);  // no comparable synthetic case yet
 // HOT256(0x08890E8Cu, func_08890E8C, Word);  // no comparable synthetic case yet
 HOT256(0x08918D88u, func_08918D88, Word);

@@ -157,64 +157,6 @@ void func_08B08B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = last;
 }
 
-// 0x08B81488: builds a number from decimal digits: 0x08B82260(a0, k) makes the accumulator (k = ceil(log2((a3 + 8) / 9)), its fields
-// +0x14 = t0 and +0x10 = 1), then 0x08B81378(a0, accumulator, 10, digit) takes each digit of the string a1: those from index 9 up to
-// a2 (when a2 >= 10), then, after one skipped character, the remaining a3 - 9 (or a3 - a2) of them. Returns the accumulator.
-void func_08B81488(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 context = ctx.gpr[4];
-    const u32 digits = ctx.gpr[5];
-    const s32 length = static_cast<s32>(ctx.gpr[6]);
-    const s32 total = static_cast<s32>(ctx.gpr[7]);
-    const u32 extra = ctx.gpr[8];
-    ctx.gpr[18] = context;
-    ctx.gpr[21] = digits;
-    ctx.gpr[19] = static_cast<u32>(length);
-    ctx.gpr[20] = static_cast<u32>(total);
-    ctx.gpr[16] = extra;
-    const s32 sum = total + 8;
-    const s32 quotient = (static_cast<s32>((static_cast<std::int64_t>(sum) * static_cast<std::int32_t>(0x38E38E39)) >> 32) >> 1) - (sum >> 31);
-    u32 shift_count = 0u;
-    if (!(quotient < 2)) {
-        s32 power = 1;
-        do {
-            power = power << 1;
-            shift_count = shift_count + 1u;
-        } while (power < quotient);
-    }
-    const u32 accumulator = call(rt, ctx, 0x08B82260u, {context, shift_count});
-    put(rt, accumulator + 0x14u, extra);
-    put(rt, accumulator + 0x10u, 1u);
-    u32 value = accumulator;
-    s32 consumed = 9;
-    u32 cursor = digits + 0xAu;
-    ctx.gpr[17] = 9u;
-    if (!(length < 10)) {
-        u32 pointer = digits + 9u;
-        do {
-            ctx.gpr[16] = pointer;
-            value = call(rt, ctx, 0x08B81378u, {context, value, 10u, static_cast<u32>(signed_byte_at(rt, pointer)) - 0x30u});
-            consumed = consumed + 1;
-            ctx.gpr[17] = static_cast<u32>(consumed);
-            if (consumed == length) {
-                cursor = pointer + 2u;
-                break;
-            }
-            pointer = pointer + 1u;
-        } while (true);
-    }
-    if (consumed < total) {
-        const u32 end = cursor + static_cast<u32>(total - consumed);
-        ctx.gpr[17] = end;
-        for (u32 pointer = cursor; pointer != end; ++pointer) {
-            ctx.gpr[16] = pointer;
-            value = call(rt, ctx, 0x08B81378u, {context, value, 10u, static_cast<u32>(signed_byte_at(rt, pointer)) - 0x30u});
-        }
-    }
-    ctx.gpr[2] = value;
-}
-
 // 0x088A693C: serialises the record a0 into the buffer a1: 0x088A5740 gives a size n, the buffer is cleared with 0x08B36018(a1, 0, n),
 // 0x30 bytes from +4 go to the start and 0x180 bytes from +0x38 + 384 * (signed byte +8) to +0x30. Returns a1 + n.
 void func_088A693C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -756,7 +698,6 @@ void func_08B5209C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT344(0x088972BCu, func_088972BC, Word);
 HOT344(0x088D5588u, func_088D5588, Word);
 HOT344(0x08B08B60u, func_08B08B60, Word);
-HOT344(0x08B81488u, func_08B81488, Word);
 HOT344(0x088A693Cu, func_088A693C, Word);
 HOT344(0x088A6ABCu, func_088A6ABC, Word);
 HOT344(0x0896422Cu, func_0896422C, Word);

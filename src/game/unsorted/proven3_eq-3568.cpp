@@ -80,42 +80,6 @@ void func_088DAC34(Runtime &rt, AllegrexContext &ctx) {
 // Copies the 16 bytes at self to the third argument, then writes to the second the difference between the vector at
 // self[0xD8]+0x24 and what func_08BAC284 makes from the object at self+0x20.
 
-// When the mode at 0x08D69170 allows it and the 0x44-byte request builds, adds the caller's 8 bytes and third argument
-// to it and submits it; answers 0 otherwise.
-void func_08ACBD20(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x70u);
-    const u32 self = ctx.gpr[4];
-    const u32 data = ctx.gpr[5];
-    const u32 extra = ctx.gpr[6];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    const u32 saved_s3 = ctx.gpr[19];
-    const u32 saved_s4 = ctx.gpr[20];
-    const u32 request = frame.at(0xCu);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = data;
-    ctx.gpr[19] = extra;
-    ctx.gpr[20] = request;
-    u32 result = 0u;
-    bool allowed = call(rt, ctx, 0x08B31990u, {0x08D69170u}) != 0u;
-    if (!allowed) allowed = call(rt, ctx, 0x08B327ACu, {0x08D69170u, 2u}) != 0u;
-    if (allowed && call(rt, ctx, 0x08ACB910u, {self, request}) != 0u) {
-        put(rt, frame.at(0x3Cu), 5u);
-        put(rt, frame.at(8u), 0u);
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        if (data != 0u) call(rt, ctx, 0x08B7C830u, {frame.at(0u), data, 8u});
-        put(rt, frame.at(8u), extra);
-        put(rt, frame.at(0x40u), frame.at(0u));
-        result = call(rt, ctx, 0x08ACBC78u, {self, request});
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-    ctx.gpr[19] = saved_s3;
-    ctx.gpr[20] = saved_s4;
-}
-
 // Walks the linked entries (124 bytes each, next index at +0xE) of the list at self+0x2A4, counting down each one's
 // byte +0x5B; an entry already at 0 is closed through func_08C3DD14, which answers the previous node.
 
@@ -168,5 +132,4 @@ void func_089343A8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3568_p3::name, gt::ReturnKind::kind)
 NEWM(0x088DAC34u, func_088DAC34, DoubleWord);
-NEWM(0x08ACBD20u, func_08ACBD20, Word);
 NEWM(0x089343A8u, func_089343A8, Word);

@@ -726,76 +726,6 @@ void func_08B03CE4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08B34748 -----------------------------------------------------------------------------------------------------
-// (a0 = the lock, a1 = a flag byte) thread = 0x08B2E6DC(lock); with the flag set an id comes from 0x08B2E0B0().
-// Round: with the flag set the id is refreshed, the interrupts are masked (0x08C7A888), and with lock[0x20] == 0 the
-// owner word lock[0x18] takes the thread and lock[0x20] = 1 (nothing queued); when lock[0x18] is already the thread only
-// lock[0x20] goes up by one; otherwise the node {0, thread, -1, 0, -1} on the stack is queued behind lock[4] (or as
-// lock[0] when there is no tail) and lock[4] = sp. With the flag set and nothing queued, a negative lock[0x24] takes
-// lock[0x20] into it and the id into lock[0x1C], and v0 = lock[0x24] (the `lw v0` before the resume: the resume import
-// writes nothing, so that word is the answer). 0x08C7A8A8(mask) resumes; a queued node calls 0x08B2E0A4(id) when the
-// flag is set, then 0x08C7AA98() (sleep) and the round starts again; nothing queued returns.
-void func_08B34748(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kFlagMask = 0xFFu;
-    const u32 lock = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & kFlagMask;
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[19] = lock;      // s0
-    ctx.gpr[17] = flag;      // s1
-    ctx.gpr[22] = 1u;        // s6
-    ctx.gpr[21] = 0xFFFFFFFFu;  // s5
-    ctx.gpr[20] = 0xFFFFFFFFu;  // s4
-    const u32 thread = call_set_value(rt, ctx, 0x08B2E6DCu, {lock});
-    ctx.gpr[19] = thread;  // s3
-    for (;;) {
-        // The prologue falls straight into the round's top (0x08B34788), so the id refresh below is the only one.
-        if (flag != 0u) ctx.gpr[20] = call_set_value(rt, ctx, 0x08B2E0B0u, {});
-        const u32 mask = call_set_value(rt, ctx, 0x08C7A888u, {});
-        const u32 state = word(rt, lock + 0x20u);
-        ctx.gpr[4] = mask;
-        u32 answer;    // v0 before the resume (the resume import writes nothing)
-        bool queued;   // s2
-        if (state == 0u) {
-            queued = false;
-            answer = mask;
-            put(rt, lock + 0x18u, thread);
-            put(rt, lock + 0x20u, 1u);
-        } else if (word(rt, lock + 0x18u) != thread) {
-            const u32 tail = word(rt, lock + 4u);
-            put(rt, frame.at(0u), 0u);
-            put(rt, frame.at(4u), thread);
-            put(rt, frame.at(8u), 0xFFFFFFFFu);
-            put(rt, frame.at(0xCu), 0u);
-            put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-            if (tail != 0u) {
-                put(rt, tail, frame.at(0u));
-            } else {
-                put(rt, lock, frame.at(0u));
-            }
-            put(rt, lock + 4u, frame.at(0u));
-            queued = true;
-            answer = tail;
-        } else {
-            queued = false;
-            answer = state + 1u;
-            put(rt, lock + 0x20u, answer);
-        }
-        if (flag != 0u && !queued) {
-            answer = word(rt, lock + 0x24u);
-            if (static_cast<s32>(answer) < 0) {
-                put(rt, lock + 0x24u, state);
-                put(rt, lock + 0x1Cu, ctx.gpr[20]);
-            }
-        }
-        ctx.gpr[2] = answer;
-        (void)call_set(rt, ctx, 0x08C7A8A8u, {mask});
-        if (!queued) return;
-        if (flag != 0u) (void)call_set(rt, ctx, 0x08B2E0A4u, {ctx.gpr[20]});
-        (void)call_set(rt, ctx, 0x08C7AA98u, {});
-        ctx.gpr[20] = 0xFFFFFFFFu;
-    }
-}
-
 // --- 0x08B6C020 -----------------------------------------------------------------------------------------------------
 // (x = $f12) The library square root on single floats, bit by bit. |x| above 0x7F7FFFFF (infinity, NaN): f0 = f12 =
 // x + x * x. +-0: f0 = x. A negative x: f0 = f12 = (x - x) / (x - x), the host's division of two zeroes (0xFFC00000).
@@ -818,7 +748,6 @@ void func_08B34748(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN442(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_442::name, gt::ReturnKind::kind)
 MAIN442(0x08B03CE4u, func_08B03CE4, Word);
-MAIN442(0x08B34748u, func_08B34748, Word);
 
 // ---- from main-session batch 443 (draft 34cc791a883329476de159d9355e29a929660fde) ----
 // Batch 443 (main session): functions an earlier gate run compared wrong, or that two drafts skipped, written again from

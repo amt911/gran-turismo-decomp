@@ -184,50 +184,6 @@ void scaled_value(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, Load
 // 0x08CFFF98 through func_08B2EFDC while it is zero, then runs the shutdown calls and tail-calls the last one with
 // 0x08CFFF58.
 
-// 0x08B3209C(destination, record): copies the record's 0x14 bytes around a func_08B7C830 call into the frame, stores
-// them into destination + 8 through func_08C7AEE0 and answers 1 when its result is non-negative (0x3A99-style
-// `srl v0, v0, 31; xori v0, v0, 1`).
-void func_08B3209C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    // the prologue saves ra, s1 and s0 in the frame (sw at 08B320A0, 08B320A8, 08B320B4): memory the callees can see
-    put(rt, frame.at(0x28u), ctx.gpr[31]);
-    put(rt, frame.at(0x24u), ctx.gpr[17]);
-    put(rt, frame.at(0x20u), ctx.gpr[16]);
-    ctx.gpr[17] = destination;
-    const u32 tail = record + 0xCu;
-    ctx.gpr[16] = tail;
-    const u32 head = word(rt, record);  // loaded before any of the stores below
-    ctx.gpr[2] = head;
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(4u), head);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0u), 0u);  // the delay slot of the call below
-    call_keep(rt, ctx, 0x08B7C830u, {frame.at(8u), record + 4u, 8u});
-    // the record's tail is read before destination + 8 is cleared
-    ctx.gpr[2] = frame.at(0x10u);
-    const u32 saved_tail = ctx.gpr[16];
-    const u32 value = word(rt, saved_tail);
-    ctx.gpr[3] = value;
-    const u32 byte5 = rt.memory().load8(saved_tail + 5u);
-    const u32 byte4 = rt.memory().load8(saved_tail + 4u);
-    put(rt, ctx.gpr[17] + 8u, 0u);
-    put(rt, frame.at(0x10u), value);
-    rt.memory().store8(frame.at(0x14u), static_cast<std::uint8_t>(byte4));
-    rt.memory().store8(frame.at(0x15u), static_cast<std::uint8_t>(byte5));
-    put(rt, frame.at(0x18u), 0u);
-    // a1 / a2 still hold the two bytes the stores above used, as the listing has them at the call.
-    const GuestResult result = call_keep(rt, ctx, 0x08C7AEE0u, {frame.at(0u), byte4, byte5});
-    ctx.gpr[31] = word(rt, frame.at(0x28u));
-    ctx.gpr[17] = word(rt, frame.at(0x24u));
-    ctx.gpr[16] = word(rt, frame.at(0x20u));
-    ctx.gpr[2] = (result.v0 >> 31) ^ 1u;
-}
-
 // 0x08C32210(hole, input, holder): func_08C31850 builds at frame +8 (a0 = the incoming a1, a1 = that address); the
 // float there then either wraps the temporary at frame +4 (holder's word 0, assigned to the holder) or is taken by
 // func_08B8C5AC and the holder's object's +0xF4 virtual runs with the frame; the frame object is destroyed.
@@ -275,4 +231,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p13::name, gt::ReturnKind::kind)
-NEW534(0x08B3209Cu, func_08B3209C, Word);

@@ -284,69 +284,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // first virtual. The block's own words become 0x08CBF428 / 0x08CC16A0, 0x0889E9F4(this + 4) finishes and the vtable at
 // +0 becomes 0x08CC24F0, which is v0.
 
-// 0x08BEAE1C (a0 = this, a1 = the output string, a2 = pointer to the object, t0 = a source object): two scales come from
-// 0x08AA2898(t0) and 0x08AA2898(t0 + 4) (f21 and f20). The object (word(a2)) goes to the member described by the pair at
-// this + 0x14 / +0x18 (bit 0 of the second word = a virtual whose vtable is at word(object + (pair >> 1))), whose answer
-// feeds the pair at this + 0x1C / +0x20 the same way, called with f12 = the first scale and f13 = the second. Its answer
-// becomes a string (0x08B8C564(sp, answer)) assigned to a1, and the temporary released.
-void func_08BEAE1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    const u32 source = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    // The prologue's saves are memory writes the callees can see (and could overwrite): s0-s3, ra, f20 and f21.
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    put(rt, frame.at(0x20u), ctx.gpr[31]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x34u), std::bit_cast<u32>(ctx.fpr[21]));
-    put(rt, frame.at(0x30u), std::bit_cast<u32>(ctx.fpr[20]));
-    ctx.gpr[18] = self;    // s2
-    ctx.gpr[19] = output;  // s3
-    ctx.gpr[16] = source;  // s0
-    ctx.gpr[17] = holder;  // s1
-    const float first = call_setf(rt, ctx, 0x08AA2898u, {source}).f0;
-    ctx.fpr[21] = first;  // mov.s f21, f0 (the second call's delay slot)
-    const float second = call_setf(rt, ctx, 0x08AA2898u, {source + 4u}).f0;
-    const u32 member = word(rt, self + 0x18u);
-    const u32 adjust = word(rt, self + 0x14u);
-    const u32 base = word(rt, holder);  // `lw s1, 0(s1)`
-    const u32 object = base + static_cast<u32>(static_cast<s32>(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, object) + adjust) : adjust;
-    // The callee sees the registers the asm left: a1 = member (`lw a1, 0x18`), a2 = adjust (`lw a2, 0x14`),
-    // a3 = function (both branches end with it there).
-    ctx.fpr[20] = second;  // mov.s f20, f0
-    if ((member & 1u) != 0u) ctx.gpr[2] = word(rt, object) + adjust;  // addu v0, v0, a2
-    ctx.gpr[5] = member;
-    ctx.gpr[6] = adjust;
-    ctx.gpr[7] = function;
-    ctx.gpr[17] = base;  // `lw s1, 0(s1)` overwrote s1
-    ctx.gpr[3] = member & 1u;  // andi v1, a1, 1
-    const u32 answer = call_set(rt, ctx, function, {object});
-    ctx.gpr[5] = answer;  // addu a1, v0, zero: the second callee's a1 is the answer
-    const u32 second_member = word(rt, self + 0x20u);
-    const u32 trick = word(rt, self + 0x1Cu);
-    const u32 second_object = answer + static_cast<u32>(static_cast<s32>(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u ? word(rt, word(rt, second_object) + trick) : trick;
-    ctx.gpr[2] = second_function;
-    // v1 = the vtable offset on the virtual path (`lw v1, 0x1C`), the this-adjustment otherwise.
-    ctx.gpr[3] = (second_member & 1u) != 0u ? trick : static_cast<u32>(static_cast<s32>(second_member) >> 1);
-    const u32 result = call_setf(rt, ctx, second_function, {second_object}, {first, second}).v0;
-    call_set(rt, ctx, 0x08B8C564u, {frame.at(0u), result});
-    if (output != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    // The epilogue reloads them from the frame.
-    ctx.gpr[31] = word(rt, frame.at(0x20u));
-    ctx.gpr[19] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.fpr[21] = std::bit_cast<float>(word(rt, frame.at(0x34u)));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x30u)));
-}
-
 // 0x08BF9DBC (first1 = a0, last1 = a1, first2 = a2, last2 = a3, out = t0): the merge of two sorted ranges of 8-byte
 // elements (a pointer and a word) into `out`: the element with the smaller key at +0x134 of the pointed-to object goes
 // first (signed), equal keys compare their second word, and the rest of each range is copied. v0 = the end of the
@@ -357,4 +294,3 @@ void func_08BEAE1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_p17::name, gt::ReturnKind::kind)
-NEW965(0x08BEAE1Cu, func_08BEAE1C, Word);

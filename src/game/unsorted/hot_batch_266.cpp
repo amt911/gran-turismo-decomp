@@ -816,11 +816,6 @@ private:
 void func_08AECECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ring_write(rt, ctx); }
 void func_08B1DA9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lookup_tagged_value(rt, ctx); }
 void func_08B5DE48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { run_once_guard(rt, ctx); }
-// 0x08B8AFE8 (a0 = the end of a run of 24-byte records, a1 = the record to insert): the insertion step of a sort. While 0x08B8A72C
-// says the record sorts before the record at the cursor (keys at +8 and +0xC), that record moves up into the hole and the hole moves
-// back; 0x08B8AD88 is called after each such move whose hole was not the cursor. The record is stored in the final hole, and
-// 0x08B8AD88 is tail-called unless the record never moved.
-void func_08B8AFE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { bool tail = false; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[20]); G[20] = G[5] + 8u; put(rt, frame.at(0xCu), G[19]); G[19] = G[5]; put(rt, frame.at(8u), G[18]); G[18] = G[4]; put(rt, frame.at(0u), G[16]); G[16] = G[4] - 0x18u; put(rt, frame.at(0x14u), G[31]); put(rt, frame.at(4u), G[17]); while (true) { G[17] = G[16] + 8u; G[6] = word(rt, G[16] + 8u); G[4] = word(rt, G[19] + 8u); G[5] = word(rt, G[20] + 4u); G[7] = word(rt, G[17] + 4u); call_here(rt, ctx, 0x08B8A72Cu); G[6] = G[18] + 8u; G[5] = G[17]; G[4] = G[6]; if (G[2] == 0u) break; G[2] = word(rt, G[16]); G[3] = word(rt, G[16] + 4u); put(rt, G[18], G[2]); put(rt, G[18] + 4u, G[3]); G[18] = G[16]; G[16] -= 0x18u; if (G[6] != G[17]) call_here(rt, ctx, 0x08B8AD88u); } G[2] = word(rt, G[19]); G[3] = word(rt, G[19] + 4u); put(rt, G[18], G[2]); put(rt, G[18] + 4u, G[3]); if (G[6] != G[20]) { G[5] = G[20]; tail = true; } G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } if (tail) jump(ctx, 0x08B8AD88u); } }
 void func_08C2E994(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[19]); G[19] = G[6]; put(rt, frame.at(0x18u), G[18]); G[18] = G[7]; put(rt, frame.at(0x14u), G[17]); G[17] = G[4]; put(rt, frame.at(0x10u), G[16]); G[16] = G[5]; put(rt, frame.at(0x20u), G[31]); while (true) { while (true) { G[3] = word(rt, G[18]); G[4] = G[18]; G[5] = G[17]; G[2] = word(rt, G[3] + 8u); G[6] = G[19]; call_here(rt, ctx, G[2]); if (G[2] == 0u) break; G[17] += 4u; } do { G[3] = word(rt, G[18]); G[16] -= 4u; G[6] = G[16]; G[2] = word(rt, G[3] + 8u); G[4] = G[18]; G[5] = G[19]; call_here(rt, ctx, G[2]); } while (G[2] != 0u); G[2] = G[17] < G[16] ? 1u : 0u; G[4] = frame.at(0u); if (G[2] == 0u) break; G[5] = G[17]; call_here(rt, ctx, 0x08A76ABCu); if (G[16] != G[17]) { G[5] = word(rt, G[16]); G[4] = G[17]; call_here(rt, ctx, 0x08A5BAD8u); } G[5] = word(rt, frame.at(0u)); if (G[16] != frame.at(0u)) { G[4] = G[16]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[17] += 4u; } G[2] = G[17]; G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 void func_08C3E8DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sort_float_records(rt, ctx); }
 // 0x08C56CB4 (a0 = the object; v0 = the object): the object's word +4 is cleared and 0x08C55FDC(sp, object, 1) is asked; when its byte at sp is
@@ -923,7 +918,6 @@ void func_08BE5DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT266(0x08AECECCu, func_08AECECC, Word);
 HOT266(0x08B1DA9Cu, func_08B1DA9C, DoubleWord);
 HOT266(0x08B5DE48u, func_08B5DE48, Word);
-HOT266(0x08B8AFE8u, func_08B8AFE8, Word);
 // HOT266(0x08C2E994u, func_08C2E994, Word);  // no comparable synthetic case yet
 HOT266(0x08C3E8DCu, func_08C3E8DC, Word);
 HOT266(0x08C56CB4u, func_08C56CB4, Word);

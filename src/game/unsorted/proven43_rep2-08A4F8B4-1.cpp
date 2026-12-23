@@ -54,78 +54,6 @@ struct SavedRegisters {
 
 // 0x089E02C4 (a0 = settings, a1 = object, a2 = source, a3 = argument of the object's virtual +0x110): sets the object up.
 
-// 0x08A4F8B4 (a0 = object, a1 = handle, a2 = option): a non-zero a2 makes one call; else a parameter block is picked from a table.
-void func_08A4F8B4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 self = ctx.gpr[4];
-    const u32 handle = ctx.gpr[5];
-    const u32 option = ctx.gpr[6];
-    const u32 status = frame.at(0u);
-    u32 answer;
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = handle;
-    if (option != 0u) {
-        answer = call(rt, ctx, 0x08C7AC90u, {handle, option, 0u, status});
-        if (word(rt, status) != 0u) answer = 0u;
-    } else {
-        constexpr u32 kTable = 0x08CDF64Cu;
-        const u32 block = frame.at(4u);
-        ctx.gpr[21] = block;
-        ctx.gpr[20] = 0x08CE0000u;
-        call(rt, ctx, 0x08B36018u, {block, 0u, 0xA8u});
-        u32 key = word(rt, kTable + 0x10u);
-        // v0, v1 and f0 reach the next call as set here: a callee that leaves them alone hands them back.
-        ctx.fpr[0] = std::bit_cast<float>(0x41200000u);
-        ctx.gpr[2] = 2u;
-        ctx.gpr[3] = kTable;
-        put(rt, block, 0x41200000u);
-        rt.memory().store16(frame.at(0x1Eu), 2u);
-        rt.memory().store16(frame.at(0x18u), 0u);
-        rt.memory().store16(frame.at(0x1Au), 0u);
-        if (key != 0u) {
-            u32 cursor = 0x08CDF670u;
-            u32 index = 0u;
-            ctx.gpr[16] = cursor;
-            ctx.gpr[17] = index;
-            ctx.gpr[2] = 0x08CE0000u;
-            for (;;) {
-                if (call(rt, ctx, 0x08C1CDCCu, {self, key}) == 0u) {
-                    const u32 entry = index * 20u + kTable;
-                    const u32 third = word(rt, entry + 0xCu);
-                    const u32 scale = word(rt, entry + 4u);
-                    const u32 first = word(rt, entry);
-                    const u32 second = word(rt, entry + 8u);
-                    ctx.fpr[0] = std::bit_cast<float>(scale);
-                    ctx.gpr[2] = entry;
-                    ctx.gpr[3] = first;
-                    put(rt, block, scale);
-                    rt.memory().store16(frame.at(0x1Eu), static_cast<std::uint16_t>(first));
-                    rt.memory().store16(frame.at(0x18u), static_cast<std::uint16_t>(second));
-                    rt.memory().store16(frame.at(0x1Au), static_cast<std::uint16_t>(third));
-                    break;
-                }
-                key = word(rt, cursor);
-                ++index;
-                cursor += 0x14u;
-                ctx.gpr[17] = index;
-                ctx.gpr[16] = cursor;
-                if (key == 0u) break;
-            }
-        }
-        const u32 prepared = call(rt, ctx, 0x08C7AC70u, {handle, block, status});
-        answer = 0u;
-        if (word(rt, status) == 0u) {
-            ctx.gpr[2] = 0u;
-            ctx.gpr[3] = 0u;
-            answer = call(rt, ctx, 0x08C7ACA0u, {handle, prepared, 0u, status});
-            if (word(rt, status) != 0u) answer = 0u;
-        }
-    }
-    ctx.gpr[3] = answer;
-    ctx.gpr[2] = answer;
-}
-
 // 0x08862150 (a0 = owner, a1 = slot index): builds the request of the slot's 392-byte record and submits it.
 
 // Releases a reference-counted control block (use count +4, weak count +8; virtual +8 disposes, +0xC destroys).
@@ -158,4 +86,3 @@ void destroy_array(Runtime &rt, AllegrexContext &ctx, u32 begin, u32 end, u32 si
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3574_p43::name, gt::ReturnKind::Word)
-NEWM(0x08A4F8B4u, func_08A4F8B4);

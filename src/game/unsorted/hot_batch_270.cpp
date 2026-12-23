@@ -330,38 +330,6 @@ void func_08AC0674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // at source through func_08AC2D10 / 08AC3570 / 08AC2CDC and func_08C7A858 (out as its second argument). Returns 1 when it
 // stored the key (count +8 incremented), else 0.
 void func_08AC35F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); G[2] = 0u; G[3] = 0u; put(rt, frame.at(8u), G[18]); G[18] = G[5]; put(rt, frame.at(4u), G[17]); G[17] = G[6]; put(rt, frame.at(0u), G[16]); put(rt, frame.at(0xCu), G[31]); put(rt, G[5], 0u); put(rt, G[5] + 8u, G[2]); put(rt, G[5] + 0xCu, G[3]); store8(G[5] + 0x58u, 0u); G[2] = word(rt, G[4]); G[16] = G[4]; auto finish = [&] { G[2] = G[3]; G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); }; if (static_cast<std::int32_t>(G[2]) < 0) { call_here(rt, ctx, 0x08AC2D10u); G[3] = 0u; if (G[2] == 0u) { finish(); return; } } G[3] = word(rt, G[16] + 8u); G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[3]) ? 1u : 0u; const bool lt = G[2] != 0u; G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[17]) ? 1u : 0u; if (lt) { G[4] = G[16]; call_here(rt, ctx, 0x08AC2D10u); G[3] = 0u; if (G[2] == 0u) { finish(); return; } G[3] = word(rt, G[16] + 8u); G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[17]) ? 1u : 0u; } bool fail = false; if (G[2] != 0u) { G[5] = G[17] - G[3]; G[4] = G[16]; call_here(rt, ctx, 0x08AC3570u); fail = G[2] == 0u; } if (!fail) { G[4] = word(rt, G[16]); G[5] = G[18]; call_here(rt, ctx, 0x08C7A858u); fail = static_cast<std::int32_t>(G[2]) < 0; } if (fail) { G[4] = G[16]; call_here(rt, ctx, 0x08AC2CDCu); G[3] = 0u; } else { G[3] = 1u; if (G[2] != 0u) { G[2] = word(rt, G[16] + 8u); G[2] += 1u; put(rt, G[16] + 8u, G[2]); } else G[3] = 0u; } finish(); } } }
-// 0x08AC963C (a0 = dst, a1 = src, a2 = list of pointers, a3 = count, t0 = high byte flags, t1 = base index): for each of count
-// list entries calls func_08ADC4E0(src, entry, sp, sp+4, sp+8); when that returns non-zero, calls func_08AD372C(dst, entry,
-// base+i, flags) with flags from the three words it wrote.
-void func_08AC963C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 dst = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    const u32 list = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    const u32 high = ctx.gpr[8] << 24;
-    const u32 base = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}});
-    if (static_cast<s32>(count) <= 0) return;
-    ctx.gpr[22] = dst;
-    ctx.gpr[21] = src;
-    ctx.gpr[20] = base;
-    ctx.gpr[19] = count;
-    ctx.gpr[17] = list;
-    for (u32 i = 0u; i != count; ++i) {
-        const u32 entry = word(rt, list + 4u * i);
-        ctx.gpr[16] = entry;
-        const u32 status = call_set(rt, ctx, 0x08ADC4E0u, {src, entry, frame.at(0u), frame.at(4u), frame.at(8u)});
-        if (status != 0u) {
-            const u32 kind = word(rt, frame.at(0u));
-            const u32 shifted = word(rt, frame.at(4u)) << 8;
-            const u32 extra = word(rt, frame.at(8u));
-            const u32 mode = kind == 0u ? 0x00020000u : (kind == 2u ? 0x00010000u : 0u);
-            const u32 flags = high | mode | shifted | extra;
-            call_set(rt, ctx, 0x08AD372Cu, {dst, entry, base + i, flags});
-        }
-    }
-}
 // 0x08AF8750 (a0 = self): when byte +7 is set, func_08B543B4 must accept it (else returns 0). Then, if the sub-object at +0x2C
 // has a non-zero +0x18 float, measures the vector from its point to the one func_08B5A6F0 gives; returns 0 when that distance
 // times the scale +0x18 is below the projection on the direction (+0xC/+0x10/+0x14), else 1.
@@ -468,66 +436,6 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, kGuListPointer, command + 0x10u);
     ctx.gpr[2] = command;
 }
-// 0x08B96B54 (a0 = self, a1 plus a2..t3 = six words of variadic arguments): copies a2..t3 to the frame at +0x428, passes that
-// block to func_08B373EC and func_08B93CD8 (the block's pointers), then appends to self's list through func_08B96974 or
-// func_08B9432C and advances self+4 by 4; the last step releases the temporary through func_08B60804 / func_08B93554 when its
-// key is not the static record at 0x08D75298.
-void func_08B96B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x440u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x41Cu}, {18u, 0x418u}, {17u, 0x414u}, {16u, 0x410u}});
-    const u32 self = ctx.gpr[4];
-    const u32 temp = frame.at(0xCu);
-    const u32 slot = frame.at(4u);
-    const u32 block = frame.at(0x428u);
-    put(rt, block, ctx.gpr[6]);
-    put(rt, block + 4u, ctx.gpr[7]);
-    put(rt, block + 8u, ctx.gpr[8]);
-    put(rt, block + 0xCu, ctx.gpr[9]);
-    put(rt, block + 0x10u, ctx.gpr[10]);
-    put(rt, block + 0x14u, ctx.gpr[11]);
-    put(rt, frame.at(8u), block);
-    ctx.gpr[4] = temp;
-    ctx.gpr[6] = block;
-    call_here(rt, ctx, 0x08B373ECu);
-    ctx.gpr[5] = temp;
-    ctx.gpr[4] = slot;
-    ctx.gpr[6] = frame.at(1u);
-    call_here(rt, ctx, 0x08B93CD8u);
-    // Append the block to self's list (self + 4 is the cursor, self + 8 the end).
-    const u32 cursor = word(rt, self + 4u);
-    const u32 end = word(rt, self + 8u);
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = cursor;
-    ctx.gpr[6] = slot;
-    if (cursor != end) {
-        ctx.gpr[4] = cursor;
-        ctx.gpr[5] = slot;
-        u32 next = cursor;
-        if (cursor != 0u) {
-            call_here(rt, ctx, 0x08B9432Cu);
-            next = word(rt, self + 4u);
-        }
-        put(rt, self + 4u, next + 4u);
-    } else {
-        call_here(rt, ctx, 0x08B96974u);
-    }
-    // Release the temporary unless it is the static record at 0x08D75298.
-    const u32 entry = word(rt, frame.at(4u));
-    const u32 record = entry - 0xCu;
-    ctx.gpr[2] = 0x08D75298u;
-    if (record != 0x08D75298u) {
-        ctx.gpr[4] = entry - 4u;
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08B60804u);
-        ctx.gpr[4] = record;
-        ctx.gpr[5] = frame.at(0u);
-        if (static_cast<s32>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B93554u);
-    }
-}
-// 0x08BDEF64 (a0 = first, a1 = end of a 16-byte record list, a2 = destination): for each record, copies its halfword key and
-// three word fields, allocates a buffer of (count * 4) bytes when the span is non-zero (func_08B35DA0), and fills the destination
-// record's pointers around a call to func_08BDEAD8. Returns the destination after the last record.
-void func_08BDEF64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); G[21] = G[5]; put(rt, frame.at(0x14u), G[17]); G[17] = G[4]; put(rt, frame.at(0x10u), G[16]); G[16] = G[6]; put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); if (G[4] != G[5]) { G[2] = 0xB6DB0000u; G[22] = 0xB6DB6DB7u; do { G[19] = G[17] + 4u; G[18] = G[16] + 4u; if (G[16] != 0u) { G[2] = load16(G[17]); G[4] = 0u; G[20] = 0u; store16(G[16], G[2]); G[3] = word(rt, G[17] + 4u); G[2] = word(rt, G[19] + 4u); put(rt, G[16] + 4u, 0u); G[2] -= G[3]; G[2] = sra(G[2], 2); const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[2])) * static_cast<std::int64_t>(static_cast<std::int32_t>(G[22])); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); put(rt, G[18] + 4u, 0u); G[3] = ctx.lo; put(rt, G[18] + 8u, 0u); if (G[3] != 0u) { G[20] = G[2] << 2; G[4] = G[20]; call_here(rt, ctx, 0x08B35DA0u); G[4] = G[2]; } put(rt, G[18] + 4u, G[4]); G[2] = G[4] + G[20]; G[6] = G[4]; put(rt, G[18], G[4]); G[7] = frame.at(0u); G[5] = word(rt, G[19] + 4u); G[4] = word(rt, G[19]); put(rt, G[18] + 8u, G[2]); call_here(rt, ctx, 0x08BDEAD8u); put(rt, G[18] + 4u, G[2]); } G[17] += 0x10u; G[16] += 0x10u; } while (G[21] != G[17]); } G[2] = G[16]; G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 // 0x08C3E6F0 (a0 = base of 8-byte (word, float) pairs, a1 = index, a2 = limit, a3 = pair to place): sift-down of a binary
 // heap keyed on the float: children 2i+1 and 2i+2 below `index` (the larger one moves up into the hole), then the pair is
 // placed at the final hole through func_08C3E628(base, hole, index, &pair).
@@ -687,12 +595,9 @@ HOT270(0x08A17014u, func_08A17014, Word);
 HOT270(0x08A7E360u, func_08A7E360, Word);
 HOT270(0x08AC0674u, func_08AC0674, Word);
 // HOT270(0x08AC35F0u, func_08AC35F0, Word);  // no comparable synthetic case yet
-HOT270(0x08AC963Cu, func_08AC963C, Word);
 HOT270(0x08AF8750u, func_08AF8750, Word);
 HOT270(0x08B40950u, func_08B40950, Word);
 HOT270(0x08B556C0u, func_08B556C0, Word);
-HOT270(0x08B96B54u, func_08B96B54, Word);
-HOT270(0x08BDEF64u, func_08BDEF64, Word);
 HOT270(0x08C3E6F0u, func_08C3E6F0, Word);
 HOT270(0x0883D648u, func_0883D648, Word);
 HOT270(0x0885F844u, func_0885F844, Word);

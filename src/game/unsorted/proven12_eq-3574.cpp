@@ -50,54 +50,6 @@ struct SavedRegisters {
     }
 };
 
-// 0x08A58634 (a0 = object, a1 = destination): copies a name into the object, then the data to a1; v0 = a1 + the size rounded to 16.
-void func_08A58634(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 member = self + 0x18u;
-    const u32 text = frame.at(4u);
-    ctx.gpr[21] = destination;
-    ctx.gpr[20] = member;
-    ctx.gpr[18] = self;
-    u32 source = word(rt, self + 0x14u);
-    ctx.gpr[16] = source;
-    if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    ctx.gpr[19] = text;
-    const u32 length = virtual_call(rt, ctx, source, 0x120u);
-    ctx.gpr[16] = length;
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    ctx.gpr[17] = block;
-    call(rt, ctx, 0x08A56018u, {block, 0u, length, 0u, 0u});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08A5BAB8u, {text, frame.at(0u)});
-    const u32 made = word(rt, frame.at(4u));
-    ctx.gpr[5] = made;
-    if (member != text) call(rt, ctx, 0x08A5BAD8u, {member, made});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-    u32 target = word(rt, self + 0x1Cu);
-    ctx.gpr[2] = target;
-    ctx.gpr[17] = target;
-    if (target == 0u) {
-        source = word(rt, self + 0x18u);
-        ctx.gpr[16] = source;
-        if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF7A0u});
-        target = word(rt, source + 0xCu);
-        ctx.gpr[17] = target;
-    }
-    source = word(rt, self + 0x14u);
-    ctx.gpr[16] = source;
-    if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 size = virtual_call(rt, ctx, source, 0x120u);
-    call(rt, ctx, 0x08B79A88u, {target, destination, size});
-    source = word(rt, self + 0x14u);
-    ctx.gpr[16] = source;
-    if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 copied = virtual_call(rt, ctx, source, 0x120u);
-    ctx.gpr[2] = destination + ((copied + 0xFu) & ~0xFu);
-}
-
 // 0x089E02C4 (a0 = settings, a1 = object, a2 = source, a3 = argument of the object's virtual +0x110): sets the object up.
 
 // 0x08A4F8B4 (a0 = object, a1 = handle, a2 = option): a non-zero a2 makes one call; else a parameter block is picked from a table.
@@ -134,4 +86,3 @@ void destroy_array(Runtime &rt, AllegrexContext &ctx, u32 begin, u32 end, u32 si
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3574_p12::name, gt::ReturnKind::Word)
-NEWM(0x08A58634u, func_08A58634);

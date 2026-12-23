@@ -1595,8 +1595,6 @@ void func_08B34228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[4] = frame.at(0u);
     call_here(rt, ctx, 0x08B34DA0u);
 }
-// Runs 0x08B3E0AC on the object with a1 = a2 and a2 = a3, then stores the value passed in a1 at object+0x2C and the vtable 0x08CDA960 at object.
-void func_08B3DFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[5] = G[6]; G[6] = G[7]; G[16] = G[4]; call_here(rt, ctx, 0x08B3E0ACu); G[2] = 0x08CDA960u; put(rt, G[16] + 0x2Cu, G[17]); put(rt, G[16], G[2]); } G[16] = s0; G[17] = s1; }
 // Runs 0x08B2E05C, then 0x08B6F518(lo, hi, 1000, 0) where (hi:lo) is its 64-bit result minus the 64-bit field at +0x4890 (borrow into the high word).
 void func_08B46270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -2044,7 +2042,6 @@ HOT183(0x08B2B490u, func_08B2B490, Word);
 // HOT183(0x08B32598u, func_08B32598, Word);  // no comparable synthetic case yet
 // HOT183(0x08B33294u, func_08B33294, Word);  // no comparable synthetic case yet
 HOT183(0x08B34228u, func_08B34228, Word);
-HOT183(0x08B3DFD0u, func_08B3DFD0, Word);
 HOT183(0x08B46270u, func_08B46270, DoubleWord);
 HOT183(0x08B4D1BCu, func_08B4D1BC, Word);
 HOT183(0x08B531B4u, func_08B531B4, Word);

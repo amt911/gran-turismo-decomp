@@ -126,55 +126,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_08AEB3BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x4u), G[17]); G[18] = 0x08D40000u; G[2] = word(rt, 0x08D41AD0u); G[16] = 0x08D41AD0u; if (G[2] != 0u) { call_here(rt, ctx, 0x08AE94DCu); G[2] = word(rt, G[16] + 0x8Cu); put(rt, G[16] + 0x90u, 0u); G[17] = 0u; if (static_cast<std::int32_t>(G[2]) > 0) { G[19] = G[16]; G[16] += 0x3Cu; do { G[4] = G[16]; call_here(rt, ctx, 0x08AEBCB8u); G[2] = word(rt, G[19] + 0x8Cu); G[17] += 1u; G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[16] += 0x28u; } while (G[2] != 0u); } G[16] = 0x08D41AD0u; G[2] = word(rt, G[16] + 0x468u); if (G[2] != 0u) call_here(rt, ctx, 0x08AECD60u); G[2] = word(rt, G[16] + 0x498u); if (G[2] != 0u) call_here(rt, ctx, 0x08AEC1A4u); call_here(rt, ctx, 0x08AEFF5Cu); call_here(rt, ctx, 0x08AEE490u); call_here(rt, ctx, 0x08B82FFCu); G[4] = G[16] + 0x10u; call_here(rt, ctx, 0x08C7AA38u); G[4] = word(rt, G[16] + 0xCu); if (static_cast<std::int32_t>(G[4]) >= 0) { call_here(rt, ctx, 0x08C7A9E0u); G[3] = 0xFFFFFFFFu; put(rt, G[16] + 0xCu, G[3]); } G[4] = G[16]; G[5] = 0u; G[6] = 0x568u; call_here(rt, ctx, 0x08B36018u); } G[18] = word(rt, frame.at(0x8u)); G[16] = word(rt, frame.at(0x0u)); G[19] = word(rt, frame.at(0xCu)); G[17] = word(rt, frame.at(0x4u)); }  } }
-// 0x08B11148: under the lock at 0x08D47468, scans the list at 0x08D47460. Each node's object answers a pair of words
-// through the virtual method at vtable+0x24. With `selector` zero the answer is the entry with the greatest second word
-// (ties: the greatest first word, both compared unsigned); with `selector` non-zero it is the first entry whose method at
-// vtable+0x1C answers non-zero and whose pair is not both zero, which ends the scan.
-void func_08B11148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}, {19, 0xCu}, {20, 0x10u}, {21, 0x14u}, {22, 0x18u}, {23, 0x1Cu}});
-    put(rt, frame.at(0x20u), G[31]);
-    const u32 selector = G[4];
-    ctx.gpr[22] = selector;
-    call_set(rt, ctx, 0x08B34888u, {0x08D47468u});
-    u32 best_first = 0u;
-    u32 best_second = 0u;
-    G[20] = best_first;
-    G[21] = best_second;
-    for (u32 node = word(rt, 0x08D47460u); node != 0u; node = word(rt, node + 8u)) {
-        const u32 object = word(rt, node);
-        ctx.gpr[18] = object;
-        ctx.gpr[19] = node;
-        const u32 method = word(rt, word(rt, object) + 0x24u);
-        call_set(rt, ctx, method, {object});
-        const u32 first = G[2];
-        const u32 second = G[3];
-        G[16] = first;
-        G[17] = second;
-        if (selector != 0u) {
-            const u32 accept = word(rt, word(rt, object) + 0x1Cu);
-            call_set(rt, ctx, accept, {object, selector});
-            if (G[2] != 0u && (first | second) != 0u) {
-                best_first = first;
-                best_second = second;
-                G[20] = best_first;
-                G[21] = best_second;
-                break;
-            }
-        } else if (best_second < second || (best_second == second && best_first < first)) {
-            best_first = first;
-            best_second = second;
-            G[20] = best_first;
-            G[21] = best_second;
-        }
-    }
-    G[20] = best_first;
-    G[21] = best_second;
-    call_set(rt, ctx, 0x08B34B24u, {0x08D47468u});
-    G[2] = best_first;
-    G[3] = best_second;
-}
 void func_08BF6E48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[21] = G[6]; G[20] = G[4] + 4u; G[19] = G[7]; G[18] = G[4]; G[22] = 1u; if (G[5] == 0u && G[6] != G[20]) { G[22] = 0u; G[4] = word(rt, G[7]); G[2] = word(rt, G[6] + 0x10u); G[16] = word(rt, G[4] - 0xCu); G[5] = G[2]; put(rt, frame.at(0u), G[16]); G[17] = word(rt, G[2] - 0xCu); G[2] = frame.at(4u); G[3] = G[17] < G[16] ? 1u : 0u; if (G[3] == 0u) G[2] = frame.at(0u); put(rt, frame.at(4u), G[17]); G[16] -= G[17]; G[6] = word(rt, G[2]); call_here(rt, ctx, 0x08B36170u); if (G[2] != 0u) G[16] = G[2]; if (static_cast<std::int32_t>(G[16]) < 0) G[22] = 1u; } G[4] = 0x18u; G[5] = 4u; call_here(rt, ctx, 0x08A5BC20u); G[16] = G[2] + 0x10u; G[17] = G[2]; G[5] = G[19]; G[4] = G[16]; if (G[16] != 0u) { call_here(rt, ctx, 0x08B88F44u); G[2] = word(rt, G[19] + 4u); G[4] = G[2]; put(rt, G[16] + 4u, G[2]); if (G[2] != 0u) call_here(rt, ctx, 0x08A5BA08u); } G[4] = G[22]; G[6] = G[21]; G[7] = G[20]; G[5] = G[17]; call_here(rt, ctx, 0x08B5F2B8u); G[3] = word(rt, G[18] + 0x14u); G[2] = G[17]; G[3] += 1u; put(rt, G[18] + 0x14u, G[3]); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[22] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } }
 // 0x08B6B238: log2 of the float in f12 in two steps: the exponent is split out of the bit pattern (a denormal is first
 // scaled by 2^25 with the constant at 0x08CB63FC) and 0x08B6AF7C gives the mantissa part; the answer is
@@ -394,7 +345,6 @@ void func_08927F9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT280(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_280::name, gt::ReturnKind::kind)
 // HOT280(0x08AEB3BCu, func_08AEB3BC, Word);  // no comparable synthetic case yet
-HOT280(0x08B11148u, func_08B11148, Word);
 // HOT280(0x08BF6E48u, func_08BF6E48, Word);  // no comparable synthetic case yet
 HOT280(0x08B6B238u, func_08B6B238, Float);
 HOT280(0x08C4C6A4u, func_08C4C6A4, Word);

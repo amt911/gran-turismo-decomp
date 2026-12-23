@@ -155,48 +155,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // word + 0x14 answers a 64-bit pair that func_08A83160 turns into the value object at frame +0 (with the a1 the
 // destroyed temporary's call left) for the target.
 
-// 0x08A3AC40(hole, argument, count, holder): with count > 0 the holder's object (a null one reported as 0x08CAD518)
-// answers its virtual slot 0x54 in f0, otherwise the value is 0.0. func_08A3A9D0 builds the value object at frame +0
-// (message 0x08CAD544) that func_08A3A4CC gets with f12 = the value; then it is destroyed.
-void func_08A3AC40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    // The saves are real memory writes, made before the holder is read (it may point into this frame).
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = argument;
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    ctx.fpr[20] = 0.0f;
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    if (signed_of(count) > 0) {
-        const u32 object = word(rt, holder);
-        ctx.gpr[16] = object;
-        ctx.gpr[4] = 0x08CAD518u;
-        if (object == 0u) call_keep(rt, ctx, kReportNull, {0x08CAD518u});
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
-        const GuestResult answer = call_indirect(rt, ctx, ctx.gpr[2], {object}, {});
-        ctx.gpr[2] = answer.v0;
-        ctx.gpr[3] = answer.v1;
-        ctx.fpr[0] = answer.f0;
-        ctx.fpr[20] = answer.f0;
-    }
-    call_keep(rt, ctx, 0x08A3A9D0u, {frame.at(0u), argument});
-    const u32 made = word(rt, frame.at(0u));
-    ctx.gpr[16] = made;
-    ctx.gpr[4] = 0x08CAD544u;
-    if (made == 0u) call_keep(rt, ctx, kReportNull, {0x08CAD544u});
-    ctx.fpr[12] = ctx.fpr[20];
-    call_keep(rt, ctx, 0x08A3A4CCu, {made}, {ctx.fpr[20]});
-    call_keep(rt, ctx, kDestroy, {frame.at(0u)});
-    ctx.gpr[31] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-}
-
 // The three scaler variants (0x08A738A8 signed half, 0x08A9661C signed byte, 0x08AB0788 unsigned half at a0 + 0x14):
 // the holder's number goes in f12, the other object's virtual `slot` (an integer, null reported as `message`) in f13
 // into func_08B67720, whose answer truncates toward zero into the word of the value object at frame +0.
@@ -273,4 +231,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p16::name, gt::ReturnKind::kind)
-NEW534(0x08A3AC40u, func_08A3AC40, Word);

@@ -267,51 +267,6 @@ void format_record(Runtime &rt, AllegrexContext &ctx, u32 frame_base) {
     ctx.gpr[2] = end;
 }
 
-// 0x08A39E64 (a0 = this, a1 = a byte buffer): 0x08B35F60(a1) answers the length. Up to 10 times: the room left is
-// 0x100 - word(this + 0x20); when the whole buffer fits it is copied into this + 0x14 under the lock at this + 0x124
-// (0x08C1B60C) and 0x08B2E2B8(0x4E20) finishes by a jump; otherwise 0x08B35DA0(room) takes that much room, 0x08B7C830
-// (copy, buffer, room) fills it, this + 0x14 gets it under the lock, 0x08B35254(copy) releases it, the buffer moves up and
-// the loop asks again after 0x08B2E2B8(0x4E20); the tenth round returns without asking. v0 is the last ask otherwise.
-void func_08A39E64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    u32 buffer = ctx.gpr[5];
-    ctx.gpr[20] = self;
-    ctx.gpr[19] = buffer;
-    ctx.gpr[21] = self + 0x124u;
-    ctx.gpr[23] = 0x100u;
-    ctx.gpr[22] = 0xAu;
-    u32 pending = call(rt, ctx, 0x08B35F60u, {buffer});
-    ctx.gpr[18] = pending;
-    for (;;) {
-        const u32 room = 0x100u - word(rt, self + 0x20u);
-        if (static_cast<s32>(room) > 0) {
-            if (static_cast<s32>(room) < static_cast<s32>(pending)) {
-                pending -= room;
-                ctx.gpr[18] = pending;
-                const u32 copy = call(rt, ctx, 0x08B35DA0u, {room});
-                ctx.gpr[16] = copy;
-                call(rt, ctx, 0x08B7C830u, {copy, buffer, room});
-                call(rt, ctx, 0x08B344E0u, {ctx.gpr[21]});
-                call(rt, ctx, 0x08C1B60Cu, {self + 0x14u, copy, room});
-                call(rt, ctx, 0x08B3457Cu, {ctx.gpr[21]});
-                call(rt, ctx, 0x08B35254u, {copy});
-                buffer += room;
-                ctx.gpr[19] = buffer;
-            } else {
-                call(rt, ctx, 0x08B344E0u, {ctx.gpr[21]});
-                call(rt, ctx, 0x08C1B60Cu, {self + 0x14u, buffer, pending});
-                call(rt, ctx, 0x08B3457Cu, {ctx.gpr[21]});
-                tail_call(ctx, 0x08B2E2B8u, {0x4E20u});
-                return;
-            }
-        }
-        call(rt, ctx, 0x08B2E2B8u, {0x4E20u});
-        ctx.gpr[22] -= 1u;
-        if (ctx.gpr[22] == 0u) return;
-    }
-}
-
 // 0x08ACECFC (a0 = this): the constructor of a large record. The vtable 0x08CD6B28 goes to word(this); 0x08B2EE10
 // (this + 4, 2, 0x300), 0x08B2EE10 (this + 0x18, 2, 0x303) and 0x08B2EDD4 (this + 0x2C, 0x08CB49D4) set three members up,
 // 0x08B0CC04(this + 0x40) another, the bytes +0x160 and +0x162 are cleared and 0x08B28DCC(this + 0x164) runs.
@@ -474,5 +429,4 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195_f1::name, gt::ReturnKind::kind)
-NEW195(0x08A39E64u, func_08A39E64, Word);
 NEW195(0x08ACECFCu, func_08ACECFC, Word);

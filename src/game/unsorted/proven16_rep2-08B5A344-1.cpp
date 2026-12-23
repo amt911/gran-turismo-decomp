@@ -118,69 +118,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 frame_base)
 }
 
 // --- the graphics library's state block set up (no arguments) ----------------------------------------------------------
-// 0x08B5A344: a flag at 0x08D6E0F0 and the block at 0x08D6CE00 cleared with 0x08B36018, the fields 0x400/density/table of
-// the display list filled, a loop writing 0xC0..0xCB as bytes 0xC0..0xCB of 0x08D6D048 (an index table at +0x3C of each
-// 4-byte word), four more commands (0x08C7AC00, 0x08C7AC40, 0x08C7AC30, 0x08C7AC50, 0x08C7AAB0, 0x08B84B5C, 0x08C7AC38),
-// and two buffers handed to 0x08B56B70 and 0x08B59C90 with the second one's word +0x2C rounded up to a multiple of 0x2000.
-void func_08B5A344(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kState = 0x08D6CE00u;
-    constexpr u32 kTable = 0x08D6D048u;
-    GuestFrame frame(ctx, 0x20u);
-    // The prologue's `sw $s1, 0x14($sp)`, `sw $s0, 0x10($sp)`, `sw $ra, 0x18($sp)`: the caller's values go to the frame.
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-    ctx.gpr[17] = 0x08D70000u;  // s1 = the relocated lui, s0 = state block: the callees see them
-    ctx.gpr[16] = kState;
-    rt.memory().store8(0x08D6E0F0u, 1u);  // the `sb` in the first jal's delay slot
-    call_set(rt, ctx, 0x08C7A9B0u, {0u, 0x4000u});
-    call_set(rt, ctx, 0x08B36018u, {ctx.gpr[16], 0u, 0x12F0u});
-    const float density = float_at(rt, 0x08CB620Cu);
-    put(rt, ctx.gpr[16] + 0x70u, 0x20u);
-    put(rt, ctx.gpr[16] + 0xC0u, 4u);
-    put_float(rt, ctx.gpr[16] + 0x13Cu, density);
-    put(rt, ctx.gpr[16] + 0x78u, 2u);
-    put(rt, ctx.gpr[16] + 0xF8u, 1u);
-    put(rt, ctx.gpr[16] + 0xFCu, 0u);
-    put(rt, ctx.gpr[16] + 0x64u, 0u);
-    put_float(rt, ctx.gpr[16] + 0xC4u, density);
-    put(rt, ctx.gpr[16] + 0x138u, 0u);
-    put(rt, ctx.gpr[16] + 0x74u, 0u);
-    for (u32 index = 0xC0u; index != 0xCCu; ++index) put(rt, kTable + (index - 0xC0u) * 4u, index << 24);
-    ctx.gpr[16] = ctx.gpr[17] - 0x3200u;  // `addiu $s0, $s1, 0x900` (relocated) after the loop
-    rt.memory().store8(ctx.gpr[16] + 0x25Du, static_cast<std::uint8_t>(-1));  // `addiu $v1, $zero, -1`
-    rt.memory().store8(ctx.gpr[16] + 0x255u, 1u);
-    put(rt, ctx.gpr[16] + 0x278u, 0u);
-    put(rt, ctx.gpr[16] + 0x27Cu, 0u);
-    put(rt, ctx.gpr[16] + 0x12E0u, 0u);
-    put(rt, ctx.gpr[16] + 0x12E4u, 0u);
-    call_set(rt, ctx, 0x08C7AC00u, {0u, 0x1E0u, 0x110u});
-    call_set(rt, ctx, 0x08C7AC40u, {0x08C95980u, 0u, 0xFFFFFFFFu, 0u});
-    call_set(rt, ctx, 0x08C7AC30u);
-    put(rt, ctx.gpr[16] + 0x2Cu, ctx.gpr[2]);
-    call_set(rt, ctx, 0x08C7AC50u);
-    put(rt, ctx.gpr[16] + 0x28u, ctx.gpr[2]);
-    put(rt, ctx.gpr[16] + 0x4Cu, 1u);  // the next jal's delay slot
-    call_set(rt, ctx, 0x08C7AAB0u, {ctx.gpr[16], 0x08CB5774u, 0x300u, 0u, 0u});
-    put(rt, ctx.gpr[16] + 0x20u, 0u);
-    put(rt, ctx.gpr[16] + 0x24u, 0u);  // the next jal's delay slot
-    call_set(rt, ctx, 0x08B84B5Cu, {0u, 0x08B5A330u, ctx.gpr[16]});
-    put(rt, frame.at(0u), 0x08B5A2F8u);
-    put(rt, frame.at(4u), ctx.gpr[16]);
-    put(rt, frame.at(8u), 0x08B5A314u);
-    put(rt, frame.at(0xCu), ctx.gpr[16]);
-    call_set(rt, ctx, 0x08C7AC38u, {frame.at(0u)});
-    put(rt, ctx.gpr[16] + 0x30u, ctx.gpr[2]);
-    call_set(rt, ctx, 0x08B56B70u, {0x08D6D0E0u});
-    s32 span = signed_of(word(rt, ctx.gpr[16] + 0x2Cu));
-    if (span < 0) span += 0x1FFFu;  // `slti` + `movn`
-    call_set(rt, ctx, 0x08B59C90u, {0x08D6DE70u, word(rt, ctx.gpr[16] + 0x28u), static_cast<u32>(span >> 13) - 1u});
-    // The epilogue reloads from the frame.
-    ctx.gpr[31] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // --- two sorted-list inserts of one 0x14-byte node (0x08BD0978, 0x08BE191C) --------------------------------------------
 // The list hangs at owner + 0x98 (a sentinel node whose word +0 is the first one); every node's word +8 points 0xC bytes
 // before its key. The arguments reach the compare helper func_08B36170 as (node's payload, the word the caller's a1 points
@@ -338,4 +275,3 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 } // namespace gt::game
 
 #define MAIN199(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_199_p16::name, gt::ReturnKind::kind)
-MAIN199(0x08B5A344u, func_08B5A344, Word);

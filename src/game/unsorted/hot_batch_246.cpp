@@ -248,58 +248,6 @@ void func_08ADA86C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08ADB03Cu, {target});
     ctx.gpr[2] = static_cast<u32>(count);
 }
-// Builds one command for the object in a0 from (a2, a3): vtable slot 0x34 is read twice (the halves), the object's 0x58 flag bit
-// shifted by a2 plus a null second half can skip everything (v0 = 1), and an object with the 0x56 bit set gets a 0xA marker
-// first. The command block is opcode 5 with a3 (and the second half << 5) or opcode 6 without it, and 08AE85E8 sends it.
-void func_08AE577C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(rt, ctx, frame, {{31, 0x54u}, {20, 0x50u}, {19, 0x4Cu}, {18, 0x48u}, {17, 0x44u}, {16, 0x40u}});
-    const u32 self = G[5];
-    const u32 index = G[6];
-    const unsigned bit = index & 31u;
-    u32 payload = G[7];
-    G[16] = self;
-    G[18] = index;
-    G[17] = payload;
-    G[4] = self;
-    G[2] = word(rt, self + 0x34u);
-    call_here(rt, ctx, G[2]);
-    const u32 first = G[2];
-    G[2] = word(rt, self + 0x34u);
-    G[4] = self;
-    call_here(rt, ctx, G[2]);
-    const u32 second = G[2];
-    if (second == 0u) payload = 0u;
-    G[17] = payload;
-    G[3] = payload == 0u ? 1u : 0u;
-    G[2] = sra(load16(self + 0x58u), bit) & 1u;
-    G[2] &= G[3];
-    if (G[2] != 0u) return;
-    if ((sra(load16(self + 0x56u), bit) & 1u) != 0u) {
-        put(rt, frame.at(0u), 0xAu);
-        put(rt, frame.at(4u), index);
-        G[5] = frame.at(0u);
-        G[4] = sext(load16(self + 0x1Au), 16);
-        call_here(rt, ctx, 0x08AE85E8u);
-    }
-    const u32 packed = (index << 24) | first;
-    if (payload != 0u) {
-        put(rt, frame.at(0u), 5u);
-        put(rt, frame.at(0xCu), second << 5);
-        put(rt, frame.at(8u), first);
-    } else {
-        put(rt, frame.at(0u), 6u);
-        put(rt, frame.at(8u), 0u);
-    }
-    put(rt, frame.at(4u), packed);
-    G[5] = frame.at(0u);
-    G[4] = sext(load16(self + 0x1Au), 16);
-    call_here(rt, ctx, 0x08AE85E8u);
-}
-// Walks the string 08AEA178 leaves in the frame buffer: bytes whose class byte in 0x08C96BD9 has bit 2, and '-', '+' and '.', are
-// skipped. The first other byte goes to 08AEA0F0(a2, buffer, a3) and an all-skipped string to 08B77BFC(buffer); both answers are
-// stored through a1 when it is not null. Returns 08AEA178's result.
-void func_08AEA27C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x28u), G[18]); G[18] = G[7]; G[7] = 0x08C91D1Cu; put(rt, frame.at(0x2Cu), G[19]); G[19] = G[6]; put(rt, frame.at(0x20u), G[16]); G[6] = 0x20u; G[16] = G[5]; put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x30u), G[31]); G[5] = frame.at(0u); call_here(rt, ctx, 0x08AEA178u); G[17] = G[2]; G[2] = load8(frame.at(0u)); G[3] = G[2]; if (G[2] == 0u) { if (G[16] != 0u) put(rt, G[16], G[18]); G[2] = G[17]; goto done; } G[2] = 0x08C90000u; G[6] = 0x08C96BD9u; G[5] = frame.at(0u); G[7] = 0x2Du; G[8] = 0x2Bu; G[9] = 0x2Eu; for (;;) { G[4] = sext(G[3], 8); G[3] = G[4] + G[6]; G[2] = load8(G[3]); G[2] &= 4u; G[5] += 1u; if (G[2] == 0u && G[4] != G[7] && G[4] != G[8] && G[4] != G[9]) { G[6] = G[18]; G[2] = G[17]; if (G[16] != 0u) { G[4] = G[19]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08AEA0F0u); put(rt, G[16], G[2]); G[2] = G[17]; } goto done; } G[2] = load8(G[5]); G[3] = G[2]; if (G[2] == 0u) break; } G[2] = G[17]; if (G[16] != 0u) { G[4] = frame.at(0u); call_here(rt, ctx, 0x08B77BFCu); put(rt, G[16], G[2]); G[2] = G[17]; } done: G[19] = word(rt, frame.at(0x2Cu)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); } } }
 // Clears the entry array at +4 (a0+0x10 entries): every non-null node and its +0xC chain get the tag 0x08CDA8F8 at +0, their +4
 // owner released by one (its vtable slot 4 runs when the count hits zero) and the node freed by 08B64654. The array itself then
 // goes through 08B61FC0 and both the count and the pointer are cleared.
@@ -444,8 +392,6 @@ HOT246(0x08A3650Cu, func_08A3650C, Word);
 // HOT246(0x08A5FFE8u, func_08A5FFE8, Word);  // no comparable synthetic case yet
 HOT246(0x08A9B1C4u, func_08A9B1C4, Word);
 HOT246(0x08ADA86Cu, func_08ADA86C, Word);
-HOT246(0x08AE577Cu, func_08AE577C, Word);
-HOT246(0x08AEA27Cu, func_08AEA27C, Word);
 HOT246(0x08B3846Cu, func_08B3846C, Word);
 HOT246(0x08B435E0u, func_08B435E0, Word);
 HOT246(0x08BEF228u, func_08BEF228, Word);

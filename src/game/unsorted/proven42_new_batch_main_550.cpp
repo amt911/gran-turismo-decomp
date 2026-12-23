@@ -179,53 +179,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // (0x08A98C1C(sp + 0xC, 2), elements at word(sp + 0xC) + 0x14) takes 0x088A60A8(object) then 0x088A60C8(object) as
 // strings (0x08A85B1C, 0x08A5BAD8). The array is assigned to a0 and both temporaries are released.
 
-// 0x0885CA48 (a0 = a holder, a1 = an index): the record at word(word(a0)) + 392 * index (95 * 8 = 7 * 56), whose id at
-// +0x1C must not be -1, offers its two entries (0x0885D56C(record, index), index 0 and 1) to
-// 0x08860FF8(word(a0 + 4), id, count, answer) while they answer, counting up. When fewer than two did, two more
-// (0x0885DA7C) are offered the same way and the accepted ones stored with 0x0885D8CC(record, count, index). v0 = -1 for
-// a record without id, 0 when both rounds were full, else the last call's answer.
-void func_0885CA48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[21] = self;  // s5
-    const u32 record = word(rt, word(rt, self)) + index * 392u;  // s3
-    ctx.gpr[19] = record;
-    const u32 id = word(rt, record + 0x1Cu);  // s4
-    ctx.gpr[20] = id;
-    ctx.gpr[16] = 0u;  // s0
-    ctx.gpr[22] = 2u;  // s6
-    if (id == 0xFFFFFFFFu) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    u32 count = 0u;  // s1
-    do {
-        const u32 answer = call_set(rt, ctx, 0x0885D56Cu, {record, ctx.gpr[16]});
-        ++ctx.gpr[16];
-        if (answer != 0u) {
-            call_set(rt, ctx, 0x08860FF8u, {word(rt, self + 4u), id, count, answer});
-            ++count;
-        }
-    } while (ctx.gpr[16] != ctx.gpr[22]);
-    if (count >= 2u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[16] = 0u;  // s0
-    ctx.gpr[18] = 2u;  // s2
-    do {
-        const u32 answer = call_set(rt, ctx, 0x0885DA7Cu, {record, ctx.gpr[16]});
-        if (answer != 0u) {
-            call_set(rt, ctx, 0x08860FF8u, {word(rt, self + 4u), id, count, answer});
-            call_set(rt, ctx, 0x0885D8CCu, {record, count, ctx.gpr[16]});
-            ++count;  // the delay slot of the call above
-        }
-        ++ctx.gpr[16];
-    } while (ctx.gpr[16] != ctx.gpr[18]);
-}
-
 // 0x08890E8C (a0 = passed to 0x08890CC8, a1 = a source object, a2 = a flag byte): 0x0888F548(a0) answers the block that
 // the flag byte (wsbw), the word at a1 + 0x38, the pair of 0x08B2DEE4 and four 8-byte entries (0x088DF13C's words +0x70 /
 // +0x7C, 0x088DA1C8's halfword) are byte-swapped into; the block's word +0x6C comes from 0x088CEF68(word(a1 + 0x628))
@@ -242,4 +195,3 @@ void func_0885CA48(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p42::name, gt::ReturnKind::kind)
-NEWMAIN550(0x0885CA48u, func_0885CA48, Word);

@@ -237,54 +237,6 @@ void compare_members(Runtime &rt, AllegrexContext &ctx, unsigned flag_kind) {
     }
 }
 
-// 0x08A6DA50 has its own body (compare_members is shared with 0x08A6DD60 / 0x08B54..., and its argument lists differ
-// from this function's): every call passes the argument registers the asm holds at that call. The flag is the signed
-// difference > 0 (`slt a1, zero, s0`), and 0x08A5B9EC is the only call whose a1 the caller does not set: it gets what
-// the previous callee left there (GuestResult.a1), from 0x08A97A6C or 0x08A5BAD8 depending on the path.
-void func_08A6DA50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 pair = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[19] = pair;
-    ctx.gpr[18] = frame.at(8u);
-    ctx.gpr[17] = self;
-    const u32 member = word(rt, ctx.gpr[7]);
-    ctx.gpr[16] = member;
-    if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-    call_indirect(rt, ctx, word(rt, word(rt, member) + 0xCu), {frame.at(4u), member, ctx.gpr[6], ctx.gpr[7]});
-    const u32 left = word(rt, frame.at(4u));
-    const u32 own = word(rt, self + 0x14u);
-    const u32 lhead = word(rt, own - 0xCu);
-    ctx.gpr[16] = lhead;
-    put(rt, frame.at(0xCu), lhead);
-    const u32 rhead = word(rt, left - 0xCu);
-    ctx.gpr[17] = rhead;
-    // movz a3, sp+0xC, (rhead < lhead): a3 = sp+0xC when rhead >= lhead, else it stays sp+0x10.
-    const u32 low = (rhead < lhead) ? frame.at(0x10u) : frame.at(0xCu);
-    put(rt, frame.at(0x10u), rhead);
-    u32 difference = lhead - rhead;
-    const u32 answer = call(rt, ctx, 0x08B36170u, {own, left, word(rt, low), low}).v0;
-    if (answer != 0u) difference = answer;
-    const u32 flag = (static_cast<s32>(difference) > 0) ? 1u : 0u;
-    ctx.gpr[18] = frame.at(8u);
-    // The release at 0x08A5B9EC sets no a1: it gets what the previous callee left there.
-    u32 release_a1 = call(rt, ctx, 0x08A97A6Cu, {frame.at(8u), flag, ctx.gpr[6], low}).a1;
-    if (ctx.gpr[19] != frame.at(8u)) {
-        release_a1 = call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[19], word(rt, frame.at(8u))}).a1;
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u), release_a1});
-    const u32 header = word(rt, frame.at(4u));
-    ctx.gpr[16] = header - 0xCu;
-    ctx.gpr[2] = 0x08D74FD0u;
-    ctx.gpr[3] = header;
-    if (header - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu, ctx.gpr[6]}).v0;
-        if (static_cast<s32>(released) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {header - 0xCu, frame.at(0u), ctx.gpr[6]});
-    }
-}
-
 // 0x08AC800C (a0 = this, a1 = name, a2 = a flag byte, f12/f13/f14 = three floats): when a1 is null, v0 = 0.
 // Otherwise 0x08B344E0 / 0x08B3457C guard the region, 0x08B2B7D8 takes a shared object (0x08AC71B4 readies it),
 // a 0x34-byte object comes from 0x08B2B5E0 and is initialized with the name and three floats (0x08B7C830,
@@ -652,4 +604,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p23::name, gt::ReturnKind::kind)
-NEW17(0x08A6DA50u, func_08A6DA50, Word);

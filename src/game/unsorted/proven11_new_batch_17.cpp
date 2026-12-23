@@ -373,40 +373,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 
 
 // --- 0x08C0C414 and 0x08C10A58 ---
-// (a0 = this, a1 = a tag, a2 = a pointer to an object holder, t0 = an argument) 0x08AA2A30(t0) answers a value;
-// two Itanium-ABI pointer-to-member calls run on the holder's object (the members at this + 0x18 / + 0x14 and
-// this + 0x20 / + 0x1C), the second one with the first answer as its second argument. The answer then goes through
-// a pair-building call and a second call, releasing the locals. v0 = the last release's result.
-void func_08C0C414(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 tag = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = tag;
-    ctx.gpr[20] = ctx.gpr[6];
-    ctx.gpr[19] = call(rt, ctx, 0x08AA2A30u, {ctx.gpr[8], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]}).v0;
-    const u32 object = word(rt, ctx.gpr[20]);
-    ctx.gpr[16] = object;
-    const u32 member0 = word(rt, self + 0x18u);
-    const u32 adjust0 = word(rt, self + 0x14u);
-    u32 this_pointer = 0u;
-    const u32 target0 = member_target(rt, object, member0, adjust0, this_pointer);
-    call_indirect(rt, ctx, target0, {this_pointer, member0, adjust0, target0});
-    const u32 result0 = ctx.gpr[2];
-    const u32 member1 = word(rt, self + 0x20u);
-    const u32 adjust1 = word(rt, self + 0x1Cu);
-    const u32 target1 = member_target(rt, result0, member1, adjust1, this_pointer);
-    const u32 result1 = call_indirect(rt, ctx, target1, {this_pointer, ctx.gpr[19], adjust0, target0});
-    const u32 local = frame.at(4u);
-    ctx.gpr[16] = local;
-    call(rt, ctx, 0x089FA280u, {local, result1, self});
-    call(rt, ctx, 0x08C0C384u, {frame.at(0u), local, self});
-    if (ctx.gpr[18] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(0u)), self});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u), self});
-    call(rt, ctx, 0x089F9B74u, {local, result1, self});
-}
-
 // 0x08C10A58: the same two pointer-to-member calls; the answer's word +0x10 goes into a 0x20-byte local, 0x08BEFE64
 // builds a value from it and the pair local, and the two locals are released.
 
@@ -634,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p11::name, gt::ReturnKind::kind)
-NEW17(0x08C0C414u, func_08C0C414, Word);

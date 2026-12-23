@@ -136,30 +136,6 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 // 0x08A4449C (a0 = self, a1 / a2 = words, a3 = a byte): 0x08A76ACC(self, a1, a2, a3); vtable 0x08CBE340;
 // self+0x1C = a3 & 0xFF, +0x14 = a1, +0x18 = a2.
 
-// 0x08A584B8 (a0 = self, a1 = argument): block = allocate(0x20, 4); 0x08A58394(block, a1); local = block (s0 is taken
-// in the constructor's delay slot, so the constructor's result is not used); 0x08A76AB4(self, &local).
-void func_08A584B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    // s0 / s1 / s2 / ra at sp+0x10 / 0x14 / 0x18 / 0x1C; the callees see s2 = self, s1 = argument, then s0 = block.
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    ctx.gpr[18] = self;
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = argument;
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x20u, 4u});
-    ctx.gpr[16] = block;
-    call(rt, ctx, 0x08A58394u, {block, argument});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08A76AB4u, {self, frame.at(0u)});
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x08A87E8C (a0 = self, f12 = float): block = allocate(0x18, 4); object = 0x08A87708(block, f12); local = object;
 // 0x08A76AB4(self, &local).
 
@@ -176,4 +152,3 @@ void func_08A584B8(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p13::name, gt::ReturnKind::kind)
-NEWM1616(0x08A584B8u, func_08A584B8, Word);

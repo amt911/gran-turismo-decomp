@@ -1701,9 +1701,6 @@ void func_08ABD724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = low;
     ctx.gpr[3] = high;
 }
-// 0x08ACBC10 (a0 = the object): region = object + 0xA8. Calls 0x08B34888(region); while the byte at +0xA4 is nonzero calls
-// 0x08B34B2C(region). Then calls the object's vtable +0x20 method with the object, and tail-calls 0x08B34B24(region).
-void func_08ACBC10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0xA8u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B34888u); G[2] = load8(G[16] + 0xA4u); while (G[2] != 0u) { G[4] = G[17]; call_here(rt, ctx, 0x08B34B2Cu); G[2] = load8(G[16] + 0xA4u); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x20u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B34B24u); }
 // 0x08AD5834 (a0 = the object): for each of 32 words at +0x84, in order: when the word is not negative, calls 0x08ADBA04(word) and then
 // stores -1 in it. v0 is the last word read (or the callee's v0 after its call).
 void func_08AD5834(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1769,29 +1766,6 @@ void func_08AE0CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[5] = 0u;
     if (inner == 0u) return;
     call_here(rt, ctx, 0x08AD9A04u);
-}
-// 0x08AE0F64 (a0 = a table of words, a1 = its count, a2 = an argument, f12 = a float): for each of the count entries in order, calls
-// 0x08AE0EB0(entry, a2, f12, 0). The float is kept in f20 across the calls.
-void func_08AE0F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = G[4];
-    const u32 count = G[5];
-    const u32 argument = G[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}, {52u, 0x10u}});
-    G[18] = argument;
-    ctx.fpr[20] = ctx.fpr[12];
-    if (static_cast<s32>(count) <= 0) return;
-    G[17] = table;
-    G[16] = count;
-    do {
-        G[4] = word(rt, G[17]);
-        G[5] = G[18];
-        ctx.fpr[12] = ctx.fpr[20];
-        G[6] = 0u;
-        G[16] -= 1u;
-        call_here(rt, ctx, 0x08AE0EB0u);
-        G[17] += 4u;
-    } while (G[16] != 0u);
 }
 // 0x08AEEE50 (a0 = an object, a1 and a2 = two arguments): calls 0x08AEEEF4 with its arguments unchanged, then 0x08AEED10(object, 1,
 // a1, a2, 0, 0, 0), then 0x08AEEFD4(object, 1). Returns the v0 of the last call.
@@ -2262,9 +2236,6 @@ void func_08BAC3C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         slot += 0x20u;
     } while (end != slot);
 }
-// 0x08BBA77C (a0 = first 0x20-byte slot, a1 = one past the last slot, a2 = a 0x20-byte source): copies the source's eight words into every
-// slot from a0 up to (not including) a1. v1 = the source's first word and v0 = its last word afterwards.
-void func_08BBA77C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[13] = G[5]; G[11] = G[6]; if (G[5] != G[4]) { G[10] = G[4]; G[12] = G[4]; do { G[3] = word(rt, G[11]); G[4] = word(rt, G[11] + 4u); G[5] = word(rt, G[11] + 8u); G[6] = word(rt, G[11] + 0xCu); G[7] = word(rt, G[11] + 0x10u); G[8] = word(rt, G[11] + 0x14u); G[9] = word(rt, G[11] + 0x18u); G[2] = word(rt, G[11] + 0x1Cu); put(rt, G[10], G[3]); put(rt, G[10] + 0x1Cu, G[2]); put(rt, G[10] + 4u, G[4]); put(rt, G[10] + 8u, G[5]); put(rt, G[10] + 0xCu, G[6]); put(rt, G[10] + 0x10u, G[7]); put(rt, G[10] + 0x14u, G[8]); put(rt, G[10] + 0x18u, G[9]); G[10] = G[12] + 0x20u; G[12] = G[10]; } while (G[13] != G[10]); } }
 // 0x08C49E50 (a0 = the first 0x54-byte record, a1 = one past the last, a2 = the first destination record): for each record from a0 up to a1,
 // its 0x54 bytes (five 16-byte blocks, then one word) are copied to the destination when that is not null; both advance by 0x54.
 // v0 = the last destination pointer.
@@ -2517,11 +2488,9 @@ HOT191(0x08A50634u, func_08A50634, Word);
 HOT191(0x08A76D00u, func_08A76D00, Word);
 HOT191(0x08AB370Cu, func_08AB370C, Word);
 HOT191(0x08ABD724u, func_08ABD724, DoubleWord);
-HOT191(0x08ACBC10u, func_08ACBC10, Word);
 HOT191(0x08AD5834u, func_08AD5834, Word);
 HOT191(0x08AD98F0u, func_08AD98F0, Word);
 HOT191(0x08AE0CD8u, func_08AE0CD8, Word);
-HOT191(0x08AE0F64u, func_08AE0F64, Word);
 // HOT191(0x08AEEE50u, func_08AEEE50, Word);  // no comparable synthetic case yet
 // HOT191(0x08AF0910u, func_08AF0910, Word);  // no comparable synthetic case yet
 // HOT191(0x08AF4294u, func_08AF4294, Word);  // no comparable synthetic case yet
@@ -2552,7 +2521,6 @@ HOT191(0x08B88374u, func_08B88374, Word);
 HOT191(0x08B92A3Cu, func_08B92A3C, Word);
 HOT191(0x08BA6000u, func_08BA6000, Word);
 HOT191(0x08BAC3C0u, func_08BAC3C0, Word);
-HOT191(0x08BBA77Cu, func_08BBA77C, Word);
 HOT191(0x08C49E50u, func_08C49E50, Word);
 HOT191(0x08C4F62Cu, func_08C4F62C, Word);
 // HOT191(0x08C66D44u, func_08C66D44, DoubleWord);  // no comparable synthetic case yet

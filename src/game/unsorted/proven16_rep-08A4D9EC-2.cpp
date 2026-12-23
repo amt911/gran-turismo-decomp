@@ -118,39 +118,6 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 // 0x08A18F74 (a0 = self, a1 = argument): block = 0x08A7BCC0(a1); 0x08A5D5A0(self, block); vtable 0x08CD0618; then
 // 0x089BAC3C(self+0x14, &local) with local = a1.
 
-// 0x08A4D9EC (a0 = object, a1 / a2 = float outputs, a3 = argument): t0 = 1; 0x08A4D79C(object, a3, 0, 0, t0); then the
-// object's floats at +0x34 / +0x38 are stored at *a1 / *a2.
-void func_08A4D9EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 out_x = ctx.gpr[5];
-    const u32 out_y = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    const u32 return_address = ctx.gpr[31];
-    GuestFrame frame(ctx, 0x10u);
-    // Prologue spills: the caller's s2, s1, s0 and ra. They stay in the frame at exit.
-    put(rt, frame.at(0x8u), ctx.gpr[18]);
-    put(rt, frame.at(0x4u), ctx.gpr[17]);
-    put(rt, frame.at(0x0u), ctx.gpr[16]);
-    put(rt, frame.at(0xCu), return_address);
-    // The callee runs with the arguments held in s0..s2 and may spill them.
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = out_x;
-    ctx.gpr[18] = out_y;
-    ctx.gpr[8] = 1u;
-    call(rt, ctx, 0x08A4D79Cu, {object, argument, 0u, 0u});
-    // Load, store, load, store: an output may alias the object's second float. The floats stay in f0 / f1.
-    const float x = float_at(rt, object + 0x34u);
-    put_float(rt, out_x, x);
-    const float y = float_at(rt, object + 0x38u);
-    put_float(rt, out_y, y);
-    ctx.fpr[0] = x;
-    ctx.fpr[1] = y;
-    ctx.gpr[31] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(0x8u));
-    ctx.gpr[17] = word(rt, frame.at(0x4u));
-    ctx.gpr[16] = word(rt, frame.at(0x0u));
-}
-
 // 0x08ADFA70 (f12 = float, a0 = first, a1..t3 spilled to sp+0x424..0x43C): 0x08B373EC(sp, a0, sp+0x424);
 // then 0x08ADF94C(sp, 0) with f12 = the saved float. v0 is the second call's.
 
@@ -185,4 +152,3 @@ void func_08A4D9EC(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p16::name, gt::ReturnKind::kind)
-NEWM1616(0x08A4D9ECu, func_08A4D9EC, Word);

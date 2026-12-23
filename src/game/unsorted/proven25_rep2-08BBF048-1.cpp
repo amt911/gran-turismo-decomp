@@ -168,51 +168,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 // 0x08BBEC68(begin, end, out) → out advanced past the last copy: each 16-byte record of [begin, end) is placed by
 // func_08B9432C(out, record) and its words +0xC, +4, +8 copied; out = 0 skips the copy but still counts the record.
 
-// 0x08BBF048(begin, end, out) → out advanced past the last copy: the template of 0x08BBEC68, with the prologue's stores
-// and s0-s3 kept as the original keeps them (func_08B9432C spills s0 and s1, so their values reach memory).
-void func_08BBF048(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    const u32 saved_s3 = ctx.gpr[19];
-    put(rt, frame.at(0xCu), saved_s3);
-    ctx.gpr[19] = ctx.gpr[5]; // end
-    put(rt, frame.at(4u), saved_s1);
-    ctx.gpr[17] = ctx.gpr[4]; // source
-    put(rt, frame.at(0u), saved_s0);
-    ctx.gpr[16] = ctx.gpr[6]; // out
-    put(rt, frame.at(0x10u), ctx.gpr[31]);
-    put(rt, frame.at(8u), saved_s2);
-    if (ctx.gpr[4] != ctx.gpr[5]) {
-        ctx.gpr[18] = ctx.gpr[4]; // next
-        do {
-            const u32 out = ctx.gpr[16];
-            const u32 source = ctx.gpr[17];
-            ctx.gpr[4] = out;
-            ctx.gpr[5] = source;
-            ctx.gpr[18] += 0x10u;
-            if (out != 0u) {
-                call(rt, ctx, 0x08B9432Cu, {out, source});
-                ctx.gpr[2] = word(rt, ctx.gpr[17] + 0xCu);
-                ctx.gpr[3] = word(rt, ctx.gpr[17] + 4u);
-                ctx.gpr[4] = word(rt, ctx.gpr[17] + 8u);
-                put(rt, ctx.gpr[16] + 0xCu, ctx.gpr[2]);
-                put(rt, ctx.gpr[16] + 4u, ctx.gpr[3]);
-                put(rt, ctx.gpr[16] + 8u, ctx.gpr[4]);
-            }
-            ctx.gpr[17] = ctx.gpr[18];
-            ctx.gpr[16] += 0x10u;
-        } while (ctx.gpr[18] != ctx.gpr[19]);
-    }
-    ctx.gpr[2] = ctx.gpr[16];
-    ctx.gpr[31] = word(rt, frame.at(0x10u));
-    ctx.gpr[19] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(8u));
-    ctx.gpr[17] = word(rt, frame.at(4u));
-    ctx.gpr[16] = word(rt, frame.at(0u));
-}
-
 // 0x0882FB48: the one member of the insert family that converts before it destroys the temporary — 0x0885EDF8's record
 // is read at +0x5BA (a byte) and func_08A97A6C builds the value at frame+0 from it.
 
@@ -244,4 +199,3 @@ void func_08BBF048(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p25::name, gt::ReturnKind::kind)
-NEW532(0x08BBF048u, func_08BBF048, Word);

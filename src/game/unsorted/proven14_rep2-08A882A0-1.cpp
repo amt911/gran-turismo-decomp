@@ -382,52 +382,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // 0x08B6683C / 0x08B6F300 and 0x08A83160(frame, ..., result) builds a frame string that is copied to the slot and released;
 // the object (null asserts with 0x08CB168C) supplies the second operand through its vtable slot 0x40.
 
-// 0x08A882A0 (a0 = a descriptor with a float at +0x14, a1 = a result slot, a3 = pointer to an object): the object (null asserts with
-// 0x08CB195C) is asked twice through its vtable slot 0x54; the second answer (float) and the descriptor's float go to
-// 0x08B6728C and its result to 0x08A87EEC(frame), whose string is copied to the slot (unless it is the slot) and released.
-void func_08A882A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 descriptor = ctx.gpr[4];
-    const u32 slot = ctx.gpr[5];
-    const u32 object_pointer = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    // The saved registers are written as the prologue orders them: the object pointer may point into this frame, so the
-    // two loads of the object see these words.
-    put(rt, frame.at(0x10), ctx.gpr[16]);
-    u32 object = word(rt, object_pointer);
-    put(rt, frame.at(0x18), ctx.gpr[18]);
-    put(rt, frame.at(0x1C), ctx.gpr[19]);
-    put(rt, frame.at(0x14), ctx.gpr[17]);
-    put(rt, frame.at(0x20), ctx.gpr[31]);
-    put(rt, frame.at(0x30), std::bit_cast<u32>(ctx.fpr[20]));
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = object_pointer;
-    ctx.gpr[18] = descriptor;
-    ctx.gpr[19] = slot;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB195Cu});
-    // The first virtual call holds the table in v0 and the target in v1 (the second one the other way round).
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x54u);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = target;
-    call_full(rt, ctx, target, {object});
-    object = word(rt, object_pointer);
-    ctx.gpr[16] = object;
-    const float seed = float_at(rt, descriptor + 0x14u);
-    ctx.fpr[20] = seed;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB195Cu});
-    const float asked = call_virtual(rt, ctx, object, 0x54u, {object}).f0;
-    const float scaled = call_full(rt, ctx, 0x08B6728Cu, {}, {seed, asked}).f0;
-    call_full(rt, ctx, 0x08A87EECu, {frame.at(0)}, {scaled});
-    if (slot != frame.at(0)) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-    ctx.gpr[31] = word(rt, frame.at(0x20));
-    ctx.gpr[19] = word(rt, frame.at(0x1C));
-    ctx.gpr[18] = word(rt, frame.at(0x18));
-    ctx.gpr[17] = word(rt, frame.at(0x14));
-    ctx.gpr[16] = word(rt, frame.at(0x10));
-    ctx.fpr[20] = float_at(rt, frame.at(0x30));
-}
-
 // 0x08B17924: creates two global handles once. 0x08D62B40 from the record {0x08B17444, 0x08D6112C, 0, 0x2800} through
 // 0x08B2E314(3, 2) / 0x08B2E134 / 0x08B1B92C, then 0x08D62B3C from {0x08B174C8, 0x08D6112C} through 0x08B2E314(3, -1) / 0x08B2E134 /
 // 0x08B1B96C. v0 is the second handle.
@@ -481,4 +435,3 @@ void func_08A882A0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p14::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08A882A0u, func_08A882A0, Word);

@@ -317,54 +317,6 @@ void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
 // own null and end checks); the vtable word 0x08CC6130 is stored at ten offsets, 0x08925F98(this) runs and
 // 0x08B64654(this) is the tail.
 
-// 0x08BE5CB8 (a0 = this, a1 = destination records, a2 = source records): (a2 - a0[1]) / -0x40 records of 0x40
-// bytes are copied field by field after the two 0x10-byte blocks at +0x20 / +0x30 (0x089FB570); 0x08BE5988 then
-// finishes the run with the end pointer a0[1], the source array is shifted back by the copied byte count & ~0x3F
-// and v0 = the destination pointer.
-void func_08BE5CB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 entry_a3 = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[23] = self + 4u;
-    ctx.gpr[22] = source;
-    ctx.gpr[21] = destination;
-    ctx.gpr[20] = self;
-    ctx.gpr[19] = static_cast<u32>(static_cast<s32>(word(rt, self + 4u) - source) >> 6);
-    u32 from = source;
-    u32 to = destination;
-    if (static_cast<s32>(ctx.gpr[19]) > 0) {
-        ctx.gpr[17] = destination;
-        ctx.gpr[16] = source;
-        ctx.gpr[18] = 0u;
-        for (;;) {
-            // The asm reads every source field before its first store (a0-a3 of the calls are the asm's:
-            // a2 = the entry a2, a3 = the entry a3).
-            const u32 link = word(rt, from + 8u);
-            float fields[5];
-            for (u32 i = 0u; i != 5u; ++i) fields[i] = float_at(rt, from + 0xCu + i * 4u);
-            const u32 next = word(rt, from + 4u);
-            put(rt, to + 8u, link);
-            for (u32 i = 0u; i != 5u; ++i) put_float(rt, to + 0xCu + i * 4u, fields[i]);
-            put(rt, to + 4u, next);
-            call(rt, ctx, 0x089FB570u, {to + 0x20u, from + 0x20u, source, entry_a3});
-            call(rt, ctx, 0x089FB570u, {to + 0x30u, from + 0x30u, source, entry_a3});
-            from += 0x40u;
-            to += 0x40u;
-            ctx.gpr[18] += 1u;
-            if (ctx.gpr[19] != ctx.gpr[18]) continue;
-            break;
-        }
-        ctx.gpr[17] = to;
-    }
-    call(rt, ctx, 0x08BE5988u, {to, word(rt, self + 4u), frame.at(0u), entry_a3});
-    const u32 removed = (source - destination) & ~((1u << 6u) - 1u);
-    put(rt, self + 4u, word(rt, self + 4u) - removed);
-    ctx.gpr[2] = destination;
-}
-
 // 0x08BD32F8 (a0 = destination state, a1 = first halfword, a2 = end halfword, a3 = a 5-word record): for every
 // halfword of a1..a2 (2 bytes each), 0x089063A8 tests the code against the record's third word and flags; when it
 // matches, 0x08BD32A8 looks the code up, the float at the record's third word + 0x30 + 48 * code + 4 is read
@@ -648,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_f1::name, gt::ReturnKind::kind)
-NEW17(0x08BE5CB8u, func_08BE5CB8, Word);

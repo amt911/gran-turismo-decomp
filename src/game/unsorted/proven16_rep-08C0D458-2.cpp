@@ -51,64 +51,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // 0x08BEDF34 (a0 = sentinel, a1 = an argument, a2 = another): walks the circular list at *(a0) (nodes followed at
 // +0) until it comes back to a0, and for every node whose +8 matches, allocates and copies it, then unlinks it.
 
-// 0x08C0D458 (a0 = container, a1 = position, a2 = source record): inserts a 0x40-byte record before `position`,
-// growing through 0x08C0D100 when the range is empty or the position is not the tail; v0 = the slot address.
-void func_08C0D458(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    // The original keeps self / source / tail / index in s1 / s2 / s0 / s3: the callees save them on their stacks.
-    put(rt, sp + 0xCu, ctx.gpr[19]);
-    put(rt, sp + 0x8u, ctx.gpr[18]);
-    put(rt, sp + 0x4u, ctx.gpr[17]);
-    put(rt, sp + 0x10u, ctx.gpr[31]);
-    put(rt, sp, ctx.gpr[16]);
-    ctx.gpr[18] = source;
-    ctx.gpr[17] = self;
-    u32 begin = word(rt, self);
-    u32 tail = word(rt, self + 4u);
-    const u32 end = word(rt, self + 8u);
-    const s32 index = static_cast<s32>(position - begin) >> 6;
-    ctx.gpr[16] = tail;
-    ctx.gpr[19] = static_cast<u32>(index);
-    if (tail == end || tail != position) {
-        call(rt, ctx, 0x08C0D100u, {self, position, source});
-        begin = word(rt, self);
-    } else {
-        if (tail != 0u) {
-            // The asm loads every source field before its first store (source and destination may overlap).
-            const u32 src4 = word(rt, source + 4u);
-            const u32 src8 = word(rt, source + 8u);
-            const float src_c = float_at(rt, source + 0xCu);
-            const float src_10 = float_at(rt, source + 0x10u);
-            const float src_14 = float_at(rt, source + 0x14u);
-            const float src_18 = float_at(rt, source + 0x18u);
-            const float src_1c = float_at(rt, source + 0x1Cu);
-            put(rt, tail + 4u, src4);
-            put(rt, tail + 8u, src8);
-            put_float(rt, tail + 0xCu, src_c);
-            put_float(rt, tail + 0x10u, src_10);
-            put_float(rt, tail + 0x14u, src_14);
-            put_float(rt, tail + 0x18u, src_18);
-            put_float(rt, tail + 0x1Cu, src_1c);
-            put(rt, tail, 0x08CCFC90u);
-            call(rt, ctx, 0x089FA280u, {tail + 0x20u, source + 0x20u});
-            call(rt, ctx, 0x089FA280u, {tail + 0x30u, source + 0x30u});
-            tail = word(rt, self + 4u);
-            begin = word(rt, self);
-        }
-        put(rt, self + 4u, tail + 0x40u);
-    }
-    ctx.gpr[2] = begin + (static_cast<u32>(index) << 6);
-    ctx.gpr[31] = word(rt, sp + 0x10u);
-    ctx.gpr[19] = word(rt, sp + 0xCu);
-    ctx.gpr[18] = word(rt, sp + 0x8u);
-    ctx.gpr[17] = word(rt, sp + 0x4u);
-    ctx.gpr[16] = word(rt, sp);
-}
-
 // 0x08C20910 (a0 = object, a1 = list): for every pair in the object's +8 count, stores two words of the list into
 // whatever the temporary at sp holds through its virtual slot 0xA0.
 
@@ -204,6 +146,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p16::name, gt::ReturnKind::kind)
-NEW541(0x08C0D458u, func_08C0D458, Word);
 } // namespace new_batch_main_541_p16
 } // namespace gt::game

@@ -532,36 +532,6 @@ void func_08C465EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = out + 4u;
 }
 
-// func_08B52730(this): six words this[0], [4], [8], [0xC], [0x10], [0x14] and [0x18] get their top byte replaced by a tag (0x54, 0x55, 0x58, 0x56, 0x57, 0x5B and 0x0B for the last one) and are written back in
-// the order [0x18], [0], [4], [8], [0xC], [0x10], [0x14]. v0 = the new [0x18], v1 = the new [0], a1 / a2 / a3 / t0 / t1 the other new words.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08B52730(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t w18 = word(rt, self + 0x18u), w0 = word(rt, self), w4 = word(rt, self + 4u), w8 = word(rt, self + 8u);
-    const std::uint32_t wc = word(rt, self + 0xCu), w10 = word(rt, self + 0x10u), w14 = word(rt, self + 0x14u);
-    constexpr std::uint32_t kLow = 0x00FFFFFFu;
-    ctx.gpr[10] = w0;
-    ctx.gpr[11] = w4;
-    ctx.gpr[12] = w8;
-    ctx.gpr[13] = wc;
-    ctx.gpr[14] = w10;
-    ctx.gpr[15] = w14;
-    ctx.gpr[2] = 0x0B000000u | (w18 & kLow);
-    ctx.gpr[3] = 0x54000000u | (w0 & kLow);
-    ctx.gpr[5] = 0x55000000u | (w4 & kLow);
-    ctx.gpr[6] = 0x58000000u | (w8 & kLow);
-    ctx.gpr[7] = 0x56000000u | (wc & kLow);
-    ctx.gpr[8] = 0x57000000u | (w10 & kLow);
-    ctx.gpr[9] = 0x5B000000u | (w14 & kLow);
-    put(rt, self + 0x18u, ctx.gpr[2]);
-    put(rt, self, ctx.gpr[3]);
-    put(rt, self + 4u, ctx.gpr[5]);
-    put(rt, self + 8u, ctx.gpr[6]);
-    put(rt, self + 0xCu, ctx.gpr[7]);
-    put(rt, self + 0x10u, ctx.gpr[8]);
-    put(rt, self + 0x14u, ctx.gpr[9]);
-}
-
 // func_08B77B1C(value): interrupts are suspended (sceKernelCpuSuspendIntr) and func_08B79E68() answers the thread's record; its block list head is record[0x148] (the embedded block at record + 0x14C when
 // there is none yet). A block holds a count at +4 and its entries from +8; a block with 0x20 entries or more is replaced by a new one (func_08B35DAC(record, 0x10C): none gives v0 = -1 after the interrupts
 // were resumed once) linked in front (next = the old head, count 0, [0x108] = 0). The value is appended and the count raised; the interrupts are resumed (CpuResumeIntr is a void import, so v0 stays) and v0 = 0.
@@ -724,50 +694,6 @@ void func_08B89054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         rt.memory().store8(representation + total, static_cast<std::uint8_t>(terminator));
     }
     ctx.gpr[2] = self;
-}
-
-// func_08AFEAB8(this, a1, a2): the position vector this[0xD8] + 0x24 (three floats) is copied to a local and func_08BAE278(a2, &local) answers a pair (v0, v1) kept in the locals; func_08C45F6C(a1, &pair)
-// answers another pair whose v1 points at two words (the rotation and vector for func_08BAC284(&result, v1[0], v1[1])); func_08BAE2FC(&result2, second v0, &result) fills three words that
-// become this[0x20 .. 0x28], and func_08AFEA94(this, a2) is the last call.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08AFEAB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x70u);
-    const std::uint32_t position = word(rt, self + 0xD8u) + 0x24u;
-    put(rt, frame.at(0x10u), word(rt, position));
-    put(rt, frame.at(0x14u), word(rt, position + 4u));
-    put(rt, frame.at(0x18u), word(rt, position + 8u));
-    ctx.gpr[4] = a2;
-    ctx.gpr[5] = frame.at(0x10u);
-    const GuestResult first = call_keep(rt, ctx, 0x08BAE278u, {a2, frame.at(0x10u)}, {});
-    ctx.gpr[4] = a1;
-    ctx.gpr[5] = frame.at(0u);
-    put(rt, frame.at(0u), first.v0);
-    put(rt, frame.at(4u), first.v1);
-    put(rt, frame.at(0x40u), first.v0);
-    put(rt, frame.at(0x44u), first.v1);
-    const GuestResult second = call_keep(rt, ctx, 0x08C45F6Cu, {a1, frame.at(0u)}, {});
-    ctx.gpr[4] = frame.at(0x28u);
-    put(rt, frame.at(8u), second.v0);
-    put(rt, frame.at(0x40u), second.v0);
-    put(rt, frame.at(0x44u), second.v1);
-    put(rt, frame.at(0xCu), second.v1);
-    ctx.gpr[6] = word(rt, second.v1 + 4u);
-    ctx.gpr[5] = word(rt, second.v1);
-    (void)call_keep(rt, ctx, 0x08BAC284u, {frame.at(0x28u), ctx.gpr[5], ctx.gpr[6]});
-    ctx.gpr[5] = word(rt, frame.at(8u));
-    ctx.gpr[6] = frame.at(0x28u);
-    ctx.gpr[4] = frame.at(0x1Cu);
-    (void)call_keep(rt, ctx, 0x08BAE2FCu, {frame.at(0x1Cu), ctx.gpr[5], frame.at(0x28u)});
-    ctx.gpr[3] = word(rt, frame.at(0x20u));
-    ctx.gpr[6] = word(rt, frame.at(0x24u));
-    ctx.gpr[2] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = a2;
-    put(rt, self + 0x20u, ctx.gpr[2]);
-    put(rt, self + 0x24u, ctx.gpr[3]);
-    put(rt, self + 0x28u, ctx.gpr[6]);
-    (void)call_keep(rt, ctx, 0x08AFEA94u, {self, a2});
 }
 
 // func_08C49140(first, last, comparator): a sort of the 16-bit values [first, last) with the comparator pair (comparator[0], comparator[1]) copied to the stack: func_08C49038(first, last, &copy) alone when the
@@ -1697,13 +1623,11 @@ HOT83(0x08C3E24Cu, func_08C3E24C, Word);
 HOT83(0x08C3DB68u, func_08C3DB68, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
 HOT83(0x08C465ECu, func_08C465EC, Word);
-HOT83(0x08B52730u, func_08B52730, Word);
 HOT83(0x08B77B1Cu, func_08B77B1C, Word);
 HOT83(0x08B5E0ECu, func_08B5E0EC, Word);
 HOT83(0x08B8D96Cu, func_08B8D96C, Word);
 HOT83(0x08BEE778u, func_08BEE778, Word);
 HOT83(0x08B89054u, func_08B89054, Word);
-HOT83(0x08AFEAB8u, func_08AFEAB8, Word);
 HOT83(0x08C49140u, func_08C49140, Word);
 HOT83(0x08A63F1Cu, func_08A63F1C, Word);
 HOT83(0x08C31920u, func_08C31920, Word);

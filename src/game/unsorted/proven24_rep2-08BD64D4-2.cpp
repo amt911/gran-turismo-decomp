@@ -456,52 +456,6 @@ void release_shared_object(Runtime &rt, AllegrexContext &ctx, u32 vtable, bool c
     }
     tail_call(ctx, 0x08BAEF88u, {self});
 }
-// 0x08BD64D4 (a0 = this): the body of release_shared_object with vtable 0x08CC5648 and the pair cleared, written out so the
-// callee-saved registers hold what the asm leaves on every path. With no count, s2 = this + 0x34 is set in the delay slot
-// of the first jal (0x08B34B24), so the held pair's address is in s2 for the calls after it; with a count, s2 and s3 are
-// zeroed before the count drops.
-void func_08BD64D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 inner = word(rt, self + 0x10u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = inner;
-    put(rt, self, 0x08CC5648u);
-    call_set(rt, ctx, 0x08B34888u, {inner});
-    if (word(rt, inner + 0x2Cu) == 0u) {
-        ctx.gpr[18] = inner + 0x34u;  // s2 = this + 0x34, in the delay slot of `jal 0x08B34B24`
-        call_set(rt, ctx, 0x08B34B24u, {inner});
-        const u32 held = word(rt, inner + 0x38u);
-        if (held != 0u) {
-            call_virtual(rt, ctx, held, 0u, {held, word(rt, inner + 0x34u)});
-            put(rt, inner + 0x38u, 0u);
-            put(rt, inner + 0x34u, 0u);
-        }
-        call_set(rt, ctx, 0x08B28BE0u, {inner});
-        call_set(rt, ctx, 0x08B64654u, {inner});
-        tail_call(ctx, 0x08BAEF88u, {self});
-        return;
-    }
-    ctx.gpr[18] = 0u;
-    ctx.gpr[19] = 0u;
-    put(rt, inner + 0x2Cu, word(rt, inner + 0x2Cu) - 1u);
-    if (word(rt, inner + 0x2Cu) == 0u) {
-        const u32 object = word(rt, inner + 0x34u);
-        if (object != 0u) {
-            ctx.gpr[19] = word(rt, inner + 0x38u);
-            ctx.gpr[18] = object;
-            put(rt, inner + 0x34u, 0u);
-            put(rt, inner + 0x38u, 0u);
-        }
-        if (byte_u(rt, inner + 0x30u) != 0u) call_set(rt, ctx, 0x08B34C1Cu, {inner});
-    }
-    call_set(rt, ctx, 0x08B34B24u, {inner});
-    if (ctx.gpr[18] != 0u) call_virtual(rt, ctx, ctx.gpr[18], 8u, {ctx.gpr[18]});
-    if (ctx.gpr[19] != 0u) call_virtual(rt, ctx, ctx.gpr[19], 0u, {ctx.gpr[19], ctx.gpr[18]});
-    tail_call(ctx, 0x08BAEF88u, {self});
-}
-
 // 0x08C2EA68 (a0 = a slot array, a1 = its size, a2 = a begin index, a3 = a holder, t0 = a comparator): a binary search.
 // The middle probe is array + middle * 4 (middle starts at (size - 1) / 2) and the comparator's +8 virtual receives it
 // with the holder: a zero answer takes the bound array + high * 4 as the answer slot, a nonzero one copies the probe into
@@ -637,4 +591,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p24::name, gt::ReturnKind::kind)
-NEW19(0x08BD64D4u, func_08BD64D4, Word);

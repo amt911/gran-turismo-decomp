@@ -726,65 +726,6 @@ void func_08AE9CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, entry);
 }
 
-// func_089408D0(owner = a0, record = a1, a2, a3, t0, t1, t2, t3): s3 = owner[8], fp = owner[0], frame word 0xC = owner[0xC]. With t2 == 0: func_08945ECC() (a0 untouched) then func_089582F8(its answer); otherwise func_08945E80(); either way s3[1] = 0x7F. func_0894052C(owner, t1); s3[0] = t0, s3[2] = a3, s3[3] = a2, s3[0xE] = 0 (the delay slot of the next jal), func_08944484(owner), func_08940328(owner, t1, record). Then the two bytes at record + 0x279 + 192 * (record[0x1FF] and record[0x1FF] + 3) and record[0x1F5] are saved, func_0894D050(fp) is asked and, when it answers 2, record[0x1F5] = record[0x1FF] and the two 0x279 bytes take the bytes at +0x283 of their entries; func_089426C4(owner[0xC], record, s3[3] (signed byte), 0, t3 & 0xFF, fp + 0xE0, t2) -> s1; func_08940290(owner, t1); func_0894D050(fp) again and, when it answers 2, the three saved bytes go back; func_08940218(owner, t1, 1). v0 = s1.
-// Branches the routes do not take (checked against the asm by hand): t2 != 0 (func_08945E80 instead of func_08945ECC / func_089582F8) and the two restores after func_0894D050 answers 2.
-void func_089408D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x50u);
-    const std::uint32_t s0 = ctx.gpr[4], s2 = ctx.gpr[5], s4 = ctx.gpr[6], s5 = ctx.gpr[7];
-    const std::uint32_t t0 = ctx.gpr[8], s7 = ctx.gpr[9], s6 = ctx.gpr[10];
-    const std::uint32_t flag = ctx.gpr[11] & 0xFFu;
-    const std::uint32_t s3 = word(rt, s0 + 8u), fp = word(rt, s0);
-    const std::uint32_t owner_c = word(rt, s0 + 0xCu);
-    ctx.gpr[11] = flag;
-    ctx.gpr[5] = s6;
-    if (s6 != 0u) {
-        (void)call_keep(rt, ctx, 0x08945E80u, {s0});
-    } else {
-        const std::uint32_t answer = call_set(rt, ctx, 0x08945ECCu, {s0});
-        (void)call_set(rt, ctx, 0x089582F8u, {answer});
-    }
-    put8(rt, s3 + 1u, 0x7Fu);
-    (void)call_set(rt, ctx, 0x0894052Cu, {s0, s7});
-    put8(rt, s3, t0);
-    put8(rt, s3 + 2u, s5);
-    put8(rt, s3 + 3u, s4);
-    put8(rt, s3 + 0xEu, 0u);
-    (void)call_set(rt, ctx, 0x08944484u, {s0});
-    (void)call_set(rt, ctx, 0x08940328u, {s0, s7, s2});
-    const std::uint32_t s1_index = byte_u(rt, s2 + 0x1FFu);
-    const std::uint32_t saved_a = byte_u(rt, s2 + 0x1F5u);
-    const std::uint32_t entry_b = s1_index * 192u + s2;
-    const std::uint32_t entry_c = (s1_index + 3u) * 192u + s2;
-    const std::uint32_t saved_b = byte_u(rt, entry_b + 0x279u);
-    const std::uint32_t saved_c = byte_u(rt, entry_c + 0x279u);
-    ctx.gpr[6] = s1_index << 6;
-    ctx.gpr[5] = (s1_index + 3u) * 192u;
-    const std::uint32_t first = call_keep(rt, ctx, 0x0894D050u, {fp});
-    ctx.gpr[4] = owner_c;
-    if (first == 2u) {
-        put8(rt, s2 + 0x1F5u, s1_index);
-        put8(rt, entry_b + 0x279u, byte_u(rt, entry_b + 0x283u));
-        put8(rt, entry_c + 0x279u, byte_u(rt, entry_c + 0x283u));
-    }
-    ctx.gpr[7] = 0u;
-    ctx.gpr[8] = flag;
-    ctx.gpr[9] = fp + 0xE0u;
-    ctx.gpr[10] = s6;
-    const std::uint32_t result = call_set(rt, ctx, 0x089426C4u, {owner_c, s2, sext8(byte_u(rt, s3 + 3u)), 0u, flag, fp + 0xE0u, s6});
-    (void)call_set(rt, ctx, 0x08940290u, {s0, s7});
-    const std::uint32_t second = call_set(rt, ctx, 0x0894D050u, {fp});
-    ctx.gpr[4] = s0;
-    ctx.gpr[5] = s7;
-    ctx.gpr[6] = 1u;
-    if (second == 2u) {
-        put8(rt, s2 + 0x1F5u, saved_a);
-        put8(rt, entry_b + 0x279u, saved_b);
-        put8(rt, entry_c + 0x279u, saved_c);
-    }
-    (void)call_set(rt, ctx, 0x08940218u, {s0, s7, 1u});
-    ctx.gpr[2] = result;
-}
-
 // func_08B51D60(state = a0): a token loop over the tokenizer func_08B51F38(state[0xC20]). Not state[0x14] == 1: return 1. Each token (a0 = state[0xC20] at its turn) has a flag byte +0xC and a signed byte +4; s2 follows the position (tokenizer's word +0x20 minus one) while the previous round was a token (s0), and a '<' (0x3C) token reports the text between s2 and the position to the callback state[0xC] (state[0x10], s2, length) when the depth counter s3 is positive and s2 differs. The next token then decides: none: return 2; '!' (0x21): func_08B51774 (zero: return 4); '?' (0x3F): func_08B51754 (zero: return 3); any other: func_08B51BF8 (1: s3 + 1, 2: s3 - 1, 0: return 5) and func_08B518F4. v0 = the returned code (also a0); 0 when the tokenizer is exhausted.
 // Branches the routes do not take (checked against the asm by hand): state[0x14] != 1 (return 1), the "<" callback report, the no-token returns (2), the "!" and "?" arms (returns 4 and 3) and a func_08B51BF8 answer of 0 (return 5).
 void func_08B51D60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2130,7 +2071,6 @@ HOT102(0x08C3EEE0u, func_08C3EEE0, Word);
 HOT102(0x08BDBB44u, func_08BDBB44, Word);
 HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
 HOT102(0x08AE9CD8u, func_08AE9CD8, Word);
-HOT102(0x089408D0u, func_089408D0, Word);
 HOT102(0x08B51D60u, func_08B51D60, Word);
 HOT102(0x08A03FFCu, func_08A03FFC, Word);
 HOT102(0x08ADC4E0u, func_08ADC4E0, Word);

@@ -243,84 +243,6 @@ void release_with_virtual_call(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, word(rt, word(rt, reference) + 0xCu), {reference});
 }
 
-void func_08BAF270(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = state;
-    u32 reference = word(rt, self + 0x2Cu);
-    ctx.gpr[17] = reference;
-    if (reference != 0u) {
-        const u32 counter = reference + 4u;
-        put(rt, counter, word(rt, counter) + 1u);
-    }
-    ctx.gpr[16] = self;
-    const u32 selector = word(rt, self + 0x34u);
-    ctx.gpr[5] = selector;  // $a1 is the selector from here on: the dispatch below passes it on
-    ctx.gpr[2] = 1u;
-    put_byte(rt, self + 0xCu, 1u);
-    const u32 key = word(rt, self + 0x28u);
-    ctx.gpr[6] = key;  // $a2 is the key from here on: the dispatch passes it on
-    put_byte(rt, self + 0xEu, 0u);
-    const u32 entry = key + static_cast<u32>(static_cast<s32>(selector) >> 1);
-
-    // A guest jalr/jal: the callee starts with the caller's registers (v0 as the asm leaves it), and afterwards
-    // v0, v1, f0 and $a1 are the callee's.
-    auto invoke = [&](u32 address, std::initializer_list<u32> args) {
-        const auto r = call_guest(rt, ctx, address, args, {});
-        ctx.gpr[2] = r.v0;
-        ctx.gpr[3] = r.v1;
-        ctx.fpr[0] = r.f0;
-        ctx.gpr[5] = r.a1;
-    };
-    if ((selector & 1u) == 0u) {
-        invoke(word(rt, self + 0x30u), {entry, selector, key});
-    } else {
-        const u32 target = word(rt, word(rt, entry) + word(rt, self + 0x30u));
-        ctx.gpr[2] = entry;  // the asm's v0 is the entry address at this jalr
-        invoke(target, {entry, selector, key});
-    }
-
-    // The bnel is taken when the state's word +0xA8 is set: its delay slot then loads self+0xE and skips the branch
-    // to 0x08BAF318, which is the release block below.
-    ctx.gpr[2] = word(rt, state + 0xA8u);
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[2] = byte_u(rt, self + 0xEu);
-    } else {
-        ctx.gpr[2] = byte_u(rt, self + 0xDu);
-        if (ctx.gpr[2] == 0u) ctx.gpr[2] = byte_u(rt, self + 0xEu);
-    }
-    if (ctx.gpr[2] == 0u) {
-        const u32 block_target = word(rt, word(rt, word(rt, self + 8u)) + 0xCu);
-        ctx.gpr[2] = block_target;
-        invoke(block_target, {word(rt, self + 8u), 0u});  // delay slot: a1 = 0
-        invoke(0x08AC05F4u, {self});
-        put(rt, self + 8u, 0u);
-    }
-
-    if (reference == 0u) return;
-    {
-        const u32 counter = reference + 4u;
-        const u32 old = word(rt, counter);
-        put(rt, counter, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) return;
-    }
-    const u32 target_ref = word(rt, word(rt, reference) + 8u);
-    ctx.gpr[2] = target_ref;
-    invoke(target_ref, {reference});
-    {
-        const u32 counter = reference + 8u;
-        const u32 old = word(rt, counter);
-        put(rt, counter, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) return;
-    }
-    ctx.gpr[2] = word(rt, reference);  // the tail jump's v0 is the object's vtable
-    tail_call(ctx, word(rt, word(rt, reference) + 0xCu), {reference});
-}
-
 // --- 08BC0DFC: assigns the reference in a1 to the member at +0x28/+0x2C (incrementing it and releasing the previous
 // one); a null a1 releases the current reference.
 
@@ -463,4 +385,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p11::name, gt::ReturnKind::kind)
-NEW21(0x08BAF270u, func_08BAF270, Void);

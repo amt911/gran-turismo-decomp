@@ -417,47 +417,6 @@ void traverse_rows(Runtime &rt, AllegrexContext &ctx, u32 call_second, u32 strid
 // the counts at node + 4 and node + 8 of word(this + 0x1C) (each virtual +8 / +0xC run when one drops to zero),
 // 0x08B8E5D8(word + 8, word + 0xC, sp), 0x08B35254(word(this + 8)), the vtable 0x08CBF518 and 0x08B64654(this).
 
-// 0x08BC207C (a0 = this): the 0xC word is the holder. When it has word +0x110, 0x08905A94(holder, 0) runs; then
-// 0x08BC0750(word + 0x118, word + 0x11C, sp) and the release of word + 0x118; the counts at word + 0x114's +4 and +8 drop
-// (the virtuals +8 and +0xC run at zero). Then this's word + 0x10, +0x6C is locked and 0x08B34888 runs, 0x08B2CE7C(record + 8,
-// holder), 0x08B2D1A8(record + 8), and when its answer equals word(record + 0x68) 0x08B34CA0(record + 0x6C);
-// 0x08B34B24(record + 0x6C) and 0x08BBEA18(word(this + 0x10) + 0x98, record) finish.
-void func_08BC207C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[18] = holder;
-    ctx.gpr[20] = ctx.gpr[4] + 0x10u;
-    ctx.gpr[2] = word(rt, holder + 0x110u);  // `lw $v0`: the flag word stays in v0 when the call is skipped
-    if (ctx.gpr[2] != 0u) call(rt, ctx, 0x08905A94u, {holder, 0u});
-    call(rt, ctx, 0x08BC0750u, {word(rt, holder + 0x118u), word(rt, holder + 0x11Cu), frame.at(0u)});
-    const u32 released = word(rt, holder + 0x118u);  // one `lw $a0`, tested and passed
-    if (released != 0u) call(rt, ctx, 0x08B35254u, {released});
-    const u32 object = word(rt, holder + 0x114u);  // `lw $s0` on both paths of the `beql`
-    ctx.gpr[16] = object;
-    if (object != 0u) {
-        const u32 count = word(rt, object + 4u);
-        put(rt, object + 4u, count - 1u);
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-            const u32 other = word(rt, object + 8u);
-            put(rt, object + 8u, other - 1u);
-            if (other == 1u) call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-        }
-    }
-    const u32 record = word(rt, ctx.gpr[20]);
-    ctx.gpr[16] = record;
-    ctx.gpr[19] = record + 0x6Cu;
-    ctx.gpr[17] = record + 8u;  // the `jal`'s delay slot: s1 is set before 0x08B34888 runs
-    call(rt, ctx, 0x08B34888u, {record + 0x6Cu});
-    call(rt, ctx, 0x08B2CE7Cu, {record + 8u, holder});
-    const u32 probe = call(rt, ctx, 0x08B2D1A8u, {record + 8u});
-    ctx.gpr[3] = word(rt, record + 0x68u);  // `lw $v1`, compared with v0
-    if (probe == ctx.gpr[3]) call(rt, ctx, 0x08B34CA0u, {record + 0x6Cu});
-    call(rt, ctx, 0x08B34B24u, {record + 0x6Cu});
-    call(rt, ctx, 0x08BBEA18u, {word(rt, ctx.gpr[20]) + 0x98u, record});
-}
-
 // 0x08C2E3D8 (a0 = a member-pointer holder, a1 = an output string, a2 = an argument block, a3 and t0 = more): the
 // pointer-to-member at holder + 0x18 is resolved (a virtual when bit 0 is set, else a plain offset into word(a2)) and
 // called with 0x08AA27A4(sp + 0xC, t0) as its argument; the one at holder + 0x20 is resolved the same way and called with
@@ -546,4 +505,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p29::name, gt::ReturnKind::kind)
-NEW20(0x08BC207C, func_08BC207C, Word);

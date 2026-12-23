@@ -493,14 +493,6 @@ void func_089B7CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 tail_argument = 0u;
     if (walk_flagged_nodes(rt, ctx, tail_object, tail_argument)) call_set(rt, ctx, 0x089B7C80u, {tail_object, tail_argument, 0u});
 }
-// 0x08AA9BEC (a0 = self, a1 = a key): looks up a node with 0x08C315C4(self+0x20, key). When that returns the sentinel self+0x24 it
-// looks up again with 0x08C31F14, and when that one hits the key's word and the hit's word at +0x10 are compared (lengths from word
-// -0xC, 0x08B36170 on the shorter length, then the length difference when that is 0). A non-negative result stores word(self+0x34) at
-// the hit's +0x14 and returns it. Otherwise (a miss, or a negative result) it builds the key with 0x08B88F44 and inserts it with
-// 0x08C33C44(self+0x20, the hit, key) (its stack word +0x10 is 0), then walks from word(key slot) until the sentinel 0x08D74FD0,
-// calling 0x08B60804 (index -1) and, when that is not positive, 0x08B8542C. Stores word(self+0x34) at the inserted node's +0x14.
-// The first lookup's hit returns word(hit +0x14) instead, with no store.
-void func_08AA9BEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x50u); put(rt, frame.at(0x28u), G[18]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x20u), G[16]); put(rt, frame.at(0x40u), G[31]); put(rt, frame.at(0x3Cu), G[23]); put(rt, frame.at(0x38u), G[22]); put(rt, frame.at(0x34u), G[21]); put(rt, frame.at(0x30u), G[20]); put(rt, frame.at(0x24u), G[17]); G[18] = G[4] + 0x20u; G[2] = G[4]; G[4] = G[18]; G[19] = G[5]; G[16] = G[2] + 0x24u; G[20] = word(rt, G[18] + 0x14u); call_here(rt, ctx, 0x08C315C4u); G[4] = G[18]; { const bool tk = G[16] == G[2]; G[5] = G[19]; if (tk) goto L_08AA9C44; } G[20] = word(rt, G[2] + 0x14u); goto L_08AA9D04; L_08AA9C44: ; call_here(rt, ctx, 0x08C31F14u); G[23] = frame.at(0xCu); G[22] = G[2]; G[21] = G[2]; { const bool tk = G[16] == G[2]; G[6] = frame.at(0x8u); if (tk) goto L_08AA9CA0; } G[4] = word(rt, G[19] + 0x0u); G[16] = word(rt, G[4] + 0xFFFFFFF4u); put(rt, frame.at(0x4u), G[16]); G[2] = word(rt, G[2] + 0x10u); G[17] = word(rt, G[2] + 0xFFFFFFF4u); G[2] = frame.at(0x4u); G[3] = G[17] < G[16] ? 1u : 0u; put(rt, frame.at(0x8u), G[17]); if (G[3] == 0u) G[6] = G[2]; G[16] = G[16] - G[17]; G[6] = word(rt, G[6] + 0x0u); G[5] = word(rt, G[22] + 0x10u); call_here(rt, ctx, 0x08B36170u); if (G[2] != 0u) G[16] = G[2]; if (static_cast<std::int32_t>(G[16]) >= 0) { put(rt, G[21] + 0x14u, G[20]); goto L_08AA9D04; } L_08AA9CA0: ; G[5] = G[19]; G[4] = G[23]; call_here(rt, ctx, 0x08B88F44u); G[4] = G[18]; G[5] = G[22]; G[6] = G[23]; put(rt, frame.at(0x10u), 0u); call_here(rt, ctx, 0x08C33C44u); G[17] = G[2]; G[2] = word(rt, frame.at(0xCu)); G[5] = 0xFFFFFFFFu; G[4] = G[2] + 0xFFFFFFFCu; G[16] = G[2] + 0xFFFFFFF4u; G[2] = 0x08D70000u; G[2] = 0x08D74FD0u; { const bool tk = G[16] == G[2]; G[21] = G[17]; if (tk) goto L_08AA9D00; } call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; { const bool tk = static_cast<std::int32_t>(G[2]) > 0; G[5] = frame.at(0u); if (tk) goto L_08AA9D00; } call_here(rt, ctx, 0x08B8542Cu); L_08AA9D00: ; put(rt, G[21] + 0x14u, G[20]); L_08AA9D04: ; G[2] = G[20]; goto exit_;  exit_: ; G[18] = word(rt, frame.at(0x28u)); G[19] = word(rt, frame.at(0x2Cu)); G[16] = word(rt, frame.at(0x20u)); G[23] = word(rt, frame.at(0x3Cu)); G[22] = word(rt, frame.at(0x38u)); G[21] = word(rt, frame.at(0x34u)); G[20] = word(rt, frame.at(0x30u)); G[17] = word(rt, frame.at(0x24u)); } } if (tail != 0u) jump(ctx, tail); } }
 // 0x08B2D314 (a1 = a pointer whose word +4 holds event bits; v0 = 0): the state word 0x08D68D40 and the handle word 0x08D68D58 of a worker, the busy byte 0x08D68D4C. Unless the state word
 // 0x08D68CF8 is 1 the busy byte is set; bits without 0x80 clear it again. Bit 1 starts the worker: state = 1, the handle 0x08C7AA18(0x08CB53E8, 0x08B2D824, 0x20, 0x1000, 0x200000, 0,
 // stack word 0xFF) is stored (a negative one sets the state 2 and leaves the byte set), else 0x08C7A9D0(handle, 4, &0xFF) runs. The other bits set the state 3 (bit 2), 4 (0x40),
@@ -1026,70 +1018,6 @@ void func_08B31000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B2F950u, {object, request});
     ctx.gpr[2] = 1u;
 }
-// 0x08B40DD8 (a0 = the object; v0 = 1 when the list is empty or every record's byte +4 is 0, else 0): walks the list from 0x08B3F3C8(object + 0x8DC) (node: record word at +0, next at +8). A
-// record whose byte +4 is non-zero makes the result 0. State (word +0x28) 2: 0x08B3FA3C(record + 0x12, 20000), then the virtual +0x44 of word(object + 0xB0) with (that object, record + 0x12, 1): a
-// non-negative answer is stored at +0xC and the state becomes 3, a negative one makes the state 6 with +0xC = -1 and ends the record. State 3 with +0xC non-negative: the virtual +0x48 with (object, +0xC):
-// 1 makes the state 4 and copies +0xC to +8, a negative answer makes the state 6 with +0xC = -1, 0 and above 1 leave it.
-void func_08B40DD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x10u}, {18u, 0x8u}, {31u, 0x24u}, {30u, 0x20u}, {23u, 0x1Cu}, {22u, 0x18u}, {21u, 0x14u}, {19u, 0xCu}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[20] = object;
-    u32 node = call_set(rt, ctx, 0x08B3F3C8u, {object + 0x8DCu});
-    ctx.gpr[18] = node;
-    ctx.gpr[2] = 1u;
-    if (node == 0u) return;
-    u32 result = 1u;
-    ctx.gpr[19] = 1u;
-    ctx.gpr[22] = 2u;
-    ctx.gpr[30] = 0xFFFFFFFFu;
-    ctx.gpr[21] = 3u;
-    ctx.gpr[23] = 1u;
-    while (node != 0u) {
-        const u32 record = word(rt, node);
-        ctx.gpr[17] = record;
-        if (load8(record + 4u) != 0u) {
-            result = 0u;
-            ctx.gpr[19] = 0u;
-        }
-        u32 state = word(rt, record + 0x28u);
-        bool ended = false;
-        if (state == 2u) {
-            const u32 text = record + 0x12u;
-            ctx.gpr[16] = text;
-            call_set(rt, ctx, 0x08B3FA3Cu, {text, 0x4E20u});
-            const u32 holder = word(rt, object + 0xB0u);
-            const u32 answer = call_virtual(rt, ctx, word(rt, word(rt, holder) + 0x44u), {holder, text, 1u});
-            if (static_cast<s32>(answer) >= 0) {
-                put(rt, record + 0xCu, answer);
-                put(rt, record + 0x28u, 3u);
-                state = 3u;
-            } else {
-                put(rt, record + 0x28u, 6u);
-                put(rt, record + 0xCu, 0xFFFFFFFFu);
-                ended = true;
-            }
-        }
-        if (!ended && state == 3u) {
-            const u32 position = word(rt, record + 0xCu);
-            if (static_cast<s32>(position) >= 0) {
-                const u32 holder = word(rt, object + 0xB0u);
-                const u32 answer = call_virtual(rt, ctx, word(rt, word(rt, holder) + 0x48u), {holder, position});
-                if (answer == 1u) {
-                    put(rt, record + 0x28u, 4u);
-                    put(rt, record + 8u, word(rt, record + 0xCu));
-                } else if (static_cast<s32>(answer) < 0) {
-                    put(rt, record + 0xCu, 0xFFFFFFFFu);
-                    put(rt, record + 0x28u, 6u);
-                }
-            }
-        }
-        node = word(rt, node + 8u);
-        ctx.gpr[18] = node;
-    }
-    ctx.gpr[2] = result;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -1108,7 +1036,6 @@ HOT320(0x08B76940u, func_08B76940, Word);
 HOT320(0x08C696CCu, func_08C696CC, Word);
 HOT320(0x08C69864u, func_08C69864, Word);
 HOT320(0x089B7CF8u, func_089B7CF8, Word);
-HOT320(0x08AA9BECu, func_08AA9BEC, Word);
 HOT320(0x08B2D314u, func_08B2D314, Word);
 HOT320(0x08C72194u, func_08C72194, Word);
 HOT320(0x088F6C78u, func_088F6C78, Word);
@@ -1120,4 +1047,3 @@ HOT320(0x088708E8u, func_088708E8, Word);
 HOT320(0x08952400u, func_08952400, Word);
 HOT320(0x08A010D0u, func_08A010D0, Word);
 HOT320(0x08B31000u, func_08B31000, Word);
-HOT320(0x08B40DD8u, func_08B40DD8, Word);

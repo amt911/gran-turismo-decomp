@@ -369,89 +369,6 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 }
 
 // --- 08C01800: the new-node lookup of the 08B948FC family, spelled out here instead of through `tree_lookup` because
-// the descent's exit differs: when the key sorts first and the child it would take is null, the original compares the
-// node it stopped on ($s4 = $s2) with the tree's head sentinel at this+0xC and, on a match, links the new node at once
-// (a2 = that node) — no neighbour search, no second comparison. Only otherwise does 0x08B5F174 run and the second
-// 0x08B36170 decide between returning that neighbour (v1 low byte 0) and linking at the descent's anchor (v1 1).
-// v1 is the word at frame+0xC holding the byte the original stores there, as it reads it back.
-void func_08C01800(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key_holder = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[30] = key_holder; // $fp
-    ctx.gpr[21] = self;       // $s5
-    u32 node = word(rt, self + 8u); // $s2
-    ctx.gpr[20] = self + 4u;        // $s4: the anchor an empty tree links against
-    u32 key = 0u;                   // $s3, loaded once the tree is known to be non-empty
-    bool below = false;             // $s0: the key sorts before the node
-    if (node != 0u) {
-        key = word(rt, key_holder);
-        ctx.gpr[19] = key;
-        for (;;) {
-            const u32 key_size = word(rt, key - 0xCu);
-            put(rt, frame.at(4u), key_size);
-            const u32 node_key = word(rt, node + 0x10u);
-            const u32 node_size = word(rt, node_key - 0xCu);
-            ctx.gpr[17] = node_size;
-            put(rt, frame.at(0u), node_size);
-            const u32 limit = word(rt, frame.at(node_size < key_size ? 0u : 4u));
-            // `a1` is the delay slot's own `lw a1, 0x10(s2)`, after both size stores: a node pointer into this frame
-            // would read back what was just written, so the word is loaded again here, not reused from the size above.
-            const u32 compare = call(rt, ctx, 0x08B36170u, {key, word(rt, node + 0x10u), limit});
-            const u32 difference = compare != 0u ? compare : key_size - node_size;
-            below = (difference >> 31u) != 0u;
-            ctx.gpr[16] = below ? 1u : 0u;
-            const u32 next = below ? word(rt, node + 8u) : word(rt, node + 0xCu);
-            if (next == 0u) break;
-            node = next;
-            ctx.gpr[18] = node;
-        }
-        ctx.gpr[20] = node; // the descent's anchor is the node it stopped on
-    }
-    u32 candidate = node;
-    bool link_now = false;
-    if (node == 0u || below) {
-        if (ctx.gpr[20] == word(rt, self + 0xCu)) {
-            link_now = true;
-        } else {
-            candidate = call(rt, ctx, 0x08B5F174u, {ctx.gpr[20]});
-            ctx.gpr[18] = candidate;
-        }
-    }
-    if (!link_now) {
-        const u32 candidate_key = word(rt, candidate + 0x10u);
-        key = word(rt, key_holder);
-        ctx.gpr[19] = key;
-        const u32 candidate_size = word(rt, candidate_key - 0xCu);
-        ctx.gpr[16] = candidate_size;
-        put(rt, frame.at(0u), candidate_size);
-        const u32 key_size = word(rt, key - 0xCu);
-        ctx.gpr[17] = key_size;
-        put(rt, frame.at(4u), key_size);
-        const u32 limit = word(rt, frame.at(key_size < candidate_size ? 4u : 0u));
-        // `a0` is the delay slot's `lw a0, 0x10(s2)`, after both size stores: the candidate's key word is loaded again
-        // here, so a candidate pointing into this frame sees the sizes, as the original does.
-        const u32 compare = call(rt, ctx, 0x08B36170u, {word(rt, candidate + 0x10u), key, limit});
-        const u32 difference = compare != 0u ? compare : candidate_size - key_size;
-        ctx.gpr[16] = difference;
-        link_now = static_cast<s32>(difference) < 0;
-        if (!link_now) {
-            put_byte(rt, frame.at(0xCu), 0u);
-            ctx.gpr[2] = candidate;
-            ctx.gpr[23] = word(rt, frame.at(0xCu));
-            ctx.gpr[3] = ctx.gpr[23];
-            return;
-        }
-    }
-    const u32 linked = call(rt, ctx, 0x08C016FCu, {self, 0u, ctx.gpr[20], key_holder});
-    ctx.gpr[18] = linked;
-    put_byte(rt, frame.at(0xCu), 1u);
-    ctx.gpr[2] = linked;
-    ctx.gpr[23] = word(rt, frame.at(0xCu));
-    ctx.gpr[3] = ctx.gpr[23];
-}
-
 // --- 08929ADC: the one-time registration of the shared objects at 0x08CF28D0..0x08CF28F0 (mode 1 registers, mode 0
 // releases); each step is a constructor/destructor pair from the same family. Returns nothing observable.
 
@@ -469,4 +386,3 @@ void func_08C01800(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_f14::name, gt::ReturnKind::kind)
-NEW21(0x08C01800u, func_08C01800, DoubleWord);
