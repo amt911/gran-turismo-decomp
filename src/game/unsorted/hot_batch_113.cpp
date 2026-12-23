@@ -1126,6 +1126,7 @@ void func_088A66A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low_a, high_a});
             call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low_b, high_b});
         }
+        ctx.gpr[2] = 3u; // the pair loop's bound
         return;
     }
     const auto rekey = [&](std::uint32_t kind) {
@@ -1138,6 +1139,7 @@ void func_088A66A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const auto rewrite = [&]() {
         record = records;
         for (std::uint32_t index = 0u; index != 3u; ++index, record += 0x180u) call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low, high});
+        ctx.gpr[2] = 3u;
     };
     if (!(first == low && high == 0xFFFFFFFFu)) rewrite();
     low = rekey(0x1Au);

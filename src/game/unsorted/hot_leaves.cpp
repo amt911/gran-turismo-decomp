@@ -29985,7 +29985,8 @@ void func_088C7734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 6u;
         return;
     }
-    if (gt::game::hot::call_indirect(rt, ctx, method_of(rt, self, 24u), {self, 2u}) != 0u) ctx.gpr[2] = 2u;
+    const bool allows_two = gt::game::hot::call_indirect(rt, ctx, method_of(rt, self, 24u), {self, 2u}) != 0u;
+    ctx.gpr[2] = allows_two ? 2u : 0xFFFFFFFFu;
 }
 
 // func_088A7B3C(holder *out, const handle *source, bool pooled): out = a new 1240-byte race object (pooled:

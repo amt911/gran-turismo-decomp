@@ -1731,6 +1731,7 @@ void func_08B37D8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             call_here(rt, ctx, 0x08B37C24u);
             count = static_cast<s32>(word(rt, object + 0x10u));
         }
+        G[2] = index + 1 < count ? 1u : 0u; // the loop test is what v0 holds after it
     }
 }
 // 0x08B4B7B4 (a0 = out, a1 = A, a2 = B; four floats each at +0, +4, +8, +0xC): the four-component product of A and B, arithmetic

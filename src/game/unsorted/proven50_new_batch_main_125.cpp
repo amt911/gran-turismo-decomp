@@ -37,11 +37,13 @@ GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initi
     ctx.fpr[0] = result.f0;
     return result;
 }
-// The compiler's virtual call: v0 = the vtable (object[0]), the callee = vtable[offset], a0 = object.
+// The compiler's virtual call (`lw v1, 0(object); lw v0, offset(v1); jalr v0`): v1 = the vtable and v0 = the callee at
+// entry, a0 = object. A callee that leaves v1 alone hands the vtable back as its second result.
 GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
     const u32 table = word(rt, object);
     const u32 function = word(rt, table + offset);
-    ctx.gpr[2] = table;
+    ctx.gpr[3] = table;
+    ctx.gpr[2] = function;
     return call_keepf(rt, ctx, function, arguments, {});
 }
 // The same behind the null check the compiler emits: a null object runs the handler 0x08A5BB7C(message), then the call goes on.

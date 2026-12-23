@@ -1829,6 +1829,7 @@ void func_08B92D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     {
         GuestFrame frame(ctx, 0x20u);
         const s32 entries = static_cast<s32>(end - begin) >> 3;
+        ctx.gpr[2] = entries < 0x11 ? 1u : 0u; // the sort leaves v0 alone for an empty range
         if (entries < 0x11) {
             ctx.gpr[5] = end;
             tail = true;

@@ -83,9 +83,10 @@ void func_08B484CC(Runtime &rt, AllegrexContext &ctx) {
         const u32 extra = word(rt, item + 0x40u);
         if (extra != 0u) call(rt, ctx, 0x08B2CE7Cu, {word(rt, self + 0x28u), extra});
         call(rt, ctx, 0x08B2CE7Cu, {word(rt, self + 0x28u), item});
+        const u32 next = word(rt, node + 8u);  // read in the unlink call's delay slot
         call(rt, ctx, 0x08B1FC48u, {list, node});
         call(rt, ctx, 0x08B2CE7Cu, {word(rt, self + 0x28u), node});
-        node = word(rt, node + 8u);
+        node = next;
         if (key != 0xFFFFFFFFu) break;
     }
     tail_call(ctx, word(rt, word(rt, self) + 0x18u), {self});

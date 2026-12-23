@@ -525,10 +525,12 @@ void func_08B931BC(Runtime &rt, AllegrexContext &ctx) {
             const s32 moved = static_cast<s32>(tail_start - position) >> 3;
             u32 from = tail_start;
             u32 to = finish;
+            ctx.gpr[2] = word(rt, vector + 4u); // v0 at the fill below when nothing moves
             for (s32 i = 0; i < moved; ++i) {
                 from -= 8u;
                 to -= 8u;
-                put(rt, to, word(rt, from));
+                ctx.gpr[2] = word(rt, from);
+                put(rt, to, ctx.gpr[2]);
                 put(rt, to + 4u, word(rt, from + 4u));
             }
             call(rt, ctx, 0x08B92974u, {position, position + (count << 3), frame.at(0xC)});
@@ -538,6 +540,7 @@ void func_08B931BC(Runtime &rt, AllegrexContext &ctx) {
             put(rt, vector + 4u, new_finish);
             call(rt, ctx, 0x08B92BC0u, {position, finish, new_finish, frame.at(4)});
             put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));
+            ctx.gpr[2] = after << 3; // the fill leaves v0 alone for an empty range
             call(rt, ctx, 0x08B92974u, {position, finish, frame.at(0xC)});
         }
         return;

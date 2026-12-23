@@ -1912,7 +1912,7 @@ void func_08B416B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 flags = base;
     u32 keys = base;
     for (u32 index = 0u;; ++index) {
-        G[2] = load8(flags);
+        G[2] = load8(flags + 0x400u);
         flags += 1u;
         bool match = false;
         if (G[2] != 0u) {

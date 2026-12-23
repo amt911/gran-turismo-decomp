@@ -622,7 +622,10 @@ void func_08945664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     // func_08945654 keeps v0: each exit leaves the asm's v0 in place first
     ctx.gpr[2] = byte_u(rt, constants + 0x731u);
     if (ctx.gpr[2] == 0u && !manual) return finish();
-    if (call_set(rt, ctx, 0x089557BCu, {car}) != 0u) return finish();
+    if (call_set(rt, ctx, 0x089557BCu, {car}) != 0u) {
+        ctx.gpr[2] = lead;  // the branch's delay slot
+        return finish();
+    }
     const bool limit_slip = lead == 0u && !manual && !assisted;
     ctx.gpr[2] = lead;
     if (f(constants + 0x57Cu) <= 0.0f) return;

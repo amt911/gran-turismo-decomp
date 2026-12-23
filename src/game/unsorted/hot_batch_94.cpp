@@ -1002,6 +1002,7 @@ void func_08A18270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t cells_zero[4] = {a2, a3, t0, t1}, cells_other[4] = {a3, a2, t1, t0};
     const bool plain = word(rt, word(rt, self)) == 0u;
     const std::uint32_t *cells = plain ? cells_zero : cells_other;
+    ctx.gpr[2] = word(rt, self); // left in v0 when no cell is given
     for (unsigned i = 0u; i != 4u; ++i) {
         if (cells[i] == 0u) continue;
         if (call_set(rt, ctx, kTests[i], {target}) == 0u) continue;

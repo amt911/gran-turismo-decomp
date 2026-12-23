@@ -1501,7 +1501,8 @@ void dispatch_anim(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u
     const u32 scene = word(rt, self + 0x70u);
     rt.memory().store8(scene + 0x7Cu, 0u);
     const u32 flags = word(rt, frame.at(0x40u));
-    put(rt, frame.at(0x40u), ins(flags, 2u, 5u, 3u));
+    ctx.gpr[2] = ins(flags, 2u, 5u, 3u); // stays in v0: neither call below writes it
+    put(rt, frame.at(0x40u), ctx.gpr[2]);
     call_set(rt, ctx, 0x0886F854u, {frame.at(0x40u), arg, command});
     call_set(rt, ctx, 0x0886F894u, {part5, frame.at(0x40u)});
 }

@@ -1115,6 +1115,7 @@ void func_08C30F28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             put(rt, vector + 4u, word(rt, vector + 4u) + after * 4u);
             call_set(rt, ctx, 0x08C30ED8u, {position, end, copy});
         }
+        ctx.gpr[2] = 0x08D74FD0u;  // the empty-rep compare
         release_string(rt, ctx, copy, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
         return;
     }

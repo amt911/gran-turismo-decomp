@@ -224,7 +224,7 @@ void func_08B6E290(Runtime &rt, AllegrexContext &ctx) {
                 if (static_cast<s32>(high) >= 0) {
                     result_low = 0u;
                     result_high = 0u;
-                } else if ((low | (high | (1u << 31))) != 0u) {
+                } else if ((low | (high & ~(1u << 31))) != 0u) {
                     result_low = 0u;
                     result_high = 0xBFF00000u;
                 } else {

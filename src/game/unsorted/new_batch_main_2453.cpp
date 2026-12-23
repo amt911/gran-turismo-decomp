@@ -35,7 +35,6 @@ void func_08905594(Runtime &rt, AllegrexContext &ctx) {
     const float bx = float_at(rt, second), by = float_at(rt, second + 4u), bz = float_at(rt, second + 8u);
     const float cx = float_at(rt, third), cy = float_at(rt, third + 4u), cz = float_at(rt, third + 8u);
     const float dx = float_at(rt, fourth), dy = float_at(rt, fourth + 4u), dz = float_at(rt, fourth + 8u);
-    const float px = float_at(rt, point), py = float_at(rt, point + 4u), pz = float_at(rt, point + 8u);
     const float zero = 0.0f;
     const float e_cx = cx - ax;
     const float e_cz = cz - az;
@@ -45,6 +44,8 @@ void func_08905594(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = 0u;
         return;
     }
+    // The point is only read once the triangle is known not to be flat.
+    const float px = float_at(rt, point), py = float_at(rt, point + 4u), pz = float_at(rt, point + 8u);
     const float p_ax = px - ax;
     const float p_az = pz - az;
     const float cross_ac = psp_mul(e_cx, p_az) - psp_mul(e_cz, p_ax);

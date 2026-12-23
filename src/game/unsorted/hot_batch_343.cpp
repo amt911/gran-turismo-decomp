@@ -185,7 +185,7 @@ void func_08AD9A04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     const u32 capacity = word(rt, kTable + 0x1Cu);
     if (!(static_cast<s32>(word(rt, ring + 4u)) < static_cast<s32>(capacity))) {
-        ctx.gpr[2] = 0u;
+        ctx.gpr[2] = 0x08CE0000u; // the upper half of the flag word's address
         ctx.gpr[5] = 0x08C9085Cu;
         ctx.gpr[6] = 0x058Cu;
         ctx.gpr[7] = 0x08C90A34u;

@@ -647,13 +647,15 @@ void func_08AFC7C8(Runtime &rt, AllegrexContext &ctx) {
     const u32 byte = ctx.gpr[5];
     const u32 name = ctx.gpr[6];
     u32 offset = 0;
-    for (u32 index = 0; index < rt.memory().load16(self + 0x16u); ++index, offset += 0xCu) {
+    u32 index = 0;
+    for (; index < rt.memory().load16(self + 0x16u); ++index, offset += 0xCu) {
         const u32 entry = word(rt, self + 0x1Cu) + offset;
         if (name != 0u && call(rt, ctx, 0x08B35FD8u, {word(rt, entry), name}).v0 != 0u) continue;
         const u32 result = call(rt, ctx, 0x08AFC8C8u, {self, static_cast<u32>(signed_half(rt, entry + 0xAu))}).v0;
         const u32 target = call(rt, ctx, 0x08AFC8B8u, {result, 0x47u}).v0;
         if (target != 0u) rt.memory().store8(target + 0xDu, static_cast<std::uint8_t>(byte));
     }
+    if (index != 0u) ctx.gpr[2] = 0u; // the failed loop test
 }
 
 // -------------------------------------------------------------------------------------------------------------------------
