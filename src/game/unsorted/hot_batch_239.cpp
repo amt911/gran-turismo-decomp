@@ -263,42 +263,6 @@ void func_08BE8A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_here(rt, ctx, 0x089D6684u);
 }
 void func_08C19A58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[19]); G[19] = frame.at(4u); put(rt, frame.at(0x18u), G[18]); G[18] = G[4]; G[4] = G[19]; put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[16] = word(rt, G[8] + 4u); G[17] = word(rt, G[8]); call_here(rt, ctx, 0x08A23C8Cu); G[3] = word(rt, frame.at(4u)); G[4] = sra(G[16], 1); G[16] &= 1u; G[8] = G[17]; G[5] = G[3] + G[4]; if (G[16] != 0u) { G[5] = G[3] + G[4]; G[2] = word(rt, G[5]); G[2] += G[17]; G[8] = word(rt, G[2]); } G[16] = frame.at(8u); G[4] = G[16]; G[17] = frame.at(0xCu); call_here(rt, ctx, G[8]); G[4] = G[17]; G[5] = G[16]; call_here(rt, ctx, 0x08A6D2D4u); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(0xCu)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[3] = word(rt, frame.at(8u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
-// Argument-count gated (a2 < 2, signed) call sequence: 0x088297A8 on a stack slot, then 0x088294D0 on its word (0x08A5BB7C
-// reports it when zero), 0x08A5B9EC on the slot. When the word at a3 is set: 0x08847008 on the other slot, 0x08846E50 on its
-// word and 0x08A5B9EC again; then virtual +0x3C of the object at a3+4 (0x08A5BB7C reports a zero object), and finally
-// 0x0885F844 with the stored results and that value. Returns the last call's v0.
-// Returns at once when the signed a2 is below 2 (a2 becomes 1). Otherwise a2 = 0: func_088297A8(sp+4); the word at sp+4 is an
-// object, which goes to func_088294D0 (func_08A5BB7C when null), and the v0 of that call is the item for func_0885F844.
-// func_08A5B9EC(sp+4) follows. When *a3 is nonzero: func_08847008(sp, a3), the object at sp goes to func_08846E50 (its v0 is
-// s2), then func_08A5B9EC(sp). Last, the object at a3+4 gets its vtable+0x3C method called, and func_0885F844(item, s2, result).
-void func_0882B5AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {31u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}});
-    ctx.gpr[6] = static_cast<s32>(ctx.gpr[6]) < 2 ? 1u : 0u;
-    ctx.gpr[17] = ctx.gpr[7];
-    if (ctx.gpr[6] != 0u) return;
-    const u32 s1 = ctx.gpr[17];
-    const u32 probe = frame.at(4u);
-    call_set(rt, ctx, 0x088297A8u, {probe});
-    const u32 object = word(rt, probe);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 item = call_set(rt, ctx, 0x088294D0u, {object});
-    call_set(rt, ctx, 0x08A5B9ECu, {probe});
-    u32 s2 = 0u;
-    if (word(rt, s1) != 0u) {
-        call_set(rt, ctx, 0x08847008u, {frame.at(0u), s1});
-        const u32 inner = word(rt, frame.at(0u));
-        if (inner == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A30Cu});
-        s2 = call_set(rt, ctx, 0x08846E50u, {inner});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-    const u32 target = word(rt, s1 + 4u);
-    if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    ctx.gpr[3] = word(rt, target);
-    const u32 method = word(rt, ctx.gpr[3] + 0x3Cu);
-    const u32 result = call_set(rt, ctx, method, {target});
-    call_set(rt, ctx, 0x0885F844u, {item, s2, result});
-}
 // Gated virtual call: when a2 == 1, s4 = virtual +0x3C of the object at a3 (0x08A5BB7C reports a zero object). Then
 // 0x088297A8 on a stack slot with a1; 0x08A5BB7C reports a zero word of the slot; 0x088294D0, 0x0885EDF8 and 0x088D7794
 // chain their results; 0x08A97A6C gets the slot +4 and the chain result; 0x08A5BAD8 runs when a0 != slot +4; then
@@ -454,7 +418,6 @@ HOT239(0x08B40C48u, func_08B40C48, Word);
 HOT239(0x08B5A878u, func_08B5A878, Word);
 HOT239(0x08BE8A4Cu, func_08BE8A4C, Word);
 // HOT239(0x08C19A58u, func_08C19A58, Word);  // no comparable synthetic case yet
-HOT239(0x0882B5ACu, func_0882B5AC, Word);
 // HOT239(0x0882F97Cu, func_0882F97C, Word);  // no comparable synthetic case yet
 HOT239(0x088CD208u, func_088CD208, Word);
 // HOT239(0x088EB868u, func_088EB868, Word);  // no comparable synthetic case yet

@@ -667,41 +667,6 @@ void func_08A7D418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // into the slot at sp. A copy 0x08A5BAD8 into a1 when the slot differs, then 0x08A5B9EC releases the slot.
 void func_08A83758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[17] = G[5]; G[16] = G[7]; G[5] = word(rt, G[4] + 0x1Cu); G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x08B6EE80u); G[16] = word(rt, G[16]); G[4] = 0x08CB168Cu; G[18] = G[2]; G[19] = G[3]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x40u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = G[2]; G[5] = G[3]; call_here(rt, ctx, 0x08B6EE80u); G[6] = G[2]; G[7] = G[3]; G[4] = G[18]; G[5] = G[19]; call_here(rt, ctx, 0x08B6683Cu); G[4] = G[2]; G[5] = G[3]; call_here(rt, ctx, 0x08B6F300u); G[6] = G[2]; G[4] = frame.at(0u); G[7] = G[3]; call_here(rt, ctx, 0x08A83160u); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 void func_08A882A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x40u); G[16] = word(rt, G[7]); G[18] = G[4]; G[4] = 0x08CB195Cu; G[19] = G[5]; G[17] = G[7]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, G[16]); G[3] = word(rt, G[2] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[3]); G[16] = word(rt, G[17]); G[4] = 0x08CB195Cu; ctx.fpr[20] = float_at(rt, G[18] + 0x14u); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); ctx.fpr[13] = ctx.fpr[0]; ctx.fpr[12] = ctx.fpr[20]; call_here(rt, ctx, 0x08B6728Cu); ctx.fpr[12] = ctx.fpr[0]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A87EECu); G[4] = G[19]; if (G[19] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; ctx.fpr[20] = f20; }
-// Fills the record at a0 (vtable 0x08CBE0E0; +0x14 = 0, +0x18 / +0x1C = a2, +0x20 = a3), and for a2 != 0 links +0x14 to the result of
-// 0x08B35840. Then tail-jumps to 0x08B79A88 (a1 != 0) or to 0x08B36018 with a1 = 0.
-void func_08A94564(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    u32 tail = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call_here(rt, ctx, 0x08A76ACCu);
-        ctx.gpr[2] = 0x08CBE0E0u;
-        ctx.gpr[4] = extra;
-        ctx.gpr[5] = count;
-        put(rt, record, ctx.gpr[2]);
-        put(rt, record + 0x14u, 0u);
-        put(rt, record + 0x18u, count);
-        put(rt, record + 0x1Cu, count);
-        put(rt, record + 0x20u, extra);
-        if (count != 0u) {
-            call_here(rt, ctx, 0x08B35840u);
-            ctx.gpr[4] = ctx.gpr[2];
-            ctx.gpr[5] = flag;
-            ctx.gpr[6] = count;
-            put(rt, record + 0x14u, ctx.gpr[2]);
-            if (flag != 0u) {
-                tail = 0x08B79A88u;
-            } else {
-                ctx.gpr[5] = 0u;
-                tail = 0x08B36018u;
-            }
-        }
-    }
-    if (tail != 0u) jump(ctx, tail);
-}
 // 0x08AF7148: leaf. When the flag byte at +0x17 is set: the weight is 256 * |self+0x10| / |float of the entry| (entry = word(+8) +
 // 8 * halfword(+0xC)), and each of the halfword(+2) words of the source (entry + 4) is copied to the destination (word at a1 + 4) through
 // blend_pair, which keeps its two channels (the weights sum to 256). The flag is cleared. Returns 0 (256 when the count is not positive).
@@ -1065,7 +1030,6 @@ HOT216(0x08A6B920u, func_08A6B920, Word);
 // HOT216(0x08A7D418u, func_08A7D418, Word);  // no comparable synthetic case yet
 // HOT216(0x08A83758u, func_08A83758, Word);  // no comparable synthetic case yet
 // HOT216(0x08A882A0u, func_08A882A0, Word);  // no comparable synthetic case yet
-HOT216(0x08A94564u, func_08A94564, Word);
 HOT216(0x08AF7148u, func_08AF7148, Word);
 HOT216(0x08B3E1A8u, func_08B3E1A8, Word);
 HOT216(0x08B3F144u, func_08B3F144, Word);

@@ -644,7 +644,6 @@ void func_08AA1EAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = lo;
     G[3] = hi;
 }
-void func_08AAE250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[2] = word(rt, G[4] + 0xCu); G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08A5B930u); put(rt, G[16] + 0xCu, 0u); } } G[16] = s0; }
 void func_08ABB7B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x60u); jump(ctx, G[25]); }
 // func_08ABB7B8 with other constants:
 void func_08ABB7F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x64u); jump(ctx, G[25]); }
@@ -1435,7 +1434,6 @@ HOT179(0x08A3420Cu, func_08A3420C, Word);
 HOT179(0x08A4D764u, func_08A4D764, Word);
 HOT179(0x08A76B04u, func_08A76B04, Word);
 HOT179(0x08AA1EACu, func_08AA1EAC, Word);
-HOT179(0x08AAE250u, func_08AAE250, Word);
 HOT179(0x08ABB7B8u, func_08ABB7B8, Word);
 HOT179(0x08ABB7F0u, func_08ABB7F0, Word);
 HOT179(0x08ABB828u, func_08ABB828, Word);

@@ -1016,74 +1016,6 @@ void func_08A8C384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Calls 0x08B85EB8 on a temporary (sp + 4, with sp + 1 as a2) and 0x08C31E0C on a0 + 8 with it; then the block released as in
 // 0x08A6222C. Answers the word at +0x14 of the result, or 0 when the result is the head (a0 + 0xC).
 void func_08AA9AC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[17] = frame.at(4u); G[6] = frame.at(1u); G[18] = G[4]; G[16] = G[4] + 8u; G[4] = G[17]; call_here(rt, ctx, 0x08B85EB8u); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08C31E0Cu); G[3] = word(rt, frame.at(4u)); G[17] = G[2]; G[16] = G[3] - 0xCu; G[2] = 0x08D74FD0u; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[2] = G[18] + 0xCu; G[3] = 0u; if (G[2] != G[17]) G[3] = word(rt, G[17] + 0x14u); G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Dispatch on a0 (1 or 0) with the name pointers 0x08CFFA70 / 0x08CFFA54 / 0x08CFFA2C; answers nothing, tail-calls 0x08B28DCC
-// or 0x08C3C284 and returns early when the pair does not match 0xFFFF.
-void func_08ABA6A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 selector = ctx.gpr[4];
-        const u32 value = ctx.gpr[5];
-        ctx.gpr[2] = 1u;
-        ctx.gpr[3] = value;
-        if (selector == 1u) {
-            ctx.gpr[4] = 0x08CFFA70u;
-            ctx.gpr[5] = 0x08CB432Cu;
-            ctx.gpr[2] = 0xFFFFu;
-            ctx.gpr[6] = 4u;
-            if (value != 0xFFFFu) return;
-            call_here(rt, ctx, 0x08C3C230u);
-            ctx.gpr[4] = 0x08CFFA54u;
-            call_here(rt, ctx, 0x08C3C1B4u);
-            ctx.gpr[4] = 0x08CFFA2Cu;
-            target = 0x08B28DCCu;
-        } else {
-            ctx.gpr[4] = 0x08D00000u;
-            if (selector != 0u) return;
-            ctx.gpr[2] = 0xFFFFu;
-            ctx.gpr[4] = 0x08CFFA2Cu;
-            if (value != 0xFFFFu) return;
-            call_here(rt, ctx, 0x08B28DC4u);
-            ctx.gpr[4] = 0x08CFFA54u;
-            call_here(rt, ctx, 0x08C3C274u);
-            ctx.gpr[4] = 0x08CFFA70u;
-            target = 0x08C3C284u;
-        }
-    }
-    jump(ctx, target);
-}
-// Clears the two words at a0 when a3 (the size) is under 0x44. Otherwise 0x08AC1EAC on a2 when it is set, stores a1 at a0, takes
-// a 0x14-byte block (0x08B62344) with the vtable 0x08CD65C0, flag 1, a1 and a2 as in the source, links it at a0 + 4 and
-// 0x08B8E380 on a0 + 4. Answers a0.
-void func_08AC1F40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[6];
-    ctx.gpr[7] = ctx.gpr[7] < 0x44u ? 1u : 0u;
-    if (ctx.gpr[7] != 0u) {
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);
-    } else {
-        ctx.gpr[4] = source;
-        if (source != 0u) call_here(rt, ctx, 0x08AC1EACu);
-        put(rt, self, source);
-        ctx.gpr[4] = 0x14u;
-        call_here(rt, ctx, 0x08B62344u);
-        const u32 block = ctx.gpr[2];
-        ctx.gpr[3] = 0x08CD65C0u;
-        ctx.gpr[7] = 1u;
-        put(rt, block + 4u, 1u);
-        ctx.gpr[5] = source;
-        ctx.gpr[4] = self + 4u;
-        put(rt, block, 0x08CD65C0u);
-        ctx.gpr[6] = source;
-        put(rt, block + 8u, 1u);
-        put(rt, block + 0xCu, source);
-        put(rt, self + 4u, block);
-        call_here(rt, ctx, 0x08B8E380u);
-    }
-    ctx.gpr[2] = self;
-}
 // Calls 0x08AD5ED8 on the word at a0 + 0x29C with the record at a1 + 0x14; when that answers 0 and a slot there is set, 0x08AD6398
 // releases it; then 0x08AD6D8C on the same word with a2 fills the slot, and when it is set the flag a3 is stored at +0x23 and a1 at +4.
 // Answers 1 when it stored, 0 otherwise.
@@ -1574,8 +1506,6 @@ HOT205(0x08A575DCu, func_08A575DC, DoubleWord);
 // HOT205(0x08A8B7B8u, func_08A8B7B8, Word);  // no comparable synthetic case yet
 HOT205(0x08A8C384u, func_08A8C384, Word);
 // HOT205(0x08AA9AC8u, func_08AA9AC8, Word);  // no comparable synthetic case yet
-HOT205(0x08ABA6A4u, func_08ABA6A4, Word);
-HOT205(0x08AC1F40u, func_08AC1F40, Word);
 // HOT205(0x08AD1F9Cu, func_08AD1F9C, Word);  // no comparable synthetic case yet
 HOT205(0x08ADFCECu, func_08ADFCEC, Word);
 HOT205(0x08AE9540u, func_08AE9540, Word);

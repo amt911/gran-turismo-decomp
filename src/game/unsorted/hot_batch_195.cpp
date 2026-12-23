@@ -475,32 +475,6 @@ void func_088758FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (take_tail) tail_call(ctx, 0x088852B4u, {ctx.gpr[4], ctx.gpr[5]});
 }
-// Finds a slot of this + 0x118 (two words) that is free (-1) or holds a1; the slot takes a1 and the object at this + 0xB8 + 0x30 * slot
-// gets `0x08897470` (a2 in a1). Returns 1 when a slot was taken, 0 otherwise.
-void func_0885D950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 extra = ctx.gpr[6];
-    ctx.gpr[5] = extra;
-    ctx.gpr[8] = 2u;
-    ctx.gpr[9] = 0xFFFFFFFFu;
-    for (u32 index = 0u; index < 2u; ++index) {
-        const u32 slot_address = self + 0x118u + 4u * index;
-        const u32 slot = word(rt, slot_address);
-        if (slot != 0xFFFFFFFFu && slot != value) continue;
-        ctx.gpr[4] = self + 0xB8u + 0x30u * index;
-        ctx.gpr[7] = index + 1u;
-        call_here(rt, ctx, 0x08897470u);
-        put(rt, slot_address, value);
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = self + 0x118u;
-    ctx.gpr[4] = self + 8u;
-    ctx.gpr[7] = 2u;
-}
 // Calls 0886A9A0(self, 6); when it answers 0, 0886AAA4(self, block) with block = word(self + 0x70) + 0x28. Then 08874BE0(block, arg),
 // and when that answers 0, 0886AA0C(self, 6). Answers 0 when 08874BE0 answered 0, else 1.
 void func_0886DF90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[5] = 6u; G[16] = G[4]; call_here(rt, ctx, 0x0886A9A0u); G[4] = G[16]; if (G[2] == 0u) { G[5] = word(rt, G[16] + 0x70u) + 0x28u; call_here(rt, ctx, 0x0886AAA4u); } G[4] = word(rt, G[16] + 0x70u) + 0x28u; G[5] = G[17]; call_here(rt, ctx, 0x08874BE0u); G[4] = G[16]; G[5] = 6u; G[3] = 1u; if (G[2] == 0u) { call_here(rt, ctx, 0x0886AA0Cu); G[3] = 0u; } G[2] = G[3]; } G[16] = s0; G[17] = s1; }
@@ -1279,7 +1253,6 @@ HOT195(0x08921CA0u, func_08921CA0, Word);
 HOT195(0x08921DACu, func_08921DAC, Word);
 HOT195(0x088753A0u, func_088753A0, Word);
 HOT195(0x088758FCu, func_088758FC, Word);
-HOT195(0x0885D950u, func_0885D950, Word);
 // HOT195(0x0886DF90u, func_0886DF90, Word);  // no comparable synthetic case yet
 // HOT195(0x08882928u, func_08882928, Word);  // no comparable synthetic case yet
 // HOT195(0x088CFA9Cu, func_088CFA9C, Float);  // no comparable synthetic case yet

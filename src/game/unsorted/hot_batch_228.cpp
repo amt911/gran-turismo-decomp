@@ -550,24 +550,6 @@ void func_08ACF190(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (tail != 0u) jump(ctx, tail);
 }
 
-// Object initialiser (0x08AB3034): object_prefix with 0x08CB3BD8 and 0x08A70C44, then four post-calls.
-void func_08AB3034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x1Cu), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x14u), G[17]);
-    const std::uint32_t self = G[4];
-    object_prefix(rt, ctx, frame, self, 0x08CB3BD8u, 0x08A70C44u);
-    object_post(rt, ctx, self, 0x08B8850Cu, 0x08CF6F14u, 0x08AB2F70u);
-    object_post(rt, ctx, self, 0x08B8A004u, 0x08CF6F24u, 0x08AB2E20u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CB3BE4u, 0x08AB3168u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CB3BF0u, 0x08AB3420u);
-    G[18] = word(rt, frame.at(0x18u));
-    G[16] = word(rt, frame.at(0x10u));
-    G[17] = word(rt, frame.at(0x14u));
-}
-
 // Counter step, the same as 0x08ACB1C8 (see `counter_step_body`).
 void func_08ACB7CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t tail = 0u;
@@ -625,7 +607,6 @@ void func_08BCFFF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { st
 HOT228(0x08ACB1C8u, func_08ACB1C8, Word);
 HOT228(0x08ACF190u, func_08ACF190, Word);
 // HOT228(0x08BAF270u, func_08BAF270, Word);  // no comparable synthetic case yet
-HOT228(0x08AB3034u, func_08AB3034, Word);
 HOT228(0x08ACB7CCu, func_08ACB7CC, Word);
 HOT228(0x08ACC314u, func_08ACC314, Word);
 HOT228(0x08AD00F8u, func_08AD00F8, Word);

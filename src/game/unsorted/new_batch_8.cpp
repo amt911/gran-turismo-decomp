@@ -242,21 +242,6 @@ void release_with_two_vtables_then_tail(Runtime &rt, AllegrexContext &ctx, u32 f
     tail_call(ctx, tail_target, {self});
 }
 
-// 0x0882C16C (a0 = this): the vtable word 0x08CBBBC0 is stored, the field +0x14 cleared, the helper at +0x18 released and 0x08A2A4B0(this) finishes.
-void func_0882C16C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self + 0x18u;
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CBBBC0u);
-        ctx.gpr[2] = 0x08CBBBC0u;
-        put(rt, self + 0x14u, 0u);
-        release_held(rt, ctx, self, 0x18u);
-    }
-    tail_call(ctx, 0x08A2A4B0u, {self});
-}
 void func_0886FA90(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF840u, 0xCu, 0x08CBF428u); }
 // func_0886FA90 with other constants:
 void func_0887AD14(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBFDA8u, 0x4u, 0x08CBFDE8u); }
@@ -302,4 +287,3 @@ NEW8(0x088716C4u, func_088716C4, Word);
 NEW8(0x08880918u, func_08880918, Word);
 NEW8(0x0880AE58u, func_0880AE58, Word);
 NEW8(0x0880F55Cu, func_0880F55C, Word);
-NEW8(0x0882C16Cu, func_0882C16C, Word);

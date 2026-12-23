@@ -999,28 +999,6 @@ void func_08A8BD1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (self != slot) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, slot)});
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
-// Array at self+0x14 with end pointer word(self+0x18). When the last slot (end-4) is not self+0x20, 0x08A5BAD8(self+0x20,
-// word(end-4)) runs; then the end pointer steps back by 4 and 0x08A5B9EC is tail-called (a0 = new end, a1 = old end).
-void func_08A8C174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 member = ctx.gpr[4] + 0x14u;
-    const u32 first = ctx.gpr[4] + 0x20u;
-    const u32 last = word(rt, member + 4u) - 4u;
-    ctx.gpr[2] = first;
-    ctx.gpr[3] = last;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = first;
-        if (first != last) {
-            ctx.gpr[5] = word(rt, last);
-            call_here(rt, ctx, 0x08A5BAD8u);
-        }
-        const u32 end = word(rt, member + 4u);
-        ctx.gpr[5] = end;
-        ctx.gpr[4] = end - 4u;
-        put(rt, member + 4u, ctx.gpr[4]);
-    }
-    jump(ctx, 0x08A5B9ECu);
-}
 void func_08AA634C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[5] = frame.at(0u); G[6] = 4u; call_here(rt, ctx, 0x08AA61D8u); G[3] = load8(frame.at(1u)); G[2] = load8(frame.at(0u)); G[4] = load8(frame.at(2u)); G[5] = load8(frame.at(3u)); G[3] <<= 8; G[2] |= G[3]; G[4] <<= 16; G[2] |= G[4]; G[5] <<= 24; G[2] |= G[5]; }
 void func_08AA9070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; G[16] = word(rt, G[4] + 4u); G[4] = 0x08CB30B0u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[16]; } G[16] = s0; ctx.fpr[20] = f20; jump(ctx, 0x08C31394u); }
 void func_08AA9360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5] & 0xFFFFu; G[16] = word(rt, G[4] + 4u); G[4] = 0x08CB30B0u; if (G[16] == 0u) { call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08C3132Cu); }
@@ -1622,7 +1600,6 @@ HOT183(0x08A864B0u, func_08A864B0, Word);
 HOT183(0x08A8B180u, func_08A8B180, Word);
 HOT183(0x08A8BAE4u, func_08A8BAE4, Word);
 HOT183(0x08A8BD1Cu, func_08A8BD1C, Word);
-HOT183(0x08A8C174u, func_08A8C174, Word);
 // HOT183(0x08AA634Cu, func_08AA634C, Word);  // no comparable synthetic case yet
 // HOT183(0x08AA9070u, func_08AA9070, Word);  // no comparable synthetic case yet
 // HOT183(0x08AA9360u, func_08AA9360, Word);  // no comparable synthetic case yet

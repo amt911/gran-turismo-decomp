@@ -175,31 +175,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08BB922C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 link = self + 0x8u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        put(rt, self, 0x08CC3BF8u);
-        const u32 next = word(rt, link + 4u);
-        ctx.gpr[3] = next;
-        ctx.gpr[4] = next;
-        if (next != 0u) {
-            const u32 vtable = word(rt, next);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = word(rt, vtable);
-            ctx.gpr[5] = word(rt, self + 0x8u);
-            call_here(rt, ctx, ctx.gpr[2]);
-            put(rt, link + 4u, 0u);
-            put(rt, self + 0x8u, 0u);
-        }
-        ctx.gpr[2] = 0x08CBF518u;
-        put(rt, self, ctx.gpr[2]);
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08B64654u);
-}
 void func_08BBA5F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 link = self + 0x8u;
@@ -1429,7 +1404,6 @@ void func_08C55664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT192(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_192::name, gt::ReturnKind::kind)
-HOT192(0x08BB922Cu, func_08BB922C, Word);
 HOT192(0x08BBA5F0u, func_08BBA5F0, Word);
 HOT192(0x08BBB070u, func_08BBB070, Word);
 HOT192(0x08993480u, func_08993480, Word);

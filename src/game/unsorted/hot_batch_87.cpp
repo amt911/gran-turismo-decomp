@@ -482,40 +482,6 @@ void func_0887ED48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
-// func_08A83474(this, out, a2, ptr): o = *ptr (null: func_08A5BB7C(D_08CB168C) runs first); lo:hi = o's vtable slot 0x40 called with (o); the 64-bit difference (this[0x18]:this[0x1C]) - lo:hi goes to func_08A83160(sp, -, difference low, difference high);
-// unless `out` is sp func_08A5BAD8(out, [sp]); func_08A5B9EC(sp). v0 is the last call's. Sibling of func_08A83E98 (batch 86, AND instead of the subtraction).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object *ptr is never null (the func_08A5BB7C assertion call skipped by the `bnez s2` at 0x08A834A0), the 64-bit subtraction never borrows (`sltu a0, s0, a2` at 0x08A834C4 is always 0, so a3 = s1 - v1) and `out` is never the holder at sp (the copy func_08A5BAD8 always runs; `beq s3, sp` at 0x08A834D8).
-void func_08A83474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[5], ptr = ctx.gpr[7], self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    ctx.gpr[19] = out;
-    const std::uint32_t object = word(rt, ptr);
-    ctx.gpr[18] = object;
-    const std::uint32_t low = word(rt, self + 0x18u), high = word(rt, self + 0x1Cu);
-    ctx.gpr[16] = low;
-    ctx.gpr[17] = high;
-    ctx.gpr[4] = 0x08CB168Cu;
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
-    const std::uint32_t vtable = word(rt, object);
-    const std::uint32_t function = word(rt, vtable + 0x40u);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = function;
-    ctx.gpr[4] = object;
-    const GuestResult wide = call_keep(rt, ctx, function, {object}, {});
-    const std::uint32_t diff_lo = low - wide.v0;
-    const std::uint32_t borrow = low < diff_lo ? 1u : 0u;
-    const std::uint32_t diff_hi = high - wide.v1 - borrow;
-    ctx.gpr[6] = diff_lo;
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[7] = diff_hi;
-    (void)call_keep(rt, ctx, 0x08A83160u, {frame.at(0u), ctx.gpr[5], diff_lo, diff_hi});
-    ctx.gpr[4] = out;
-    if (out != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // func_08898D30(this, buf, x): the four words of buf are set to 0xDEADBEEF; n = func_088F93EC(this); the object o = this[0x40] has its vtable slot 0x40 called with (o, n); v0 = func_08898874(x) + buf.
 // Branches: none that the compared cases skip (every branch took both ways).
 void func_08898D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -733,57 +699,6 @@ void func_0887894C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = data;
     ctx.gpr[2] = 0x08D75298u;
     release_body(rt, ctx, data, 0x08D75298u, 0x08B93554u, frame.at(0u), 16u);
-}
-
-// func_08BAEF98(this, ref): a shared-pointer assignment: n = *ref, o = *this; with n == o nothing happens. Else the strong counter at n + 4 is incremented when n is set (ll / sc); o = *this is read again and, when set, its strong counter at o + 4 is decremented and, when it
-// was 1, the virtual slot +8 of o runs on o, then the weak counter at o + 8 is decremented and, when it was 1, the slot +0xC runs on o; *this = n is stored last (after those calls). v0 = this.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): n == o (the `beq s1, s0` at 0x08BAEFB4 returns at once), a null n (the `beqz s1` at 0x08BAEFBC skips the increment) and a non-null old pointer (the `beqz s0` at 0x08BAEFE0: its strong decrement, the slot +8, the weak decrement and the slot +0xC, 0x08BAEFE8-0x08BAF040) never ran: the compared cases all assigned into an empty pointer -> the release is read from the asm only.
-void func_08BAEF98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], ref = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[18] = self;
-    const std::uint32_t incoming = word(rt, ref);
-    ctx.gpr[17] = incoming;
-    std::uint32_t current = word(rt, self);
-    ctx.gpr[16] = current;
-    if (incoming != current) {
-        if (incoming != 0u) {
-            ctx.gpr[3] = incoming + 4u;
-            put(rt, incoming + 4u, word(rt, incoming + 4u) + 1u);
-            ctx.gpr[2] = word(rt, incoming + 4u);
-        }
-        current = word(rt, self);
-        ctx.gpr[16] = current;
-        if (current != 0u) {
-            ctx.gpr[3] = current + 4u;
-            const std::uint32_t strong = word(rt, current + 4u);
-            put(rt, current + 4u, strong - 1u);
-            ctx.gpr[2] = 1u;
-            ctx.gpr[4] = strong;
-            if (strong == 1u) {
-                const std::uint32_t vtable = word(rt, current);
-                const std::uint32_t function = word(rt, vtable + 8u);
-                ctx.gpr[3] = vtable;
-                ctx.gpr[2] = function;
-                (void)call_keep(rt, ctx, function, {current});
-                ctx.gpr[3] = current + 8u;
-                const std::uint32_t weak = word(rt, current + 8u);
-                put(rt, current + 8u, weak - 1u);
-                ctx.gpr[2] = 1u;
-                ctx.gpr[4] = weak;
-                if (weak == 1u) {
-                    const std::uint32_t final_vtable = word(rt, current);
-                    const std::uint32_t final_function = word(rt, final_vtable + 0xCu);
-                    ctx.gpr[3] = final_vtable;
-                    ctx.gpr[2] = final_function;
-                    (void)call_keep(rt, ctx, final_function, {current});
-                }
-            }
-        }
-        put(rt, self, incoming);
-    }
-    ctx.gpr[2] = self;
 }
 
 // func_0883B600(out, n, ref): a string temporary h at sp + 8 starts as the shared empty string (D_08D74FD0 + 0xC); with n > 0 and a non-null object o = *ref: o's vtable slot 0xC called with (sp + 4, o) fills a temporary t at sp + 4, func_08B855E0(sp + 8, sp + 4) copies it
@@ -1448,14 +1363,12 @@ HOT87N(0x0889A4F0u, func_0889A4F0, Word);
 HOT87N(0x08BD67B8u, func_08BD67B8, Word);
 // Not registered (no compared case changed memory): HOT87(0x08B8ECACu, func_08B8ECAC, Word);
 HOT87(0x0887ED48u, func_0887ED48, Word);
-HOT87(0x08A83474u, func_08A83474, Word);
 HOT87(0x08898D30u, func_08898D30, Word);
 HOT87N(0x088AF1D0u, func_088AF1D0, Word);
 HOT87N(0x088A11F8u, func_088A11F8, Word);
 HOT87(0x08BE46A8u, func_08BE46A8, Word);
 // Not registered (its case swallows the compared calls of its decompiled descendants: the destructor chain of this[0xEC]; compared 4, equal 4): HOT87(0x0880D564u, func_0880D564, Word);
 HOT87(0x0887894Cu, func_0887894C, Word);
-HOT87(0x08BAEF98u, func_08BAEF98, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x0883B600u, func_0883B600, Word);
 HOT87(0x088797F8u, func_088797F8, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x089C1368u, func_089C1368, Word);

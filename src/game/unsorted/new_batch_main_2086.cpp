@@ -427,50 +427,6 @@ void func_089A5DD0(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 0x08AEEFD4 -------------------------------------------------------------------------------------------------------------
 // --- 0x08A510B4 -------------------------------------------------------------------------------------------------------------
-// 0x08A510B4 (a0 = a hash table, a1 = a value record): probes the 16-bit key table at word(this + 0x10) from word(this + 0x20)
-// (the count), stepping forward and wrapping from capacity - 1 to 0, and stops at the slot before the count (a signed
-// compare picks it) or at an empty slot. A match answers word(this + 0xC) + index * lhu(this + 0x1E); otherwise the count
-// becomes (count - 1) or capacity - 1 when it is zero, the block at word(this + 0xC) + count * element size is zeroed
-// (0x08B36018), the key goes into the table at the new count, byte(source + 4) * 2 into word(this + 0x28) at the new count
-// and byte(this + 0x5D) = 1; v0 = the block.
-void func_08A510B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = source;
-    ctx.gpr[17] = self;
-    const u32 capacity = half_u(rt, self + 0x1Cu);
-    const u32 count = word(rt, self + 0x20u);
-    const u32 keys = word(rt, self + 0x10u);
-    const u32 key = half_u(rt, source);
-    const u32 first = count + capacity - 1u;
-    const u32 previous = signed_less(first, capacity) ? first : count - 1u;
-    const u32 last_index = capacity - 1u;
-    u32 index = count;
-    ctx.gpr[16] = index;
-    for (;;) {
-        const u32 candidate = half_u(rt, keys + index * 2u);
-        if (candidate == key) {
-            ctx.gpr[2] = word(rt, self + 0xCu) + index * half_u(rt, self + 0x1Eu);
-            return;
-        }
-        if (candidate == 0u || previous == index) break;
-        index = index == last_index ? 0u : index + 1u;
-        ctx.gpr[16] = index;
-    }
-    const u32 next_count = count != 0u ? count - 1u : capacity - 1u;
-    put(rt, self + 0x20u, next_count);
-    const u32 size = half_u(rt, self + 0x1Eu);
-    const u32 block = word(rt, self + 0xCu) + next_count * size;
-    ctx.gpr[16] = block;
-    call_set(rt, ctx, 0x08B36018u, {block, 0u, size});
-    put_half(rt, word(rt, self + 0x10u) + word(rt, self + 0x20u) * 2u, half_u(rt, source));
-    put8(rt, word(rt, self + 0x28u) + word(rt, self + 0x20u), byte_u(rt, source + 4u) * 2u);
-    put8(rt, self + 0x5Du, 1u);
-    ctx.gpr[2] = block;
-}
-
 // --- 0x08C2EA68 -------------------------------------------------------------------------------------------------------------
 // --- 0x08B65CB4 / 0x08B65DE0 ------------------------------------------------------------------------------------------------
 // 0x08B65CB4 / 0x08B65DE0 (a0:a1 = a 64-bit double, result in v0:v1): reduce it. The magnitude word (a1 without its sign)
@@ -600,7 +556,6 @@ NEWM(0x08A3B8C4u, func_08A3B8C4, Word);
 NEWM(0x08C7240Cu, func_08C7240C, Word);
 NEWM(0x089A5DD0u, func_089A5DD0, Word);
 NEWM(0x08B2EEB8u, func_08B2EEB8, Word);
-NEWM(0x08A510B4u, func_08A510B4, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);
 NEWM(0x08A74B34u, func_08A74B34, Word);

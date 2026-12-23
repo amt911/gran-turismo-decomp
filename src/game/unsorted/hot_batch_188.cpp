@@ -127,32 +127,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 // 0x088183D4: stores its arguments in a 0xB0-byte frame, fills the record at sp+0x14 with 0x08B7C830 (a1 = the word at the
 // pointer in the fifth stack argument, a2 = 0x80, a3 and the rest as they came), then 0x08818168(a0, frame).
 void func_088183D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0xB0u); G[2] = word(rt, frame.at(0xB0u)); G[16] = G[4]; G[4] = frame.at(0x14u); put(rt, frame.at(0u), G[5]); G[5] = word(rt, G[2]); store8(frame.at(5u), G[6]); G[2] = 1u; G[6] = 0x80u; put(rt, frame.at(8u), G[8]); store8(frame.at(0xCu), G[10]); put(rt, frame.at(0x10u), G[11]); store8(frame.at(4u), G[2]); call_here(rt, ctx, 0x08B7C830u); G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08818168u); } G[16] = s0; }
-// 0x0881FD90: with a1 > 0 (signed), the object at *a2 gets its vtable's method at +0x3C called on it (a0 = object; a null object
-// first calls 0x08A5BB7C(0x08C99294)); the result becomes a0 of a tail jump to 0x0881FAF8. With a1 <= 0 it returns at once.
-void func_0881FD90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        if (static_cast<s32>(G[5]) > 0) {
-            const u32 object = word(rt, G[6]);
-            G[16] = object;
-            if (object == 0u) {
-                G[4] = 0x08C99294u;
-                call_here(rt, ctx, 0x08A5BB7Cu);
-            }
-            const u32 vtable = word(rt, object);
-            const u32 method = word(rt, vtable + 0x3Cu);
-            G[3] = vtable;
-            G[2] = method;
-            G[4] = object;
-            call_here(rt, ctx, method);
-            G[4] = G[2];
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x0881FAF8u);
-}
 // 0x0885EC98: the subject is the word at +0x5AC of the object in word(a0). Calls 0x088DA0BC(subject), then 0x088DE700(subject, a1)
 // and, when that returns nonzero, 0x088A40B0(it); then tail-calls 0x088DA57C(subject, a1).
 void func_0885EC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[2] = word(rt, G[4]); G[16] = word(rt, G[2] + 0x5ACu); G[4] = G[16]; call_here(rt, ctx, 0x088DA0BCu); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x088DE700u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x088A40B0u); G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x088DA57Cu); }
@@ -2201,7 +2175,6 @@ void func_08C75524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT188(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_188::name, gt::ReturnKind::kind)
 // HOT188(0x088183D4u, func_088183D4, Word);  // no comparable synthetic case yet
-HOT188(0x0881FD90u, func_0881FD90, Word);
 // HOT188(0x0885EC98u, func_0885EC98, Word);  // no comparable synthetic case yet
 HOT188(0x0886A2ECu, func_0886A2EC, Word);
 HOT188(0x0886B5A4u, func_0886B5A4, Word);

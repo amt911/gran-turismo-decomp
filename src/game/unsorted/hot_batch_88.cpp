@@ -898,38 +898,6 @@ void func_088710DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x10u, holder);
 }
 
-// func_088213BC(this): registers five natives of a script class, each as func_08B86FB0(this[0], name, function) after the null check of this[0] (func_08A5BB7C(D_08C995F4) when it is null; this[0] is read again before each): D_08C995FC -> D_088214CC, D_08C9960C -> D_08821514,
-// D_08C99620 -> D_088216C0, D_08C99638 -> D_08821C4C; the fifth, D_08C99650 -> D_0882160C, is a tail call.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the null-object assertions (0x088213D0, 0x08821400, 0x08821430, 0x08821460, 0x08821490) never occurred.
-void func_088213BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    static constexpr std::uint32_t kName[5] = {0x08C995FCu, 0x08C9960Cu, 0x08C99620u, 0x08C99638u, 0x08C99650u};
-    static constexpr std::uint32_t kFunction[5] = {0x088214CCu, 0x08821514u, 0x088216C0u, 0x08821C4Cu, 0x0882160Cu};
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t last_object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[17] = self;
-        std::uint32_t object = word(rt, self);
-        ctx.gpr[16] = object;
-        for (unsigned i = 0u; i < 5u; ++i) {
-            if (object == 0u) {
-                ctx.gpr[4] = 0x08C995F4u;
-                (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C995F4u});
-            }
-            ctx.gpr[5] = kName[i];
-            ctx.gpr[6] = kFunction[i];
-            ctx.gpr[4] = object;
-            if (i == 4u) break;
-            (void)call_keep(rt, ctx, 0x08B86FB0u, {object, kName[i], kFunction[i]});
-            object = word(rt, self);
-            ctx.gpr[16] = object;
-        }
-        last_object = object;
-    }
-    tail_call(ctx, 0x08B86FB0u, {last_object, kName[4], kFunction[4]});
-}
-
 // func_08828ABC / func_08828C8C (a family: the accessor pair and the holder maker differ; the second normalises the written value to 0 / 1): a script property of the object o that func_088248E4(sp+4) fills in (null: func_08A5BB7C(D_08C99B4C) first), whose member o[0x14] is the
 // property store p. With argc <= 0 it is a getter: make(sp, get(p)), copied to `out` by func_08A5BAD8 unless it is `out`, destroyed (v0 is that call's); otherwise a setter: the argument object *args (null: func_08A5BB7C(D_08C99B24) first) answers its virtual slot 0x3C and set(p, answer)
 // stores it (v0 is the setter's).
@@ -1457,7 +1425,6 @@ HOT88(0x08AE9F98u, func_08AE9F98, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x0897AEE4u, func_0897AEE4, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08A4AE9Cu, func_08A4AE9C, Word);
 HOT88N(0x088710DCu, func_088710DC, Word);
-HOT88(0x088213BCu, func_088213BC, Word);
 HOT88(0x08828ABCu, func_08828ABC, Word);
 // Not registered (no compared case changed memory): HOT88(0x08828C8Cu, func_08828C8C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088285ACu, func_088285AC, Word);

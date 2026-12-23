@@ -168,54 +168,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // object's virtual +0x54 (a float) is handed to 0x08A38D28 with the looked-up object; otherwise the float at +0x20 of the
 // looked-up object is formatted into the output. v0 = the last release.
 
-// 0x08A6FD00 (a0 = self, a1 = offset, a2 = pointer to the source object): reads a character through the source object's
-// virtual +0xC into a temporary and, when the temporary's header says so, settles the table at self+0x14 (0x08B88FF8 lazily
-// builds it) and stores the character at table+offset; the temporary is released. v0 = the record's release.
-void func_08A6FD00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(4u);
-    const u32 source = word(rt, holder);
-    ctx.gpr[16] = source;
-    ctx.gpr[18] = offset;
-    ctx.gpr[17] = self;
-    ctx.gpr[19] = local;
-    if (source == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-    const u32 vtable = word(rt, source);
-    const u32 method = word(rt, vtable + 0xCu);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = vtable;
-    call_indirect_result(rt, ctx, method, {local, source});
-    const u32 text = word(rt, local);
-    if (word(rt, text - 0xCu) != 0u) {
-        u32 table = word(rt, self + 0x14u);
-        ctx.gpr[3] = table;
-        ctx.gpr[5] = self + 0x14u;
-        if (static_cast<s32>(word(rt, table - 4u)) >= 0) {
-            call_result(rt, ctx, 0x08B88FF8u, {self + 0x14u, self + 0x14u});
-            table = word(rt, self + 0x14u);
-            ctx.gpr[3] = table;
-        }
-        const u32 length_at = word(rt, local) - 4u;
-        const u32 at = table + offset;
-        ctx.gpr[16] = at;
-        if (static_cast<s32>(word(rt, length_at)) >= 0) call_result(rt, ctx, 0x08B88FF8u, {local});
-        put8(rt, at, rt.memory().load8(word(rt, local)));
-    }
-    const u32 block = word(rt, local);
-    const u32 inner = block - 0xCu;
-    ctx.gpr[16] = inner;
-    if (inner == 0x08D74FD0u) {
-        ctx.gpr[2] = inner;
-        return;
-    }
-    if (static_cast<s32>(call_result(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu}).v0) > 0) return;
-    call_result(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-}
-
 // 0x08A8B4E4 (a0 = self, a1 = output string, a3 = pointer to the object): takes the object's virtual +0x58 twice (its patch
 // words through 0x08B71EC8), combines the two floats (0x08B6728C, 0x08B70F28) and builds the string in a temporary that is
 // assigned to a1. v0 = the temporary's release.
@@ -270,4 +222,3 @@ void func_08A6FD00(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p14::name, gt::ReturnKind::kind)
 
-NEW956(0x08A6FD00u, func_08A6FD00, Word);

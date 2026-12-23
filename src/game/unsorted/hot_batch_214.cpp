@@ -641,53 +641,6 @@ void func_08A347FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08CAF798) answers its virtual +0x120, and that answer goes to 0x08A5BC20(0x18, 4) and 0x08A56018(block, 0, answer, 0, 0); the result
 // is stored in the frame slot and released through 0x08A5BAB8(self + 0x18, slot). Last, self + 0x1C = 0.
 void func_08A58394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[18] = G[4]; G[19] = G[18] + 0x18u; G[16] = G[5]; call_here(rt, ctx, 0x08A76ACCu); G[2] = 0x08CB7730u; G[5] = G[16]; G[4] = G[18] + 0x14u; put(rt, G[18], G[2]); call_here(rt, ctx, 0x08A52A98u); G[16] = word(rt, G[16]); G[4] = 0x08CAF798u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x120u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = 4u; G[4] = 0x18u; G[16] = G[2]; call_here(rt, ctx, 0x08A5BC20u); G[4] = G[2]; G[6] = G[16]; G[5] = 0u; G[7] = 0u; G[8] = 0u; G[17] = G[2]; call_here(rt, ctx, 0x08A56018u); G[4] = G[19]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[17]); call_here(rt, ctx, 0x08A5BAB8u); put(rt, G[18] + 0x1Cu, 0u); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// 0x08A74758: when the word at a2 is zero, releases the slot self + 0x14 through 0x08A5BAD8 (a1 = 0) unless a2 already is that slot.
-// Otherwise the child at self + 0x14 (if any) answers its virtual +0x28; a non-zero answer makes the child the target: its
-// virtual +0x64 is tail-called with (child, a2). Otherwise the slot self + 0x14 is released through 0x08A5BAD8 with a2's word
-// unless a2 is that slot.
-void func_08A74758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[6];
-    u32 tail = 0u;
-    ctx.gpr[2] = word(rt, source);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (ctx.gpr[2] == 0u) {
-            const u32 slot = self + 0x14u;
-            ctx.gpr[4] = slot;
-            ctx.gpr[5] = 0u;
-            if (source != slot) tail = 0x08A5BAD8u;
-        } else {
-            const u32 child = word(rt, self + 0x14u);
-            bool answered = false;
-            if (child != 0u) {
-                ctx.gpr[4] = child;
-                call_here(rt, ctx, word(rt, word(rt, child) + 0x28u));
-                answered = ctx.gpr[2] != 0u;
-            }
-            if (answered) {
-                const u32 target = word(rt, self + 0x14u);
-                if (target == 0u) {
-                    ctx.gpr[4] = 0x08CB0C20u;
-                    call_here(rt, ctx, 0x08A5BB7Cu);
-                }
-                const u32 vtable = word(rt, target);
-                ctx.gpr[2] = vtable;
-                ctx.gpr[4] = target;
-                ctx.gpr[5] = source;
-                tail = word(rt, vtable + 0x64u);
-            } else {
-                const u32 slot = self + 0x14u;
-                ctx.gpr[4] = slot;
-                if (source != slot) {
-                    ctx.gpr[5] = word(rt, source);
-                    tail = 0x08A5BAD8u;
-                }
-            }
-        }
-    }
-    if (tail != 0u) jump(ctx, tail);
-}
 // 0x08AB1F0C: f20 = float(the byte at self + 0x14). The object at a3's word (asserted, 0x08CB3AF0) answers its virtual +0x44, and
 // 0x08B67720(f20, float(answer)) gives a float that is truncated to an integer (values from 2^31 up take the top bit as well) and
 // passed to 0x08A85B1C(sp+0, bits). The slot sp+0 is released through 0x08A5BAD8 when a1 is not sp+0, then released itself (0x08A5B9EC).
@@ -1097,7 +1050,6 @@ HOT214(0x0898564Cu, func_0898564C, Word);
 // HOT214(0x0898E358u, func_0898E358, Word);  // no comparable synthetic case yet
 HOT214(0x08A347FCu, func_08A347FC, Word);
 // HOT214(0x08A58394u, func_08A58394, Word);  // no comparable synthetic case yet
-HOT214(0x08A74758u, func_08A74758, Word);
 // HOT214(0x08AB1F0Cu, func_08AB1F0C, Word);  // no comparable synthetic case yet
 HOT214(0x08AC20A4u, func_08AC20A4, Word);
 HOT214(0x08AC3490u, func_08AC3490, Word);

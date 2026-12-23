@@ -229,32 +229,6 @@ void func_08B1CF70(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x34u, 0u);
 }
 
-// 0x08845A78 (a0 = this): vtable 0x08CBD678, then the block at word(this + 0x18) is destroyed through the first slot of
-// its vtable (call with the block and word(this + 0x14)) and both words are cleared, then 0x08A780B0(this) finishes (tail
-// call). With no block, v0 stays the vtable word.
-void func_08845A78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result = 0x08CBD678u;
-    {
-        SavedRegisters saved(ctx, kS0S1);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 slot = self + 0x14u;
-        ctx.gpr[17] = slot;
-        put(rt, self, 0x08CBD678u);
-        const u32 owned = word(rt, slot + 4u);
-        ctx.gpr[3] = owned;
-        if (owned != 0u) {
-            const u32 destroy = word(rt, word(rt, owned));
-            result = call_target(rt, ctx, destroy, {owned, word(rt, slot)});
-            put(rt, slot + 4u, 0u);
-            put(rt, slot, 0u);
-        }
-    }
-    ctx.gpr[2] = result;
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // The object a slot holds (at +offset+4, companion value at +offset) is released through the first virtual of its
 // vtable, called with the object and the companion word; both words are then cleared.
 void release_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset) {
@@ -541,7 +515,6 @@ NEW2075(0x08ABA064u, func_08ABA064, Word);
 NEW2075(0x08B2C9B0u, func_08B2C9B0, Word);
 NEW2075(0x088C6454u, func_088C6454, Word);
 NEW2075(0x08B1CF70u, func_08B1CF70, Word);
-NEW2075(0x08845A78u, func_08845A78, Word);
 NEW2075(0x08AB9F60u, func_08AB9F60, Word);
 NEW2075(0x08B3A584u, func_08B3A584, Word);
 NEW2075(0x0887EA1Cu, func_0887EA1C, Word);

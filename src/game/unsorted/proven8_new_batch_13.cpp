@@ -405,27 +405,6 @@ void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
 // 0x08805C0C: the teardown sequence 0x08B1F12C, 0x08AD0878, 0x08B0EC2C, 0x08AD0830, 0x08B340D0, 0x08B336F0, 0x08B2DD88,
 // 0x08B33294, 0x08AD0828, 0x08AD08D0, then 0x08AD096C as a tail call - all of them without arguments.
 
-// 0x0884D550 (a0 passed on, a1 = a slot): 0x0884D3D8(a0, a1) answers an object; the slot's object - assert 0x08C9D158 when
-// null - answers its virtual +0xDC with (object, 0), and the pair (the first answer, that one) goes to 0x088972BC as a tail call.
-void func_0884D550(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[5];
-    u32 container;
-    u32 value;
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = slot;
-        container = call(rt, ctx, 0x0884D3D8u, {ctx.gpr[4], slot});
-        const u32 object = word(rt, slot);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-        const u32 function = word(rt, word(rt, object) + 0xDCu);
-        value = call_indirect(rt, ctx, function, {object, 0u});
-        ctx.gpr[17] = container;
-    }
-    tail_call(ctx, 0x088972BCu, {container, value});
-}
-
 // 0x0885ECF4 (a0 = object, a1 = an argument, a2 = an index; negative when not given): a negative index is looked up first by
 // 0x088F8A14(word(word(self) + 0x5B4)) and a still negative one answers 0. 0x088F8D0C(that, a1, index) then answers the entry;
 // v0 = entry + 0x20, or 0 when there is none.
@@ -545,6 +524,5 @@ NEW13(0x08829D98u, func_08829D98, Word);
 NEW13(0x08A4CD1Cu, func_08A4CD1C, Word);
 NEW13(0x08AC7428u, func_08AC7428, Word);
 NEW13(0x08B2DD88u, func_08B2DD88, Word);
-NEW13(0x0884D550u, func_0884D550, Word);
 NEW13(0x089405ACu, func_089405AC, Word);
 NEW13(0x08A35978u, func_08A35978, Word);

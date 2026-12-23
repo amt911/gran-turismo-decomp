@@ -2350,50 +2350,6 @@ s32 mips_div(s32 dividend, s32 divisor) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// 0x08BB0608 (a0 = object): a destructor. It stores three vtables in turn (0x08CC2FC0 at +0, then
-// 0x08CC2FE0 and finally 0x08CC3000) and lets the reference-counted members go: the list at +0x58 goes to
-// 0x08B60804(list - 4, -1) and, when that answer is not positive, to 0x08B93554(list - 0xC, sp); the four
-// objects at +0x54, +0x4C, +0x3C and +0x2C have a strong counter at +4 (slot 8 of the vtable) and a weak
-// one at +8 (slot 0xC), and object +0x24 only the weak one at +8. A counter whose old value was 1 releases
-// the object. v0 ends as 0x08CC3000.
-void func_08BB0608(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegs saved(ctx);
-        ctx.gpr[17] = self;
-        put(rt, self, 0x08CC2FC0u);  // the delay slot of the first test: it runs on both paths
-        const u32 list = word(rt, self + 0x58u);
-        if (list - 0xCu != 0x08D75298u) {
-            const u32 taken = call_keep(rt, ctx, 0x08B60804u, {list - 4u, 0xFFFFFFFFu}).v0;
-            if (static_cast<s32>(taken) <= 0) (void)call_keep(rt, ctx, 0x08B93554u, {list - 0xCu, frame.at(0u)});
-        }
-        // The strong/weak pair of +0x54, +0x4C and +0x3C, in that order.
-        for (const u32 offset : {0x54u, 0x4Cu, 0x3Cu}) {
-            const u32 object = word(rt, self + offset);
-            ctx.gpr[16] = object;
-            if (object == 0u) continue;
-            if (decrement_counter(rt, ctx, object + 4u) != 1u) continue;
-            (void)call_slot(rt, ctx, object, 8u);
-            if (decrement_counter(rt, ctx, object + 8u) != 1u) continue;
-            (void)call_slot(rt, ctx, object, 0xCu);
-        }
-        // The second vtable is stored in the delay slot of the +0x2C test, before that member is released.
-        put(rt, self, 0x08CC2FE0u);
-        const u32 strong = word(rt, self + 0x2Cu);
-        ctx.gpr[16] = strong;
-        if (strong != 0u && decrement_counter(rt, ctx, strong + 4u) == 1u) {
-            (void)call_slot(rt, ctx, strong, 8u);
-            if (decrement_counter(rt, ctx, strong + 8u) == 1u) (void)call_slot(rt, ctx, strong, 0xCu);
-        }
-        const u32 weak_only = word(rt, self + 0x24u);
-        ctx.gpr[16] = weak_only;
-        if (weak_only != 0u && decrement_counter(rt, ctx, weak_only + 8u) == 1u) (void)call_slot(rt, ctx, weak_only, 0xCu);
-        put(rt, self, 0x08CC3000u);
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-}
-
 // ---------------------------------------------------------------------------------------------------
 // 0x0895C140 (a0 = self): q = self[0xC], r = self[8], P = q + 0x270 (per-side data: bytes at P + 0x14 + i,
 // floats at P + 0x1C + 4 * i). When P[0] == 7, 0x08948324(self, 7) runs first. For the sides i = 0, 1
@@ -2697,7 +2653,6 @@ void func_08C356C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW210(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_210::name, gt::ReturnKind::kind)
-NEW210(0x08BB0608u, func_08BB0608, Word);
 NEW210(0x0895C140u, func_0895C140, Word);
 NEW210(0x08C2E514u, func_08C2E514, Word);
 NEW210(0x08C356C8u, func_08C356C8, Word);

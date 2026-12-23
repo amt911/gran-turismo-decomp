@@ -706,42 +706,6 @@ void func_08A24B9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08AB9194u, {self + 0x10u});
     ctx.gpr[2] = call_set(rt, ctx, 0x08AB9118u, {self});
 }
-// Mode a0 == 1 with a1 == 0xFFFF: calls 08C3C230(0x08CFFD10, 0x08CB470C, 1), 08C3C1B4(0x08CFFCF4) and 08B28DCC(0x08CFFCCC), then
-// tail-calls 08B2EE10(0x08CFFCB8, 2, 0x304). Mode 0 with a1 == 0xFFFF: calls 08B28DC4(0x08CFFCCC) and 08C3C274(0x08CFFCF4), then
-// tail-calls 08C3C284(0x08CFFD10). Other cases return at once, with v0 and a0 as the asm leaves them.
-void func_08AC46B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    u32 tail_target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 mode = G[4];
-        const u32 argument = G[5];
-        G[2] = 1u;
-        G[3] = argument;
-        if (mode == 1u) {
-            G[2] = 0xFFFFu; G[4] = 0x08CFFD10u; G[5] = 0x08CB470Cu; G[6] = 1u;
-            if (argument == 0xFFFFu) {
-                call_here(rt, ctx, 0x08C3C230u);
-                G[4] = 0x08CFFCF4u;
-                call_here(rt, ctx, 0x08C3C1B4u);
-                G[4] = 0x08CFFCCCu;
-                call_here(rt, ctx, 0x08B28DCCu);
-                G[4] = 0x08CFFCB8u; G[5] = 2u; G[6] = 0x304u;
-                tail = true; tail_target = 0x08B2EE10u;
-            }
-        } else if (mode == 0u) {
-            G[2] = 0xFFFFu; G[4] = 0x08CFFCCCu;
-            if (argument == 0xFFFFu) {
-                call_here(rt, ctx, 0x08B28DC4u);
-                G[4] = 0x08CFFCF4u;
-                call_here(rt, ctx, 0x08C3C274u);
-                G[4] = 0x08CFFD10u;
-                tail = true; tail_target = 0x08C3C284u;
-            }
-        }
-    }
-    if (tail) jump(ctx, tail_target);
-}
 // Walks the six 0x1C-byte records from 0x08CFFD90: each clears its byte +0xC, calls 08B28C74(word +4) and 08B1B99C(word +0), and
 // releases its non-null words +4 and +8 through 08B28BE0 and 08B64654. Then 08B2B6F4(0x08CFFD58) and a tail call to 08B35254 with its result.
 void func_08AC6B24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08D00000u; G[19] = 6u; G[18] = 0u; G[17] = 0x08CFFD90u; do { G[16] = word(rt, G[17]); G[4] = word(rt, G[17] + 4u); store8(G[17] + 0xCu, 0u); G[18] += 1u; call_here(rt, ctx, 0x08B28C74u); G[4] = G[16]; call_here(rt, ctx, 0x08B1B99Cu); G[16] = word(rt, G[17] + 4u); G[4] = G[16]; if (G[16] != 0u) { call_here(rt, ctx, 0x08B28BE0u); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } G[16] = word(rt, G[17] + 8u); G[17] += 0x1Cu; G[4] = G[16]; if (G[16] != 0u) { call_here(rt, ctx, 0x08B28BE0u); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } } while (G[18] != G[19]); G[4] = 0x08CFFD58u; call_here(rt, ctx, 0x08B2B6F4u); G[4] = G[2]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B35254u); }
@@ -913,7 +877,6 @@ HOT210(0x089CD738u, func_089CD738, Word);
 // HOT210(0x089CF190u, func_089CF190, Word);  // no comparable synthetic case yet
 // HOT210(0x089E6EECu, func_089E6EEC, Word);  // no comparable synthetic case yet
 HOT210(0x08A24B9Cu, func_08A24B9C, Word);
-HOT210(0x08AC46B8u, func_08AC46B8, Word);
 // HOT210(0x08AC6B24u, func_08AC6B24, Word);  // no comparable synthetic case yet
 // HOT210(0x08ACEA8Cu, func_08ACEA8C, Word);  // no comparable synthetic case yet
 HOT210(0x08AD95ECu, func_08AD95EC, Word);

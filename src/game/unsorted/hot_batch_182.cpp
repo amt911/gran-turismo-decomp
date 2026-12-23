@@ -855,25 +855,6 @@ void func_08A0761C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = ins(word(rt, self + 0x1A0u), ctx.gpr[3], 4u);
     put(rt, self + 0x1A0u, ctx.gpr[2]);
 }
-void func_08A18088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    ctx.gpr[3] = word(rt, word(rt, ctx.gpr[4]));
-    ctx.gpr[2] = third;
-    ctx.gpr[4] = first;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[9] = fourth;
-    ctx.gpr[10] = first;
-    if (ctx.gpr[3] != 0u) {
-        ctx.gpr[8] = third;
-    } else {
-        ctx.gpr[7] = third;
-        ctx.gpr[8] = fourth;
-    }
-    jump(ctx, 0x0896A35Cu);
-}
 // Stores the word at src+0x10 into the sub-object at self+0x170 (src = a1), after the callee 0x089641C4 on that sub-object when src is not it. a0 ends as the sub-object.
 // Same as 0x089DA90C with the sub-object at self+0x190.
 // Calls 0x089E4AEC on self (a0 unchanged), stores vtable 0x08CCFB80 at self and copies the word at src+0x14C (a1) to self+0x20.
@@ -938,44 +919,6 @@ void func_08A3EB94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[8] = 0u;
     }
     jump(ctx, 0x08B215B8u);
-}
-// Walks the table at 0x08CDF574 (count at 0x08CDF56C, 6-byte records): each record's halfword at +0 gets the running sum, and the sum grows by the difference of the two halfwords before it. With count <= 0 only v0 and a3 change.
-void func_08A4F4D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[7] = word(rt, 0x08CDF56Cu);
-    ctx.gpr[2] = high_half(0x08CDF574u);
-    const s32 count = static_cast<s32>(ctx.gpr[7]);
-    if (count <= 0) return;
-    u32 entry = 0x08CDF574u;
-    u32 sum = 0u;
-    u32 done = 0u;
-    u32 diff = 0u;
-    u32 prev = 0u;
-    do {
-        diff = static_cast<u32>(load16(entry - 2u));
-        prev = static_cast<u32>(load16(entry - 4u));
-        done += 1u;
-        set_half(rt, entry, sum);
-        diff -= prev;
-        sum += diff;
-        entry += 6u;
-    } while (done != ctx.gpr[7]);
-    ctx.gpr[2] = diff;
-    ctx.gpr[3] = prev;
-    ctx.gpr[4] = entry;
-    ctx.gpr[5] = done;
-    ctx.gpr[6] = sum;
-}
-// Same as 0x08A5F5A0 with the signed byte at self+0x14 as the argument and a3 = 0x40700000.
-void func_08A97534(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 value = sext(byte_at(rt, ctx.gpr[4] + 0x14u), 8u);
-    ctx.gpr[4] = value;
-    call_here(rt, ctx, 0x08B71CE0u);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = ctx.gpr[3];
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0x40700000u;
-    if (static_cast<s32>(value) < 0) call_here(rt, ctx, 0x08B71328u);
 }
 void func_08A6D290(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -2467,7 +2410,6 @@ HOT182(0x089DB588u, func_089DB588, Word);
 HOT182(0x089F51E4u, func_089F51E4, Word);
 HOT182(0x089FFDA0u, func_089FFDA0, Word);
 HOT182(0x08A0761Cu, func_08A0761C, Word);
-HOT182(0x08A18088u, func_08A18088, Word);
 // HOT182(0x08A19020u, func_08A19020, Word);  // no comparable synthetic case yet
 HOT182(0x08A1F130u, func_08A1F130, Word);
 HOT182(0x08A21550u, func_08A21550, Word);
@@ -2479,8 +2421,6 @@ HOT182(0x08A30D18u, func_08A30D18, Word);
 HOT182(0x08A30EE0u, func_08A30EE0, Word);
 HOT182(0x08A31AC8u, func_08A31AC8, Word);
 HOT182(0x08A3EB94u, func_08A3EB94, Word);
-HOT182(0x08A4F4D8u, func_08A4F4D8, Word);
-HOT182(0x08A97534u, func_08A97534, DoubleWord);
 HOT182(0x08A6D290u, func_08A6D290, Word);
 HOT182(0x08A73420u, func_08A73420, Word);
 HOT182(0x08A744ACu, func_08A744AC, Word);

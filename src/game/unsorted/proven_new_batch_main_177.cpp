@@ -195,29 +195,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // calls 0x08B758A4(record + 0x30, a1, a2, record), 0x08B62198(record + 0x30) and 0x08B6459C(). The last one does not
 // return: the original has no epilogue.
 
-// 0x0885E940 (a0 = this): ten steps on the object's word + 0x5AC, each `setter` taking the previous `getter`'s answer
-// in a0, then 0x08866FA8(*(this)) finishes: 0x088D6E9C(*(this)[0x5AC]), 0x088CBFD4, 0x088CBE6C(v0), 0x088CA548,
-// 0x088C9780(v0), 0x08916474, 0x08916194(v0), 0x088C7F64, 0x088C78B4(v0), 0x08B1C47C. The calls whose a0 the asm does
-// not set pass the previous answer, the closest model of a scratch register the harness does not replay.
-void func_0885E940(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    u32 last = word(rt, word(rt, self) + 0x5ACu);
-    call_set(rt, ctx, 0x088D6E9Cu, {last});
-    last = call_set(rt, ctx, 0x088CBFD4u, {last});
-    call_set(rt, ctx, 0x088CBE6Cu, {last});
-    last = call_set(rt, ctx, 0x088CA548u, {last});
-    call_set(rt, ctx, 0x088C9780u, {last});
-    last = call_set(rt, ctx, 0x08916474u, {last});
-    call_set(rt, ctx, 0x08916194u, {last});
-    last = call_set(rt, ctx, 0x088C7F64u, {last});
-    call_set(rt, ctx, 0x088C78B4u, {last});
-    call_set(rt, ctx, 0x08B1C47Cu, {last});
-    tail_call(ctx, 0x08866FA8u, {word(rt, self)});
-}
-
 // 0x08AC2BD8: the three registered static teardown slots (0x08CFFCA8, 0x08CFFCA4, 0x08CFFCA0). The first one's
 // function pointer (with its word +4 in a0) runs; when the second is set 0x08AC2BAC(second) finishes (a tail call);
 // otherwise the third object's vtable slot 0x58 finishes (with the object in a0).
@@ -344,6 +321,5 @@ void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
 NEWMAIN177(0x08805C70u, func_08805C70, Word);
-NEWMAIN177(0x0885E940u, func_0885E940, Word);
 NEWMAIN177(0x08918068u, func_08918068, Word);
 NEWMAIN177(0x089B22A4u, func_089B22A4, Word);

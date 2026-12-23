@@ -22141,34 +22141,6 @@ void func_08A90950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, kFreeAligned, {self, 52u, 4u});
 }
 
-// func_08995DB0(this, x): with a target (+0x130), the scroll bars (func_08994810 / func_089948A8) get their
-// windows (func_08A0E918) from this's and the target's sizes (func_0896A35C) and the target's position
-// (func_0896B7AC); +0x144 / +0x148 = the remaining offset; then func_08A00C58(this, x).
-void func_08995DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t x = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    // s0 / s1 hold this and x across the calls: a callee saves them in its frame, and one reads that slot.
-    const std::uint32_t saved16 = ctx.gpr[16], saved17 = ctx.gpr[17];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = x;
-    if (word(rt, self + 304u) != 0u) {
-        (void)call_guest(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, frame.at(0u), frame.at(4u)});
-        (void)call_guest(rt, ctx, 0x0896A35Cu, {word(rt, self + 304u), frame.at(8u), frame.at(12u), 0u, 0u});
-        (void)call_guest(rt, ctx, 0x0896B7ACu, {word(rt, self + 304u), frame.at(16u), frame.at(20u)});
-        auto f = [&](std::uint32_t at) { return float_at(rt, frame.at(at)); };
-        if (const std::uint32_t bar = call_guest(rt, ctx, 0x08994810u, {self}); bar != 0u)
-            (void)call_guest(rt, ctx, 0x08A0E918u, {bar}, {-f(8u), f(0u), f(16u), float_at(rt, self + 316u)});
-        if (const std::uint32_t bar = call_guest(rt, ctx, 0x089948A8u, {self}); bar != 0u)
-            (void)call_guest(rt, ctx, 0x08A0E918u, {bar}, {-f(12u), f(4u), f(20u), float_at(rt, self + 320u)});
-        rt.memory().store32(self + 324u, std::bit_cast<std::uint32_t>(f(0u) - f(16u)));
-        rt.memory().store32(self + 328u, std::bit_cast<std::uint32_t>(f(4u) - f(20u)));
-    }
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08A00C58u, {self, x});
-    ctx.gpr[16] = saved16;
-    ctx.gpr[17] = saved17;
-}
-
 // func_08AE3828(this, const request *r): func_08AE3604(this, r's +0x4), then for a valid handle (func_08ADC1CC on
 // +0x8) the sound func_08ADBFE0(handle, +0xC, +0x10) finds is voiced (func_08AE3158) and the voice filled in;
 // the handle is released (func_08ADC230) when that fails.
@@ -22915,7 +22887,6 @@ GT_DECOMP(0x089BB8F4u, gt::game::func_089BB8F4, gt::ReturnKind::Void);
 GT_DECOMP(0x08A622CCu, gt::game::func_08A622CC, gt::ReturnKind::Void);
 GT_DECOMP(0x08A7DA34u, gt::game::func_08A7DA34, gt::ReturnKind::Word);
 GT_DECOMP(0x08A90950u, gt::game::func_08A90950, gt::ReturnKind::Void);
-GT_DECOMP(0x08995DB0u, gt::game::func_08995DB0, gt::ReturnKind::Void);
 GT_DECOMP(0x08AE3828u, gt::game::func_08AE3828, gt::ReturnKind::Void);
 GT_DECOMP(0x089CC3D4u, gt::game::func_089CC3D4, gt::ReturnKind::Void);
 GT_DECOMP(0x08A64008u, gt::game::func_08A64008, gt::ReturnKind::Word);
@@ -25817,35 +25788,6 @@ void func_089761DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 
-// func_08A625E8(this, stream): func_08A75F54(this + 8, stream), then the value at +0x14 read from the
-// stream (func_08AA69A0 text, func_08A69654, func_08A6A23C) and, from version 10 (+0x28) on, the one at
-// +0x18.
-void func_08A625E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t stream = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t text = frame.at(12u);
-    // The callees spill s0-s5 where a later stream read finds them when the stream is empty: keep the original's.
-    const SavedS saved(ctx);
-    ctx.gpr[17] = self + 20u;
-    ctx.gpr[18] = stream;
-    ctx.gpr[19] = self + 24u;
-    ctx.gpr[20] = text;
-    (void)call_guest(rt, ctx, 0x08A75F54u, {self + 8u, stream});
-    ctx.gpr[21] = kEmptyStringRep;
-    rt.memory().store32(text, kEmptyString);
-    const auto read_into = [&](std::uint32_t value, std::uint32_t member) {
-        ctx.gpr[16] = value;
-        (void)call_guest(rt, ctx, 0x08AA69A0u, {stream, text});
-        (void)call_guest(rt, ctx, 0x08A69654u, {value, text});
-        (void)call_guest(rt, ctx, 0x08A6A23Cu, {self + member, value});
-        (void)call_guest(rt, ctx, 0x08A69D68u, {value});
-    };
-    read_into(frame.at(8u), 20u);
-    if (static_cast<std::int32_t>(word(rt, stream + 40u)) >= 10) read_into(frame.at(4u), 24u);
-    release_string(rt, ctx, word(rt, text));
-}
-
 // func_08949C24(this) -> an angle: without the fixed flag (+0x251), the one of 0..45 degrees whose curve
 // value (func_089467AC of +0x6C at func_08949B9C's input) times func_08949B9C's factor is largest (90
 // degrees when none is positive), in radians; with it, the value at the curve's largest key.
@@ -25981,7 +25923,6 @@ GT_DECOMP(0x088563A0u, gt::game::func_088563A0, gt::ReturnKind::Void);
 GT_DECOMP(0x088BBED4u, gt::game::func_088BBED4, gt::ReturnKind::Word);
 GT_DECOMP(0x089ADC30u, gt::game::func_089ADC30, gt::ReturnKind::Void);
 GT_DECOMP(0x089761DCu, gt::game::func_089761DC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A625E8u, gt::game::func_08A625E8, gt::ReturnKind::Void);
 GT_DECOMP(0x08949C24u, gt::game::func_08949C24, gt::ReturnKind::Float);
 GT_DECOMP(0x0898A314u, gt::game::func_0898A314, gt::ReturnKind::Void);
 GT_DECOMP(0x08A5345Cu, gt::game::func_08A5345C, gt::ReturnKind::Word);

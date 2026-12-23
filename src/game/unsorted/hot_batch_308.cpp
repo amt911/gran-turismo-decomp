@@ -136,56 +136,6 @@ bool fill_slot(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 obje
     return true;
 }
 
-// 0x089939D4 (a0 = the object, a1 = the entry to skip): clears the object's slots +0x138, +0x13C, +0x140, then walks the
-// list at +0xF4 and places each candidate other than the skip entry in the first free slot that fill_slot accepts; the
-// candidate that follows is 0x08968A38's result. Then slot +0x138 (when set) goes through 0x0896A7B0 and 0x089662F8 or
-// 0x089663BC, and the three frame cells are released with 0x08A69D68.
-void func_089939D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x24u}, {18u, 0x18u}, {17u, 0x14u}, {20u, 0x20u}, {19u, 0x1Cu}, {16u, 0x10u}});
-    const u32 object = ctx.gpr[4];
-    const u32 skip = ctx.gpr[5];
-    const u32 cell0 = frame.at(0x0u);
-    const u32 cell4 = frame.at(0x4u);
-    const u32 cell8 = frame.at(0x8u);
-    put(rt, object + 0x138u, 0u);
-    put(rt, object + 0x13Cu, 0u);
-    put(rt, object + 0x140u, 0u);
-    call_set(rt, ctx, 0x08A69B3Cu, {cell0, 0x08CA4140u});
-    call_set(rt, ctx, 0x08A69B3Cu, {cell4, 0x08CA4148u});
-    call_set(rt, ctx, 0x08A69B3Cu, {cell8, 0x08CA4154u});
-    u32 candidate = word(rt, object + 0xF4u);
-    // The callee-saved registers as the original holds them: callees spill them into frames that later callees read.
-    ctx.gpr[16] = candidate;
-    ctx.gpr[17] = object;
-    ctx.gpr[18] = skip;
-    ctx.gpr[19] = cell8;
-    ctx.gpr[20] = cell4;
-    while (candidate != 0u) {
-        ctx.gpr[16] = candidate;
-        if (candidate != skip) {
-            if (!fill_slot(rt, ctx, object, 0x138u, candidate, cell0) &&
-                !fill_slot(rt, ctx, object, 0x13Cu, candidate, cell4)) {
-                fill_slot(rt, ctx, object, 0x140u, candidate, cell8);
-            }
-        }
-        candidate = call_set(rt, ctx, 0x08968A38u, {candidate});
-    }
-    ctx.gpr[16] = 0u;
-    if (word(rt, object + 0x138u) != 0u) {
-        call_set(rt, ctx, 0x0896A7B0u, {word(rt, object + 0x138u), 1u});
-        const u32 flag = word(rt, object + 0x120u);
-        const u32 slot0 = word(rt, object + 0x138u);
-        if (flag != 0u) {
-            call_set(rt, ctx, 0x089662F8u, {slot0, 1u});
-        } else {
-            call_set(rt, ctx, 0x089663BCu, {slot0, 1u});
-        }
-    }
-    call_set(rt, ctx, 0x08A69D68u, {cell8});
-    call_set(rt, ctx, 0x08A69D68u, {cell4});
-    call_set(rt, ctx, 0x08A69D68u, {cell0});
-}
 // 0x08809740 (a0 = the object): stores the object in a cell, runs helper calls on the records of two cells
 // (0x08A3A90C, 0x08A3A7E4, 0x08A3A810, 0x08A76AAC, 0x08A3B330), then 0x089C9C34, 0x089C4FD4, 0x089F13E8 and
 // 0x0897783C on the record words, and releases the six cells with 0x08A5B9EC.
@@ -550,7 +500,6 @@ void func_0886F2DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT308(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_308::name, gt::ReturnKind::kind)
-HOT308(0x089939D4u, func_089939D4, Word);
 HOT308(0x08809740u, func_08809740, Word);
 HOT308(0x08809980u, func_08809980, Word);
 HOT308(0x08827200u, func_08827200, Word);

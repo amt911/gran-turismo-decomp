@@ -1229,32 +1229,6 @@ void func_08BCF958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put(rt, next, owner);
 }
-// 0x08A978D4: only when a2 == 1: builds a handle in the frame with 0x08A97894(&frame), takes the object at *a3,
-// calls its virtual +0x30 and stores the non-zero test of the answer as a byte at handle+0x14, then releases the handle.
-void func_08A978D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 argument = G[7];
-    GuestFrame frame(ctx, 0x20u);
-    G[2] = 1u;
-    G[4] = frame.at(0u);
-    if (G[6] == G[2]) {
-        call_here(rt, ctx, 0x08A97894u);
-        const u32 handle = word(rt, frame.at(0u));
-        G[4] = 0x08CB2308u;
-        if (handle == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        const u32 object = word(rt, argument);
-        G[4] = 0x08CB2298u;
-        if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        G[3] = word(rt, object);
-        G[2] = word(rt, G[3] + 0x30u);
-        G[4] = object;
-        call_here(rt, ctx, G[2]);
-        G[2] = G[2] != 0u ? 1u : 0u;
-        store8(handle + 0x14u, G[2]);
-        G[4] = frame.at(0u);
-        call_here(rt, ctx, 0x08A5B9ECu);
-    }
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -1341,4 +1315,3 @@ HOT200(0x08BC5CE0u, func_08BC5CE0, Word);
 // HOT200(0x08C2C4E0u, func_08C2C4E0, Word);  // no comparable synthetic case yet
 HOT200(0x08C4230Cu, func_08C4230C, Word);
 HOT200(0x08BCF958u, func_08BCF958, Word);
-HOT200(0x08A978D4u, func_08A978D4, Word);

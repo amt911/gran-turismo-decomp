@@ -964,65 +964,6 @@ void func_08B66524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08A782D8(this, source): a map copy: func_08A5B860(this) first, this[0x10] = 0, this[0] = D_08CD3C58, this[0xC] = source[0xC]; with a root source[0x10] the 0x240-byte header node
-// func_08A5BC20(0x240, 4) is built (empty links to itself at +4, +0xC, +0x10 and [8], [0x14] = 0), the subtree source[0x10][8] is copied by func_08C2605C(node, source[0x10][8]) into node[8],
-// node[0xC] becomes its leftmost node (following [8]) and node[0x10] its rightmost (following [0xC]); node[0x14] = source[0x10][0x14] and this[0x10] = node. v0 as the instructions leave it.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-empty source (the whole copy: the header node, func_08C2605C, the leftmost / rightmost walks, node[0x14]): every compared source was empty (v0 = source[0xC]); the body was read from the asm only.
-void func_08A782D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_keep(rt, ctx, 0x08A5B860u, {self});
-    put(rt, self + 0x10u, 0u);
-    std::uint32_t v0 = word(rt, source + 0xCu);
-    const std::uint32_t root = word(rt, source + 0x10u);
-    ctx.gpr[2] = v0;
-    ctx.gpr[3] = 0x08CD3C58u;
-    put(rt, self, 0x08CD3C58u);
-    put(rt, self + 0xCu, v0);
-    if (root == 0u) return;
-    ctx.gpr[5] = 4u;
-    ctx.gpr[4] = 0x240u;
-    const std::uint32_t node = call_keep(rt, ctx, 0x08A5BC20u, {0x240u, 4u});
-    put(rt, node + 8u, 0u);
-    const std::uint32_t links = node + 4u;
-    const std::uint32_t subtree = word(rt, root + 8u);
-    put(rt, node + 0x14u, 0u);
-    put(rt, node + 4u, 0u);
-    put(rt, node + 0xCu, links);
-    put(rt, node + 0x10u, links);
-    ctx.gpr[6] = links;
-    ctx.gpr[5] = subtree;
-    if (subtree != 0u) {
-        ctx.gpr[4] = node;
-        std::uint32_t copy = call_keep(rt, ctx, 0x08C2605Cu, {node, subtree});
-        put(rt, node + 8u, copy);
-        std::uint32_t at = copy;
-        for (;;) {
-            const std::uint32_t left = word(rt, at + 8u);
-            ctx.gpr[3] = left;
-            if (left == 0u) {
-                put(rt, node + 0xCu, at);
-                break;
-            }
-            at = left;
-        }
-        std::uint32_t walk = word(rt, node + 8u);
-        for (;;) {
-            const std::uint32_t right = word(rt, walk + 0xCu);
-            ctx.gpr[2] = right;
-            if (right == 0u) {
-                put(rt, node + 0x10u, walk);
-                break;
-            }
-            walk = right;
-        }
-        v0 = word(rt, root + 0x14u);
-        put(rt, node + 0x14u, v0);
-        ctx.gpr[2] = v0;
-    }
-    put(rt, self + 0x10u, node);
-}
-
 }  // namespace
 }  // namespace hot_batch_83
 }  // namespace gt::game
@@ -1067,4 +1008,3 @@ HOT83(0x08BE43E4u, func_08BE43E4, Word);
 HOT83(0x0890B2F4u, func_0890B2F4, Word);
 HOT83(0x0890B218u, func_0890B218, Word);
 HOT83(0x08B66524u, func_08B66524, Float);
-HOT83(0x08A782D8u, func_08A782D8, Word);

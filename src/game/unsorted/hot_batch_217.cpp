@@ -959,50 +959,6 @@ void func_089C1D64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
     ctx.gpr[3] = 0x08CCA54Cu;
 }
-void func_08A174CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    constexpr u32 kSlot = 0x08CF6244u;
-    constexpr u32 kTable = 0x08D74FD0u;
-    if (first == 1u) {
-        if (second != 0xFFFFu) {
-            ctx.gpr[2] = 0xFFFFu;
-            return;
-        }
-        put(rt, kSlot + 4u, 0u);
-        ctx.gpr[2] = kTable + 0xCu;
-        put(rt, kSlot, ctx.gpr[2]);
-        ctx.gpr[4] = 0x08CF6250u;
-        ctx.gpr[5] = kSlot;
-        call_here(rt, ctx, 0x08B28DCCu);
-        return;
-    }
-    ctx.gpr[2] = 0xFFFFu;
-    if (first != 0u || second != 0xFFFFu) return;
-
-    ctx.gpr[4] = 0x08CF6250u;
-    call_here(rt, ctx, 0x08B28DC4u);
-    ctx.gpr[2] = kSlot;
-    const u32 pending = word(rt, kSlot + 4u);
-    if (pending != 0u) {
-        ctx.gpr[4] = pending;
-        call_here(rt, ctx, 0x08A5B930u);
-    }
-    const u32 inner = word(rt, kSlot);
-    ctx.gpr[4] = inner;
-    ctx.gpr[2] = kTable;
-    const u32 owner = inner - 0xCu;
-    if (owner == kTable) return;
-
-    ctx.gpr[4] = inner - 4u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    call_here(rt, ctx, 0x08B60804u);
-    if (static_cast<s32>(ctx.gpr[2]) > 0) return;
-    ctx.gpr[4] = owner;
-    ctx.gpr[5] = frame.at(0u);
-    call_here(rt, ctx, 0x08B8542Cu);
-}
 // 0x08A33850: a0 = self, a1 = record. 0x08B1B668 (a0 = record + 0x14) gives two words; their OR decides the path. Zero: 0x08B85EB8
 // (a0 = self, a1 = 0x08C8E69C, a2 = frame + 0x11) and v0 = self. Otherwise 0x08A332D0 (a0 = record, a1 = 0x08C8E69C, a2 = frame + 0x11)
 // gives s0; 0x08A331D4 (record) gives t0; the signed half at record + 0x14 and the byte at record + 0x1A go to the frame at +4 and +0
@@ -1183,7 +1139,6 @@ HOT217(0x088F8734u, func_088F8734, Word);
 HOT217(0x08945DB0u, func_08945DB0, Word);
 HOT217(0x08990FFCu, func_08990FFC, Word);
 HOT217(0x089C1D64u, func_089C1D64, Word);
-HOT217(0x08A174CCu, func_08A174CC, Word);
 HOT217(0x08A33850u, func_08A33850, Word);
 // HOT217(0x08A5B5C0u, func_08A5B5C0, Word);  // no comparable synthetic case yet
 HOT217(0x08A9DBE0u, func_08A9DBE0, Word);

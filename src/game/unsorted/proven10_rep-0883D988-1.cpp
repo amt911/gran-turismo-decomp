@@ -211,25 +211,6 @@ void keyed_lookup(Runtime &rt, AllegrexContext &ctx, u32 pair_of, u32 lookup) {
         call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     }
 }
-// 0x0883D988 (a0 = destination slot, a1 = a count, a2 = a key): the same walk as `keyed_lookup`, but the count test is the asm's
-// signed `blez` (a negative count skips the body), and `a0 = a2` is set before that branch on every path.
-void func_0883D988(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 key = ctx.gpr[6];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = destination;
-    ctx.gpr[4] = key;  // `addu a0, a2, zero` ahead of the `blez`
-    if (count > 0) {
-        const GuestResult pair = call_keeping(rt, ctx, 0x0883B848u, {key, static_cast<u32>(count)});
-        const u32 value = call(rt, ctx, 0x08930DD8u, {pair.v0, pair.v1});
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-        if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
-
 // 0x088824F8 (a0 = object with a handler at +0xC, a1 = a block of four floats or 0): bit 0x10 of the handler's word 0x16E0 is set
 // and the four floats go to the handler's 0xDA8 / 0xE60 / 0xF18 / 0xFD0; a null block clears the bit instead.
 
@@ -474,4 +455,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p10::name, gt::ReturnKind::kind)
-NEW13(0x0883D988u, func_0883D988, Word);

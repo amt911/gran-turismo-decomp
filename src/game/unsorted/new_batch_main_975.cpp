@@ -166,58 +166,6 @@ void destroy_similar_object(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0896BC0Cu, {self});
 }
 
-// 0x08BB2340 (a0 = begin, a1 = end, an array of object pointers): for every non-null object the reference count at +0x10
-// is decremented and, when it reaches zero, the object's word +0xC goes into the first pool (0x08BB1F48, its head at
-// +0x34 sized 4), the object's word +0xC is cleared and 0x08BB1FF0(object) runs, then the object itself is linked into
-// the second pool (sized 0x14). v0 is the original's leftover: the last count it decremented or the depth it stored.
-void func_08BB2340(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    if (begin == end) return;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = begin;  // s2
-    ctx.gpr[20] = end;    // s4
-    u32 cursor = begin;
-    do {
-        const u32 object = word(rt, cursor);
-        ctx.gpr[16] = object;  // s0
-        cursor += 4u;
-        ctx.gpr[18] = cursor;
-        if (object != 0u) {
-            const u32 count = word(rt, object + 0x10u) - 1u;
-            ctx.gpr[2] = count;
-            put(rt, object + 0x10u, count);
-            if (count == 0u) {
-                const u32 first = word(rt, object + 0xCu);  // s3
-                ctx.gpr[19] = first;
-                const u32 pool = call(rt, ctx, 0x08BB1F48u, {});
-                ctx.gpr[17] = pool;  // s1
-                const u32 head = pool_free_head(rt, ctx, pool, 4u, frame.at(0u));
-                if (first != 0u) {
-                    const u32 next = word(rt, head + 0xCu);
-                    const u32 depth = word(rt, head + 0x1Cu) - 1u;
-                    ctx.gpr[2] = depth;
-                    put(rt, head + 0x1Cu, depth);
-                    put(rt, first, next);
-                    put(rt, head + 0xCu, first);
-                }
-                put(rt, object + 0xCu, 0u);
-                call(rt, ctx, 0x08BB1FF0u, {object});
-                const u32 second_pool = call(rt, ctx, 0x08BB1F48u, {});
-                ctx.gpr[17] = second_pool;
-                const u32 second_head = pool_free_head(rt, ctx, second_pool, 0x14u, frame.at(0u));
-                const u32 next = word(rt, second_head + 0xCu);
-                const u32 depth = word(rt, second_head + 0x1Cu) - 1u;
-                ctx.gpr[2] = depth;
-                put(rt, second_head + 0x1Cu, depth);
-                put(rt, object, next);
-                put(rt, second_head + 0xCu, object);
-            }
-        }
-    } while (cursor != end);
-}
-
 // 0x088D0DC4 (a0 = this, a2 = a source, a3 = a holder whose byte +0 says whether to look at all, t0 = an object): with
 // the byte set, this + 0x1C (a fixed-point word) times 0x088FB028(t0) plus this + 0x20 is compared with this + 0x18
 // (likewise) times 0x088FB028(t0) plus this + 0; while the second is not below the first, each of the four slots
@@ -418,5 +366,4 @@ void func_08ABEF54(Runtime &rt, AllegrexContext &ctx) { destroy_entry_array(rt, 
 NEW975(0x088B0AA0u, func_088B0AA0, Word);
 NEW975(0x088D57A0u, func_088D57A0, Word);
 NEW975(0x08ABEF54u, func_08ABEF54, Word);
-NEW975(0x08BB2340u, func_08BB2340, Word);
 NEW975(0x08C4B5C8u, func_08C4B5C8, Word);

@@ -317,20 +317,6 @@ void func_08BBB0DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object, 0x08CBF518u);
     ctx.gpr[2] = 0x08CBF518u;
 }
-void func_08BBA134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 item = call_set(rt, ctx, 0x08B62344u, {0x14u});
-    call_set(rt, ctx, 0x08BBA094u, {item});
-    put(rt, item + 0x10u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 0x4u, 0u);
-    store8(object + 0x8u, 0u);
-    call_set(rt, ctx, 0x08BB9718u, {object, item, 0u, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    store8(object + 0x8u, 1u);
-    ctx.gpr[2] = object;
-}
 void func_08BBA268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
@@ -2031,7 +2017,6 @@ HOT191(0x0886FFFCu, func_0886FFFC, Word);
 HOT191(0x088701A8u, func_088701A8, Word);
 HOT191(0x08880980u, func_08880980, Word);
 HOT191(0x08BBB0DCu, func_08BBB0DC, Word);
-HOT191(0x08BBA134u, func_08BBA134, Word);
 HOT191(0x08BBA268u, func_08BBA268, Word);
 HOT191(0x08A81838u, func_08A81838, Word);
 HOT191(0x08A81E4Cu, func_08A81E4C, Word);

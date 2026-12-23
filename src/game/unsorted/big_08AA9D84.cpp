@@ -88,37 +88,8 @@ constexpr Row kRows[] = {
 constexpr u32 kEmptyString = 0x08D74FD0u;
 } // namespace batch_51_registrations
 
-void func_08AA9D84(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegs saved(ctx, {16u, 17u, 18u});
-    const u32 map_object = ctx.gpr[4] + 8u;
-    ctx.gpr[17] = map_object;
-    (void)call_set(rt, ctx, 0x08AA97D4u, {ctx.gpr[4]});
-    u32 row_index = 0u;
-    for (const batch_51_registrations::Row &row : batch_51_registrations::kRows) {
-        const u32 slot = frame.at(row.slot);
-        ctx.gpr[16] = slot;
-        (void)call_set(rt, ctx, 0x08B85EB8u, {slot, word(rt, row.global), frame.at(row.string_byte)});
-        const u32 value_slot = call_set(rt, ctx, 0x08C338D4u, {map_object, slot});
-        ctx.gpr[16] = value_slot;
-        const u32 node = call_set(rt, ctx, 0x08B62344u, {8u});
-        put(rt, node, row.vtable);
-        put(rt, node + 4u, 0u);
-        put(rt, value_slot, node);
-        if (row_index++ == 0u) ctx.gpr[18] = batch_51_registrations::kEmptyString;
-        const u32 text = word(rt, slot);
-        const u32 representation = text - 0xCu;
-        ctx.gpr[16] = representation;
-        if (representation != batch_51_registrations::kEmptyString) {
-            const s32 remaining = static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-            if (remaining <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {representation, frame.at(row.free_byte)});
-        }
-    }
-}
-
 } // namespace
 } // namespace big_08AA9D84
 } // namespace gt::game
 
 #define BIG16(address, name, kind) GT_DECOMP(address, gt::game::big_08AA9D84::name, gt::ReturnKind::kind)
-BIG16(0x08AA9D84u, func_08AA9D84, Word);

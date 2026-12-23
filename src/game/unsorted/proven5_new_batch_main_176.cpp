@@ -199,28 +199,6 @@ void copy_elements(Runtime &rt, AllegrexContext &ctx, u32 stride, u32 release) {
 // updated by 0x08A5BAD8(this + 0x264, sp[0]) when it is not the temporary, and the temporary is released
 // (0x08A5B9EC(sp)). The block is released last (0x08B3457C).
 
-// 0x0885D010 (a0 = this): the member at +8 is locked (0x08B344E0); the byte at vtable +0x17 picks 0x0885BF5C(this) or
-// 0x0885CF00(this), the member is released (0x08B3457C) and the pick's result is v0.
-void func_0885D010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self + 8u;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B344E0u, {self + 8u});
-    const u32 vtable = word(rt, self);
-    ctx.gpr[3] = vtable;
-    u32 result;
-    if (rt.memory().load8(vtable + 0x17u) != 0u) {
-        result = call(rt, ctx, 0x0885BF5Cu, {self});
-    } else {
-        result = call(rt, ctx, 0x0885CF00u, {self});
-    }
-    ctx.gpr[16] = result;
-    call(rt, ctx, 0x08B3457Cu, {self + 8u});
-    ctx.gpr[2] = result;
-}
-
 // --- the property-bag family: a virtual's answer into the caller's reference -----------------------------------------
 // 0x08A78E6C, 0x08A79040 and 0x08A7972C (a0 = the caller's reference, a1 = the holder): the holder's object
 // (a1[0], null reports through 0x08A5BB7C(0x08CB0E38)) is asked through the virtual at `member`, the answer is wrapped
@@ -335,7 +313,6 @@ void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p5::name, gt::ReturnKind::kind)
-NEW176(0x0885D010u, func_0885D010, Word);
 NEW176(0x0892EE54u, func_0892EE54, Word);
 NEW176(0x089B17B8u, func_089B17B8, Word);
 NEW176(0x08B58E84u, func_08B58E84, Word);

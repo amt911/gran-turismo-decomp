@@ -277,24 +277,6 @@ void func_08A12980(Runtime &rt, AllegrexContext &ctx) {
 // at sp + 0x28 and its address is also the fifth argument on the stack; 0x08B375C8(buffer + word(+8), word(+4) - word(+8),
 // a1, &record) formats into the buffer ((+0) is its base, (+4) its end, (+8) the write offset), then 0x08B1CB80(this).
 
-// 0x0884C5F4 (a0 = this, a2, a3, t0, t1): 0x08A76ACC(this), vtable 0x08CBD348, +0x18 = a2, +0x1C = a3, half +0x20 = t0,
-// half +0x22 = t1. v0 = 0x08CBD348.
-void func_0884C5F4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CBD348u);
-    put_half(rt, self + 0x22u, fifth);
-    put(rt, self + 0x18u, second);
-    put(rt, self + 0x1Cu, third);
-    put_half(rt, self + 0x20u, fourth);
-    ctx.gpr[2] = 0x08CBD348u;
-}
-
 // 0x08857F54 (a0 = this, a1, a2 = a byte): a 0x1C-byte record is allocated by 0x08A5BC20(0x1C, 4), built by
 // 0x08857E1C(record, a1, byte), stored on the stack and handed to 0x08A76AB4(this, sp).
 void func_08857F54(Runtime &rt, AllegrexContext &ctx) {
@@ -396,7 +378,6 @@ NEW1618(0x08AD0FD8u, func_08AD0FD8, Void);
 NEW1618(0x08B28E38u, func_08B28E38, Word);
 NEW1618(0x088D464Cu, func_088D464C, Word);
 NEW1618(0x08A12980u, func_08A12980, DoubleWord);
-NEW1618(0x0884C5F4u, func_0884C5F4, Word);
 NEW1618(0x08857F54u, func_08857F54, Word);
 NEW1618(0x088A28C4u, func_088A28C4, Word);
 NEW1618(0x089B41E8u, func_089B41E8, Word);

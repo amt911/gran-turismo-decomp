@@ -307,53 +307,6 @@ void compare_members(Runtime &rt, AllegrexContext &ctx, bool below_one) {
 }
 
 
-// 0x08AC800C (a0 = this, a1 = name, a2 = a flag byte, f12/f13/f14 = three floats): when a1 is null, v0 = 0.
-// Otherwise 0x08B344E0 / 0x08B3457C guard the region, a shared object comes from 0x08B2B7D8 (0x08AC71B4 readies it),
-// a 0x34-byte object comes from 0x08B7C830's owner and is initialized with the name and the three floats (0x08B7C830,
-// 0x08AC75F8, 0x08AC69F4 with the third float at +0x550 and the flag byte at +0x564), 0x08AC7F94 readies it and
-// v0 = the object.
-void func_08AC800C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    const float f12 = ctx.fpr[12];
-    const float f13 = ctx.fpr[13];
-    const float f14 = ctx.fpr[14];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = 0x08D00000u;
-    ctx.gpr[20] = flag;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = name;
-    ctx.fpr[22] = f13;
-    ctx.fpr[21] = f14;
-    ctx.fpr[20] = f12;
-    if (name == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[16] = 0u;
-    call(rt, ctx, 0x08B344E0u, {0x08CFFD30u});
-    u32 object = 0u;
-    if (word(rt, 0x08CFFD58u + 0x18u) != 0u) {
-        object = call(rt, ctx, 0x08B2B7D8u, {0x08CFFD58u, 0u}).v0;
-        if (object != 0u) call(rt, ctx, 0x08AC71B4u, {object, 0u});
-    }
-    call(rt, ctx, 0x08B3457Cu, {0x08CFFD30u});
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, object, self);
-    call(rt, ctx, 0x08B7C830u, {object + 0x34u, name, 0x3FFu});
-    call_with_floats(rt, ctx, 0x08AC75F8u, {object}, {ctx.fpr[20]});
-    put_float(rt, object + 0x550u, ctx.fpr[22]);
-    put_byte(rt, object + 0x564u, flag);
-    call_with_floats(rt, ctx, 0x08AC69F4u, {object}, {ctx.fpr[21]});
-    call(rt, ctx, 0x08AC7F94u, {object});
-    ctx.gpr[2] = object;
-}
-
 // 0x08AF8AB0 (a0 = this): 0x08AF7FEC decides (a zero answer returns 0). The members at +0x48 and +0x4C are released
 // (0x08AF75A0 / 0x08AFCA04), the records at +0x38 (0x30 bytes each, the count from the halfword +0x14) go through
 // 0x08AF8A50 and the table at +0xA8 (0x20 bytes each) through 0x08B537BC; the halfword +0xE loses its top bit.
@@ -505,7 +458,6 @@ void func_08C5477C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW961(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_961::name, gt::ReturnKind::kind)
 NEW961(0x0886BFC0u, func_0886BFC0, Word);
-NEW961(0x08AC800Cu, func_08AC800C, Word);
 NEW961(0x08AF8AB0u, func_08AF8AB0, Word);
 NEW961(0x08BF7448u, func_08BF7448, Word);
 NEW961(0x08C016FCu, func_08C016FC, Word);

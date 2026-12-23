@@ -1176,49 +1176,6 @@ void func_08A89448(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Reads a value one byte at a time through 0x08AA64DC: a byte whose top bit is set continues it (each
 // step shifts the accumulator left 8 and the mask right 8, keeping 0xFF); v0 = mask & value.
 void func_08AA65E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4]; G[18] = 0x7Fu; call_here(rt, ctx, 0x08AA64DCu); G[17] = G[2]; G[2] = G[2] & 0x80u; const bool more = G[2] != 0u; G[2] = G[18] & G[17]; if (more) { G[16] = G[17]; do { G[4] = G[19]; call_here(rt, ctx, 0x08AA64DCu); G[16] <<= 1; G[3] = G[18] >> 1; G[4] = G[17] << 8; G[3] <<= 8; G[5] = G[16] & 0x80u; G[17] = G[4] | G[2]; G[18] = G[3] | 0xFFu; } while (G[5] != 0u); G[2] = G[18] & G[17]; } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Pumps up to `count` entries of the stream *self through 0x08C7A858, advancing self->+8 each time:
-// a negative stream gives 0, a non-positive entry gives 0, and exhausting the count gives 1.
-void func_08AC3570(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    const u32 s1 = G[17];
-    const u32 s2 = G[18];
-    {
-        GuestFrame frame(ctx, 0x170u);
-        const u32 self = G[4];
-        const u32 count = G[5];
-        u32 stream = word(rt, self);
-        u32 result;
-        if (static_cast<s32>(stream) < 0) {
-            result = 0u;
-        } else {
-            put(rt, frame.at(0x158u), 0u);
-            u32 done = 0u;
-            result = 1u;
-            if (static_cast<s32>(count) > 0) {
-                for (;;) {
-                    G[4] = stream;
-                    G[5] = frame.at(0u);
-                    call_here(rt, ctx, 0x08C7A858u);
-                    put(rt, self + 8u, word(rt, self + 8u) + 1u);
-                    ++done;
-                    if (static_cast<s32>(G[2]) <= 0) {
-                        result = 0u;
-                        break;
-                    }
-                    if (count == done) {
-                        result = 1u;
-                        break;
-                    }
-                    stream = word(rt, self);
-                }
-            }
-        }
-        G[2] = result;
-    }
-    G[16] = s0;
-    G[17] = s1;
-    G[18] = s2;
-}
 // One read of the stream at self+0x2C (0x08C7AB68): a nonzero result sets the flag at self+0x28; an
 // empty read gives 1 when the count at frame +0 is positive and below self+0x38. Always 0x08B3457C(self).
 void func_08AC7488(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; call_here(rt, ctx, 0x08B344E0u); G[5] = frame.at(0u); G[4] = word(rt, G[16] + 0x2Cu); put(rt, frame.at(0u), 0u); G[17] = 0u; call_here(rt, ctx, 0x08C7AB68u); G[3] = word(rt, frame.at(0u)); if (G[2] != 0u) { G[2] = 1u; store8(G[16] + 0x28u, G[2]); } else { G[17] = 1u; if (static_cast<std::int32_t>(G[3]) <= 0) G[17] = 0u; else { G[2] = word(rt, G[16] + 0x38u); G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) G[17] = 0u; } } G[4] = G[16]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
@@ -1492,32 +1449,6 @@ void func_08B8D750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (end == G[2] && a3 != 0u) result = 0xFFFFFFFFu;
     }
     G[2] = result;
-}
-// Releases the two owned pointers of the object at a1 (each through 0x08B61FC0 when not null), clearing its slots, then
-// tail-calls the base destructor 0x08B64654(a1). A null object returns at once.
-void func_08BB8C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[5];
-        if (self != 0u) {
-            const u32 first = word(rt, self + 8u);
-            G[2] = first;
-            G[4] = first;
-            if (first != 0u) call_here(rt, ctx, 0x08B61FC0u);
-            put(rt, self + 0xCu, 0u);
-            const u32 second = word(rt, self);
-            put(rt, self + 8u, 0u);
-            G[2] = second;
-            G[4] = second;
-            if (second != 0u) call_here(rt, ctx, 0x08B61FC0u);
-            put(rt, self, 0u);
-            G[4] = self;
-            put(rt, self + 4u, 0u);
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x08B64654u);
 }
 // Destructor-like: sets the vtable 0x08CC40C0, tears down the member at +0x10 (0x08BBB838 fills a scratch slot, then
 // 0x08B35254 releases its result when not null), then the member at +4 (0x08BBBA34, then 0x08B35254), and finally sets
@@ -1843,7 +1774,6 @@ HOT197(0x08AB1C0Cu, func_08AB1C0C, Word);
 // HOT197(0x08AB2710u, func_08AB2710, Word);  // no comparable synthetic case yet
 HOT197(0x08A89448u, func_08A89448, Word);
 // HOT197(0x08AA65E4u, func_08AA65E4, Word);  // no comparable synthetic case yet
-HOT197(0x08AC3570u, func_08AC3570, Word);
 // HOT197(0x08AC7488u, func_08AC7488, Word);  // no comparable synthetic case yet
 HOT197(0x08AD3CFCu, func_08AD3CFC, Word);
 HOT197(0x08AE6920u, func_08AE6920, Word);
@@ -1858,7 +1788,6 @@ HOT197(0x08B7AD4Cu, func_08B7AD4C, Word);
 HOT197(0x08B81D1Cu, func_08B81D1C, DoubleWord);
 // HOT197(0x08B8A828u, func_08B8A828, Word);  // no comparable synthetic case yet
 HOT197(0x08B8D750u, func_08B8D750, Word);
-HOT197(0x08BB8C5Cu, func_08BB8C5C, Word);
 HOT197(0x08BBBD1Cu, func_08BBBD1C, Word);
 HOT197(0x08BD5B6Cu, func_08BD5B6C, Word);
 HOT197(0x08C139E8u, func_08C139E8, Word);

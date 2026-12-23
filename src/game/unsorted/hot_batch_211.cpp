@@ -626,83 +626,11 @@ void func_089DB14C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08B3457Cu);
 }
-// 0x089DEE70: when a2 == 2, runs 0x089DB3B4 into a frame slot, then 0x089DEBD4, 0x089DE324 and 0x089DB14C on the object
-// stored there (each preceded by a check against 0x08CA752C), and finishes with 0x08A5B9EC on the slot.
-void func_089DEE70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 slot = frame.at(0u);
-    const u32 arg = G[7];
-    G[2] = 2u;
-    G[4] = slot;
-    if (G[6] == G[2]) {
-        call_here(rt, ctx, 0x089DB3B4u);
-        u32 obj = word(rt, slot);
-        G[4] = 0x08CA752Cu;
-        if (obj == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        G[4] = obj;
-        G[5] = arg;
-        call_here(rt, ctx, 0x089DEBD4u);
-        obj = word(rt, slot);
-        G[4] = 0x08CA752Cu;
-        if (obj == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        G[4] = obj;
-        G[5] = arg + 4u;
-        call_here(rt, ctx, 0x089DE324u);
-        obj = word(rt, slot);
-        G[4] = 0x08CA752Cu;
-        if (obj == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        G[4] = obj;
-        G[5] = 1u;
-        G[6] = 1u;
-        G[7] = 0u;
-        call_here(rt, ctx, 0x089DB14Cu);
-        G[4] = slot;
-        call_here(rt, ctx, 0x08A5B9ECu);
-    }
-}
 // 0x08A33C70: calls 0x08B2DEE4, then 0x08B1B740 on its two results (a1 = the second one). Both words are stored in a
 // 0x30-byte frame twice, 0x08A337A8 is called on the frame, then the object it returns gets the two words at +0x14/+0x18;
 // 0x08A5BAD8 is called when the frame is not the argument, and 0x08A5B9EC releases the frame.
 void func_08A33C70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[17] = G[4]; call_here(rt, ctx, 0x08B2DEE4u); G[4] = G[2]; G[5] = G[3]; call_here(rt, ctx, 0x08B1B740u); G[5] = G[2]; G[6] = G[3]; G[4] = G[2] & 0xFFFFu; G[7] = G[3] & 0xFFFFu; G[2] >>= 16; G[3] >>= 16; G[4] = frame.at(0u); put(rt, frame.at(4u), G[5]); put(rt, frame.at(8u), G[6]); put(rt, frame.at(0x10u), G[5]); put(rt, frame.at(0x14u), G[6]); call_here(rt, ctx, 0x08A337A8u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CACCECu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, frame.at(8u)); G[2] = word(rt, frame.at(4u)); G[4] = G[17]; put(rt, G[16] + 0x18u, G[3]); put(rt, G[16] + 0x14u, G[2]); if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; }
 void func_08A3523C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x30u); G[21] = G[8] & 0xFFu; G[20] = G[7]; G[19] = G[6]; G[18] = G[4]; G[16] = G[5]; ctx.fpr[20] = ctx.fpr[12]; G[17] = word(rt, G[4] + 0x18u); G[4] = 0x08CACEC8u; if (G[17] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[17]; G[5] = G[16]; G[6] = 0u; call_here(rt, ctx, 0x08A3A73Cu); G[16] = word(rt, G[18] + 0x18u); G[4] = 0x08CACEC8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[16]; G[5] = G[19]; G[6] = G[20]; G[7] = G[21]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; ctx.fpr[20] = f20; jump(ctx, 0x08A3A5BCu); }
-// 0x08A947F0: sets +0x18 to a1. With a1 non-zero, +0x14 is re-made by 0x08B35840 and its old value is used by 0x08B79A88
-// and released by 0x08B35254 when it was set. With a1 zero, +0x14 is released (0x08B35254) and both fields are cleared.
-// Finally +0x1C takes the new +0x18 when that is smaller (unsigned).
-void func_08A947F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    u32 end = 0u;
-    if (value == 0u) {
-        G[4] = word(rt, self + 0x14u);
-        if (G[4] != 0u) call_here(rt, ctx, 0x08B35254u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, 0u);
-    } else {
-        end = word(rt, self + 0x18u);
-        if (value != end) {
-            G[4] = word(rt, self + 0x20u);
-            const u32 old = word(rt, self + 0x14u);
-            put(rt, self + 0x18u, value);
-            call_here(rt, ctx, 0x08B35840u);
-            G[4] = G[2];
-            put(rt, self + 0x14u, G[2]);
-            if (old != 0u) {
-                const u32 limit = word(rt, self + 0x1Cu);
-                const u32 n = word(rt, self + 0x18u);
-                G[6] = (n < limit) ? n : limit;
-                G[5] = old;
-                call_here(rt, ctx, 0x08B79A88u);
-                G[4] = old;
-                call_here(rt, ctx, 0x08B35254u);
-            }
-            end = word(rt, self + 0x18u);
-        }
-    }
-    G[2] = word(rt, self + 0x1Cu);
-    G[2] = end < G[2] ? 1u : 0u;
-    if (G[2] != 0u) put(rt, self + 0x1Cu, end);
-}
 // 0x08AB5620: reads the object in the slot a1 (a null object just returns). Calls its slot 0xDC with a2 = word(self),
 // then the slot's object's slot 0xD8, and tail-calls the function at word(word(self) + 0x108) with a0 = self,
 // a1 = the first result, a2 = the second.
@@ -906,10 +834,8 @@ HOT211(0x088B5534u, func_088B5534, Word);
 HOT211(0x0890EFC0u, func_0890EFC0, Word);
 // HOT211(0x089BA420u, func_089BA420, Word);  // no comparable synthetic case yet
 HOT211(0x089DB14Cu, func_089DB14C, Word);
-HOT211(0x089DEE70u, func_089DEE70, Word);
 // HOT211(0x08A33C70u, func_08A33C70, Word);  // no comparable synthetic case yet
 // HOT211(0x08A3523Cu, func_08A3523C, Word);  // no comparable synthetic case yet
-HOT211(0x08A947F0u, func_08A947F0, Word);
 // HOT211(0x08AB5620u, func_08AB5620, Word);  // no comparable synthetic case yet
 // HOT211(0x08ABD034u, func_08ABD034, Word);  // no comparable synthetic case yet
 HOT211(0x08B112FCu, func_08B112FC, Word);

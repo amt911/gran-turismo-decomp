@@ -766,25 +766,6 @@ void func_08A99198(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call(rt, ctx, 0x08A5B9ECu, {slot});
     }
 }
-// 0x08835168: calls 0x08A0F560 with a0 = the target and a1 = the source; when the source is set, copies its float at +0x84 and its
-// bytes at +0x80 and +0x81 into the target and clears the target's word at +0x78.
-void func_08835168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 target = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[16] = source;
-    ctx.gpr[17] = target;
-    call_here(rt, ctx, 0x08A0F560u);
-    if (source == 0u) return;
-    ctx.fpr[0] = float_at(rt, source + 0x84u);
-    ctx.gpr[2] = byte_at(rt, source + 0x80u);
-    ctx.gpr[3] = byte_at(rt, source + 0x81u);
-    put_float(rt, target + 0x84u, ctx.fpr[0]);
-    set_byte(rt, target + 0x80u, ctx.gpr[2]);
-    set_byte(rt, target + 0x81u, ctx.gpr[3]);
-    put(rt, target + 0x78u, 0u);
-}
 // 0x088438D0: 0x088435A8 writes an object pointer to sp+0; that object (or 0x08C9C7CC when it is null, through 0x08A5BB7C) goes
 // through 0x08843404 and then 0x088D43A8 (on the result); the frame goes to 0x08A5B9EC.
 void func_088438D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[4] = frame.at(0u); call_here(rt, ctx, 0x088435A8u); G[4] = 0x08C9C7CCu; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x08843404u); G[4] = G[2]; call_here(rt, ctx, 0x088D43A8u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
@@ -2096,7 +2077,6 @@ void func_08C76D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT186(0x08817DD0u, func_08817DD0, Word);
 HOT186(0x08820AC0u, func_08820AC0, Word);
 HOT186(0x08820B14u, func_08820B14, Word);
-HOT186(0x08835168u, func_08835168, Word);
 // HOT186(0x088438D0u, func_088438D0, Word);  // no comparable synthetic case yet
 // HOT186(0x08843924u, func_08843924, Word);  // no comparable synthetic case yet
 // HOT186(0x08854B20u, func_08854B20, Word);  // no comparable synthetic case yet

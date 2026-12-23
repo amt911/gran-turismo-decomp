@@ -219,34 +219,6 @@ void store_byte_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 member_offse
         rt.memory().store8(target, static_cast<u8>(value));
     }
 }
-void func_08AAC738(Runtime &rt, AllegrexContext &ctx) {
-    const u32 bag = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = holder;
-    u32 target = word(rt, bag + 0x1Cu);
-    ctx.gpr[2] = target;
-    ctx.gpr[16] = target;
-    if (target == 0u) {
-        target = word(rt, bag + 0x18u);
-        ctx.gpr[16] = target;
-        if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB32D4u});
-        target = word(rt, target + 0xCu);
-        ctx.gpr[16] = target;
-    }
-    const u32 object = word(rt, holder);
-    ctx.gpr[3] = object;
-    if (object != 0u) {
-        const u32 vtable = word(rt, object);
-        ctx.gpr[3] = vtable;
-        const u32 method = word(rt, vtable + 0x30u);
-        ctx.gpr[2] = method;
-        const u32 value = call_indirect(rt, ctx, method, {object});
-        rt.memory().store8(target, static_cast<u8>(value));
-    }
-}
-
 // --- 0x08AAD510: tears down 26 sub-objects of a block at +0x68 ----------------------------------------------------------------
 
 // --- 0x08AC0584: fills a cached id, and answers whether the cached id is nonnegative -----------------------------------------
@@ -406,4 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p8::name, gt::ReturnKind::kind)
-NEW15(0x08AAC738u, func_08AAC738, Word);

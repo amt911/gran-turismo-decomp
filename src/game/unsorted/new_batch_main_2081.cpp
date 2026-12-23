@@ -115,32 +115,6 @@ void rebase_then_copy(Runtime &rt, AllegrexContext &ctx, u32 copy_target) {
 
 }  // namespace
 
-// 0x08A4DAA0: the flag word at +0x58 (bit 0x200) decides whether the one-shot call runs; the call takes a pointer to six
-// stacked argument words. v0 is the flag when the call is skipped, else the call's result.
-void func_08A4DAA0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 block = ctx.gpr[29] + 0x28u;
-    put(rt, block, ctx.gpr[6]);
-    put(rt, block + 4u, ctx.gpr[7]);
-    put(rt, block + 8u, ctx.gpr[8]);
-    put(rt, block + 12u, ctx.gpr[9]);
-    put(rt, block + 16u, ctx.gpr[10]);
-    put(rt, block + 20u, ctx.gpr[11]);
-    const u32 flags = word(rt, self + 0x58u) & 0x200u;
-    ctx.fpr[0] = 0.0f;
-    u32 v0 = flags;
-    if (flags == 0u) {
-        const u32 saved = word(rt, self + 0x3Cu);
-        put_float(rt, self + 0x28u, 0.0f);
-        put(rt, ctx.gpr[29], block);
-        v0 = call(rt, ctx, 0x08A4D79Cu, {self, ctx.gpr[5], block, 0u, 1u, ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-        ctx.fpr[0] = float_at(rt, self + 0x28u);
-        put(rt, self + 0x3Cu, saved);
-    }
-    ctx.gpr[2] = v0;
-}
-
 // 0x08B28ACC: construct (vtable at +0, +0xA4 cleared) then tail call with the same arguments.
 
 // 0x08B28B44: the same body as 0x08B28ACC at another address.
@@ -437,7 +411,6 @@ void func_08AFA2BC(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW2081(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2081::name, gt::ReturnKind::kind)
-NEW2081(0x08A4DAA0u, func_08A4DAA0, Word);
 NEW2081(0x08B1B074u, func_08B1B074, Word);
 NEW2081(0x08931350u, func_08931350, Word);
 NEW2081(0x08B2B55Cu, func_08B2B55C, Word);

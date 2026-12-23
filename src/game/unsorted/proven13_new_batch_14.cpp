@@ -237,25 +237,6 @@ void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool
 // object (0x08B35F60) and the work finishes in a tail call with (object, first - word(object), second - first, helper, the
 // helper's answer).
 
-// 0x0885E430 (a0 = an object): four getters are chained (0x08916474, 0x08916194, 0x088C7F64, 0x088C78B4), the object's word
-// at +0x5AC is flipped to 1 (0x088D7214) and back to 0 (0x088DAFBC), and the member at word(word(object) + 0x3F50) + 0x7C
-// finishes as a tail call.
-void func_0885E430(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 first = call(rt, ctx, 0x08916474u, {self});
-    const u32 second = call(rt, ctx, 0x08916194u, {first});
-    const u32 third = call(rt, ctx, 0x088C7F64u, {second});
-    call(rt, ctx, 0x088C78B4u, {third});
-    const u32 object = word(rt, self);
-    call(rt, ctx, 0x088D7214u, {word(rt, object + 0x5ACu), 1u});
-    const u32 object2 = word(rt, self);
-    call(rt, ctx, 0x088DAFBCu, {word(rt, object2 + 0x5ACu), 0u});
-    const u32 member = word(rt, word(rt, self) + 0x3F50u);
-    tail_call(ctx, 0x088D4D24u, {word(rt, member + 0x7Cu), 0u});
-}
-
 // 0x08869D70 (a0 = an object): 0x08869CCC(object, 0), 0x08869CE8(object, 0), then the block at word(object + 4) + 0x4238 is
 // initialised twice (0x0886BFC0, 0x0886BF44) and stepped four times (0x0886B600; no argument registers read).
 
@@ -483,5 +464,4 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p13::name, gt::ReturnKind::kind)
-NEW14(0x0885E430u, func_0885E430, Word);
 NEW14(0x08B89238u, func_08B89238, Word);

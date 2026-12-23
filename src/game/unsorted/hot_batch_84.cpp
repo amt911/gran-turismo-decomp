@@ -101,33 +101,6 @@ void func_08966BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, ctx.gpr[2] + 0x14u, 0.0f <= second ? second : 0.0f);
 }
 
-// func_08BAEEBC(object): s0 = object[0x10], key = object[0xC], lock = s0 + 0x6C, table = s0 + 8: func_08B34888(lock), func_08B2CE7C(table, key), then when func_08B2D1A8(table) equals s0[0x68] also
-// func_08B34CA0(lock); the tail call is func_08B34B24(lock).
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08BAEEBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    std::uint32_t lock;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const std::uint32_t owner = word(rt, object + 0x10u);
-        const std::uint32_t key = word(rt, object + 0xCu);
-        lock = owner + 0x6Cu;
-        const std::uint32_t table = owner + 8u;
-        ctx.gpr[4] = lock;
-        (void)call_keep(rt, ctx, 0x08B34888u, {lock});
-        ctx.gpr[5] = key;
-        ctx.gpr[4] = table;
-        (void)call_keep(rt, ctx, 0x08B2CE7Cu, {table, key});
-        ctx.gpr[4] = table;
-        const std::uint32_t answer = call_keep(rt, ctx, 0x08B2D1A8u, {table});
-        ctx.gpr[3] = word(rt, owner + 0x68u);
-        ctx.gpr[4] = lock;
-        if (answer == ctx.gpr[3]) (void)call_keep(rt, ctx, 0x08B34CA0u, {lock});
-        ctx.gpr[4] = lock;
-    }
-    tail_call(ctx, 0x08B34B24u, {lock});
-}
-
 // func_08B6E4FC(lo, hi): a double's bits: v0 = 1 when the value is a NaN (the low word is non-zero or the high word without its sign bit exceeds 0x7FF00000... computed as the sign of 0x7FF00000 - ((lo != 0) | (hi & 0x7FFFFFFF))), else 0.
 // Branches: none (a straight line).
 void func_08B6E4FC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
@@ -969,7 +942,6 @@ void func_0886978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT84N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_84::name, gt::ReturnKind::kind)
 HOT84(0x08BEEED0u, func_08BEEED0, Word);
 HOT84(0x08966BF0u, func_08966BF0, Word);
-HOT84(0x08BAEEBCu, func_08BAEEBC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E4FCu, func_08B6E4FC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E268u, func_08B6E268, DoubleWord);
 HOT84(0x0889FBA0u, func_0889FBA0, Word);

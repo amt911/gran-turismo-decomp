@@ -117,34 +117,6 @@ u32 clamp_level(u32 value) {
 
 // A variadic printer into a 0x400-byte buffer: formats, then hands the text on with the volume scaled to an integer.
 
-// Runs the step at 0x088DA394 while 0x088DA3EC reports work, waiting 1000 between steps while time is left.
-void func_0885EAFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, word(rt, self) + 0x5ACu);
-    ctx.gpr[18] = object;
-    call(rt, ctx, 0x088DA2F4u, {object, a1, 0xFFFFFFFFu, 0xFFFFFFFFu});
-    while (call(rt, ctx, 0x088DA3ECu, {object}) != 0u) {
-        const u32 low = call(rt, ctx, 0x088DA394u, {object});
-        const u32 high = ctx.gpr[3];
-        ctx.gpr[16] = low;
-        ctx.gpr[17] = high;
-        if (call(rt, ctx, 0x08B1A844u) != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        if (static_cast<s32>(high) <= 0 && (high != 0u || low == 0u)) {
-            call(rt, ctx, 0x088DC718u, {object});
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call(rt, ctx, 0x08B2E2B8u, {0x3E8u});
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // Passes a counted pointer (a local copy of *a1) to 0x0886BB40, then drops the copy.
 
 } // namespace
@@ -152,4 +124,3 @@ void func_0885EAFC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3567_p11::name, gt::ReturnKind::kind)
-NEW3567(0x0885EAFCu, func_0885EAFC, Word);

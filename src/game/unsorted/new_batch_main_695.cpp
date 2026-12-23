@@ -313,82 +313,6 @@ void func_088C7D50(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x08924690 ----
-// a0 = the state, a1 = the destination. With the flag byte at +0x35 clear it only runs 0x08921584(state). Otherwise
-// it resets the destination's scale / translation words, advances the angle at state + 0x10 by 0.005 wrapped into
-// [-pi, pi], stores -0.396, 0.5, 3.8 and 58 at state + 0xC / + 0x20 / + 0x2C / + 0x30, and sends two 4x4 transforms
-// (built in the frame, 0x08B4E9D4 each; the first scales and offsets by the state's words, the second by the state's
-// +0x1C / +0x20 / +0x2C) to the destination through 0x08B4F3B0 / 0x08B4F2E4 / 0x08B4F47C; the state's word at +0x30
-// ends at destination + 0x70. v0 = the last 0x08B4E9D4's result.
-void func_08924690(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    SavedF20 saved_f20(ctx);
-    GuestFrame frame(ctx, 0x70u);
-    const u32 sp = frame.at(0u);
-    ctx.gpr[17] = state;      // s1
-    ctx.gpr[19] = state + 0xCu;  // s3
-    ctx.gpr[18] = state + 0x1Cu; // s2
-    const float one = 1.0f;
-    const float two_pi = std::bit_cast<float>(0x40C90FDBu);
-    const float pi = std::bit_cast<float>(0x40490FDBu);
-    if (rt.memory().load8(state + 0x35u) == 0u) {
-        ctx.gpr[16] = out;  // s0
-        ctx.fpr[0] = one;   // loaded before the branch: a virtual the callee asks for a float may leave it
-        call(rt, ctx, 0x08921584u, {state});
-    } else {
-        put_float(rt, out + 0x28u, one);
-        put_float(rt, out, one);
-        put_float(rt, out + 0x14u, one);
-        put(rt, out + 0x10u, 0u);
-        put(rt, out + 0x20u, 0u);
-        put(rt, out + 4u, 0u);
-        put(rt, out + 0x24u, 0u);
-        put(rt, out + 8u, 0u);
-        put(rt, out + 0x18u, 0u);
-        const float advanced = float_at(rt, state + 0x10u) + std::bit_cast<float>(0x3BA3D70Au);
-        put_float(rt, state + 0x10u, advanced);
-        if (pi < advanced) {
-            put_float(rt, state + 0x10u, advanced - two_pi);
-        } else if (advanced < -pi) {
-            put_float(rt, state + 0x10u, advanced + two_pi);
-        }
-        put_float(rt, state + 0xCu, std::bit_cast<float>(0xBECAD962u));
-        put_float(rt, state + 0x20u, std::bit_cast<float>(0x3F000000u));
-        put_float(rt, state + 0x2Cu, std::bit_cast<float>(0x40733333u));
-        put_float(rt, state + 0x30u, std::bit_cast<float>(0x42680000u));
-    }
-    // The first matrix: unit scale, 0.6 at +0x34.
-    put_float(rt, sp + 0x34u, std::bit_cast<float>(0x3F19999Au));
-    put_float(rt, sp, one);
-    put_float(rt, sp + 0x14u, one);
-    put_float(rt, sp + 0x28u, one);
-    put_float(rt, sp + 0x3Cu, one);
-    for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x24u, 0x2Cu, 0x30u, 0x38u}) {
-        put(rt, sp + offset, 0u);
-    }
-    call(rt, ctx, 0x08B4E9D4u, {out, sp});
-    call_f(rt, ctx, 0x08B4F3B0u, {out}, {float_at(rt, state + 0x10u)});
-    call_f(rt, ctx, 0x08B4F2E4u, {out}, {float_at(rt, state + 0xCu)});
-    call_f(rt, ctx, 0x08B4F47Cu, {out}, {float_at(rt, state + 0x14u)});
-    // The second matrix: unit scale with the state's words at +0x1C / +0x20 / +0x2C in the translation column.
-    put_float(rt, sp + 0x30u, float_at(rt, state + 0x1Cu));
-    put_float(rt, sp + 0x3Cu, one);
-    put_float(rt, sp, one);
-    put_float(rt, sp + 0x14u, one);
-    put_float(rt, sp + 0x28u, one);
-    put_float(rt, sp + 0x34u, float_at(rt, state + 0x20u));
-    put_float(rt, sp + 0x38u, float_at(rt, state + 0x2Cu));
-    for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x24u, 0x2Cu}) {
-        put(rt, sp + offset, 0u);
-    }
-    call(rt, ctx, 0x08B4E9D4u, {out, sp});
-    put_float(rt, out + 0x70u, float_at(rt, state + 0x30u));
-}
-
 // ---- 0x08A6A6F0 ----
 // Appends one character to the copy-on-write string `out` (the library's push_back): the buffer is cloned first
 // when it is too small (`capacity` at -8 of the data) or shared (`refcount` at -4 being positive), the byte goes at
@@ -641,7 +565,6 @@ void func_089F1850(Runtime &rt, AllegrexContext &ctx) {
 #define NEW695(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_695::name, gt::ReturnKind::kind)
 NEW695(0x0888504Cu, func_0888504C, Word);
 NEW695(0x088C7D50u, func_088C7D50, Word);
-NEW695(0x08924690u, func_08924690, Word);
 NEW695(0x08A6A6F0u, func_08A6A6F0, Word);
 NEW695(0x0886DB78u, func_0886DB78, Word);
 NEW695(0x08BC12ACu, func_08BC12AC, Word);

@@ -157,23 +157,6 @@ void func_08A26D30(Runtime &rt, AllegrexContext &ctx) {
 // 0x0880BF34: three member destructors (+0x208, +0x30, +0x28 of this), then the frame is dropped and the object
 // destructor at 0x08B28DC4 runs as a tail call.
 
-// 0x0885E25C: the a2 byte is masked before the call (`andi s1, a2, 0xFF`), then the call's v0 becomes a0 of the tail
-// call, with the saved a1 and the masked a2 behind it.
-void func_0885E25C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6] & 0xFFu;
-    u32 result;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        ctx.gpr[17] = third;
-        result = call(rt, ctx, 0x088CA548u, {first});
-    }
-    tail_call(ctx, 0x088C97A4u, {result, second, third});
-}
-
 // 0x0888FEB4: the callee's v0 is the base of a table at +0xDC whose entries are 32 bytes per a1 and byte-swapped
 // both ends (`wsbw v1, v1` on the base and `wsbw v0, v0` in the return delay slot).
 void func_0888FEB4(Runtime &rt, AllegrexContext &ctx) {
@@ -282,7 +265,6 @@ NEW888(0x089FD9B0u, func_089FD9B0, Word);
 NEW888(0x08A17C10u, func_08A17C10, Word);
 NEW888(0x08A26D30u, func_08A26D30, Word);
 NEW888(0x08A31848u, func_08A31848, Word);
-NEW888(0x0885E25Cu, func_0885E25C, Word);
 NEW888(0x0888FEB4u, func_0888FEB4, Word);
 NEW888(0x08892B68u, func_08892B68, Word);
 NEW888(0x0890B0B8u, func_0890B0B8, Word);

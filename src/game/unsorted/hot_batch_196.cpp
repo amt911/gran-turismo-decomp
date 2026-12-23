@@ -544,30 +544,6 @@ void func_0891C8A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = a;
 }
 void func_08927A0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; call_here(rt, ctx, 0x08927120u); G[3] = word(rt, G[2]); G[4] = G[2]; G[2] = word(rt, G[3] + 0x24u); call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08B4E734u); G[2] = load8(G[17] + 0x2107u); G[1] = 0x3FC90FDBu; ctx.fpr[12] = std::bit_cast<float>(G[1]); G[4] = G[16]; tail = G[2] != 0u; } G[16] = s0; G[17] = s1; if (tail) jump(ctx, 0x08B4F47Cu); }
-void func_0893641C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kTable = 0x08CDDDACu;
-    const u32 first_key = word(rt, kTable);
-    const u32 fallback = word(rt, kTable + 4u);
-    G[4] = first_key;
-    G[3] = fallback;
-    G[2] = fallback;
-    if (first_key == 0xFFFFFFFFu) return;
-    G[7] = 0u;
-    if (first_key != G[5]) {
-        for (u32 pair = 1u;; ++pair) {
-            const u32 key = word(rt, kTable + 8u * pair);
-            G[4] = key;
-            G[7] = pair;
-            if (key == 0xFFFFFFFFu) {
-                G[2] = fallback;
-                return;
-            }
-            if (key == G[5]) break;
-        }
-    }
-    G[3] = word(rt, kTable + (G[7] << 3) + 4u);
-    G[2] = G[3];
-}
 void func_08939178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x90u);
     const u32 record = frame.at(0x40u);
@@ -1432,7 +1408,6 @@ HOT196(0x08908DD0u, func_08908DD0, Float);
 HOT196(0x0891C7C4u, func_0891C7C4, Word);
 HOT196(0x0891C8A4u, func_0891C8A4, Word);
 // HOT196(0x08927A0Cu, func_08927A0C, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
-HOT196(0x0893641Cu, func_0893641C, Word);
 HOT196(0x08939178u, func_08939178, Word);
 HOT196(0x089776D8u, func_089776D8, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet

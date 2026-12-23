@@ -347,36 +347,6 @@ void func_0883BB54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {text});
 }
 void func_0885BF5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = 0u; G[16] = G[4]; G[4] = word(rt, G[4] + 4u); call_here(rt, ctx, 0x088627F4u); G[4] = 0x000493E0u; call_here(rt, ctx, 0x08B2E2B8u); G[3] = word(rt, G[16]); G[2] = 0xFFFFFFFFu; put(rt, G[3] + 0x10u, G[2]); for (;;) { G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x0885EC1Cu); G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[5] = G[17]; if (G[2] == 0u) break; G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x0885E4DCu); if (G[2] == 0u) { G[17] += 1u; continue; } G[2] = word(rt, G[16]); put(rt, G[2] + 0x10u, G[17]); break; } G[2] = 1u; } G[16] = s0; G[17] = s1; }
-// Dispatches on a0 (1 or 0) and a1 == -1: calls 0x0890974C when needed, then tail-jumps to 0x08B88CD4 or 0x08B88DAC.
-void func_0885E360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 selector = ctx.gpr[4];
-        ctx.gpr[2] = 1u;
-        if (selector == 1u) {
-            ctx.gpr[16] = 0x08CE0000u;
-            ctx.gpr[2] = 0xFFFFu;
-            ctx.gpr[4] = 0x08CE2D90u;
-            if (ctx.gpr[5] == 0xFFFFu) {
-                call_here(rt, ctx, 0x0890974Cu);
-                ctx.gpr[4] = 0x08CE2D7Cu;
-                ctx.gpr[5] = 0x08C9F58Cu;
-                ctx.gpr[6] = 0x08CE2D90u;
-                target = 0x08B88CD4u;
-            }
-        } else {
-            ctx.gpr[4] = 0x08CE0000u;
-            if (selector == 0u) {
-                ctx.gpr[2] = 0xFFFFu;
-                ctx.gpr[4] = 0x08CE2D7Cu;
-                if (ctx.gpr[5] == 0xFFFFu) target = 0x08B88DACu;
-            }
-        }
-    }
-    if (target != 0u) jump(ctx, target);
-}
 // When a1 is not negative: calls 0x088DCD28 on the object's field +0x5AC and, when that is non-zero and a2 is set, 0x088A6C18; then tail-jumps to 0x088D7D04.
 void func_08861C2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1342,7 +1312,6 @@ HOT198(0x08C7464Cu, func_08C7464C, Word);
 HOT198(0x0883DC54u, func_0883DC54, Word);
 HOT198(0x0883BB54u, func_0883BB54, Word);
 // HOT198(0x0885BF5Cu, func_0885BF5C, Word);  // no comparable synthetic case yet
-HOT198(0x0885E360u, func_0885E360, Word);
 HOT198(0x08861C2Cu, func_08861C2C, Word);
 HOT198(0x088904A8u, func_088904A8, Word);
 // HOT198(0x088A2A64u, func_088A2A64, Word);  // no comparable synthetic case yet

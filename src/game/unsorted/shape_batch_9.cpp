@@ -2012,39 +2012,6 @@ void func_08A528C4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, handle, call(rt, ctx, 0x08B29E00u, {current, text, word(rt, text - 0xCu)}));
 }
 
-// Constructs the base part, then the member at +0x14.
-void func_08A61780(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        // 08A75F54 saves s0/s1 where the tail call's stream read can find them (an empty stream reads nothing).
-        const u32 s0 = ctx.gpr[16], s1 = ctx.gpr[17];
-        ctx.gpr[16] = other;
-        ctx.gpr[17] = self;
-        call(rt, ctx, 0x08A75F54u, {self + 0x8u, other});
-        ctx.gpr[16] = s0;
-        ctx.gpr[17] = s1;
-    }
-    gt::tail_call(ctx, 0x08AA6404u, {other, self + 0x14u});
-}
-// func_08A61780 with other constants:
-void func_08A617C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        // 08A75F54 saves s0/s1 where the tail call's stream read can find them (an empty stream reads nothing).
-        const u32 s0 = ctx.gpr[16], s1 = ctx.gpr[17];
-        ctx.gpr[16] = other;
-        ctx.gpr[17] = self;
-        call(rt, ctx, 0x08A75F54u, {self + 0x8u, other});
-        ctx.gpr[16] = s0;
-        ctx.gpr[17] = s1;
-    }
-    gt::tail_call(ctx, 0x08AA6404u, {other, self + 0x14u});
-}
-
 // Builds a temporary on the stack, assigns it to +0x18 and destroys it.
 void func_08A7BCD0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -2467,8 +2434,6 @@ SHAPE9(0x08A0D090u, func_08A0D090, Word);
 SHAPE9(0x08A0F080u, func_08A0F080, Word);
 SHAPE9(0x08A197F8u, func_08A197F8, Word);
 SHAPE9(0x08A528C4u, func_08A528C4, Word);
-SHAPE9(0x08A61780u, func_08A61780, Word);
-SHAPE9(0x08A617C4u, func_08A617C4, Word);
 SHAPE9(0x08A7BCD0u, func_08A7BCD0, Word);
 SHAPE9(0x08ABCF5Cu, func_08ABCF5C, Word);
 SHAPE9(0x08AD4460u, func_08AD4460, Word);

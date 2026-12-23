@@ -614,28 +614,6 @@ void func_08C769D8(Runtime &rt, AllegrexContext &ctx) {
 // 0x0884D550 (a0 passed on, a1 = a slot): 0x0884D3D8(a0, a1) answers an object; the slot's object - assert 0x08C9D158 when
 // null - answers its virtual +0xDC with (object, 0), and the pair (the first answer, that one) goes to 0x088972BC as a tail call.
 
-// 0x0885ECF4 (a0 = object, a1 = an argument, a2 = an index; negative when not given): a negative index is looked up first by
-// 0x088F8A14(word(word(self) + 0x5B4)) and a still negative one answers 0. 0x088F8D0C(that, a1, index) then answers the entry;
-// v0 = entry + 0x20, or 0 when there is none.
-void func_0885ECF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    s32 index = static_cast<s32>(ctx.gpr[6]);
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = argument;
-    if (index < 0) {
-        index = static_cast<s32>(call(rt, ctx, 0x088F8A14u, {word(rt, word(rt, self) + 0x5B4u)}));
-        if (index < 0) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    const u32 entry = call(rt, ctx, 0x088F8D0Cu, {word(rt, word(rt, self) + 0x5B4u), argument, static_cast<u32>(index)});
-    ctx.gpr[2] = entry != 0u ? entry + 0x20u : 0u;
-}
-
 // 0x08860AD8 (a0 = object, a1 = an argument, a2 = a block or 0): when the block exists and its signed byte +3 is not -1,
 // 0x08860AD0(self, a1, that code) runs; then 0x088D7560(word(word(self) + 0x5AC), a1, the block) is the tail call.
 void func_08860AD8(Runtime &rt, AllegrexContext &ctx) {
@@ -946,7 +924,6 @@ NEW13(0x08C4B568u, func_08C4B568, Word);
 NEW13(0x08C4B800u, func_08C4B800, Word);
 NEW13(0x08C4B860u, func_08C4B860, Word);
 NEW13(0x08C769D8u, func_08C769D8, Word);
-NEW13(0x0885ECF4u, func_0885ECF4, Word);
 NEW13(0x08860AD8u, func_08860AD8, Word);
 NEW13(0x0889722Cu, func_0889722C, Word);
 NEW13(0x088B0754u, func_088B0754, Word);

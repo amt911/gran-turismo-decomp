@@ -837,43 +837,6 @@ void func_08B94D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = block;
     ctx.gpr[3] = count;
 }
-// 0x08BAB48C: releases the three records of 0x50 bytes that end at self + 0x100 (0x08BAA4E0 on the words +0x40 / +0x44 with the
-// frame as a2, then 0x08B35254 on a set +0x40), destroys the object at self + 0xC through its vtable (a1 = word(self + 8)) and
-// leaves 0x08CBF368 as the vtable at self (0x08CC1A10 while the records go).
-void func_08BAB48C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = G[4];
-    put(rt, self, 0x08CC1A10u);
-    if (self + 0x10u != 0u) {
-        u32 entry = self + 0x100u;
-        for (u32 remaining = 3u; remaining != 0u; remaining -= 1u) {
-            entry -= 0x50u;
-            const u32 first = word(rt, entry + 0x40u);
-            G[4] = first;
-            G[5] = word(rt, entry + 0x44u);
-            G[6] = frame.at(0u);
-            call_here(rt, ctx, 0x08BAA4E0u);
-            const u32 leftover = word(rt, entry + 0x40u);  // the call may clear the record: the original re-reads it
-            if (leftover != 0u) {
-                G[4] = leftover;
-                call_here(rt, ctx, 0x08B35254u);
-            }
-        }
-    }
-    const u32 slot = self + 8u;
-    const u32 object = word(rt, slot + 4u);
-    if (object != 0u) {
-        G[4] = object;
-        G[5] = word(rt, slot);
-        G[3] = word(rt, object);
-        G[2] = word(rt, G[3]);
-        call_here(rt, ctx, G[2]);
-        put(rt, slot + 4u, 0u);
-        put(rt, slot, 0u);
-    }
-    G[2] = 0x08CBF368u;
-    put(rt, self, 0x08CBF368u);
-}
 // 0x08BE7134: calls 0x089D76A8 on a frame slot, then with count = (end - base) >> 3 and limit = count * 0xCCCCCCCD (low word, as
 // the emitter's mult) takes element base + index * 40 into 0x08BE5DC0 when index < limit, else index - limit into 0x08BE6DB8;
 // the slot is set to 0x08CCE6E0 and 0x089D6684 runs on it, its result returned.
@@ -1127,7 +1090,6 @@ HOT215(0x08B618ACu, func_08B618AC, DoubleWord);
 HOT215(0x08B659B4u, func_08B659B4, Word);
 // HOT215(0x08B77654u, func_08B77654, Word);  // no comparable synthetic case yet
 HOT215(0x08B94D30u, func_08B94D30, Word);
-HOT215(0x08BAB48Cu, func_08BAB48C, Word);
 HOT215(0x08BE7134u, func_08BE7134, Word);
 HOT215(0x08BF981Cu, func_08BF981C, Word);
 HOT215(0x08C013ACu, func_08C013AC, Word);
