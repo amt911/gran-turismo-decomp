@@ -251,9 +251,9 @@ void func_08C11318(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             }
         };
         const auto assign_element = [&](std::uint32_t target, std::uint32_t source) {
-            put(rt, target + 4u, word(rt, source + 4u));
-            put(rt, target + 8u, word(rt, source + 8u));
-            for (std::uint32_t offset = 0xCu; offset <= 0x1Cu; offset += 4u) put(rt, target + offset, word(rt, source + offset));
+            std::uint32_t words[7];  // all read before the first store: a target may overlap its source
+            for (std::uint32_t index = 0u; index < 7u; ++index) words[index] = word(rt, source + 4u + index * 4u);
+            for (std::uint32_t index = 0u; index < 7u; ++index) put(rt, target + 4u + index * 4u, words[index]);
             assign_part(target + 0x20u, source + 0x20u);
             assign_part(target + 0x40u, source + 0x40u);
         };
@@ -282,7 +282,7 @@ void func_08C11318(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                     target += 0x60u;
                     source += 0x60u;
                 }
-                call_set(rt, ctx, 0x08BE59D4u, {target, end, frame.at(2u)});
+                call_set(rt, ctx, 0x08BE59D4u, {target, word(rt, self + 4u), frame.at(2u)});
             } else {
                 put(rt, frame.at(0x14u), size);
                 for (std::uint32_t done = 0u; signed_of(size) > 0 && done != size; ++done) {
@@ -290,7 +290,8 @@ void func_08C11318(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                     target += 0x60u;
                     source += 0x60u;
                 }
-                call_set(rt, ctx, 0x08C10EE8u, {word(rt, other) + ((end - begin) & ~31u), word(rt, other + 4u), end, frame.at(1u)});
+                const std::uint32_t first = word(rt, self), last = word(rt, self + 4u);  // read again after the assigns
+                call_set(rt, ctx, 0x08C10EE8u, {word(rt, other) + ((last - first) & ~31u), word(rt, other + 4u), last, frame.at(1u)});
             }
             put(rt, self + 4u, word(rt, self) + (count << 7) - (count << 5));
         }

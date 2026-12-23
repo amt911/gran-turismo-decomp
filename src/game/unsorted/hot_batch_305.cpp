@@ -295,7 +295,10 @@ void func_08A1FBA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 value = 0u;
     u32 high = 0u;
     if (found != 0u) {
-        value = call_set(rt, ctx, word(rt, word(rt, node) + 0x40u), {node});
+        const u32 vtable = word(rt, node);
+        ctx.gpr[3] = vtable;  // the v1 a virtual that sets none leaves: the high word
+        ctx.gpr[17] = frame.at(0xCu);
+        value = call_set(rt, ctx, word(rt, vtable + 0x40u), {node});
         high = ctx.gpr[3];
     } else {
         value = call_set(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
@@ -304,6 +307,7 @@ void func_08A1FBA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[17] = frame.at(0xCu);
     ctx.gpr[16] = frame.at(0x4u);
     call_set(rt, ctx, 0x08ABE8B8u, {value, high, frame.at(0xCu), 0x80u});
+    ctx.gpr[17] = frame.at(0x8u);
     call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), frame.at(0xCu), frame.at(0x1u)});
     call_set(rt, ctx, 0x08A6D2D4u, {frame.at(0x8u), frame.at(0x4u)});
     if (object != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, frame.at(0x8u))});

@@ -2018,7 +2018,13 @@ void func_08A61780(Runtime &rt, AllegrexContext &ctx) {
     const u32 other = ctx.gpr[5];
     {
         GuestFrame frame(ctx, 0x10u);
+        // 08A75F54 saves s0/s1 where the tail call's stream read can find them (an empty stream reads nothing).
+        const u32 s0 = ctx.gpr[16], s1 = ctx.gpr[17];
+        ctx.gpr[16] = other;
+        ctx.gpr[17] = self;
         call(rt, ctx, 0x08A75F54u, {self + 0x8u, other});
+        ctx.gpr[16] = s0;
+        ctx.gpr[17] = s1;
     }
     gt::tail_call(ctx, 0x08AA6404u, {other, self + 0x14u});
 }
@@ -2028,7 +2034,13 @@ void func_08A617C4(Runtime &rt, AllegrexContext &ctx) {
     const u32 other = ctx.gpr[5];
     {
         GuestFrame frame(ctx, 0x10u);
+        // 08A75F54 saves s0/s1 where the tail call's stream read can find them (an empty stream reads nothing).
+        const u32 s0 = ctx.gpr[16], s1 = ctx.gpr[17];
+        ctx.gpr[16] = other;
+        ctx.gpr[17] = self;
         call(rt, ctx, 0x08A75F54u, {self + 0x8u, other});
+        ctx.gpr[16] = s0;
+        ctx.gpr[17] = s1;
     }
     gt::tail_call(ctx, 0x08AA6404u, {other, self + 0x14u});
 }

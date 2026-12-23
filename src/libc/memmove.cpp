@@ -7,6 +7,8 @@
 // Quirk (reproduced, caught by the differential harness): the backward path returns a0 + a2, not
 // a0 — the original keeps the destination END in its return register ($10) and never rewinds it.
 // The forward path returns a0.
+// A count of -3..-1 between differently aligned pointers copies nothing: the unaligned path divides it by 4 (signed)
+// and tests the remainder with `blez`.
 
 #include "decomp_registry.hpp"
 
@@ -20,6 +22,10 @@ void memmove(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (source < dest && dest < source + count) {
         for (std::uint32_t i = count; i-- > 0u;) memory.store8(dest + i, memory.load8(source + i));
         ctx.gpr[2] = dest + count;
+        return;
+    }
+    if (count >= 0xFFFFFFFDu && ((source ^ dest) & 3u) != 0u) {
+        ctx.gpr[2] = dest;
         return;
     }
     for (std::uint32_t i = 0; i < count; ++i) memory.store8(dest + i, memory.load8(source + i));

@@ -440,18 +440,30 @@ void func_088A61A4(Runtime &rt, AllegrexContext &ctx) {
     const u32 flag = byte_u(rt, owner + 0x4CCu);
     ctx.gpr[2] = flag;
     if (flag != 0u) return;
+    // The callees spill s0-s3 where later stale reads find them: keep the original's values.
+    const u32 s0 = ctx.gpr[16], s1 = ctx.gpr[17], s2 = ctx.gpr[18], s3 = ctx.gpr[19];
+    ctx.gpr[19] = self;
+    ctx.gpr[17] = owner;
     const u32 object = call(rt, ctx, 0x08B62344u, {0x1CB0u});
+    ctx.gpr[16] = object;
     call(rt, ctx, 0x08B36018u, {object, 0u, 0x1CB0u});
     put(rt, owner + 0x4C8u, object);
     const u32 base = word(rt, self);
     const u32 block = word(rt, base + 0x4C8u);  // read again: the clear may have reached the holder
     const s32 count = signed_byte(rt, base + 8u);
     call(rt, ctx, 0x0892E51Cu, {base + static_cast<u32>(count) * 384u + 0x38u, block});
+    ctx.gpr[16] = block;
     const u32 middle = block + 0x690u;
+    ctx.gpr[18] = middle;
     call(rt, ctx, 0x08944100u, {middle, block, word(rt, self) + 0xCu, 0xFFFFFFFFu});
     const u32 last = block + 0x1B30u;
+    ctx.gpr[17] = last;
     call(rt, ctx, 0x08951304u, {block, block + 0x1C30u, last, word(rt, self) + 0xCu});
     put_float(rt, block + 0x1CACu, call_full(rt, ctx, 0x08948D04u, {middle, last}).f0);
+    ctx.gpr[16] = s0;
+    ctx.gpr[17] = s1;
+    ctx.gpr[18] = s2;
+    ctx.gpr[19] = s3;
 }
 
 // 0x08AE11A0 / 0x08AE1338 / 0x08AE160C / 0x08AE1794 (a0 = the key, f12 = value, f13 = the second float): enter

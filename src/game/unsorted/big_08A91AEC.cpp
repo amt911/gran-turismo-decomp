@@ -35,6 +35,23 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 constexpr u32 kEmptyRep = 0x08D74FD0u;  // the shared empty string representation
 constexpr u32 kNullMember = 0x08CB1ED0u;
 
+// s0-s7 come back as they were: the original saves and restores them.
+class SavedS {
+public:
+    explicit SavedS(AllegrexContext &ctx) : ctx_(ctx) {
+        for (unsigned i = 0u; i < 8u; ++i) saved_[i] = ctx.gpr[16u + i];
+    }
+    ~SavedS() {
+        for (unsigned i = 0u; i < 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
+    }
+    SavedS(const SavedS &) = delete;
+    SavedS &operator=(const SavedS &) = delete;
+
+private:
+    AllegrexContext &ctx_;
+    u32 saved_[8];
+};
+
 // The owner Ref of a member: its pointer when set and its +4 is non-zero, else 0.
 u32 owner_of(Runtime &rt, u32 member) {
     const u32 owner = word(rt, member + 0x10u);
@@ -55,6 +72,11 @@ void func_08A91AEC(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[5];
     const u32 tree = frame.at(0x30u);
     const u32 header = frame.at(0x34u);
+    // Callees spill s0-s7 where later stale reads find them (the fake objects lead there): keep the original's.
+    const SavedS saved(ctx);
+    ctx.gpr[23] = self;
+    ctx.gpr[22] = header;
+    ctx.gpr[20] = out;
     const u32 name = call_keep(rt, ctx, 0x08A5D444u, {self}).v0;
     call_keep(rt, ctx, 0x08A8DB4Cu, {out, name});
     const u32 klass = word(rt, self + 0x14u);
@@ -64,6 +86,7 @@ void func_08A91AEC(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store32(frame.at(0x3Cu), header);
     rt.memory().store32(frame.at(0x40u), header);
     if (klass == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB1EA8u});
+    ctx.gpr[16] = klass;
     call_keep(rt, ctx, 0x08A7D1F8u, {klass, tree});
 
     const u32 owner_ref = frame.at(8u);
@@ -75,7 +98,9 @@ void func_08A91AEC(Runtime &rt, AllegrexContext &ctx) {
     const u32 lookup_name = frame.at(0x24u);
     for (u32 node = word(rt, frame.at(0x3Cu)); node != header;
          node = call_keep(rt, ctx, 0x08B5F100u, {node}).v0) {
+        ctx.gpr[17] = node;
         u32 member = member_of(rt, ctx, node);
+        ctx.gpr[16] = member;
         const u32 first_owner = owner_of(rt, member);
         const u32 own_class = word(rt, self + 0x14u);
         member = word(rt, node + 0x14u);

@@ -1547,7 +1547,7 @@ void func_08A7ED20(Runtime &rt, AllegrexContext &ctx) {
 // answers 0 after storing s5 at +0x149.
 // Otherwise 0x089AA95C(a2, sp + 8, sp + 0xC) gives two floats, a 0x40-byte block is allocated (0x08A5BC20), constructed by
 // 0x089D6378(block, a2, record, 0x08CDE768 + 4 * s5, a1, 0, the two floats), given the vtable 0x08CC9758 and a zero byte at +0x3C,
-// held in a smart pointer at sp + 4 (0x089D5E8C(sp + 4, sp)) and handed to the callback 0x0897783C(a0, sp + 4) - a0 is the
+// held in a smart pointer at sp + 4 (0x089D5E8C(sp + 4, sp), with the block at sp) and handed to the callback 0x0897783C(a0, sp + 4) - a0 is the
 // function's own a0, which the epilogue never overwrites. The smart pointer is destroyed, the counter byte reset and v0 = 1.
 void func_0897C460(Runtime &rt, AllegrexContext &ctx) {
     const u32 origin = ctx.gpr[4];
@@ -1603,7 +1603,7 @@ void func_0897C460(Runtime &rt, AllegrexContext &ctx) {
     put(rt, block, 0x08CC9758u);
     put8(rt, block + 0x3Cu, 0u);
     const u32 holder = frame.at(4u);
-    put(rt, holder, block);
+    put(rt, frame.at(0u), block);  // the pointer 0x089D5E8C takes into the holder
     (void)call_set(rt, ctx, 0x089D5E8Cu, {holder, frame.at(0u)});
     (void)call_set(rt, ctx, 0x0897783Cu, {origin, holder});
     (void)call_set(rt, ctx, 0x08A5B9ECu, {holder});

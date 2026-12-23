@@ -497,19 +497,30 @@ void set_item_template(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     const std::uint32_t argv = ctx.gpr[7];
     if (ctx.gpr[6] != 2u) return;
     auto &memory = rt.memory();
-    GuestFrame frame(ctx, 0x10u);
+    GuestFrame frame(ctx, 0x30u);
     const std::uint32_t raw = frame.at(0x0u);
     const std::uint32_t box = frame.at(0x4u);
     const std::uint32_t context = frame.at(0x8u);
     const std::uint32_t item_template = frame.at(0xCu);
+    // The callees spill s0-s3 where later stale reads find them: keep the original's values.
+    const std::uint32_t s0 = ctx.gpr[16], s1 = ctx.gpr[17], s2 = ctx.gpr[18], s3 = ctx.gpr[19];
+    ctx.gpr[16] = argv;
+    ctx.gpr[17] = box;
+    ctx.gpr[18] = item_template;
+    ctx.gpr[19] = context;
     (void)call_guest(rt, ctx, self_as, {box});
     (void)call_guest(rt, ctx, kSelfAsRenderContext, {context, argv});
     memory.store32(raw, memory.load32(argv + 4u));
     (void)call_guest(rt, ctx, kHolderCopy, {item_template, raw});
+    ctx.gpr[16] = memory.load32(box);
     (void)call_guest(rt, ctx, set, {memory.load32(box), memory.load32(context), memory.load32(item_template)});
     destroy(rt, ctx, item_template);
     destroy(rt, ctx, context);
     destroy(rt, ctx, box);
+    ctx.gpr[16] = s0;
+    ctx.gpr[17] = s1;
+    ctx.gpr[18] = s2;
+    ctx.gpr[19] = s3;
 }
 void MIconBox_setItemTemplate(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_item_template(rt, ctx, kSelfAsIconBox, kIconBoxSetItemTemplate); }
 void MListBox_setItemTemplate(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_item_template(rt, ctx, kSelfAsListBox, kListBoxSetItemTemplate); }
