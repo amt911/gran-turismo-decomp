@@ -234,22 +234,25 @@ void func_08B1A174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (v
 // 0x20 and 4, every other entry gives 0. a0 >= 11 gives 0. a0 becomes the table entry; v1 is the table base (0x08C90000
 // when a0 >= 11).
 void func_08B52320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    constexpr u32 kJumpTable = 0x08C955B8u;
     const u32 index = ctx.gpr[4];
-    ctx.gpr[3] = 0x08C90000u;
-    if (!(index < 0xBu)) {
+    if (index >= 0xBu) {
+        ctx.gpr[3] = 0x08C90000u;
         ctx.gpr[2] = 0u;
         return;
     }
-    ctx.gpr[3] = 0x08C955B8u;
-    const u32 target = word(rt, (index << 2) + ctx.gpr[3]);
-    ctx.gpr[4] = target;
-    switch (target) {
-    case 0x08B52344u: ctx.gpr[2] = 8u; break;
-    case 0x08B52354u: ctx.gpr[2] = 0x10u; break;
-    case 0x08B5235Cu: ctx.gpr[2] = 0x20u; break;
-    case 0x08B52364u: ctx.gpr[2] = 4u; break;
-    default: ctx.gpr[2] = 0u; break;
+    const u32 entry = word(rt, (index << 2) + kJumpTable);
+    u32 value = 0u;
+    switch (entry) {
+    case 0x08B52344u: value = 8u; break;
+    case 0x08B52354u: value = 0x10u; break;
+    case 0x08B5235Cu: value = 0x20u; break;
+    case 0x08B52364u: value = 4u; break;
+    default: break;
     }
+    ctx.gpr[4] = entry;
+    ctx.gpr[3] = kJumpTable;
+    ctx.gpr[2] = value;
 }
 // 0x08965C40: a0 = object (a1 = object). f12 below 0 becomes 0. f0 = the float at +78 before any store, v0 = 0x00100000.
 // When f12 differs from that float it is stored there, and the flag words +0xE0 (| 0x00100000) and +0xE4 (| 4) are

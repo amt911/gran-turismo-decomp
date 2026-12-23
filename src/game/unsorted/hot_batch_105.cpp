@@ -438,14 +438,19 @@ void func_08B4E734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B57E40(f12..f15): puts the four floats in VFPU S000..S003 (C000) and tail-calls func_08B57DF4.
 void func_08B57E40(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = std::bit_cast<std::uint32_t>(ctx.fpr[12]);
-    ctx.gpr[3] = std::bit_cast<std::uint32_t>(ctx.fpr[13]);
-    ctx.gpr[4] = std::bit_cast<std::uint32_t>(ctx.fpr[14]);
-    ctx.gpr[5] = std::bit_cast<std::uint32_t>(ctx.fpr[15]);
-    gt::vfpu::move_to(ctx, ctx.gpr[2], 0x00u);
-    gt::vfpu::move_to(ctx, ctx.gpr[3], 0x20u);
-    gt::vfpu::move_to(ctx, ctx.gpr[4], 0x40u);
-    gt::vfpu::move_to(ctx, ctx.gpr[5], 0x60u);
+    // The four float arguments as words, one VFPU register each; they also stay in v0, v1, a0, a1.
+    const std::uint32_t x = std::bit_cast<std::uint32_t>(ctx.fpr[12]);
+    const std::uint32_t y = std::bit_cast<std::uint32_t>(ctx.fpr[13]);
+    const std::uint32_t z = std::bit_cast<std::uint32_t>(ctx.fpr[14]);
+    const std::uint32_t w = std::bit_cast<std::uint32_t>(ctx.fpr[15]);
+    gt::vfpu::move_to(ctx, x, 0x00u);
+    gt::vfpu::move_to(ctx, y, 0x20u);
+    gt::vfpu::move_to(ctx, z, 0x40u);
+    gt::vfpu::move_to(ctx, w, 0x60u);
+    ctx.gpr[2] = x;
+    ctx.gpr[3] = y;
+    ctx.gpr[4] = z;
+    ctx.gpr[5] = w;
     tail_call(ctx, 0x08B57DF4u, {});
 }
 

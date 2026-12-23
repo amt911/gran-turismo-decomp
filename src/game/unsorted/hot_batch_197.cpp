@@ -2235,6 +2235,7 @@ void func_08B8D750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         G[5] = end;
         G[6] = a1;
         G[7] = a3 + a1;
+        G[8] = 0x08B8D5C4u; // the comparison the search calls
         G[2] = 0u;
         call_here(rt, ctx, 0x08B8D5D8u);
         result = G[2] - self;

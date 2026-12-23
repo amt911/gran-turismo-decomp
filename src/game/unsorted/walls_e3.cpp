@@ -376,7 +376,7 @@ void func_08AC8110(Runtime &rt, AllegrexContext &ctx) {
             position += read;
             if (read != word(rt, frame.at(4u))) put_byte(rt, self + 0x566u, 0u);
             if (byte(rt, self + 0x566u) == 0u) break;
-            if (call_full(rt, ctx, 0x08AC7428u, {decoder}).v0 == 0u) put_byte(rt, self + 0x566u, 0u);
+            if (call_full(rt, ctx, 0x08AC7428u, {decoder, read}).v0 == 0u) put_byte(rt, self + 0x566u, 0u);
             if (byte(rt, self + 0x566u) == 0u) break;
         }
         const u32 reader = word(rt, self + 0x570u);
@@ -482,7 +482,7 @@ void func_08BE476C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, holder + 0xCu, object);
     put(rt, out + 4u, holder);
     if (holder == 0u && object != 0u) {
-        (void)call_full(rt, ctx, 0x08BE427Cu, {object + 0x98u});
+        (void)call_full(rt, ctx, 0x08BE427Cu, {object + 0x98u, object});
         (void)call_full(rt, ctx, 0x08B28BE0u, {object + 0x6Cu});
         (void)call_full(rt, ctx, 0x08B2C3BCu, {object + 8u});
         const u32 counted = word(rt, object + 4u);

@@ -379,112 +379,75 @@ void func_08A62908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 destination = ctx.gpr[5];
     GuestFrame frame(ctx, 0x40u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    ctx.gpr[20] = destination;
-    ctx.gpr[19] = word(rt, object + 0x24u);
-    ctx.gpr[2] = word(rt, object + 0x28u);
+    const u32 begin = word(rt, object + 0x24u);
+    const u32 end = word(rt, object + 0x28u);
     put(rt, frame.at(8u), 0u);
     put(rt, frame.at(0xCu), 0u);
     put(rt, frame.at(0x10u), 0u);
-    if (ctx.gpr[2] != ctx.gpr[19]) {
-        const u32 begin = ctx.gpr[19];
-        const u32 vector = frame.at(8u);
-        ctx.gpr[18] = vector;
-        ctx.gpr[22] = 0x08D74FD0u;
-        ctx.gpr[21] = 0x08CB0000u;
-        u32 position = ctx.gpr[2];
-        do {
-            position -= 4u;
-            ctx.gpr[17] = position;
-            ctx.gpr[4] = word(rt, position);
-            ctx.gpr[3] = word(rt, ctx.gpr[4]);
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x14u);
-            ctx.gpr[5] = vector;
-            call_here(rt, ctx, ctx.gpr[2]);
-            ctx.gpr[5] = vector;
-            ctx.gpr[4] = frame.at(4u);
-            if (ctx.gpr[2] != 0u) {
-                call_here(rt, ctx, 0x08A93500u);
-                ctx.gpr[6] = word(rt, frame.at(4u));
-                ctx.gpr[7] = word(rt, frame.at(8u));
-                ctx.gpr[4] = ctx.gpr[20];
-                ctx.gpr[5] = 0x08CB0360u;
-                call_here(rt, ctx, 0x08A767ECu);
-                ctx.gpr[2] = word(rt, frame.at(4u));
-                ctx.gpr[5] = 0xFFFFFFFFu;
-                ctx.gpr[16] = ctx.gpr[2] - 0xCu;
-                ctx.gpr[4] = ctx.gpr[2] - 4u;
-                if (ctx.gpr[16] != ctx.gpr[22]) {
-                    call_here(rt, ctx, 0x08B60804u);
-                    ctx.gpr[4] = ctx.gpr[16];
-                    if (static_cast<s32>(ctx.gpr[2]) <= 0) {
-                        ctx.gpr[5] = frame.at(0u);
-                        call_here(rt, ctx, 0x08B8542Cu);
-                    }
+    ctx.gpr[2] = end;
+    if (end == begin) return;
+    const u32 vector = frame.at(8u);
+    constexpr u32 empty_header = 0x08D74FD0u;
+    u32 position = end;
+    do {
+        position -= 4u;
+        const u32 element = word(rt, position);
+        const u32 vtable = word(rt, element);
+        const u32 method = word(rt, vtable + 0x14u);
+        ctx.gpr[3] = vtable;
+        if (call_indirect(rt, ctx, method, {element, vector}) != 0u) {
+            call_set(rt, ctx, 0x08A93500u, {frame.at(4u), vector});
+            call_set(rt, ctx, 0x08A767ECu, {destination, 0x08CB0360u, word(rt, frame.at(4u)), word(rt, frame.at(8u))});
+            const u32 text = word(rt, frame.at(4u));
+            const u32 header = text - 0xCu;
+            ctx.gpr[2] = text;
+            if (header != empty_header) {
+                if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
+                    call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
                 }
             }
-            ctx.gpr[3] = position;
-        } while (begin != position);
-    }
+        }
+        ctx.gpr[3] = position;
+    } while (begin != position);
 }
 // 0x08A7531C (a0 = the destination, a1 = a record): builds a text from the record's fields with 0x08AABA8C (appends), 0x08A5D454 (a field's
 // text) and 0x08AAB540, then stores it into the destination with 0x08B88F44. The text is released by 0x08B60804 and 0x08B8542C unless it is
 // the empty sentinel 0x08D74FD0. Returns the destination.
 void func_08A7531C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[16]); G[16] = frame.at(4u); put(rt, frame.at(0x18u), G[18]); G[18] = G[4]; G[4] = G[16]; put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x14u), G[17]); G[17] = G[5]; call_here(rt, ctx, 0x08AAB5DCu); G[4] = G[16]; G[5] = 0x08CB0D5Cu; call_here(rt, ctx, 0x08AABA8Cu); G[4] = G[17]; call_here(rt, ctx, 0x08A5D454u); G[5] = G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08AABA8Cu); G[4] = G[2]; G[5] = 0x08CB0D70u; call_here(rt, ctx, 0x08AABA8Cu); G[4] = G[16]; G[5] = 0x08CB0D74u; call_here(rt, ctx, 0x08AABA8Cu); G[3] = word(rt, G[17] + 0x14u); G[4] = G[2]; G[5] = word(rt, G[3] + 4u); call_here(rt, ctx, 0x08AABA8Cu); G[5] = 0x08CB0D78u; G[4] = G[2]; call_here(rt, ctx, 0x08AABA8Cu); G[4] = G[16]; call_here(rt, ctx, 0x08AAB540u); G[5] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x08B88F44u); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[2] = G[18]; G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
-// 0x08AB44C0 (a0 = the destination, a3 = the holder of the object, a6 = the mode): mode 1 only (other modes return 1). The holder's object (0x08CB3D0C
+// 0x08AB44C0 (a0 = the destination, a2 = the mode, a3 = the holder of the object): mode 1 only (other modes return 1). The holder's object (0x08CB3D0C
 // text when null) gets a text from 0x08AB3FC0 into the stack; the object's slot 0xC is called on the stack text (with the holder's word), 0x08AB3DF8
 // fills the destination's text, and the texts are released (0x08B60804 / 0x08B8542C unless empty, 0x08A5BAD8 copies to the destination, 0x08A5B9EC).
 void func_08AB44C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 destination = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
     const u32 mode = ctx.gpr[6];
     const u32 holder = ctx.gpr[7];
     GuestFrame frame(ctx, 0x30u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[19] = destination;
-    ctx.gpr[16] = holder;
     ctx.gpr[2] = 1u;
     if (mode != 1u) return;
-    ctx.gpr[20] = frame.at(8u);
-    ctx.gpr[4] = frame.at(8u);
-    call_here(rt, ctx, 0x08AB3FC0u);
-    ctx.gpr[18] = word(rt, frame.at(8u));
-    if (ctx.gpr[18] == 0u) {
-        ctx.gpr[4] = 0x08CB3D40u;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-    }
-    ctx.gpr[17] = word(rt, ctx.gpr[16]);
-    if (ctx.gpr[17] == 0u) {
-        ctx.gpr[4] = 0x08CB3D0Cu;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-    }
-    ctx.gpr[3] = word(rt, ctx.gpr[17]);
-    ctx.gpr[16] = frame.at(4u);
-    ctx.gpr[4] = ctx.gpr[16];
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
-    ctx.gpr[5] = ctx.gpr[17];
-    call_here(rt, ctx, ctx.gpr[2]);
-    ctx.gpr[4] = ctx.gpr[18];
-    ctx.gpr[5] = ctx.gpr[16];
-    call_here(rt, ctx, 0x08AB3DF8u);
-    ctx.gpr[4] = word(rt, frame.at(4u));
-    const u32 text = ctx.gpr[4];
-    ctx.gpr[16] = text - 0xCu;
-    ctx.gpr[4] = text - 4u;
-    if (ctx.gpr[16] != 0x08D74FD0u) {
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08B60804u);
-        ctx.gpr[4] = ctx.gpr[16];
-        if (static_cast<s32>(ctx.gpr[2]) <= 0) {
-            ctx.gpr[5] = frame.at(0u);
-            call_here(rt, ctx, 0x08B8542Cu);
+    const u32 slot = frame.at(8u);
+    const u32 text_out = frame.at(4u);
+    call_set(rt, ctx, 0x08AB3FC0u, {slot, second, mode, holder});
+    const u32 source = word(rt, slot);
+    if (source == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB3D40u});
+    const u32 object = word(rt, holder);
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB3D0Cu});
+    const u32 vtable = word(rt, object);
+    const u32 method = word(rt, vtable + 0xCu);
+    ctx.gpr[3] = vtable;
+    call_indirect(rt, ctx, method, {text_out, object});
+    call_set(rt, ctx, 0x08AB3DF8u, {source, text_out});
+    const u32 text = word(rt, text_out);
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u) {
+        if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
+            call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
         }
     }
-    ctx.gpr[5] = word(rt, frame.at(8u));
-    if (ctx.gpr[19] != ctx.gpr[20]) {
-        ctx.gpr[4] = ctx.gpr[19];
-        call_here(rt, ctx, 0x08A5BAD8u);
-    }
-    ctx.gpr[4] = ctx.gpr[20];
-    call_here(rt, ctx, 0x08A5B9ECu);
+    const u32 result = word(rt, slot);
+    if (destination != slot) call_set(rt, ctx, 0x08A5BAD8u, {destination, result});
+    call_set(rt, ctx, 0x08A5B9ECu, {slot, result});
 }
 // 0x08ADADC8 (a0 = the object, a1 = the input, a2 = the output, a3 = the total): 0x08AD9E74(object, 0x08C90CE4) must be nonzero;
 // then the input is copied to the output in pieces: 0x08ADAB7C(object, input + done) gives the room, the piece is the smaller of the room
@@ -547,62 +510,41 @@ void func_08ADADC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // after its slot 0x90 agrees, and 0x08B3457C releases the +0x12C. Returns 1 when the record was handled, else 0.
 void func_08B42D80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
+    const u32 key = ctx.gpr[5];
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[16] = ctx.gpr[5];
-    ctx.gpr[18] = self + 0x12Cu;
-    ctx.gpr[17] = self;
-    ctx.gpr[4] = ctx.gpr[18];
-    call_here(rt, ctx, 0x08B344E0u);
-    ctx.gpr[7] = ctx.gpr[17] + 0x454u;
-    ctx.gpr[6] = word(rt, ctx.gpr[7] + 0x480u);
-    if (ctx.gpr[6] == 0u) {
-        ctx.gpr[16] = 0u;
-    } else {
-        ctx.gpr[3] = ctx.gpr[7];
-        ctx.gpr[4] = ctx.gpr[7];
-        ctx.gpr[5] = 0u;
+    const u32 lock = self + 0x12Cu;
+    call_set(rt, ctx, 0x08B344E0u, {lock, key});
+    const u32 table = self + 0x454u;
+    const u32 count = word(rt, table + 0x480u);
+    u32 handled = 0u;
+    if (count != 0u) {
+        u32 index = 0u;
         bool found = false;
-        for (;;) {
-            ctx.gpr[2] = load8(ctx.gpr[3] + 0x400u);
-            ctx.gpr[3] += 1u;
-            if (ctx.gpr[2] != 0u) {
-                ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x200u);
-                if (ctx.gpr[16] == ctx.gpr[2]) {
-                    found = static_cast<s32>(ctx.gpr[5]) >= 0;
-                    break;
-                }
+        while (!found) {
+            ctx.gpr[3] = table + index + 1u;
+            if (load8(table + 0x400u + index) != 0u && key == word(rt, table + 0x200u + index * 4u)) {
+                found = static_cast<s32>(index) >= 0;
+                break;
             }
-            ctx.gpr[5] += 1u;
-            ctx.gpr[4] += 4u;
-            if (ctx.gpr[6] == ctx.gpr[5]) break;
+            ++index;
+            if (count == index) break;
         }
-        ctx.gpr[16] = 0u;
-        if (found) {
-            ctx.gpr[2] = word(rt, (ctx.gpr[5] << 2) + ctx.gpr[7]);
-            if (ctx.gpr[2] != 0u) {
-                ctx.gpr[19] = word(rt, ctx.gpr[2]);
-                if (ctx.gpr[19] != 0u) {
-                    ctx.gpr[3] = word(rt, ctx.gpr[17]);
-                    ctx.gpr[16] = sext(load16(ctx.gpr[19] + 0x16u), 16);
-                    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x90u);
-                    ctx.gpr[4] = ctx.gpr[17];
-                    call_here(rt, ctx, ctx.gpr[2]);
-                    if (ctx.gpr[16] == ctx.gpr[2]) {
-                        ctx.gpr[5] = sext(load16(ctx.gpr[19]), 16);
-                        ctx.gpr[4] = ctx.gpr[17];
-                        ctx.gpr[16] = 1u;
-                        call_here(rt, ctx, 0x08B42D10u);
-                    } else {
-                        ctx.gpr[16] = 0u;
-                    }
-                }
+        const u32 entry = found ? word(rt, (index << 2) + table) : 0u;
+        const u32 record = entry != 0u ? word(rt, entry) : 0u;
+        if (record != 0u) {
+            const u32 vtable = word(rt, self);
+            const u32 wanted = sext(load16(record + 0x16u), 16);
+            const u32 method = word(rt, vtable + 0x90u);
+            ctx.gpr[3] = vtable;
+            if (wanted == call_indirect(rt, ctx, method, {self})) {
+                call_set(rt, ctx, 0x08B42D10u, {self, sext(load16(record), 16)});
+                handled = 1u;
             }
         }
     }
-    ctx.gpr[4] = ctx.gpr[18];
-    call_here(rt, ctx, 0x08B3457Cu);
-    ctx.gpr[2] = ctx.gpr[16];
+    call_set(rt, ctx, 0x08B3457Cu, {lock});
+    ctx.gpr[2] = handled;
 }
 // 0x08B31328 (a0 = the object, a1 = a 6-byte record): the record's word at +0 and its bytes at +4 and +5 are packed into the frame; for each
 // of the object's entries (count at +0x8F8) 0x08B2F948 gives the entry, its text is copied to frame + 0x28 by 0x08B79A88 when its word at +4
@@ -612,57 +554,44 @@ void func_08B31328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 record = ctx.gpr[5];
     GuestFrame frame(ctx, 0x150u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x140u}, {19u, 0x13Cu}, {18u, 0x138u}, {17u, 0x134u}, {16u, 0x130u}});
-    ctx.gpr[18] = object;
-    ctx.gpr[7] = 0u;
     u32 packed = 0u;
     for (std::uint32_t i = 0u; i < 4u; ++i) packed |= static_cast<std::uint32_t>(load8(record + i)) << (i * 8u);
+    const u32 byte5 = load8(record + 5u);
+    const u32 byte4 = load8(record + 4u);
+    u32 count = word(rt, object + 0x8F8u);
+    put(rt, frame.at(0x14u), 0u);
+    put(rt, frame.at(0x10u), packed);
+    store8(frame.at(0x14u), byte4);
+    store8(frame.at(0x15u), byte5);
     ctx.gpr[2] = packed;
-    ctx.gpr[4] = load8(record + 5u);
-    ctx.gpr[3] = load8(record + 4u);
-    ctx.gpr[16] = word(rt, object + 0x8F8u);
-    put(rt, frame.at(0x14u), ctx.gpr[7]);
-    put(rt, frame.at(0x10u), ctx.gpr[2]);
-    store8(frame.at(0x14u), ctx.gpr[3]);
-    store8(frame.at(0x15u), ctx.gpr[4]);
-    if (static_cast<s32>(ctx.gpr[16]) > 0) {
-        ctx.gpr[17] = 0u;
-        ctx.gpr[19] = 1u;
-        ctx.gpr[5] = ctx.gpr[17];
-        do {
-            ctx.gpr[4] = ctx.gpr[18];
-            call_here(rt, ctx, 0x08B2F948u);
-            ctx.gpr[7] = ctx.gpr[2];
-            ctx.gpr[5] = ctx.gpr[2] + 0xA8u;
-            ctx.gpr[2] = word(rt, ctx.gpr[2] + 4u);
-            ctx.gpr[4] = frame.at(0x28u);
-            ctx.gpr[17] += 1u;
-            if (ctx.gpr[2] != 0u) {
-                ctx.gpr[2] = word(rt, ctx.gpr[7]);
-                put(rt, frame.at(0x18u), ctx.gpr[2]);
-                ctx.gpr[6] = word(rt, ctx.gpr[7] + 4u);
-                put(rt, frame.at(0x1Cu), ctx.gpr[6]);
-                ctx.gpr[3] = word(rt, ctx.gpr[7] + 0xA4u);
-                ctx.gpr[2] = word(rt, ctx.gpr[7] + 0xA0u);
-                put(rt, frame.at(0x24u), ctx.gpr[3]);
-                put(rt, frame.at(0x20u), ctx.gpr[2]);
-                ctx.gpr[6] = word(rt, ctx.gpr[7] + 4u);
-                call_here(rt, ctx, 0x08B79A88u);
-                ctx.gpr[9] = word(rt, frame.at(0x1Cu));
-                ctx.gpr[6] = word(rt, frame.at(0x10u));
-                ctx.gpr[7] = word(rt, frame.at(0x14u));
-                ctx.gpr[4] = ctx.gpr[18];
-                ctx.gpr[9] += 0x10u;
-                ctx.gpr[8] = frame.at(0x18u);
-                ctx.gpr[10] = 3u;
-                ctx.gpr[11] = 1u;
-                put(rt, frame.at(0u), ctx.gpr[19]);
-                put(rt, frame.at(4u), 0u);
-                call_here(rt, ctx, 0x08B30660u);
-                ctx.gpr[16] = word(rt, ctx.gpr[18] + 0x8F8u);
-            }
-            ctx.gpr[2] = static_cast<s32>(ctx.gpr[17]) < static_cast<s32>(ctx.gpr[16]) ? 1u : 0u;
-            ctx.gpr[5] = ctx.gpr[17];
-        } while (ctx.gpr[2] != 0u);
+    ctx.gpr[3] = byte4;
+    if (static_cast<s32>(count) <= 0) return;
+    u32 index = 0u;
+    bool more = true;
+    while (more) {
+        const u32 entry = call_set(rt, ctx, 0x08B2F948u, {object, index});
+        const u32 has_text = word(rt, entry + 4u);
+        ++index;
+        if (has_text != 0u) {
+            put(rt, frame.at(0x18u), word(rt, entry));
+            put(rt, frame.at(0x1Cu), word(rt, entry + 4u));
+            const u32 high = word(rt, entry + 0xA4u);
+            const u32 low = word(rt, entry + 0xA0u);
+            put(rt, frame.at(0x24u), high);
+            put(rt, frame.at(0x20u), low);
+            ctx.gpr[3] = high;
+            call_set(rt, ctx, 0x08B79A88u, {frame.at(0x28u), entry + 0xA8u, word(rt, entry + 4u), entry});
+            const u32 length = word(rt, frame.at(0x1Cu));
+            const u32 first = word(rt, frame.at(0x10u));
+            const u32 second = word(rt, frame.at(0x14u));
+            put(rt, frame.at(0u), 1u);
+            put(rt, frame.at(4u), 0u);
+            call_set(rt, ctx, 0x08B30660u,
+                     {object, entry + 0xA8u, first, second, frame.at(0x18u), length + 0x10u, 3u, 1u});
+            count = word(rt, object + 0x8F8u);
+        }
+        more = static_cast<s32>(index) < static_cast<s32>(count);
+        ctx.gpr[2] = more ? 1u : 0u;
     }
 }
 // 0x08BCBDF4 (a0 = the object): allocates a 0x2C-byte block (0x08B62344), builds its parts with 0x08BCB55C .. 0x08BCBD68 (at +0 .. +0x24),
@@ -710,63 +639,45 @@ void func_08BE81A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x08884BD8 and 0x08AFA170 when it reports nonzero. Ends with a tail call to 0x08B56940.
 void func_08BA637C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 owner = ctx.gpr[4];
+    const u32 id = ctx.gpr[5];
     {
         GuestFrame frame(ctx, 0x20u);
         SavedRegisters saved(rt, ctx, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        ctx.gpr[16] = owner;
-        ctx.gpr[19] = owner + 8u;
-        ctx.gpr[17] = ctx.gpr[5];
-        call_here(rt, ctx, 0x08B569A0u);
-        ctx.gpr[4] = word(rt, owner + 8u);
-        call_here(rt, ctx, 0x08B566BCu);
-        ctx.gpr[5] = word(rt, owner + 8u);
-        ctx.gpr[4] = sext(load16(ctx.gpr[5] + 0x9Au), 16);
-        bool done = false;
-        if (static_cast<s32>(ctx.gpr[4]) > 0) {
-            ctx.gpr[5] += 0x9Cu;
-            call_here(rt, ctx, 0x08B543B4u);
-            if (ctx.gpr[2] == 0u) {
-                done = true;
-            } else {
-                ctx.gpr[5] = word(rt, owner + 8u);
-            }
+        const u32 slot = owner + 8u;
+        call_set(rt, ctx, 0x08B569A0u, {owner, id});
+        call_set(rt, ctx, 0x08B566BCu, {word(rt, slot)});
+        u32 list = word(rt, slot);
+        const u32 pending = sext(load16(list + 0x9Au), 16);
+        bool ready = true;
+        if (static_cast<s32>(pending) > 0) {
+            ready = call_set(rt, ctx, 0x08B543B4u, {pending, list + 0x9Cu}) != 0u;
+            if (ready) list = word(rt, slot);
         }
-        if (!done) {
-            ctx.gpr[4] = word(rt, ctx.gpr[5] + 0x48u);
-            if (ctx.gpr[4] != 0u) {
-                ctx.gpr[3] = word(rt, ctx.gpr[4]);
-                ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x48u);
-                call_here(rt, ctx, ctx.gpr[2]);
-                ctx.gpr[18] = ctx.gpr[2];
+        if (ready) {
+            const u32 source = word(rt, list + 0x48u);
+            u32 count = 0u;
+            if (source != 0u) {
+                const u32 vtable = word(rt, source);
+                const u32 method = word(rt, vtable + 0x48u);
+                ctx.gpr[3] = vtable;
+                count = call_indirect(rt, ctx, method, {source});
             } else {
-                ctx.gpr[5] = word(rt, ctx.gpr[5] + 0x40u);
-                ctx.gpr[18] = 0u;
-                if (ctx.gpr[5] != 0u) ctx.gpr[18] = load16(ctx.gpr[5] + 0x10u);
+                const u32 info = word(rt, list + 0x40u);
+                if (info != 0u) count = load16(info + 0x10u);
             }
-            ctx.gpr[4] = ctx.gpr[17];
-            call_here(rt, ctx, 0x08884B1Cu);
-            ctx.gpr[17] = ctx.gpr[19] + 4u;
-            put(rt, ctx.gpr[17] + 0xCu, ctx.gpr[2]);
-            if (ctx.gpr[18] != 0u) {
-                ctx.gpr[16] = 0u;
-                ctx.gpr[4] = word(rt, ctx.gpr[19]);
+            const u32 value = call_set(rt, ctx, 0x08884B1Cu, {id});
+            const u32 context = slot + 4u;
+            put(rt, context + 0xCu, value);
+            if (count != 0u) {
+                u32 index = 0u;
                 do {
-                    ctx.gpr[5] = ctx.gpr[16];
-                    call_here(rt, ctx, 0x08884D6Cu);
-                    ctx.gpr[5] = ctx.gpr[16];
-                    if (ctx.gpr[2] != 0u) {
-                        ctx.gpr[4] = word(rt, ctx.gpr[17]);
-                        call_here(rt, ctx, 0x08884BD8u);
-                        ctx.gpr[4] = word(rt, ctx.gpr[17] + 4u);
-                        ctx.gpr[6] = word(rt, ctx.gpr[17] + 8u);
-                        ctx.gpr[7] = word(rt, ctx.gpr[17] + 0xCu);
-                        ctx.gpr[5] = ctx.gpr[16];
-                        call_here(rt, ctx, 0x08AFA170u);
+                    if (call_set(rt, ctx, 0x08884D6Cu, {word(rt, slot), index}) != 0u) {
+                        call_set(rt, ctx, 0x08884BD8u, {word(rt, context), index});
+                        call_set(rt, ctx, 0x08AFA170u,
+                                 {word(rt, context + 4u), index, word(rt, context + 8u), word(rt, context + 0xCu)});
                     }
-                    ctx.gpr[16] += 1u;
-                    if (ctx.gpr[18] == ctx.gpr[16]) break;
-                    ctx.gpr[4] = word(rt, ctx.gpr[19]);
-                } while (true);
+                    ++index;
+                } while (count != index);
             }
         }
     }

@@ -190,53 +190,43 @@ void func_08969770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x089AB370 and 0x08A0FD80 and dispatches the object at sp+0 through its vtable (+0x1C8); for mode 1 calls 0x08A0FD80 and
 // the vtable dispatch with a1 = 0. Both finish by releasing sp+8 (and sp+4 for mode 2) through 0x08A5B9EC, then sp+0.
 void func_089FF7F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 second = ctx.gpr[5];
+    const u32 mode = ctx.gpr[6];
+    const u32 parameter = ctx.gpr[7];
     GuestFrame frame(ctx, 0x30u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[17] = ctx.gpr[6];  // s1: the mode (a2)
-    ctx.gpr[16] = ctx.gpr[7];  // s0: a3
-    ctx.gpr[18] = frame.at(4u);
-    ctx.gpr[19] = frame.at(8u);
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x089FF65Cu);
-    const u32 mode = ctx.gpr[17];
+    const u32 holder = frame.at(0u);
+    const u32 first_text = frame.at(4u);
+    const u32 second_text = frame.at(8u);
+    call_set(rt, ctx, 0x089FF65Cu, {holder, second, mode, parameter});
+    const auto target_object = [&]() {
+        const u32 object = word(rt, holder);
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8A30u});
+        return object;
+    };
     if (mode == 2u) {
-        ctx.gpr[4] = frame.at(4u);
-        ctx.gpr[5] = ctx.gpr[16];
-        call_here(rt, ctx, 0x089AB370u);
-        ctx.gpr[4] = frame.at(8u);
-        ctx.gpr[5] = ctx.gpr[16] + 4u;
-        call_here(rt, ctx, 0x08A0FD80u);
-        ctx.gpr[16] = word(rt, frame.at(0u));
-        ctx.gpr[4] = 0x08CA8A30u;
-        if (ctx.gpr[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        ctx.gpr[3] = word(rt, ctx.gpr[16]);
-        ctx.gpr[5] = word(rt, frame.at(4u));
-        ctx.gpr[6] = word(rt, frame.at(8u));
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x1C8u);
-        ctx.gpr[4] = ctx.gpr[16];
-        call_here(rt, ctx, ctx.gpr[2]);
-        ctx.gpr[4] = ctx.gpr[19];
-        call_here(rt, ctx, 0x08A5B9ECu);
-        ctx.gpr[4] = ctx.gpr[18];
-        call_here(rt, ctx, 0x08A5B9ECu);
+        call_set(rt, ctx, 0x089AB370u, {first_text, parameter});
+        call_set(rt, ctx, 0x08A0FD80u, {second_text, parameter + 4u});
+        const u32 object = target_object();
+        const u32 vtable = word(rt, object);
+        const u32 name = word(rt, first_text);
+        const u32 value = word(rt, second_text);
+        ctx.gpr[3] = vtable;
+        call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {object, name, value});
+        call_set(rt, ctx, 0x08A5B9ECu, {second_text});
+        call_set(rt, ctx, 0x08A5B9ECu, {first_text});
     } else if (mode == 1u) {
-        ctx.gpr[4] = frame.at(8u);
-        ctx.gpr[5] = ctx.gpr[16];  // the delay slot of the mode 2 test
-        call_here(rt, ctx, 0x08A0FD80u);
-        ctx.gpr[16] = word(rt, frame.at(0u));
-        ctx.gpr[4] = 0x08CA8A30u;
-        if (ctx.gpr[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        ctx.gpr[3] = word(rt, ctx.gpr[16]);
-        ctx.gpr[6] = word(rt, frame.at(8u));
-        ctx.gpr[4] = ctx.gpr[16];
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x1C8u);
-        ctx.gpr[5] = 0u;
-        call_here(rt, ctx, ctx.gpr[2]);
-        ctx.gpr[4] = ctx.gpr[19];
-        call_here(rt, ctx, 0x08A5B9ECu);
+        call_set(rt, ctx, 0x08A0FD80u, {second_text, parameter});
+        const u32 object = target_object();
+        const u32 vtable = word(rt, object);
+        const u32 value = word(rt, second_text);
+        ctx.gpr[3] = vtable;
+        call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {object, 0u, value});
+        call_set(rt, ctx, 0x08A5B9ECu, {second_text});
+    } else {
+        ctx.gpr[2] = 1u;
     }
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08A5B9ECu);
+    call_set(rt, ctx, 0x08A5B9ECu, {holder});
 }
 // 0x08947E60 (a0 = a record whose +8 word is a sub-record): a ratio of float fields of the sub-record, with the value
 // 0x08947BA4 returns (called with f0 = 1 - ratio) and a range test on two signed bytes at 0x08CDE05B-0x08CDE05D against the
@@ -308,59 +298,46 @@ void func_08AA8E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // from +0x38) are tried in order: the object's vtable +8 and the item tests 0x08AC242C / 0x08B7B8C4 (and vtable +0xC with
 // 0x08AC2434 when the first test fails); an item that passes ends the loop through the same 0x08AC22EC finish. Returns 0.
 void func_08AC14E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 record = ctx.gpr[4];
+    const u32 object = ctx.gpr[5];
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[18] = ctx.gpr[5];  // s2: the object (a1)
-    ctx.gpr[17] = ctx.gpr[4];  // s1: the record (a0)
-    // the finish: a0 = target; a non-null target is passed to 0x08AC22EC with the object and gives 1, a null one gives 0
-    auto finish = [&](u32 target) {
-        ctx.gpr[4] = target;
+    // the finish: a non-null target is passed to 0x08AC22EC with the object and gives 1, a null one gives 0
+    const auto finish = [&](u32 target) {
         if (target == 0u) {
             ctx.gpr[2] = 0u;
             return;
         }
-        ctx.gpr[5] = ctx.gpr[18];
-        call_here(rt, ctx, 0x08AC22ECu);
+        call_set(rt, ctx, 0x08AC22ECu, {target, object});
         ctx.gpr[2] = 1u;
     };
-    if ((load16(ctx.gpr[17] + 0x3Eu) & 1u) != 0u) {
-        finish(word(rt, ctx.gpr[17] + 0x38u));
+    const u32 flags = load16(record + 0x3Eu);
+    if ((flags & 1u) != 0u) {
+        finish(word(rt, record + 0x38u));
         return;
     }
-    if (load16(ctx.gpr[17] + 0x3Cu) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[19] = 0u;  // s3: the offset of the current item
-    ctx.gpr[20] = 0u;  // s4: the items tried
-    for (;;) {
-        const u32 object = ctx.gpr[18];
-        ctx.gpr[20] += 1u;
-        ctx.gpr[4] = object;
-        call_here(rt, ctx, word(rt, word(rt, object) + 0x8u));
-        const u32 first = ctx.gpr[2];
-        ctx.gpr[4] = word(rt, ctx.gpr[17] + 0x38u) + ctx.gpr[19];
-        call_here(rt, ctx, 0x08AC242Cu);
-        ctx.gpr[5] = ctx.gpr[2];
-        ctx.gpr[4] = first;
-        call_here(rt, ctx, 0x08B7B8C4u);
-        if (ctx.gpr[2] == 0u) {
-            ctx.gpr[4] = ctx.gpr[18];
-            call_here(rt, ctx, word(rt, word(rt, ctx.gpr[18]) + 0xCu));
-            const u32 second = ctx.gpr[2];
-            ctx.gpr[4] = word(rt, ctx.gpr[17] + 0x38u) + ctx.gpr[19];
-            call_here(rt, ctx, 0x08AC2434u);
-            ctx.gpr[5] = ctx.gpr[2];
-            ctx.gpr[4] = second;
-            call_here(rt, ctx, 0x08B7B8C4u);
-            if (ctx.gpr[2] == 0u) {
-                finish(word(rt, ctx.gpr[17] + 0x38u) + ctx.gpr[19]);
+    ctx.gpr[2] = 0u;
+    if (load16(record + 0x3Cu) == 0u) return;
+    u32 offset = 0u;
+    u32 tried = 0u;
+    do {
+        ++tried;
+        const u32 vtable = word(rt, object);
+        ctx.gpr[3] = vtable;
+        const u32 first = call_indirect(rt, ctx, word(rt, vtable + 0x8u), {object});
+        const u32 first_key = call_set(rt, ctx, 0x08AC242Cu, {word(rt, record + 0x38u) + offset});
+        if (call_set(rt, ctx, 0x08B7B8C4u, {first, first_key}) == 0u) {
+            const u32 second_vtable = word(rt, object);
+            ctx.gpr[3] = second_vtable;
+            const u32 second = call_indirect(rt, ctx, word(rt, second_vtable + 0xCu), {object});
+            const u32 second_key = call_set(rt, ctx, 0x08AC2434u, {word(rt, record + 0x38u) + offset});
+            if (call_set(rt, ctx, 0x08B7B8C4u, {second, second_key}) == 0u) {
+                finish(word(rt, record + 0x38u) + offset);
                 return;
             }
         }
-        ctx.gpr[19] += 0x2Cu;
-        if (!(ctx.gpr[20] < load16(ctx.gpr[17] + 0x3Cu))) break;
-    }
+        offset += 0x2Cu;
+    } while (tried < load16(record + 0x3Cu));
     ctx.gpr[2] = 0u;
 }
 // 0x08AC3A98 (a0 = a table owner, a1 = an object, a2 = a limit): when the owner's word at +0xC98 is negative, 0x08AC391C must

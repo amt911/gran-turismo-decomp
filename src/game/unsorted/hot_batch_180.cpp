@@ -1111,34 +1111,36 @@ void func_08B2C3F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Only when t0 is 0x18 does anything happen: calls 0x08B3F098 with a0 = a0 + 0x8DC, a2 and a3 read from the object in a3
 // (+8, +0xC); a non-null result gets byte +5 set to 1 and is returned as 1. When t0 is not 0x18 it returns 0x18 at once.
 void func_08B41320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 owner = ctx.gpr[4] + 0x8DCu;
+    const u32 second = ctx.gpr[5];
+    const u32 source = ctx.gpr[7];
+    const u32 kind = ctx.gpr[8];
     GuestFrame frame(ctx, 0x10u);
     ctx.gpr[2] = 0x18u;
-    ctx.gpr[4] += 0x8DCu;
-    if (ctx.gpr[8] != ctx.gpr[2]) return;
-    ctx.gpr[6] = word(rt, ctx.gpr[7] + 8u);
-    ctx.gpr[7] = word(rt, ctx.gpr[7] + 0xCu);
-    call_here(rt, ctx, 0x08B3F098u);
-    ctx.gpr[3] = ctx.gpr[2];
-    if (ctx.gpr[2] == 0u) return;
+    ctx.gpr[4] = owner;
+    if (kind != 0x18u) return;
+    const u32 third = word(rt, source + 8u);
+    const u32 fourth = word(rt, source + 0xCu);
+    const u32 found = call_set(rt, ctx, 0x08B3F098u, {owner, second, third, fourth});
+    ctx.gpr[3] = found;
+    if (found == 0u) return;
     ctx.gpr[2] = 1u;
-    set_byte(rt, ctx.gpr[3] + 5u, 1u);
+    set_byte(rt, found + 5u, 1u);
 }
 void func_08B41F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5] & 0xFFFFu; G[5] = sext(G[17], 16u); G[16] = G[4]; call_here(rt, ctx, 0x08B41E58u); G[4] = G[16] + 0x8DCu; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B3F4D0u); }
 // When the word at +0x4898 of a0 is not negative: calls 0x08C7AEE8 with that word as a0, then stores -1 there.
 void func_08B46880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = ctx.gpr[4];
-        ctx.gpr[2] = word(rt, ctx.gpr[16] + 0x4898u);
-        ctx.gpr[4] = ctx.gpr[2];
-        if (static_cast<s32>(ctx.gpr[2]) >= 0) {
-            call_here(rt, ctx, 0x08C7AEE8u);
-            ctx.gpr[3] = 0xFFFFFFFFu;
-            put(rt, ctx.gpr[16] + 0x4898u, ctx.gpr[3]);
-        }
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const u32 handle = word(rt, self + 0x4898u);
+    ctx.gpr[2] = handle;
+    ctx.gpr[4] = handle;
+    if (static_cast<s32>(handle) >= 0) {
+        call_set(rt, ctx, 0x08C7AEE8u, {handle});
+        ctx.gpr[3] = 0xFFFFFFFFu;
+        put(rt, self + 0x4898u, 0xFFFFFFFFu);
     }
-    ctx.gpr[16] = saved_s0;
 }
 // Calls 0x08B51EE8 on a0. A nonzero result returns a0 + 4; a zero one sets byte +0x24 to 1 and returns 0.
 void func_08B51F38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1247,19 +1249,18 @@ void func_08B842AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 // Clears a2 to a byte, calls 0x08B1E334 on the object (a0, kept in s0), sets its vtable to 0x08CBCD78 and the word at +0x14
 // to 0, then tail-jumps to 0x08B1E1C0 with a0 = the object.
 void func_08B88B64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[6] &= 0xFFu;
-    const u32 saved_s0 = ctx.gpr[16];
+    const u32 self = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
+    const u32 flag = ctx.gpr[6] & 0xFFu;
     {
         GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = ctx.gpr[4];
-        call_here(rt, ctx, 0x08B1E334u);
+        SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+        call_set(rt, ctx, 0x08B1E334u, {self, second, flag});
         ctx.gpr[2] = 0x08CBCD78u;
-        put(rt, ctx.gpr[16], ctx.gpr[2]);
-        ctx.gpr[4] = ctx.gpr[16];
-        put(rt, ctx.gpr[16] + 0x14u, 0u);
+        put(rt, self, 0x08CBCD78u);
+        put(rt, self + 0x14u, 0u);
     }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08B1E1C0u, {ctx.gpr[4]});
+    tail_call(ctx, 0x08B1E1C0u, {self});
 }
 void func_08B9EE08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);

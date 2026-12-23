@@ -146,6 +146,37 @@ void release_held_members(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     ctx.gpr[2] = 0x08CC3000u;
 }
 
+// The deleting destructor shared by eight functions below: as release_held_members, with s0 holding the child during the calls, and
+// ending with the jump to 0x08B64654(object) that frees the object.
+void destroy_with_held_members(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 first_vtable) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
+        const u32 child = word(rt, self + 0x2Cu);
+        ctx.gpr[17] = self;
+        ctx.gpr[16] = child;
+        put(rt, self, first_vtable);
+        ctx.gpr[2] = first_vtable;
+        // a lock-free decrement of the count at `at` (the asm's ll/sc loop): true when it reached zero
+        auto release = [&](u32 at) {
+            const u32 count = word(rt, at);
+            put(rt, at, count - 1u);
+            ctx.gpr[2] = 1u;
+            return count == 1u;
+        };
+        if (child != 0u && release(child + 0x4u)) {
+            call_indirect(rt, ctx, word(rt, word(rt, child) + 0x8u), {child});
+            if (release(child + 0x8u)) call_indirect(rt, ctx, word(rt, word(rt, child) + 0xCu), {child});
+        }
+        const u32 owned = word(rt, self + 0x24u);
+        if (owned != 0u && release(owned + 0x8u)) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
+        ctx.gpr[2] = 0x08CC3000u;
+        put(rt, self, 0x08CC3000u);
+    }
+    tail_call(ctx, 0x08B64654u, {self});
+}
+
 } // namespace
 
 #define G ctx.gpr
@@ -158,37 +189,7 @@ void release_held_members(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 // (a lock-free decrement of its count at +4; at zero its virtual +8, then when its count at +8 reaches zero too, its virtual +0xC), the one at +0x24
 // (count at +8) runs its virtual +0xC, and the vtable word becomes 0x08CC3000.
 void func_08BAF4A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC2FE0u); }
-void func_08BAF3C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[2] = 0x08CC2FE0u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    put(rt, self, 0x08CC2FE0u);
-    if (ctx.gpr[16] != 0u) {
-        const u32 count = word(rt, ctx.gpr[16] + 0x4u);
-        put(rt, ctx.gpr[16] + 0x4u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0x8u), {ctx.gpr[16]});
-            const u32 second = word(rt, ctx.gpr[16] + 0x8u);
-            put(rt, ctx.gpr[16] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0xCu), {ctx.gpr[16]});
-        }
-    }
-    const u32 owned = word(rt, self + 0x24u);
-    if (owned != 0u) {
-        const u32 count = word(rt, owned + 0x8u);
-        put(rt, owned + 0x8u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, self, 0x08CC3000u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
+void func_08BAF3C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC2FE0u); }
 // 0x08BAF3C4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC2FE0 at +0 and releases the child at
 // +0x2C (the count at +4 drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the virtual +0xC runs), then
 // releases the object at +0x24 through its count at +8 only (at zero the virtual +0xC runs), stores the vtable 0x08CC3000 at +0 and
@@ -443,229 +444,19 @@ void func_088344F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // +0x2C (the count at +4 drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the virtual +0xC runs), then
 // releases the object at +0x24 through its count at +8 only (at zero the virtual +0xC runs), stores the vtable 0x08CC3000 at +0 and
 // jumps to 0x08B64654 with the object. v0 = 0x08CC3000.
-void func_08BC02E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[2] = 0x08CC5220u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    put(rt, self, 0x08CC5220u);
-    if (ctx.gpr[16] != 0u) {
-        const u32 count = word(rt, ctx.gpr[16] + 0x4u);
-        put(rt, ctx.gpr[16] + 0x4u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0x8u), {ctx.gpr[16]});
-            const u32 second = word(rt, ctx.gpr[16] + 0x8u);
-            put(rt, ctx.gpr[16] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0xCu), {ctx.gpr[16]});
-        }
-    }
-    const u32 owned = word(rt, self + 0x24u);
-    if (owned != 0u) {
-        const u32 count = word(rt, owned + 0x8u);
-        put(rt, owned + 0x8u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, self, 0x08CC3000u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
+void func_08BC02E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC5220u); }
 // 0x08BD014C (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC53C0 at +0 and releases the child at
-void func_08BD014C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[2] = 0x08CC53C0u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    put(rt, self, 0x08CC53C0u);
-    if (ctx.gpr[16] != 0u) {
-        const u32 count = word(rt, ctx.gpr[16] + 0x4u);
-        put(rt, ctx.gpr[16] + 0x4u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0x8u), {ctx.gpr[16]});
-            const u32 second = word(rt, ctx.gpr[16] + 0x8u);
-            put(rt, ctx.gpr[16] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0xCu), {ctx.gpr[16]});
-        }
-    }
-    const u32 owned = word(rt, self + 0x24u);
-    if (owned != 0u) {
-        const u32 count = word(rt, owned + 0x8u);
-        put(rt, owned + 0x8u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, self, 0x08CC3000u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
+void func_08BD014C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC53C0u); }
 // 0x08BD3A78 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC5550 at +0 and releases the child at
-void func_08BD3A78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[2] = 0x08CC5550u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    put(rt, self, 0x08CC5550u);
-    if (ctx.gpr[16] != 0u) {
-        const u32 count = word(rt, ctx.gpr[16] + 0x4u);
-        put(rt, ctx.gpr[16] + 0x4u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0x8u), {ctx.gpr[16]});
-            const u32 second = word(rt, ctx.gpr[16] + 0x8u);
-            put(rt, ctx.gpr[16] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0xCu), {ctx.gpr[16]});
-        }
-    }
-    const u32 owned = word(rt, self + 0x24u);
-    if (owned != 0u) {
-        const u32 count = word(rt, owned + 0x8u);
-        put(rt, owned + 0x8u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, self, 0x08CC3000u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
+void func_08BD3A78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC5550u); }
 // 0x08BD6BC0 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC55A8 at +0 and releases the child at
-void func_08BD6BC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[2] = 0x08CC55A8u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    put(rt, self, 0x08CC55A8u);
-    if (ctx.gpr[16] != 0u) {
-        const u32 count = word(rt, ctx.gpr[16] + 0x4u);
-        put(rt, ctx.gpr[16] + 0x4u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0x8u), {ctx.gpr[16]});
-            const u32 second = word(rt, ctx.gpr[16] + 0x8u);
-            put(rt, ctx.gpr[16] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0xCu), {ctx.gpr[16]});
-        }
-    }
-    const u32 owned = word(rt, self + 0x24u);
-    if (owned != 0u) {
-        const u32 count = word(rt, owned + 0x8u);
-        put(rt, owned + 0x8u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, self, 0x08CC3000u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
+void func_08BD6BC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC55A8u); }
 // 0x08BD71C4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC5628 at +0 and releases the child at
-void func_08BD71C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[2] = 0x08CC5628u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    put(rt, self, 0x08CC5628u);
-    if (ctx.gpr[16] != 0u) {
-        const u32 count = word(rt, ctx.gpr[16] + 0x4u);
-        put(rt, ctx.gpr[16] + 0x4u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0x8u), {ctx.gpr[16]});
-            const u32 second = word(rt, ctx.gpr[16] + 0x8u);
-            put(rt, ctx.gpr[16] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0xCu), {ctx.gpr[16]});
-        }
-    }
-    const u32 owned = word(rt, self + 0x24u);
-    if (owned != 0u) {
-        const u32 count = word(rt, owned + 0x8u);
-        put(rt, owned + 0x8u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, self, 0x08CC3000u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
+void func_08BD71C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC5628u); }
 // 0x08BE0C14 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC6888 at +0 and releases the child at
-void func_08BE0C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[2] = 0x08CC6888u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    put(rt, self, 0x08CC6888u);
-    if (ctx.gpr[16] != 0u) {
-        const u32 count = word(rt, ctx.gpr[16] + 0x4u);
-        put(rt, ctx.gpr[16] + 0x4u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0x8u), {ctx.gpr[16]});
-            const u32 second = word(rt, ctx.gpr[16] + 0x8u);
-            put(rt, ctx.gpr[16] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0xCu), {ctx.gpr[16]});
-        }
-    }
-    const u32 owned = word(rt, self + 0x24u);
-    if (owned != 0u) {
-        const u32 count = word(rt, owned + 0x8u);
-        put(rt, owned + 0x8u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, self, 0x08CC3000u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
+void func_08BE0C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC6888u); }
 // 0x08BE1218 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC68F0 at +0 and releases the child at
-void func_08BE1218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[2] = 0x08CC68F0u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    put(rt, self, 0x08CC68F0u);
-    if (ctx.gpr[16] != 0u) {
-        const u32 count = word(rt, ctx.gpr[16] + 0x4u);
-        put(rt, ctx.gpr[16] + 0x4u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0x8u), {ctx.gpr[16]});
-            const u32 second = word(rt, ctx.gpr[16] + 0x8u);
-            put(rt, ctx.gpr[16] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[16]) + 0xCu), {ctx.gpr[16]});
-        }
-    }
-    const u32 owned = word(rt, self + 0x24u);
-    if (owned != 0u) {
-        const u32 count = word(rt, owned + 0x8u);
-        put(rt, owned + 0x8u, count - 1u);
-        ctx.gpr[2] = 1u;
-        if (count == 1u) call_indirect(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned});
-    }
-    ctx.gpr[2] = 0x08CC3000u;
-    put(rt, self, 0x08CC3000u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
+void func_08BE1218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_with_held_members(rt, ctx, 0x08CC68F0u); }
 // 0x08A6DE64 (a2 = a mode word, a3 = a holder whose word +0 is a source; v0 = 1 or the last call's): only mode 1 does anything:
 // 0x08A6C410(sp + 8) reads a handle into sp + 8 (null: 0x08A5BB7C(0x08CB0754)), the source (null: 0x08A5BB7C(0x08CB06B8)) has its virtual
 // +0xC called with (sp + 4, source) and 0x08A6C5C8(handle, sp + 4) runs; the counted string at sp + 4 is released (empty header

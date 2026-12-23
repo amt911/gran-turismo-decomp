@@ -243,7 +243,7 @@ void func_08BE0010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    ctx.gpr[17] = self;
+    ctx.gpr[17] = self;  // the callees see s0 and s1
     ctx.gpr[2] = 0x08CC6838u;
     put(rt, self, 0x08CC6838u);
     call_set(rt, ctx, 0x08B28DC4u, {self + 0x18u});
@@ -256,18 +256,20 @@ void func_08BE0010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     };
     // the child's virtual slot with the child in a0
     const auto call_virtual = [&](u32 child, u32 slot) { call_indirect(rt, ctx, word(rt, word(rt, child) + slot), {child}); };
-    ctx.gpr[16] = word(rt, self + 0x10u);
-    if (ctx.gpr[16] != 0u && release(ctx.gpr[16] + 0x4u)) {
-        call_virtual(ctx.gpr[16], 0x8u);
-        if (release(ctx.gpr[16] + 0x8u)) call_virtual(ctx.gpr[16], 0xCu);
+    const u32 first = word(rt, self + 0x10u);
+    ctx.gpr[16] = first;
+    if (first != 0u && release(first + 0x4u)) {
+        call_virtual(first, 0x8u);
+        if (release(first + 0x8u)) call_virtual(first, 0xCu);
     }
-    ctx.gpr[16] = word(rt, self + 0x8u);
+    const u32 second = word(rt, self + 0x8u);
+    ctx.gpr[16] = second;
     u32 tail_target = 0u;
-    if (ctx.gpr[16] != 0u && release(ctx.gpr[16] + 0x4u)) {
-        call_virtual(ctx.gpr[16], 0x8u);
-        if (release(ctx.gpr[16] + 0x8u)) tail_target = word(rt, word(rt, ctx.gpr[16]) + 0xCu);
+    if (second != 0u && release(second + 0x4u)) {
+        call_virtual(second, 0x8u);
+        if (release(second + 0x8u)) tail_target = word(rt, word(rt, second) + 0xCu);
     }
-    if (tail_target != 0u) tail_call(ctx, tail_target, {ctx.gpr[16]});
+    if (tail_target != 0u) tail_call(ctx, tail_target, {second});
 }
 // Word: when the header's count (+4) is positive, walks its 0x188-byte records: each live record (flag bytes +0x16 and +0x17)
 // is visited through 08B37640 / 0885D480 (when its byte +4 is 0), 08862150 and 0885D5E0 (when that returns 0). Then 08B2E2B8

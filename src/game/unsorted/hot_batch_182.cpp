@@ -510,15 +510,19 @@ void func_08937E78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Reads the byte pair at table self+0x14 indexed by a1 (index * 2). When its second byte is 0 it calls 0x089382B0 and returns its result as a byte;
 // otherwise it stores the first byte through a2 and returns the second byte.
 void func_089383E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    const u32 out = ctx.gpr[6];
     GuestFrame frame(ctx, 0x10u);
-    const u32 entry = word(rt, ctx.gpr[4] + 0x14u) + ((ctx.gpr[5] & 0xFFu) << 1);
-    ctx.gpr[3] = byte_at(rt, entry);
-    ctx.gpr[2] = byte_at(rt, entry + 1u);
-    if (ctx.gpr[2] == 0u) {
-        call_here(rt, ctx, 0x089382B0u);
-        ctx.gpr[2] &= 0xFFu;
+    const u32 entry = word(rt, self + 0x14u) + ((index & 0xFFu) << 1);
+    const u32 first = byte_at(rt, entry);
+    const u32 second = byte_at(rt, entry + 1u);
+    ctx.gpr[3] = first;
+    if (second == 0u) {
+        ctx.gpr[2] = call_set(rt, ctx, 0x089382B0u, {self, index, out}) & 0xFFu;
     } else {
-        set_byte(rt, ctx.gpr[6], ctx.gpr[3]);
+        ctx.gpr[2] = second;
+        set_byte(rt, out, first);
     }
 }
 // Sets the vtable 0x08CC67E8 at self, destroys the object at self+4 (0x08938E48) when there is one, then tail-calls 0x0893A068 with self+0x28.
@@ -579,44 +583,54 @@ void func_08938F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Like 0x089383E4 with the table at self+0x10: a byte pair indexed by a1 * 2; a zero second byte calls 0x0893923C (result as a byte),
 // otherwise the first byte is stored through a2 and the second is returned.
 void func_08939370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    const u32 out = ctx.gpr[6];
     GuestFrame frame(ctx, 0x10u);
-    const u32 entry = word(rt, ctx.gpr[4] + 0x10u) + ((ctx.gpr[5] & 0xFFu) << 1);
-    ctx.gpr[3] = byte_at(rt, entry);
-    ctx.gpr[2] = byte_at(rt, entry + 1u);
-    if (ctx.gpr[2] == 0u) {
-        call_here(rt, ctx, 0x0893923Cu);
-        ctx.gpr[2] &= 0xFFu;
+    const u32 entry = word(rt, self + 0x10u) + ((index & 0xFFu) << 1);
+    const u32 first = byte_at(rt, entry);
+    const u32 second = byte_at(rt, entry + 1u);
+    ctx.gpr[3] = first;
+    if (second == 0u) {
+        ctx.gpr[2] = call_set(rt, ctx, 0x0893923Cu, {self, index, out}) & 0xFFu;
     } else {
-        set_byte(rt, ctx.gpr[6], ctx.gpr[3]);
+        ctx.gpr[2] = second;
+        set_byte(rt, out, first);
     }
 }
 // Same selection as 0x089398DC, but returns the word at +4 of the entry (or of the word that 0x08938EF0 returns).
 void func_08939898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
     GuestFrame frame(ctx, 0x10u);
+    const u32 info = word(rt, self + 4u);
+    const u32 kind = word(rt, info + 8u);
     ctx.gpr[2] = 1u;
-    ctx.gpr[6] = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[3] = word(rt, ctx.gpr[6] + 8u);
-    ctx.gpr[8] = ctx.gpr[5] << 3;
-    if (ctx.gpr[3] != ctx.gpr[2]) {
-        call_here(rt, ctx, 0x08938EF0u);
-        ctx.gpr[2] = word(rt, ctx.gpr[2] + 4u);
+    ctx.gpr[3] = kind;
+    ctx.gpr[8] = index << 3;
+    if (kind != 1u) {
+        const u32 entry = call_set(rt, ctx, 0x08938EF0u, {self, index, info});
+        ctx.gpr[2] = word(rt, entry + 4u);
     } else {
-        ctx.gpr[2] = word(rt, ctx.gpr[8] + word(rt, ctx.gpr[4] + 8u) + 4u);
+        ctx.gpr[2] = word(rt, (index << 3) + word(rt, self + 8u) + 4u);
     }
 }
 // Table lookup: the word at 0x08 of the object at self+4 selects the path. When it is 1, returns the word at (self+8 table) + (a1 * 8); otherwise
 // calls 0x08938EF0 and returns the word that its result points to.
 void func_089398DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
     GuestFrame frame(ctx, 0x10u);
+    const u32 info = word(rt, self + 4u);
+    const u32 kind = word(rt, info + 8u);
     ctx.gpr[2] = 1u;
-    ctx.gpr[6] = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[3] = word(rt, ctx.gpr[6] + 8u);
-    ctx.gpr[8] = ctx.gpr[5] << 3;
-    if (ctx.gpr[3] != ctx.gpr[2]) {
-        call_here(rt, ctx, 0x08938EF0u);
-        ctx.gpr[2] = word(rt, ctx.gpr[2]);
+    ctx.gpr[3] = kind;
+    ctx.gpr[8] = index << 3;
+    if (kind != 1u) {
+        const u32 entry = call_set(rt, ctx, 0x08938EF0u, {self, index, info});
+        ctx.gpr[2] = word(rt, entry);
     } else {
-        ctx.gpr[2] = word(rt, ctx.gpr[8] + word(rt, ctx.gpr[4] + 8u));
+        ctx.gpr[2] = word(rt, (index << 3) + word(rt, self + 8u));
     }
 }
 void func_0893B9C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1094,16 +1108,19 @@ void func_08A887F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Calls the function in slot 0x120 of *self (jalr), then 0x08B0C56C on self+0x20; returns v0 minus (word(self+0x13C) - word(self+0x140)).
 void func_08A88D0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
-    ctx.gpr[2] = word(rt, self);
-    ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x120u);
-    call_here(rt, ctx, ctx.gpr[3]);
-    ctx.gpr[4] = self + 0x20u;
-    call_here(rt, ctx, 0x08B0C56Cu);
-    ctx.gpr[4] = word(rt, self + 0x140u);
-    ctx.gpr[3] = word(rt, self + 0x13Cu) - ctx.gpr[4];
-    ctx.gpr[2] -= ctx.gpr[3];
+    GuestFrame frame(ctx, 0x10u);
+    const u32 vtable = word(rt, self);
+    const u32 method = word(rt, vtable + 0x120u);
+    ctx.gpr[2] = vtable;
+    ctx.gpr[3] = method;
+    call_set(rt, ctx, method, {self});
+    const u32 total = call_set(rt, ctx, 0x08B0C56Cu, {self + 0x20u});
+    const u32 subtrahend = word(rt, self + 0x140u);
+    const u32 used = word(rt, self + 0x13Cu) - subtrahend;
+    ctx.gpr[4] = subtrahend;
+    ctx.gpr[3] = used;
+    ctx.gpr[2] = total - used;
 }
 // Calls the function in slot 0x120 of *self (jalr), then 0x08B0C778 on self+0x20; sets self+0x14 to 2 and clears self+0x13C and self+0x140.
 void func_08A88DA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

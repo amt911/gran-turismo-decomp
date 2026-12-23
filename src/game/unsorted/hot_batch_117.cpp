@@ -1955,7 +1955,7 @@ void func_0897BC08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const std::uint32_t end_offset = word(rt, vec + 0xCu);
         end_pointer = word(rt, vec + 8u);
         if (!bit_before_end(rt, end_pointer, end_offset)) break;
-        call_set(rt, ctx, 0x0897B6E4u, {});
+        call_set(rt, ctx, 0x0897B6E4u, {self});
         call_set(rt, ctx, 0x0897B800u, {self});
         std::uint32_t flag = byte_u(rt, self + 0x88u);
         if (flag == 0u) {

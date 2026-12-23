@@ -213,11 +213,21 @@ never per function. Settings measured and decided by the user on 2026-10-12:
   way is in the **unwinder-stop tier** (weaker: no landing is run), listed apart. A case whose original could not be caught
   outside the function (its stack ends in a callee with no FDE) is not comparable. The gate writes `recomp/analysis/eh_rows.tsv`;
   `GT_SYNTH_UNWIND=off` turns the stop off. Calls before the throw stay ordinary ones.
+  **Routines that never return** (last-functions spec, 2026-12-22): `config/terminal_routines.txt` lists them (`_exit`, `longjmp`,
+  `sceKernelExitGame`, …) with how many argument registers each takes. In synthetic mode both runs stop at the entry of one and the gate
+  compares the routine reached, its arguments, `sp` and memory; not `s0`-`s7` and `fp`, which a C++ body does not keep. A function verified
+  only that way is in the **terminal-stop tier** (weaker), listed apart. `GT_SYNTH_TERMINAL=off` turns the stop off. A caller of `longjmp`
+  ends with `gt::throw_call(...)` like a throwing function, so no host frame stays behind; a caller of `setjmp` cannot be decompiled (the
+  jump comes back into its body) and stays recompiled.
   5b. **Call audit**: `.venv/bin/python -m tools.call_audit FILE.cpp` must report no new finding for the batch's
      functions. It flags a call that passes fewer argument registers than the original sets for a callee that reads
      them, and a read of v1 after a v0-only `call()`. Both are invisible to the gates: the callee runs on a copy of
      the caller's context, so it reads a stale register, and a callee that sleeps is never compared. Two such bugs
      broke play on 2026-11-26 (FINDINGS). It is a lint: each hit is checked against the asm.
+  5c. **Routes with everything decompiled**: after a merge that installs many functions, every route with `--decomp on` next to
+     `--decomp off`, uncapped (1-2 min each). In diff mode the original's result goes on, so a function that hangs or stops the game shows
+     only here (FINDINGS 2026-12-22: the music feed, a `setjmp` caller). One synthetic scene with every function installed as well: `--only`
+     runs replace a decompiled callee by the original and miss what a nested body leaves in `v0`.
   6. Restore, full gate, update README counts + ROADMAP, regenerate the progress map, commit
      (`feat(src/game): N more hot functions — … (diff T functions, 0 mismatches)`), PR, merge.
 - **Branches the gate did not take** (`tools.decomp_gate coverage TAG --only ...`): the fast gate proves only the paths its

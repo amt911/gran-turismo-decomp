@@ -7,6 +7,7 @@
 
 #include <bit>
 #include <cstdint>
+#include <initializer_list>
 
 namespace gt::game {
 namespace hot_batch_227 {
@@ -54,6 +55,17 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
     GuestFrame frame(ctx, bytes);
     call_here(rt, ctx, target);
+}
+
+// A `jal` with a0.. loaded from `arguments` first; v0 / v1 / f0 as the callee left them.
+std::uint32_t call_args(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target,
+                        std::initializer_list<std::uint32_t> arguments) {
+    unsigned reg = 4u;
+    for (const std::uint32_t argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    call_here(rt, ctx, target);
+    return ctx.gpr[2];
 }
 
 } // namespace
@@ -899,88 +911,70 @@ void func_089FFA1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Stores through 08969244 and 089AB370 into frame slots, calls the object at s0 through its vtable slot 0x230, then
 // 08A5B9EC on each slot. a2 picks the path: 2 stores two values, 3 stores three; any other a2 only restores the frame.
 void func_08A01780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t a1 = ctx.gpr[5];
+    const std::uint32_t mode = ctx.gpr[6];
+    const std::uint32_t source = ctx.gpr[7];
     GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x14u), G[17]);
-    put(rt, frame.at(0x1Cu), G[19]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x20u), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
+    put(rt, frame.at(0x14u), ctx.gpr[17]);
+    put(rt, frame.at(0x1Cu), ctx.gpr[19]);
+    put(rt, frame.at(0x10u), ctx.gpr[16]);
+    put(rt, frame.at(0x20u), ctx.gpr[31]);
+    put(rt, frame.at(0x18u), ctx.gpr[18]);
     const std::uint32_t slot0 = frame.at(0u);
     const std::uint32_t slot4 = frame.at(4u);
     const std::uint32_t slot8 = frame.at(8u);
     const std::uint32_t slotC = frame.at(0xCu);
-    const std::uint32_t text = 0x08CA8B14u; // a0 for 08A5BB7C when the object is null
+    constexpr std::uint32_t kNullText = 0x08CA8B14u;  // a0 for 08A5BB7C when the object is null
 
-    G[17] = slot8;
-    G[4] = G[17];
-    G[19] = slot4;
-    G[16] = G[7];
-    G[2] = 2u;
-    if (G[6] == G[2]) {
-        call_here(rt, ctx, 0x08A01338u);
-        G[5] = G[16];
-        G[4] = G[19];
-        call_here(rt, ctx, 0x08969244u);
-        G[4] = slot0;
-        G[5] = G[16] + 4u;
-        call_here(rt, ctx, 0x08969244u);
-        G[16] = word(rt, slot8);
-        G[4] = text;
-        if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        G[2] = word(rt, G[16]);
-        G[6] = word(rt, slot4);
-        G[7] = word(rt, slot0);
-        G[3] = word(rt, G[2] + 0x230u);
-        G[5] = 0u;
-        G[4] = G[16];
-        call_here(rt, ctx, G[3]);
-        G[4] = slot0;
-        call_here(rt, ctx, 0x08A5B9ECu);
-        G[4] = G[19];
-        call_here(rt, ctx, 0x08A5B9ECu);
-        G[4] = G[17];
-        call_here(rt, ctx, 0x08A5B9ECu);
+    ctx.gpr[17] = slot8;  // the callees see s0-s3
+    ctx.gpr[19] = slot4;
+    ctx.gpr[16] = source;
+    ctx.gpr[2] = 2u;
+    // The object in `holder`, then `lw v1, 0x230(vtable); jalr v1` once a0.. are set.
+    auto object_in = [&](std::uint32_t holder) {
+        const std::uint32_t object = word(rt, holder);
+        ctx.gpr[16] = object;
+        if (object == 0u) call_args(rt, ctx, 0x08A5BB7Cu, {kNullText});
+        return object;
+    };
+    auto method_of = [&](std::uint32_t object) {
+        const std::uint32_t table = word(rt, object);
+        const std::uint32_t method = word(rt, table + 0x230u);
+        ctx.gpr[2] = table;
+        ctx.gpr[3] = method;
+        return method;
+    };
+    if (mode == 2u) {
+        call_args(rt, ctx, 0x08A01338u, {slot8, a1, mode, source});
+        call_args(rt, ctx, 0x08969244u, {slot4, source});
+        call_args(rt, ctx, 0x08969244u, {slot0, source + 4u});
+        const std::uint32_t object = object_in(slot8);
+        const std::uint32_t method = method_of(object);
+        call_args(rt, ctx, method, {object, 0u, word(rt, slot4), word(rt, slot0)});
+        call_args(rt, ctx, 0x08A5B9ECu, {slot0});
+        call_args(rt, ctx, 0x08A5B9ECu, {slot4});
+        call_args(rt, ctx, 0x08A5B9ECu, {slot8});
     } else {
-        G[2] = 3u;
-        G[4] = slot0;
-        G[19] = slot4;
-        G[17] = slot8;
-        G[18] = slotC;
-        if (G[6] == G[2]) {
-            call_here(rt, ctx, 0x08A01338u);
-            G[5] = G[16];
-            G[4] = G[19];
-            call_here(rt, ctx, 0x089AB370u);
-            G[5] = G[16] + 4u;
-            G[4] = G[17];
-            call_here(rt, ctx, 0x08969244u);
-            G[5] = G[16] + 8u;
-            G[4] = G[18];
-            call_here(rt, ctx, 0x08969244u);
-            G[16] = word(rt, slot0);
-            G[4] = text;
-            if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-            G[2] = word(rt, G[16]);
-            G[5] = word(rt, slot4);
-            G[6] = word(rt, slot8);
-            G[3] = word(rt, G[2] + 0x230u);
-            G[7] = word(rt, slotC);
-            G[4] = G[16];
-            call_here(rt, ctx, G[3]);
-            G[4] = G[18];
-            call_here(rt, ctx, 0x08A5B9ECu);
-            G[4] = G[17];
-            call_here(rt, ctx, 0x08A5B9ECu);
-            G[4] = G[19];
-            call_here(rt, ctx, 0x08A5B9ECu);
-            G[4] = slot0;
-            call_here(rt, ctx, 0x08A5B9ECu);
+        ctx.gpr[2] = 3u;
+        ctx.gpr[18] = slotC;
+        if (mode == 3u) {
+            call_args(rt, ctx, 0x08A01338u, {slot0, a1, mode, source});
+            call_args(rt, ctx, 0x089AB370u, {slot4, source});
+            call_args(rt, ctx, 0x08969244u, {slot8, source + 4u});
+            call_args(rt, ctx, 0x08969244u, {slotC, source + 8u});
+            const std::uint32_t object = object_in(slot0);
+            const std::uint32_t method = method_of(object);
+            call_args(rt, ctx, method, {object, word(rt, slot4), word(rt, slot8), word(rt, slotC)});
+            call_args(rt, ctx, 0x08A5B9ECu, {slotC});
+            call_args(rt, ctx, 0x08A5B9ECu, {slot8});
+            call_args(rt, ctx, 0x08A5B9ECu, {slot4});
+            call_args(rt, ctx, 0x08A5B9ECu, {slot0});
         }
     }
-    G[17] = word(rt, frame.at(0x14u));
-    G[19] = word(rt, frame.at(0x1Cu));
-    G[16] = word(rt, frame.at(0x10u));
-    G[18] = word(rt, frame.at(0x18u));
+    ctx.gpr[17] = word(rt, frame.at(0x14u));
+    ctx.gpr[19] = word(rt, frame.at(0x1Cu));
+    ctx.gpr[16] = word(rt, frame.at(0x10u));
+    ctx.gpr[18] = word(rt, frame.at(0x18u));
 }
 // Mode 0: a word from a frame slot goes through 0899DD60 and 0899D0C8 (value in f12); 08A87EEC gets the frame's sp+0 slot. The old object is released by 08A5BAD8 when it differs from that slot; both slots are then released by 08A5B9EC. Mode 1: the same first call; the object's vtable slot 0x54 runs on it, its f0 goes to 0899D0D0, then the slot is released. Other modes return v0 = 1.
 // Mode 0: a word from a frame slot goes through 0899DD60 and 0899D100 (value in f12); 08A87EEC gets the frame's sp+0 slot. The old object is released by 08A5BAD8 when it differs from that slot; both slots are then released by 08A5B9EC. Mode 1: the same first call; the object's vtable slot 0x54 runs on it, its f0 goes to 0899D108, then the slot is released. Other modes return v0 = 1.

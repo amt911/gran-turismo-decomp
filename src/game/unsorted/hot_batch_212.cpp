@@ -11,6 +11,26 @@
 namespace gt::game {
 namespace hot_batch_212 {
 namespace {
+// The values the original holds in s0, s1, ... while it calls (in that order), given back at the end of the block. A callee that saves those
+// registers leaves them on the stack, and some routine later reads that memory as a structure it never cleared.
+class HeldValues {
+public:
+    HeldValues(psprecomp::AllegrexContext &ctx, std::initializer_list<std::uint32_t> values) : ctx_(ctx) {
+        for (unsigned i = 0u; i < 8u; ++i) saved_[i] = ctx.gpr[16u + i];
+        unsigned reg = 16u;
+        for (const std::uint32_t value : values) ctx.gpr[reg++] = value;
+    }
+    ~HeldValues() {
+        for (unsigned i = 0u; i < 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
+    }
+    HeldValues(const HeldValues &) = delete;
+    HeldValues &operator=(const HeldValues &) = delete;
+
+private:
+    psprecomp::AllegrexContext &ctx_;
+    std::uint32_t saved_[8];
+};
+
 
 using namespace gt::game::hot;
 
@@ -1036,7 +1056,9 @@ void func_089724D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { se
 void func_089727C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
     const u32 self = ctx.gpr[4];
+    const HeldValues held(ctx, {0x08D74FD0u, 0u, self});
     read_stream(rt, ctx, frame, kByteSlots, 0x08CCD9C0u);
+    ctx.gpr[17] = word(rt, frame.at(8u)) - 0xCu;
     const u32 value = load8(frame.at(1u));
     call_set(rt, ctx, 0x0896A7B0u, {self, value ^ 1u});
 }

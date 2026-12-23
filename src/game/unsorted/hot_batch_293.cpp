@@ -215,7 +215,7 @@ void func_0881B820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                     ctx.gpr[17] = 0u;
                     const u32 answer = call_set(rt, ctx, 0x0892C810u, {0x08C98F20u, base, key, 0u});
                     if (answer != 0u) break;
-                    const u32 verdict = call_set(rt, ctx, 0x0881A8C0u, {self, base, key, 0u});
+                    const u32 verdict = call_set(rt, ctx, 0x0881A8C0u, {self, base, key, 0u, entry});
                     if (static_cast<s32>(verdict) <= 0) {
                         counter += 1u;
                         put(rt, frame.at(0x4u), counter);

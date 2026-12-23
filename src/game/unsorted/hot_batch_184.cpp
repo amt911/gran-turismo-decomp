@@ -488,19 +488,23 @@ void func_088CF978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_088D0C80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; G[4] = G[5]; call_here(rt, ctx, 0x088D201Cu); ctx.fpr[0] = 60.0f; ctx.fpr[20] = ctx.fpr[20] / ctx.fpr[0]; G[1] = 0x447A0000u; ctx.fpr[1] = 1000.0f; ctx.fpr[20] = psp_mul(ctx.fpr[20], ctx.fpr[1]); G[3] = static_cast<std::uint32_t>(trunc_w_s(ctx.fpr[20])); ctx.fpr[0] = std::bit_cast<float>(G[3]); } ctx.fpr[20] = f20; G[2] += G[3]; }
 // (count at +0x40 minus start at +0x38) / 59.94 as a float, truncated toward zero; -1 when the count is 0.
 void func_088DADB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = word(rt, ctx.gpr[4] + 0x40u);
+    const u32 self = ctx.gpr[4];
+    const u32 count = word(rt, self + 0x40u);
     GuestFrame frame(ctx, 0x10u);
     ctx.gpr[2] = 0xFFFFFFFFu;
-    if (ctx.gpr[3] == 0u) return;
-    ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x38u);
-    const u32 span = ctx.gpr[3] - ctx.gpr[2];
+    ctx.gpr[3] = count;
+    if (count == 0u) return;
+    const u32 start = word(rt, self + 0x38u);
+    const u32 span = count - start;
+    ctx.gpr[2] = start;
     ctx.gpr[3] = span;
     ctx.fpr[0] = std::bit_cast<float>(span);
     ctx.fpr[1] = static_cast<float>(static_cast<s32>(span));
     ctx.fpr[12] = ctx.fpr[1] / std::bit_cast<float>(0x426FC28Fu);
     call_here(rt, ctx, 0x08B661E8u);
-    ctx.gpr[2] = static_cast<u32>(trunc_w_s(ctx.fpr[0]));
-    ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[2]);
+    const u32 whole = static_cast<u32>(trunc_w_s(ctx.fpr[0]));
+    ctx.gpr[2] = whole;
+    ctx.fpr[0] = std::bit_cast<float>(whole);
 }
 // Stores a2, a3, a1 (halfword) and t0, t1 (bytes) in a frame at sp, then calls the virtual at +0xF4 of the object at +0x538
 // of a0 with (object, 0, -1, 5, sp, 0x10) as its arguments.

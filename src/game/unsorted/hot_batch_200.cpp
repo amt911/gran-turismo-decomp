@@ -2176,28 +2176,29 @@ void func_08B87CAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08B97820: a0 = owner, a1 = slot, a2 = value: stores value at *slot, bumps the owner's count at +8, drops the old
 // slot entry's count (calling its virtual +0xC when it reaches zero) and points the slot at the owner.
 void func_08B97820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 holder = ctx.gpr[4];
+    const u32 slot = ctx.gpr[5];
+    const u32 value = ctx.gpr[6];
     GuestFrame frame(ctx, 0x10u);
-    const u32 slot = G[5];
     if (slot == 0u) return;
-    put(rt, slot, G[6]);
-    const u32 owner = word(rt, G[4]);
+    put(rt, slot, value);
+    const u32 owner = word(rt, holder);
     const u32 next = slot + 4u;
     if (owner != 0u) {
-        G[2] = word(rt, owner + 8u);
-        G[2] += 1u;
-        put(rt, owner + 8u, G[2]);
-        G[2] = 1u;
+        put(rt, owner + 8u, word(rt, owner + 8u) + 1u);
+        ctx.gpr[2] = 1u;  // the `sc` result
+        ctx.gpr[3] = owner + 8u;
     }
-    G[4] = word(rt, next);
-    if (G[4] != 0u) {
-        G[5] = word(rt, G[4] + 8u);
-        G[2] = G[5] - 1u;
-        put(rt, G[4] + 8u, G[2]);
-        G[2] = 1u;
-        if (G[5] == G[2]) {
-            G[3] = word(rt, G[4]);
-            G[2] = word(rt, G[3] + 0xCu);
-            call_here(rt, ctx, G[2]);
+    const u32 old = word(rt, next);
+    if (old != 0u) {
+        const u32 count = word(rt, old + 8u);
+        put(rt, old + 8u, count - 1u);
+        ctx.gpr[2] = 1u;
+        ctx.gpr[3] = old + 8u;
+        if (count == 1u) {
+            const u32 vtable = word(rt, old);
+            ctx.gpr[3] = vtable;
+            call_indirect(rt, ctx, word(rt, vtable + 0xCu), {old, count});
         }
     }
     put(rt, next, owner);
@@ -2345,28 +2346,29 @@ void func_08C4230C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08BCF958: a0 = owner, a1 = slot, a2 = value: stores value at *slot, bumps the owner's count at +8, drops the old
 // slot entry's count (calling its virtual +0xC when it reaches zero) and points the slot at the owner.
 void func_08BCF958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 holder = ctx.gpr[4];
+    const u32 slot = ctx.gpr[5];
+    const u32 value = ctx.gpr[6];
     GuestFrame frame(ctx, 0x10u);
-    const u32 slot = G[5];
     if (slot == 0u) return;
-    put(rt, slot, G[6]);
-    const u32 owner = word(rt, G[4]);
+    put(rt, slot, value);
+    const u32 owner = word(rt, holder);
     const u32 next = slot + 4u;
     if (owner != 0u) {
-        G[2] = word(rt, owner + 8u);
-        G[2] += 1u;
-        put(rt, owner + 8u, G[2]);
-        G[2] = 1u;
+        put(rt, owner + 8u, word(rt, owner + 8u) + 1u);
+        ctx.gpr[2] = 1u;  // the `sc` result
+        ctx.gpr[3] = owner + 8u;
     }
-    G[4] = word(rt, next);
-    if (G[4] != 0u) {
-        G[5] = word(rt, G[4] + 8u);
-        G[2] = G[5] - 1u;
-        put(rt, G[4] + 8u, G[2]);
-        G[2] = 1u;
-        if (G[5] == G[2]) {
-            G[3] = word(rt, G[4]);
-            G[2] = word(rt, G[3] + 0xCu);
-            call_here(rt, ctx, G[2]);
+    const u32 old = word(rt, next);
+    if (old != 0u) {
+        const u32 count = word(rt, old + 8u);
+        put(rt, old + 8u, count - 1u);
+        ctx.gpr[2] = 1u;
+        ctx.gpr[3] = old + 8u;
+        if (count == 1u) {
+            const u32 vtable = word(rt, old);
+            ctx.gpr[3] = vtable;
+            call_indirect(rt, ctx, word(rt, vtable + 0xCu), {old, count});
         }
     }
     put(rt, next, owner);

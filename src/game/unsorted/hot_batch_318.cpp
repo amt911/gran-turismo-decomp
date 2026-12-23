@@ -1127,64 +1127,40 @@ void func_08882E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // temporary is null-checked first (0x08CA6E2C for the word at sp, 0x08CA6DE0 for the others), and the two temporaries and the context are
 // released with 0x08A5B9EC.
 void func_089D5E94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 opcode = ctx.gpr[6];
     const u32 values = ctx.gpr[7];
     GuestFrame frame(ctx, 0x30u);
     SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {31u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}});
     const u32 context = frame.at(0u), first = frame.at(0x4u), second = frame.at(0x8u);
     ctx.gpr[2] = 6u;
-    ctx.gpr[17] = values;
-    if (ctx.gpr[6] != ctx.gpr[2]) return;
-    ctx.gpr[20] = first;
+    if (opcode != 6u) return;
     call_set(rt, ctx, 0x089D5DF4u, {context});
-    ctx.gpr[19] = second;
     call_set(rt, ctx, 0x089AB370u, {first, values});
     call_set(rt, ctx, 0x089A354Cu, {second, values + 0x4u});
-    u32 owner = word(rt, frame.at(0x0u));
-    if (owner == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6E2Cu});
-    put(rt, owner + 0x1Cu, word(rt, frame.at(0x4u)));
-    owner = word(rt, frame.at(0x0u));
-    if (owner == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6E2Cu});
-    call_set(rt, ctx, 0x089D5B7Cu, {owner, word(rt, frame.at(0x8u))});
-    ctx.gpr[18] = word(rt, frame.at(0x0u));
-    if (ctx.gpr[18] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6E2Cu});
-    // a3+0x8: the value's vtable entry +0x3C, its word result kept at owner+0x28.
-    ctx.gpr[16] = word(rt, values + 0x8u);
-    if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6DE0u});
-    ctx.gpr[3] = word(rt, ctx.gpr[16] + 0x0u);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x3Cu);
-    ctx.gpr[4] = ctx.gpr[16];
-    call_here(rt, ctx, ctx.gpr[2]);
-    put(rt, ctx.gpr[18] + 0x28u, ctx.gpr[2]);
-    // a3+0xC: vtable entry +0x3C, its word result kept at owner+0x2C.
-    ctx.gpr[18] = word(rt, frame.at(0x0u));
-    if (ctx.gpr[18] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6E2Cu});
-    ctx.gpr[16] = word(rt, values + 0xCu);
-    if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6DE0u});
-    ctx.gpr[3] = word(rt, ctx.gpr[16] + 0x0u);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x3Cu);
-    ctx.gpr[4] = ctx.gpr[16];
-    call_here(rt, ctx, ctx.gpr[2]);
-    put(rt, ctx.gpr[18] + 0x2Cu, ctx.gpr[2]);
-    // a3+0x10: vtable entry +0x54, its float result kept at owner+0x34.
-    ctx.gpr[18] = word(rt, frame.at(0x0u));
-    if (ctx.gpr[18] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6E2Cu});
-    ctx.gpr[16] = word(rt, values + 0x10u);
-    if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6DE0u});
-    ctx.gpr[3] = word(rt, ctx.gpr[16] + 0x0u);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
-    ctx.gpr[4] = ctx.gpr[16];
-    call_here(rt, ctx, ctx.gpr[2]);
-    put_float(rt, ctx.gpr[18] + 0x34u, ctx.fpr[0]);
-    // a3+0x14: vtable entry +0x54, its float result kept at owner+0x38.
-    ctx.gpr[18] = word(rt, frame.at(0x0u));
-    if (ctx.gpr[18] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6E2Cu});
-    ctx.gpr[16] = word(rt, values + 0x14u);
-    if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6DE0u});
-    ctx.gpr[3] = word(rt, ctx.gpr[16] + 0x0u);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
-    ctx.gpr[4] = ctx.gpr[16];
-    call_here(rt, ctx, ctx.gpr[2]);
-    put_float(rt, ctx.gpr[18] + 0x38u, ctx.fpr[0]);
+    const auto checked_owner = [&]() {
+        const u32 owner = word(rt, context);
+        if (owner == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6E2Cu});
+        return owner;
+    };
+    u32 owner = checked_owner();
+    put(rt, owner + 0x1Cu, word(rt, first));
+    owner = checked_owner();
+    call_set(rt, ctx, 0x089D5B7Cu, {owner, word(rt, second)});
+
+    // Each value at values+source is asked through its vtable entry `slot`; the answer goes to owner+target.
+    struct Field { u32 source, slot, target; bool is_float; };
+    static constexpr Field fields[] = {
+        {0x8u, 0x3Cu, 0x28u, false}, {0xCu, 0x3Cu, 0x2Cu, false}, {0x10u, 0x54u, 0x34u, true}, {0x14u, 0x54u, 0x38u, true}};
+    for (const Field &field : fields) {
+        owner = checked_owner();
+        const u32 value = word(rt, values + field.source);
+        if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6DE0u});
+        const u32 vtable = word(rt, value);
+        ctx.gpr[3] = vtable;
+        const u32 answer = call_indirect(rt, ctx, word(rt, vtable + field.slot), {value});
+        if (field.is_float) put_float(rt, owner + field.target, ctx.fpr[0]);
+        else put(rt, owner + field.target, answer);
+    }
     call_set(rt, ctx, 0x08A5B9ECu, {second});
     call_set(rt, ctx, 0x08A5B9ECu, {first});
     call_set(rt, ctx, 0x08A5B9ECu, {context});
