@@ -239,34 +239,6 @@ void update_float_field(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 read_
 // scale and adds the scale in 0x088BB5C4, otherwise the value at the frame is clamped to [-1, 1], scaled by the float at
 // +0x28C of that object, offset by the scale and floored at 0.1. f0 = the angle.
 
-// 0x08C282B0 (a0 = lookup object, a1 = destination, a2 = pointer to the source object, t0 = argument): fills a stack temporary
-// through 0x08A80BAC(t0), walks the two indexed lookups of a0 on the source object with that temporary as a1 and hands the
-// second target's result to 0x08B8C564 with a fresh temporary, which is assigned to the destination; both are released.
-void func_08C282B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 argument = ctx.gpr[8];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(4u);
-    ctx.gpr[18] = local;
-    ctx.gpr[19] = destination;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = argument;
-    call(rt, ctx, 0x08A80BACu, {local, argument});
-    const u32 base = word(rt, source);
-    ctx.gpr[16] = base;
-    const IndexedLookup lookup1 = first_lookup(rt, self, base);
-    const u32 value = call_indirect_result(rt, ctx, lookup1.target, {lookup1.at, lookup1.size, lookup1.table, lookup1.target}).v0;
-    const IndexedLookup lookup2 = second_lookup(rt, self, value);
-    const u32 picked = call_indirect_result(rt, ctx, lookup2.target, {lookup2.at, local}).v0;
-    call(rt, ctx, 0x08B8C564u, {frame.at(0u), picked});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {local});
-}
-
 // 0x089C0270 (a0 = the output string, a1 unused, a2 = a count, a3 = pointer to the source object): for a positive count the
 // source object's virtual +0x3C (as a flag) is stored at +0x243 of the looked-up object; otherwise that flag is formatted into
 // the output. v0 = the last release.
@@ -491,4 +463,3 @@ void release_counted_and_dispatch(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19_p9::name, gt::ReturnKind::kind)
-NEW19(0x08C282B0u, func_08C282B0, Word);

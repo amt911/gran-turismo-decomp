@@ -597,41 +597,6 @@ void func_08C2626C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_08C32AD4(a1, a2), except when the object *a2 exists and its virtual slot 0xEC returns the word at 0x08CDF7C4:
-// then func_08C32AD4(a1, &empty string), the object's virtual slot 0xF4(object, &string) (0x08CB30B8 reported when the
-// object is gone by then), and the string destroyed.
-void func_08C32FCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t first = ctx.gpr[5];
-    const std::uint32_t holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = first;
-    ctx.gpr[5] = holder;
-    const std::uint32_t object = word(rt, holder);
-    ctx.gpr[2] = object;
-    if (object != 0u) {
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xECu);
-        const std::uint32_t kind = call_set(rt, ctx, ctx.gpr[2], {object}).v0;
-        ctx.gpr[6] = word(rt, 0x08CDF7C4u);
-        ctx.gpr[4] = frame.at(0u);
-        ctx.gpr[5] = holder;
-        if (kind == ctx.gpr[6]) {
-            call_set(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-            call_set(rt, ctx, 0x08C32AD4u, {first, frame.at(0u)});
-            const std::uint32_t current = word(rt, holder);
-            ctx.gpr[4] = 0x08CB30B8u;
-            if (current == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-            ctx.gpr[3] = word(rt, current);
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xF4u);
-            call_set(rt, ctx, ctx.gpr[2], {current, frame.at(0u)});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-            return;
-        }
-        ctx.gpr[4] = first;
-    }
-    call_set(rt, ctx, 0x08C32AD4u, {first, holder});
-}
-
 // XORs `length` bytes at `data` in place with two generators: per 32-bit word (the word read and written byte-reversed,
 // wsbw), word = x ^ (y + word), x = func_08B1EEF0(a2), y = func_08B3A37C(a3); then per remaining byte the same with
 // bytes.
@@ -1074,7 +1039,6 @@ HOT135(0x088382DCu, func_088382DC, Word);
 HOT135(0x08AA1F40u, func_08AA1F40, Word);
 HOT135(0x08A56F80u, func_08A56F80, Word);
 HOT135(0x08C2626Cu, func_08C2626C, Word);
-HOT135(0x08C32FCCu, func_08C32FCC, Word);
 HOT135(0x08C4FE98u, func_08C4FE98, Void);
 HOT135(0x08AA99DCu, func_08AA99DC, Word);
 HOT135(0x08C33268u, func_08C33268, Word);

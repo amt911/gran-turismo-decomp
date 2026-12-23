@@ -277,46 +277,6 @@ void func_08B712B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08B72030u, {v});
 }
 
-// func_088F5670(out): p = func_08B62344(0x828) is set up: p[0] = p[0x408] = D_08CC3BA8, p[0x404] = p[0x80C] = 0, p[0x810] = D_08CC3DF0, p[0x81C] = 0x12345678, p[0x814] = p + 0x408, p[0x818] = p, p[0x820] = 0, p[0x824] (byte) = 1, out[0] = p;
-// the guarded static D_08D76128 (guard byte, func_08B6441C / func_08B64494) holds D_08D76130 (set to D_08CC3E20 on the first call); out[1] = D_08D76130; the tail call is func_088F574C(D_08D76128).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the guard byte D_08D76128 is always 0 (the `bnez v0` at 0x088F56F4 skipping the initialisation is never taken) and func_08B6441C always answers non-zero (the `beqz v0` at 0x088F570C is never taken).
-void func_088F5670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t guard = 0x08D76128u, holder = 0x08D76130u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[17] = out;
-        const std::uint32_t p = call_keep(rt, ctx, 0x08B62344u, {0x828u});
-        ctx.gpr[18] = holder;
-        put(rt, p + 0x404u, 0u);
-        put(rt, p + 0x80Cu, 0u);
-        put(rt, p + 0x810u, 0x08CC3DF0u);
-        put(rt, p + 0x408u, 0x08CC3BA8u);
-        ctx.gpr[16] = guard;
-        put(rt, p, 0x08CC3BA8u);
-        put(rt, p + 0x81Cu, 0x12345678u);
-        put(rt, p + 0x814u, p + 0x408u);
-        put(rt, p + 0x820u, 0u);
-        put(rt, p + 0x818u, p);
-        rt.memory().store8(p + 0x824u, 1u);
-        put(rt, out, p);
-        ctx.gpr[2] = static_cast<std::uint32_t>(byte_at(rt, guard));
-        ctx.gpr[4] = guard;
-        if (ctx.gpr[2] == 0u) {
-            const std::uint32_t acquired = call_keep(rt, ctx, 0x08B6441Cu, {guard});
-            ctx.gpr[4] = guard;
-            if (acquired != 0u) {
-                put(rt, holder, 0x08CC3E20u);
-                (void)call_keep(rt, ctx, 0x08B64494u, {guard});
-            }
-        }
-        put(rt, out + 4u, holder);
-        ctx.gpr[4] = guard;
-    }
-    tail_call(ctx, 0x088F574Cu, {guard});
-}
-
 // func_08AF464C(this): this[0] = D_08CD72C0, this[4] = 60.0, this[8] = 0.1, this[0xC] = 5000.0, this[0x10] = 1.7777778; func_08AF42FC(this, f12 = 0, f13 = 1, f14 = 0); func_08AF430C(this, 0, 0, 0); func_08AF431C(this, 30, 10, 0);
 // then this[0x4C] = 5500.0, this[0x38] = 10.0, this[0x3C] = 8.0, this[0x40] = 0.001, this[0x44] = 0.0350, this[0x48] = 1.0 (constants are the words in the code). v0 is the last call's.
 // Branches: none (a straight line).
@@ -597,7 +557,6 @@ HOT86(0x08A042F4u, func_08A042F4, Word);
 HOT86N(0x0887C7A0u, func_0887C7A0, Word);
 HOT86(0x08B712B0u, func_08B712B0, DoubleWord);
 // Not registered (its only caller case, func_08B043D8, is unregistered; compared 0 and no memory change): HOT86N(0x08C49930u, func_08C49930, Word);
-HOT86(0x088F5670u, func_088F5670, Word);
 // Not registered (every compared case has count 0): HOT86(0x08BE78E8u, func_08BE78E8, Word);
 HOT86(0x08AF464Cu, func_08AF464C, Word);
 HOT86(0x08AF474Cu, func_08AF474C, Word);

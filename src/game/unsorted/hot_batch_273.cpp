@@ -86,48 +86,6 @@ void func_08B0066C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // byte at self + 0x68 (cleared before the call); 0x08B34B24(self + 4) closes, and that byte being set tail-calls
 // 0x08B0DEB0(self).
 void func_08B0E5B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { bool tail = false; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[20]); G[20] = G[4] + 4u; put(rt, frame.at(4u), G[17]); G[17] = G[5]; put(rt, frame.at(0u), G[16]); G[16] = G[4]; G[4] = G[20]; put(rt, frame.at(0xCu), G[19]); G[19] = G[17] + 0x5Cu; put(rt, frame.at(8u), G[18]); put(rt, frame.at(0x14u), G[31]); G[18] = G[16] + 0xF8u; call_here(rt, ctx, 0x08B34888u); G[5] = G[19]; G[2] = word(rt, G[17] + 0x58u); G[4] = G[18]; bool keep = false; if (G[16] == G[2]) { G[2] = word(rt, G[16] + 0x108u); G[2] += 1u; put(rt, G[16] + 0x108u, G[2]); call_here(rt, ctx, 0x08B1FBACu); G[5] = G[19]; G[4] = G[18]; if (G[2] != 0u) { G[2] = word(rt, G[17] + 0xECu); if (G[2] != 0u) put(rt, G[16] + 0xECu, G[2]); call_here(rt, ctx, 0x08B1FC48u); G[2] = word(rt, G[18] + 4u); G[4] = G[16]; if (G[2] == 0u) { G[3] = word(rt, G[16]); G[17] = load8(G[16] + 0x68u); store8(G[16] + 0x68u, 0u); G[2] = word(rt, G[3] + 0x24u); call_here(rt, ctx, G[2]); keep = true; } } } if (!keep) G[17] = 0u; G[4] = G[20]; call_here(rt, ctx, 0x08B34B24u); G[4] = G[16]; tail = G[17] != 0u; G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } if (tail) jump(ctx, 0x08B0DEB0u); } }
-// 0x08C28418(self = a0, owner = a1, range = a2, pair = a3): 0x08A5BC20(0x24, 4) makes a 0x24-byte object and
-// 0x08A80214(object, owner) prepares it; the vtable 0x08CD4180 goes to +0, the range's words to +0x14 / +0x18 (the
-// +0x18 half cleared when the range's first word is 0x08B867AC and its second is 0) and the pair's words to
-// +0x1C / +0x20. Then 0x08A5D414(sp + 4, sp, range_first, a3), 0x08A7C5C8(self, sp + 4) and 0x08A5B9EC(sp + 4).
-void func_08C28418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    const u32 first = word(rt, ctx.gpr[6]);
-    const u32 second = word(rt, ctx.gpr[6] + 4u);
-    const u32 third = word(rt, ctx.gpr[7]);
-    const u32 fourth = word(rt, ctx.gpr[7] + 4u);
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {31u, 0x30u}});
-    ctx.gpr[4] = 0x24u;
-    ctx.gpr[5] = 4u;
-    call_here(rt, ctx, 0x08A5BC20u);
-    const u32 object = ctx.gpr[2];
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = owner;
-    call_here(rt, ctx, 0x08A80214u);
-    put(rt, object, 0x08CD4180u);
-    u32 payload = second;
-    u32 tag = first;
-    if (first == 0x08B867ACu && second == 0u) {
-        tag = 0x08B867ACu;
-        payload = 0u;
-    }
-    put(rt, object + 0x18u, payload);
-    put(rt, object + 0x14u, tag);
-    put(rt, object + 0x20u, fourth);
-    put(rt, object + 0x1Cu, third);
-    ctx.gpr[4] = frame.at(4u);
-    ctx.gpr[5] = frame.at(0u);
-    ctx.gpr[6] = first;
-    put(rt, frame.at(0u), object);
-    call_here(rt, ctx, 0x08A5D414u);
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = frame.at(4u);
-    call_here(rt, ctx, 0x08A7C5C8u);
-    ctx.gpr[4] = frame.at(4u);
-    call_here(rt, ctx, 0x08A5B9ECu);
-}
 // 0x08C2A444(self = a0, owner = a1, range = a2, pair = a3): the same build as 0x08C28418 with the vtable
 // 0x08CD4300 — 0x08A5BC20(0x24, 4) and 0x08A80214(object, owner), the range's words at +0x14 / +0x18 (the +0x18
 // half cleared for the 0x08B867AC/0 pair), the pair's at +0x1C / +0x20, then 0x08A5D414(sp + 4, sp, range_first, a3),
@@ -146,5 +104,4 @@ void func_08C2A444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT273(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_273::name, gt::ReturnKind::kind)
 // HOT273(0x08B0066Cu, func_08B0066C, Word);  // no comparable synthetic case yet
 // HOT273(0x08B0E5B8u, func_08B0E5B8, Word);  // no comparable synthetic case yet
-HOT273(0x08C28418u, func_08C28418, Word);
 // HOT273(0x08C2A444u, func_08C2A444, Word);  // no comparable synthetic case yet

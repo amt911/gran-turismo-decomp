@@ -844,42 +844,6 @@ void func_08B8782C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = slot;
     call_here(rt, ctx, 0x08A5B9ECu);
 }
-// Walks the tree of records from a1 (the child at +0xC is visited first, then the chain at +8): each node's child goes
-// through this function again, and the node's pointer at +0x1C is released (0x08B60804, 0x08B8542C when the count is not
-// positive) before 0x08A69D68 and 0x08A5BC54 finish it. A node whose pointer is the 0x08D74FD0 empty representation is skipped.
-void func_08C2BA70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    u32 node = G[5];
-    {
-        GuestFrame frame(ctx, 0x30u);
-        if (node != 0u) {
-            do {
-                G[5] = word(rt, node + 0xCu);
-                G[4] = self;
-                const u32 slot = node + 0x10u;
-                call_here(rt, ctx, 0x08C2BA70u);
-                const u32 record = word(rt, node + 0x1Cu);
-                G[5] = 0xFFFFFFFFu;
-                const u32 next = word(rt, node + 8u);
-                const u32 representation = record - 0xCu;
-                G[4] = record - 4u;
-                if (representation != kEmptyRepresentation) {
-                    call_here(rt, ctx, 0x08B60804u);
-                    G[4] = representation;
-                    G[5] = frame.at(0u);
-                    if (static_cast<s32>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
-                }
-                G[4] = slot;
-                call_here(rt, ctx, 0x08A69D68u);
-                G[4] = node;
-                G[5] = 0x24u;
-                G[6] = 4u;
-                call_here(rt, ctx, 0x08A5BC54u);
-                node = next;
-            } while (node != 0u);
-        }
-    }
-}
 // Fills a 0x24-byte object at self from the descriptor at a1: the words at +0x0C..+0x24 of a1 go to the object's
 // fields (each pointer offset by self), then 0x08C771D4 and 0x08C54A7C finish it on the object at self + 0xC.
 void func_08C7A064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[5] + 4u; G[16] = G[4]; G[17] = G[16] + 0xCu; G[2] = word(rt, G[5] + 8u); G[12] = word(rt, G[5]); G[6] = word(rt, G[5] + 0x10u); G[7] = word(rt, G[5] + 4u); G[4] = word(rt, G[2] - 0xCu); put(rt, G[16] + 4u, 0u); G[4] = G[16] + G[4]; G[2] = word(rt, G[6] - 0xCu); G[3] = word(rt, G[7] - 0xCu); G[6] = word(rt, G[12] - 0xCu); G[11] = word(rt, G[5] + 0x24u); G[7] = word(rt, G[5] + 0xCu); G[8] = word(rt, G[5] + 0x14u); G[9] = word(rt, G[5] + 0x18u); G[10] = word(rt, G[5] + 0x20u); G[2] += G[16]; G[3] += G[16]; G[6] += G[16]; put(rt, G[4], G[7]); G[4] = G[17]; put(rt, G[2] + 8u, G[8]); put(rt, G[3], G[9]); put(rt, G[16], G[12]); put(rt, G[6], G[10]); put(rt, G[16] + 8u, G[11]); call_here(rt, ctx, 0x08C771D4u); G[2] = word(rt, G[16]); G[5] = G[17]; G[4] = word(rt, G[2] - 0xCu); G[4] = G[16] + G[4]; call_here(rt, ctx, 0x08C54A7Cu); } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -963,5 +927,4 @@ HOT212(0x08AE0BACu, func_08AE0BAC, Word);
 // HOT212(0x08B1A338u, func_08B1A338, Word);  // no comparable synthetic case yet
 HOT212(0x08B14724u, func_08B14724, Word);
 HOT212(0x08B8782Cu, func_08B8782C, Word);
-HOT212(0x08C2BA70u, func_08C2BA70, Word);
 // HOT212(0x08C7A064u, func_08C7A064, Word);  // no comparable synthetic case yet

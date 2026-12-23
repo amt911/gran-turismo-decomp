@@ -484,48 +484,6 @@ void func_088DADB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = whole;
     ctx.fpr[0] = std::bit_cast<float>(whole);
 }
-// Dispatch through the 8-byte entry (target, flags) of the table at 0x08CDD78C selected by byte +0x100 of a0. A zero target
-// returns. Otherwise a0 moves by flags >> 1, and with flags bit 0 set the target is first read through the word at a0 + target.
-// Then it jumps to the target.
-void func_088F7490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 entry = (static_cast<u32>(load8(ctx.gpr[4] + 0x100u)) << 3) + 0x08CDD78Cu;
-    ctx.gpr[2] = entry;
-    u32 target = word(rt, entry);
-    const u32 flags = word(rt, entry + 4u);
-    ctx.gpr[3] = flags;
-    ctx.gpr[25] = target;
-    if (target == 0u) return;
-    ctx.gpr[7] = sra(flags, 1u);
-    ctx.gpr[4] += ctx.gpr[7];
-    ctx.gpr[3] = flags & 1u;
-    if ((flags & 1u) != 0u) {
-        ctx.gpr[2] = word(rt, ctx.gpr[4]) + target;
-        target = word(rt, ctx.gpr[2]);
-    }
-    ctx.gpr[25] = target;
-    jump(ctx, target);
-}
-// Dispatch through the 8-byte entry (target, flags) of the table at 0x08CDD784 selected by byte +0x100 of a0. A zero target
-// returns. Otherwise a0 moves by flags >> 1, and with flags bit 0 set the target is first read through the word at a0 + target.
-// Then it jumps to the target.
-void func_088F74DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 entry = (static_cast<u32>(load8(ctx.gpr[4] + 0x100u)) << 3) + 0x08CDD784u;
-    ctx.gpr[2] = entry;
-    u32 target = word(rt, entry);
-    const u32 flags = word(rt, entry + 4u);
-    ctx.gpr[3] = flags;
-    ctx.gpr[25] = target;
-    if (target == 0u) return;
-    ctx.gpr[7] = sra(flags, 1u);
-    ctx.gpr[4] += ctx.gpr[7];
-    ctx.gpr[3] = flags & 1u;
-    if ((flags & 1u) != 0u) {
-        ctx.gpr[2] = word(rt, ctx.gpr[4]) + target;
-        target = word(rt, ctx.gpr[2]);
-    }
-    ctx.gpr[25] = target;
-    jump(ctx, target);
-}
 // Float of the record at word(a0 + 0xC): the rows at a half-index (a1 >> 1) and its 0x360-offset record, as
 // -f(0x10) - (f(0x318) - f(0x330)) + f(0xC).
 void func_0893C91C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1891,8 +1849,6 @@ HOT184(0x088E72E0u, func_088E72E0, Word);
 HOT184(0x088E8348u, func_088E8348, Word);
 HOT184(0x088F1C40u, func_088F1C40, Word);
 HOT184(0x088F2CECu, func_088F2CEC, Word);
-HOT184(0x088F7490u, func_088F7490, Word);
-HOT184(0x088F74DCu, func_088F74DC, Word);
 HOT184(0x088FBBB0u, func_088FBBB0, Word);
 HOT184(0x0890B06Cu, func_0890B06C, Word);
 HOT184(0x08925F98u, func_08925F98, Word);

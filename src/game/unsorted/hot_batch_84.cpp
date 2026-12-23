@@ -54,30 +54,6 @@ inline float fbits(std::uint32_t bits) { return std::bit_cast<float>(bits); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-// func_08BEEED0(out, text, other): out is built as a string: n = func_08B35F60(text); out[0] = D_08D74FD0 + 0xC; func_08B864EC(out, n + other's representation length (the word before *other)),
-// func_08BEED1C(out, text, n) and func_08B89054(out, other) append; v0 = out.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08BEEED0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], text = ctx.gpr[5], other = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = text;
-    const std::uint32_t length = call_keep(rt, ctx, 0x08B35F60u, {text});
-    put(rt, out, 0x08D74FD0u + 0xCu);
-    ctx.gpr[2] = word(rt, other);
-    const std::uint32_t total = length + word(rt, ctx.gpr[2] - 0xCu);
-    ctx.gpr[4] = out;
-    ctx.gpr[5] = total;
-    (void)call_keep(rt, ctx, 0x08B864ECu, {out, total});
-    ctx.gpr[4] = out;
-    ctx.gpr[5] = text;
-    ctx.gpr[6] = length;
-    (void)call_keep(rt, ctx, 0x08BEED1Cu, {out, text, length});
-    ctx.gpr[4] = out;
-    ctx.gpr[5] = other;
-    (void)call_keep(rt, ctx, 0x08B89054u, {out, other});
-    ctx.gpr[2] = out;
-}
-
 // func_08966BF0(this, f12, f13): when func_08966174(this) answers non-zero, the object this[0x80] gets the float f12 at +0x10 and f13 at +0x14, each clamped: a value that is not >= 0 (a negative or a NaN) is stored as 0.0.
 // v0 = this[0x80] as the last load leaves it (0 when func_08966174 answered 0), f0 = 0.0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08966174 always answers non-zero (the early exit with v0 = 0 is not taken) and both floats are always >= 0 (the clamp to 0.0 for a negative or NaN value is not taken).
@@ -213,41 +189,6 @@ void func_08966E24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0xE4u, ctx.gpr[2]);
 }
 
-// func_08BF8A7C(this, object): s = object's vtable slot 0x114 called with (object); 0 when s is 0 or func_089BD608(s) answers s itself; 1 when func_089BD4DC(s) answers 0; otherwise whether func_089BD4DC(s) equals this[0x1C].
-// v0 = v1 = that answer.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object's slot answers are never 0, func_089BD608(s) never equals s and func_089BD4DC(s) never answers 0, so the answers 0 and 1 of those exits are read from the asm only; the final comparison with this[0x1C] always found them equal (answer 1; the `!=` answer 0 is not taken).
-void func_08BF8A7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], object = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t vtable = word(rt, object);
-    const std::uint32_t function = word(rt, vtable + 0x114u);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = function;
-    ctx.gpr[4] = object;
-    const std::uint32_t s = call_keep(rt, ctx, function, {object});
-    std::uint32_t answer;
-    ctx.gpr[4] = s;
-    if (s == 0u) {
-        answer = 0u;
-    } else if (call_keep(rt, ctx, 0x089BD608u, {s}) == s) {
-        ctx.gpr[4] = s;
-        answer = 0u;
-    } else {
-        ctx.gpr[4] = s;
-        if (call_keep(rt, ctx, 0x089BD4DCu, {s}) == 0u) {
-            answer = 1u;
-        } else {
-            ctx.gpr[4] = s;
-            const std::uint32_t other = call_keep(rt, ctx, 0x089BD4DCu, {s});
-            ctx.gpr[3] = word(rt, self + 0x1Cu);
-            ctx.gpr[2] = other ^ ctx.gpr[3];
-            answer = ctx.gpr[2] < 1u ? 1u : 0u;
-        }
-    }
-    ctx.gpr[3] = answer;
-    ctx.gpr[2] = answer;
-}
-
 // func_08B1BC98(this): func_08B28DCC(this), func_08B1BB00(this + 0x28), func_08B1BC10(this + 0x78); this[0x84], [0x88], [0x8C], [0x90] = 0; func_08B1AFB8(this + 0x98); the tail call is func_08B1AFF4(this + 0x98, a1, 0x411A, 0).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08B1BC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -370,87 +311,6 @@ void func_088A3750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x088AA698u, {part});
     put(rt, self + 0x18u, 0u);
     ctx.gpr[2] = 1u;
-}
-
-// func_08C283A8(this): func_08A76AA0(holder) fills a holder at the frame; the object s = this[8] (null: func_08A5BB7C(D_08CB14E0) first, then a load through address 0) gets func_08A640EC(s, holder); unless this + 4 is the holder
-// func_08A5BAD8(this + 4, holder[0]) copies it; func_08A5B9EC(holder) destroys it. v0 is that last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object is never null (that path reads through address 0) and this + 4 is never the holder (the copy by func_08A5BAD8 always runs).
-void func_08C283A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    const std::uint32_t object = word(rt, self + 8u);
-    ctx.gpr[4] = 0x08CB14E0u;
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB14E0u});
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A640ECu, {object, frame.at(0u)});
-    ctx.gpr[3] = self + 4u;
-    ctx.gpr[4] = self + 4u;
-    if (self + 4u != frame.at(0u)) {
-        ctx.gpr[5] = word(rt, frame.at(0u));
-        (void)call_keep(rt, ctx, 0x08A5BAD8u, {self + 4u, ctx.gpr[5]});
-    }
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// func_08C1C89C(this, ch, pos): std::string::find(char, pos): s = this[0] (the characters; the size is the word before them at s - 0xC); -1 when pos >= size; otherwise func_08B79998(s + pos, (signed char) ch, size - pos)
-// searches and the answer is the offset of the hit from s, or -1 when nothing is found.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): pos is always below the size and the character is always found (the answer -1 is read from the asm only).
-void func_08C1C89C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], ch = ctx.gpr[5], pos = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t characters = word(rt, self);
-    const std::uint32_t size = word(rt, characters - 0xCu);
-    ctx.gpr[2] = pos;
-    ctx.gpr[3] = size;
-    ctx.gpr[4] = characters + pos;
-    ctx.gpr[6] = size - pos;
-    ctx.gpr[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(ch)));
-    if (pos < size) {
-        const std::uint32_t hit = call_keep(rt, ctx, 0x08B79998u, {characters + pos, ctx.gpr[5], size - pos});
-        ctx.gpr[4] = hit - characters;
-        if (hit != 0u) {
-            ctx.gpr[2] = ctx.gpr[4];
-            return;
-        }
-    }
-    ctx.gpr[4] = 0xFFFFFFFFu;
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
-// func_08C24530(this, set, pos, count): std::string::find_first_not_of(set, pos, count): from pos on, while the character s[i] (s = this[0], size = the word before it) is found in the `count` bytes at `set`
-// (func_08B79998(set, (signed char) s[i], count) answers non-zero), i advances; the first i whose character is not found is the answer. -1 when pos is not below the size or every character is found.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): pos is always below the size and the first character checked is the answer or the string ends right after it (the -1 exit after a longer walk is read from the asm only).
-void func_08C24530(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], set = ctx.gpr[5], count = ctx.gpr[7];
-    std::uint32_t index = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t characters = word(rt, self);
-    ctx.gpr[3] = characters;
-    ctx.gpr[2] = word(rt, characters - 0xCu);
-    if (index < ctx.gpr[2]) {
-        for (;;) {
-            ctx.gpr[2] = index + characters;
-            const std::int8_t ch = static_cast<std::int8_t>(rt.memory().load8(index + characters));
-            ctx.gpr[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(ch));
-            ctx.gpr[4] = set;
-            ctx.gpr[6] = count;
-            const std::uint32_t found = call_keep(rt, ctx, 0x08B79998u, {set, ctx.gpr[5], count});
-            ctx.gpr[2] = index;
-            if (found == 0u) return;
-            characters = word(rt, self);
-            ctx.gpr[3] = characters;
-            ++index;
-            ctx.gpr[2] = word(rt, characters - 0xCu);
-            const bool more = index < ctx.gpr[2];
-            ctx.gpr[2] = index + characters;
-            if (!more) break;
-        }
-    }
-    ctx.gpr[2] = 0xFFFFFFFFu;
 }
 
 // func_08A03BB8(this, other): func_08A76ACC(this); this[0] = D_08CBBE10; func_0896418C(this + 0x20, other); this[0x30] = other[0x10]. v0 is func_0896418C's.
@@ -656,7 +516,6 @@ void func_0886978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT84(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_84::name, gt::ReturnKind::kind)
 #define HOT84N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_84::name, gt::ReturnKind::kind)
-HOT84(0x08BEEED0u, func_08BEEED0, Word);
 HOT84(0x08966BF0u, func_08966BF0, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E4FCu, func_08B6E4FC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E268u, func_08B6E268, DoubleWord);
@@ -667,7 +526,6 @@ HOT84(0x08B644BCu, func_08B644BC, Word);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);
 HOT84(0x08966E24u, func_08966E24, Word);
-HOT84(0x08BF8A7Cu, func_08BF8A7C, Word);
 // Not registered (compared only on its empty-range early exit): HOT84(0x08BDD7D8u, func_08BDD7D8, Word);
 HOT84(0x08B1BC98u, func_08B1BC98, Word);
 HOT84(0x08C46508u, func_08C46508, Word);
@@ -677,9 +535,6 @@ HOT84(0x08B9D834u, func_08B9D834, Word);
 HOT84N(0x088AA698u, func_088AA698, Word);
 HOT84(0x088A3750u, func_088A3750, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
-HOT84(0x08C283A8u, func_08C283A8, Word);
-HOT84(0x08C1C89Cu, func_08C1C89C, Word);
-HOT84(0x08C24530u, func_08C24530, Word);
 HOT84(0x08A03BB8u, func_08A03BB8, Word);
 HOT84(0x08A03CFCu, func_08A03CFC, Word);
 HOT84(0x089B82A0u, func_089B82A0, Word);

@@ -104,67 +104,6 @@ void func_088BDA50(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- a ray against a box, one axis per step (a0 = box, a1 = near out, a2 = far out, a3 = point, t0 = direction) -------
-// 0x088FB728: the box holds three minimum floats from +0 and three maximum floats from +0xC. Per axis: a point below the
-// minimum with a direction <= 0 answers 0, otherwise 0x088FB274(near, point, direction, axis) writes that plane into
-// near and the opposite maximum into far; a point above the maximum with a direction >= 0 answers 0, otherwise the same
-// with the maximum for near and the minimum for far. Inside the slab with a non-zero direction, 0x08B79BAC(near, point,
-// 0xC) copies the point and 0x088FB274(far, point, direction, axis) writes the plane it heads to (f12 = the minimum for
-// a direction below 0, the maximum otherwise). Every answered case continues in 0x088FB3D8(box, near, far, axis + 1),
-// whose answer is v0; a direction of 0 on all three axes answers 0.
-// Gate detail: "RAM at 0x09FCFAA0: original 77, decompiled 16 (4 bytes differ)". The earlier draft tested only the
-// minimum side (one comparison) and so treated a point beyond the maximum as inside the slab, copying the point into
-// near where the original writes the plane 0x088FB274 computes.
-void func_088FB728(Runtime &rt, AllegrexContext &ctx) {
-    const u32 box = ctx.gpr[4];
-    const u32 near = ctx.gpr[5];
-    const u32 far = ctx.gpr[6];
-    const u32 point = ctx.gpr[7];
-    const u32 direction = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    for (u32 axis = 0u;;) {
-        const float at = float_at(rt, point + axis * 4u);
-        const float low = float_at(rt, box + axis * 4u);
-        if (at < low) {
-            if (float_at(rt, direction + axis * 4u) <= 0.0f) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-            (void)call_keep(rt, ctx, 0x088FB274u, {near, point, direction, axis}, {low});
-            const float high = float_at(rt, box + 0xCu + axis * 4u);
-            (void)call_keep(rt, ctx, 0x088FB274u, {far, point, direction, axis}, {high});
-            (void)call(rt, ctx, 0x088FB3D8u, {box, near, far, axis + 1u});
-            return;
-        }
-        const float high = float_at(rt, box + 0xCu + axis * 4u);
-        if (high < at) {
-            if (0.0f <= float_at(rt, direction + axis * 4u)) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-            (void)call_keep(rt, ctx, 0x088FB274u, {near, point, direction, axis}, {high});
-            const float minimum = float_at(rt, box + axis * 4u);  // read after the call above
-            (void)call_keep(rt, ctx, 0x088FB274u, {far, point, direction, axis}, {minimum});
-            (void)call(rt, ctx, 0x088FB3D8u, {box, near, far, axis + 1u});
-            return;
-        }
-        if (float_at(rt, direction + axis * 4u) != 0.0f) {
-            (void)call(rt, ctx, 0x08B79BACu, {near, point, 0xCu});
-            const float heading = float_at(rt, direction + axis * 4u);
-            // bc1fl: a direction below 0 falls through to the minimum, anything else takes the maximum in the delay slot.
-            const float plane = heading < 0.0f ? float_at(rt, box + axis * 4u)
-                                               : float_at(rt, box + 0xCu + axis * 4u);
-            (void)call_keep(rt, ctx, 0x088FB274u, {far, point, direction, axis}, {plane});
-            (void)call(rt, ctx, 0x088FB3D8u, {box, near, far, axis + 1u});
-            return;
-        }
-        axis += 1u;
-        if (axis == 3u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-}
-
 // --- the objects a container holds, released (a0 = self) ---------------------------------------------------------------
 // 0x088890AC: 0x088884D4(self) answers a signed count; <= 0 returns it. For each index the object is asked through its
 // virtual +0x28 with (sp, self, index), which leaves {object, counted} at sp: the object (when non-zero) is asked
@@ -214,5 +153,4 @@ void func_088890AC(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW2478(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2478::name, gt::ReturnKind::kind)
 NEW2478(0x088BDA50u, func_088BDA50, Float);
-NEW2478(0x088FB728u, func_088FB728, Word);
 NEW2478(0x088890ACu, func_088890AC, Word);

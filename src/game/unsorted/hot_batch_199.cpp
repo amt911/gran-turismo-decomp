@@ -386,53 +386,6 @@ void func_088E5148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // of obj is called with (obj, -1); a nonzero result gets a1 stored at +8, and obj+0x52F gets a1. Then obj+0xEC is
 // tail-called to 0x08B3457C. When equal it returns the sign-extended byte.
 void func_088E698C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; G[3] = word(rt, G[4]); G[2] = sext(load8(G[3] + 0x52Fu), 8); G[4] = G[3] + 0xECu; if (G[2] != G[5]) { call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[16]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x50u); G[5] = 0xFFFFFFFFu; call_here(rt, ctx, G[2]); if (G[2] != 0u) { store8(G[2] + 0x8u, G[17]); G[2] = word(rt, G[16]); store8(G[2] + 0x52Fu, G[17]); } G[4] = word(rt, G[16]); G[4] += 0xECu; tail = true; } } G[16] = s0; G[17] = s1; if (tail) jump(ctx, 0x08B3457Cu); }
-// Copies the 0x90-byte table at 0x08CDD650 to a0: 16-byte word blocks when a0 and the table are both 4-aligned, else
-// 8-byte halfword blocks. Then the halfword after the table is written at the end and returned in v0.
-void func_088EF828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 dst = G[4];
-    const u32 table = 0x08CDD650u;
-    const u32 end = table + 0x90u;
-    u32 out = dst;
-    u32 in = table;
-    if (((dst | table) & 3u) != 0u) {
-        do {
-            const u32 h0 = load16(in);
-            const u32 h1 = load16(in + 2u);
-            const u32 h2 = load16(in + 4u);
-            const u32 h3 = load16(in + 6u);
-            store16(out, h0);
-            in += 8u;
-            out += 8u;
-            store16(out - 6u, h1);
-            store16(out - 4u, h2);
-            store16(out - 2u, h3);
-            G[3] = h1;
-            G[4] = h2;
-            G[5] = h3;
-        } while (in != end);
-    } else {
-        do {
-            const u32 w0 = word(rt, in);
-            const u32 w1 = word(rt, in + 4u);
-            const u32 w2 = word(rt, in + 8u);
-            const u32 w3 = word(rt, in + 0xCu);
-            put(rt, out, w0);
-            in += 0x10u;
-            out += 0x10u;
-            put(rt, out - 0xCu, w1);
-            put(rt, out - 8u, w2);
-            put(rt, out - 4u, w3);
-            G[3] = w1;
-            G[4] = w2;
-            G[5] = w3;
-        } while (in != end);
-    }
-    G[6] = out;
-    G[7] = in;
-    G[8] = end;
-    G[2] = load16(in);
-    store16(out, G[2]);
-}
 // Copies the 16-byte block at a1 to a0, then fills a0's fields from a2 (three floats at +0x10..+0x18) and a3 (floats at
 // +0x1C..+0x2C); clears word +0x30 and sets bit 8 / clears bit 9 of word +0x100 and clears bytes +0xFC and +0xFD.
 // Floats move as raw bits, so no NaN is canonicalised.
@@ -886,7 +839,6 @@ HOT199(0x088BBE4Cu, func_088BBE4C, Word);
 // HOT199(0x088DA8DCu, func_088DA8DC, Word);  // no comparable synthetic case yet
 HOT199(0x088E5148u, func_088E5148, Word);
 // HOT199(0x088E698Cu, func_088E698C, Word);  // no comparable synthetic case yet
-HOT199(0x088EF828u, func_088EF828, Word);
 HOT199(0x088F7364u, func_088F7364, Word);
 // HOT199(0x0891FE68u, func_0891FE68, Word);  // no comparable synthetic case yet
 HOT199(0x089274C8u, func_089274C8, Word);

@@ -197,28 +197,6 @@ void func_088390FC(Runtime &rt, AllegrexContext &ctx) { destroy_with_vtable(rt, 
 // --- 0x088E6F94: the same lookup, returning the signed halfword at +0x1C of what it found (0 when nothing) ------------------
 
 // --- 0x088F1CC0: two vtable words around a released reference at +8 -----------------------------------------------------------
-void func_088F1CC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 8u;
-        put(rt, self, 0x08CC3B48u);
-        call_set(rt, ctx, 0x088F1C98u, {self});
-        const u32 held = word(rt, self + 0xCu);
-        ctx.gpr[2] = held;
-        if (held != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, held)), {held, word(rt, self + 8u)});
-            put(rt, self + 0xCu, 0u);
-            put(rt, self + 8u, 0u);
-        }
-        put(rt, self, 0x08CBF518u);
-        ctx.gpr[2] = 0x08CBF518u;
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // --- 0x08909928: calls a sink for each of up to three members, the last one as a tail call ---------------------------------
 void func_08909928(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -252,26 +230,6 @@ void func_08909928(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x088ECF3C: flags an offset's byte as consumed and clears it -------------------------------------------------------------
 
 // --- 0x088EF034: releases two members, then the tail at +8 ---------------------------------------------------------------------
-void func_088EF034(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 8u;
-        call_set(rt, ctx, 0x08B344E0u, {self + 8u});
-        const u32 second = word(rt, self + 4u);
-        ctx.gpr[2] = second;
-        if (second != 0u) call_set(rt, ctx, 0x08B61FC0u, {second});
-        const u32 first = word(rt, self);
-        ctx.gpr[2] = first;
-        put(rt, self + 4u, 0u);
-        if (first != 0u) call_indirect(rt, ctx, word(rt, word(rt, first) + 4u), {first});
-        call_set(rt, ctx, 0x08B3457Cu, {self + 8u});
-    }
-    tail_call(ctx, 0x08B28DC4u, {self + 8u});
-}
-
 // --- 0x08947A30: a float member of the display list, by the object's type byte (returns in f0) --------------------------------
 void func_08947A30(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -570,8 +528,6 @@ NEW15(0x08B48CFCu, func_08B48CFC, Word);
 NEW15(0x08BAC354u, func_08BAC354, Word);
 NEW15(0x08C4B3C0u, func_08C4B3C0, Word);
 NEW15(0x088390FCu, func_088390FC, Word);
-NEW15(0x088EF034u, func_088EF034, Word);
-NEW15(0x088F1CC0u, func_088F1CC0, Word);
 NEW15(0x08909928u, func_08909928, Word);
 NEW15(0x08947A30u, func_08947A30, Float);
 NEW15(0x08AC0584u, func_08AC0584, Word);

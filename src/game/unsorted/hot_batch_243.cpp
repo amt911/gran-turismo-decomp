@@ -357,37 +357,6 @@ void func_08BA637C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     jump(ctx, 0x08B56940u);
 }
 void func_08BED6FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { G[9] = word(rt, G[4]); G[2] = 0xAAAAAAABu; G[3] = G[5] - G[9]; G[3] = sra(G[3], 4); { GuestFrame frame(ctx, 0x10u); { const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[3])) * static_cast<std::int32_t>(G[2]); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); } put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); G[17] = ctx.lo; put(rt, frame.at(8u), G[31]); G[8] = word(rt, G[4] + 4u); G[7] = word(rt, G[4] + 8u); G[16] = G[4]; if (G[8] != G[7] && G[5] == G[8]) { G[2] = G[8] + 0x30u; if (G[8] != 0u) { G[2] = word(rt, G[6] + 4u); ctx.fpr[0] = float_at(rt, G[6] + 0xCu); ctx.fpr[1] = float_at(rt, G[6] + 0x10u); G[3] = word(rt, G[6] + 8u); ctx.fpr[2] = float_at(rt, G[6] + 0x14u); ctx.fpr[3] = float_at(rt, G[6] + 0x18u); ctx.fpr[4] = float_at(rt, G[6] + 0x1Cu); put(rt, G[8] + 4u, G[2]); G[2] = 0x08CCDE00u; put(rt, G[8] + 8u, G[3]); put_float(rt, G[8] + 0xCu, ctx.fpr[0]); put_float(rt, G[8] + 0x10u, ctx.fpr[1]); put_float(rt, G[8] + 0x14u, ctx.fpr[2]); put_float(rt, G[8] + 0x18u, ctx.fpr[3]); put_float(rt, G[8] + 0x1Cu, ctx.fpr[4]); put(rt, G[8], G[2]); ctx.fpr[0] = float_at(rt, G[6] + 0x20u); put_float(rt, G[8] + 0x20u, ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[6] + 0x24u); put_float(rt, G[8] + 0x24u, ctx.fpr[1]); ctx.fpr[0] = float_at(rt, G[6] + 0x28u); put_float(rt, G[8] + 0x28u, ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[6] + 0x2Cu); put_float(rt, G[8] + 0x2Cu, ctx.fpr[1]); G[8] = word(rt, G[4] + 4u); G[9] = word(rt, G[4]); G[2] = G[8] + 0x30u; } put(rt, G[16] + 4u, G[2]); } else { call_here(rt, ctx, 0x08BED390u); G[9] = word(rt, G[16]); } G[2] = G[17] << 6; G[3] = G[17] << 4; G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); G[2] -= G[3]; G[2] = G[9] + G[2]; } } }
-// 0x08BEF6F4 (a0 = the object): stores the object's vtable (0x08CCE158), passes the list at +0xE4 and the list at +0xCC to 0x08BEEA84
-// (with the frame's temp as a2), and then calls 0x08A5BC54 on each list's begin and byte size when the begin is not null. Next it releases
-// the list at +0x30 with 0x08B60804 and 0x08B8542C unless it is the empty sentinel 0x08D74FD0, and returns the result of 0x0897D548(object).
-void func_08BEF6F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 list_e4 = object + 0xE4u;
-    const u32 list_cc = object + 0xCCu;
-    ctx.gpr[16] = list_e4;
-    ctx.gpr[17] = object;
-    ctx.gpr[18] = list_cc;
-    put(rt, object, 0x08CCE158u);
-    call_set(rt, ctx, 0x08BEEA84u, {word(rt, list_e4), word(rt, list_e4 + 4u), frame.at(2u)});
-    const u32 begin_e4 = word(rt, list_e4);
-    const u32 size_e4 = sra(word(rt, list_e4 + 8u) - begin_e4, 2) << 2;
-    if (begin_e4 != 0u) call_set(rt, ctx, 0x08A5BC54u, {begin_e4, size_e4, 4u});
-    call_set(rt, ctx, 0x08BEEA84u, {word(rt, list_cc), word(rt, list_cc + 4u), frame.at(1u)});
-    const u32 begin_cc = word(rt, list_cc);
-    const u32 size_cc = sra(word(rt, list_cc + 8u) - begin_cc, 2) << 2;
-    if (begin_cc != 0u) call_set(rt, ctx, 0x08A5BC54u, {begin_cc, size_cc, 4u});
-    const u32 owner = word(rt, object + 0x30u);
-    const u32 header = owner - 0xCu;
-    ctx.gpr[16] = header;
-    if (header != 0x08D74FD0u) {
-        const u32 released = call_set(rt, ctx, 0x08B60804u, {owner - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(released) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    ctx.gpr[4] = object;
-    call_here(rt, ctx, 0x0897D548u);
-}
 // 0x08C57470 (a0 = the stream object; v0 = the byte read, or -1): clears the object's word +4 and lets 0x08C55FDC(sp, object, 1) read a
 // byte: when it is nonzero (the byte at sp) the stream at object + word(-0xC) + 0x78 gives the next byte — from its buffer at +8 when that is
 // below +0xC, else through its virtual +0x28 — which goes to s1; a byte of -1 leaves the flags at 2, any other byte sets the object's word
@@ -451,5 +420,4 @@ HOT243(0x08BCBDF4u, func_08BCBDF4, Word);
 // HOT243(0x08BE81A0u, func_08BE81A0, Word);  // no comparable synthetic case yet
 HOT243(0x08BA637Cu, func_08BA637C, Word);
 // HOT243(0x08BED6FCu, func_08BED6FC, Word);  // no comparable synthetic case yet
-HOT243(0x08BEF6F4u, func_08BEF6F4, Word);
 HOT243(0x08C57470u, func_08C57470, Word);

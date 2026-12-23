@@ -309,29 +309,6 @@ void destroy_list_nodes(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08C0E814 (a0 = first element, a1 = end, a2 = an element to skip): every 12-byte element of [a0, a1) except a2 goes to
-// 0x08C0E654(element, a2); v0 = the end of the walk. An a0 already at a1 returns the caller's v0 untouched (the asm's early
-// exit writes no v0).
-void func_08C0E814(Runtime &rt, AllegrexContext &ctx) {
-    u32 current = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 skip = ctx.gpr[6];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = end;
-    ctx.gpr[17] = skip;
-    ctx.gpr[16] = current;
-    if (current == end) return;
-    for (;;) {
-        if (current != skip) call(rt, ctx, 0x08C0E654u, {current, skip});
-        const u32 next = current + 0xCu;
-        ctx.gpr[2] = next;   // `addiu v0, s0, 0xC`
-        ctx.gpr[16] = next;  // the `bne` delay slot: `addu s0, v0, zero`
-        if (next == end) break;
-        current = next;
-    }
-}
-
 // 0x08C30DAC (a0 = first source word, a1 = end, a2 = destination or 0): each source word goes to 0x08B88F44(destination, word)
 // and the destination advances by four regardless; v0 = a2 + 4 * words.
 
@@ -476,4 +453,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p45::name, gt::ReturnKind::kind)
-NEW13(0x08C0E814u, func_08C0E814, Word);

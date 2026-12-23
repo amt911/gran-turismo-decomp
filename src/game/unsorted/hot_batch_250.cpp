@@ -105,54 +105,6 @@ void func_08BD32F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x238, three 0x2C-byte entries each, each called through its first word with the entry address), stamps the 0x08CC6130 slot words
 // and calls 08925F98, then tail-jumps to 08B64654 with a0 = the object.
 void func_08BDD558(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CC5FC0u; put(rt, frame.at(0x10u), G[20]); G[20] = G[4] + 0x264u; put(rt, frame.at(0u), G[16]); G[16] = G[4]; put(rt, frame.at(0x14u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(8u), G[18]); put(rt, frame.at(4u), G[17]); put(rt, G[4], G[2]); if (G[20] != 0u) { G[17] = G[4] + 0x2E8u; G[2] = G[16] + 0x1E0u; if (G[20] == G[17]) goto second; G[18] = G[4] + 0x2BCu; G[19] = 3u; G[2] = word(rt, G[18]); for (;;) { G[17] -= 0x2Cu; G[19] -= 1u; G[3] = word(rt, G[2]); G[4] = G[17]; G[18] -= 0x2Cu; call_here(rt, ctx, G[3]); if (G[19] == 0u) break; G[2] = word(rt, G[18]); } } G[2] = G[16] + 0x1E0u; second: if (G[2] != 0u) { G[17] = G[20]; if (G[2] != G[20]) { G[18] = G[16] + 0x238u; G[19] = 3u; G[2] = word(rt, G[18]); for (;;) { G[17] -= 0x2Cu; G[19] -= 1u; G[3] = word(rt, G[2]); G[4] = G[17]; G[18] -= 0x2Cu; call_here(rt, ctx, G[3]); if (G[19] == 0u) break; G[2] = word(rt, G[18]); } } } G[2] = 0x08CC6130u; G[4] = G[16]; put(rt, G[16] + 0x10u, G[2]); put(rt, G[16] + 0x1A0u, G[2]); put(rt, G[16] + 0x174u, G[2]); put(rt, G[16] + 0x144u, G[2]); put(rt, G[16] + 0x118u, G[2]); put(rt, G[16] + 0xECu, G[2]); put(rt, G[16] + 0xC0u, G[2]); put(rt, G[16] + 0x94u, G[2]); put(rt, G[16] + 0x68u, G[2]); put(rt, G[16] + 0x3Cu, G[2]); call_here(rt, ctx, 0x08925F98u); G[4] = G[16]; G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } jump(ctx, 0x08B64654u); } }
-// Picks the best-fitting record of the list at a0+8 (the link is the word at +0xC for a smaller key, +8 for a larger one; the key is
-// the record's word at +0x10 compared through 08B36170 against the record at a1). Returns the chosen node, or a0+4 (the list head)
-// when no node fits.
-void func_08C00EB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {31u, 0x2Cu}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    const u32 pair = ctx.gpr[5];
-    const u32 head = ctx.gpr[4] + 4u;
-    u32 node = word(rt, ctx.gpr[4] + 8u);
-    u32 best = head;
-    if (node != 0u) {
-        const u32 ref = word(rt, pair);
-        for (;;) {
-            const u32 target = word(rt, node + 0x10u);
-            const u32 a = word(rt, target - 0xCu);
-            const u32 b = word(rt, ref - 0xCu);
-            ctx.gpr[4] = target;
-            ctx.gpr[5] = ref;
-            ctx.gpr[6] = b < a ? b : a;
-            call_here(rt, ctx, 0x08B36170u);
-            u32 diff = a - b;
-            if (ctx.gpr[2] != 0u) diff = ctx.gpr[2];
-            const u32 current = node;
-            if (static_cast<std::int32_t>(diff) < 0) {
-                node = word(rt, current + 0xCu);
-            } else {
-                best = current;
-                node = word(rt, current + 8u);
-            }
-            if (node == 0u) break;
-        }
-    }
-    u32 result = head;
-    if (best != head) {
-        const u32 ref = word(rt, pair);
-        const u32 target = word(rt, best + 0x10u);
-        const u32 c = word(rt, ref - 0xCu);
-        const u32 d = word(rt, target - 0xCu);
-        ctx.gpr[4] = ref;
-        ctx.gpr[5] = target;
-        ctx.gpr[6] = d < c ? d : c;
-        call_here(rt, ctx, 0x08B36170u);
-        u32 diff = c - d;
-        if (ctx.gpr[2] != 0u) diff = ctx.gpr[2];
-        result = static_cast<std::int32_t>(diff) >= 0 ? best : head;
-    }
-    ctx.gpr[2] = result;
-}
 // Two-step virtual dispatch: 08A76ABC fills a temporary (sp+8) from the object's arguments; the first callee comes from the table at
 // the object's +0x14 word (or through the pointer at *a2 + (+0x18 >> 1) when +0x18 is odd), the second from +0x1C (the same odd rule on +0x20).
 // The temporary and the result slot (sp+4) are then released through 08BF7C60, 08A5BAD8 and 08A5B9EC.
@@ -195,7 +147,6 @@ void func_088569CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT250(0x08B5DF40u, func_08B5DF40, Word);  // no comparable synthetic case yet
 // HOT250(0x08BD32F8u, func_08BD32F8, Word);  // no comparable synthetic case yet
 // HOT250(0x08BDD558u, func_08BDD558, Word);  // no comparable synthetic case yet
-HOT250(0x08C00EB8u, func_08C00EB8, Word);
 // HOT250(0x08C268C0u, func_08C268C0, Word);  // no comparable synthetic case yet
 // HOT250(0x08C10A58u, func_08C10A58, Word);  // no comparable synthetic case yet
 // HOT250(0x08C794CCu, func_08C794CC, Word);  // no comparable synthetic case yet

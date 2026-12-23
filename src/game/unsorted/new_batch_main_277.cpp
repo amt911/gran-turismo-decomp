@@ -84,51 +84,6 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 
 
 // --- singletons ----------------------------------------------------------------------------------------------------
-// 0x088F9B68 (a0 = a fresh record, a1 = the owner): stores the two vtables 0x08CC3F38 (at +0) and 0x08CC3F68 (at
-// word(a0 + 8)), allocates 0x4C bytes (0x08B62344) as the sub-record: its vtables 0x08CC3F68 / 0x08CC3FA0 / 0x08CC3FBC,
-// words +8..+0x10 and byte +0x14 cleared, nine words from +0x1C zeroed and 0x08B1C2BC(+0x40) run; the sub-record goes to
-// word(a0 + 8). The lazily initialised global object at 0x08D76148 (guard struct 0x08D76138, 0x08B6441C / 0x08B64494)
-// becomes its vtable 0x08CC4060, that address goes to a0 + 0xC and a1 to word(*(a0 + 8) + 0x10). v0 = the sub-record.
-void func_088F9B68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    constexpr u32 kGuard = 0x08D76138u;
-    constexpr u32 kGlobal = 0x08D76148u;
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 pointer = self + 8u;  // s1
-    ctx.gpr[19] = owner;            // s3 = a1
-    ctx.gpr[17] = pointer;
-    put(rt, self, 0x08CC3F38u);
-    put(rt, self + 4u, 0u);  // the allocation call's delay slot
-    const u32 record = call_value(rt, ctx, 0x08B62344u, {0x4Cu});
-    ctx.gpr[16] = record;    // s0
-    put(rt, record, 0x08CC3F68u);
-    put(rt, record + 4u, 0x08CC3FA0u);
-    put(rt, record + 0x18u, 0x08CC3FBCu);
-    put(rt, record + 8u, 0u);
-    put(rt, record + 0xCu, 0u);
-    put(rt, record + 0x10u, 0u);
-    put8(rt, record + 0x14u, 0u);
-    for (u32 index = 0u, at = record + 0x1Cu; index < 3u; ++index, at += 0xCu) {
-        put(rt, at, 0u);
-        put(rt, at + 4u, 0u);
-        put(rt, at + 8u, 0u);
-    }
-    call(rt, ctx, 0x08B1C2BCu, {record + 0x40u});
-    put(rt, pointer, record);
-    if (rt.memory().load8(kGuard) == 0u) {
-        if (call_value(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
-            put(rt, kGlobal, 0x08CC4060u);
-            call(rt, ctx, 0x08B64494u, {kGuard});
-        }
-    }
-    const u32 sub_record = word(rt, pointer);  // reloaded after the guard calls
-    put(rt, self + 0xCu, kGlobal);
-    put(rt, sub_record + 0x10u, owner);
-    ctx.gpr[2] = sub_record;
-}
-
 // 0x08BA9388 (a0 = first slot, a1 = end, a2 = source): assigns the source's 8-byte shared slot (a raw word, then the
 // counted pointer at +4, whose count at +4 rises) to every slot of [a0, a1); each replaced pointer's count at +4 falls
 // and, at zero, the object's virtual +8 runs and its count at +8 falls the same way (virtual +0xC at zero). The counts
@@ -160,7 +115,6 @@ void func_088F9B68(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193::name, gt::ReturnKind::kind)
-MAIN193(0x088F9B68u, func_088F9B68, Word);
 
 // ---- from main-session batch 194 (draft 0d224fe789c588ee2df3a3290f85f447c6a76090) ----
 // New batch main 194: functions no `src/` file registered (some drafted once as register-level bodies in an earlier

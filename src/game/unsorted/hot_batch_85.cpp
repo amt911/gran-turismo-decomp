@@ -326,35 +326,6 @@ void func_08C40554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (true);
 }
 
-// func_08BF933C(this, begin, end): this[0] = (end - begin) >> 3 (the number of 8-byte items), this[4] = 0, this[8] = 0; func_08BF9270(count, 0) answers a pair (v0, v1) that is stored as this[4] and this[8]
-// (v0 = this[8], v1 = this[4]); when v1 > 0 the tail call func_08BF930C(v0, v1, begin, this) copies the items; otherwise it leaves with v0 / v1 of the first call.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): v1 <= 0 (the `blez` to 08BF93B4: returns v0 / v1 of func_08BF9270 without the tail call); every compared call has v1 > 0.
-void func_08BF933C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], begin = ctx.gpr[5];
-    const std::uint32_t count = static_cast<std::uint32_t>(signed_of(ctx.gpr[6] - begin) >> 3);
-    std::uint32_t first, second;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        ctx.gpr[6] = count;
-        ctx.gpr[4] = count;
-        ctx.gpr[5] = 0u;
-        put(rt, self, count);
-        put(rt, self + 4u, 0u);
-        put(rt, self + 8u, 0u);
-        const GuestResult result = call_keep(rt, ctx, 0x08BF9270u, {count, 0u}, {});
-        first = result.v0;
-        second = result.v1;
-        put(rt, self + 4u, second);
-        put(rt, self + 8u, first);
-        ctx.gpr[4] = first;
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = begin;
-        ctx.gpr[7] = self;
-        if (signed_of(second) <= 0) return;
-    }
-    tail_call(ctx, 0x08BF930Cu, {first, second, begin, self});
-}
-
 // func_088744FC(this) and func_08884420(this): the same shape: func_0887E1E0(this), this[0] = the vtable; a block (func_08B62344(SIZE)) is initialised by func_08874338 / func_08884314 and stored at this[0xC]; a
 // function-local static (guard byte, object) is built on first use: when the guard byte is 0 and func_08B6441C(guard) lets this caller build it, the static gets its vtable and func_08B64494(guard) releases
 // the guard; this[0x10] = the static's address. func_08884420 then tail-calls func_088824F8(this, 0).
@@ -699,35 +670,6 @@ void func_088A6494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lo
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08C203C8(this, a1, a2): three temporaries on the stack: func_08A76ABC(tmp0, a2), func_08BF7C60(tmp1, tmp0), func_08A758BC(tmp2, a1, this, tmp1), func_08A7C5C8(this, tmp2), and the destructors
-// func_08A5B9EC(tmp2), func_08A5B9EC(tmp1), func_08A5B9EC(tmp0). v0 = the last call's.
-// Branches the routes do not take: none (a straight line).
-void func_08C203C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t tmp0 = frame.at(0u), tmp1 = frame.at(4u), tmp2 = frame.at(8u);
-    ctx.gpr[4] = tmp0;
-    ctx.gpr[5] = a2;
-    (void)call_keep(rt, ctx, 0x08A76ABCu, {tmp0, a2});
-    ctx.gpr[4] = tmp1;
-    ctx.gpr[5] = tmp0;
-    (void)call_keep(rt, ctx, 0x08BF7C60u, {tmp1, tmp0});
-    ctx.gpr[6] = self;
-    ctx.gpr[7] = tmp1;
-    ctx.gpr[5] = a1;
-    ctx.gpr[4] = tmp2;
-    (void)call_keep(rt, ctx, 0x08A758BCu, {tmp2, a1, self, tmp1});
-    ctx.gpr[5] = tmp2;
-    ctx.gpr[4] = self;
-    (void)call_keep(rt, ctx, 0x08A7C5C8u, {self, tmp2});
-    ctx.gpr[4] = tmp2;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {tmp2});
-    ctx.gpr[4] = tmp1;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {tmp1});
-    ctx.gpr[4] = tmp0;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {tmp0});
-}
-
 // func_08B7DCA4(a0, a1): a tail call of func_08B7DCE4(a0, a1, func_08B796C4() + 0x5C, 1). (The code after its `j` is another entry point of the same blob.)
 // Branches the routes do not take: none (a straight line).
 void func_08B7DCA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -862,7 +804,6 @@ HOT85(0x08936268u, func_08936268, Word);
 // Not registered: every compared case swaps two empty trees (no memory changed).
 // HOT85(0x08C1CE44u, func_08C1CE44, Word);
 HOT85(0x08C40554u, func_08C40554, Word);
-HOT85(0x08BF933Cu, func_08BF933C, DoubleWord);
 HOT85(0x088744FCu, func_088744FC, Word);
 HOT85(0x08884420u, func_08884420, Word);
 HOT85(0x08AD07B8u, func_08AD07B8, Word);
@@ -889,7 +830,6 @@ HOT85(0x088A6508u, func_088A6508, Word);
 HOT85(0x088A6494u, func_088A6494, Word);
 // Not registered: every compared call had an empty list (the loop that tests, unlinks and frees nodes never ran).
 // HOT85(0x08BEE82Cu, func_08BEE82C, Word);
-HOT85(0x08C203C8u, func_08C203C8, Word);
 HOT85(0x08B7DCA4u, func_08B7DCA4, Word);
 // Not registered: its one call per route is not comparable (import stub 0x08C7A900, ModuleMgrForUser).
 // HOT85(0x08A4D508u, func_08A4D508, Word);

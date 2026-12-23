@@ -1973,24 +1973,6 @@ void func_08C1EB1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08A5B9ECu, {self + 4u});
 }
-// Tail-calls the method at +0x120 of the vtable of the object at self+0x14. When that slot is null, 08A5BB7C is called first (with 0x08C97DC4); the null object is then read as it is in the original.
-// Sets the vtable at self to 0x08CB8400, calls 08A5B9EC on self+0x38, then sets the vtable to 0x08CB7440 and tail-calls 08A7D4E4 with self.
-// Copies the word at +0x10 of the object in a1 into this object's slot at +0x100, after 089641C4 on the slot, unless a1 is that slot.
-// Calls 0890AFC0 on the argument when it is non-null, then tail-calls 08B64654 with it; returns at once when it is null.
-// Sets the vtable at self to 0x08CBFF08, calls 0887C8E8 on self+4, then sets the vtable to 0x08CD7118 and tail-calls 08B64654 with self.
-// Sets the vtable at self to 0x08CC2020, calls 088978B4 on self+0x20, then sets the vtable to 0x08CC3E60 and tail-calls 08B64654 with self.
-// Calls 088F40CC on the argument when it is non-null, then tail-calls 08B64654 with it; returns at once when it is null.
-// Allocates 0x10 bytes (08B62344, returned in v0) and fills them: vtable 0x08CC5190, then the words at self+8 and self+0xC.
-// Allocates 0x10 bytes (08B62344, returned in v0) and fills them: vtable 0x08CC5148, then the words at self+8 and self+0xC.
-// Calls 08BBD250 on a stack slot, then 08BCE37C on the word at self and the slot, then 08B18A98 on the slot; returns the result of 08BCE37C.
-// Calls 08910D2C on the argument when it is non-null, then tail-calls 08B64654 with it; returns at once when it is null.
-// Calls 08916AB8 on the object at +0xC when it is non-null, then tail-calls 08B64654 with it; returns at once when it is null.
-// Copies the word at +0x10 of the object in a1 into this object's slot at +0x140, after 089641C4 on the slot, unless a1 is that slot.
-// Sets the vtable at self to 0x08CC9628, calls 08A5B930 on the object at +0x24 when it is non-null, then tail-calls 08965A3C with self.
-// Calls 08A24B9C on the argument when it is non-null, then tail-calls 08B64654 with it; returns at once when it is null.
-// Calls 08C1A47C with the float argument f12 and a2 = 1, then stores that float at self+0x18 and sets the vtable to 0x08CD1DD0. f20 is kept as the caller had it.
-// Calls 08C1A4FC on the object with a2 = 1, then stores the low byte of a2 at self+0x18 and sets the vtable to 0x08CD1DE8.
-void func_08C211D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[5]; G[2] = word(rt, G[4] + 8u); G[4] = frame.at(0u); G[5] = G[2]; call_here(rt, ctx, 0x08A5FA8Cu); G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A61584u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
 void func_08C21258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[5]; G[6] = word(rt, G[4] + 8u); G[7] = word(rt, G[4] + 0xCu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A8B098u); G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A61584u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
 // Stores 0x08CD4168 at the object, calls 0x08A5B9EC on object+8, then stores 0x08CD1F30 at the object and
 // tail-calls 0x08A5B9EC on object+4.
@@ -2466,7 +2448,6 @@ HOT182(0x08C1A4B8u, func_08C1A4B8, Word);
 HOT182(0x08C1A538u, func_08C1A538, Word);
 HOT182(0x08C1DD08u, func_08C1DD08, Word);
 HOT182(0x08C1EB1Cu, func_08C1EB1C, Word);
-HOT182(0x08C211D0u, func_08C211D0, Word);
 // HOT182(0x08C21258u, func_08C21258, Word);  // no comparable synthetic case yet
 HOT182(0x08C28558u, func_08C28558, Word);
 HOT182(0x08C29860u, func_08C29860, Word);

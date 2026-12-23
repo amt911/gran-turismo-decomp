@@ -245,19 +245,6 @@ void func_088D6958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (found != 0u) value = byte_at(rt, found + 0xCu);
     ctx.gpr[2] = value;
 }
-// 0x088E4B08: store a1..t1 into the five words at +0xB0..+0xC0 of the object at word(self), re-reading the
-// pointer for each store as the asm does.
-void func_088E4B08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    put(rt, word(rt, self) + 0xB0u, ctx.gpr[5]);
-    put(rt, word(rt, self) + 0xB4u, ctx.gpr[6]);
-    put(rt, word(rt, self) + 0xB8u, ctx.gpr[7]);
-    put(rt, word(rt, self) + 0xBCu, ctx.gpr[8]);
-    const u32 object = word(rt, self);
-    put(rt, object + 0xC0u, ctx.gpr[9]);
-    ctx.gpr[2] = object;
-    ctx.gpr[3] = object;
-}
 // 0x088E84B8: store a2/a3 at self + 0x2D8/+0x2DC; when the object at self + 0x2E4 exists and self + 0x1C is
 // clear, store them there too (at +0x18/+0x1C).
 void func_088E84B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -728,7 +715,6 @@ HOT175(0x088D0590u, func_088D0590, Word);
 HOT175(0x088D097Cu, func_088D097C, Word);
 HOT175(0x088D2674u, func_088D2674, Word);
 HOT175(0x088D6958u, func_088D6958, Word);
-HOT175(0x088E4B08u, func_088E4B08, Word);
 HOT175(0x088E84B8u, func_088E84B8, Word);
 HOT175(0x088EB35Cu, func_088EB35C, Word);
 HOT175(0x088ECA54u, func_088ECA54, Word);

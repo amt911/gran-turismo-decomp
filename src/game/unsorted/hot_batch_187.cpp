@@ -1390,28 +1390,6 @@ void func_08BF0FB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[8] = index;
 }
 void func_08C1FF18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = word(rt, G[5]); G[17] = G[4]; G[4] = 0x08CB0284u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, G[16]); G[5] = word(rt, G[2] + 0x58u); G[4] = G[16]; call_here(rt, ctx, G[5]); put(rt, G[17] + 0x18u, G[2]); put(rt, G[17] + 0x1Cu, G[3]); } G[16] = s0; G[17] = s1; }
-// 0x08C281AC(a0 = object): stores the vtable 0x08CD4108 at [a0], calls 0x08C00860(a0+0xC, word at a0+0x14) and 0x08A5B9EC(a0+8),
-// stores the vtable 0x08CD1F30 and calls 0x08A5B9EC(a0+4); tail-calls 0x08B64654 with a0 = the object.
-void func_08C281AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        ctx.gpr[2] = 0x08CD4108u;
-        put(rt, self, ctx.gpr[2]);
-        ctx.gpr[4] = self + 0xCu;
-        ctx.gpr[5] = word(rt, ctx.gpr[4] + 8u);
-        call_here(rt, ctx, 0x08C00860u);
-        ctx.gpr[4] = self + 8u;
-        call_here(rt, ctx, 0x08A5B9ECu);
-        ctx.gpr[2] = 0x08CD1F30u;
-        put(rt, self, ctx.gpr[2]);
-        ctx.gpr[4] = self + 4u;
-        call_here(rt, ctx, 0x08A5B9ECu);
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08B64654u);
-}
 void func_08C37CC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = word(rt, G[4] + 0x1Cu); { GuestFrame frame(ctx, 0x20u); G[6] = 0u; G[9] = 3u; G[8] = 4u; do { G[2] = G[9] - G[6]; if (G[7] == 0u) G[2] = G[6]; G[2] <<= 3; G[3] = G[6] + frame.at(0u); G[2] = G[5] >> (G[2] & 31u); G[6] += 1u; store8(G[3], G[2]); } while (G[6] != G[8]); G[3] = word(rt, G[4]); G[5] = frame.at(0u); G[2] = word(rt, G[3] + 0x108u); G[6] = 4u; call_here(rt, ctx, G[2]); } }
 // Fills the 0x18-byte records from a0 up to a1 (exclusive) with the six words at a2 (the same block in every record).
 // Does nothing when a0 == a1. v1 = the block's first word, v0 = its last (sixth) word, as last read.
@@ -1659,7 +1637,6 @@ HOT187(0x08BD2E04u, func_08BD2E04, Word);
 HOT187(0x08BD2E5Cu, func_08BD2E5C, Word);
 HOT187(0x08BF0FB4u, func_08BF0FB4, Word);
 // HOT187(0x08C1FF18u, func_08C1FF18, Word);  // no comparable synthetic case yet
-HOT187(0x08C281ACu, func_08C281AC, Word);
 // HOT187(0x08C37CC0u, func_08C37CC0, Word);  // no comparable synthetic case yet
 HOT187(0x08C4AF5Cu, func_08C4AF5C, Word);
 // HOT187(0x08C4B078u, func_08C4B078, Word);  // no comparable synthetic case yet

@@ -32426,42 +32426,6 @@ void func_089F3610(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_088E8EB0(this, a, b, c, d): when shown (+0x2B4) with an object (+0xC) — remembered in +0x2B5 — and b
-// set and the object enabled (+0x10): the object's virtual +0x30(0), its virtual +0xD8 when func_088E85E8
-// holds, func_088E8DE0(this, a, b, c, d); with the display (+0x2E4) in mode 1 (+0x1C), the flags +0x17 /
-// +0x16 follow its +0x35 / +0x34 (the object's virtuals +0x5C / +0x60, +0x68 / +0x6C on a change); then
-// func_088E8D1C and +0x2B5 = +0x2B4.
-void func_088E8EB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t a = ctx.gpr[5], b = ctx.gpr[6], c = ctx.gpr[7], d = ctx.gpr[8];
-    const bool live = rt.memory().load8(self + 692u) != 0u && word(rt, self + 12u) != 0u;
-    rt.memory().store8(self + 693u, live ? 1u : 0u);
-    if (!live || b == 0u) return;
-    const std::uint32_t object = word(rt, self + 12u);
-    if (object == 0u || rt.memory().load8(self + 16u) == 0u) return;
-    GuestFrame frame(ctx, 0x20u);
-    (void)gt::game::hot::call_indirect(rt, ctx, method_of(rt, object, 48u), {object, 0u});
-    if (call_guest(rt, ctx, 0x088E85E8u, {self}) != 0u) {
-        const std::uint32_t again = word(rt, self + 12u);
-        (void)gt::game::hot::call_indirect(rt, ctx, method_of(rt, again, 216u), {again});
-    }
-    (void)call_guest(rt, ctx, 0x088E8DE0u, {self, a, b, c, d});
-    const auto follow = [&](std::uint32_t flag, std::uint32_t source, std::uint32_t on, std::uint32_t off) {
-        const auto wanted = static_cast<std::int32_t>(static_cast<std::int8_t>(rt.memory().load8(word(rt, self + 740u) + source)));
-        if (static_cast<std::int32_t>(rt.memory().load8(self + flag)) == wanted) return;
-        const bool set = wanted != 0;
-        rt.memory().store8(self + flag, set ? 1u : 0u);
-        const std::uint32_t target = word(rt, self + 12u);
-        (void)gt::game::hot::call_indirect(rt, ctx, method_of(rt, target, set ? on : off), {target});
-    };
-    if (word(rt, self + 740u) != 0u && word(rt, self + 28u) == 1u) {
-        follow(23u, 53u, 92u, 96u);
-        follow(22u, 52u, 104u, 108u);
-    }
-    (void)call_guest(rt, ctx, 0x088E8D1Cu, {self});
-    rt.memory().store8(self + 693u, rt.memory().load8(self + 692u));
-}
-
 // func_08A09F84(this, const source *other): func_0896E9F4(this, other); with other, its lists +0xE8 / +0xF4
 // (func_08BEF574) and +0x100 (func_08C12E58) when flagged (0x20 of +0x1A0), the list +0x10C
 // (func_089FB570), the floats +0x11C / +0x120 / +0x150..+0x158, the three colour blocks +0x130 / +0x160 /
@@ -33035,7 +32999,6 @@ void func_089E81CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089F3610u, gt::game::func_089F3610, gt::ReturnKind::Void);
-GT_DECOMP(0x088E8EB0u, gt::game::func_088E8EB0, gt::ReturnKind::Void);
 GT_DECOMP(0x08A09F84u, gt::game::func_08A09F84, gt::ReturnKind::Void);
 GT_DECOMP(0x089BC2CCu, gt::game::func_089BC2CC, gt::ReturnKind::Void);
 GT_DECOMP(0x089BC460u, gt::game::func_089BC460, gt::ReturnKind::Void);
@@ -41243,15 +41206,6 @@ void func_08AF8214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08AF80BCu, {self, 1u, x});
 }
 
-// func_088F553C(this, a, b, c): func_088F4AB8(...), then func_088F4C70(this, a, b, c) (tail call).
-void func_088F553C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        (void)call_guest(rt, ctx, 0x088F4AB8u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]});
-    }
-    tail_call(ctx, 0x088F4C70u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[8]});
-}
-
 // func_08968A40(this): when the virtual +0x19C(this) is non-zero: func_08968A40(child) and child = func_08968A38(child) down the chain from +0xF4.
 void func_08968A40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -41546,7 +41500,6 @@ GT_DECOMP(0x08894848u, gt::game::func_08894848, gt::ReturnKind::Void);
 GT_DECOMP(0x08A6864Cu, gt::game::func_08A6864C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A67810u, gt::game::func_08A67810, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8214u, gt::game::func_08AF8214, gt::ReturnKind::Void);
-GT_DECOMP(0x088F553Cu, gt::game::func_088F553C, gt::ReturnKind::Void);
 GT_DECOMP(0x08968A40u, gt::game::func_08968A40, gt::ReturnKind::Void);
 GT_DECOMP(0x089BD608u, gt::game::func_089BD608, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2C958u, gt::game::func_08B2C958, gt::ReturnKind::Void);

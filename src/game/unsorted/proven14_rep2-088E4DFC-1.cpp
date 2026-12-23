@@ -399,37 +399,6 @@ void key_lookup(Runtime &rt, AllegrexContext &ctx) {
 // unaligned and through plain words otherwise, then 0x08894020 - which just answers 0x30, so v0 = a1 + 0x30. The two words the
 // copy leaves in a0 and a1 are what the call passes on.
 
-// 0x088E4DFC (a0 = a holder, a1 = out words, a2 = a two-word out record, a3 = an out half, t0 = sixteen out words): copy the
-// record at holder[0]+0x178 - its +0x178 half, +0x17A half, the two words at +0x180/+0x184 and the sixteen words from +0x188 -
-// under the lock at +0x1C8. v0 = (word(a1) + 1) != 0.
-void func_088E4DFC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 holder = ctx.gpr[4];
-    const u32 first_out = ctx.gpr[5];
-    const u32 pair_out = ctx.gpr[6];
-    const u32 half_out = ctx.gpr[7];
-    const u32 words_out = ctx.gpr[8];
-    const u32 object = word(rt, holder);
-    call(rt, ctx, 0x08B344E0u, {object + 0x1C8u});
-    const u32 record = object + 0x178u;
-    put(rt, first_out, sext16(load16(rt, record)));
-    const u32 pair_low = word(rt, record + 8u);
-    const u32 pair_high = word(rt, record + 0xCu);  // both loaded before either store (the outputs may alias the record)
-    put(rt, pair_out, pair_low);
-    put(rt, pair_out + 4u, pair_high);
-    put(rt, half_out, sext16(load16(rt, record + 2u)));
-    u32 last_word = 0u;
-    for (u32 index = 0; index != 0x10u; ++index) {
-        last_word = word(rt, record + 0x10u + index * 4u);
-        put(rt, words_out + index * 4u, last_word);
-    }
-    const u32 lock = word(rt, holder) + 0x1C8u;
-    ctx.gpr[2] = last_word;
-    ctx.gpr[3] = pair_high;
-    callf(rt, ctx, 0x08B3457Cu, {lock, record + 0x40u, 0x10u, 0x10u}, {});
-    ctx.gpr[2] = (word(rt, first_out) + 1u) != 0u ? 1u : 0u;
-}
-
 // 0x088E58DC (a0 = a pair of object slots): 0x08B0979C, 0x08B09908 on its answer, then for each of the two objects
 // (a0[0], a0[1]): when it exists and is not marked at +0x521 and its virtual at +8 answers non-zero, 0x088ED560(object),
 // 0x088ED6F4(object, 0) and mark +0x521 = 1, +0x50C = 1. A missing object skips it; a marked one or a failing virtual goes to
@@ -494,4 +463,3 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p14::name, gt::ReturnKind::kind)
-NEW15(0x088E4DFCu, func_088E4DFC, Word);

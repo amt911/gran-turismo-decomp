@@ -214,59 +214,6 @@ void func_08B7B0CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     give(0xFFFFFFFFu);
 }
-// 0x08BFA134 (a0 = first, a1 = middle, a2 = last, a3 = len1, t0 = len2, t1 = buffer, t2 = buffer size; elements are 8 bytes): std::__rotate_adaptive.
-// With the shorter second half fitting the buffer (len2 < len1, size >= len2) it is parked in the buffer, the first half moved up to `last`
-// and the parked half put at `first`; with the first half fitting (len1 <= size) it is parked, the second half moved down and the parked half
-// put at the end; otherwise the elements are rotated in place (0x08BF95F0). v0 = the new position of the old first element.
-void func_08BFA134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4], middle = ctx.gpr[5], last = ctx.gpr[6];
-    const s32 len1 = static_cast<s32>(ctx.gpr[7]), len2 = static_cast<s32>(ctx.gpr[8]);
-    const u32 buffer = ctx.gpr[9];
-    const s32 buffer_size = static_cast<s32>(ctx.gpr[10]);
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    ctx.gpr[11] = last;
-    ctx.gpr[18] = first;
-    ctx.gpr[17] = last;
-    ctx.gpr[16] = middle;
-    auto element_copy = [&](u32 from, u32 to) {
-        const u32 low = word(rt, from), high = word(rt, from + 4u);
-        put(rt, to, low);
-        put(rt, to + 4u, high);
-    };
-    // Moves `count` elements up from `from` to `to`; returns the end of the destination.
-    auto copy_up = [&](u32 from, u32 to, s32 count) {
-        for (s32 i = 0; i < count; ++i, from += 8u, to += 8u) element_copy(from, to);
-        return to;
-    };
-    // Moves `count` elements ending at `from_end` to end at `to_end`, last one first; returns the start of the destination.
-    auto copy_down = [&](u32 from_end, u32 to_end, s32 count) {
-        for (s32 i = 0; i < count; ++i) {
-            from_end -= 8u;
-            to_end -= 8u;
-            element_copy(from_end, to_end);
-        }
-        return to_end;
-    };
-    const bool second_parks = len2 < len1 && !(buffer_size < len2);
-    const bool first_parks = !second_parks && !(buffer_size < len1);
-    if (second_parks) {
-        const u32 buffer_end = copy_up(middle, buffer, static_cast<s32>(last - middle) >> 3);
-        copy_down(middle, last, static_cast<s32>(middle - first) >> 3);
-        const u32 end = copy_up(buffer, first, static_cast<s32>(buffer_end - buffer) >> 3);
-        ctx.gpr[2] = end;
-        return;
-    }
-    if (first_parks) {
-        const u32 buffer_end = copy_up(first, buffer, static_cast<s32>(middle - first) >> 3);
-        copy_up(middle, first, static_cast<s32>(last - middle) >> 3);
-        const u32 start = copy_down(buffer_end, last, static_cast<s32>(buffer_end - buffer) >> 3);
-        ctx.gpr[2] = start;
-        return;
-    }
-    call_set(rt, ctx, 0x08BF95F0u, {first, middle, last});
-    ctx.gpr[2] = first + ((last - middle) & ~0x7u);
-}
 // 0x08B5C7D0 (a0, a1 = two string records, each starting with a data pointer): compares them and answers 1 when they
 // are equal, 0 when not. Equal data pointers answer 1 at once; otherwise the blocks behind the data pointers (+0x10) are
 // compared, a null one answering 0, and their first strings with 0x08B35FD8. When both have no second string they are
@@ -520,7 +467,6 @@ void func_088E44BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT333(0x089CDDF8u, func_089CDDF8, Word);  // no comparable synthetic case yet
 // HOT333(0x08B122C4u, func_08B122C4, Word);  // no comparable synthetic case yet
 HOT333(0x08B7B0CCu, func_08B7B0CC, Word);
-HOT333(0x08BFA134u, func_08BFA134, Word);
 HOT333(0x08B5C7D0u, func_08B5C7D0, Word);
 HOT333(0x08AEAB24u, func_08AEAB24, Word);
 HOT333(0x08B6E74Cu, func_08B6E74C, Word);

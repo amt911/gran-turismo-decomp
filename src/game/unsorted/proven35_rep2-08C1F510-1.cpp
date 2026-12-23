@@ -308,30 +308,6 @@ void destroy_list_nodes(Runtime &rt, AllegrexContext &ctx) {
         next = word(rt, node);
     }
 }
-// 0x08C1F510 (a0 = the list's sentinel): the same walk as `destroy_list_nodes`, but the asm tests the first node against the
-// sentinel before anything else (`beq s1, a0`): an empty list returns at once, with no call, no read of the node's next word
-// and no v0 write. Otherwise each node is released (0x08A5B9EC at +8, then 0x08A5BC54(node, 0xC, 4)) and the walk ends when
-// the next node is the sentinel. s0 = the next node, s1 = the node, s2 = the sentinel, as the asm keeps them.
-void func_08C1F510(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = ctx.gpr[4];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = sentinel;
-    u32 node = word(rt, sentinel);
-    ctx.gpr[17] = node;
-    if (node == sentinel) return;
-    u32 next = word(rt, node);
-    for (;;) {
-        ctx.gpr[16] = next;
-        call(rt, ctx, 0x08A5B9ECu, {node + 8u});
-        call(rt, ctx, 0x08A5BC54u, {node, 0x0000000Cu, 4u});
-        node = next;
-        ctx.gpr[17] = node;
-        if (next == sentinel) break;
-        next = word(rt, node);
-    }
-}
-
 // 0x08C0E814 (a0 = first element, a1 = end, a2 = an element to skip): every 12-byte element of [a0, a1) except a2 goes to
 // 0x08C0E654(element, a2); v0 = the end of the walk.
 
@@ -479,4 +455,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p35::name, gt::ReturnKind::kind)
-NEW13(0x08C1F510u, func_08C1F510, Word);

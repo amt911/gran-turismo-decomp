@@ -346,34 +346,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 
 
 
-// 0x08C0632C: dispatch_pair's body with the argument registers the original sets before each jalr. The first
-// target gets a0 = the adjusted object and a1 = the word at +0x14 (the function word itself, on both paths); the
-// second gets a0 = the adjusted first result and a1 = that first result. The frame is 0x10 bytes (s0, s1, ra).
-void func_08C0632C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result_holder = ctx.gpr[4];
-    const u32 pairs = ctx.gpr[5];
-    const u32 base = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first_offset = word(rt, pairs + 0x18u);
-    const u32 first_object = base + static_cast<u32>(signed_of(first_offset) >> 1);
-    const u32 first_function = word(rt, pairs + 0x14u);
-    const u32 first_target = (first_offset & 1u) != 0u ? word(rt, word(rt, first_object) + first_function) : first_function;
-    ctx.gpr[2] = first_target;
-    ctx.gpr[4] = first_object;
-    ctx.gpr[5] = first_function;
-    const u32 first_result = call_indirect_keep(rt, ctx, first_target, {first_object, first_function}).v0;
-    const u32 second_offset = word(rt, pairs + 0x20u);
-    const u32 second_object = first_result + static_cast<u32>(signed_of(second_offset) >> 1);
-    const u32 second_function = word(rt, pairs + 0x1Cu);
-    const u32 second_target = (second_offset & 1u) != 0u ? word(rt, word(rt, second_object) + second_function) : second_function;
-    ctx.gpr[2] = second_target;
-    ctx.gpr[4] = second_object;
-    ctx.gpr[5] = first_result;
-    const u32 second_result = call_indirect_keep(rt, ctx, second_target, {second_object, first_result}).v0;
-    call_set(rt, ctx, 0x08B88F44u, {result_holder, second_result});
-    ctx.gpr[2] = result_holder;
-}
-
 
 
 
@@ -573,4 +545,3 @@ void func_08C0632C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_13_p11::name, gt::ReturnKind::kind)
-NEW13(0x08C0632Cu, func_08C0632C, Word);

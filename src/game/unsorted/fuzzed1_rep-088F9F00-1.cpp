@@ -324,69 +324,6 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // 0x088FB144(t0, value, this + 4, this + 0) and, when that answers positively and the slot's word +0x184 of this is
 // 0x481907FF, 0x088FB17C(t0, ...) with this's byte +0x5A set and 0x088D0C80(this, a3), whose answer becomes that word.
 
-// 0x088F9F00 (a0 = this): the object at this's word 0 holds two vectors of 4-byte elements: the first (words +0x10/+0x14)
-// has each element's word released through 0x08B03A40(object + 0x1C, element) and the second (words +4/+8) each element's
-// signed halfword through 0x08B03A04; 0x08BBB908(object + 0x10, begin, end) and 0x08BBB6F8(object + 4, begin, end) destroy
-// the ranges, then both vectors' begin/end/capacity words are moved to the stack and cleared with the zeroes those slots
-// held; the first vector's old begin is loaded again from its slot after 0x08BBB838 ran and each old begin is freed
-// (0x08B35254) when it is not null.
-void func_088F9F00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = self;  // s1
-    u32 object = word(rt, self);
-    u32 element = word(rt, object + 0x10u);
-    if (element != word(rt, object + 0x14u)) {
-        do {
-            ctx.gpr[16] = element + 4u;  // s0: the addiu delay slot runs before the call
-            call(rt, ctx, 0x08B03A40u, {word(rt, object + 0x1Cu), word(rt, element)});
-            element += 4u;
-            object = word(rt, self);
-        } while (element != word(rt, object + 0x14u));
-    }
-    call(rt, ctx, 0x08BBB908u, {object + 0x10u, word(rt, object + 0x10u), word(rt, object + 0x14u)});
-    object = word(rt, self);
-    element = word(rt, object + 4u);
-    if (element != word(rt, object + 8u)) {
-        do {
-            ctx.gpr[16] = element + 4u;  // s0 likewise
-            call(rt, ctx, 0x08B03A04u, {word(rt, object + 0x1Cu), static_cast<u32>(signed_half_at(rt, element))});
-            element += 4u;
-            object = word(rt, self);
-        } while (element != word(rt, object + 8u));
-    }
-    call(rt, ctx, 0x08BBB6F8u, {object + 4u, word(rt, object + 4u), word(rt, object + 8u)});
-    object = word(rt, self);
-    // The first vector moves into sp + 0x10..0x18 and is cleared (its end and capacity take the slots' zeroes).
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x10u), word(rt, object + 0x10u));
-    put(rt, object + 0x10u, 0u);
-    put(rt, frame.at(0x14u), word(rt, object + 0x14u));
-    put(rt, object + 0x14u, 0u);
-    put(rt, frame.at(0x18u), word(rt, object + 0x18u));
-    put(rt, object + 0x18u, 0u);
-    call(rt, ctx, 0x08BBB838u, {word(rt, frame.at(0x10u)), word(rt, frame.at(0x14u)), frame.at(1u)});
-    const u32 first_begin = word(rt, frame.at(0x10u));  // lw $a0, 0x10($sp) after the call, not the value before it
-    if (first_begin != 0u) call(rt, ctx, 0x08B35254u, {first_begin});
-    object = word(rt, self);
-    // The second vector likewise, in sp + 4..0xC.
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(4u), word(rt, object + 4u));
-    put(rt, object + 4u, 0u);
-    put(rt, frame.at(8u), word(rt, object + 8u));
-    put(rt, object + 8u, 0u);
-    put(rt, frame.at(0xCu), word(rt, object + 0xCu));
-    put(rt, object + 0xCu, 0u);
-    call(rt, ctx, 0x08BBBA34u, {word(rt, frame.at(4u)), word(rt, frame.at(8u)), frame.at(0u)});
-    const u32 second_begin = word(rt, frame.at(4u));  // lw $a0, 4($sp) after the call
-    if (second_begin != 0u) call(rt, ctx, 0x08B35254u, {second_begin});
-}
-
 // 0x089A54A0 (a0 = this, a1 = a key, a2 = an output): nothing when the output's first word is null or when
 // 0x08BF63A8(this + 0x16C) is not this + 0x170; 0x08BF6308(this + 0x16C, key) answers the record: when a record came back,
 // its block (word +0x10) and the key's are compared through 0x08B36170 (their counts' difference, the call's non-zero
@@ -716,4 +653,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_f1::name, gt::ReturnKind::kind)
-NEW22(0x088F9F00u, func_088F9F00, Word);

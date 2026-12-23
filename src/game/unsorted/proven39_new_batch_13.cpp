@@ -312,32 +312,6 @@ void destroy_list_nodes(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C0E814 (a0 = first element, a1 = end, a2 = an element to skip): every 12-byte element of [a0, a1) except a2 goes to
 // 0x08C0E654(element, a2); v0 = the end of the walk.
 
-// 0x08C30DAC (a0 = first source word, a1 = end, a2 = destination or 0): each source word goes to 0x08B88F44(destination, word)
-// and the destination advances by four regardless; v0 = a2 + 4 * words.
-void func_08C30DAC(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = end;
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = destination;
-    if (source != end) {
-        for (;;) {
-            const u32 at = source;
-            const u32 out = destination;
-            source += 4u;
-            ctx.gpr[17] = source;
-            if (destination != 0u) call(rt, ctx, 0x08B88F44u, {out, at});
-            destination += 4u;
-            ctx.gpr[16] = destination;
-            if (end == source) break;
-        }
-    }
-    ctx.gpr[2] = destination;
-}
-
 // 0x08C3EB78 (a0 = first slot, a1 = end, a2 = an argument): each 8-byte slot's object at +0 answers its first virtual, called
 // with (object, a2); v0 = a2.
 
@@ -479,4 +453,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p39::name, gt::ReturnKind::kind)
-NEW13(0x08C30DACu, func_08C30DAC, Word);

@@ -397,31 +397,6 @@ void func_088FDC18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = 0.0f;
 }
 
-// func_088FE5B4(this, i) -> a word of the table this->+0->+0x20->+0x48->+0x18 describes, or 0 when any step is null or
-// out of range: entry i (96 bytes each, at +0x30; i x 2 must be below the half +0x10) holds an index at +0x2C (signed
-// half) that must be below the half +0x28; the result is the word at +0xA4 + index x 4.
-void func_088FE5B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t i = ctx.gpr[5];
-    ctx.gpr[8] = 0u;
-    ctx.gpr[2] = 0u;
-    std::uint32_t node = word(rt, word(rt, ctx.gpr[4]) + 0x20u);
-    ctx.gpr[6] = i << 1;
-    if (node == 0u) return;
-    const std::uint32_t table = word(rt, word(rt, node + 0x48u) + 0x18u);
-    ctx.gpr[7] = table;
-    ctx.gpr[4] = i << 7;
-    if (table == 0u) return;
-    ctx.gpr[3] = (i << 7) - (i << 5);
-    if (!(signed_of(i << 1) < signed_of(half_u(rt, table + 0x10u)))) return;
-    const std::uint32_t entry = ctx.gpr[3] + word(rt, table + 0x30u);
-    ctx.gpr[4] = half_u(rt, table + 0x28u);
-    const std::uint32_t index = sext16(half_u(rt, entry + 0x2Cu));
-    ctx.gpr[5] = index << 2;
-    if (!(signed_of(index) < signed_of(ctx.gpr[4]))) return;
-    ctx.gpr[8] = word(rt, ctx.gpr[5] + word(rt, table + 0xA4u));
-    ctx.gpr[2] = ctx.gpr[8];
-}
-
 // func_08893D4C(this, i, record): copies the 32-byte record to entry i of (*this)->+8 (all eight words are read before
 // any is written) and raises (*this)->+4 to i when it was below.
 void func_08893D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -471,6 +446,5 @@ HOT108(0x088FDCF4u, func_088FDCF4, Float);
 HOT108(0x089962B8u, func_089962B8, Word);
 HOT108(0x08B2213Cu, func_08B2213C, Word);
 HOT108(0x088FDC18u, func_088FDC18, Float);
-HOT108(0x088FE5B4u, func_088FE5B4, Word);
 HOT108(0x08893D4Cu, func_08893D4C, Word);
 // HOT108(0x088D2C30u, func_088D2C30, Word);  // batch 108: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

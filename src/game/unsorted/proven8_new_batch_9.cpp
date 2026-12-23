@@ -121,30 +121,6 @@ void release_member_then_base(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 // 0x08ABFC48 (at +0x30 with a1, at +0x44 with a2, each with this as its second argument and 0 as the fourth), then the
 // words at +0x5C..+0x5D and +0x58 cleared. v0 = the second construction's result.
 
-// 0x088F200C (a0 = this): vtable 0x08CC3B48, 0x088F1C98(this), the member at +8 released (+0xC holds the object, +8 its
-// value), and the base vtable 0x08CBF518 is stored. v0 = 0x08CBF518.
-void func_088F200C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, kS0S1); // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 slot = self + 8u; // s1
-    ctx.gpr[17] = slot;
-    put(rt, self, 0x08CC3B48u);
-    ctx.gpr[2] = 0x08CC3B48u;
-    call(rt, ctx, 0x088F1C98u, {self});
-    const u32 object = word(rt, slot + 4u);
-    ctx.gpr[3] = object;
-    if (object != 0u) {
-        const u32 function = word(rt, word(rt, object));
-        call_indirect(rt, ctx, function, {object, word(rt, slot)});
-        put(rt, slot, 0u);
-        put(rt, slot + 4u, 0u);
-    }
-    put(rt, self, 0x08CBF518u);
-    ctx.gpr[2] = 0x08CBF518u;
-}
-
 // 0x0886F1F4 (a0 = this): vtable 0x08CBF7D8, the member built twice (0x0886AA0C(this, 5) then 0x0886AA0C(this, 2)), the
 // object held at +0x70 released, then 0x0886A858(this) finishes (tail call).
 
@@ -191,4 +167,3 @@ void func_088F200C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p8::name, gt::ReturnKind::kind)
-NEW9(0x088F200Cu, func_088F200C, Word);

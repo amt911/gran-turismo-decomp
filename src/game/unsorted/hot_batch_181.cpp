@@ -333,26 +333,6 @@ void func_088E4BC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, entry + 0x89u, 0u);
     put(rt, entry + 0x84u, ctx.gpr[2]);
 }
-void func_088ECB44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[8] = frame.at(0u); G[6] = 0xFFFFFFFFu; put(rt, frame.at(0u), 0u); G[7] = 0xEu; G[9] = 4u; store16(frame.at(0u), G[5]); G[4] = word(rt, G[4] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xF4u); G[5] = 0u; call_here(rt, ctx, G[2]); }
-// Virtual call at +0xF4 of the object at word(self + 0x538) with (2, third byte of a1, 0xA, scratch, 4). The first byte of a1
-// is written to scratch, a byte of this frame.
-void func_088ECEAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 source = ctx.gpr[5];
-    const u32 scratch = frame.at(0u);
-    set_byte(rt, scratch, byte_at(rt, source));
-    const u32 third = byte_at(rt, source + 2u);
-    const u32 object = word(rt, ctx.gpr[4] + 0x538u);
-    const u32 vtable = word(rt, object);
-    const u32 target = word(rt, vtable + 0xF4u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = 2u;
-    ctx.gpr[6] = third;
-    ctx.gpr[7] = 0xAu;
-    ctx.gpr[8] = scratch;
-    ctx.gpr[9] = 4u;
-    call_here(rt, ctx, target);
-}
 // Adds f12 times the vector at a1 to the vector at a0 (x, y, z floats). f12 ends as f12 * z of the source.
 void func_088F6804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 dst = ctx.gpr[4];
@@ -1824,8 +1804,6 @@ HOT181(0x088CF2E0u, func_088CF2E0, Word);
 HOT181(0x088D0934u, func_088D0934, Word);
 HOT181(0x088D4D48u, func_088D4D48, Word);
 HOT181(0x088E4BC8u, func_088E4BC8, Word);
-HOT181(0x088ECB44u, func_088ECB44, Word);
-HOT181(0x088ECEACu, func_088ECEAC, Word);
 HOT181(0x088F6804u, func_088F6804, Word);
 HOT181(0x088F6348u, func_088F6348, Word);
 HOT181(0x089076F0u, func_089076F0, Word);

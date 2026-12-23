@@ -190,28 +190,6 @@ private:
 // floats, then 0x088D2DE0(*(this + 0x61C), f12 = the first argument minus the pair's second word) answers one, and
 // f0 is its absolute value (c.lt.s against zero, so a NaN is left alone).
 
-// 0x088E798C (a0 = this, a1 = a value, f13 = a float): 0x088D390C(*(this + 0x61C), &first, &second, 6) primes a pair,
-// then 0x088E7894(this, value, &first, &second) runs with f12 = the float argument.
-void func_088E798C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const float argument = ctx.fpr[13];
-    const float first_float = ctx.fpr[12];
-    SavedRegisters saved(ctx);
-    SavedFpr saved_fpr(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 table = word(rt, self);
-    const u32 block = word(rt, table + 0x61Cu);
-    ctx.gpr[2] = table;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = value;
-    ctx.gpr[16] = frame.at(0xCu);
-    ctx.fpr[20] = argument;
-    ctx.fpr[13] = 0.0f;
-    call_setf(rt, ctx, 0x088D390Cu, {block, frame.at(0u), frame.at(0xCu), 6u}, {first_float, 0.0f});
-    call_setf(rt, ctx, 0x088E7894u, {self, value, frame.at(0u), frame.at(0xCu)}, {argument});
-}
-
 // 0x089B0044 (a0 = object, a1 = a new pointer): under the lock at 0x08CF4ACC, keeps one reference of the new pointer
 // (0x08A5BA08), releases the old one at +0x40 (0x08A5B930), stores the new one, announces it (0x089AFE84(object, new))
 // and unlocks (0x08B3457C(0x08CF4ACC)). v0 = the unlock's answer.
@@ -417,7 +395,6 @@ void func_088E798C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p17::name, gt::ReturnKind::kind)
-NEW16(0x088E798Cu, func_088E798C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

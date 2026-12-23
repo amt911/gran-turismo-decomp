@@ -406,22 +406,6 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 // the member at +0x5E8 is locked and released (0x08B344E0, 0x08B3457C) and the value re-read; then the word at +0x5D4 takes
 // the value through 0x088F9E38 (0x088E0B78) or 0x088F9C80 (0x088E0BE4) as a tail call.
 
-// 0x088E66C0 (a0 = this): the object word(this) has its member at +0xEC locked (0x08B344E0), its virtual at vtable +0x50 runs
-// with -1 and a found entry gets the byte +7 set to 1, the member is released (0x08B3457C) and 0x088E511C(this) answers.
-// v0 = that answer with its low bit flipped (`xori 1`).
-void func_088E66C0(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 object = word(rt, self);
-    call(rt, ctx, 0x08B344E0u, {object + 0xECu});
-    const u32 current = word(rt, self);
-    const u32 entry = call_indirect(rt, ctx, word(rt, word(rt, current) + 0x50u), {current, 0xFFFFFFFFu});
-    if (entry != 0u) rt.memory().store8(entry + 7u, 1u);
-    call(rt, ctx, 0x08B3457Cu, {word(rt, self) + 0xECu});
-    ctx.gpr[2] = (call(rt, ctx, 0x088E511Cu, {self}) ^ 1u) & 0xFFu;
-}
-
 // 0x088EABC8 (a0 = this, a1 = a byte): the member at +0x538 answers its virtual at vtable +0xA0; when that is nonzero, or its
 // virtual at +0x38 with word(this + 0xA8) is, the word at +0x560 is cleared and v0 = 2, otherwise v0 = 0.
 
@@ -458,4 +442,3 @@ void func_088E66C0(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p11::name, gt::ReturnKind::kind)
-NEW14(0x088E66C0u, func_088E66C0, Word);

@@ -590,23 +590,6 @@ void func_088DA088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (ctx.gpr[2] == 0u) return;
     tail_virtual(rt, ctx, ctx.gpr[2], 0x48u);
 }
-// func_088F9420(this, from): copies the two words at from (any alignment) to this + 0x24 / + 0x28 (lwl/lwr, swl/swr).
-void func_088F9420(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], from = ctx.gpr[5];
-    const auto copy_word = [&](std::uint32_t to, std::uint32_t at) {
-        for (std::uint32_t i = 0u; i < 4u; ++i) put8(rt, to + i, byte_u(rt, at + i));
-    };
-    ctx.gpr[8] = rt.memory().load8(from) | rt.memory().load8(from + 1u) << 8u | rt.memory().load8(from + 2u) << 16u |
-                 static_cast<std::uint32_t>(rt.memory().load8(from + 3u)) << 24u;
-    copy_word(self + 0x24u, from);
-    ctx.gpr[3] = rt.memory().load8(from + 4u) | rt.memory().load8(from + 5u) << 8u |
-                 rt.memory().load8(from + 6u) << 16u | static_cast<std::uint32_t>(rt.memory().load8(from + 7u)) << 24u;
-    copy_word(self + 0x28u, from + 4u);
-    ctx.gpr[2] = from + 8u;
-    ctx.gpr[5] = self + 0x24u;
-    ctx.gpr[6] = from + 4u;
-    ctx.gpr[7] = self + 0x28u;
-}
 // func_088FDD68() -> (f0) the byte-reversed word at +8 of func_088FD9AC().
 void func_088FDD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -721,7 +704,6 @@ HOT107(0x088FDA60u, func_088FDA60, Word);
 HOT107(0x088A19CCu, func_088A19CC, Word);
 HOT107(0x088DA030u, func_088DA030, Word);
 HOT107(0x088DA088u, func_088DA088, Word);
-HOT107(0x088F9420u, func_088F9420, Word);
 // HOT107(0x088FDD68u, func_088FDD68, Float);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT107(0x088CEF14u, func_088CEF14, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT107(0x08AC0C38u, func_08AC0C38, Word);

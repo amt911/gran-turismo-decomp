@@ -252,52 +252,6 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 // another sub tree walked the same way. Recursive.
 
 // --- 0x08C0FC84 (a0 = this, a1 = a holder) --------------------------------------------------------------------
-// Two dispatch words at this + 0x18 and this + 0x20 select a handler: bit 0 set means the word is an index into the table
-// the holder's word points at (handler = word(word(table + index) + base), base = word(this + 0x14) / word(this + 0x1C)),
-// clear means the base itself is the handler. Each handler is called with a0 = the table + index, a1 = its dispatch word.
-// The answer becomes a name (0x08B88F44 then 0x08BE9EEC into a second stack temporary) that 0x08A5BAD8 hands to the
-// holder unless the holder is that temporary; both temporaries are released and v0 ends as the last release's answer.
-void func_08C0FC84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder_arg = ctx.gpr[6];  // a2: the holder whose first word is the table
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = frame.at(4u);
-    const u32 name = frame.at(8u);
-    ctx.gpr[18] = out;  // s2
-    ctx.gpr[16] = self; // s0
-    const u32 table = word(rt, holder_arg);
-    const u32 first_key = word(rt, self + 0x18u);
-    const u32 first_base = word(rt, self + 0x14u);
-    const u32 first_index = sra1(first_key);
-    u32 first_handler = first_base;
-    if ((first_key & 1u) != 0u) first_handler = word(rt, word(rt, table + first_index) + first_base);
-    const u32 first = call_indirect(rt, ctx, first_handler, {table + first_index, first_base, table});
-    const u32 second_key = word(rt, self + 0x20u);
-    const u32 second_base = word(rt, self + 0x1Cu);
-    const u32 second_index = sra1(second_key);
-    u32 second_handler = second_base;
-    if ((second_key & 1u) != 0u) second_handler = word(rt, word(rt, first + second_index) + second_base);
-    // The second handler is a `lw v1; jalr v1` call: a2 = the first answer (asm `addu a2, v0, zero`), v1 = its handler,
-    // and v0 is what the asm leaves before the jalr: first + index when the bit is set, 0 (the andi's result) when clear.
-    ctx.gpr[6] = first;
-    ctx.gpr[2] = (second_key & 1u) != 0u ? first + second_index : 0u;
-    ctx.gpr[3] = second_handler;
-    const u32 second = call_value(rt, ctx, second_handler, {first + second_index, second_key});
-    ctx.gpr[16] = text;  // s0 (asm: addiu s0, sp, 4)
-    ctx.gpr[17] = name;  // s1 (asm: addiu s1, sp, 8)
-    call_set(rt, ctx, 0x08B88F44u, {text, second});
-    call_set(rt, ctx, 0x08BE9EECu, {name, text});
-    // The delay slot of the beq below loads a1 on both paths, so the call that follows sees it even when skipped.
-    const u32 name_value = word(rt, name);
-    ctx.gpr[5] = name_value;
-    if (out != name) call_set(rt, ctx, 0x08A5BAD8u, {out, name_value});
-    call_set(rt, ctx, 0x08A5B9ECu, {name});
-    ctx.gpr[16] = word(rt, text) - 0xCu;  // s0 = the holder (asm: lw a0, 4(sp); addiu s0, a0, -0xC)
-    release_shared(rt, ctx, text, frame.at(0u));
-}
-
 // --- 0x08808690 (a0 = this, a1 = a pointer to a text) ---------------------------------------------------------
 // 0x08B10204 builds a 0x50-byte value on the stack from word(a1); its 15 words are copied 60 bytes further down and, when
 // the first word is nonzero, 0x08A40C14(self, 0x08CF6ED8) runs and v0 = self. Otherwise 0x08A32A94(&length) publishes a
@@ -348,4 +302,3 @@ void func_08C0FC84(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p11::name, gt::ReturnKind::kind)
 
-NEW551(0x08C0FC84u, func_08C0FC84, Word);

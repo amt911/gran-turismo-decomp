@@ -141,29 +141,6 @@ void destroy_then_free(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     tail_call(ctx, 0x08A5BC54u, {self, 0x1Cu, 4u});
 }
 
-// 0x08BF8B64 (a0 = the list's sentinel): every node before the sentinel has the object at +8 released (0x08A5B9EC) and
-// the node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel. An empty list (the sentinel
-// first) returns without touching anything, v0 left as it came in.
-void func_08BF8B64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = ctx.gpr[4];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = sentinel;  // `addu s2, a0, zero` in the `beq` delay slot
-    u32 node = word(rt, sentinel);
-    ctx.gpr[17] = node;
-    if (node == sentinel) return;
-    u32 next = word(rt, node);
-    for (;;) {
-        ctx.gpr[16] = next;
-        call(rt, ctx, 0x08A5B9ECu, {node + 8u});
-        call(rt, ctx, 0x08A5BC54u, {node, 0x0000000Cu, 4u});
-        node = next;
-        ctx.gpr[17] = node;
-        if (node == sentinel) break;
-        next = word(rt, node);
-    }
-}
-
 // --- containers -----------------------------------------------------------------------------------------------------
 // 0x08C4B740 and 0x08C4B7A0 (a0 = a three-word container): its three words are taken (begin, end, capacity), the
 // container is emptied, the words go to a stack triple (sp+4, sp+8, sp+0xC) and `target` runs with
@@ -288,4 +265,3 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p39::name, gt::ReturnKind::kind)
-NEW176(0x08BF8B64u, func_08BF8B64, Word);

@@ -596,43 +596,6 @@ void func_088EE154(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B3457Cu, {lock});
 }
-void func_088F1000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 extra = ctx.gpr[6];
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x80u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x60u}, {17u, 0x64u}, {18u, 0x68u}, {52u, 0x70u}});
-        ctx.gpr[16] = object;
-        ctx.gpr[17] = extra;
-        ctx.gpr[18] = self;
-        ctx.fpr[20] = ctx.fpr[12];
-        // First virtual slot +0x1C of the object, called on it; its answer is the handle for the second.
-        ctx.gpr[3] = word(rt, object);
-        const u32 first_slot = word(rt, ctx.gpr[3] + 0x1Cu);
-        ctx.gpr[2] = first_slot;
-        ctx.gpr[4] = object;
-        call_here(rt, ctx, first_slot);
-        const u32 handle = ctx.gpr[2];
-        put(rt, frame.at(0x0u), 0x44u);
-        put(rt, frame.at(0x4u), 0u);
-        put(rt, frame.at(0x8u), extra);
-        put(rt, frame.at(0xCu), self);
-        put_float(rt, frame.at(0x10u), ctx.fpr[20]);
-        put(rt, frame.at(0x14u), 0u);
-        ctx.gpr[3] = word(rt, handle);
-        const u32 second_slot = word(rt, ctx.gpr[3] + 0x8u);
-        ctx.gpr[2] = second_slot;
-        ctx.gpr[4] = handle;
-        ctx.gpr[5] = object;
-        ctx.gpr[6] = frame.at(0u);
-        call_here(rt, ctx, second_slot);
-        // The struct the callee filled: its floats at +0x34 and +0x38, the first negated, go to the last call.
-        ctx.fpr[12] = -float_at(rt, frame.at(0x34u));
-        ctx.fpr[13] = float_at(rt, frame.at(0x38u));
-        call_here(rt, ctx, 0x08B4A430u);
-    }
-}
 void func_089107A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 index = ctx.gpr[5];
@@ -1206,7 +1169,6 @@ HOT203(0x08843838u, func_08843838, Word);
 HOT203(0x088CF414u, func_088CF414, Float);
 // HOT203(0x088E6548u, func_088E6548, Word);  // no comparable synthetic case yet
 HOT203(0x088EE154u, func_088EE154, Word);
-HOT203(0x088F1000u, func_088F1000, Word);
 HOT203(0x089107A0u, func_089107A0, Word);
 HOT203(0x08939920u, func_08939920, Word);
 HOT203(0x089399B8u, func_089399B8, Word);

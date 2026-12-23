@@ -478,61 +478,6 @@ void func_08C72194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = stream;
 }
-// 0x088F6C78 (a0 = a vector (x, y, z) updated in place, a1 / a2 / a3 / t0 = float records, f12 = a scale, f13 = a step; v0 = 1 when the vector was reset to zero or is
-// already at rest): the horizontal length of (x, z) with y cleared; zero returns 1 with nothing changed. A limit f1 = [a3] * f12 * [t0 + 0x10] * f13 at or above that length
-// leaves (0, 0, 0) and 1. Otherwise (x, z) shrink along themselves by the limit times the step (a component whose product with its shrunk value turns negative goes to 0);
-// a result shorter than the limit again gives (0, 0, 0) and 1, the rest is stored with a push from the records (a2 + 0xC / a2 + 8 times a1 + 0 / a1 + 8, plus [a3] * [t0 + 0x14] and [a3] * [t0 + 0x18])
-// times the step, and v0 = 0.
-void func_088F6C78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 vector = ctx.gpr[4];
-    const u32 push_a = ctx.gpr[5];
-    const u32 push_b = ctx.gpr[6];
-    const u32 scale_pointer = ctx.gpr[7];
-    const u32 table = ctx.gpr[8];
-    const float step = ctx.fpr[13];
-    const float x = float_at(rt, vector);
-    const float z = float_at(rt, vector + 8u);
-    const float gain = float_at(rt, scale_pointer);
-    const float table_limit = float_at(rt, table + 0x10u);
-    const float scaled = psp_mul(gain, ctx.fpr[12]);
-    put_float(rt, vector + 4u, 0.0f);
-    const float length = std::sqrt((psp_mul(x, x) + 0.0f) + psp_mul(z, z));
-    const float limit = psp_mul(scaled, table_limit);
-    ctx.gpr[2] = 1u;
-    if (length == 0.0f) return;
-    const float threshold = psp_mul(limit, step);
-    if (length < threshold) {
-        put_float(rt, vector, 0.0f);
-        put_float(rt, vector + 8u, 0.0f);
-        return;
-    }
-    const float along_x = psp_mul(step, psp_mul(limit, x) / length);
-    const float along_z = psp_mul(step, psp_mul(limit, z) / length);
-    float shrunk_x = x - along_x;
-    float shrunk_z = z - along_z;
-    float square_x = 0.0f;
-    float square_z = 0.0f;
-    if (psp_mul(x, shrunk_x) < 0.0f) shrunk_x = 0.0f;
-    else square_x = psp_mul(shrunk_x, shrunk_x);
-    if (psp_mul(z, shrunk_z) < 0.0f) shrunk_z = 0.0f;
-    else square_z = psp_mul(shrunk_z, shrunk_z);
-    if (std::sqrt((square_x + 0.0f) + square_z) < threshold) {
-        put_float(rt, vector, 0.0f);
-        put_float(rt, vector + 8u, 0.0f);
-        put_float(rt, vector + 4u, 0.0f);
-        return;
-    }
-    ctx.gpr[2] = 0u;
-    put_float(rt, vector, shrunk_x);
-    put_float(rt, vector + 8u, shrunk_z);
-    const float ratio = float_at(rt, push_b + 0xCu) / float_at(rt, push_b + 8u);
-    const float push_x = psp_mul(ratio, float_at(rt, push_a));
-    const float push_z = psp_mul(ratio, float_at(rt, push_a + 8u));
-    const float base_x = psp_mul(gain, float_at(rt, table + 0x14u)) + push_x;
-    put_float(rt, vector, shrunk_x + psp_mul(step, base_x));
-    const float base_z = psp_mul(gain, float_at(rt, table + 0x18u)) + push_z;
-    put_float(rt, vector + 8u, shrunk_z + psp_mul(step, base_z));
-}
 // 0x0893EEC4 (a0 = the object; v0 = 1 when the tables were filled, else the value that stopped it): when 0x0893ECA4(object) answers non-zero the record at word(object + 8) + 0x778 is
 // reset (word 0, float +4 = 1.0, bytes +8 / +9 = 0) and, when 0x0893ECA4 still answers non-zero and the byte 0x08CF2AAC is 0, the class byte [word(object + 0xC) + 0x282] equal to 3 fills
 // the tables once: n = min(the halfword at +0x170 + 1, 12) is stored as the halfword 0x08CDDF3C, the words 0x08CF2A7C / 0x08CF2A4C are cleared and for n - 1 entries i the float
@@ -830,7 +775,6 @@ HOT320(0x08C69864u, func_08C69864, Word);
 HOT320(0x089B7CF8u, func_089B7CF8, Word);
 HOT320(0x08B2D314u, func_08B2D314, Word);
 HOT320(0x08C72194u, func_08C72194, Word);
-HOT320(0x088F6C78u, func_088F6C78, Word);
 HOT320(0x0893EEC4u, func_0893EEC4, Word);
 HOT320(0x08A265F8u, func_08A265F8, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);

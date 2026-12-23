@@ -1331,36 +1331,7 @@ void func_08BDAFF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     allocate_and_build(rt, ctx, 0x08BDAFB4u);
 }
-// Stores the vtable 0x08CCFC90 at self, runs 0x089F9B74 on self+0x30 and on self+0x20, runs 0x089D6684 on self, then tail-calls 0x08B64654 with self.
-void func_08C0C2C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = G[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCFC90u);
-        G[4] = self + 0x30u;
-        call_here(rt, ctx, 0x089F9B74u);
-        G[4] = self + 0x20u;
-        call_here(rt, ctx, 0x089F9B74u);
-        G[4] = self;
-        call_here(rt, ctx, 0x089D6684u);
-    }
-    G[4] = self;
-    jump(ctx, 0x08B64654u);
-}
 void func_08C16084(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[6]; if (G[4] == G[5]) return; do { G[3] = G[4] + 0x10u; if (G[2] != 0u) { ctx.fpr[3] = float_at(rt, G[4] + 0xCu); ctx.fpr[0] = float_at(rt, G[4]); ctx.fpr[1] = float_at(rt, G[4] + 4u); ctx.fpr[2] = float_at(rt, G[4] + 8u); put(rt, G[2], bits_of(ctx.fpr[0])); put(rt, G[2] + 4u, bits_of(ctx.fpr[1])); put(rt, G[2] + 8u, bits_of(ctx.fpr[2])); put(rt, G[2] + 0xCu, bits_of(ctx.fpr[3])); } G[4] = G[3]; G[2] += 0x10u; } while (G[5] != G[3]); }
-// Allocates 0x14 bytes (0x08B62344), runs 0x08C1A5EC(object, word(self+0xC), 0.0f) on it and returns the object.
-void func_08C1A62C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t source = word(rt, G[4] + 0xCu);
-    GuestFrame frame(ctx, 0x10u);
-    G[4] = 0x14u;
-    call_here(rt, ctx, 0x08B62344u);
-    const std::uint32_t object = G[2];
-    G[4] = object;
-    G[5] = source;
-    ctx.fpr[12] = 0.0f;
-    call_here(rt, ctx, 0x08C1A5ECu);
-    G[2] = object;
-}
 void func_08C1A7B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     allocate_and_build(rt, ctx, 0x08B84C84u);
@@ -1373,7 +1344,6 @@ void func_08C1A844(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     allocate_and_build(rt, ctx, 0x08B84E84u);
 }
-void func_08C23038(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[4] = G[5]; G[16] = G[5]; call_here(rt, ctx, 0x08A6158Cu); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A7C3A4u); G[5] = word(rt, frame.at(0u)); G[4] = G[16]; call_here(rt, ctx, 0x08A62C54u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
 // The vtable 0x08CD5E30 at self, the member at self + 0xC built (0x08A5B9EC), the base (0x08A5BB5C), then the
 // caller tail-calls 0x08A5BC54(self, 0x14, 4).
 void func_08C3BDB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1628,13 +1598,10 @@ HOT183(0x08B88E10u, func_08B88E10, Word);
 HOT183(0x08B97408u, func_08B97408, Word);
 HOT183(0x08BA5F14u, func_08BA5F14, Word);
 HOT183(0x08BDAFF4u, func_08BDAFF4, Word);
-HOT183(0x08C0C2C4u, func_08C0C2C4, Word);
 // HOT183(0x08C16084u, func_08C16084, Word);  // no comparable synthetic case yet
-HOT183(0x08C1A62Cu, func_08C1A62C, Word);
 HOT183(0x08C1A7B4u, func_08C1A7B4, Word);
 HOT183(0x08C1A7FCu, func_08C1A7FC, Word);
 HOT183(0x08C1A844u, func_08C1A844, Word);
-HOT183(0x08C23038u, func_08C23038, Word);
 HOT183(0x08C3BDB0u, func_08C3BDB0, Word);
 HOT183(0x08C3D02Cu, func_08C3D02C, Word);
 // HOT183(0x08C55C24u, func_08C55C24, Word);  // no comparable synthetic case yet

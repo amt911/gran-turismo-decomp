@@ -374,25 +374,6 @@ void func_08989824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x088EABC8 (a0 = this, a1 = a byte): the member at +0x538 answers its virtual at vtable +0xA0; when that is nonzero, or its
 // virtual at +0x38 with word(this + 0xA8) is, the word at +0x560 is cleared and v0 = 2, otherwise v0 = 0.
 
-// 0x088EC13C (a0 = this): the first virtual (vtable +0xA4) runs; the member at +0x538 then answers its virtual at +0x44 and,
-// when that is nonzero, the word at +0x56C is cleared and v0 = 5, otherwise the first virtual (vtable +0x10) runs again and
-// v0 = 0.
-void func_088EC13C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0xA4u), {self, ctx.gpr[5]});
-    const u32 member = word(rt, self + 0x538u);
-    u32 result = 0u;
-    if (call_indirect(rt, ctx, word(rt, word(rt, member) + 0x44u), {member, ctx.gpr[5]}) != 0u) {
-        put(rt, self + 0x56Cu, 0u);
-        result = 5u;
-    } else {
-        call_indirect(rt, ctx, word(rt, word(rt, self) + 0x10u), {self, ctx.gpr[5]});
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x089176EC (a0 = a three-float destination, a1 = holder): the holder's object at +4 fills three floats on the stack through
 // its virtual at vtable +0x58 (with (object, sp)); copied to the destination (or the destination is zeroed). v0 = the
 // destination.
@@ -443,7 +424,6 @@ NEW14(0x08A60FB0u, func_08A60FB0, Word);
 NEW14(0x08AEEE50u, func_08AEEE50, Word);
 NEW14(0x08B319FCu, func_08B319FC, Word);
 NEW14(0x08C66D44u, func_08C66D44, Word);
-NEW14(0x088EC13Cu, func_088EC13C, Word);
 NEW14(0x0897E8DCu, func_0897E8DC, Word);
 NEW14(0x08989824u, func_08989824, Word);
 NEW14(0x089C66F4u, func_089C66F4, Word);

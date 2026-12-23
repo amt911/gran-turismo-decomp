@@ -246,21 +246,6 @@ void func_08A3EB50(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B215B8u, {self + 0x18u, 0u, 0u, 0u, 0u});
 }
 
-// 0x088EAA34 (a0 = object): base 0x088EAFA8(a0, 0), vtable at +0, then a new object through 0x08B0979C handed to
-// 0x08B0A458(created, 5), whose result goes to +0x538.
-void func_088EAA34(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_keep(rt, ctx, 0x088EAFA8u, {self, 0u});
-    put(rt, self, 0x08CC3800u);
-    // 0x08B0979C (-> 0x08B09314) answers a global and reads no argument.
-    const u32 created = call_keep(rt, ctx, 0x08B0979Cu, {}).v0;
-    call_keep(rt, ctx, 0x08B0A458u, {created, 5u});
-    put(rt, self + 0x538u, ctx.gpr[2]);
-}
-
 // 0x0899501C (a0 = object): base 0x089946BC, vtables at +0 and +0x38, the words at +0x120 / +0x124 / +0x128 cleared.
 void func_0899501C(Runtime &rt, AllegrexContext &ctx) {
     SavedRegisters saved(ctx);
@@ -340,22 +325,6 @@ void func_08A55058(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CB7440u);
     ctx.gpr[2] = 0x08CB7440u;
     tail_call(ctx, 0x08A7D4E4u, {self});
-}
-
-// 0x088F121C (a0 = object): 0x08B498AC(a0 = frame + 4, a1 = frame, f12 = the angle at +0x34), then
-// f0 = (+0x24) * frame[0] + (+0x28) * frame[1]; v0 stays the callee's.
-void func_088F121C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const float angle = float_at(rt, self + 0x34u);
-    ctx.fpr[12] = angle;
-    const GuestResult result = call_keep(rt, ctx, 0x08B498ACu, {frame.at(4u), frame.at(0u)}, {angle});
-    const float first = float_at(rt, frame.at(0u));
-    const float second = float_at(rt, frame.at(4u));
-    ctx.fpr[0] = psp_mul(float_at(rt, self + 0x24u), first) + psp_mul(float_at(rt, self + 0x28u), second);
-    ctx.gpr[2] = result.v0;
 }
 
 // 0x0890804C (a0 = object, a1 = an index, a2 = passed as both a1 and a2): v0 = the word at +0x30 plus
@@ -457,13 +426,11 @@ NEW894(0x089B92E8u, func_089B92E8, Word);
 NEW894(0x089F531Cu, func_089F531C, Word);
 NEW894(0x08A2150Cu, func_08A2150C, Word);
 NEW894(0x08A3EB50u, func_08A3EB50, Word);
-NEW894(0x088EAA34u, func_088EAA34, Word);
 NEW894(0x0899501Cu, func_0899501C, Word);
 NEW894(0x089CC760u, func_089CC760, Word);
 NEW894(0x089E4B34u, func_089E4B34, Word);
 NEW894(0x08A0E888u, func_08A0E888, Word);
 NEW894(0x08A55058u, func_08A55058, Word);
-NEW894(0x088F121Cu, func_088F121C, Word);
 NEW894(0x0890804Cu, func_0890804C, Word);
 NEW894(0x08932B28u, func_08932B28, Word);
 NEW894(0x08936370u, func_08936370, Word);

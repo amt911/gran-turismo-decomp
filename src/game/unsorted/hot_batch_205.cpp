@@ -1259,38 +1259,6 @@ void func_08BA3678(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Walks the 0x1C-byte records from a0 up to a1. Each record's pair at +0xC/+0x10 goes to 0x08BDD7C8 and its pair at +0/+4
 // to 0x08BDD7B8 (the third argument is a stack scratch slot: sp+1, then sp+0); a non-null pointer left at +0xC or +0 is freed by 0x08B35254.
 void func_08BDDCC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[18] = G[5]; G[17] = G[4]; if (G[5] != G[4]) { G[19] = frame.at(1u); G[16] = G[4] + 4u; G[4] = word(rt, G[16] + 0xCu); for (;;) { G[5] = word(rt, G[16] + 0x10u); G[6] = G[19]; G[17] += 0x1Cu; call_here(rt, ctx, 0x08BDD7C8u); G[2] = word(rt, G[16] + 0xCu); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08B35254u); G[4] = word(rt, G[16]); G[5] = word(rt, G[16] + 4u); G[6] = frame.at(0u); call_here(rt, ctx, 0x08BDD7B8u); G[2] = word(rt, G[16]); G[16] += 0x1Cu; G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08B35254u); if (G[17] == G[18]) break; G[4] = word(rt, G[16] + 0xCu); } } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// For the object at a0 (its end pointer at +4) and the entries a1+4 up to that end: calls 0x08A5BAD8(slot, entry) for each entry
-// (slots from a1 on; the call is skipped when the slot already holds the entry), then moves the end back one word through
-// 0x08A5B9EC. Answers a1.
-void func_08C2E0AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = G[4];
-    const u32 dst = G[5];
-    u32 src = dst + 4u;
-    u32 end = word(rt, object + 4u);
-    if (src != end) {
-        const s32 count = static_cast<s32>(end - src) >> 2;
-        u32 slot = dst;
-        if (count > 0) {
-            s32 done = 0;
-            do {
-                ++done;
-                ctx.gpr[4] = slot;
-                if (src != slot) {
-                    ctx.gpr[5] = word(rt, src);
-                    call_here(rt, ctx, 0x08A5BAD8u);
-                }
-                src += 4u;
-                slot += 4u;
-            } while (done != count);
-            end = word(rt, object + 4u);
-        }
-    }
-    ctx.gpr[4] = end - 4u;
-    put(rt, object + 4u, ctx.gpr[4]);
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[2] = dst;
-}
 // Walks entries down from a0 - 4 while the predicate (vtable slot +8 of the object in a2, arguments object, a1, entry) accepts
 // them; each passed entry is handed on to 0x08A5BAD8 with the cursor (a0) as its first argument. When the walk stops above
 // a1, the last cursor and the word at a1 go to 0x08A5BAD8 as a tail call.
@@ -1401,7 +1369,6 @@ HOT205(0x08B61540u, func_08B61540, Word);
 HOT205(0x08B785BCu, func_08B785BC, Word);
 HOT205(0x08BA3678u, func_08BA3678, Word);
 // HOT205(0x08BDDCC8u, func_08BDDCC8, Word);  // no comparable synthetic case yet
-HOT205(0x08C2E0ACu, func_08C2E0AC, Word);
 // HOT205(0x08C2E724u, func_08C2E724, Word);  // no comparable synthetic case yet
 // HOT205(0x08C5942Cu, func_08C5942C, Word);  // no comparable synthetic case yet
 // HOT205(0x08C74D38u, func_08C74D38, Word);  // no comparable synthetic case yet

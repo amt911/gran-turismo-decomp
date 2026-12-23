@@ -51,55 +51,6 @@ private:
     u32 saved_[9];
 };
 
-// 0x08C0C518 (a0 = this, a1 = the id, a2 = pointer to the object, t0 = a block): t0 starts 0x08AA2A30 and answers the
-// second call's a1; sp receives 0x089FA424(sp, t0 + 4). Then the pairs at this + 0x18 / + 0x14 (bit 0 of the member
-// selects a virtual at word(object + (member >> 1)) shifted by the adjust) and at this + 0x20 / + 0x1C are called with
-// (object + half, member) and (answer + half, the 0x08AA2A30 result, sp), and 0x089F9B74(sp) ends. v0 = its answer.
-void func_08C0C518(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[8];  // t0
-    const u32 source = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;    // s2
-    ctx.gpr[4] = holder;
-    ctx.gpr[16] = holder;  // s0
-    ctx.gpr[17] = source;  // s1
-    const u32 object = call_set(rt, ctx, 0x08AA2A30u, {holder});  // s3
-    ctx.gpr[19] = object;
-    call_set(rt, ctx, 0x089FA424u, {frame.at(0u), holder + 4u});
-    const u32 member = word(rt, self + 0x18u);
-    const u32 pointed = word(rt, source);
-    const u32 adjust = word(rt, self + 0x14u);
-    ctx.gpr[17] = pointed;  // s1 = word(a2)
-    const s32 half = static_cast<s32>(member) >> 1;
-    const u32 target = pointed + static_cast<u32>(half);
-    u32 function;
-    if ((member & 1u) != 0u) {
-        function = word(rt, word(rt, target) + adjust);
-        ctx.gpr[2] = function;
-    } else {
-        function = adjust;
-        ctx.gpr[2] = static_cast<u32>(half);
-    }
-    ctx.gpr[3] = member & 1u;  // v1, the branch's own test
-    ctx.gpr[7] = function;     // a3 = the function, in both paths
-    const u32 answered = call_set(rt, ctx, function, {target, member, adjust});
-    const u32 second = word(rt, self + 0x20u);
-    const u32 second_plain = word(rt, self + 0x1Cu);
-    const s32 second_half = static_cast<s32>(second) >> 1;
-    const u32 second_target = answered + static_cast<u32>(second_half);
-    u32 second_function;
-    if ((second & 1u) != 0u) {
-        second_function = word(rt, word(rt, second_target) + second_plain);
-    } else {
-        second_function = second_plain;
-    }
-    ctx.gpr[2] = second_function;
-    call_set(rt, ctx, second_function, {second_target, object, frame.at(0u), function});
-    ctx.gpr[2] = call_set(rt, ctx, 0x089F9B74u, {frame.at(0u)});
-}
-
 // 0x08C26414: the same body as 0x08C0C518 with 0x08AA2920 / 0x08A76ABC as the two leading calls and 0x08A5B9EC(sp) at
 // the end; v0 = its answer.
 
@@ -215,4 +166,3 @@ void func_0880410C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550::name, gt::ReturnKind::kind)
 NEWMAIN550(0x0880410Cu, func_0880410C, Word);
-NEWMAIN550(0x08C0C518u, func_08C0C518, Word);

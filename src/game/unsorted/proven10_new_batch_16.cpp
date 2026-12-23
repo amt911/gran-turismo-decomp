@@ -297,33 +297,6 @@ void func_08A3DBDC(Runtime &rt, AllegrexContext &ctx) {
 // 0x088E43D0 (a0 = object, a1 / a2 = two values): the object at *a0 runs its slot 0x1C (itself, a1); the helper at
 // *(a0 + 4), when it exists, runs slot 0x1C of its own table (helper, a1, a2) as the tail.
 
-// 0x088FE99C (a0 = object): under the lock at +0x10 (0x08B344E0 / 0x08B3457C): the byte at +0xB is cleared,
-// 0x088FE6BC(object) and 0x088FE308(object) run and 0x08B28DC4(object + 0x10) finishes; then the helper at +4 is
-// released through its first virtual (with *object) and both words cleared.
-void func_088FE99C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 lock = self + 0x10u;
-    ctx.gpr[16] = lock;
-    ctx.gpr[17] = self;
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    put8(rt, self + 0xBu, 0u);  // the jal's delay slot
-    call_set(rt, ctx, 0x088FE6BCu, {self});
-    call_set(rt, ctx, 0x088FE308u, {self});
-    call_set(rt, ctx, 0x08B3457Cu, {lock});
-    call_set(rt, ctx, 0x08B28DC4u, {lock});
-    const u32 helper = word(rt, self + 4u);
-    if (helper != 0u) {
-        const u32 table = word(rt, helper);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = word(rt, table);
-        call_keep(rt, ctx, word(rt, table), {helper, word(rt, self)});
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);
-    }
-}
-
 // 0x08927A0C (a0 = this, a1 = a value): 0x08927120() answers an object whose slot 0x24 answers a number, which
 // 0x08B4E734(value, number) receives; f12 becomes pi / 2 and, when the byte at this + 0x2107 is set, 0x08B4F47C(value)
 // finishes.
@@ -424,7 +397,6 @@ void func_08ACC070(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p10::name, gt::ReturnKind::kind)
 NEW16(0x08A3DBDCu, func_08A3DBDC, Word);
-NEW16(0x088FE99Cu, func_088FE99C, Word);
 NEW16(0x08ACC070u, func_08ACC070, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot

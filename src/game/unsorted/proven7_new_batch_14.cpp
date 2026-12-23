@@ -282,27 +282,6 @@ void func_08989764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // with -1 and a found entry gets the byte +7 set to 1, the member is released (0x08B3457C) and 0x088E511C(this) answers.
 // v0 = that answer with its low bit flipped (`xori 1`).
 
-// 0x088EABC8 (a0 = this, a1 = a byte): the member at +0x538 answers its virtual at vtable +0xA0; when that is nonzero, or its
-// virtual at +0x38 with word(this + 0xA8) is, the word at +0x560 is cleared and v0 = 2, otherwise v0 = 0.
-void func_088EABC8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 byte = ctx.gpr[5] & 0xFFu;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = byte;
-    const u32 first = word(rt, self + 0x538u);
-    u32 result = 0u;
-    if (call_indirect(rt, ctx, word(rt, word(rt, first) + 0xA0u), {first, ctx.gpr[5]}) != 0u) {
-        result = 2u;
-    } else {
-        const u32 second = word(rt, self + 0x538u);
-        if (call_indirect(rt, ctx, word(rt, word(rt, second) + 0x38u), {second, word(rt, self + 0xA8u), byte}) != 0u)
-            result = 2u;
-    }
-    if (result != 0u) put(rt, self + 0x560u, 0u);
-    ctx.gpr[2] = result;
-}
-
 // 0x088EC13C (a0 = this): the first virtual (vtable +0xA4) runs; the member at +0x538 then answers its virtual at +0x44 and,
 // when that is nonzero, the word at +0x56C is cleared and v0 = 5, otherwise the first virtual (vtable +0x10) runs again and
 // v0 = 0.
@@ -335,5 +314,4 @@ void func_088EABC8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 NEW14(0x08A2703Cu, func_08A2703C, Word);
 NEW14(0x08B174D4u, func_08B174D4, Word);
 NEW14(0x08C6843Cu, func_08C6843C, Word);
-NEW14(0x088EABC8u, func_088EABC8, Word);
 NEW14(0x08989764u, func_08989764, Word);

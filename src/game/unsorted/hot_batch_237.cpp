@@ -168,38 +168,6 @@ void func_0882A954(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x0885F82Cu, {handle, value, middle});
     }
 }
-// Advances one animation step: 0x08B0979C / 0x08B099A4 turn the object into a frame index whose span (index
-// times 0x3C) is compared with the counter at +0x56C. When the child at +0x538 answers its +0xBC hook, it runs
-// the child's +0xA0 hook and the object's +0xA8 (only if the child answered) and +0xAC hooks and answers 6;
-// when the span has outrun the counter it runs the object's +0x10 hook plus 0x08B0A998(0x1E) and answers 0,
-// otherwise 5. The counter is bumped either way.
-void func_088EC1A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[16] = object;
-    const u32 id = call_set(rt, ctx, 0x08B0979Cu, {object, argument});
-    const u32 scale = call_set(rt, ctx, 0x08B099A4u, {id, 0x1u});
-    const u32 span = (scale << 6) - (scale << 2);
-    ctx.gpr[17] = span;
-    const u32 child = word(rt, object + 0x538u);
-    const u32 first = call_set(rt, ctx, word(rt, word(rt, child) + 0xBCu), {child});
-    u32 answer = 0u;
-    if (first != 0u) {
-        const u32 other_child = word(rt, object + 0x538u);
-        const u32 second = call_set(rt, ctx, word(rt, word(rt, other_child) + 0xA0u), {other_child});
-        if (second != 0u) call_set(rt, ctx, word(rt, word(rt, object) + 0xA8u), {object});
-        call_set(rt, ctx, word(rt, word(rt, object) + 0xACu), {object});
-        answer = 0x6u;
-    } else if (span < word(rt, object + 0x56Cu)) {
-        call_set(rt, ctx, word(rt, word(rt, object) + 0x10u), {object});
-        call_set(rt, ctx, 0x08B0A998u, {0x1Eu});
-    } else {
-        answer = 0x5u;
-    }
-    put(rt, object + 0x56Cu, word(rt, object + 0x56Cu) + 1u);
-    ctx.gpr[2] = answer;
-}
 // Tears down the object at a0: stores its vtable 0x08CC67B8, then calls the virtual method (at vtable +4) of each of
 // the 44 entries at +0x8C + 4i and of those at +0x13C + 4i (nonzero only), then the virtual methods of the objects at
 // +0x1EC and +0x1F0, then 0x08938FCC on the sub-objects at +0x2D0 and +0x1F4. Tail-calls 0x08B64654 with the object.
@@ -495,7 +463,6 @@ void func_08C56804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT237(0x08934238u, func_08934238, Word);
 HOT237(0x08827AB4u, func_08827AB4, Word);
 HOT237(0x0882A954u, func_0882A954, Word);
-HOT237(0x088EC1A8u, func_088EC1A8, Word);
 // HOT237(0x08936FACu, func_08936FAC, Word);  // no comparable synthetic case yet
 // HOT237(0x089FB48Cu, func_089FB48C, Word);  // no comparable synthetic case yet
 // HOT237(0x08A083F0u, func_08A083F0, Word);  // no comparable synthetic case yet

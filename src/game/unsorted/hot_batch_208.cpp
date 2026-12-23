@@ -242,40 +242,6 @@ void func_0882BBBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08BEEC3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     make_counted_string(rt, ctx, 0x08D74FD0u, 0x08B8543Cu, 0x08CB7430u);
 }
-// Counted string from the range a0..a1: the empty range gives 0x08D74FDC (the shared empty text); otherwise the block of the range's
-// length comes from 0x08B8543C(length, 0), a single character is copied directly and more through 0x08B79A88, the length goes to +0,
-// 0 to +8, and the terminator byte 0x08CB7430 follows the characters. v0 = the character pointer.
-void func_08C308D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 length = end - begin;
-    ctx.gpr[2] = 0x08D74FD0u;
-    ctx.gpr[3] = end;
-    ctx.gpr[4] = length;
-    ctx.gpr[5] = 0u;
-    u32 text = 0x08D74FDCu;
-    if (begin != end) {
-        const u32 representation = call_args(rt, ctx, 0x08B8543Cu, {length, 0u});
-        text = representation + 0xCu;
-        ctx.gpr[2] = 1u;
-        ctx.gpr[5] = begin;
-        ctx.gpr[6] = length;
-        ctx.gpr[4] = text;
-        if (length != 1u) {
-            call_here(rt, ctx, 0x08B79A88u);
-        } else {
-            ctx.gpr[2] = load8(begin);
-            store8(text, ctx.gpr[2]);
-        }
-        ctx.gpr[3] = 0x08CB0000u;
-        ctx.gpr[4] = load8(0x08CB7430u);
-        put(rt, representation, length);
-        put(rt, representation + 8u, 0u);
-        store8(text + length, ctx.gpr[4]);
-    }
-    ctx.gpr[2] = text;
-}
 void func_08BC05FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     destroy_with_shared_member(rt, ctx, 8u, 0x08CC4388u, 0x08CC2548u, 0x08B64654u);
 }
@@ -637,7 +603,6 @@ HOT208(0x0882AEB8u, func_0882AEB8, Word);
 HOT208(0x0882B090u, func_0882B090, Word);
 HOT208(0x0882BBBCu, func_0882BBBC, Word);
 HOT208(0x08BEEC3Cu, func_08BEEC3C, Word);
-HOT208(0x08C308D4u, func_08C308D4, Word);
 HOT208(0x08BC05FCu, func_08BC05FC, Word);
 HOT208(0x08837738u, func_08837738, Word);
 HOT208(0x08C0E30Cu, func_08C0E30C, Word);

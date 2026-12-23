@@ -659,27 +659,6 @@ void func_088984E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 handler = word(rt, word(rt, object) + 0x14u);
     call_set(rt, ctx, handler, {object, second, built, alpha});
 }
-// 0x088E65E0 (a0 = the object, a1 = a byte, a2 = an argument): 0x088E511C(object, a1) is called with the register as it is; when it
-// returns non-zero, 0x088E6548(object) and then the method at +0x68 of the vtable of the object's word at +0x0 are called with
-// (that word, a1 & 0xFF, a2). The result is 1 either way.
-void func_088E65E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 object = ctx.gpr[4];
-    const u32 value = ctx.gpr[5] & 0xFFu;
-    const u32 extra = ctx.gpr[6];
-    ctx.gpr[18] = extra;
-    ctx.gpr[17] = value;
-    ctx.gpr[16] = object;
-    call_here(rt, ctx, 0x088E511Cu);
-    if (ctx.gpr[2] != 0u) {
-        call_set(rt, ctx, 0x088E6548u, {object});
-        const u32 inner = word(rt, object);
-        const u32 method = word(rt, word(rt, inner) + 0x68u);
-        call_set(rt, ctx, method, {inner, value, extra});
-    }
-    ctx.gpr[2] = 1u;
-}
 // 0x088E855C (a0 = the object, a2 = x, a3 = y): a leaf that returns the pair (v0, v1) of the range it computes: the bounds are the object's
 // words at +0x2D8 (lo) and +0x2DC (hi), or the bounds of the node at +0x2E4 (its words at +0x18 and +0x1C) when that node exists and the
 // word at +0x1C is 1. A lo of -1 is "unset": both unset gives (-1, -1). Otherwise v0 = x - lo, and v1 = y - hi - (x < v0), with
@@ -1740,7 +1719,6 @@ HOT191(0x089F0054u, func_089F0054, Word);
 // HOT191(0x08869D70u, func_08869D70, Word);  // no comparable synthetic case yet
 // HOT191(0x08885E48u, func_08885E48, Word);  // no comparable synthetic case yet
 HOT191(0x088984E4u, func_088984E4, Word);
-HOT191(0x088E65E0u, func_088E65E0, Word);
 HOT191(0x088E855Cu, func_088E855C, DoubleWord);
 HOT191(0x088FB2D0u, func_088FB2D0, Word);
 HOT191(0x0891635Cu, func_0891635C, Word);

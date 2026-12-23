@@ -113,54 +113,6 @@ s32 trunc_w_s(float value) {
 // at +4 and +8, the float words +0xC..+0x1C and the vtable 0x08CCFC90 at +0) while both advance, calling
 // func_089FA280 on the sub-objects at +0x20 and +0x30; a null destination is skipped. v0 = the destination.
 
-// 0x08BEBF8C (a0 = the answer, a1 = an object with the tagged pairs at +0x14/+0x18 and +0x1C/+0x20, a2 = a base
-// pointer): each pair is a tagged pointer — a clear low bit calls the word at +0x14 (resp. +0x1C) with
-// base + (tag >> 1), a set one calls [word(argument) + that word]; the first call also gets the pair's word in a1,
-// the second gets the first answer. The first answer's two words land at the answer's +0 and +4, and v0 = the answer.
-void func_08BEBF8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 base = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first_tag = word(rt, holder + 0x18u);
-    const u32 first_base = word(rt, holder + 0x14u);
-    const u32 first_argument = base + sra(first_tag, 1);
-    u32 first_target = first_base;
-    if ((first_tag & 1u) != 0u) first_target = word(rt, word(rt, first_argument) + first_base);
-    // The original keeps the object in $s1 and the holder in $s0 across both calls.
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    ctx.gpr[16] = holder;
-    ctx.gpr[17] = self;
-    ctx.gpr[3] = first_tag;  // $v1 at the first `jalr`
-    // The first callee's $f0 stays in place: the second callee starts from it.
-    const GuestResult first_call = call_indirect_result(rt, ctx, first_target, {first_argument, first_base});
-    const u32 first = first_call.v0;
-    const u32 second_tag = word(rt, holder + 0x20u);
-    const u32 second_base = word(rt, holder + 0x1Cu);
-    const u32 second_argument = first + sra(second_tag, 1);
-    u32 second_target = second_base;
-    if ((second_tag & 1u) != 0u) second_target = word(rt, word(rt, second_argument) + second_base);
-    // $v1 at the second `jalr`: the word at +0x1C on the indirect path, the shifted tag otherwise.
-    ctx.gpr[3] = (second_tag & 1u) != 0u ? second_base : sra(second_tag, 1);
-    const GuestResult second_call = call_indirect_result(rt, ctx, second_target, {second_argument, first});
-    const u32 second = second_call.v0;
-    // $a1 after the original's second `jalr` is the callee's leftover $a1 (GuestResult::a1), not the stale holder.
-    ctx.gpr[5] = second_call.a1;
-    // The asm copies the answer's first word (f1), stores it, then loads the second word (f0) after that store.
-    const u32 second_first_word = word(rt, second);
-    put(rt, self, second_first_word);
-    const u32 second_second_word = word(rt, second + 4u);
-    put(rt, self + 4u, second_second_word);
-    // Exit registers as the asm leaves them: v0 = the object, v1 = the answer, f0 / f1 = the copied words.
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[2] = self;
-    ctx.gpr[3] = second;
-    ctx.fpr[0] = std::bit_cast<float>(second_second_word);
-    ctx.fpr[1] = std::bit_cast<float>(second_first_word);
-}
-
 // 0x08C18D28 (a0 = the sentinel of a circular list): every node up to the sentinel is freed: the word at +0xC
 // through func_08A5B930, the block at +8 through func_08B60804(-1) and func_08B8542C unless it is the shared empty
 // 0x08D74FD0 and func_08B60804 answered > 0, and the node itself (0x10 bytes, align 4) with func_08A5BC54. Nothing
@@ -283,4 +235,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p36::name, gt::ReturnKind::kind)
-NEW538(0x08BEBF8Cu, func_08BEBF8C, Word);

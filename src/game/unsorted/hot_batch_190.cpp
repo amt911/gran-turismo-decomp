@@ -297,55 +297,6 @@ void func_088B6600(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x088ED6F4: stores a1 at +0x38 of the object at +0x114 of a0 and, when a1 is non-zero, first calls that object's vtable
-// entry at +8 (with the object as a0 and a1 unchanged) and then tail-jumps to 0x088ECB0C with a0 = self, a1 = the object.
-// When a1 is zero it clears the +0x38 word and tail-jumps to 0x088ECB14 with a0 = self, a1 = the object.
-void func_088ED6F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target = 0x088ECB14u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[16] = self;
-        const u32 value = ctx.gpr[5];
-        if (value == 0u) {
-            put(rt, word(rt, self + 0x114u) + 0x38u, 0u);
-            ctx.gpr[5] = word(rt, self + 0x114u);
-        } else {
-            put(rt, word(rt, self + 0x114u) + 0x38u, value);
-            const u32 object = word(rt, self + 0x114u);
-            const u32 method = word(rt, word(rt, object) + 0x8u);
-            ctx.gpr[4] = object;
-            call_here(rt, ctx, method);
-            ctx.gpr[5] = word(rt, self + 0x114u);
-            ctx.gpr[4] = self;
-            target = 0x088ECB0Cu;
-        }
-    }
-    jump(ctx, target);
-}
-// 0x088FBE28: calls 0x08B1BE58 with the word at +0x10 of a1 and stores a0 + 0x10 + index * 8 at +0x1C of that address (a0 + 0x10),
-// then tail-jumps to 0x088FBDC0 with the same a0, a1, a2; v0 is that stored address.
-void func_088FBE28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-        const u32 self = ctx.gpr[4];
-        const u32 second = ctx.gpr[5];
-        const u32 third = ctx.gpr[6];
-        const u32 slots = self + 0x10u;
-        ctx.gpr[16] = slots;
-        ctx.gpr[17] = self;
-        const u32 index = call_set(rt, ctx, 0x08B1BE58u, {word(rt, second + 0x10u)});
-        const u32 slot = slots + (index << 3);
-        put(rt, slots + 0x1Cu, slot);
-        ctx.gpr[2] = slot;
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = third;
-    }
-    jump(ctx, 0x088FBDC0u);
-}
 // 0x088FD9F0: a big-endian table at a0. The word at +4 becomes swap(swap(word at +4) + a1) (a1 added to the big-endian value),
 // then for each entry i below the big-endian count at +0 the word at swap(word at +4) + 4 * i gets swap(a1 + its value) when
 // its value (swapped) is non-zero. Returns 0 with the final index in a3. Leaf function.
@@ -2158,8 +2109,6 @@ HOT190(0x0885DA18u, func_0885DA18, Word);
 HOT190(0x088996D8u, func_088996D8, Word);
 // HOT190(0x088B0754u, func_088B0754, Word);  // no comparable synthetic case yet
 HOT190(0x088B6600u, func_088B6600, Word);
-HOT190(0x088ED6F4u, func_088ED6F4, Word);
-HOT190(0x088FBE28u, func_088FBE28, Word);
 // HOT190(0x088FD9F0u, func_088FD9F0, Word);  // no comparable synthetic case yet
 HOT190(0x08900058u, func_08900058, Word);
 HOT190(0x0890103Cu, func_0890103C, Float);

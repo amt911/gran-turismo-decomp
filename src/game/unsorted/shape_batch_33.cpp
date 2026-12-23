@@ -123,28 +123,6 @@ void func_088E488C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = ~static_cast<u32>(head);
 }
 
-// Forwards to a virtual method of the member object.
-void func_088EB1BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x538u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x8Cu);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object, ctx.gpr[5] & 0xFFu});
-}
-
-// Forwards to a virtual method of the member object.
-void func_088EB714(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x538u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0xE8u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
 // Number of words between the two pointers.
 void func_088FA074(Runtime &rt, AllegrexContext &ctx) {
     const u32 vector = word(rt, ctx.gpr[4]);
@@ -485,8 +463,6 @@ SHAPE33(0x088CE3ECu, func_088CE3EC, Word);
 SHAPE33(0x088CE49Cu, func_088CE49C, Word);
 SHAPE33(0x088CE52Cu, func_088CE52C, Word);
 SHAPE33(0x088E488Cu, func_088E488C, Word);
-SHAPE33(0x088EB1BCu, func_088EB1BC, Word);
-SHAPE33(0x088EB714u, func_088EB714, Word);
 SHAPE33(0x088FA074u, func_088FA074, Word);
 SHAPE33(0x08917AD8u, func_08917AD8, Word);
 SHAPE33(0x0892966Cu, func_0892966C, Word);

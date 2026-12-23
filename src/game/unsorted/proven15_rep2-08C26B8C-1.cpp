@@ -379,43 +379,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 // halfword's low byte sign-extended (`wsbw`) and then shifted right 16 (arithmetic), as the asm does.
 
 // --- the pointer-to-member calls ---
-// As member_call_text, but the pointer-to-member adjustment is arithmetic (`sra`), and s0..s3 hold the original's values at
-// each call.
-void func_08C26B8C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = text;
-    ctx.gpr[16] = holder;
-    const u32 argument = call(rt, ctx, 0x08AA2920u, {ctx.gpr[8], text});
-    ctx.gpr[19] = argument;
-
-    const u32 member = word(rt, self + 0x18u);
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    const u32 slot = word(rt, self + 0x14u);
-    const u32 adjusted = object + static_cast<u32>(static_cast<s32>(member) >> 1);
-    const u32 target = member_target(rt, adjusted, member, slot);
-    const u32 first = call_indirect(rt, ctx, target, {adjusted, member, slot, target});
-
-    const u32 member2 = word(rt, self + 0x20u);
-    const u32 adjusted2 = first + static_cast<u32>(static_cast<s32>(member2) >> 1);
-    const u32 slot2 = word(rt, self + 0x1Cu);
-    const u32 target2 = member_target(rt, adjusted2, member2, slot2);
-    const u32 buffer = ctx.gpr[29];
-    const u32 shaped = buffer + 4u;
-    ctx.gpr[16] = shaped;
-    call_indirect(rt, ctx, target2, {buffer, adjusted2, argument});
-    call(rt, ctx, 0x08BF7C60u, {shaped, buffer});
-    const u32 line = word(rt, shaped);
-    if (text != shaped) call(rt, ctx, 0x08A5BAD8u, {text, line});
-    call(rt, ctx, 0x08A5B9ECu, {shaped});
-    call_keeping_v1(rt, ctx, 0x08A5B9ECu, {buffer});
-}
-
 // --- the node insertions ---
 
 // --- the copied blocks ---
@@ -445,4 +408,3 @@ void func_08C26B8C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p15::name, gt::ReturnKind::kind)
-NEW20(0x08C26B8Cu, func_08C26B8C, Word);

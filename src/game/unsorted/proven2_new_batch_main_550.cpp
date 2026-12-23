@@ -85,53 +85,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // selects a virtual at word(object + (member >> 1)) shifted by the adjust) and at this + 0x20 / + 0x1C are called with
 // (object + half, member) and (answer + half, the 0x08AA2A30 result, sp), and 0x089F9B74(sp) ends. v0 = its answer.
 
-// 0x08C26414: the same body as 0x08C0C518 with 0x08AA2920 / 0x08A76ABC as the two leading calls and 0x08A5B9EC(sp) at
-// the end; v0 = its answer.
-void func_08C26414(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[8];  // t0
-    const u32 source = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;    // s2
-    ctx.gpr[4] = holder;
-    ctx.gpr[16] = holder;  // s0
-    ctx.gpr[17] = source;  // s1
-    const u32 object = call_set(rt, ctx, 0x08AA2920u, {holder});  // s3
-    ctx.gpr[19] = object;
-    call_set(rt, ctx, 0x08A76ABCu, {frame.at(0u), holder + 4u});
-    const u32 member = word(rt, self + 0x18u);
-    const u32 pointed = word(rt, source);
-    const u32 adjust = word(rt, self + 0x14u);
-    ctx.gpr[17] = pointed;  // s1 = word(a2)
-    const s32 half = static_cast<s32>(member) >> 1;
-    const u32 target = pointed + static_cast<u32>(half);
-    u32 function;
-    if ((member & 1u) != 0u) {
-        function = word(rt, word(rt, target) + adjust);
-        ctx.gpr[2] = function;
-    } else {
-        function = adjust;
-        ctx.gpr[2] = static_cast<u32>(half);
-    }
-    ctx.gpr[3] = member & 1u;  // v1, the branch's own test
-    ctx.gpr[7] = function;     // a3 = the function, in both paths
-    const u32 answered = call_set(rt, ctx, function, {target, member, adjust});
-    const u32 second = word(rt, self + 0x20u);
-    const u32 second_plain = word(rt, self + 0x1Cu);
-    const s32 second_half = static_cast<s32>(second) >> 1;
-    const u32 second_target = answered + static_cast<u32>(second_half);
-    u32 second_function;
-    if ((second & 1u) != 0u) {
-        second_function = word(rt, word(rt, second_target) + second_plain);
-    } else {
-        second_function = second_plain;
-    }
-    ctx.gpr[2] = second_function;
-    call_set(rt, ctx, second_function, {second_target, object, frame.at(0u), function});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x089FB48C (a0 = an index, a1 = a pointer to a source, a2 = the range end): 0x089F9BFC()'s table element
 // (12 words * index) is erased with 0x08C0E654(element, end) unless it is `end`, 0x089F9E54() answers an object that
 // 0x08B88F44(sp + 0xC, a1) fills and 0x08C0DEF8(object, sp + 0xC, end) converts. The block at word(sp + 0xC) is then
@@ -245,4 +198,3 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p2::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08C26414u, func_08C26414, Word);

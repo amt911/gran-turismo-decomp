@@ -28,97 +28,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Looks for the polygon edge run that contains the point: walks the index list, tests the point against each
-// triangle's box and winding, and on a hit writes the edge's plane to `out`. Returns the id given in t0, else -1.
-void func_088FA8AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 point = ctx.gpr[6];
-    const u32 direction = ctx.gpr[7];
-    const u32 id = ctx.gpr[8];
-    GuestFrame frame(ctx, 0xC0u);
-    const float negated_x = -float_at(rt, direction);
-    const float z = float_at(rt, direction + 8u);
-    put(rt, frame.at(0x4u), direction);
-    put_float(rt, frame.at(0x38u), z);
-    put_float(rt, frame.at(0x3Cu), negated_x);
-    put_float(rt, frame.at(0x30u), z);
-    put_float(rt, frame.at(0x34u), negated_x);
-    const u32 list = word(rt, self + 4u);
-    put(rt, frame.at(0x10u), id);
-    put(rt, frame.at(0x14u), id);
-    call(rt, ctx, 0x088FAD1Cu, {frame.at(0x60u), list, frame.at(0x10u), direction, id});
-    const u32 vertices = word(rt, frame.at(0x60u));
-    u32 cursor = word(rt, frame.at(0x64u));
-    const u32 end = word(rt, frame.at(0x68u));
-    put(rt, frame.at(0x18u), vertices);
-    put(rt, frame.at(0x1Cu), cursor);
-    put(rt, frame.at(0x20u), end);
-    u32 result = 0xFFFFFFFFu;
-    while (cursor < end && vertices != 0u) {
-        const s32 index = static_cast<std::int16_t>(rt.memory().load16(cursor));
-        cursor += 2u;
-        const u32 first = vertices + (static_cast<u32>(index) << 4);
-        const s32 link = static_cast<std::int16_t>(rt.memory().load16(first + 0xCu));
-        u32 second = first + 0x10u;
-        if (link < 0) second += static_cast<u32>(link) << 4;
-        const float point_z = float_at(rt, point + 8u);
-        const float point_x = float_at(rt, point);
-        const float first_z = float_at(rt, first + 8u);
-        const float second_x = float_at(rt, second);
-        const float second_z = float_at(rt, second + 8u);
-        const float first_x = float_at(rt, first);
-        put_float(rt, frame.at(0x44u), first_z - point_z);
-        put_float(rt, frame.at(0x40u), first_x - point_x);
-        put_float(rt, frame.at(0x48u), second_x - point_x);
-        put_float(rt, frame.at(0x4Cu), second_z - point_z);
-        call(rt, ctx, 0x08BBBE54u, {frame.at(0x40u), frame.at(0x30u)});
-        const u32 low = ctx.gpr[2];
-        const u32 high = ctx.gpr[3];
-        put(rt, frame.at(0x70u), low);
-        put(rt, frame.at(0x74u), high);
-        put(rt, frame.at(0x8u), low);
-        put(rt, frame.at(0xCu), high);
-        call(rt, ctx, 0x08BBBF50u, {frame.at(0x50u), low, high});
-        const float along_high = float_at(rt, frame.at(0x54u));
-        const float along_low = float_at(rt, frame.at(0x50u));
-        const float across_low = float_at(rt, frame.at(0x58u));
-        const float along = along_low + along_high;
-        const float across = across_low + float_at(rt, frame.at(0x5Cu));
-        if (0.0f < along || across < 0.0f) continue;
-        float cross = psp_mul(float_at(rt, frame.at(0x40u)), float_at(rt, frame.at(0x4Cu)));
-        cross -= psp_mul(float_at(rt, frame.at(0x44u)), float_at(rt, frame.at(0x48u)));
-        if (0.0f < cross) continue;
-        const float end_x = float_at(rt, second);
-        const float start_z = float_at(rt, first + 8u);
-        const float end_z = float_at(rt, second + 8u);
-        const float start_x = float_at(rt, first);
-        put_float(rt, frame.at(0x28u), 0.0f);
-        put_float(rt, frame.at(0x24u), end_z - start_z);
-        put_float(rt, frame.at(0x2Cu), start_x - end_x);
-        const u32 length = call(rt, ctx, 0x08BBBE8Cu, {frame.at(0x24u)});
-        put(rt, frame.at(0x0u), length);
-        call(rt, ctx, 0x08BBBEF8u, {frame.at(0x24u), length});
-        const float normal_z = float_at(rt, frame.at(0x2Cu));
-        const float normal_x = float_at(rt, frame.at(0x24u));
-        const float normal_y = float_at(rt, frame.at(0x28u));
-        put_float(rt, out + 8u, normal_z);
-        put_float(rt, out, normal_x);
-        put_float(rt, out + 4u, normal_y);
-        const float base_z = float_at(rt, first + 8u);
-        const float base_x = float_at(rt, first);
-        put_float(rt, out + 0x18u, 0.0f);
-        const float z_term = psp_mul(normal_z, base_z);
-        const float x_term = psp_mul(normal_x, base_x);
-        put_float(rt, out + 0x14u, 0.5f);
-        put_float(rt, out + 0x10u, 0.5f);
-        put_float(rt, out + 0xCu, -(x_term + z_term));
-        result = id;
-        break;
-    }
-    ctx.gpr[2] = result;
-}
-
 // Task loop: while a request is pending, formats its name, opens it through the factory object and lets the
 // object register and run the result; loops until the done flag at +0x10C is set.
 void func_08A14B14(Runtime &rt, AllegrexContext &ctx) {
@@ -527,7 +436,6 @@ void func_08863630(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE24(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_24::name, gt::ReturnKind::kind)
 
-SHAPE24(0x088FA8ACu, func_088FA8AC, Word);
 SHAPE24(0x08A14B14u, func_08A14B14, Void);
 SHAPE24(0x08A19834u, func_08A19834, Void);
 SHAPE24(0x08C4AA0Cu, func_08C4AA0C, Void);

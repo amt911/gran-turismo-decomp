@@ -140,29 +140,6 @@ void func_08879FC8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08879E14u, {self, argument});
 }
 
-void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    u32 member;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[18] = first;
-        ctx.gpr[19] = second;
-        call_set(rt, ctx, 0x08B344E0u, {word(rt, self) + 0xECu});
-        const u32 object = word(rt, self);
-        const u32 found = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object, 0xFFFFFFFFu});
-        if (found != 0u) {
-            put(rt, found + 0x28u, first);
-            put(rt, found + 0x2Cu, second);
-        }
-        member = word(rt, self) + 0xECu;
-    }
-    tail_call(ctx, 0x08B3457Cu, {member});
-}
-
 // --- 0x088E6F94: the same lookup, returning the signed halfword at +0x1C of what it found (0 when nothing) ------------------
 
 // --- 0x088F1CC0: two vtable words around a released reference at +8 -----------------------------------------------------------
@@ -359,7 +336,6 @@ void func_08ABAB9C(Runtime &rt, AllegrexContext &ctx) {
 NEW15(0x08B32460u, func_08B32460, Word);
 NEW15(0x08BC1240u, func_08BC1240, Word);
 NEW15(0x08879FC8u, func_08879FC8, Word);
-NEW15(0x088E6A9Cu, func_088E6A9C, Word);
 NEW15(0x089BF71Cu, func_089BF71C, Word);
 NEW15(0x08A39B70u, func_08A39B70, Word);
 NEW15(0x08AC77B0u, func_08AC77B0, Word);

@@ -175,37 +175,9 @@ void func_08A23E9C(Runtime &rt, AllegrexContext &ctx) {
 // in the rest of the buffer (0x08B79998) and answers its index relative to the buffer, or -1 when the offset is past the
 // length stored at buffer - 0xC or the byte is not there.
 
-// 0x088E642C (a0 = this holding the object, a2 and a3 passed on): the object's member at +0xEC is released, then its
-// virtual at +0x50 (called with the object and -1) answers a record that receives a2 at +0x30 and a3 at +0x34; the
-// object's member at +0xEC is released again (0x08B3457C, tail call).
-void func_088E642C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    u32 owner;
-    {
-        SavedRegisters saved(ctx, kS0S2S3); // s0, s2, s3
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[18] = first;
-        ctx.gpr[19] = second;
-        call(rt, ctx, 0x08B344E0u, {word(rt, self) + 0xECu});
-        owner = word(rt, self);
-        const u32 function = word(rt, word(rt, owner) + 0x50u);
-        const u32 record = call_indirect(rt, ctx, function, {owner, 0xFFFFFFFFu});
-        if (record != 0u) {
-            put(rt, record + 0x30u, first);
-            put(rt, record + 0x34u, second);
-        }
-        owner = word(rt, self);
-    }
-    tail_call(ctx, 0x08B3457Cu, {owner + 0xECu});
-}
-
 } // namespace
 } // namespace new_batch_9_p9
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p9::name, gt::ReturnKind::kind)
 NEW9(0x08A23E9Cu, func_08A23E9C, Word);
-NEW9(0x088E642Cu, func_088E642C, Word);

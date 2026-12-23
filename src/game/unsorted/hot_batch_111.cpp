@@ -1461,32 +1461,6 @@ void func_0881BAC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// func_088EA900(self): for i < func_088D9F80(self), the record r of key k = the i-th halfword of self->+0x138 (0x2F8-byte
-// records at self->+0xC0) is collected when r->+0xC is set, r->+4 is 1, func_088E85E8(r) agrees and the bytes r->+0x55 and
-// r->+0x56 are clear: k goes to the next halfword of self->+0x13C and func_088E8518(r, 0) runs. When any were collected,
-// a tail jump to self->+0x134's virtual slot 0x6C with (object, self + 4, self->+0x13C, count, 1, 1).
-void func_088EA900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t collected = 0u;
-    for (std::uint32_t index = 0u; signed_of(index) < signed_of(call_set(rt, ctx, 0x088D9F80u, {self})); ++index) {
-        const std::uint32_t key = half_u(rt, word(rt, self + 0x138u) + index * 2u);
-        const std::uint32_t record = word(rt, self + 0xC0u) + key * 0x2F8u;
-        if (word(rt, record + 0xCu) == 0u || word(rt, record + 4u) != 1u) continue;
-        if (call_set(rt, ctx, 0x088E85E8u, {record}) == 0u) continue;
-        if (byte_u(rt, record + 0x55u) != 0u || byte_u(rt, record + 0x56u) != 0u) continue;
-        put16(rt, word(rt, self + 0x13Cu) + collected * 2u, key);
-        ++collected;
-        call_set(rt, ctx, 0x088E8518u, {record, 0u});
-    }
-    ctx.gpr[2] = 0u;  // the loop test that ended it
-    if (collected == 0u) return;
-    const std::uint32_t object = word(rt, self + 0x134u);
-    ctx.gpr[2] = word(rt, object);
-    ctx.gpr[25] = word(rt, ctx.gpr[2] + 0x6Cu);
-    tail_call(ctx, ctx.gpr[25], {object, self + 4u, word(rt, self + 0x13Cu), collected, 1u, 1u});
-}
-
 // func_08ABE178(milliseconds, buffer, size): the signed form of func_08ABE090: formats through func_08B3767C(buffer, size,
 // pattern, ...): "s, ms" with 0x08CB4670 while the minutes are not positive, "m, s, ms" with 0x08CB4658 while the hours
 // are not positive, otherwise "h, m, s, ms" with 0x08CB4644; 0x481907FF copies 0x08CB4668 through func_08B7C830. The
@@ -2447,7 +2421,6 @@ HOT111(0x0880F6B0u, func_0880F6B0, Word);
 // HOT111(0x08AD31E0u, func_08AD31E0, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x08B1A284u, func_08B1A284, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x0881BAC0u, func_0881BAC0, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT111(0x088EA900u, func_088EA900, Word);
 HOT111(0x08ABE178u, func_08ABE178, Word);
 HOT111(0x08AEFE28u, func_08AEFE28, Word);
 HOT111(0x08B66E88u, func_08B66E88, Float);

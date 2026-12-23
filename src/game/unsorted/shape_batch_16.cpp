@@ -312,31 +312,6 @@ void func_08B896E4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B64654u, {self});
 }
 
-// Queries a 64-bit time, adds a delay in milliseconds and submits a timed request to the object at +0x538.
-void func_088ECBB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 delay = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, self);
-    const u32 low = call_indirect(rt, ctx, word(rt, table + 0x18u), {self, 0u, second, third});
-    const u32 high = ctx.gpr[3];
-    const u32 ticks = delay * 1000u;
-    const u32 sum = low + ticks;
-    const u32 carry = sum < low ? 1u : 0u;
-    const u32 queue = word(rt, self + 0x538u);
-    put(rt, frame.at(0x0u), sum);
-    put(rt, frame.at(0x4u), carry + high + static_cast<u32>(static_cast<s32>(ticks) >> 31));
-    rt.memory().store16(frame.at(0xAu), static_cast<std::uint16_t>(first));
-    rt.memory().store16(frame.at(0x8u), static_cast<std::uint16_t>(second));
-    rt.memory().store8(frame.at(0xCu), static_cast<std::uint8_t>(third));
-    const u32 queueTable = word(rt, queue);
-    ctx.gpr[3] = queueTable;
-    call_indirect(rt, ctx, word(rt, queueTable + 0xF4u), {queue, 0u, 0xFFFFFFFFu, 8u, frame.at(0x0u), 0x10u});
-}
-
 // Copies a buffer through a 4 KiB ring, flushing through the virtual at +0x120 each time it fills; returns the length.
 void func_08A88C48(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1032,7 +1007,6 @@ SHAPE16(0x089F7B14u, func_089F7B14, Void);
 SHAPE16(0x08A04E84u, func_08A04E84, Void);
 SHAPE16(0x08AC6C60u, func_08AC6C60, Word);
 SHAPE16(0x08B896E4u, func_08B896E4, Void);
-SHAPE16(0x088ECBB0u, func_088ECBB0, Word);
 SHAPE16(0x08A88C48u, func_08A88C48, Word);
 SHAPE16(0x08B188D4u, func_08B188D4, Word);
 SHAPE16(0x088AF108u, func_088AF108, Word);

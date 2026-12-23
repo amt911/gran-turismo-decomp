@@ -47,48 +47,6 @@ void func_0885EA48(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x0886006C (a0 = holder): the object is *a0, its virtual at +0x20 is the tail call; v0 = the vtable, a0 = the object.
 
-// 0x088E46DC: the same shape through slot +0x80.
-void func_088E46DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 vtable = word(rt, object);
-    const u32 target = word(rt, vtable + 0x80u);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object});
-}
-
-// 0x088E4704: the same shape through slot +0x88.
-void func_088E4704(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 vtable = word(rt, object);
-    const u32 target = word(rt, vtable + 0x88u);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object});
-}
-
-// 0x088E43A8 (a0 = holder, a1 = a byte): v1 = *(*a0), v0 = v1[0x18] = t9; a1 &= 0xFF, and the virtual is the tail call.
-void func_088E43A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 vtable = word(rt, object);
-    const u32 target = word(rt, vtable + 0x18u);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = target;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object, ctx.gpr[5] & 0xFFu});
-}
-
-// 0x088E444C: the same through slot +0x20; a1 is not touched here, the virtual receives it unchanged.
-void func_088E444C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 vtable = word(rt, object);
-    const u32 target = word(rt, vtable + 0x20u);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = target;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object});
-}
-
 // 0x0893389C: the global at 0x08CF2968 holds the table; v0 = table[0xC0], v1 = table[0xC4] (the delay slot).
 
 // 0x089338B0: the same table, v0 = table[0xC8], v1 = table[0xCC] (the delay slot).
@@ -138,9 +96,5 @@ void func_08C76250(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW917(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_917::name, gt::ReturnKind::kind)
 NEW917(0x0885EA48u, func_0885EA48, Word);
-NEW917(0x088E46DCu, func_088E46DC, Word);
-NEW917(0x088E4704u, func_088E4704, Word);
-NEW917(0x088E43A8u, func_088E43A8, Word);
-NEW917(0x088E444Cu, func_088E444C, Word);
 NEW917(0x08C76228u, func_08C76228, Word);
 NEW917(0x08C76250u, func_08C76250, Word);
