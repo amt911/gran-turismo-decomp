@@ -392,6 +392,7 @@ void func_08848398(Runtime &rt, AllegrexContext &ctx) {
             if (holder == 0) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CFDCu});
             const u32 value = word(rt, source);
             if (value == 0) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
+            ctx.gpr[3] = word(rt, value);  // v1 = the vtable at the jalr: a method with no high word leaves it
             const GuestResult wide = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, value) + 0x50), {value}, {});
             call(rt, ctx, 0x08838E68u, {holder, wide.a1, wide.v0, wide.v1});
         } else {

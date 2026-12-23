@@ -121,6 +121,7 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
     const u32 high = word(rt, pair + 0x1Cu);
     const u32 holder = word(rt, holder_ref);
     if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_text});
+    ctx.gpr[3] = word(rt, holder);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult loaded = call_virtual(rt, ctx, word(rt, word(rt, holder) + slot), {holder});
     const auto below = [sign_high](u32 left, u32 right, u32 left_low, u32 right_low) {
         const bool high_below = sign_high ? signed_of(left) < signed_of(right) : left < right;

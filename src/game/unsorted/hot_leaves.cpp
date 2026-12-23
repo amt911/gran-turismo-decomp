@@ -17216,6 +17216,7 @@ void compare_u64_value(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     const std::uint32_t low = word(rt, self + 0x18u), high = word(rt, self + 0x1Cu);
     GuestFrame frame(ctx, 0x30u);
     null_check(rt, ctx, object, 0x08CB0080u);
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult other = call_guest(rt, ctx, word(rt, word(rt, object) + 0x50u), {object}, {});
     const bool same = other.v0 == low && other.v1 == high;
     const bool flag = mode == '=' ? same : mode == '!' ? !same : high < other.v1 || (high == other.v1 && low < other.v0);
@@ -25430,6 +25431,7 @@ void func_088FBC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (object != 0u && gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 104u), {object}) != 0u &&
             gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 108u), {object}) != 0u &&
             call_guest(rt, ctx, 0x089624FCu, {word(rt, x + 8u)}) != 0u) {
+            ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
             const GuestResult id = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 56u), {object}, {});
             usable = id.v0 != 0xFFFFFFFFu || id.v1 != 0xFFFFFFFFu;
         }

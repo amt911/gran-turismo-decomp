@@ -79,6 +79,7 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
     const u32 first = word(rt, self + 0x18u);
     const u32 second = word(rt, self + 0x1Cu);
     if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_string});
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult inner = call_indirect_result(rt, ctx, word(rt, word(rt, object) + virtual_offset), {object});
     const GuestResult middle_result = call_result(rt, ctx, middle, {first, second, inner.v0, inner.v1});
     // The final call's a1 is the middle callee's leftover: the asm never sets it again before the `jal`.

@@ -244,6 +244,7 @@ void func_08A5ECF4(Runtime &rt, AllegrexContext &ctx) {
     const u32 low = word(rt, self + 0x18u);
     const u32 high = word(rt, self + 0x1Cu);
     if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult limits = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object}, {});
     call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0u), limits.a1, low & limits.v0, high & limits.v1});
     if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});

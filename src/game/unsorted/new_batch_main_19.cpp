@@ -261,6 +261,7 @@ void func_08B44B24(Runtime &rt, AllegrexContext &ctx) {
     }
     call(rt, ctx, 0x08B344E0u, {sub});
     if (word(rt, self + 0xB0u) != 0u) {
+        ctx.gpr[3] = word(rt, self);  // v1 = the vtable at the jalr: a method with no high word leaves it
         const GuestResult first = call_indirect_result(rt, ctx, word(rt, word(rt, self) + 0x8Cu), {self, 0u});
         put(rt, self + 0x928u, first.v0);
         put(rt, self + 0x92Cu, first.v1);

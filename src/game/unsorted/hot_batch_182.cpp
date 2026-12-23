@@ -199,6 +199,10 @@ void func_08821A98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 text = ctx.gpr[5];
     const u32 buffer = frame.at(0x0u);
+    // s0 and ra live above the 0x80 half-word buffer: a text with no terminator in 128 items makes the assign's
+    // strlen run into them, so they reach the string.
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x100u}, {31u, 0x104u}});
+    ctx.gpr[16] = self;
     const u32 first = sext(byte_at(rt, text), 8u);
     ctx.gpr[2] = first;
     if (first != 0u) {

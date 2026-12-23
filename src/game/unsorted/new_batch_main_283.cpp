@@ -1366,6 +1366,7 @@ void func_08A2FB84(Runtime &rt, AllegrexContext &ctx) {
     };
     u32 object = word(rt, record);
     require(object);
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult first = call_keep(rt, ctx, word(rt, word(rt, object) + 0x50u), {object});
     const u32 arg_a2 = first.v0;
     const u32 arg_a3 = first.v1;
