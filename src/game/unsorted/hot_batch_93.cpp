@@ -872,6 +872,7 @@ void func_08C30AD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             }
         }
         (void)call_set(rt, ctx, 0x08B855E0u, {position, temp});
+        ctx.gpr[2] = 0x08D74FD0u;  // v0 when the temporary holds the empty string
         release_cell(rt, ctx, word(rt, temp), frame.at(0u));
         return;
     }

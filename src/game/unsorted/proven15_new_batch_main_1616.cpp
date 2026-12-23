@@ -75,12 +75,18 @@ void func_0880BFC8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 value = ctx.gpr[5];
     GuestFrame frame(ctx, 0x10u);
+    // s0 = self and s1 = value across the calls: the callees save them, and some of those saves reach memory that stays.
+    const u32 kept_s0 = ctx.gpr[16], kept_s1 = ctx.gpr[17];
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = value;
     call(rt, ctx, 0x08B28DCCu, {self, value});
     const u32 block = call(rt, ctx, 0x089BD4DCu, {value});
     call(rt, ctx, 0x0880BEC4u, {self + 0x28u, block});
     call(rt, ctx, 0x08869988u, {self + 0x30u});
     put(rt, self + 0x204u, value);
     put(rt, self + 0x200u, 0u);
+    ctx.gpr[16] = kept_s0;
+    ctx.gpr[17] = kept_s1;
     tail_call(ctx, 0x08A76AA0u, {self + 0x208u});
 }
 

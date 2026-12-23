@@ -20449,7 +20449,9 @@ void func_089BA4D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t link = word(rt, x + 0x14u);
     if (link == 0u) return;
     const std::uint32_t object = word(rt, link + 0x14u);
+    ctx.gpr[2] = object;  // v0 on the empty exit
     if (object == 0u) return;
+    ctx.gpr[2] = word(rt, self);  // v0: the vtable, at the jump
     tail_call(ctx, word(rt, word(rt, self) + 0x154u), {self, object});
 }
 
@@ -29459,11 +29461,13 @@ void func_0883E7CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     };
     if (call_guest(rt, ctx, 0x08A76F20u, {object, call_guest(rt, ctx, 0x08A6BF34u, {holder})}) != 0u) {
         const std::uint32_t named = held();
+        ctx.gpr[3] = word(rt, named);  // the vtable: v1 runs through both calls to the value's high word
         (void)gt::game::hot::call_indirect(rt, ctx, method_of(rt, named, 12u), {frame.at(12u), named});
         deliver(call_guest(rt, ctx, 0x08931014u, {word(rt, frame.at(12u))}, {}), 4u);
         release_string(rt, ctx, word(rt, frame.at(12u)));
     } else {
         const std::uint32_t other = held();
+        ctx.gpr[3] = word(rt, other);  // the vtable: the high word of a method that returns none
         deliver(gt::game::hot::call_indirect(rt, ctx, method_of(rt, other, 80u), {other}, {}), 8u);
     }
 }
@@ -30158,6 +30162,7 @@ void func_08A51F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         storage = word(rt, owner + 12u);
     }
     if (const std::uint32_t held = word(rt, holder); held != 0u) {
+        ctx.gpr[3] = word(rt, held);  // the vtable: the high word of a method that returns none
         const GuestResult value = gt::game::hot::call_indirect(rt, ctx, method_of(rt, held, 80u), {held}, {});
         rt.memory().store32(storage, value.v0);
         rt.memory().store32(storage + 4u, value.v1);

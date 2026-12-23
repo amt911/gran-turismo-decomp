@@ -624,7 +624,7 @@ void func_08BF95F0(Runtime &rt, AllegrexContext &ctx) {
                     const u32 saved_low = word(rt, source);
                     const u32 saved_high = word(rt, source + 4u);
                     u32 seam = source;
-                    const s32 count = (forward ? rest : left) / chunks - 1;
+                    const s32 count = forward ? rest / chunks : left / chunks - 1;
                     if (count > 0) {
                         u32 at = source;
                         for (s32 step = 0;;) {

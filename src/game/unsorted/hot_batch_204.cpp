@@ -1633,7 +1633,9 @@ void func_08B5C2F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[4] = handle + 4u;
         ctx.gpr[5] = 1u;
         call_here(rt, ctx, 0x08B6085Cu);
-        put(rt, word(rt, owner + 0xCu) + index, handle);
+        const u32 filled = word(rt, owner + 0xCu) + index;
+        put(rt, filled, handle);
+        ctx.gpr[2] = filled;
     } else if (handle != 0u) {
         const u32 vtable = word(rt, handle);
         call_indirect(rt, ctx, word(rt, vtable + 4u), {handle});

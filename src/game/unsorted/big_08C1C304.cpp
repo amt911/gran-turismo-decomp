@@ -88,6 +88,7 @@ void func_08C1C304(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[22] = sentinel;
 
     if (word(rt, self + 0xCu) == begin && end == sentinel) {
+        ctx.gpr[2] = begin;  // v0 from the first test: 0x08B87AB0 writes none for an empty tree
         const GuestResult answer = call_set(rt, ctx, 0x08B87AB0u, {self, word(rt, self + 8u)});
         put(rt, self + 0x10u, sentinel);
         put(rt, self + 0x14u, 0u);

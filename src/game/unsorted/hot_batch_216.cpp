@@ -839,6 +839,7 @@ void func_08917B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 call_here(rt, ctx, 0x088DA5F4u);
                 if (ctx.gpr[2] != 0u) {
                     const u32 flag = load8(ctx.gpr[2] + 0xBu);
+                    ctx.gpr[2] = flag;
                     if (flag != 0u) tail = true;
                 }
             }

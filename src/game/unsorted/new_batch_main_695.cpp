@@ -336,6 +336,8 @@ void func_08924690(Runtime &rt, AllegrexContext &ctx) {
     const float two_pi = std::bit_cast<float>(0x40C90FDBu);
     const float pi = std::bit_cast<float>(0x40490FDBu);
     if (rt.memory().load8(state + 0x35u) == 0u) {
+        ctx.gpr[16] = out;  // s0
+        ctx.fpr[0] = one;   // loaded before the branch: a virtual the callee asks for a float may leave it
         call(rt, ctx, 0x08921584u, {state});
     } else {
         put_float(rt, out + 0x28u, one);

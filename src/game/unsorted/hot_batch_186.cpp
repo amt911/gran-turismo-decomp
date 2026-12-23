@@ -2240,6 +2240,7 @@ void func_08C59BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 value = word(rt, ctx.gpr[5]);
     put(rt, frame.at(0x8u), value);
     store8(frame.at(0xCu), tag);
+    ctx.gpr[3] = tag;  // v1: a callee that returns no second word leaves the tag
     const u32 result = call_set(rt, ctx, word(rt, vtable + 0xCu), {object, frame.at(0x8u), ctx.gpr[6], flag, ctx.gpr[8], vtable, value, ctx.gpr[11]});
     put(rt, frame.at(0x14u), ctx.gpr[3]);
     store8(frame.at(0x4u), load8(frame.at(0x14u)));

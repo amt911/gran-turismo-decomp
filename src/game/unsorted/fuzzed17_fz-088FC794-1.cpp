@@ -92,14 +92,31 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
 // Then func_089312DC(this[0x530], this[0x534]) is formatted into a 0x40-byte buffer (func_08B3767C) and
 // func_08BC0808(this + 0x538, source, buffer, this + 4, 0x10, sp) runs on it; sp + 4's counted pointer is released the
 // same way. v0 is left as the last call left it (the original leaves it unset: registered Void).
+// s0-s5 hold what the original keeps in them: callees save them, and some of those saves outlive the call.
+struct KeptRegisters {
+    explicit KeptRegisters(AllegrexContext &context) : ctx(context) {
+        for (unsigned i = 0u; i < 6u; ++i) value[i] = ctx.gpr[16u + i];
+    }
+    ~KeptRegisters() {
+        for (unsigned i = 0u; i < 6u; ++i) ctx.gpr[16u + i] = value[i];
+    }
+    AllegrexContext &ctx;
+    u32 value[6];
+};
 void construct_holder(Runtime &rt, AllegrexContext &ctx) {
+    const KeptRegisters kept(ctx);
     GuestFrame frame(ctx, 0x70u);
     const u32 self = ctx.gpr[4];
     const u32 source = ctx.gpr[5];
     const u32 other = ctx.gpr[6];
     const u32 flag = ctx.gpr[7] & 0xFFu;
+    ctx.gpr[17] = self;
+    ctx.gpr[18] = other;
+    ctx.gpr[19] = source;
+    ctx.gpr[21] = flag;
     put(rt, self, 0x08CC4310u);
     const u32 object = call(rt, ctx, 0x08B62344u, {0x3Cu});
+    ctx.gpr[16] = object;
     (void)call(rt, ctx, 0x08B28D34u, {object});
     put(rt, object + 0x2Cu, 0u);
     store8(rt, object + 0x30u, 0u);
@@ -115,6 +132,7 @@ void construct_holder(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x14u, second);
     if (second != 0u) count_up(rt, ctx, second + 4u);
     const u32 member = self + 4u;
+    ctx.gpr[20] = member;
     store8(rt, self + 0x30u, flag);
     put(rt, self + 0x18u, 0u);
     put(rt, self + 0x1Cu, 0u);
@@ -136,13 +154,16 @@ void construct_holder(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x540u, list);  // the jal's delay slot: before func_08BC9A34 runs
     (void)call(rt, ctx, 0x08BC9A34u, {frame.at(8u), self, word(rt, self + 0x530u), word(rt, self + 0x534u), member, list});
     (void)call(rt, ctx, 0x08BC7ED8u, {word(rt, frame.at(8u))});
-    release_shared(rt, ctx, word(rt, frame.at(0xCu)));
+    ctx.gpr[16] = word(rt, frame.at(0xCu));
+    release_shared(rt, ctx, ctx.gpr[16]);
+    ctx.gpr[16] = frame.at(0x10u);
     const u32 text = call(rt, ctx, 0x089312DCu, {word(rt, self + 0x530u), word(rt, self + 0x534u)});
     (void)call(rt, ctx, 0x08B3767Cu, {frame.at(0x10u), 0x40u, 0x08CA0F4Cu, text});
     put(rt, frame.at(0u), 0u);
     put(rt, frame.at(4u), 0u);
     (void)call(rt, ctx, 0x08BC0808u, {self + 0x538u, source, frame.at(0x10u), member, 0x10u, frame.at(0u)});
-    release_shared(rt, ctx, word(rt, frame.at(4u)));
+    ctx.gpr[16] = word(rt, frame.at(4u));
+    release_shared(rt, ctx, ctx.gpr[16]);
 }
 void func_088FC794(Runtime &rt, AllegrexContext &ctx) { construct_holder(rt, ctx); }
 

@@ -248,6 +248,7 @@ void func_08A83FB8(Runtime &rt, AllegrexContext &ctx) {
     const u32 low = word(rt, self + 0x18u);
     const u32 high = word(rt, self + 0x1Cu);
     if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
+    ctx.gpr[3] = word(rt, object);  // the vtable: the high word of a method that returns none
     const GuestResult limits = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object}, {});
     call_set(rt, ctx, 0x08A83160u, {frame.at(0u), limits.a1, low ^ limits.v0, high ^ limits.v1});
     if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});

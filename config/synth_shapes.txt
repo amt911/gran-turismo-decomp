@@ -476,7 +476,8 @@
 0x0899FAB0 reg:a0=struct:368 field:+0x158=ptr field:+0x160=int:0..0
 # 0x08B4235C: a0 is the object (byte +0xAD, lock at +0x12C, records at +0xB0 .. +0x990); a1, the setup block, is read
 # at +0, +2, +8, +0x10, +0x11 and +0x14.
-0x08B4235C reg:a0=struct:1024
+# read from the asm: the object with its table, and the setup block. Showed +0xC8 holding a call's answer instead of the block's address.
+0x08B4235C reg:a0=obj:o reg:a1=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x08C5F1C8: a2 is the holder whose container at +0x6C is indexed by the type 0x08D77478 and by 0x08B64C80; a1 (the
 # pair) is only read as a word and a byte, t0 / t1 / t2 are values.
 0x08C5F1C8 reg:a2=struct:128 field:+0x6C=ptr
@@ -543,7 +544,8 @@
 # 0x08C2E514: a0/a1/a2 are pointers into one array of 4-byte reference-counted elements (only a0 can be shaped).
 0x08C2E514 reg:a0=struct:1024
 # 0x08C51360: a3 is the record the node is built from (flag at +0, string pointer at +4, length at +8, +0xC copied).
-0x08C51360 reg:a3=struct:16 field:+0x0=int:0..2 field:+0x4=ptr field:+0x8=int:0..8 field:+0xC=ptr
+# read from the asm: the tree, its nodes and the record. Showed the copied string's length missing when it is empty.
+0x08C51360 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:o+0x4 reg:a3=obj:q obj:o=struct:1024 field:+0x8=obj:p rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
 # 0x08C356C8: the vector's begin/end/capacity-end are the three words of a0 (a2 is the element, a1 the position).
 0x08C356C8 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr
 # 0x088BD288: `lw a0, 0(a1)` (params) is dereferenced at +0x13CC, +0x328, +0x137C and +0x1350, so that word must be a
@@ -3038,6 +3040,8 @@
 0x0886E888 reg:a0=struct:128
 # 0x08AA98E4: a0 = self, vtable +0 and the three list heads written through +0x38..+0x40; highest fixed word 0x40.
 0x08AA98E4 reg:a0=struct:64
+# read from the asm: first, middle and last of a range. Showed one pass too few when the left side is the smaller one.
+0x08BF95F0 reg:a0=obj:p reg:a1=obj:p+0x8 obj:p=struct:1024 rest=word:0
 # 0x08A19D58: a0 = self, +4 is the block released (word(+4) - 0xC, its +0xC adjustment word read by the frees).
 0x08A19D58 reg:a0=struct:40 field:+0x4=ptr
 # 0x089F1120: a0 = self; +0x20 / +0x24 / +0x28 are the vector handed to 0x08B856B0; 0 keeps the free path skipped.
