@@ -157,6 +157,74 @@ void add_owner_count(Runtime &rt, AllegrexContext &ctx, u32 owner) {
     call(rt, ctx, kOwnerUnlock, {owner});
 }
 
+void start_task(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 name = ctx.gpr[5];
+    const u32 owner_pointer = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x30u);
+    LiveRegisters live(ctx);
+    ctx.gpr[20] = self;
+    ctx.gpr[21] = name;
+    ctx.gpr[22] = owner_pointer;
+
+    const u32 object = call(rt, ctx, kAllocate, {0x15Cu});
+    ctx.gpr[16] = object;
+    call(rt, ctx, 0x08BD5870u, {object, name});
+    put(rt, self, object);
+    const u32 block = call(rt, ctx, kAllocate, {0x10u});
+    put(rt, block + 4u, 1u);
+    put(rt, block, 0x08CC5518u);
+    put(rt, block + 8u, 1u);
+    put(rt, block + 0xCu, object);
+    put(rt, self + 4u, block);
+    if (block == 0u && object != 0u) call_method(rt, ctx, object, 4u, {object, object});
+    call(rt, ctx, 0x08B8E380u, {self + 4u, object, object});
+
+    const u32 first_object = word(rt, self);
+    ctx.gpr[16] = first_object;
+    const u32 task = call(rt, ctx, kAllocate, {0x88u});
+    ctx.gpr[18] = task;
+    call(rt, ctx, 0x08AC0640u, {task});
+    put(rt, task + 0x30u, 0x08BD4A8Cu);
+    put(rt, task + 0x38u, first_object);
+    put(rt, task, 0x08CC5530u);
+    for (const u32 offset : {0x20u, 0x24u, 0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u}) put(rt, task + offset, 0u);
+    constexpr u32 kTaskName = 0x08CA16CCu;
+    for (u32 offset = 0u; offset < 0xCu; offset += 4u) put(rt, task + 0x3Cu + offset, word(rt, kTaskName + offset));
+    rt.memory().store8(task + 0x48u, rt.memory().load8(kTaskName + 0xCu));
+
+    const u32 owner = word(rt, owner_pointer);
+    ctx.gpr[17] = owner;
+    add_owner_count(rt, ctx, owner);
+    put(rt, frame.at(8u), task);
+    add_owner_count(rt, ctx, owner);
+    add_owner_count(rt, ctx, owner);
+    const u32 counted = call(rt, ctx, kAllocate, {0x14u});
+    put(rt, counted + 4u, 1u);
+    put(rt, counted + 8u, 1u);
+    put(rt, counted, 0x08CC5570u);
+    put(rt, counted + 0xCu, task);
+    put(rt, counted + 0x10u, owner);
+    ctx.gpr[16] = counted;
+    add_owner_count(rt, ctx, owner);
+    put(rt, frame.at(0xCu), counted);
+    release_owner(rt, ctx, owner);
+    if (word(rt, frame.at(0xCu)) == 0u) call_method(rt, ctx, task, 4u, {task});
+    release_owner(rt, ctx, owner);
+    call(rt, ctx, 0x08BD368Cu, {frame.at(0xCu), task + 0x20u, task});
+    call(rt, ctx, 0x08BD4A8Cu, {word(rt, frame.at(8u))});
+    release_block(rt, ctx, word(rt, frame.at(0xCu)));
+    release_owner(rt, ctx, owner);
+
+    const u32 made = word(rt, self);
+    const u32 made_block = word(rt, self + 4u);
+    put(rt, frame.at(4u), made_block);
+    put(rt, frame.at(0u), made);
+    if (made_block != 0u) put(rt, made_block + 4u, word(rt, made_block + 4u) + 1u);
+    call(rt, ctx, 0x0890A78Cu, {made + 0x144u, name, 0x08CA16DCu, 0u, owner_pointer, frame.at(0u)});
+    release_block(rt, ctx, word(rt, frame.at(4u)));
+}
+
 // ---- 0x089377C4 ----
 void func_089377C4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
