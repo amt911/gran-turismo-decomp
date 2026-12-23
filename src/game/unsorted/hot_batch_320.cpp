@@ -334,43 +334,6 @@ void func_089B7CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 tail_argument = 0u;
     if (walk_flagged_nodes(rt, ctx, tail_object, tail_argument)) call_set(rt, ctx, 0x089B7C80u, {tail_object, tail_argument, 0u});
 }
-// 0x08C72194 (a0 = the stream, a1 = a character (low byte, sign-extended); v0 = a0): `ostream::put`. A sentry is built on the stack by 0x08C70314(frame, stream) (byte at frame + 0 = ok, the
-// stream pointer it keeps at frame + 4). When it is ok the stream buffer (word at stream + virtual-base offset + 0x78; the offset is word(vtable - 0xC)) takes the byte: room (put pointer +0x14
-// below the end +0x18) stores it and moves the pointer, otherwise the buffer's virtual +0x34 (overflow) answers, and -1 sets the error bit with 0x08C54CFC(stream part, state | 1).
-// Then, like the sentry's destructor: with the unit-buffer flag (0x2000 of the flags word at +0xC) set and no 0x08B62318() exception, the buffer's virtual +0x18 (sync) answers and -1 sets the error bit too.
-void func_08C72194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 stream = ctx.gpr[4];
-    const u32 character = sext(ctx.gpr[5], 8u);
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
-    ctx.gpr[17] = stream;
-    ctx.gpr[16] = character;
-    const auto stream_part = [&](u32 object) { return object + word(rt, word(rt, object) - 0xCu); };
-    const auto set_error = [&](u32 part) { call_set(rt, ctx, 0x08C54CFCu, {part, word(rt, part + 0x14u) | 1u}); };
-    call_set(rt, ctx, 0x08C70314u, {frame.at(0u), stream});
-    ctx.gpr[2] = load8(frame.at(0u));
-    if (load8(frame.at(0u)) != 0u) {
-        const u32 buffer = word(rt, stream_part(stream) + 0x78u);
-        const u32 put_pointer = word(rt, buffer + 0x14u);
-        const u32 end_pointer = word(rt, buffer + 0x18u);
-        bool end_of_file = false;
-        if (put_pointer < end_pointer) {
-            store8(put_pointer, character);
-            put(rt, buffer + 0x14u, word(rt, buffer + 0x14u) + 1u);
-        } else {
-            ctx.gpr[5] = character & 0xFFu;
-            end_of_file = call_virtual(rt, ctx, word(rt, word(rt, buffer) + 0x34u), {buffer, character & 0xFFu}) == 0xFFFFFFFFu;
-        }
-        if (end_of_file) set_error(stream_part(stream));
-    }
-    const u32 kept = word(rt, frame.at(4u));
-    ctx.gpr[2] = stream;
-    if ((word(rt, stream_part(kept) + 0xCu) & 0x2000u) != 0u && call_set(rt, ctx, 0x08B62318u, {}) == 0u) {
-        const u32 buffer = word(rt, stream_part(word(rt, frame.at(4u))) + 0x78u);
-        if (buffer != 0u && call_virtual(rt, ctx, word(rt, word(rt, buffer) + 0x18u), {buffer}) == 0xFFFFFFFFu) set_error(stream_part(word(rt, frame.at(4u))));
-    }
-    ctx.gpr[2] = stream;
-}
 // 0x08A265F8 (a0 = the destination object, a1 = a count, a2 = a pointer to a handle; v0 = the last callee's): nothing for a count of 0 or less. Otherwise the virtual +0x54 of the object word(a2)
 // (the string 0x08CAAFBC reports a missing one through 0x08A5BB7C) gives a value f; with the object at 0x08D6950C in use f is replaced by 0x08B48EAC(0x08D6950C, f * the constant 0x3E8E38E4);
 // 0x08B48BFC(0x08D6950C) and the text 0x08CAB284 format (0x08B37640) the text (int)(f * 10 + 0.5) into the temporary at frame + 0xC; it is copied into frame + 4 (0x08B85EB8), converted with
@@ -568,7 +531,6 @@ HOT320(0x08959B58u, func_08959B58, Word);
 HOT320(0x08C696CCu, func_08C696CC, Word);
 HOT320(0x08C69864u, func_08C69864, Word);
 HOT320(0x089B7CF8u, func_089B7CF8, Word);
-HOT320(0x08C72194u, func_08C72194, Word);
 HOT320(0x08A265F8u, func_08A265F8, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);
 HOT320(0x08952400u, func_08952400, Word);

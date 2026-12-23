@@ -1060,37 +1060,6 @@ void func_08BD5B6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// Appends a float to the vector at a0 (begin +0, end +4, capacity +8) when the value at a1 is at the end and there is room,
-// storing *a2 there; otherwise 0x08C13880 grows it. v0 = the element at index (a1 - begin) / 4 of the new begin.
-void func_08C139E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = G[4];
-    const u32 position = G[5];
-    u32 begin = word(rt, self);
-    u32 end = word(rt, self + 4u);
-    const u32 capacity = word(rt, self + 8u);
-    const u32 offset = position - begin;
-    const u32 index = static_cast<u32>(static_cast<s32>(offset) >> 2);
-    if (end != capacity && end == position) {
-        u32 new_end = end + 4u;
-        if (end != 0u) {
-            ctx.fpr[0] = float_at(rt, G[6]);
-            put_float(rt, end, ctx.fpr[0]);
-            end = word(rt, self + 4u);
-            begin = word(rt, self);
-            new_end = end + 4u;
-        }
-        put(rt, self + 4u, new_end);
-    } else {
-        G[2] = offset;
-        G[3] = capacity;
-        G[7] = end;
-        G[9] = begin;
-        call_here(rt, ctx, 0x08C13880u);
-        begin = word(rt, self);
-    }
-    G[2] = begin + (index << 2);
-}
 // Constructor of the object at a0: vtable 0x08CDC374 at +0, 0x08CDC388 at +0xA8; 0x08C786B4(self + 4); the base table
 // 0x08CDC358 gives a vtable (stored at +0), a payload (stored at +offset, the offset read from that vtable's -0xC) and
 // the 0x08CDB088 vtable at +0xA8; 0x08B6543C(self + 0xA8), then the tail call 0x08B64654(self).
@@ -1233,5 +1202,4 @@ HOT197(0x08B27E00u, func_08B27E00, Word);
 HOT197(0x08B81D1Cu, func_08B81D1C, DoubleWord);
 // HOT197(0x08B8A828u, func_08B8A828, Word);  // no comparable synthetic case yet
 HOT197(0x08BD5B6Cu, func_08BD5B6C, Word);
-HOT197(0x08C139E8u, func_08C139E8, Word);
 // HOT197(0x08C79FA4u, func_08C79FA4, Word);  // no comparable synthetic case yet

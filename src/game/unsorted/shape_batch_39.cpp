@@ -535,28 +535,6 @@ void func_08C446A8(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08C446B0u, {ctx.gpr[4] - 0xD4u});
 }
 
-// Pops the last element if it equals the byte; otherwise tail-calls the virtual at +0x2C.
-void func_08C7309C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 end = word(rt, self + 8u);
-    const u32 begin = word(rt, self + 4u);
-    const s32 wanted = static_cast<std::int8_t>(ctx.gpr[5]);
-    const u32 byte = static_cast<u32>(wanted) & 0xFFu;
-    if (begin < end) {
-        ctx.gpr[8] = end - 1u;
-        if (static_cast<std::int8_t>(rt.memory().load8(end - 1u)) == wanted) {
-            put(rt, self + 8u, end - 1u);
-            ctx.gpr[2] = rt.memory().load8(end - 1u);
-            return;
-        }
-    }
-    const u32 table = word(rt, self);
-    const u32 method = word(rt, table + 0x2Cu);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    gt::tail_call(ctx, method, {self, byte, end, static_cast<u32>(wanted)});
-}
-
 // Commits the pending position, if the pending flag is set.
 void func_08C76DB0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1558,7 +1536,6 @@ SHAPE39(0x08C37F44u, func_08C37F44, DoubleWord);
 SHAPE39(0x08C3A060u, func_08C3A060, DoubleWord);
 SHAPE39(0x08C446B0u, func_08C446B0, Void);
 SHAPE39(0x08C446A8u, func_08C446A8, Void);
-SHAPE39(0x08C7309Cu, func_08C7309C, Word);
 SHAPE39(0x08C76DB0u, func_08C76DB0, Word);
 SHAPE39(0x08881DC4u, func_08881DC4, Void);
 SHAPE39(0x0891FFCCu, func_0891FFCC, Word);

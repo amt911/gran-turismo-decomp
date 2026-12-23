@@ -240,127 +240,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag_slot) 
     ctx.gpr[2] = call_guest(rt, ctx, 0x08B8542Cu, {block, flag_slot});
 }
 
-// 0x08820DF8 (a0 = a record): a debug dump. It builds a string at sp + 0x28, then dispatches on the record's first word:
-// 2 and 3 print the text behind one of its members, 4 and 5 format its +4 word (a number and a flag), and 0x20 prints the
-// sub-record's table index (its own 15-way switch), its +8/+0xC fields, optional +0x10/+0x14 data and its +4 word.
-void func_08820DF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x60u);
-    if (call(rt, ctx, 0x08820B14u, {self}) == 0u) return;
-    if (call(rt, ctx, 0x08820AC0u) == 0u) return;
-    (void)call(rt, ctx, 0x08A98C1Cu, {frame.at(0x28u), 8u});
-
-    const u32 kind = word(rt, self);
-    if (kind < 0x21u) {
-        switch (kind) {
-        case 2u: {
-            const u32 target = word(rt, word(rt, frame.at(0x28u)) + 0x14u);
-            (void)call(rt, ctx, 0x08A85B1Cu, {frame.at(0x24u), word(rt, word(rt, self + 0x14u))});
-            if (target != frame.at(0x24u)) {
-                ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {target, word(rt, frame.at(0x24u))});
-            }
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x24u)});
-            (void)call(rt, ctx, 0x08820D1Cu, {0x08C99418u, frame.at(0x28u)});
-            break;
-        }
-        case 3u: {
-            const u32 target = word(rt, word(rt, frame.at(0x28u)) + 0x14u);
-            (void)call(rt, ctx, 0x08A2DCE0u, {frame.at(0x20u), word(rt, self + 0x14u)});
-            if (target != frame.at(0x20u)) {
-                ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {target, word(rt, frame.at(0x20u))});
-            }
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x20u)});
-            (void)call(rt, ctx, 0x08820D1Cu, {0x08C9942Cu, frame.at(0x28u)});
-            break;
-        }
-        case 4u: {
-            const u32 target = word(rt, word(rt, frame.at(0x28u)) + 0x14u);
-            (void)call(rt, ctx, 0x08B85EB8u, {frame.at(0x10u), word(rt, self + 0x04u), frame.at(0x04u)});
-            (void)call(rt, ctx, 0x08A6D2D4u, {frame.at(0x14u), frame.at(0x10u)});
-            if (target != frame.at(0x14u)) {
-                ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {target, word(rt, frame.at(0x14u))});
-            }
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-            release_string(rt, ctx, word(rt, frame.at(0x10u)), frame.at(0x01u));
-            (void)call(rt, ctx, 0x08820D1Cu, {0x08C99558u, frame.at(0x28u)});
-            break;
-        }
-        case 5u: {
-            const u32 target = word(rt, word(rt, frame.at(0x28u)) + 0x14u);
-            (void)call(rt, ctx, 0x08B85EB8u, {frame.at(0x08u), word(rt, self + 0x04u), frame.at(0x03u)});
-            (void)call(rt, ctx, 0x08A6D2D4u, {frame.at(0x0Cu), frame.at(0x08u)});
-            if (target != frame.at(0x0Cu)) {
-                ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {target, word(rt, frame.at(0x0Cu))});
-            }
-            ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x0Cu)});
-            release_string(rt, ctx, word(rt, frame.at(0x08u)), frame.at(0x00u));
-            (void)call(rt, ctx, 0x08820D1Cu, {0x08C99564u, frame.at(0x28u)});
-            break;
-        }
-        case 0x20u: {
-            const u32 sub = word(rt, self + 0x14u);
-            put(rt, frame.at(0x2Cu), 0x08D74FD0u + 0x0Cu);
-            u32 text = 0u;
-            u32 length = 0u;
-            bool known = true;
-            switch (word(rt, sub)) {
-            case 1u: text = 0x08C9943Cu; length = 0x14u; break;
-            case 2u: text = 0x08C99454u; length = 0x16u; break;
-            case 3u: text = 0x08C9946Cu; length = 0x14u; break;
-            case 4u: text = 0x08C99484u; length = 0x13u; break;
-            case 5u: text = 0x08C99498u; length = 0x15u; break;
-            case 6u: text = 0x08C994B0u; length = 0x15u; break;
-            case 7u: text = 0x08C994C8u; length = 0x1Au; break;
-            case 8u: text = 0x08C994E4u; length = 0x16u; break;
-            case 10u: text = 0x08C994FCu; length = 0x12u; break;
-            case 11u: text = 0x08C99510u; length = 0x13u; break;
-            case 13u: text = 0x08C99524u; length = 0x1Au; break;
-            case 14u: text = 0x08C99540u; length = 0x14u; break;
-            default: known = false; break;
-            }
-            if (known) {
-                const GuestResult copied = call_guest(rt, ctx, 0x08B8A4C0u, {frame.at(0x2Cu), text, length}, {});
-                const u32 record = word(rt, frame.at(0x28u));
-                const u32 target = word(rt, record + 0x14u);
-                // The 0x08A5DEE8 argument register a1 is the one 0x08B8A4C0 left behind.
-                const GuestResult filled = call_guest(rt, ctx, 0x08A5DEE8u,
-                                                      {frame.at(0x1Cu), copied.a1, word(rt, sub + 8u),
-                                                       word(rt, sub + 0x0Cu)}, {});
-                ctx.gpr[2] = filled.v0;
-                if (target != frame.at(0x1Cu)) {
-                    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {target, word(rt, frame.at(0x1Cu))});
-                }
-                ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x1Cu)});
-                const s32 count = static_cast<s32>(word(rt, sub + 0x10u));
-                if (count > 0) {
-                    const u32 data = call(rt, ctx, 0x08B2B5E0u, {static_cast<u32>(count)});
-                    (void)call(rt, ctx, 0x08B79A88u, {data, word(rt, sub + 0x14u), static_cast<u32>(count)});
-                    (void)call(rt, ctx, 0x08A44D9Cu, {frame.at(0x30u), data, static_cast<u32>(count), 1u});
-                    const u32 record2 = word(rt, frame.at(0x28u));
-                    const u32 dest = word(rt, record2 + 0x14u) + 4u;
-                    if (dest != frame.at(0x30u)) {
-                        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {dest, word(rt, frame.at(0x30u))});
-                    }
-                    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x30u)});
-                }
-                const u32 record3 = word(rt, frame.at(0x28u));
-                const u32 tail = word(rt, record3 + 0x14u) + 8u;
-                (void)call(rt, ctx, 0x08A85B1Cu, {frame.at(0x18u), word(rt, sub + 0x04u)});
-                if (tail != frame.at(0x18u)) {
-                    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {tail, word(rt, frame.at(0x18u))});
-                }
-                ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
-                (void)call(rt, ctx, 0x08820D1Cu, {word(rt, frame.at(0x2Cu)), frame.at(0x28u)});
-                release_string(rt, ctx, word(rt, frame.at(0x2Cu)), frame.at(0x02u));
-            }
-            break;
-        }
-        default: break;
-        }
-    }
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x28u)});
-}
-
 } // namespace
 } // namespace new_batch_main_48
 } // namespace gt::game
@@ -368,7 +247,6 @@ void func_08820DF8(Runtime &rt, AllegrexContext &ctx) {
 #define MAIN48(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_48::name, gt::ReturnKind::kind)
 MAIN48(0x08951F24u, func_08951F24, Word);
 MAIN48(0x08A517B4u, func_08A517B4, Word);
-MAIN48(0x08820DF8u, func_08820DF8, Word);
 
 // ===== merged from draft batch 51 (mergedrafts.sh) =====
 // New batch (main session 51): functions the extra seeds made emittable, written as structured C from

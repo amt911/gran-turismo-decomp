@@ -83,16 +83,6 @@ private:
 
 // --- 52 bytes ---
 
-// 0x08C766B4 (a0 = an output word, a1-a3 = arguments): calls 0x08C765E8 and stores its result at *a0.
-void func_08C766B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 out = ctx.gpr[4];
-    ctx.gpr[16] = out;
-    const u32 result = call_set(rt, ctx, 0x08C765E8u, {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    put(rt, out, result);
-}
-
 // --- 56 bytes ---
 
 // 0x088DC1B8 (a0 = this, a1 = a byte value): stores the value at this + 0x30 (unchanged when it is the same) and its low
@@ -289,7 +279,6 @@ void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
-NEW12(0x08C766B4u, func_08C766B4, Word);
 NEW12(0x088DC1B8u, func_088DC1B8, Word);
 NEW12(0x08B0DD50u, func_08B0DD50, Word);
 NEW12(0x08B49688u, func_08B49688, Word);

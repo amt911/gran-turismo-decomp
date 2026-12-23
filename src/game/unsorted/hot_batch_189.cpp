@@ -1577,29 +1577,6 @@ void func_08C4AFB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = dst;
 }
-void func_08C7452C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 entry_s0 = ctx.gpr[16];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        const u32 flag = word(rt, self + 8u);
-        ctx.gpr[2] = flag;
-        if (static_cast<std::int32_t>(flag) < 0) {
-            ctx.gpr[6] = 0u;
-            tail = true;
-        } else {
-            if (self != 0x08D77498u) {
-                ctx.gpr[4] = self + 8u;
-                ctx.gpr[5] = 1u;
-                call_here(rt, ctx, 0x08B6085Cu);
-            }
-            ctx.gpr[2] = self + 0xCu;
-        }
-    }
-    ctx.gpr[16] = entry_s0;
-    if (tail) jump(ctx, 0x08C74458u);
-}
 // Copies 0x18-byte records (six words) from [a0, a1) to the destination a2, record after record; a null destination
 // skips the copy but still advances it. Returns the destination after the last record in v0 (a2 when a0 == a1).
 // Let flag = word(a0 + 8). If flag < 0: tail-jump to 08C74458 with a0, a1 unchanged and a2 = 0.
@@ -1624,30 +1601,6 @@ void func_08C76274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08C75FF8u, {first, second, third, fourth, extra});
 }
-// Calls 08C7835C(a0 + 0xC). Then tail-jumps to 08C54CFC(target, a1), where vtable = word(a0), target = a0 +
-// word(vtable - 0xC), and a1 = 0 if the call returned non-zero, else word(target + 0x14) | 4. v0 = vtable.
-void func_08C78514(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 entry_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[4] = self + 0xCu;
-        call_here(rt, ctx, 0x08C7835Cu);
-        const bool ok = ctx.gpr[2] != 0u;
-        const u32 vtable = word(rt, self);
-        const u32 target = self + word(rt, vtable - 0xCu);
-        u32 flags = 0u;
-        if (!ok) {
-            flags = word(rt, target + 0x14u) | 4u;
-        }
-        ctx.gpr[2] = vtable;
-        ctx.gpr[4] = target;
-        ctx.gpr[5] = flags;
-    }
-    ctx.gpr[16] = entry_s0;
-    jump(ctx, 0x08C54CFCu);
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -1761,8 +1714,6 @@ HOT189(0x08C3E7E0u, func_08C3E7E0, Word);
 // HOT189(0x08C3EB78u, func_08C3EB78, Word);  // no comparable synthetic case yet
 HOT189(0x08C422ACu, func_08C422AC, Word);
 HOT189(0x08C4AFB4u, func_08C4AFB4, Word);
-HOT189(0x08C7452Cu, func_08C7452C, Word);
 HOT189(0x08C75770u, func_08C75770, Word);
 HOT189(0x08C757D8u, func_08C757D8, Word);
 HOT189(0x08C76274u, func_08C76274, Word);
-HOT189(0x08C78514u, func_08C78514, Word);

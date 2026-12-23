@@ -274,27 +274,6 @@ private:
 // when null through 0x08A5BB7C(0x08CB0284)) runs slot 0xC4 (object, first answer), then 0x08A61584(value, first
 // answer) finishes.
 
-// 0x08C79ED8 (a0 = object): vtables 0x08CDC374 (at 0) and 0x08CDC388 (at 0xA8), 0x08C786B4(object + 4), then the two
-// words at 0x08CDC35C / 0x08CDC360 are used to fix the object's own table: word 0 = first, word at first - 0xC = second,
-// vtable 0x08CDB088 at 0xA8 and 0x08B6543C(object + 0xA8) finishes.
-void func_08C79ED8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    put(rt, self, 0x08CDC374u);
-    put(rt, self + 0xA8u, 0x08CDC388u);
-    call_set(rt, ctx, 0x08C786B4u, {self + 4u});
-    const u32 first = word(rt, 0x08CDC35Cu);
-    const u32 second = word(rt, 0x08CDC360u);
-    const u32 offset = word(rt, first - 0xCu);
-    put(rt, self, first);
-    put(rt, self + offset, second);
-    put(rt, self + 0xA8u, 0x08CDB088u);
-    ctx.gpr[2] = 0x08CDB088u;
-    tail_call(ctx, 0x08B6543Cu, {self + 0xA8u});
-}
-
 // 0x088056F8 (a0 / a1 passed on): the teardown chain 0x088057CC(a0), 0x08805B1C(a0, a1), 0x08805774, 0x08805B88,
 // 0x08805B90, 0x08AC2BD8, 0x088057A8, 0x08805578, 0x088057F8, 0x08ABCE2C and 0x08AC4398 finishes.
 
@@ -411,7 +390,6 @@ void func_08C79ED8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p5::name, gt::ReturnKind::kind)
-NEW16(0x08C79ED8u, func_08C79ED8, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

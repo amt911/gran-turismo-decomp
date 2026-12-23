@@ -1634,32 +1634,6 @@ void func_08C75684(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = object;
     ctx.gpr[2] = object + word(rt, object - 0xCu);
 }
-void func_08C75C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    u32 length;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = source;
-        length = call_set(rt, ctx, 0x08B35F60u, {source});
-    }
-    tail_call(ctx, 0x08C75AF8u, {self, source, length});
-}
-void func_08C75C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    u32 length;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = source;
-        length = call_set(rt, ctx, 0x08B35F60u, {source});
-    }
-    tail_call(ctx, 0x08C75AF8u, {self, source, length});
-}
 #undef G
 #undef load8
 #undef load16
@@ -1826,5 +1800,3 @@ HOT181(0x08C74EE4u, func_08C74EE4, Word);
 HOT181(0x08C74F6Cu, func_08C74F6C, Word);
 HOT181(0x08C75170u, func_08C75170, Word);
 HOT181(0x08C75684u, func_08C75684, Word);
-HOT181(0x08C75C14u, func_08C75C14, Word);
-HOT181(0x08C75C54u, func_08C75C54, Word);

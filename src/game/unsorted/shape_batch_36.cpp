@@ -670,58 +670,6 @@ void func_08B8EC84(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = 0x08CBF560u;
 }
 
-// Bytes left in the buffer; the refill method runs when none are.
-void func_08C73010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 end = word(rt, self + 0xCu);
-    const u32 left = end - word(rt, self + 0x8u);
-    if (left != 0u) {
-        ctx.gpr[2] = left;
-        ctx.gpr[3] = end;
-        return;
-    }
-    const u32 table = word(rt, self);
-    const u32 method = word(rt, table + 0x1Cu);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {self});
-}
-
-// The next byte of the buffer; the underflow method runs when it is empty.
-void func_08C73070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 cursor = word(rt, self + 0x8u);
-    ctx.gpr[5] = cursor;
-    if (cursor < word(rt, self + 0xCu)) {
-        ctx.gpr[2] = rt.memory().load8(cursor);
-        return;
-    }
-    const u32 table = word(rt, self);
-    const u32 method = word(rt, table + 0x24u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {self, cursor});
-}
-
-// Stores the signed byte when the kind is 1, otherwise hands it to the general routine.
-void func_08C73790(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 kind = ctx.gpr[5];
-    const u32 value = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[6])));
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = kind;
-    ctx.gpr[8] = value;
-    if (kind == 1u) {
-        ctx.gpr[5] = value;
-        ctx.gpr[6] = kind;
-        rt.memory().store8(target, static_cast<std::uint8_t>(value));
-        return;
-    }
-    gt::tail_call(ctx, 0x08B36018u, {target, value, kind});
-}
-
 } // namespace shape_batch_36
 } // namespace gt::game
 
@@ -789,6 +737,3 @@ SHAPE36(0x08B4A5C0u, func_08B4A5C0, Void);
 SHAPE36(0x08B84B0Cu, func_08B84B0C, Float);
 SHAPE36(0x08B84B34u, func_08B84B34, Float);
 SHAPE36(0x08B8EC84u, func_08B8EC84, Void);
-SHAPE36(0x08C73010u, func_08C73010, Word);
-SHAPE36(0x08C73070u, func_08C73070, Word);
-SHAPE36(0x08C73790u, func_08C73790, Void);

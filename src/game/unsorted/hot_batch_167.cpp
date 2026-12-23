@@ -36,23 +36,10 @@ bool positive(std::uint32_t value) { return static_cast<std::int32_t>(value) > 0
 
 #define G ctx.gpr
 
-// Tail calls with arguments set up in the delay slot.
-void func_0880456C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x0880451Cu); }
 // func_0880456C with other constants:
 void func_08B1A62C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08B1A5E8u); }
 void func_08B32A1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08B329D8u); }
-// func_0880456C with other constants:
-void func_08804C00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x088046ACu); }
-void func_08804E40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08804C0Cu); }
-void func_08804F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08804E4Cu); }
-void func_08805084(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08805034u); }
-void func_08805178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08805090u); }
-void func_088053C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08805320u); }
-void func_08805438(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x088053D4u); }
-void func_0880556C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08805510u); }
-void func_0880B720(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x0880B678u); }
 void func_08820A48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x088209A0u); }
-void func_0882944C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08829370u); }
 void func_0885E3F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x0885E360u); }
 void func_08866504(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x088664B4u); }
 void func_08866A90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x088669F8u); }
@@ -467,8 +454,6 @@ void func_08C73B34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_08C73BF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[7] = word(rt, G[5] - 0xCu); jump(ctx, 0x08C73B40u); }
 void func_08C73C98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[7] = word(rt, G[5] - 0xCu); jump(ctx, 0x08C73C00u); }
 void func_08C75504(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = word(rt, G[6]); G[7] = word(rt, G[6] - 0xCu); jump(ctx, 0x08C752BCu); }
-void func_08C7631C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = word(rt, G[7]); G[8] = word(rt, G[7] - 0xCu); jump(ctx, 0x08C75FF8u); }
-
 // Stores.
 void func_0885F460(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); rt.memory().store8(G[2] + 0x5AAu, 0u); }
 void func_088E4120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); rt.memory().store8(G[2] + 0x524u, 0u); }
@@ -816,20 +801,9 @@ void func_08B47BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 } // namespace gt::game
 
 #define HOT167(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_167::name, gt::ReturnKind::kind)
-HOT167(0x0880456Cu, func_0880456C, Word);
 HOT167(0x08B1A62Cu, func_08B1A62C, Word);
 HOT167(0x08B32A1Cu, func_08B32A1C, Word);
-HOT167(0x08804C00u, func_08804C00, Word);
-HOT167(0x08804E40u, func_08804E40, Word);
-HOT167(0x08804F94u, func_08804F94, Word);
-HOT167(0x08805084u, func_08805084, Word);
-HOT167(0x08805178u, func_08805178, Word);
-HOT167(0x088053C8u, func_088053C8, Word);
-HOT167(0x08805438u, func_08805438, Word);
-HOT167(0x0880556Cu, func_0880556C, Word);
-HOT167(0x0880B720u, func_0880B720, Word);
 HOT167(0x08820A48u, func_08820A48, Word);
-HOT167(0x0882944Cu, func_0882944C, Word);
 HOT167(0x0885E3F0u, func_0885E3F0, Word);
 HOT167(0x08866504u, func_08866504, Word);
 HOT167(0x08866A90u, func_08866A90, Word);
@@ -978,7 +952,6 @@ HOT167(0x08C73B34u, func_08C73B34, Word);
 HOT167(0x08C73BF4u, func_08C73BF4, Word);
 HOT167(0x08C73C98u, func_08C73C98, Word);
 // HOT167(0x08C75504u, func_08C75504, Word);  // no comparable synthetic case yet
-HOT167(0x08C7631Cu, func_08C7631C, Word);
 HOT167(0x0885F460u, func_0885F460, Word);
 HOT167(0x088E4120u, func_088E4120, Word);
 HOT167(0x089178A0u, func_089178A0, Word);

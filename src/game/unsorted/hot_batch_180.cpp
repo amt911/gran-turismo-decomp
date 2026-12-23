@@ -1021,20 +1021,6 @@ void func_08C58DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 b3 = load8(frame.at(3u));
     ctx.gpr[2] = b0 | (b1 << 8u) | (b2 << 16u) | (b3 << 24u);
 }
-// If the signed word at *(self) - 4 is non-negative, calls 0x08C75524(self); returns the (reloaded) word at self.
-void func_08C75648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (static_cast<s32>(word(rt, word(rt, self) - 4u)) >= 0) {
-            call(rt, ctx, 0x08C75524u, {self});
-        }
-        ctx.gpr[2] = word(rt, self);
-    }
-    ctx.gpr[16] = saved_s0;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -1157,4 +1143,3 @@ HOT180(0x08C58B24u, func_08C58B24, Word);
 HOT180(0x08C58B60u, func_08C58B60, Word);
 HOT180(0x08C58DBCu, func_08C58DBC, Word);
 HOT180(0x08C58DF8u, func_08C58DF8, Word);
-HOT180(0x08C75648u, func_08C75648, Word);

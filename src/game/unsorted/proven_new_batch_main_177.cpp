@@ -110,28 +110,6 @@ enum class Reported { Word, Float };
 // 0x133 and the byte table 0x08D72BB4 selects kind 4, picks an entry of the table (a0 + index * 4) whose low bit is
 // cleared and stored both in it and at table + 0x4D0; every other index goes on in 0x08B77B04, which does not return.
 
-// 0x08805C70: the start-up sequence 0x08B2DBF0(0x14D), FPU control 31 cleared, then 0x08AD0974, 0x08AD0900,
-// 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0 and 0x08AB9B04;
-// 0x08B1F178 finishes (a tail call). The calls after the first do not set a0, so they keep the value 0x14D the caller
-// put there.
-void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08B2DBF0u, {0x14Du});
-    ctx.fcr31 = 0u;  // ctc1 $v1, $31 with $v1 = 0
-    call_set(rt, ctx, 0x08AD0974u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD0900u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B33218u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD08A4u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD0820u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B2DD2Cu, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B33688u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B34060u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD083Cu, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B0EBF0u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AB9B04u, {ctx.gpr[4]});
-    tail_call(ctx, 0x08B1F178u, {ctx.gpr[4]});
-}
-
 // 0x08AA3568 (a0 = out, a2 = a holder): slot 0x54 of the holder's object answers a float, 0x08B66524 transforms it
 // ($f12), 0x08A87EEC reports the answer into a stack temporary, 0x08A5BAD8 copies it to out (unless out is the
 // temporary) and 0x08A5B9EC releases it; v0 is the last call's answer.
@@ -201,5 +179,4 @@ void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08805C70u, func_08805C70, Word);
 NEWMAIN177(0x089B22A4u, func_089B22A4, Word);

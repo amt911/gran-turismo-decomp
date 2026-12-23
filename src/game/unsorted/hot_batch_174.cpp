@@ -156,7 +156,6 @@ void func_08817960(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     store_result(rt, ctx, 0x08817924u, 0u);
 }
-void func_088212D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load16(G[4]); G[3] = 0u; G[4] += 2u; if (G[2] != 0u) { do { G[2] = load16(G[4]); G[3] += 1u; G[4] += 2u; } while (G[2] != 0u); } G[2] = G[3]; }
 // 0x08829320: 0x08B0979C() makes an object, 0x08B0980C(object) prepares it and the result is handed to
 // 0x08B08AE0 as a tail call (a0 = the second call's result; v0 = it as well when the tail target returns).
 void func_08829320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -595,7 +594,6 @@ void func_08C55D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pu
 
 #define HOT174(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_174::name, gt::ReturnKind::kind)
 HOT174(0x08817960u, func_08817960, Word);
-HOT174(0x088212D0u, func_088212D0, Word);
 HOT174(0x08829320u, func_08829320, Word);
 HOT174(0x0885CBA4u, func_0885CBA4, Word);
 HOT174(0x0885E524u, func_0885E524, Word);

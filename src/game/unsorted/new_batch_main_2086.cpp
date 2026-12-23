@@ -168,48 +168,6 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // --- 0x08B5xxxx / 0x08A3B9E8 ------------------------------------------------------------------------------------------------
 // --- 0x08B2EEB8 -------------------------------------------------------------------------------------------------------------
 // --- 0x08C7240C -------------------------------------------------------------------------------------------------------------
-// 0x08C7240C (a0 = this, a1 = passed to the virtual, a2 = a key): 0x08C70314(&probe, this, key) settles whether a lookup
-// happened. With byte(probe) set, the object at word(base + 0x78) (base = this + word(word(this) - 0xC), the
-// this-adjustment) is asked through its +0x30 virtual (a1, key); when the answer differs from key the adjustment's word
-// +0x14 with bit 0 set goes to 0x08C54CFC. The rest asks word(probe + 4): unless its +0xC word has bit 0x2000 the function
-// returns; otherwise 0x08B62318 must answer zero, word(base + 0x78) is asked through +0x18 and a -1 answer makes
-// 0x08C54CFC set the adjustment's +0x14 bit 0. v0 = this on every path.
-void func_08C7240C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = argument;
-    ctx.gpr[18] = key;
-    call_set(rt, ctx, 0x08C70314u, {frame.at(0u), self, key});
-    if (byte_u(rt, frame.at(0u)) != 0u) {
-        const u32 holder = word(rt, self);
-        const u32 base = self + word(rt, holder - 0xCu);
-        const u32 target = word(rt, base + 0x78u);
-        const u32 answer = call_virtual(rt, ctx, target, 0x30u, {target, argument, key}).v0;
-        if (answer != key) {
-            const u32 holder2 = word(rt, self);
-            const u32 base2 = self + word(rt, holder2 - 0xCu);
-            call_set(rt, ctx, 0x08C54CFCu, {base2, word(rt, base2 + 0x14u) | 1u});
-        }
-    }
-    const u32 probe = word(rt, frame.at(0x4u));
-    const u32 probe_base = probe + word(rt, word(rt, probe) - 0xCu);
-    if ((word(rt, probe_base + 0xCu) & 0x2000u) != 0u && call_set_value(rt, ctx, 0x08B62318u, {}) == 0u) {
-        const u32 again = word(rt, frame.at(0x4u));
-        const u32 again_base = again + word(rt, word(rt, again) - 0xCu);
-        const u32 target = word(rt, again_base + 0x78u);
-        if (target != 0u && call_virtual(rt, ctx, target, 0x18u, {target}).v0 == 0xFFFFFFFFu) {
-            const u32 last = word(rt, frame.at(0x4u));
-            const u32 last_base = last + word(rt, word(rt, last) - 0xCu);
-            call_set(rt, ctx, 0x08C54CFCu, {last_base, word(rt, last_base + 0x14u) | 1u});
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- 0x089A5DD0 -------------------------------------------------------------------------------------------------------------
 // --- 0x08AEEFD4 -------------------------------------------------------------------------------------------------------------
 // --- 0x08A510B4 -------------------------------------------------------------------------------------------------------------
@@ -299,6 +257,5 @@ void func_08BFEFAC(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x0
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2086::name, gt::ReturnKind::kind)
 NEWM(0x08BFEFACu, func_08BFEFAC, Word);
-NEWM(0x08C7240Cu, func_08C7240C, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);

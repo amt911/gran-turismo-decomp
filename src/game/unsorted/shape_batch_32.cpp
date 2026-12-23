@@ -43,13 +43,6 @@ void func_08C546D0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = previous;
 }
 
-// func_08C55554 with other constants:
-void func_08C6FE68(Runtime &, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[5];
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {ctx.gpr[4], target});
-}
-
 // Reads a field of the object's owner (+8).
 void func_08C58B00(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = word(rt, ctx.gpr[4] + 0x8u);
@@ -450,7 +443,6 @@ SHAPE32(0x08C445A8u, func_08C445A8, Word);
 SHAPE32(0x08C45CC0u, func_08C45CC0, Word);
 SHAPE32(0x08B85420u, func_08B85420, Word);
 SHAPE32(0x08C546D0u, func_08C546D0, Word);
-SHAPE32(0x08C6FE68u, func_08C6FE68, Word);
 SHAPE32(0x08C58B00u, func_08C58B00, Word);
 SHAPE32(0x08C58B0Cu, func_08C58B0C, Word);
 SHAPE32(0x08C58B18u, func_08C58B18, Word);

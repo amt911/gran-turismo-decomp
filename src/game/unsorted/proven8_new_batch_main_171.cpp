@@ -116,17 +116,6 @@ u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
 
 // --- tail calls: the arguments are in place at the jump, the frame is gone --------------------------
 
-// 0x08C76328 (a0 = base, a1 = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
-// a2 = a2 - a1 and a1 = a1 - *a0 (the subtraction sits in the `j`'s delay slot), then 0x08C75FF8.
-void func_08C76328(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[7]);
-    const u32 first = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = first;
-    ctx.gpr[8] = word(rt, object - 0xCu);
-    const u32 length = ctx.gpr[6] - ctx.gpr[5];
-    const u32 offset = ctx.gpr[5] - first;
-    tail_call(ctx, 0x08C75FF8u, {ctx.gpr[4], offset, length, object, ctx.gpr[8]});
-}
 // 0x08869CCC (a0 = holder, a1 = value): store a1 at +0 of the object the word at a0+4 points to, then
 // 0x0886C12C(object + 0x4238, 0, the stored word); v0 = that object.
 // 0x08869CE8: the same with the store and the value at +4 of that object and a1 = 1.
@@ -147,4 +136,3 @@ void func_08C76328(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171_p8::name, gt::ReturnKind::kind)
-MAIN171(0x08C76328u, func_08C76328, Word);

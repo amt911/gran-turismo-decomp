@@ -366,37 +366,6 @@ void func_08BAAFC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (cursor != source_end);
     ctx.gpr[2] = output;
 }
-// 0x08C6F6B4 (a0 = the 0x20-byte object, a1 = a holder whose word +0x20 is a stream, a2 = a value, t0 = a mode; v0 = the object): the
-// object's words +0 and +4 take -1 and +8..+0x1C zero; a mode of 0 asks 0x08B78E7C(stream, value, 0), a mode of 1 asks it with 1 and any
-// other with 2 — a nonzero answer ends the function — and 0x08B79048(stream) gives the pair stored at +0 / +4 (its high word the sign of
-// the low one) with +8..+0x1C zeroed again.
-void func_08C6F6B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    const u32 mode = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[16] = self;
-    put(rt, self, 0xFFFFFFFFu);
-    put(rt, self + 0x4u, 0xFFFFFFFFu);
-    for (u32 offset = 0x8u; offset < 0x20u; offset += 0x4u) put(rt, self + offset, 0u);
-    ctx.gpr[17] = owner;
-    u32 kind = 0u;
-    if (mode != 0u) kind = (mode ^ 1u) != 0u ? 2u : 1u;
-    if (call_set(rt, ctx, 0x08B78E7Cu, {word(rt, owner + 0x20u), value, kind}) != 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    const u32 low = call_set(rt, ctx, 0x08B79048u, {word(rt, owner + 0x20u)});
-    const u32 high = static_cast<u32>(static_cast<s32>(low) >> 31);
-    put(rt, self, low);
-    put(rt, self + 0x4u, high);
-    for (u32 offset = 0x8u; offset < 0x20u; offset += 0x4u) put(rt, self + offset, 0u);
-    ctx.gpr[2] = self;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -414,4 +383,3 @@ HOT234(0x08ADD800u, func_08ADD800, Word);
 // HOT234(0x08AEE608u, func_08AEE608, Word);  // no comparable synthetic case yet
 HOT234(0x08B7F148u, func_08B7F148, Word);
 HOT234(0x08BAAFC8u, func_08BAAFC8, Word);
-HOT234(0x08C6F6B4u, func_08C6F6B4, Word);

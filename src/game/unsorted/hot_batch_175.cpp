@@ -157,7 +157,6 @@ void func_088057CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B2E250u, {});
     tail_call(ctx, 0x08B2B2E4u, {});
 }
-void func_08817934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load8(G[4] + 4u); G[4] = (G[2] << 2) + 0x08CDC5FCu; G[2] = G[2] < 4u ? 1u : 0u; G[3] = 0u; if (G[2] != 0u) G[3] = word(rt, G[4]); G[2] = G[3]; }
 void func_0881AA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x088A6C78u, 0x10u); G[3] = (G[2] << 5) - (G[2] << 1); G[2] = G[3] + 0x320u; }
 void func_0884F734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B35254u, 0x10u); G[3] = high_half(0x08CE2CECu); G[2] = word(rt, 0x08CE2CECu) - 1u; put(rt, 0x08CE2CECu, G[2]); }
 void func_0885C1D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[8] = word(rt, G[4]); G[2] = G[5] << 6; G[5] <<= 3; G[2] -= G[5]; G[3] = word(rt, G[8]); G[4] = (G[2] << 3) - G[2] + G[3]; G[5] = G[6]; G[6] = G[7]; jump(ctx, 0x0885D868u); }
@@ -693,7 +692,6 @@ void func_08B2C458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 #define HOT175(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_175::name, gt::ReturnKind::kind)
 // HOT175(0x08805774u, func_08805774, Word);  // no comparable synthetic case yet
 HOT175(0x088057CCu, func_088057CC, Word);
-HOT175(0x08817934u, func_08817934, Word);
 HOT175(0x0881AA18u, func_0881AA18, Word);
 HOT175(0x0884F734u, func_0884F734, Word);
 // HOT175(0x0885C1D0u, func_0885C1D0, Word);  // no comparable synthetic case yet

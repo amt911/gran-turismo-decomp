@@ -1185,16 +1185,6 @@ void func_08B31AB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, frame.at(0u)) == 1u ? 1u : 0u;
 }
 
-// func_0880BBF4(object = a0, flag = a1): func_08B344E0(object); func_088693C4(object + 0x30, a1 & 0xFF); then the tail jump func_08B3457C(object) (a0 = object).
-void func_0880BBF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t object = ctx.gpr[4], flag = ctx.gpr[5] & 0xFFu;
-    (void)call_set(rt, ctx, 0x08B344E0u, {object});
-    (void)call_set(rt, ctx, 0x088693C4u, {object + 0x30u, flag});
-    ctx.gpr[4] = object;
-    tail_call(ctx, 0x08B3457Cu, {object});
-}
-
 // func_08B35418(): v0 = func_08C7A948() - 0x2800, or 0 when that value is below 0x2800 (unsigned).
 void func_08B35418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x10u);
@@ -1388,7 +1378,6 @@ HOT102(0x089101F0u, func_089101F0, Word);
 // HOT102(0x08B00E90u, func_08B00E90, Word);  // HOT102: writes memory but no compared case changed it (20 sampled cases and a dense race run of 3,000 cases, all equal: the cursor halfword it stores was already there and the iterator loop never ran)
 HOT102(0x08A92588u, func_08A92588, Word);
 HOT102(0x08B31AB4u, func_08B31AB4, Word);
-HOT102(0x0880BBF4u, func_0880BBF4, Word);
 HOT102(0x08B35418u, func_08B35418, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
 // HOT102(0x08B2DBF0u, func_08B2DBF0, Word);  // HOT102: compared 0 in every run: all 5 cases not comparable (the import func_08C7AF70 is not recordable)
 // HOT102(0x0897BB68u, func_0897BB68, Word);  // HOT102: compared 0 in every run: all 20 cases not comparable (its callees reach sce* imports that block or switch threads)

@@ -317,76 +317,6 @@ void func_08C65F04(Runtime &rt, AllegrexContext &ctx) {
 // ---- 0x08C773A4 -----------------------------------------------------------------------------------------------------
 constexpr u32 kFileWrite = 0x08B617A8u;
 
-void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 characters = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    GuestVarFrame frame(ctx, 0x50u);  // the converted bytes taken below move sp
-    const u32 to_next = frame.at(0u);
-    const u32 from_next = frame.at(4u);
-    save_slots(rt, ctx, frame.base(), {{30u, 0x3Cu}, {20u, 0x30u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x40u}, {22u, 0x38u},
-                                       {21u, 0x34u}, {19u, 0x2Cu}, {18u, 0x28u}});
-    // Leaves by a throw helper with the original's s0-s6 and fp: the unwinder starts from them.
-    const auto leave = [&](u32 helper, u32 return_address, std::initializer_list<u32> live) {
-        unsigned reg = 16u;
-        for (const u32 value : live) ctx.gpr[reg++] = value;
-        ctx.gpr[30] = frame.base();
-        frame.leave_by_throw();
-        ctx.gpr[31] = return_address;
-        tail_call(ctx, helper, {0x08CB5C58u});
-    };
-
-    u32 facet = word(rt, self + 0x90u);
-    if (facet == 0u) {
-        leave(kThrowBadCast, 0x08C77590u, {self, count, ctx.gpr[18], ctx.gpr[19], characters});
-        return;
-    }
-    if (virtual_call(rt, ctx, facet, 0x18u, {facet}) != 0u) {  // no conversion
-        const u32 written = call_full(rt, ctx, kFileWrite, {self + 0x24u, characters, count}).v0;
-        ctx.gpr[2] = written == count ? 1u : 0u;
-        return;
-    }
-    facet = word(rt, self + 0x90u);
-    const u32 state = self + 0x48u;
-    const u32 longest = virtual_call(rt, ctx, facet, 0x20u, {facet});
-    facet = word(rt, self + 0x90u);
-    const u32 room = longest * count;
-    const u32 converted = frame.alloca_bytes(room, 0x1Eu, 4u);
-    const u32 result = virtual_call(rt, ctx, facet, 8u,
-                                    {facet, state, characters, characters + count, from_next, converted,
-                                     converted + room, to_next});
-
-    u32 source = converted;
-    u32 length = 0u;
-    if (result < 2u) {
-        length = word(rt, to_next) - converted;
-    } else if (result == 3u) {
-        source = characters;
-        length = count;
-    } else {
-        leave(kThrowFailure, 0x08C7759Cu, {self, count, result, characters, characters, state, from_next});
-        return;
-    }
-
-    const u32 sink = self + 0x24u;
-    u32 written = call_full(rt, ctx, kFileWrite, {sink, source, length}).v0;
-    u32 expected = length;
-    if (result == 1u && length == written) {  // partial: convert the rest and write it
-        facet = word(rt, self + 0x90u);
-        const u32 again = virtual_call(rt, ctx, facet, 8u,
-                                       {facet, state, word(rt, from_next), word(rt, self + 0x14u), from_next, source,
-                                        source + written, to_next});
-        const u32 next = word(rt, to_next);
-        if (again == 2u) {
-            leave(kThrowFailure, 0x08C7759Cu, {next, length, result, source, sink, state, from_next});
-            return;
-        }
-        expected = next - source;
-        written = call_full(rt, ctx, kFileWrite, {sink, source, expected}).v0;
-    }
-    ctx.gpr[2] = written == expected ? 1u : 0u;
-}
-
 }  // namespace
 }  // namespace walls_e1
 }  // namespace gt::game
@@ -394,4 +324,3 @@ void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08C6304Cu, gt::game::walls_e1::func_08C6304C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C661C4u, gt::game::walls_e1::func_08C661C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C65F04u, gt::game::walls_e1::func_08C65F04, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C773A4u, gt::game::walls_e1::func_08C773A4, gt::ReturnKind::Word);

@@ -72,83 +72,6 @@ u32 sink_write(Runtime &rt, AllegrexContext &ctx, u32 sink, u32 text, u32 length
     return call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x30u), {sink, text, length});
 }
 
-void func_08C67154(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 iterator = ctx.gpr[5];
-    const u32 ios = ctx.gpr[6];
-    const u32 fill = sext8(ctx.gpr[7]);
-    const u32 flag = ctx.gpr[8] & 0xFFu;
-    GuestVarFrame frame(ctx, 0x90u);
-    const u32 fp = frame.base();  // the alloca blocks below move sp
-
-    const u32 flags = word(rt, ios + 0xCu) & 1u;
-    const u32 failed_in = byte_u(rt, iterator + 4u);
-    const u32 sink_in = word(rt, iterator);
-    put8(rt, fp + 0x20u, failed_in);
-    put(rt, fp + 0x1Cu, sink_in);
-    put(rt, fp + 0x48u, out);
-
-    if (flags == 0u) {
-        const GuestResult result = call_full(rt, ctx, 0x08C66DACu, {out, fp + 0x1Cu, ios, fill, flag});
-        put(rt, fp + 0x34u, result.v1);
-        const u32 failed = byte_u(rt, fp + 0x34u);
-        put(rt, fp + 0x1Cu, result.v0);
-        put8(rt, fp + 0x20u, failed);
-        put8(rt, fp + 8u, byte_u(rt, fp + 0x20u));
-        ctx.gpr[2] = word(rt, fp + 0x1Cu);
-        ctx.gpr[3] = word(rt, fp + 8u);
-        return;
-    }
-
-    const u32 index = call_full(rt, ctx, 0x08B5C2B0u, {kLocaleIdWord}).v0;
-    const u32 locale = word(rt, ios + 0x6Cu);
-    put(rt, fp + 0x44u, ios + 0x6Cu);
-    const u32 slot = word(rt, locale + 0xCu) + (index << 2);
-    u32 cache = word(rt, slot);
-    if (cache == 0u) {
-        put(rt, fp + 0x40u, 0u);
-        const u32 made = build_cache(rt, ctx, word(rt, fp + 0x44u), index);
-        put(rt, fp + 0x40u, made);
-        cache = word(rt, slot);
-    }
-
-    u32 length;
-    u32 text;
-    u32 width;
-    if (flag != 0u) {
-        length = word(rt, cache + 0x18u);
-        width = word(rt, ios + 8u);
-        text = word(rt, cache + 0x14u);
-    } else {
-        length = word(rt, cache + 0x20u);
-        width = word(rt, ios + 8u);
-        text = word(rt, cache + 0x1Cu);
-    }
-    put(rt, fp + 0u, length);
-    if (signed_of(length) < signed_of(width)) {
-        (void)frame.alloca_bytes(width, 0x1Eu, 4u);
-        const u32 buffer = ctx.gpr[29];
-        (void)call_full(rt, ctx, 0x08C5F858u,
-                        {word(rt, fp + 0x48u), fill, width, ios, buffer, text, fp + 0u});
-        text = buffer;
-    }
-
-    const u32 failed = byte_u(rt, fp + 0x20u);
-    put(rt, ios + 8u, 0u);
-    const u32 sink = word(rt, fp + 0x1Cu);
-    const u32 count = word(rt, fp + 0u);
-    u32 status = failed;
-    if (failed == 0u) status = sink_write(rt, ctx, sink, text, count) != count ? 1u : 0u;
-    put8(rt, fp + 0x20u, status);
-    ctx.gpr[29] = fp;
-    put(rt, fp + 0x1Cu, sink);
-    put8(rt, fp + 8u, byte_u(rt, fp + 0x20u));
-    put8(rt, fp + 0x10u, status);
-    put(rt, fp + 0xCu, sink);
-    ctx.gpr[2] = word(rt, fp + 0x1Cu);
-    ctx.gpr[3] = word(rt, fp + 8u);
-}
-
 constexpr u32 kWaitList = 0x08C7A8F0u;    // import stub
 constexpr u32 kReferEntry = 0x08C7A8F8u;  // import stub
 
@@ -427,6 +350,5 @@ void func_08B7E8D8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace walls_c1
 }  // namespace gt::game
 
-GT_DECOMP(0x08C67154u, gt::game::walls_c1::func_08C67154, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2BDF0u, gt::game::walls_c1::func_08A2BDF0, gt::ReturnKind::Void);
 GT_DECOMP(0x08B7E8D8u, gt::game::walls_c1::func_08B7E8D8, gt::ReturnKind::Word);

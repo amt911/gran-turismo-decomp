@@ -215,52 +215,6 @@ void func_089AE074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // (object + 0x68), the handles at +0x54, +0x50, +0x4C, +0x48, +0x44 and +0x40 released with 0x08A5B930 when set, the
 // containers at +0x30, +0x24 and +0x18 emptied with 0x08BF8B48 (sp + 2, sp + 1, sp), and 0x08A780B0(object).
 void func_089AE21C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x18u), G[31]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[2] = 0x08CC0000u; G[2] = 0x08CBB598u; G[17] = G[4]; G[16] = G[17] + 0x12Cu; G[4] = word(rt, G[4] + 0xB0u); put(rt, G[17] + 0x0u, G[2]); call_here(rt, ctx, 0x08B35254u); G[4] = word(rt, G[17] + 0x58u); call_here(rt, ctx, 0x08B35254u); G[4] = G[17] + 0x178u; call_here(rt, ctx, 0x08BF8B64u); G[4] = word(rt, G[17] + 0x12Cu); G[5] = word(rt, G[16] + 0x4u); G[6] = frame.at(0x3u); call_here(rt, ctx, 0x08BF919Cu); G[2] = word(rt, G[16] + 0x8u); G[4] = word(rt, G[17] + 0x12Cu); G[2] = G[2] - G[4]; { const bool tk = G[4] == 0u; G[2] = sra(G[2], 2); if (!tk) { G[5] = G[2] << 2; G[6] = 0x4u; call_here(rt, ctx, 0x08A5BC54u); } } G[4] = G[17] + 0xB8u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[17] + 0x68u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = word(rt, G[17] + 0x54u); { const bool tk = G[4] == 0u; if (tk) { G[4] = word(rt, G[17] + 0x50u); } else { call_here(rt, ctx, 0x08A5B930u); G[4] = word(rt, G[17] + 0x50u); } } { const bool tk = G[4] == 0u; if (tk) { G[4] = word(rt, G[17] + 0x4Cu); } else { call_here(rt, ctx, 0x08A5B930u); G[4] = word(rt, G[17] + 0x4Cu); } } { const bool tk = G[4] == 0u; if (tk) { G[4] = word(rt, G[17] + 0x48u); } else { call_here(rt, ctx, 0x08A5B930u); G[4] = word(rt, G[17] + 0x48u); } } { const bool tk = G[4] == 0u; if (tk) { G[4] = word(rt, G[17] + 0x44u); } else { call_here(rt, ctx, 0x08A5B930u); G[4] = word(rt, G[17] + 0x44u); } } { const bool tk = G[4] == 0u; if (tk) { G[4] = word(rt, G[17] + 0x40u); } else { call_here(rt, ctx, 0x08A5B930u); G[4] = word(rt, G[17] + 0x40u); } } { const bool tk = G[4] == 0u; G[16] = G[17] + 0x30u; if (!tk) { call_here(rt, ctx, 0x08A5B930u); } } G[4] = word(rt, G[17] + 0x30u); G[5] = word(rt, G[16] + 0x4u); G[6] = frame.at(0x2u); call_here(rt, ctx, 0x08BF8B48u); G[2] = word(rt, G[16] + 0x8u); G[4] = word(rt, G[17] + 0x30u); G[2] = G[2] - G[4]; { const bool tk = G[4] == 0u; G[2] = sra(G[2], 2); if (!tk) { G[5] = G[2] << 2; G[6] = 0x4u; call_here(rt, ctx, 0x08A5BC54u); } } G[16] = G[17] + 0x24u; G[4] = word(rt, G[17] + 0x24u); G[5] = word(rt, G[16] + 0x4u); G[6] = frame.at(0x1u); call_here(rt, ctx, 0x08BF8B48u); G[2] = word(rt, G[16] + 0x8u); G[4] = word(rt, G[17] + 0x24u); G[2] = G[2] - G[4]; { const bool tk = G[4] == 0u; G[2] = sra(G[2], 2); if (!tk) { G[5] = G[2] << 2; G[6] = 0x4u; call_here(rt, ctx, 0x08A5BC54u); } } G[16] = G[17] + 0x18u; G[4] = word(rt, G[17] + 0x18u); G[5] = word(rt, G[16] + 0x4u); G[6] = frame.at(0u); call_here(rt, ctx, 0x08BF8B48u); G[2] = word(rt, G[16] + 0x8u); G[4] = word(rt, G[17] + 0x18u); G[2] = G[2] - G[4]; { const bool tk = G[4] == 0u; G[2] = sra(G[2], 2); if (!tk) { G[5] = G[2] << 2; G[6] = 0x4u; call_here(rt, ctx, 0x08A5BC54u); } } G[4] = G[17]; call_here(rt, ctx, 0x08A780B0u);  G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } }
-void func_08C77B74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 pair = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 argument2 = ctx.gpr[6];
-    const u32 argument3 = ctx.gpr[7];
-    const u32 argument4 = ctx.gpr[8];
-    const u32 source = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x80u}, {19u, 0x7Cu}, {18u, 0x78u}, {17u, 0x74u}, {16u, 0x70u}, {31u, 0x84u}});
-    u32 words[6];
-    for (unsigned i = 0; i < 6u; ++i) words[i] = word(rt, source + i * 4u);
-    for (unsigned i = 0; i < 6u; ++i) put(rt, frame.at(0x18u + i * 4u), words[i]);
-    put(rt, pair + 0x0u, 0xFFFFFFFFu);
-    for (unsigned i = 0; i < 6u; ++i) put(rt, pair + 0x8u + i * 4u, 0u);
-    put(rt, pair + 0x4u, 0xFFFFFFFFu);
-    if (call_set(rt, ctx, 0x08C76B7Cu, {object, object, argument2, argument3, argument4, source}) == 0u) {
-        ctx.gpr[2] = pair;
-        return;
-    }
-    call_set(rt, ctx, 0x08B618ACu, {object + 0x24u, object, argument2, argument3, argument4});
-    const u32 low = ctx.gpr[2], high = ctx.gpr[3];
-    put(rt, frame.at(0x48u), low);
-    put(rt, frame.at(0x4Cu), high);
-    u32 copied[6];
-    for (unsigned i = 0; i < 6u; ++i) copied[i] = word(rt, frame.at(0x18u + i * 4u));
-    const u32 field = word(rt, object + 0x78u);
-    const u32 linked = word(rt, object + 0x94u);
-    put(rt, pair + 0x0u, low);
-    put(rt, pair + 0x4u, high);
-    put(rt, object + 0x9Cu, linked);
-    for (unsigned i = 0; i < 6u; ++i) put(rt, frame.at(0x50u + i * 4u), 0u);
-    put(rt, object + 0xCu, field);
-    store8(object + 0x81u, 0u);
-    store8(object + 0x82u, 0u);
-    put(rt, object + 0xA0u, linked);
-    put(rt, object + 0x4u, field);
-    put(rt, object + 0x8u, field);
-    put(rt, object + 0x14u, 0u);
-    put(rt, object + 0x10u, 0u);
-    put(rt, object + 0x18u, 0u);
-    for (unsigned i = 0; i < 6u; ++i) put(rt, object + 0x48u + i * 4u, copied[i]);
-    for (unsigned i = 0; i < 6u; ++i) put(rt, pair + 0x8u + i * 4u, copied[i]);
-    for (unsigned i = 0; i < 6u; ++i) put(rt, frame.at(0x30u + i * 4u), copied[i]);
-    for (unsigned i = 0; i < 6u; ++i) put(rt, frame.at(i * 4u), copied[i]);
-    ctx.gpr[2] = pair;
-}
 // 0x089AE3C4 (a0 = the object; v0 = the closing 0x08A5BC54's): the destructor of 0x089AE074 plus the object's own release:
 // class word 0x08CBB598 to word(object), 0x08B35254(object + 0xB0) and (object + 0x58), 0x08BF8B64(object + 0x178), the
 // container at object + 0x12C emptied (0x08BF919C(begin, end, sp + 3) and 0x08A5BC54(begin, size, 4)), 0x08A5B9EC(object +
@@ -336,7 +290,6 @@ HOT315(0x08AA0690u, func_08AA0690, Word);
 // HOT315(0x08A8ED98u, func_08A8ED98, Word);  // no comparable synthetic case yet
 // HOT315(0x089AE074u, func_089AE074, Word);  // no comparable synthetic case yet
 // HOT315(0x089AE21Cu, func_089AE21C, Word);  // no comparable synthetic case yet
-HOT315(0x08C77B74u, func_08C77B74, Word);
 // HOT315(0x089AE3C4u, func_089AE3C4, Word);  // no comparable synthetic case yet
 HOT315(0x08A2C594u, func_08A2C594, Word);
 // HOT315(0x089CA288u, func_089CA288, Word);  // no comparable synthetic case yet

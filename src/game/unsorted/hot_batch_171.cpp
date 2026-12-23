@@ -97,7 +97,6 @@ void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 void func_088057B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B2B330u, 0x10u); jump(ctx, 0x08B1E2A8u); }
 // func_088057B0 with other constants:
 void func_08B0EA08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B0E9F8u, 0x10u); jump(ctx, 0x08B0EA00u); }
-void func_0881AC30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = G[4] + 0x1C4u; call_with(rt, ctx, 0x0881AB64u, 0x10u); }
 void func_0881AC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = G[4] + 0x34u; call_with(rt, ctx, 0x0881AB64u, 0x10u); }
 void func_0885C88C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4]); G[2] = word(rt, G[4] + 0x30u); G[3] = G[2] - 1u; if (static_cast<std::int32_t>(G[2]) > 0) put(rt, G[4] + 0x30u, G[3]); }
 void func_0885D9C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = (G[5] << 2) + G[4]; G[5] += G[4]; G[3] = 0xFFFFFFFFu; put(rt, G[2] + 0x44u, G[3]); store8(G[5] + 0x40u, 0u); }
@@ -316,7 +315,6 @@ void func_08C76A6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 #define HOT171(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_171::name, gt::ReturnKind::kind)
 HOT171(0x088057B0u, func_088057B0, Word);
 HOT171(0x08B0EA08u, func_08B0EA08, Word);
-HOT171(0x0881AC30u, func_0881AC30, Word);
 HOT171(0x0881AC4Cu, func_0881AC4C, Word);
 HOT171(0x0885C88Cu, func_0885C88C, Word);
 HOT171(0x0885D9C8u, func_0885D9C8, Word);

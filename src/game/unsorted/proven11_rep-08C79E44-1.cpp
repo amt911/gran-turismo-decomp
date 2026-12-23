@@ -183,28 +183,6 @@ void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool
     put(rt, self + displacement, word(rt, source + 8u));
     ctx.gpr[2] = secondary;
 }
-void func_08C79E44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = self;
-    // asm order: every load of the first half happens before its first store
-    const u32 primary = word(rt, source);
-    const u32 source_c = word(rt, source + 0xCu);
-    const u32 primary_displacement = word(rt, primary - 0xCu);
-    put(rt, self, primary);
-    put(rt, self + primary_displacement, source_c);
-    // the callee reads a1 = [source + 0xC] as well as a0 (delay slot store runs before the jal)
-    call(rt, ctx, 0x08C786B4u, {self + 4u, source_c});
-    const u32 secondary = word(rt, source + 4u);
-    const u32 source_8 = word(rt, source + 8u);
-    const u32 displacement = word(rt, secondary - 0xCu);
-    put(rt, self, secondary);
-    put(rt, self + displacement, source_8);
-    ctx.gpr[2] = secondary;
-}
-
 // 0x08C7A688 (a0 = destination, a1 = source): the primary vtable with the word at source +0x20 at its displacement, the word
 // at source +0x24 at destination +8, the sub-object at destination +0xC initialised (0x08C786B4) and 0x08C553B0(destination,
 // source + 4) finishing. v0 = that last call's result.
@@ -467,4 +445,3 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p11::name, gt::ReturnKind::kind)
-NEW14(0x08C79E44u, func_08C79E44, Word);

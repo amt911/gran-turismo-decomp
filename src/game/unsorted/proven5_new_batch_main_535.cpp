@@ -195,27 +195,6 @@ void func_08C1B07C(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx
 // 0x08C2E724 (a0 = first, a1 = end, a2 = object): call the object's +8 virtual with each slot from a0-4 downward; a
 // non-zero answer destroys the slot (0x08A5BAD8) and loops, a zero answer stops and tail-calls 0x08A5BAD8 with the end.
 
-// 0x08C74D38 (a0 = destination, a1 = offset, a2 = length, a3 = source, t0 = count): run 0x08C74B68, then copy `count`
-// bytes from a3 to word(a0)+a1 (one byte directly when count is 1); v0 = a0.
-void func_08C74D38(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    const u32 length = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    const u32 count = ctx.gpr[8];
-    call(rt, ctx, 0x08C74B68u, {self, offset, length, count});
-    if (count == 0u) { ctx.gpr[2] = self; return; }
-    const u32 destination = word(rt, self) + offset;
-    if (count == 1u) {
-        rt.memory().store8(destination, rt.memory().load8(source));
-        ctx.gpr[2] = self;
-        return;
-    }
-    call(rt, ctx, 0x08B79A88u, {destination, source, count});
-    ctx.gpr[2] = self;
-}
-
 // 0x08833954 (a0 = destination, a2 = out slot): unwrap the handle at sp+4, pass the result and sp+8 to 0x0885EE7C, and
 // when non-null build the result at sp through 0x08A44D9C and store it.
 
@@ -285,4 +264,3 @@ NEW535(0x08BFFC10u, func_08BFFC10, Word);
 NEW535(0x08C0B060u, func_08C0B060, Word);
 NEW535(0x08C0B204u, func_08C0B204, Word);
 NEW535(0x08C1B07Cu, func_08C1B07C, Word);
-NEW535(0x08C74D38u, func_08C74D38, Word);

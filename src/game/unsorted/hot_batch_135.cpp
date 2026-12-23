@@ -305,23 +305,6 @@ void func_08A9411C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A71E10u, {self, frame.at(0u)});
 }
 
-// func_08817A54(a0, a1); then virtual slot 0xDC(object, 0) of the object *a1 points to (func_08A5BB7C reports
-// 0x08C98D34 when it is null); a tail jump to func_08817C2C(first result, second result).
-void func_08817EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t holder = ctx.gpr[5];
-    std::uint32_t first, second;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        first = call_set(rt, ctx, 0x08817A54u, {}).v0;
-        const std::uint32_t object = word(rt, holder);
-        ctx.gpr[4] = 0x08C98D34u;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
-        second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
-    }
-    tail_call(ctx, 0x08817C2Cu, {first, second});
-}
 // func_08817EBC with other constants:
 void func_0881BC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = ctx.gpr[5];
@@ -934,7 +917,6 @@ HOT135(0x08B2BC5Cu, func_08B2BC5C, Word);
 HOT135(0x08A44CCCu, func_08A44CCC, Word);
 HOT135(0x08A93D24u, func_08A93D24, Word);
 HOT135(0x08A9411Cu, func_08A9411C, Word);
-HOT135(0x08817EBCu, func_08817EBC, Word);
 HOT135(0x0881BC1Cu, func_0881BC1C, Word);
 HOT135(0x08A598FCu, func_08A598FC, Void);
 HOT135(0x08891E08u, func_08891E08, Word);

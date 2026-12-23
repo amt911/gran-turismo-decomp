@@ -140,23 +140,6 @@ private:
 // halfword run that ends at a0, using the floats at 0x98 of the records *(a2) and *(a2 + 4) index by record index.
 // The run is walked backwards; the answer's slot is the first one whose float is not below the new one's.
 
-// 0x08C7A730 (a0 = object): vtables 0x08CDC454 (at 0), 0x08CDC468 (at 8) and 0x08CDC47C (at 0xB0), 0x08C786B4(object + 0xC),
-// 0x08C553B0(object, 0x08CDC424), vtable 0x08CDB088 at 0xB0, and 0x08B6543C(object + 0xB0) finishes.
-void func_08C7A730(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CDC454u);
-    put(rt, self + 8u, 0x08CDC468u);
-    put(rt, self + 0xB0u, 0x08CDC47Cu);
-    call_set(rt, ctx, 0x08C786B4u, {self + 0xCu});
-    call_set(rt, ctx, 0x08C553B0u, {self, 0x08CDC424u});
-    put(rt, self + 0xB0u, 0x08CDB088u);
-    ctx.gpr[2] = 0x08CDB088u;
-    tail_call(ctx, 0x08B6543Cu, {self + 0xB0u});
-}
-
 // 0x0885E940 (a0 = this): ten steps on the object's word + 0x5AC, each `setter` taking the previous `getter`'s
 // answer, then 0x08866FA8(*this) finishes: 0x088D6E9C(word(*this + 0x5AC)), 0x088CBFD4, 0x088CBE6C(answer),
 // 0x088CA548, 0x088C9780(answer), 0x08916474, 0x08916194(answer), 0x088C7F64, 0x088C78B4(answer), 0x08B1C47C.
@@ -369,7 +352,6 @@ void func_08C7A730(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p8::name, gt::ReturnKind::kind)
-NEW16(0x08C7A730u, func_08C7A730, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

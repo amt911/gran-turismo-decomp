@@ -184,28 +184,6 @@ void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool
     ctx.gpr[2] = secondary;
 }
 
-// 0x08C7A688 (a0 = destination, a1 = source): the primary vtable with the word at source +0x20 at its displacement, the word
-// at source +0x24 at destination +8, the sub-object at destination +0xC initialised (0x08C786B4) and 0x08C553B0(destination,
-// source + 4) finishing. v0 = that last call's result.
-void func_08C7A688(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = self;
-    // The asm loads every word before its first store: the primary vtable, source +0x24 (a2 of the first call and the word
-    // stored at self + 8) and source +0x20 (a1 of the first call and the word stored at the displacement).
-    const u32 primary = word(rt, source);
-    const u32 tail = word(rt, source + 0x24u);
-    const u32 base = word(rt, source + 0x20u);
-    const u32 displacement = word(rt, primary - 0xCu);
-    put(rt, self, primary);
-    put(rt, self + displacement, base);
-    put(rt, self + 8u, tail);
-    call(rt, ctx, 0x08C786B4u, {self + 0xCu, base, tail});
-    call(rt, ctx, 0x08C553B0u, {self, source + 4u});
-}
-
 // --- small forwarding shapes ---------------------------------------------------------------------------------------
 // 0x08ACCE9C (a0 = object, a2 = a value): the member at this + 0x2C8 is offered the first import with (a0, a1) as they came;
 // when that answers 0 the second import gets (member, the value, and a 16-byte scratch above the frame). v0 = 1 only when
@@ -464,4 +442,3 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p11::name, gt::ReturnKind::kind)
-NEW14(0x08C7A688u, func_08C7A688, Word);

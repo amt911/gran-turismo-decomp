@@ -165,7 +165,6 @@ void func_08B778B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     dispatch_by_kind(rt, ctx, 0x08C7A818u);
 }
 void func_08B94288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[2] = G[5]; G[16] = G[4]; G[4] = word(rt, G[4]); G[5] = word(rt, G[16] + 4u); G[4] += G[6]; G[6] = G[2]; call_here(rt, ctx, 0x08B93B20u); G[7] = word(rt, G[16]); G[18] = G[2]; G[17] = G[2] + 0xCu; if (G[7] != 0u) { G[2] = 1u; G[6] = G[7]; G[4] = G[17]; G[5] = G[16] + 0xCu; if (G[7] != G[2]) call_here(rt, ctx, 0x08B79A88u); else { G[2] = load8(G[16] + 0xCu); store8(G[18] + 0xCu, G[2]); } G[7] = word(rt, G[16]); } G[4] = 0x08CC0000u; G[5] = load8(0x08CBF760u); G[3] = G[7] + G[17]; put(rt, G[18], G[7]); G[2] = G[17]; put(rt, G[18] + 8u, 0u); store8(G[3], G[5]); } G[16] = s0; G[17] = s1; G[18] = s2; }
-void func_0880461C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08804578u); }
 // 0x08833954 (a0 = a handle): calls 0x088297A8 with a local (sp+4) as a0, takes the local as an object (0x08C9A2F8 is logged through
 // 0x08A5BB7C when it is null), passes it to 0x088294D0 and keeps the result as the handle, then calls 0x08A5B9EC on the local and
 // 0x0885EE7C(handle, sp+8). A nonzero result gives 0x08A44D9C(sp, result, word(sp+8), 0); when the entry a0 is not sp it also calls
@@ -351,7 +350,6 @@ HOT206(0x08B7780Cu, func_08B7780C, Word);
 // HOT206(0x08A8350Cu, func_08A8350C, Word);  // no comparable synthetic case yet
 HOT206(0x08B778B0u, func_08B778B0, Word);
 // HOT206(0x08B94288u, func_08B94288, Word);  // no comparable synthetic case yet
-HOT206(0x0880461Cu, func_0880461C, Word);
 // HOT206(0x08833954u, func_08833954, Word);  // no comparable synthetic case yet
 // HOT206(0x0887F458u, func_0887F458, Word);  // no comparable synthetic case yet
 // HOT206(0x088B4894u, func_088B4894, Word);  // no comparable synthetic case yet

@@ -84,93 +84,6 @@ void func_08C73EFC(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08C75080 (a0 = string, a1 = position, a2 = count, a3, t0 = a signed byte): the count is cut to what the string has past the
-// position and the work goes on in 0x08C74FAC (a tail call); a position past the length throws.
-void func_08C75080(Runtime &rt, AllegrexContext &ctx) {
-    const u32 length = length_of(rt, word(rt, ctx.gpr[4]));
-    const u32 position = ctx.gpr[5];
-    ctx.gpr[8] = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[8])));
-    if (length < position) {
-        throw_out_of_range(rt, ctx, 0x08CB58D8u, 1u);
-        return;
-    }
-    const u32 rest = length - position;
-    ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
-    ctx.gpr[6] = minimum(ctx.gpr[6], rest);
-    tail_call(ctx, 0x08C74FACu, {ctx.gpr[4], position, ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]});
-}
-
-// 0x08C75118 (a0 = string, a1 = position, a2 = a value that moves to a3, a3 = a signed byte that moves to t0): the same
-// continuation 0x08C74FAC with a count of 0, or a throw for a position past the length.
-void func_08C75118(Runtime &rt, AllegrexContext &ctx) {
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 length = length_of(rt, data);
-    const u32 position = ctx.gpr[5];
-    const u32 moved = ctx.gpr[6];
-    ctx.gpr[9] = moved;
-    ctx.gpr[3] = length;
-    ctx.gpr[2] = data;
-    const bool past = length < position;
-    ctx.gpr[6] = past ? 1u : 0u;
-    ctx.gpr[8] = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[7])));
-    if (past) {
-        throw_out_of_range(rt, ctx, 0x08CB58F0u, data);
-        return;
-    }
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = moved;
-    tail_call(ctx, 0x08C74FACu, {ctx.gpr[4], position, 0u, moved, ctx.gpr[8]});
-}
-
-// 0x08C74F24 (a0, a1 = pointer to a second string, a2 = position in it, a3 = count): the count is cut to what the second string
-// has past the position and 0x08C74DD8 continues with the address of that character (a tail call); a position past the length throws.
-void func_08C74F24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 position = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    const u32 data = word(rt, ctx.gpr[5]);
-    const u32 length = length_of(rt, data);
-    ctx.gpr[8] = position;
-    ctx.gpr[5] = data;
-    ctx.gpr[3] = length;
-    if (length < position) {
-        ctx.gpr[6] = count;
-        throw_out_of_range(rt, ctx, 0x08CB58A0u, 1u);
-        return;
-    }
-    const u32 rest = length - position;
-    ctx.gpr[3] = rest;
-    ctx.gpr[2] = count < rest ? 1u : 0u;
-    ctx.gpr[6] = minimum(count, rest);
-    ctx.gpr[5] = data + position;
-    tail_call(ctx, 0x08C74DD8u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], count});
-}
-
-// 0x08C75268 (a0 = string, a1 = position, a2 = count): the count is cut to what is left past the position, 0x08C74B68 is called
-// with it and a 0 and the string is returned; a position past the length throws.
-void func_08C75268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 string = ctx.gpr[4];
-    const u32 length = length_of(rt, word(rt, string));
-    const u32 position = ctx.gpr[5];
-    ctx.gpr[3] = length;
-    ctx.gpr[16] = string;
-    if (length < position) {
-        throw_out_of_range(rt, ctx, 0x08CB5908u, 1u);
-    } else {
-        const u32 rest = length - position;
-        ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
-        ctx.gpr[6] = minimum(ctx.gpr[6], rest);
-        ctx.gpr[3] = rest;
-        ctx.gpr[7] = 0u;
-        {
-            GuestFrame frame(ctx, 0x10u);
-            call(rt, ctx, 0x08C74B68u, {string, position, ctx.gpr[6], 0u});
-        }
-        ctx.gpr[2] = string;
-    }
-    ctx.gpr[16] = saved_s0;
-}
-
 // The substring members (a0 = where the result goes, a1 = pointer to the source string data, a2 = position, a3 = count): a
 // position past the length throws; else the count is cut to what is left and the copy helper gets (data + position,
 // data + position + count, a third argument) and its result is stored at a0. The first group keeps the data pointer in t0 and
@@ -265,36 +178,6 @@ void func_08C54CFC(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08C75A68 (a0 = pointer to the string data, a1 = the new length, a2 = a character): the resize member. A length above
-// 0x3FFFFFFC throws the length error (0x08B5ADDC); a longer one continues in 0x08C7598C with the difference and the character
-// (sign-extended from a byte); an equal one returns 0; a shorter one continues in 0x08C74B68 with the difference and a 0.
-// (The out-of-range throw the asm ends with is reached by no path.)
-void func_08C75A68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 new_length = ctx.gpr[5];
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 filler = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[6])));
-    const u32 length = length_of(rt, data);
-    ctx.gpr[3] = data;
-    ctx.gpr[8] = filler;
-    ctx.gpr[6] = length;
-    const bool too_long = 0x3FFFFFFCu < new_length;
-    ctx.gpr[2] = too_long ? 1u : 0u;
-    if (too_long) {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, kThrowLengthError, {0x08CB5934u});
-        return;
-    }
-    if (length < new_length) {
-        ctx.gpr[2] = 1u;
-        tail_call(ctx, 0x08C7598Cu, {ctx.gpr[4], new_length - length, filler});
-        return;
-    }
-    ctx.gpr[2] = new_length < length ? 1u : 0u;
-    if (!(new_length < length)) return;
-    ctx.gpr[2] = 0u;
-    tail_call(ctx, 0x08C74B68u, {ctx.gpr[4], new_length, length - new_length, 0u});
-}
-
 // The string constructors from a range of characters [a0, a1) (0x08C7488C and 0x08C76750 are the same code): an empty range
 // answers the shared empty representation's data (0x08D77498 + 12); a null start with a non-null end throws the logic error
 // (0x08B5AADC); else a representation is allocated for the length (0x08C74398(length, 0)), the characters copied (a byte, or
@@ -346,16 +229,11 @@ void func_08C76750(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ct
 NEW1(0x08C73530u, func_08C73530, Word);
 NEW1(0x08C7359Cu, func_08C7359C, Word);
 NEW1(0x08C73EFCu, func_08C73EFC, Word);
-NEW1(0x08C75080u, func_08C75080, Word);
-NEW1(0x08C75118u, func_08C75118, Word);
-NEW1(0x08C74F24u, func_08C74F24, Word);
-NEW1(0x08C75268u, func_08C75268, Word);
 NEW1(0x08B9479Cu, func_08B9479C, Word);
 NEW1(0x08C76860u, func_08C76860, Word);
 NEW1(0x08C768C8u, func_08C768C8, Word);
 NEW1(0x08C76978u, func_08C76978, Word);
 NEW1(0x08C54D8Cu, func_08C54D8C, Word);
 NEW1(0x08C54CFCu, func_08C54CFC, Word);
-NEW1(0x08C75A68u, func_08C75A68, Word);
 NEW1(0x08C7488Cu, func_08C7488C, Word);
 NEW1(0x08C76750u, func_08C76750, Word);

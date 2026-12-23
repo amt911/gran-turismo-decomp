@@ -878,35 +878,6 @@ void func_08C32210(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Waits (0x08C7A988 with 10000) for every 0x60B0-byte entry of the table at 0x08D41AD0 (array pointer +0x478, count +0x47C) to
 // clear its busy byte (+0x38); v0 is the table when it has no entries and 0 after the last one.
 void func_08C5B9A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[2] = G[6]; G[18] = G[8]; G[6] = G[5]; G[5] = sext(G[7] & 0xFFu, 8); G[8] = G[10]; G[19] = G[11]; G[4] = G[9]; G[7] = G[2]; G[16] = G[9]; G[17] = G[18] - G[10]; if (G[18] == 0u) G[17] = word(rt, G[11]); G[9] = G[17] + G[8]; call_here(rt, ctx, 0x08C5942Cu); G[4] = G[2]; G[5] = G[18]; G[16] = G[2] - G[16]; if (G[18] != 0u) { G[6] = word(rt, G[19]); G[6] -= G[17]; call_here(rt, ctx, 0x08B79A88u); G[3] = word(rt, G[19]); G[3] -= G[17]; G[16] += G[3]; } put(rt, G[19], G[16]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Finds a range in the buffer whose pointer is at a0 (the buffer's length is the word at -0xC): it answers -1 when the buffer
-// is too short for a2 + a3, else calls 0x08B8D5D8 at base + a2 with the end, a1 and a3 + a1, and answers its result minus the
-// base, or -1 when that result is the end and a3 is non-zero.
-void func_08C735D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 slot = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    ctx.gpr[8] = 0x08B8D5C4u;
-    const u32 base = word(rt, slot);
-    const u32 length = word(rt, base - 0xCu);
-    const u32 end = base + length;
-    const u32 wanted = a2 + a3;
-    ctx.gpr[5] = end;
-    if (length < wanted) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    ctx.gpr[4] = base + a2;
-    ctx.gpr[6] = a1;
-    ctx.gpr[7] = a3 + a1;
-    call_here(rt, ctx, 0x08B8D5D8u);
-    if (ctx.gpr[2] == end && a3 != 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    ctx.gpr[2] = ctx.gpr[2] - base;
-}
 // A 16-byte node (0x08B62344) with the vtable 0x08CDA8E8, the ref-counted object of a3 + 4 (count at +4 incremented), a2 and the
 // previous entry of the list at a0 + 4 slot a1; the node becomes that slot's entry.
 
@@ -980,4 +951,3 @@ HOT204(0x08BA17A4u, func_08BA17A4, Word);
 HOT204(0x08BF9270u, func_08BF9270, DoubleWord);
 // HOT204(0x08C32210u, func_08C32210, Word);  // no comparable synthetic case yet
 // HOT204(0x08C5B9A4u, func_08C5B9A4, Word);  // no comparable synthetic case yet
-HOT204(0x08C735D0u, func_08C735D0, Word);

@@ -149,29 +149,6 @@ void func_08931F9C(Runtime &rt, AllegrexContext &ctx) { initialise_three_argumen
 // 0x08A23E9C (a0 = this): vtable 0x08CD06F8, 0x08A23A2C(this), the member at +0x14 released (object at +0x18), then
 // 0x08A780B0(this). v0 is the first call's result when there is no member to release.
 
-// 0x08C73A28 (a0 = holder of the buffer, a1 = a character, a2 = an offset): looks the byte up in the rest of the buffer
-// (0x08B79998) and answers its index relative to the buffer, or -1 when the offset is past the length stored at
-// buffer - 0xC or the byte is not there. The character is sign-extended (`seb a1`), the bound is unsigned (`sltu`).
-void func_08C73A28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 character = ctx.gpr[5];
-    const u32 offset = ctx.gpr[6];
-    u32 result = 0xFFFFFFFFu;
-    {
-        SavedRegisters saved(ctx, kS0);
-        GuestFrame frame(ctx, 0x10u);
-        const u32 buffer = word(rt, holder);
-        ctx.gpr[16] = buffer;
-        const u32 length = word(rt, buffer - 0xCu);
-        if (offset < length) {
-            const u32 found = call(rt, ctx, 0x08B79998u,
-                                   {buffer + offset, static_cast<u32>(static_cast<std::int8_t>(character)), length - offset});
-            if (found != 0u) result = found - buffer;
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x088F200C (a0 = this): vtable 0x08CC3B48, 0x088F1C98(this), the member at +8 released (object at +0xC), then the
 // base vtable 0x08CBF518 goes to *this; v0 = 0x08CBF518.
 
@@ -190,4 +167,3 @@ NEW2075(0x0899485Cu, func_0899485C, Word);
 NEW2075(0x089947C4u, func_089947C4, Word);
 NEW2075(0x08931F48u, func_08931F48, Word);
 NEW2075(0x08931F9Cu, func_08931F9C, Word);
-NEW2075(0x08C73A28u, func_08C73A28, Word);

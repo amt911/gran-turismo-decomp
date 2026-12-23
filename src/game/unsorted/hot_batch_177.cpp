@@ -629,19 +629,6 @@ void func_08C46FA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_08C4ADF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = 0u; if (G[5] == 0u) return; do { G[7] += 1u; if (G[4] != 0u) { G[2] = load16(G[6]); G[3] = load16(G[6] + 2u); store16(G[4], G[2]); store16(G[4] + 2u, G[3]); } G[4] += 4u; } while (G[5] != G[7]); }
 void func_08C4AF2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[4] != G[5]) { do { G[3] = G[4] + 2u; if (G[7] != 0u) { G[2] = load16(G[4]); store16(G[7], G[2]); } G[4] = G[3]; G[7] += 2u; } while (G[3] != G[5]); } G[2] = G[7]; }
 void func_08C4B20C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = 0u; if (G[5] == 0u) return; do { G[7] += 1u; if (G[4] != 0u) { G[2] = load16(G[6]); G[3] = load16(G[6] + 2u); store16(G[4], G[2]); store16(G[4] + 2u, G[3]); } G[4] += 4u; } while (G[5] != G[7]); }
-// 0x08C6F7E8: calls 0x08B79698(word(self + 0x20)) with self kept in s0 across the call, then tail-calls
-// 0x08B7EF8C with a0 = the result and a1 = word(self + 0x20) (the same member read again).
-void func_08C6F7E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    ctx.gpr[4] = word(rt, self + 0x20u);
-    call_here(rt, ctx, 0x08B79698u);
-    const u32 result = ctx.gpr[2];
-    const u32 member = word(rt, self + 0x20u);
-    tail_call(ctx, 0x08B7EF8Cu, {result, member});
-}
 #undef G
 #undef load8
 #undef load16
@@ -760,4 +747,3 @@ HOT177(0x08C46FA4u, func_08C46FA4, Word);
 HOT177(0x08C4ADF0u, func_08C4ADF0, Word);
 HOT177(0x08C4AF2Cu, func_08C4AF2C, Word);
 HOT177(0x08C4B20Cu, func_08C4B20C, Word);
-HOT177(0x08C6F7E8u, func_08C6F7E8, Word);

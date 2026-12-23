@@ -259,27 +259,6 @@ void func_08B34060(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08B56270: scales the three columns of a 3x4 matrix by three floats and sets its dirty words -----------------------------
 
 // --- 0x08C70078: when a virtual's answer differs from the expected one, retries through a flag -------------------------------
-void func_08C70078(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 expected = ctx.gpr[6];
-    u32 object;
-    u32 argument;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = expected;
-        ctx.gpr[17] = self;
-        object = self + word(rt, word(rt, self) - 0xCu);
-        const u32 member = word(rt, object + 0x78u);
-        ctx.gpr[4] = member;
-        if (call_indirect(rt, ctx, word(rt, word(rt, member) + 0x30u), {member}) == expected) return;
-        object = self + word(rt, word(rt, self) - 0xCu);
-        argument = word(rt, object + 0x14u) | 1u;
-        ctx.gpr[4] = object;
-    }
-    tail_call(ctx, 0x08C54CFCu, {object, argument});
-}
-
 // --- 0x08C73368: a setup call, a virtual and a member call, answering a0 ------------------------------------------------------
 // --- 0x08927278: calls the virtual at +0x10 of 13 objects in a row, then parks the counter at -1 -------------------------------
 
@@ -365,7 +344,6 @@ NEW15(0x088390FCu, func_088390FC, Word);
 NEW15(0x08947A30u, func_08947A30, Float);
 NEW15(0x08B33688u, func_08B33688, Word);
 NEW15(0x08B34060u, func_08B34060, Word);
-NEW15(0x08C70078u, func_08C70078, Word);
 NEW15(0x08A78FCCu, func_08A78FCC, Word);
 NEW15(0x08A790B4u, func_08A790B4, Word);
 NEW15(0x08AA25F0u, func_08AA25F0, Word);

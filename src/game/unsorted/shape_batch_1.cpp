@@ -150,113 +150,6 @@ void func_08C588CC(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(static_cast<s32>(value));
 }
 
-// Passes on the constants 1 and 0xFFFF.
-void func_08804560(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0880451Cu, {});
-}
-// func_08804560 with other constants:
-void func_08804610(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08804578u, {});
-}
-void func_08804BF4(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x088046ACu, {});
-}
-void func_08804E34(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08804C0Cu, {});
-}
-void func_08804F88(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08804E4Cu, {});
-}
-void func_08804FDC(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08804FA0u, {});
-}
-void func_08805028(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08804FE8u, {});
-}
-void func_08805078(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08805034u, {});
-}
-void func_0880516C(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08805090u, {});
-}
-void func_08805220(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08805184u, {});
-}
-void func_088053BC(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08805320u, {});
-}
-void func_0880542C(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x088053D4u, {});
-}
-void func_08805560(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08805510u, {});
-}
-void func_088085AC(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0880855Cu, {});
-}
-void func_08809B80(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08809B30u, {});
-}
-void func_0880A600(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0880A5B0u, {});
-}
-void func_0880AB08(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0880AAB8u, {});
-}
-void func_0880B714(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0880B678u, {});
-}
-void func_0880D738(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0880D6E8u, {});
-}
-void func_0880DE34(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0880DDC0u, {});
-}
-void func_08817AFC(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08817A68u, {});
-}
 void func_0881B0CC(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[4] = 0x1u;
     ctx.gpr[5] = 0xFFFFu;
@@ -266,16 +159,6 @@ void func_08820A3C(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[4] = 0x1u;
     ctx.gpr[5] = 0xFFFFu;
     gt::tail_call(ctx, 0x088209A0u, {});
-}
-void func_08824768(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08824718u, {});
-}
-void func_08829440(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08829370u, {});
 }
 void func_0883520C(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[4] = 0x1u;
@@ -1793,12 +1676,6 @@ void func_08B6055C(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B601D0u, {});
 }
 
-// Passes on the object held in a global.
-void func_08808E54(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE28FCu);
-    gt::tail_call(ctx, 0x08808D54u, {});
-}
 // func_08808E54 with other constants:
 void func_08A2E020(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CF0000u;
@@ -1820,56 +1697,10 @@ void func_08B785B0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[4] = word(rt, 0x08CE0E60u);
     gt::tail_call(ctx, 0x08B785A4u, {});
 }
-// func_08808E54 with other constants:
-void func_0880A240(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE2940u);
-    gt::tail_call(ctx, 0x0880A130u, {});
-}
-void func_0880AA04(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE295Cu);
-    gt::tail_call(ctx, 0x0880A924u, {});
-}
-void func_0880B0EC(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE2978u);
-    gt::tail_call(ctx, 0x0880AFACu, {});
-}
-void func_0880C578(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE2994u);
-    gt::tail_call(ctx, 0x0880C3A8u, {});
-}
-void func_0880DB3C(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE29CCu);
-    gt::tail_call(ctx, 0x0880DA5Cu, {});
-}
-void func_0880FBF4(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE29E8u);
-    gt::tail_call(ctx, 0x0880FA20u, {});
-}
-void func_08818C2C(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE2A94u);
-    gt::tail_call(ctx, 0x08818A04u, {});
-}
 void func_0881C890(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CE0000u;
     ctx.gpr[4] = word(rt, 0x08CE2AC0u);
     gt::tail_call(ctx, 0x0881C3E8u, {});
-}
-void func_088257FC(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE2B34u);
-    gt::tail_call(ctx, 0x0882506Cu, {});
-}
-void func_0882D3D8(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[4] = word(rt, 0x08CE2B54u);
-    gt::tail_call(ctx, 0x0882C2A8u, {});
 }
 void func_08835928(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CE0000u;
@@ -3350,31 +3181,8 @@ SHAPE1(0x08BF3BC0u, func_08BF3BC0, Word);
 SHAPE1(0x08BF7A78u, func_08BF7A78, Word);
 SHAPE1(0x08C58894u, func_08C58894, Word);
 SHAPE1(0x08C588CCu, func_08C588CC, Word);
-SHAPE1(0x08804560u, func_08804560, Word);
-SHAPE1(0x08804610u, func_08804610, Word);
-SHAPE1(0x08804BF4u, func_08804BF4, Word);
-SHAPE1(0x08804E34u, func_08804E34, Word);
-SHAPE1(0x08804F88u, func_08804F88, Word);
-SHAPE1(0x08804FDCu, func_08804FDC, Word);
-SHAPE1(0x08805028u, func_08805028, Word);
-SHAPE1(0x08805078u, func_08805078, Word);
-SHAPE1(0x0880516Cu, func_0880516C, Word);
-SHAPE1(0x08805220u, func_08805220, Word);
-SHAPE1(0x088053BCu, func_088053BC, Word);
-SHAPE1(0x0880542Cu, func_0880542C, Word);
-SHAPE1(0x08805560u, func_08805560, Word);
-SHAPE1(0x088085ACu, func_088085AC, Word);
-SHAPE1(0x08809B80u, func_08809B80, Word);
-SHAPE1(0x0880A600u, func_0880A600, Word);
-SHAPE1(0x0880AB08u, func_0880AB08, Word);
-SHAPE1(0x0880B714u, func_0880B714, Word);
-SHAPE1(0x0880D738u, func_0880D738, Word);
-SHAPE1(0x0880DE34u, func_0880DE34, Word);
-SHAPE1(0x08817AFCu, func_08817AFC, Word);
 SHAPE1(0x0881B0CCu, func_0881B0CC, Word);
 SHAPE1(0x08820A3Cu, func_08820A3C, Word);
-SHAPE1(0x08824768u, func_08824768, Word);
-SHAPE1(0x08829440u, func_08829440, Word);
 SHAPE1(0x0883520Cu, func_0883520C, Word);
 SHAPE1(0x08835A94u, func_08835A94, Word);
 SHAPE1(0x08837568u, func_08837568, Word);
@@ -3678,21 +3486,11 @@ SHAPE1(0x08B518DCu, func_08B518DC, Word);
 SHAPE1(0x08B520E0u, func_08B520E0, Word);
 SHAPE1(0x08B53838u, func_08B53838, Word);
 SHAPE1(0x08B6055Cu, func_08B6055C, Word);
-SHAPE1(0x08808E54u, func_08808E54, Word);
 SHAPE1(0x08A2E020u, func_08A2E020, Word);
 SHAPE1(0x08ABD180u, func_08ABD180, Word);
 SHAPE1(0x08ABD18Cu, func_08ABD18C, Word);
 SHAPE1(0x08B785B0u, func_08B785B0, Word);
-SHAPE1(0x0880A240u, func_0880A240, Word);
-SHAPE1(0x0880AA04u, func_0880AA04, Word);
-SHAPE1(0x0880B0ECu, func_0880B0EC, Word);
-SHAPE1(0x0880C578u, func_0880C578, Word);
-SHAPE1(0x0880DB3Cu, func_0880DB3C, Word);
-SHAPE1(0x0880FBF4u, func_0880FBF4, Word);
-SHAPE1(0x08818C2Cu, func_08818C2C, Word);
 SHAPE1(0x0881C890u, func_0881C890, Word);
-SHAPE1(0x088257FCu, func_088257FC, Word);
-SHAPE1(0x0882D3D8u, func_0882D3D8, Word);
 SHAPE1(0x08835928u, func_08835928, Word);
 SHAPE1(0x08836838u, func_08836838, Word);
 SHAPE1(0x08837DA4u, func_08837DA4, Word);

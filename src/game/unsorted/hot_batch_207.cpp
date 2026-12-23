@@ -380,40 +380,6 @@ void func_0880AD64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_args(rt, ctx, 0x08A5B9ECu, {text});
     }
 }
-// Rebuilds the table at a0+4: when its tag (+0xC) is 0x64 the old contents are released (0x08B89DAC); then the
-// 0x10-byte records from a1+0x90 back to a1 are copied into the table at its end (count from +4 sizes it), the last
-// word is stored, and the result is tail-called into 0x08B89DD4 with a0 = the table and a1 = 1.
-void func_08818168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] + 4u;
-    const u32 source = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (word(rt, self + 0xCu) == 0x64u) call_args(rt, ctx, 0x08B89DACu, {self, 1u});
-        const u32 count = word(rt, self + 4u);
-        const u32 bytes = ((((count << 2) + (count << 5)) + count) << 2) + 0x10u;
-        u32 from = source;
-        u32 to = self + bytes;
-        const u32 limit = source + 0x90u;
-        do {
-            const u32 w0 = word(rt, from);
-            const u32 w1 = word(rt, from + 4u);
-            const u32 w2 = word(rt, from + 8u);
-            const u32 w3 = word(rt, from + 0xCu);
-            put(rt, to, w0);
-            from += 0x10u;
-            to += 0x10u;
-            put(rt, to - 0xCu, w1);
-            put(rt, to - 8u, w2);
-            put(rt, to - 4u, w3);
-            ctx.gpr[3] = w1;
-        } while (from != limit);
-        ctx.gpr[2] = word(rt, from);
-        put(rt, to, ctx.gpr[2]);
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = 1u;
-    }
-    jump(ctx, 0x08B89DD4u);
-}
 // Sets bit 0 of the word +0x638 of the object that a0's table returns (0x0885EDF8) from the virtual +0x3C of the
 // object in a3, after the text at sp+0 is converted (0x088294D0) and released; the object's pointer may be 0x08C9A2B4-checked.
 void func_0882BC68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1102,7 +1068,6 @@ HOT207(0x08C345A8u, func_08C345A8, Word);
 // HOT207(0x08C327CCu, func_08C327CC, Word);  // no comparable synthetic case yet
 HOT207(0x08C3ED78u, func_08C3ED78, Word);
 HOT207(0x0880AD64u, func_0880AD64, Word);
-HOT207(0x08818168u, func_08818168, Word);
 HOT207(0x0882BC68u, func_0882BC68, Word);
 HOT207(0x0882BDB8u, func_0882BDB8, Word);
 // HOT207(0x0885765Cu, func_0885765C, Word);  // no comparable synthetic case yet

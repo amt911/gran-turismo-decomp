@@ -1244,19 +1244,6 @@ void func_08C2C46C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // than the key of the index read, that index moves one slot up; then a1 is stored in the gap. A key is the float at
 // base + index*240 + 4*[a2] + 0x98, with base = word([a2+4]) and a1 sign-extended. Leaf: no frame, no calls.
 void func_08C48FC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = word(rt, G[6]); G[5] = sext(G[5] % 0x10000u, 16u); G[11] = word(rt, G[6] + 4u); G[3] = G[5] << 4; G[2] = G[5] << 8; G[9] = G[4]; G[10] = G[2] - G[3]; G[7] <<= 2; G[8] = G[4] - 2u; for (;;) { G[6] = sext(load16(G[8]), 16u); G[3] = word(rt, G[11]); G[4] = G[6] << 4; G[2] = G[6] << 8; G[2] -= G[4]; G[2] = G[3] + G[2]; G[3] += G[10]; G[3] += G[7]; G[2] += G[7]; ctx.fpr[1] = float_at(rt, G[3] + 0x98u); ctx.fpr[0] = float_at(rt, G[2] + 0x98u); if (!(ctx.fpr[1] < ctx.fpr[0])) break; store16(G[9], G[6]); G[9] = G[8]; G[8] -= 2u; } store16(G[9], G[5]); }
-void func_08C72C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x24u}, {16u, 0x20u}});
-    const u32 out = ctx.gpr[4];
-    ctx.gpr[16] = out;
-    ctx.gpr[3] = word(rt, ctx.gpr[5]);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x10u);
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, ctx.gpr[2]);
-    for (unsigned i = 0; i < 8; ++i) ctx.gpr[2 + i] = word(rt, frame.at(4u * i));
-    for (unsigned i = 0; i < 8; ++i) put(rt, out + 4u * i, ctx.gpr[2 + i]);
-    ctx.gpr[2] = out;
-}
 // 0x08C72C84 (a0 = the record's address, a1 = an object): calls the object's vtable slot 0x10 with a0 pointing at a stack record,
 // then copies the eight words it returned to the record's address, which is also returned in v0.
 // 0x08C7A730 (a0 = an object): sets its vtable words at +0, +8 and +0xB0, calls 0x08C786B4 on the base at +0xC, then calls 0x08C553B0 on
@@ -1377,5 +1364,4 @@ HOT194(0x08B78EC8u, func_08B78EC8, Word);
 HOT194(0x08BE6C50u, func_08BE6C50, Word);
 // HOT194(0x08C2C46Cu, func_08C2C46C, Word);  // no comparable synthetic case yet
 // HOT194(0x08C48FC4u, func_08C48FC4, Word);  // no comparable synthetic case yet
-HOT194(0x08C72C84u, func_08C72C84, Word);
 // HOT194(0x08C7A730u, func_08C7A730, Word);  // no comparable synthetic case yet

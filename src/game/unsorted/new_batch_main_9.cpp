@@ -509,28 +509,6 @@ void func_08BC3C40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (previous != 0u) tail_call(ctx, word(rt, word(rt, previous) + 4u), {previous, ctx.gpr[5]});
 }
 
-// func_08C676F0(self, source, field, flags): the word at field+0xC keeps its bits except 0x5A/0x405A, which become
-// 0x208, while func_08C67404(self, {source->+0, byte source->+4}, field, flags) runs; the old word is restored. v0 is its
-// result, v1 the word at frame+4 whose low byte was set from source->+0 (the other three keep the frame's contents).
-void func_08C676F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t source = ctx.gpr[5];
-    const std::uint32_t field = ctx.gpr[6];
-    const std::uint32_t flags = sext8(ctx.gpr[7]);
-    GuestFrame frame(ctx, 0x50u);
-    const std::uint32_t old = word(rt, field + 0xCu);
-    const std::uint32_t first = word(rt, source);
-    put(rt, field + 0xCu, (old & 0xFFFFBFA5u) | 0x208u);
-    put(rt, frame.at(0x10u), first);
-    put8(rt, frame.at(0x14u), byte_u(rt, source + 4u));
-    const std::uint32_t result = call_set(rt, ctx, 0x08C67404u, {self, frame.at(0x10u), field, flags, ctx.gpr[8]});
-    put(rt, frame.at(0x24u), first);
-    put8(rt, frame.at(4u), byte_u(rt, frame.at(0x24u)));
-    put(rt, field + 0xCu, old);
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = word(rt, frame.at(4u));
-}
-
 // func_0880C020(self): under the lock at self, func_08A76AAC builds a value object from 0x08CF6ED8 which is assigned to
 // the string at self+0x208 and destroyed; self->+0x200 is cleared, func_0886924C(self+0x30, {0, 0}) and
 // func_088691D8(self+0x30) run, and the unlock ends the function.
@@ -620,4 +598,3 @@ NEW9(0x08A351B4u, func_08A351B4, Word);
 NEW9(0x08AAE5F0u, func_08AAE5F0, Word);
 NEW9(0x08B99E48u, func_08B99E48, Word);
 NEW9(0x08BC3C40u, func_08BC3C40, Word);
-NEW9(0x08C676F0u, func_08C676F0, Word);

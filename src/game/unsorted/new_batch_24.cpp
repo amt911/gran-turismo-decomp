@@ -224,121 +224,6 @@ void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
 // is short or the word -4 of the data is positive) at data + (length + 1) and the piece moves past its NUL
 // (func_08B35F60). The temporary format at frame +4 is released at the end. v0 = output.
 
-// func_08C72614(self = a0, value = a1): func_08C70314(frame, self) fills the frame; when its byte 0 is set, self's record
-// at self + *(self - 0xC) holds a count (word +8) of 2 or more, and its byte +0x75 is clear, func_08C5477C(record, 0x20)
-// gives the byte +0x74 (then marked at +0x75); the record is formatted by func_08C5F3E4(record, byte +0x74, buffer,
-// frame +0x10, count, 1, 0) into a stack buffer of count + 0x1E bytes and the object at record + 0x78 is asked through
-// its virtual slot 0x30 with (buffer, count); a different answer calls func_08C54CFC(record, word +0x14 | 1), and the
-// record's count is cleared. The word frame +4's record (word +0xC of it) with bit 0x2000 set, when func_08B62318()
-// answers zero, runs the object at +0x78's virtual slot 0x18 and on -1 clears word +0x14 | 1 too. v0 = self.
-void func_08C72614(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    gt::GuestVarFrame frame(ctx, 0x50u);
-    ctx.gpr[17] = self;
-    put8(rt, frame.at(0x10u), ctx.gpr[5]);
-    call_set(rt, ctx, 0x08C70314u, {frame.at(0u), self});
-    if (byte_u(rt, frame.at(0u)) != 0u) {
-        u32 record = self + word(rt, word(rt, self) - 0xCu);
-        u32 count = word(rt, record + 8u);
-        u32 piece = frame.at(0x10u);
-        u32 kept = 1u;  // s3
-        if (signed_of(count) >= 2) {
-            if (byte_u(rt, record + 0x75u) == 0u) {
-                put8(rt, record + 0x74u, call_set(rt, ctx, 0x08C5477Cu, {record, 0x20u}));
-                put8(rt, record + 0x75u, 1u);
-            }
-            piece = frame.alloca_bytes(count, 0x1Eu, 4u);  // kept until the body ends
-            call_set(rt, ctx, 0x08C5F3E4u,
-                     {record, sext8(byte_u(rt, record + 0x74u)), piece, frame.at(0x10u), count, 1u, 0u});
-            kept = count;
-        }
-        const u32 target = self + word(rt, word(rt, self) - 0xCu);
-        const u32 object = word(rt, target + 0x78u);
-        if (call_virtual_at(rt, ctx, object, 0x30u, {object, piece, kept}) != kept) {
-            call_set(rt, ctx, 0x08C54CFCu, {target, word(rt, target + 0x14u) | 1u});
-        }
-        const u32 data = word(rt, self);
-        put(rt, self + word(rt, data - 0xCu) + 8u, 0u);
-    }
-    const u32 holder = word(rt, frame.at(4u));
-    const u32 record = holder + word(rt, word(rt, holder) - 0xCu);
-    if ((word(rt, record + 0xCu) & 0x2000u) != 0u) {
-        if (call_set(rt, ctx, 0x08B62318u, {}) == 0u) {
-            const u32 object = word(rt, frame.at(4u));
-            const u32 inner = object + word(rt, word(rt, object) - 0xCu);
-            const u32 item = word(rt, inner + 0x78u);
-            if (item != 0u) {
-                if (call_virtual_at(rt, ctx, item, 0x18u, {item}) == 0xFFFFFFFFu) {
-                    const u32 again = word(rt, frame.at(4u));
-                    const u32 target = again + word(rt, word(rt, again) - 0xCu);
-                    call_set(rt, ctx, 0x08C54CFCu, {target, word(rt, target + 0x14u) | 1u});
-                }
-            }
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
-
-// func_08C75FF8(self = a0, position = a1, count = a2, source = a3, source_length = t0): the in-place replace of
-// `count` bytes at `position` with the `source_length` bytes at `source`: func_08B5AEDC(0x08CB58D8) when the position is
-// past the length, func_08B5ADDC(0x08CB58D8) when the source length does not fit 0x3FFFFFFC - (length - n) (n = the
-// smaller of count and length - position). A source outside the buffer, or a buffer whose word -4 is positive, hands the
-// work to func_08C74D38(self, position, n, source, source_length). Otherwise an overlapping source is copied into a
-// temporary first (func_08C749D0, released through the empty rep 0x08D77498) and the same call runs on it; a disjoint one
-// goes straight on: func_08C74B68(self, position, n, source_length) then the bytes move (one inline, else func_08B79A88)
-// from data + source - data (+ source_length - n when the ranges overlap) to data + position. v0 = self or that call's.
-void func_08C75FF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    const u32 source_length = ctx.gpr[8];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 data = word(rt, self);
-    const u32 length = word(rt, data - 0xCu);
-    u32 result = self;
-    if (length < position) {
-        call_set(rt, ctx, 0x08B5AEDCu, {0x08CB58D8u});
-    } else {
-        const u32 available = length - position;
-        const u32 n = count >= available ? available : count;
-        if (0x3FFFFFFCu - (length - n) < source_length) {
-            call_set(rt, ctx, 0x08B5ADDCu, {0x08CB58D8u});
-        } else if (source < data || data + length < source || signed_of(word(rt, data - 4u)) > 0) {
-            result = call_set(rt, ctx, 0x08C74D38u, {self, position, n, source, source_length});
-        } else {
-            const u32 position_pointer = data + position;
-            u32 difference = source - data;
-            bool copy_temporary = false;
-            if (position_pointer < source + source_length) {
-                if (source < position_pointer + n) {
-                    copy_temporary = true;
-                } else {
-                    difference += source_length - n;
-                }
-            }
-            if (copy_temporary) {
-                call_set(rt, ctx, 0x08C749D0u, {frame.at(4u), source, source_length, frame.at(1u)});
-                result = call_set(rt, ctx, 0x08C74D38u, {self, position, n, word(rt, frame.at(4u)), source_length});
-                const u32 text = word(rt, frame.at(4u));
-                if (text - 0xCu != 0x08D77498u) {
-                    if (signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-                        call_set(rt, ctx, 0x08C74884u, {text - 0xCu, frame.at(0u)});
-                    }
-                }
-            } else {
-                call_set(rt, ctx, 0x08C74B68u, {self, position, n, source_length});
-                const u32 text = word(rt, self);
-                if (source_length == 1u) put8(rt, text + position, byte_u(rt, text + difference));
-                else call_set(rt, ctx, 0x08B79A88u, {text + position, text + difference, source_length});
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
 
 // func_08A14778(owner = a0): builds the 0x1B0-byte object (func_08A5BC20(0x1B0, 4), constructed by func_08A2A154, vtable
 // word 0x08CD04B0), the member at +0x18 (func_08A1A914) and two at +0xAC and +0xD8 (func_08B28D34); the compiler's inline
@@ -388,65 +273,6 @@ void func_08C75FF8(Runtime &rt, AllegrexContext &ctx) {
 // the value did not change, its slot 0x18 and func_08AB8A04(list, index, sp+8) run, else func_08AB8720(list, index). Each
 // step ends with func_08AB897C(list, index, 0, 1.0).
 
-
-// func_08C6F818(self = a0, other = a1): the same record update as func_08C72614 with `other`'s string as the piece: when
-// the byte frame +0 is set, other's length (word -0xC of its data) is compared with self's record count (word +8 at self +
-// self's length): when it is smaller the piece is formatted into a stack buffer of count + 0x1E bytes (func_08C5F3E4, the
-// record's byte +0x74 computed by func_08C5477C and marked at +0x75 first) and the record's object at +0x78 is asked
-// through its virtual slot 0x30 with (buffer, count), else with (other's data, other's length); a different answer calls
-// func_08C54CFC(record, word +0x14 | 1) and the count is cleared. The tail is func_08C72614's: word frame +4's record with
-// bit 0x2000 set runs func_08B62318() and the object at +0x78's virtual slot 0x18, -1 clearing word +0x14 | 1 too.
-// v0 = self.
-void func_08C6F818(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    gt::GuestVarFrame frame(ctx, 0x40u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = other;
-    call_set(rt, ctx, 0x08C70314u, {frame.at(0u), self});
-    if (byte_u(rt, frame.at(0u)) != 0u) {
-        u32 source = word(rt, other);
-        u32 length = word(rt, source - 0xCu);
-        const u32 record = self + word(rt, word(rt, self) - 0xCu);
-        const u32 count = word(rt, record + 8u);
-        if (signed_of(length) < signed_of(count)) {
-            if (byte_u(rt, record + 0x75u) == 0u) {
-                put8(rt, record + 0x74u, call_set(rt, ctx, 0x08C5477Cu, {record, 0x20u}));
-                put8(rt, record + 0x75u, 1u);
-            }
-            const u32 buffer = frame.alloca_bytes(count, 0x1Eu, 4u);  // kept until the body ends
-            call_set(rt, ctx, 0x08C5F3E4u,
-                     {record, sext8(byte_u(rt, record + 0x74u)), buffer, source, count, length, 0u});
-            source = buffer;
-            length = count;
-        }
-        const u32 target = self + word(rt, word(rt, self) - 0xCu);
-        const u32 object = word(rt, target + 0x78u);
-        if (call_virtual_at(rt, ctx, object, 0x30u, {object, source, length}) != length) {
-            call_set(rt, ctx, 0x08C54CFCu, {target, word(rt, target + 0x14u) | 1u});
-        }
-        const u32 data = word(rt, self);
-        put(rt, self + word(rt, data - 0xCu) + 8u, 0u);
-    }
-    const u32 holder = word(rt, frame.at(4u));
-    const u32 record = holder + word(rt, word(rt, holder) - 0xCu);
-    if ((word(rt, record + 0xCu) & 0x2000u) != 0u) {
-        if (call_set(rt, ctx, 0x08B62318u, {}) == 0u) {
-            const u32 object = word(rt, frame.at(4u));
-            const u32 inner = object + word(rt, word(rt, object) - 0xCu);
-            const u32 item = word(rt, inner + 0x78u);
-            if (item != 0u) {
-                if (call_virtual_at(rt, ctx, item, 0x18u, {item}) == 0xFFFFFFFFu) {
-                    const u32 again = word(rt, frame.at(4u));
-                    const u32 target = again + word(rt, word(rt, again) - 0xCu);
-                    call_set(rt, ctx, 0x08C54CFCu, {target, word(rt, target + 0x14u) | 1u});
-                }
-            }
-        }
-    }
-    ctx.gpr[2] = self;
-}
 
 
 // func_08B5853C(selector = a0 - 0x42, value = a1): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
@@ -695,8 +521,5 @@ void func_08C55FDC(Runtime &rt, AllegrexContext &ctx) { locale_digit_step(rt, ct
 #define NEW24(address, name, kind) GT_DECOMP(address, gt::game::new_batch_24::name, gt::ReturnKind::kind)
 NEW24(0x08C2B298u, func_08C2B298, Word);
 NEW24(0x08C3548Cu, func_08C3548C, Word);
-NEW24(0x08C72614u, func_08C72614, Word);
-NEW24(0x08C75FF8u, func_08C75FF8, Word);
-NEW24(0x08C6F818u, func_08C6F818, Word);
 NEW24(0x08B5853Cu, func_08B5853C, Word);
 NEW24(0x08C55FDCu, func_08C55FDC, Word);

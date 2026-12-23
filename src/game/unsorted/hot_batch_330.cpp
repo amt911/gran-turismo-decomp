@@ -572,43 +572,6 @@ void func_08C779C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     result();
 }
-// 0x0882E624 (a0 = destination string, a1 = text, a2 = count, a3 = pointer to six holders; v0 from the last call, unchanged for a count below 6): each holder's object (a null one is reported
-// through 0x08A5BB7C and then used anyway) answers its virtual +0x3C; the answers are the first value (kept), three bytes at frame +9 / +0xA / +0xB and two halfwords at frame
-// +0xC / +0xE. A string is built from the text (0x088297A8), formatted with 0x08860AD8(0x088294D0(its first word), the first value, frame + 8) and released (0x08A5B9EC), then
-// 0x08A85B1C(frame, 1) rebuilds the result that replaces the destination (0x08A5BAD8 unless it already is the destination) and is released.
-void func_0882E624(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 holders = ctx.gpr[7];
-    const bool small = static_cast<s32>(ctx.gpr[6]) < 6;
-    ctx.gpr[6] = small ? 1u : 0u;
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x24u}, {20u, 0x20u}, {16u, 0x10u}});
-    if (small) return;
-    const auto answer = [&](u32 index, u32 message) -> u32 {
-        const u32 object = word(rt, holders + 4u * index);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-        return call_indirect(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object});
-    };
-    const u32 value = answer(0u, 0x08C9A2B4u);
-    store8(frame.at(9u), static_cast<std::uint8_t>(answer(1u, 0x08C9A2B4u)));
-    store8(frame.at(0xAu), static_cast<std::uint8_t>(answer(2u, 0x08C9A2B4u)));
-    store8(frame.at(0xBu), static_cast<std::uint8_t>(answer(3u, 0x08C9A2B4u)));
-    store16(frame.at(0xCu), static_cast<std::uint16_t>(answer(4u, 0x08C9A2B4u)));
-    const u32 half = answer(5u, 0x08C9A2B4u);
-    const u32 built = frame.at(0x4u);
-    store16(frame.at(0xEu), static_cast<std::uint16_t>(half));
-    call_set(rt, ctx, 0x088297A8u, {built, text});
-    const u32 head = word(rt, built);
-    if (head == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 format = call_set(rt, ctx, 0x088294D0u, {head});
-    call_set(rt, ctx, 0x08860AD8u, {format, value, frame.at(8u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {built});
-    const u32 result = frame.at(0u);
-    call_set(rt, ctx, 0x08A85B1Cu, {result, 1u});
-    if (destination != result) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, result)});
-    call_set(rt, ctx, 0x08A5B9ECu, {result});
-}
 // 0x08866DF8 (a0 = the object, f12 = the scale; v0 from the last call, unchanged without the +0x5AC child): the child's record (+0x5C8, holding an object at +0x1C and a name area at +0x1C
 // of itself) is shown: unless the child's byte +0x5B7 is set the area is registered first (0x088FBB70 / 0x08867DE8). A parameter block on the frame (the three tables
 // at +0x44A0 / +0x44DC / +0x44BC, the 0x088FC1B4 value, zeros and the scale at +0x24) is put through 0x08889D90 / 0x08889E74; with a pending request word +0x3F98 (none: end) its
@@ -941,7 +904,6 @@ HOT330(0x08A15BA8u, func_08A15BA8, Word);
 HOT330(0x08B9CC90u, func_08B9CC90, Word);
 // HOT330(0x08C252FCu, func_08C252FC, Word);  // no comparable synthetic case yet
 HOT330(0x08C779C8u, func_08C779C8, Word);
-HOT330(0x0882E624u, func_0882E624, Word);
 HOT330(0x08866DF8u, func_08866DF8, Word);
 HOT330(0x08921AF0u, func_08921AF0, Word);
 HOT330(0x089BD694u, func_089BD694, Word);

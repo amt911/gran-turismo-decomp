@@ -60,24 +60,6 @@ void func_0885EA48(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C76214 / 0x08C76228 / 0x08C7623C / 0x08C76250 (a0 = holder): v0 = *a0, a2 -= a1, t0 -= a3, a1 -= v0;
 // tail call 0x08C75FF8. Same body at four addresses.
 
-void func_08C76228(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = object;
-    ctx.gpr[6] = ctx.gpr[6] - ctx.gpr[5];
-    ctx.gpr[8] = ctx.gpr[8] - ctx.gpr[7];
-    ctx.gpr[5] = ctx.gpr[5] - object;
-    tail_call(ctx, 0x08C75FF8u, {});
-}
-
-
-void func_08C76250(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = object;
-    ctx.gpr[6] = ctx.gpr[6] - ctx.gpr[5];
-    ctx.gpr[8] = ctx.gpr[8] - ctx.gpr[7];
-    ctx.gpr[5] = ctx.gpr[5] - object;
-    tail_call(ctx, 0x08C75FF8u, {});
-}
 
 // 0x08C78724 / 0x08C79814 / 0x08C798E8 / 0x08C79EC4 / 0x08C79F90 (a0 = object): v0 = *(*a0 - 0xC), a0 += v0; the tail call
 // goes to the address just past this thunk (0x08C78744 / 0x08C79828 / 0x08C798FC / 0x08C79ED8 / 0x08C79FA4).
@@ -96,5 +78,3 @@ void func_08C76250(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW917(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_917::name, gt::ReturnKind::kind)
 NEW917(0x0885EA48u, func_0885EA48, Word);
-NEW917(0x08C76228u, func_08C76228, Word);
-NEW917(0x08C76250u, func_08C76250, Word);

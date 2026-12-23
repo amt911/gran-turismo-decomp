@@ -1293,28 +1293,6 @@ namespace {
 void func_08C66D44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[10] = G[8]; G[7] = sext(G[7] % 0x100u, 8u); G[11] = G[9]; G[8] = 0x4Cu; G[2] = load8(G[5] + 4u); G[3] = word(rt, G[5]); G[5] = frame.at(8u); store8(frame.at(0xCu), G[2]); put(rt, frame.at(8u), G[3]); call_here(rt, ctx, 0x08C66844u); G[16] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[16]; G[17] = word(rt, frame.at(4u)); G[3] = G[17]; } G[16] = s0; G[17] = s1; }
 // 0x08C6843C: the same as 0x08C66D44 (see record_call) with the callee 0x08C67F3C and t0 = 0.
 void func_08C6843C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[10] = G[8]; G[7] = sext(G[7] % 0x100u, 8u); G[11] = G[9]; G[8] = 0u; G[2] = load8(G[5] + 4u); G[3] = word(rt, G[5]); G[5] = frame.at(8u); store8(frame.at(0xCu), G[2]); put(rt, frame.at(8u), G[3]); call_here(rt, ctx, 0x08C67F3Cu); G[16] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[16]; G[17] = word(rt, frame.at(4u)); G[3] = G[17]; } G[16] = s0; G[17] = s1; }
-// 0x08C6FF80 (a0 = an object): calls 0x08B65660 on the sub-object at +4, then sets the object's vtable words (0x08CDBD94 at +0,
-// 0x08CDBDA8 at +4) and clears the sub-object's fields at +0x70, +0x74, +0x75, +0x78, +0x7C, +0x80 and +0x84. v0 = 0x08CDBD94 on return.
-void func_08C6FF80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 object = ctx.gpr[4];
-    const u32 sub = object + 4u;
-    ctx.gpr[16] = sub;
-    ctx.gpr[17] = object;
-    ctx.gpr[4] = sub;
-    call_here(rt, ctx, 0x08B65660u);
-    put(rt, object + 4u, 0x08CDBDA8u);
-    ctx.gpr[2] = 0x08CDBD94u;
-    store8(sub + 0x74u, 0u);
-    put(rt, sub + 0x84u, 0u);
-    put(rt, object, ctx.gpr[2]);
-    put(rt, sub + 0x70u, 0u);
-    store8(sub + 0x75u, 0u);
-    put(rt, sub + 0x78u, 0u);
-    put(rt, sub + 0x7Cu, 0u);
-    put(rt, sub + 0x80u, 0u);
-}
 // 0x08C74B00 (a0 = an object, a1 = an argument): unless the object is 0x08D77498 (then v0 = that address and the call is skipped),
 // calls 0x08B60804 on (object + 8, -1); if its result is positive it is returned, else the object and a1 are tail-called into 0x08C74884.
 void func_08C74B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1337,29 +1315,6 @@ void func_08C74B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
     if (tail) jump(ctx, 0x08C74884u);
-}
-// 0x08C76AFC (a0 = an object): when the byte at +0x80 is set, calls 0x08B61FC0 on the word at +0x78 (if not null) and clears +0x78 and +0x80.
-// Then calls 0x08B61FC0 on the word at +0x94 (if not null) and clears +0xA0, +0x94, +0x98 and +0x9C. v0 = the word at +0x94 (or its call's result).
-void func_08C76AFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[16] = object;
-    if (load8(object + 0x80u) != 0u) {
-        const u32 first = word(rt, object + 0x78u);
-        ctx.gpr[4] = first;
-        if (first != 0u) call_here(rt, ctx, 0x08B61FC0u);
-        put(rt, object + 0x78u, 0u);
-        store8(object + 0x80u, 0u);
-    }
-    const u32 second = word(rt, object + 0x94u);
-    ctx.gpr[2] = second;
-    ctx.gpr[4] = second;
-    if (second != 0u) call_here(rt, ctx, 0x08B61FC0u);
-    put(rt, object + 0xA0u, 0u);
-    put(rt, object + 0x94u, 0u);
-    put(rt, object + 0x98u, 0u);
-    put(rt, object + 0x9Cu, 0u);
 }
 // 0x08C7978C (a0 = this, a1 = a source object with two base sub-objects): this+0 gets the source's first vtable word and the word at
 // (source + 0xC) is stored at this + (that vtable's word at -0xC), then 0x08C786B4 is called on (this + 8, that word). Then the same for
@@ -1472,8 +1427,6 @@ HOT191(0x08BAC3C0u, func_08BAC3C0, Word);
 HOT191(0x08C4F62Cu, func_08C4F62C, Word);
 // HOT191(0x08C66D44u, func_08C66D44, DoubleWord);  // no comparable synthetic case yet
 // HOT191(0x08C6843Cu, func_08C6843C, DoubleWord);  // no comparable synthetic case yet
-HOT191(0x08C6FF80u, func_08C6FF80, Word);
 HOT191(0x08C74B00u, func_08C74B00, Word);
-HOT191(0x08C76AFCu, func_08C76AFC, Word);
 // HOT191(0x08C7978Cu, func_08C7978C, Word);  // no comparable synthetic case yet
 // HOT191(0x08C7A688u, func_08C7A688, Word);  // no comparable synthetic case yet

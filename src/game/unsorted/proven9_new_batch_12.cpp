@@ -74,18 +74,6 @@ private:
 
 // --- 52 bytes ---
 
-// 0x08C6FEA8 (a0 = this, a1 = a method): calls a1 with `this + vtable[-3]` (a pointer adjustment for a multiple-inheritance
-// base) and answers `this`. v0 holds the vtable when a1 never writes it.
-void func_08C6FEA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 method = ctx.gpr[5];
-    ctx.gpr[16] = self;
-    const u32 vtable = word(rt, self);
-    call_keeping_v0(rt, ctx, vtable, method, {self + word(rt, vtable - 0xCu)});
-    ctx.gpr[2] = self;
-}
-
 // 0x08C766B4 (a0 = an output word, a1-a3 = arguments): calls 0x08C765E8 and stores its result at *a0.
 
 // --- 56 bytes ---
@@ -280,5 +268,4 @@ void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p9::name, gt::ReturnKind::kind)
-NEW12(0x08C6FEA8u, func_08C6FEA8, Word);
 NEW12(0x08B1213Cu, func_08B1213C, DoubleWord);
