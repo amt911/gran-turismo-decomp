@@ -42,21 +42,6 @@ void func_089B139C(Runtime &rt, AllegrexContext &ctx) {
     empty_vector_569(rt, ctx, self + 0x30u, frame.at(4u), frame.at(0u));
 }
 
-// Resets `self`: runs 0x089B17AC on it, then six member resets, each with a zero argument (the last one as a tail call).
-void func_089B17B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x089B17ACu, {self});
-        call(rt, ctx, 0x089B0044u, {self, 0u});
-        call(rt, ctx, 0x089AB008u, {self, 0u});
-        call(rt, ctx, 0x089B05F8u, {self, 0u});
-        call(rt, ctx, 0x089B08E4u, {self, 0u});
-        call(rt, ctx, 0x089AFF3Cu, {self, 0u});
-    }
-    tail_call(ctx, 0x089B0284u, {self, 0u});
-}
-
 // Refreshes the float at object+0x234 from the handle at +0x22C (0 without one; +0x230 picks the getter), then passes it on
 // with 1.0 to 0x08968F20 and, as two rows, to 0x089E0550; finishes with 0x089E0620(object, a1).
 void func_089B48E0(Runtime &rt, AllegrexContext &ctx) {
@@ -171,77 +156,6 @@ void func_089B5DB4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// Destructor: sets the vtables at +0 and +0x38, destroys the smart pointers at +0x134, +0x130 and +0x12C, then the base
-// destructor 0x089A29E4.
-void func_089B7124(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCAC10u);
-        put(rt, self + 0x38u, 0x08CCAE6Cu);
-        give(ctx, 0x08CCAE6Cu);
-        call(rt, ctx, guest::holder_destroy, {self + 0x134u});
-        call(rt, ctx, guest::holder_destroy, {self + 0x130u});
-        call(rt, ctx, guest::holder_destroy, {self + 0x12Cu});
-    }
-    tail_call(ctx, 0x089A29E4u, {self});
-}
-
-// Moves `node` (a1) into the place of `holder` (a2) in the list of `self` (first +0xC, last +0x10; links +0x50/+0x54) under
-// the lock 0x08CF4C2C, releases the holder, hands the node a temporary string and notifies the manager at self+4.
-void func_089B8F38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 node = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, guest::object_retain, {node, node});
-    const u32 attached = word(rt, node + 0x48u);
-    if (attached != 0u) call(rt, ctx, 0x089B8BACu, {attached, node});
-    const u32 manager = word(rt, self + 4u);
-    call_virtual(rt, ctx, manager, 0x18Cu, {manager, holder});
-    call(rt, ctx, 0x08B344ECu, {0x08CF4C2Cu});
-
-    const u32 next = word(rt, holder + 0x50u);
-    const u32 previous = word(rt, holder + 0x54u);
-    if (next != 0u) put(rt, next + 0x54u, node);
-    else put(rt, self + 0xCu, node);
-    if (previous != 0u) put(rt, previous + 0x50u, node);
-    else put(rt, self + 0x10u, node);
-    const u32 new_previous = word(rt, holder + 0x54u);
-    const u32 new_next = word(rt, holder + 0x50u);
-    put(rt, node + 0x54u, new_previous);
-    put(rt, node + 0x50u, new_next);
-    give(ctx, new_next);
-    call(rt, ctx, 0x089BA6CCu, {node, self});
-    put(rt, holder + 0x50u, 0u);
-    put(rt, holder + 0x54u, 0u);
-    call(rt, ctx, 0x089BA6CCu, {holder, 0u});
-    call(rt, ctx, 0x08B34584u, {0x08CF4C2Cu});
-
-    const u32 registry = word(rt, self + 4u);
-    const u32 described = call(rt, ctx, 0x08A7BCC0u, {holder});
-    call(rt, ctx, 0x08A7DE18u, {registry, described});
-    call(rt, ctx, guest::object_release, {holder});
-
-    const u32 vtable = word(rt, node);
-    const u32 receive = word(rt, vtable + 0x108u);
-    give(ctx, vtable);
-    const u32 source = call(rt, ctx, 0x08A7BDB0u, {node});
-    const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {text, source, frame.at(1u)});
-    call(rt, ctx, receive, {node, text});
-
-    // Release of the string: its header of 0xC bytes precedes the characters, the count is at header+8.
-    const u32 characters = word(rt, text);
-    const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    const u32 observer = word(rt, self + 4u);
-    call_virtual(rt, ctx, observer, 0x188u, {observer, node});
-}
-
 // Constructor: the base 0x089BB804, the vtables at +0 and +0x38, then 0x089B883C(self + 0x64, self).
 void func_089B92E8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -272,14 +186,11 @@ void func_089B932C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089B139Cu, gt::game::st_089B139C::func_089B139C, gt::ReturnKind::Word);
-GT_DECOMP(0x089B17B8u, gt::game::st_089B139C::func_089B17B8, gt::ReturnKind::Word);
 GT_DECOMP(0x089B48E0u, gt::game::st_089B139C::func_089B48E0, gt::ReturnKind::Word);
 GT_DECOMP(0x089B49ACu, gt::game::st_089B139C::func_089B49AC, gt::ReturnKind::Word);
 GT_DECOMP(0x089B5088u, gt::game::st_089B139C::func_089B5088, gt::ReturnKind::Word);
 GT_DECOMP(0x089B5BD8u, gt::game::st_089B139C::func_089B5BD8, gt::ReturnKind::Word);
 GT_DECOMP(0x089B5CD4u, gt::game::st_089B139C::func_089B5CD4, gt::ReturnKind::Word);
 GT_DECOMP(0x089B5DB4u, gt::game::st_089B139C::func_089B5DB4, gt::ReturnKind::Word);
-GT_DECOMP(0x089B7124u, gt::game::st_089B139C::func_089B7124, gt::ReturnKind::Word);
-GT_DECOMP(0x089B8F38u, gt::game::st_089B139C::func_089B8F38, gt::ReturnKind::Word);
 GT_DECOMP(0x089B92E8u, gt::game::st_089B139C::func_089B92E8, gt::ReturnKind::Word);
 GT_DECOMP(0x089B932Cu, gt::game::st_089B139C::func_089B932C, gt::ReturnKind::Word);

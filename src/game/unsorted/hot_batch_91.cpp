@@ -233,6 +233,72 @@ void func_08A9CB38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08B3457Cu, {self + 0x4Cu});
 }
 
+// The release of a string cell whose data pointer is `data`: nothing happens when data - 0xC is D_08D74FD0 (the shared empty cell), otherwise func_08B60804(data - 4, -1) and, when its result is not positive, func_08B8542C(data - 0xC, flag). Leaves a0 and s0 (or the register `holder`) like the loops below do.
+inline void release_cell(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t data, std::uint32_t flag, unsigned holder) {
+    ctx.gpr[holder] = data - 0xCu;
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    ctx.gpr[4] = data - 4u;  // the delay slot of the beq
+    if (data - 0xCu == 0x08D74FD0u) return;
+    const std::uint32_t references = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
+    ctx.gpr[4] = data - 0xCu;
+    ctx.gpr[5] = flag;  // the delay slot of the bgtz
+    if (signed_of(references) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, flag});
+}
+
+// func_08A3C544(out): func_08A3A9D0(sp + 0xC); u = sp[0xC] (null: func_08A5BB7C(D_08CAD544) first), s5 = u[0x14]; func_08A5B9EC(sp + 0xC); n = func_08ABCA48(s5); func_08A98C1C(sp + 0x10, n); for each i below n (n <= 0 skips the loop):
+// d = the element sp[0x10][0x14] + 4 * i, func_08ABCA74(s5, i) is stored into the string at sp + 4 by func_08B85EB8(sp + 4, that, sp + 1), func_08A6D2D4(sp + 8, sp + 4), d gets the holder copied with func_08A5BAD8(d, sp[8]) unless d is sp + 8, func_08A5B9EC(sp + 8) and the string data
+// sp[4] is released (func_08B60804(data - 4, -1), then func_08B8542C(data - 0xC, sp) when not positive; nothing when data - 0xC is D_08D74FD0). After the loop the holder sp + 0x10 is copied to `out` with func_08A5BAD8(out, sp[0x10]) unless it is `out`, and func_08A5B9EC(sp + 0x10) ends the function.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the null check of u (0x08A3C584, D_08CAD544) never fired, n was never 0 or less (0x08A3C5C0 blez: the loop never skipped), the destination equal to sp + 8 (0x08A3C61C) and `out` equal to sp + 0x10 (0x08A3C670) never happened.
+void func_08A3C544(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x60u);
+    SavedRegs saved(ctx);
+    const std::uint32_t p0 = frame.at(0u), p1 = frame.at(1u), p4 = frame.at(4u), p8 = frame.at(8u), pC = frame.at(0xCu), p10 = frame.at(0x10u);
+    put(rt, frame.at(0x20u), out);
+    ctx.gpr[17] = pC;
+    (void)call_set(rt, ctx, 0x08A3A9D0u, {pC});
+    const std::uint32_t object = word(rt, pC);
+    ctx.gpr[16] = object;
+    if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
+    const std::uint32_t source = word(rt, object + 0x14u);
+    ctx.gpr[21] = source;
+    (void)call_set(rt, ctx, 0x08A5B9ECu, {pC});
+    const std::uint32_t count = call_set(rt, ctx, 0x08ABCA48u, {source});
+    ctx.gpr[22] = p10;
+    ctx.gpr[19] = count;
+    (void)call_set(rt, ctx, 0x08A98C1Cu, {p10, count});
+    ctx.gpr[2] = word(rt, frame.at(0x20u));  // the delay slot of the blez
+    if (signed_of(count) > 0) {
+        ctx.gpr[30] = 0x08D74FD0u;
+        ctx.gpr[18] = p8;
+        ctx.gpr[17] = 0u;
+        ctx.gpr[20] = p4;
+        ctx.gpr[23] = p1;
+        std::uint32_t index = 0u;
+        do {
+            const std::uint32_t vector = word(rt, p10);
+            ctx.gpr[3] = vector;
+            const std::uint32_t element = word(rt, vector + 0x14u);
+            ctx.gpr[17] = index + 1u;
+            ctx.gpr[16] = element + (index << 2);  // the delay slot of the jal below
+            const std::uint32_t item = call_set(rt, ctx, 0x08ABCA74u, {source, index});
+            (void)call_set(rt, ctx, 0x08B85EB8u, {p4, item, p1});
+            (void)call_set(rt, ctx, 0x08A6D2D4u, {p8, p4});
+            ctx.gpr[4] = element + (index << 2);
+            if (element + (index << 2) != p8) (void)call_set(rt, ctx, 0x08A5BAD8u, {element + (index << 2), word(rt, p8)});
+            (void)call_set(rt, ctx, 0x08A5B9ECu, {p8});
+            release_cell(rt, ctx, word(rt, p4), p0, 16u);
+            ++index;
+        } while (count != index);
+        ctx.gpr[3] = word(rt, p10);
+        ctx.gpr[2] = word(rt, frame.at(0x20u));
+    }
+    const std::uint32_t destination = ctx.gpr[2];
+    ctx.gpr[5] = word(rt, p10);  // the delay slot of the beq
+    if (destination != p10) (void)call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, p10)});
+    (void)call_set(rt, ctx, 0x08A5B9ECu, {p10});
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -659,6 +725,7 @@ void func_08826C50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT91N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_91::name, gt::ReturnKind::kind)
 // Not registered (every case stops on 'kernel isolation (LwMutex contention)': 17 not comparable cases in the fast gate, compared 0): HOT91(0x089B439Cu, func_089B439C, Word);
 HOT91(0x08A9CB38u, func_08A9CB38, Word);
+HOT91(0x08A3C544u, func_08A3C544, Word);
 HOT91(0x08B8AD88u, func_08B8AD88, Word);
 HOT91(0x08BFBB38u, func_08BFBB38, Word);
 // Not registered (all 10 cases stop on 'kernel isolation (sleep would block)', compared 0): HOT91(0x08A243FCu, func_08A243FC, Word);

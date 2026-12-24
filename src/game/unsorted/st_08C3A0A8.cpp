@@ -8,46 +8,6 @@ namespace st_08C3A0A8 {
 
 using namespace gt::game::structured;
 
-// Calls two member function pointers of self (+0x14/+0x18, then +0x1C/+0x20) starting at *holder (a2) to build a text, and
-// stores it in `text` (a1). t0 and `text` are the arguments of 0x08AA2920, whose result goes to the second member.
-void func_08C3A0A8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    const u32 parameter = call(rt, ctx, 0x08AA2920u, {argument(ctx, 4), text});
-
-    const u32 member = word(rt, self + 0x18u);
-    const u32 object = word(rt, holder);
-    const u32 slot = word(rt, self + 0x14u);
-    const u32 adjusted = object + static_cast<u32>(signed_of(member) >> 1);
-    u32 target = slot;
-    if ((member & 1u) != 0u) {
-        const u32 entry = word(rt, adjusted) + slot;
-        give(ctx, entry);
-        target = word(rt, entry);
-    }
-    const u32 first = call(rt, ctx, target, {adjusted, member, slot, target});
-
-    const u32 next_member = word(rt, self + 0x20u);
-    const u32 next_adjusted = first + static_cast<u32>(signed_of(next_member) >> 1);
-    u32 next_target;
-    if ((next_member & 1u) != 0u) {
-        const u32 next_slot = word(rt, self + 0x1Cu);
-        next_target = word(rt, word(rt, next_adjusted) + next_slot);
-    } else {
-        next_target = word(rt, self + 0x1Cu);
-    }
-    const u32 built = frame.at(0u);
-    const u32 shaped = frame.at(4u);
-    call_pointer(rt, ctx, next_target, {built, next_adjusted, parameter});
-
-    call(rt, ctx, 0x08C2DC0Cu, {shaped, built});
-    if (text != shaped) call(rt, ctx, guest::holder_reset, {text, word(rt, shaped)});
-    call(rt, ctx, guest::holder_destroy, {shaped});
-    call(rt, ctx, guest::holder_destroy, {built});
-}
-
 // Destructor of the object at a0: clears the list at +0x14 and frees its storage, then destroys the base parts and the
 // object itself (0x20 bytes).
 void func_08C3BDF8(Runtime &rt, AllegrexContext &ctx) {
@@ -157,19 +117,6 @@ void func_08C3E24C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, number);
 }
 
-// Calls the first virtual function of the object of every 8-byte entry in [a0, a1) with a2, and returns a2.
-void func_08C3EB78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    const u32 parameter = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    for (u32 entry = first; entry != end; entry += 8u) {
-        const u32 object = word(rt, entry);
-        call_virtual(rt, ctx, object, 0u, {object, parameter});
-    }
-    give(ctx, parameter);
-}
-
 // Partial sort of the 8-byte pairs (value, float key) by key: 0x08C3E840 makes a heap of [a0, a1), each pair of [a1, a2) with
 // a smaller key than the top replaces it (0x08C3E6F0 sifts), and 0x08C3ED78 finishes on [a0, a1).
 void func_08C3EE20(Runtime &rt, AllegrexContext &ctx) {
@@ -240,7 +187,6 @@ void func_08C3F524(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C3A0A8
 } // namespace gt::game
 
-GT_DECOMP(0x08C3A0A8u, gt::game::st_08C3A0A8::func_08C3A0A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3BDF8u, gt::game::st_08C3A0A8::func_08C3BDF8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3BE94u, gt::game::st_08C3A0A8::func_08C3BE94, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3BFB8u, gt::game::st_08C3A0A8::func_08C3BFB8, gt::ReturnKind::Word);
@@ -248,7 +194,6 @@ GT_DECOMP(0x08C3C3C8u, gt::game::st_08C3A0A8::func_08C3C3C8, gt::ReturnKind::Wor
 GT_DECOMP(0x08C3C4E0u, gt::game::st_08C3A0A8::func_08C3C4E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3CC64u, gt::game::st_08C3A0A8::func_08C3CC64, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3E24Cu, gt::game::st_08C3A0A8::func_08C3E24C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C3EB78u, gt::game::st_08C3A0A8::func_08C3EB78, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3EE20u, gt::game::st_08C3A0A8::func_08C3EE20, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3F180u, gt::game::st_08C3A0A8::func_08C3F180, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3F524u, gt::game::st_08C3A0A8::func_08C3F524, gt::ReturnKind::Word);

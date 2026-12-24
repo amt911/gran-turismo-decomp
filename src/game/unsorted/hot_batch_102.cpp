@@ -447,6 +447,28 @@ void func_089594D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = lui_of(0x08CF3564u);
 }
 
+// func_088A0DD4(index = a0, flag = a1, value = a2, a3, t0, t1): picks a string by `index` (0-10; anything else gives a2 = 0) and tail-jumps to func_08B3767C(a3, t0, string, value) (t1 in t0's slot... the original moves a3 = t1 and a2 = the string pointer, a0 = a3, a1 = t0, a3 = value). Indices 8 and 9 also load t0 = 0x72 when `flag` is non-zero and 0x66 when it is zero. The jump table is at 0x08C89CB0 (entries 0..10 -> 0x08CA08DC, E8, F8, 0908, 091C, 092C, 0938, 0948, 0958, 096C, 08CC). Nothing is stored.
+// Branches the routes do not take (checked against the asm by hand): indices 8 and 9 (t0 = 0x72 / 0x66 by `flag`) and indices of 11 and above.
+void func_088A0DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    static constexpr std::uint32_t kStrings[11] = {0x08CA08DCu, 0x08CA08E8u, 0x08CA08F8u, 0x08CA0908u, 0x08CA091Cu, 0x08CA092Cu,
+                                                    0x08CA0938u, 0x08CA0948u, 0x08CA0958u, 0x08CA096Cu, 0x08CA08CCu};
+    const std::uint32_t index = ctx.gpr[4], flag = ctx.gpr[5], value = ctx.gpr[6], a3 = ctx.gpr[7], t0 = ctx.gpr[8], t1 = ctx.gpr[9];
+    std::uint32_t text = 0u, fifth = t0;
+    ctx.gpr[9] = value;
+    if (index < 11u) {
+        text = kStrings[index];
+        ctx.gpr[2] = lui_of(text);
+        if (index == 8u || index == 9u) {
+            ctx.gpr[3] = flag != 0u ? 0x72u : 0x66u;
+            fifth = ctx.gpr[3];
+        }
+    }
+    (void)t1;
+    ctx.gpr[6] = text;
+    tail_call(ctx, 0x08B3767Cu, {a3, t0, text, value, fifth});
+}
+
 // func_0895F7C0(group = a0): n = group[8] entries, reached through func_0894CF40(group, i) (an entry is "present" when its word +8 is not zero), func_0894CFB8(group, i) (a block whose float at +0x67C is a weight) and func_0894CFF8(group, i). With n > 0 every present entry's weight is set to 0; when func_0894D040(group) answers non-zero (and n > 0) every present entry i is paired with the later present entries j: when func_08955774 answers zero for both blocks, their byte +0xC bit 4 agree and the distance sqrt((d0 * d0 + d1 * d1) + d2 * d2) of the float triples at +0x10 of their words +8 is at most 200.0f, func_0895F4EC(block, other) is called for each block whose word +8 has a signed byte +3 other than 4. Then every present entry's weight is clamped down to 1.0f. v0 is the last callee's.
 // Branches the routes do not take (checked against the asm by hand): count <= 0 and the gate answering zero, pairs that pass the three skip tests (the distance, the func_0895F4EC calls) and weights above 1.0.
 void func_0895F7C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -814,6 +836,7 @@ HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
 HOT102(0x08AE9CD8u, func_08AE9CD8, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
+HOT102(0x088A0DD4u, func_088A0DD4, Word);
 HOT102(0x0895F7C0u, func_0895F7C0, Word);
 HOT102(0x08A77940u, func_08A77940, Word);
 HOT102(0x089101F0u, func_089101F0, Word);

@@ -137,30 +137,8 @@ void func_089CDC0C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Wraps the third argument in a temporary holder for 0x089CDDF8(self, value, holder), then stores the state that
-// 0x089CFCCC answers for self+0x198 at +0x1A0 and sets +0x1C0 to 2.
-void func_089CFD28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 holder = frame.at(4u);
-    put(rt, frame.at(0u), source);
-    call(rt, ctx, 0x08969188u, {holder, frame.at(0u)});
-    call(rt, ctx, 0x089CDDF8u, {self, value, holder});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    const u32 state = call(rt, ctx, 0x089CFCCCu, {self, word(rt, self + 0x198u)});
-    put(rt, self + 0x1C0u, 2u);
-    put(rt, self + 0x1A0u, state);
-}
-
 // Destructor of the object in a0 (same code as 089D05FC).
 void func_089D04F4(Runtime &rt, AllegrexContext &ctx) {
-    destroy_object_with_vectors_573(rt, ctx);
-}
-
-// Destructor of the object in a0 (same code as 089D04F4).
-void func_089D05FC(Runtime &rt, AllegrexContext &ctx) {
     destroy_object_with_vectors_573(rt, ctx);
 }
 
@@ -238,9 +216,7 @@ GT_DECOMP(0x089CD910u, gt::game::st_089CD910::func_089CD910, gt::ReturnKind::Flo
 GT_DECOMP(0x089CD978u, gt::game::st_089CD910::func_089CD978, gt::ReturnKind::Float);
 GT_DECOMP(0x089CD9C0u, gt::game::st_089CD910::func_089CD9C0, gt::ReturnKind::Float);
 GT_DECOMP(0x089CDC0Cu, gt::game::st_089CD910::func_089CDC0C, gt::ReturnKind::Word);
-GT_DECOMP(0x089CFD28u, gt::game::st_089CD910::func_089CFD28, gt::ReturnKind::Word);
 GT_DECOMP(0x089D04F4u, gt::game::st_089CD910::func_089D04F4, gt::ReturnKind::Word);
-GT_DECOMP(0x089D05FCu, gt::game::st_089CD910::func_089D05FC, gt::ReturnKind::Word);
 GT_DECOMP(0x089D503Cu, gt::game::st_089CD910::func_089D503C, gt::ReturnKind::Word);
 GT_DECOMP(0x089D549Cu, gt::game::st_089CD910::func_089D549C, gt::ReturnKind::Word);
 GT_DECOMP(0x089D57ACu, gt::game::st_089CD910::func_089D57AC, gt::ReturnKind::Void);

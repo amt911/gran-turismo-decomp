@@ -164,6 +164,70 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // +8 the virtuals +8 and +0xC finish as they reach zero; the two-directory object at a1 + 0x780 reading back is a wild
 // pointer, so the caller's word stays as the asm leaves it.
 
+// 0x08C037D0 (a0 = this, a1 = the output string, a2 = pointer to the object): the object (word(a2)) goes to the member
+// described by this + 0x18 / + 0x14 (bit 0 of the first word selects a virtual at word(object + (word >> 1)) offset by
+// the second; otherwise the second word is the plain function) called with (object + half, first word). Its answer goes
+// the same way through this + 0x20 / + 0x1C, called with (sp + 4, answer + half). That temporary becomes the string
+// 0x08BE9EEC(sp + 8, sp + 4), assigned to a1; the string is released and sp + 4 as a shared block (sink sp).
+void func_08C037D0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 output = ctx.gpr[5];
+    const u32 holder = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[18] = output;  // s2
+    ctx.gpr[16] = self;    // s0
+    const u32 object = word(rt, holder);
+    const u32 member = word(rt, self + 0x18u);
+    const u32 adjust = word(rt, self + 0x14u);
+    const s32 half = static_cast<s32>(member) >> 1;
+    const u32 target = object + static_cast<u32>(half);
+    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
+    ctx.gpr[2] = function;
+    const u32 answer = call_set(rt, ctx, function, {target, adjust, object});
+    const u32 second = word(rt, self + 0x20u);
+    const u32 second_plain = word(rt, self + 0x1Cu);
+    const s32 second_half = static_cast<s32>(second) >> 1;
+    const u32 second_target = answer + static_cast<u32>(second_half);
+    const u32 second_function = (second & 1u) != 0u ? word(rt, word(rt, second_target) + second_plain) : second_plain;
+    ctx.gpr[16] = frame.at(4u);  // s0 = sp + 4
+    call_set(rt, ctx, second_function, {frame.at(4u), second_target, answer});
+    call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
+    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
+    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+}
+
+// func_08C037D0 with other constants:
+void func_08BF2C58(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 output = ctx.gpr[5];
+    const u32 holder = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[18] = output;  // s2
+    ctx.gpr[16] = self;    // s0
+    const u32 object = word(rt, holder);
+    const u32 member = word(rt, self + 0x18u);
+    const u32 adjust = word(rt, self + 0x14u);
+    const s32 half = static_cast<s32>(member) >> 1;
+    const u32 target = object + static_cast<u32>(half);
+    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
+    ctx.gpr[2] = function;
+    const u32 answer = call_set(rt, ctx, function, {target, adjust, object});
+    const u32 second = word(rt, self + 0x20u);
+    const u32 second_plain = word(rt, self + 0x1Cu);
+    const s32 second_half = static_cast<s32>(second) >> 1;
+    const u32 second_target = answer + static_cast<u32>(second_half);
+    const u32 second_function = (second & 1u) != 0u ? word(rt, word(rt, second_target) + second_plain) : second_plain;
+    ctx.gpr[16] = frame.at(4u);  // s0 = sp + 4
+    call_set(rt, ctx, second_function, {frame.at(4u), second_target, answer});
+    call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
+    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
+    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+}
+
 // func_08C037D0 with other constants:
 void func_08C05DAC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -199,4 +263,6 @@ void func_08C05DAC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p13::name, gt::ReturnKind::kind)
+NEWMAIN550(0x08C037D0u, func_08C037D0, Word);
+NEWMAIN550(0x08BF2C58u, func_08BF2C58, Word);
 NEWMAIN550(0x08C05DACu, func_08C05DAC, Word);

@@ -340,6 +340,62 @@ void func_088DB208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = difference;
     ctx.gpr[3] = difference;
 }
+// Asks 0x08B0979C for an object, then 0x08B099A4 for a count n (returned in v0). The object at self+0x538 gets its first
+// virtual (+0xA4) called on it; if that returns nonzero, self+0x560 is set to 0. Otherwise its virtual +0xB4 decides: nonzero
+// takes the count stored at self+0x560, zero calls 0x08B0A998 (with a0 = 0x1D and a1 = n * 64) when that count is below
+// n * 60. The count at self+0x560 then becomes its old value + 1 and v0 returns 3 (first branch), 0, or 2 (the 0x08B0A998 case).
+void func_088EBFDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t caller_s0 = ctx.gpr[16];
+    const std::uint32_t caller_s1 = ctx.gpr[17];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;  // the callees see s0 and s1
+        const std::uint32_t source = call_set(rt, ctx, 0x08B0979Cu, {self});
+        const std::uint32_t count = call_set(rt, ctx, 0x08B099A4u, {source, 0u});
+        const std::uint32_t limit = (count << 6) - (count << 2);
+        ctx.gpr[17] = limit;
+        // `lw a0, 0x538(self); lw v1, 0(a0); lw v0, offset(v1); jalr v0`
+        auto method = [&](std::uint32_t offset) {
+            const std::uint32_t object = word(rt, self + 0x538u);
+            const std::uint32_t table = word(rt, object);
+            const std::uint32_t target = word(rt, table + offset);
+            ctx.gpr[3] = table;
+            ctx.gpr[2] = target;
+            ctx.gpr[4] = object;
+            return target;
+        };
+        const std::uint32_t first = method(0xA4u);
+        ctx.gpr[5] = count << 6;  // left from the computation of the limit
+        const std::uint32_t handled = call_set(rt, ctx, first, {ctx.gpr[4], ctx.gpr[5]});
+        std::uint32_t elapsed = 0u;
+        std::uint32_t result = 3u;
+        if (handled == 0u) {
+            const std::uint32_t second = method(0xB4u);
+            const std::uint32_t ready = call_set(rt, ctx, second, {ctx.gpr[4]});
+            result = 0u;
+            if (ready != 0u) {
+                elapsed = word(rt, self + 0x560u);
+            } else {
+                elapsed = word(rt, self + 0x560u);
+                if (limit < elapsed) {
+                    ctx.gpr[2] = 1u;
+                    ctx.gpr[3] = 2u;
+                    call_set(rt, ctx, 0x08B0A998u, {0x1Du});
+                    elapsed = word(rt, self + 0x560u);
+                } else {
+                    result = 2u;
+                }
+            }
+        }
+        put(rt, self + 0x560u, elapsed + 1u);
+        ctx.gpr[2] = result;
+        ctx.gpr[3] = result;
+    }
+    ctx.gpr[16] = caller_s0;
+    ctx.gpr[17] = caller_s1;
+}
+
 void func_0893A55C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
@@ -615,6 +671,7 @@ HOT213(0x08866830u, func_08866830, Word);
 // HOT213(0x088798D0u, func_088798D0, Word);  // no comparable synthetic case yet
 HOT213(0x088AC5ACu, func_088AC5AC, Word);
 HOT213(0x088DB208u, func_088DB208, Word);
+HOT213(0x088EBFDCu, func_088EBFDC, Word);
 HOT213(0x0893A55Cu, func_0893A55C, Word);
 HOT213(0x089EBF78u, func_089EBF78, Word);
 HOT213(0x089EC038u, func_089EC038, Word);

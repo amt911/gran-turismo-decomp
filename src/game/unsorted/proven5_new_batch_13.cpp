@@ -246,9 +246,35 @@ void func_0882A278(Runtime &rt, AllegrexContext &ctx) { slot_conversion(rt, ctx,
 // 0x08AC4398: the block at 0x08CFFCB0 is created once: when it is unset, 0x08B62344(8) answers a block, 0x08AC42FC(block) runs
 // and the block is kept, then 0x08AC3308(block) is the tail call. A block already there answers the caller's v0 untouched.
 
+// 0x08A23F00 (a0 = this): vtable word 0x08CD06F8, the base setup 0x08A23A2C(self), the helper held at +0x18 (with the word at
+// +0x14) released through its first virtual and both words cleared, then 0x08A780B0(self) as a tail call.
+void func_08A23F00(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        SavedRegisters saved(ctx, 3u);  // s0, s1
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[17] = self + 0x14u;
+        ctx.gpr[16] = self;
+        put(rt, self, 0x08CD06F8u);
+        ctx.gpr[2] = 0x08CD06F8u;
+        call(rt, ctx, 0x08A23A2Cu, {self});
+        const u32 holder = self + 0x14u;
+        const u32 held = word(rt, holder + 4u);
+        ctx.gpr[3] = held;
+        if (held != 0u) {
+            const u32 function = word(rt, word(rt, held));
+            call_indirect(rt, ctx, function, {held, word(rt, holder)});
+            put(rt, holder + 4u, 0u);
+            put(rt, holder, 0u);
+        }
+    }
+    tail_call(ctx, 0x08A780B0u, {self});
+}
+
 } // namespace
 } // namespace new_batch_13_p5
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p5::name, gt::ReturnKind::kind)
 NEW13(0x0882A278u, func_0882A278, Word);
+NEW13(0x08A23F00u, func_08A23F00, Word);

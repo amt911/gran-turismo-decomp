@@ -59,58 +59,6 @@ void func_08B6518C(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, self + 0x21Du, 0u);
 }
 
-// Verbose terminate handler: sets the one-byte guard at 0x08D72BA8 when it was clear; if no exception is active (0x08B65C84
-// answers null) it prints "terminate called without an active exception" and aborts. Otherwise it demangles the thrown
-// type's name (0x08804514) into a stack word, writes the "after throwing" text, the demangled name (0x08B78808) and the
-// quoting (0x08B79618), rethrows through 0x08B6250C while the status word at sp+0 stays non-zero, frees the name
-// (guest::free), rethrows once more and then prints "terminate called recursively" (0x08CB5D9C) and aborts (0x08B77B04).
-// No epilogue on the abort path: the frame stays live and execution falls into the next function at 0x08B65BDC.
-void func_08B65A7C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kTerminateCalled = 0x08D72BA8u;
-    GuestFrame frame(ctx, 0x20u);
-    const bool recursive = u8_at(rt, kTerminateCalled) != 0u;
-    u32 thrown = 0u;
-    if (!recursive) {
-        put8(rt, kTerminateCalled, 1u);
-        thrown = call(rt, ctx, 0x08B65C84u);
-    }
-    if (!recursive && thrown != 0u) {
-        const u32 name = word(rt, thrown + 4u);
-        put(rt, frame.at(0u), 0xFFFFFFFFu);
-        give(ctx, 0xFFFFFFFFu);
-        const u32 demangled = call(rt, ctx, 0x08804514u, {name, 0u, 0u, frame.at(0u)});
-        write_text_647(rt, ctx, 0x08CB5DBCu, 0x30u);
-        if (word(rt, frame.at(0u)) == 0u) {
-            write_string_647(rt, ctx, demangled);
-            write_text_647(rt, ctx, 0x08CB5DF0u, 2u);
-            if (word(rt, frame.at(0u)) != 0u) call(rt, ctx, 0x08B6250Cu);
-        }
-        while (word(rt, frame.at(0u)) != 0u) {
-            write_string_647(rt, ctx, name);
-            write_text_647(rt, ctx, 0x08CB5DF0u, 2u);
-            if (word(rt, frame.at(0u)) == 0u) break;
-            call(rt, ctx, 0x08B6250Cu);
-        }
-        call(rt, ctx, guest::free, {demangled});
-        call(rt, ctx, 0x08B6250Cu);
-        write_text_647(rt, ctx, 0x08CB5D9Cu, 0x1Du);
-        call(rt, ctx, 0x08B77B04u);
-    }
-    if (recursive) {
-        write_text_647(rt, ctx, 0x08CB5D9Cu, 0x1Du);
-        call(rt, ctx, 0x08B77B04u);
-        write_text_647(rt, ctx, 0x08CB5E00u, 0x2Du);
-        call(rt, ctx, 0x08B77B04u);
-        frame.release();
-        fall_through_647(ctx, 0x08B65BDCu);
-        return;
-    }
-    write_text_647(rt, ctx, 0x08CB5E00u, 0x2Du);
-    call(rt, ctx, 0x08B77B04u);
-    frame.release();             // no epilogue on the abort path: the frame stays live and the resume point is 0x08B65BDC
-    fall_through_647(ctx, 0x08B65BDCu);
-}
-
 // atan2(f12 = y, f13 = x) returning f0: NaN and infinities answer the IEEE results (y + x, +-pi/2, 0, pi, +-pi/4, +-3pi/4),
 // x == 1 tail-calls atanf (0x08B65F0C); a zero y or x answers +-0 / pi / +-pi/2. Otherwise z = atanf(fabsf(y / x)) (0x08B663A4
 // then 0x08B65F0C), +-pi/2 when |y|/|x| > 2^60 and 0 when a negative x has |y/x| < 2^-60, and the sign pair m picks the
@@ -202,5 +150,4 @@ void func_08B6A844(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B6518Cu, gt::game::st_08B6518C::func_08B6518C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B65A7Cu, gt::game::st_08B6518C::func_08B65A7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6A844u, gt::game::st_08B6518C::func_08B6A844, gt::ReturnKind::Float);

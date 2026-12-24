@@ -203,26 +203,6 @@ void func_08BC0090(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Calls 0x08961928 with a1, a2, a fixed address, a0, a3, t0, a stack copy of the shared pointer at t1 and a0 again, then
-// releases the copy.
-void func_08BC0808(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    const u32 fourth = argument(ctx, 3);
-    const u32 fifth = argument(ctx, 4);
-    const u32 pointer = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = word(rt, pointer + 4u);
-    const u32 value = word(rt, pointer);
-    put(rt, frame.at(4u), block);
-    put(rt, frame.at(0u), value);
-    give(ctx, value);
-    retain_block(rt, ctx, block);
-    call(rt, ctx, 0x08961928u, {second, third, 0x088FC2FCu, first, fourth, fifth, frame.at(0u), first});
-    release_block(rt, ctx, word(rt, frame.at(4u)));
-}
-
 // Calls the member pointer (+0x30 / +0x34) on the object at +0x28, keeping the shared block at +0x2C alive meanwhile.
 // Returns the word the call left at +0x1C.
 void func_08BC0F50(Runtime &rt, AllegrexContext &ctx) {
@@ -310,7 +290,6 @@ GT_DECOMP(0x08BBF3A8u, gt::game::st_08BBE8D0::func_08BBF3A8, gt::ReturnKind::Wor
 GT_DECOMP(0x08BBF640u, gt::game::st_08BBE8D0::func_08BBF640, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBFE68u, gt::game::st_08BBE8D0::func_08BBFE68, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC0090u, gt::game::st_08BBE8D0::func_08BC0090, gt::ReturnKind::Word);
-GT_DECOMP(0x08BC0808u, gt::game::st_08BBE8D0::func_08BC0808, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC0F50u, gt::game::st_08BBE8D0::func_08BC0F50, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC1CB4u, gt::game::st_08BBE8D0::func_08BC1CB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC1E90u, gt::game::st_08BBE8D0::func_08BC1E90, gt::ReturnKind::Word);

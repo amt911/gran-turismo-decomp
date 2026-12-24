@@ -139,6 +139,25 @@ void func_08985F70(Runtime &rt, AllegrexContext &ctx) { release_inner_block(rt, 
 // 0x08A40178: the release_inner_block shape with link 0x108, vtable 0x08CD12A0, finish 0x08A780B0.
 void func_08A40178(Runtime &rt, AllegrexContext &ctx) { release_inner_block(rt, ctx, 0x108u, 0x08CD12A0u, 0x08A780B0u); }
 
+// 0x088EEFC0: 0x08B344E0(this + 8); p = word(this + 4): if p != 0, 0x08B61FC0(p); owned = word(this); this + 4 = 0; if owned != 0,
+// vcall(owned, +4); 0x08B3457C(this + 8); tail call 0x08B28DC4(this + 8).
+void func_088EEFC0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 member = self + 8u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x08B344E0u, {member});
+        const u32 part = word(rt, self + 4u);
+        if (part != 0u) call(rt, ctx, 0x08B61FC0u, {part});
+        const u32 owned = word(rt, self);
+        put(rt, self + 4u, 0u);
+        if (owned != 0u) vcall(rt, ctx, owned, 4u);
+        call(rt, ctx, 0x08B3457Cu, {member});
+    }
+    ctx.gpr[4] = member;
+    tail_call(ctx, 0x08B28DC4u, {member});
+}
+
 void func_08B28ACC(Runtime &rt, AllegrexContext &ctx) { forward_after_base(rt, ctx); }
 void func_08B28B44(Runtime &rt, AllegrexContext &ctx) { forward_after_base(rt, ctx); }
 
@@ -176,6 +195,7 @@ NEWMAIN3456(0x08911180u, func_08911180, Word);
 NEWMAIN3456(0x088A2198u, func_088A2198, Word);
 NEWMAIN3456(0x08985F70u, func_08985F70, Word);
 NEWMAIN3456(0x08A40178u, func_08A40178, Word);
+NEWMAIN3456(0x088EEFC0u, func_088EEFC0, Word);
 NEWMAIN3456(0x08B28ACCu, func_08B28ACC, Word);
 NEWMAIN3456(0x08B28B44u, func_08B28B44, Word);
 NEWMAIN3456(0x089D9F04u, func_089D9F04, Word);

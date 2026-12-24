@@ -19,37 +19,6 @@ static u32 member_function_r312(Runtime &rt, u32 object, u32 adjust, u32 functio
 
 } // namespace
 
-// Calls two member pointers of self (+0x14/+0x18 on holder[0], then +0x1C/+0x20 on its answer, into a temporary), builds a string
-// from that temporary and assigns it to `out`. a0 = self, a1 = out, a2 = holder.
-void func_08C037D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 adjust = word(rt, self + 0x18u);
-    const u32 object = word(rt, holder);
-    const u32 function = word(rt, self + 0x14u);
-    const u32 receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 answer = call_pointer(rt, ctx, member_function_r312(rt, object, adjust, function), {receiver, function, object});
-    const u32 second_adjust = word(rt, self + 0x20u);
-    const u32 second_function = word(rt, self + 0x1Cu);
-    const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    call_pointer(rt, ctx, member_function_r312(rt, answer, second_adjust, second_function), {frame.at(4u), second_receiver, answer});
-    call(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
-    const u32 text = word(rt, frame.at(8u));
-    if (output != frame.at(8u)) call(rt, ctx, guest::holder_reset, {output, text});
-    call(rt, ctx, guest::holder_destroy, {frame.at(8u)});
-    const u32 characters = word(rt, frame.at(4u));
-    const u32 header = characters - 0xCu;
-    if (header == 0x08D74FD0u) {
-        give(ctx, 0x08D74FD0u);  // the shared empty string is not released
-        return;
-    }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-}
-
 // Erases the 0x60-byte element at a1 from the vector a0: the later ones move down, the last is destroyed. Gives back a1.
 void func_08C111CC(Runtime &rt, AllegrexContext &ctx) {
     const u32 vector = argument(ctx, 0);
@@ -218,7 +187,6 @@ void func_08C4F420(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C037D0
 } // namespace gt::game
 
-GT_DECOMP(0x08C037D0u, gt::game::st_08C037D0::func_08C037D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C111CCu, gt::game::st_08C037D0::func_08C111CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2EB94u, gt::game::st_08C037D0::func_08C2EB94, gt::ReturnKind::Word);
 GT_DECOMP(0x08C34ABCu, gt::game::st_08C037D0::func_08C34ABC, gt::ReturnKind::DoubleWord);

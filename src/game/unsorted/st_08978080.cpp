@@ -182,11 +182,6 @@ void func_0897D930(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CB8E48u);
 }
 
-// Copies the object's pair of floats +0x130 / +0x134 to +0x1AC / +0x1B0, through the scope 0x0897E844 builds.
-void func_0897E884(Runtime &rt, AllegrexContext &ctx) {
-    copy_scoped_float_pair_564(rt, ctx, 0x0897E844u, 0x08CA3400u);
-}
-
 // Under the lock 0x08CF4100, assigns to a0 the string made from the owner a1 and releases the temporary string. Returns a0.
 void func_0897F134(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -203,17 +198,6 @@ void func_0897F134(Runtime &rt, AllegrexContext &ctx) {
     }
     call(rt, ctx, guest::heap_unlock, {0x08CF4100u});
     give(ctx, self);
-}
-
-// Constructor of a0: base constructor 0x089ECAE0, its vtable, an empty string at +0x30 and zero at +0x34.
-void func_08985EE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x089ECAE0u, {self});
-    put(rt, self, 0x08CCE1A8u);
-    put(rt, self + 0x30u, 0x08D74FDCu);
-    put(rt, self + 0x34u, 0u);
-    give(ctx, 0x08CCE1A8u);
 }
 
 // Destructor of a0: releases the string at +0x30 unless it is the shared empty one, then 0x089ECC78 and 0x08B64654.
@@ -265,11 +249,6 @@ void func_089893A4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089CC068u, {member});
 }
 
-// Copies the object's pair of floats +0x130 / +0x134 to +0x1AC / +0x1B0, through the scope 0x089896CC builds.
-void func_0898970C(Runtime &rt, AllegrexContext &ctx) {
-    copy_scoped_float_pair_564(rt, ctx, 0x089896CCu, 0x08CA39F0u);
-}
-
 // Assigns a1 to the member at a0 + 0x100: 0x089641C4 and then the word at +0x10, unless a1 is that member itself.
 void func_089899A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 member = argument(ctx, 0) + 0x100u;
@@ -288,11 +267,8 @@ GT_DECOMP(0x08978080u, gt::game::st_08978080::func_08978080, gt::ReturnKind::Wor
 GT_DECOMP(0x08979B08u, gt::game::st_08978080::func_08979B08, gt::ReturnKind::Word);
 GT_DECOMP(0x0897C460u, gt::game::st_08978080::func_0897C460, gt::ReturnKind::Word);
 GT_DECOMP(0x0897D930u, gt::game::st_08978080::func_0897D930, gt::ReturnKind::Word);
-GT_DECOMP(0x0897E884u, gt::game::st_08978080::func_0897E884, gt::ReturnKind::Word);
 GT_DECOMP(0x0897F134u, gt::game::st_08978080::func_0897F134, gt::ReturnKind::Word);
-GT_DECOMP(0x08985EE8u, gt::game::st_08978080::func_08985EE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08986058u, gt::game::st_08978080::func_08986058, gt::ReturnKind::Word);
 GT_DECOMP(0x08989060u, gt::game::st_08978080::func_08989060, gt::ReturnKind::Word);
 GT_DECOMP(0x089893A4u, gt::game::st_08978080::func_089893A4, gt::ReturnKind::Word);
-GT_DECOMP(0x0898970Cu, gt::game::st_08978080::func_0898970C, gt::ReturnKind::Word);
 GT_DECOMP(0x089899A8u, gt::game::st_08978080::func_089899A8, gt::ReturnKind::Word);

@@ -204,33 +204,6 @@ void func_08AC683C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// Under the lock of the object a0, reads three words for its handle +0x2C into the outputs a1, a2 and a3. Returns 1 on
-// success; on failure sets the byte +0x28 and returns 0.
-void func_08AC7384(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 out_first = argument(ctx, 1);
-    const u32 out_second = argument(ctx, 2);
-    const u32 out_third = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, guest::heap_lock, {object});
-    const s32 status = signed_of(call(rt, ctx, 0x08C7AB30u,
-                                      {word(rt, object + 0x2Cu), frame.at(0u), frame.at(4u), frame.at(8u)}));
-    u32 success = 0u;
-    if (status >= 0) {
-        const u32 second = word(rt, frame.at(4u));
-        const u32 third = word(rt, frame.at(8u));
-        const u32 first = word(rt, frame.at(0u));
-        success = 1u;
-        put(rt, out_first, first);
-        put(rt, out_second, second);
-        put(rt, out_third, third);
-    } else {
-        put8(rt, object + 0x28u, 1u);
-    }
-    call(rt, ctx, guest::heap_unlock, {object});
-    give(ctx, success);
-}
-
 // Under the lock of the object a0, calls 0x08C7AB40 on its handle +0x2C with a1 and a2. Returns 0 on success (byte +0x29
 // gets the flag), 1 for two specific error codes (*a2 cleared), 2 for any other error (byte +0x28 set).
 void func_08AC7548(Runtime &rt, AllegrexContext &ctx) {
@@ -338,7 +311,6 @@ GT_DECOMP(0x08AC39B0u, gt::game::st_08AC1EAC::func_08AC39B0, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC4794u, gt::game::st_08AC1EAC::func_08AC4794, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC4ED4u, gt::game::st_08AC1EAC::func_08AC4ED4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC683Cu, gt::game::st_08AC1EAC::func_08AC683C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC7384u, gt::game::st_08AC1EAC::func_08AC7384, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC7548u, gt::game::st_08AC1EAC::func_08AC7548, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC766Cu, gt::game::st_08AC1EAC::func_08AC766C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC76E8u, gt::game::st_08AC1EAC::func_08AC76E8, gt::ReturnKind::Word);

@@ -185,6 +185,46 @@ void func_08A9411C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
+// func_08817EBC with other constants:
+void func_0881BC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t holder = ctx.gpr[5];
+    std::uint32_t first, second;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        first = call_set(rt, ctx, 0x0881B068u, {}).v0;
+        const std::uint32_t object = word(rt, holder);
+        ctx.gpr[4] = 0x08C98EFCu;
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
+        ctx.gpr[3] = word(rt, object);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
+        second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
+    }
+    tail_call(ctx, 0x0881B40Cu, {first, second});
+}
+
+// n = func_08B2A680(a2, a3, t0, 0) with f12 = 0x3EA770CA, f13 = 0x3F5BC524 (bit patterns); n < 0 gives 0, otherwise
+// func_08B79A88(self, a2 + 8, n) and 1.
+void func_08B2A7EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t source = ctx.gpr[6];
+    ctx.fpr[12] = std::bit_cast<float>(0x3EA770CAu);
+    ctx.fpr[13] = std::bit_cast<float>(0x3F5BC524u);
+    const auto n = static_cast<std::int32_t>(
+        call_set(rt, ctx, 0x08B2A680u, {source, ctx.gpr[7], ctx.gpr[8], 0u}, {ctx.fpr[12], ctx.fpr[13]}).v0);
+    std::uint32_t result = 0u;
+    if (n >= 0) {
+        call_set(rt, ctx, 0x08B79A88u, {self, source + 8u, static_cast<std::uint32_t>(n)});
+        result = 1u;
+    } else {
+        ctx.gpr[4] = self;
+        ctx.gpr[5] = source + 8u;
+        ctx.gpr[6] = static_cast<std::uint32_t>(n);
+    }
+    ctx.gpr[3] = result;
+    ctx.gpr[2] = result;
+}
+
 // Locals at +4 (built by func_08A9411C(it, a1)), +0xC (func_08AA9960(it, &+4)) and +8 (a string from func_08A76AAC with
 // self at +0); func_08AAB0B4(&+0xC, &+8), then the locals are torn down in reverse.
 void func_08A773B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -221,6 +261,27 @@ void string_from_key(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
 }
 void func_08C325E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { string_from_key(rt, ctx, 0x08C31A58u, 0x08BE9040u); }
 void func_08C32350(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { string_from_key(rt, ctx, 0x08C319D8u, 0x08BF3BD0u); }
+
+// Writes `length` bytes from `source` at `offset` in the growable buffer (data +0x14, capacity +0x18): when
+// offset + length passes the capacity, a new block of that size (func_08B2B5E0) gets the old bytes (func_08B79A88) and
+// func_08A44598(buffer, block, length, 1) adopts it; then a tail jump to func_08B79A88(data + offset, source, length).
+void func_08A44614(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t buffer = ctx.gpr[4];
+    const std::uint32_t offset = ctx.gpr[5];
+    const std::uint32_t source = ctx.gpr[6];
+    const std::uint32_t length = ctx.gpr[7];
+    const std::uint32_t needed = offset + length;
+    const std::uint32_t capacity = word(rt, buffer + 0x18u);
+    ctx.gpr[3] = capacity;
+    ctx.gpr[4] = needed;
+    ctx.gpr[2] = capacity < needed ? 1u : 0u;
+    if (capacity < needed) {
+        const std::uint32_t block = call_set(rt, ctx, 0x08B2B5E0u, {needed}).v0;
+        call_set(rt, ctx, 0x08B79A88u, {block, word(rt, buffer + 0x14u), word(rt, buffer + 0x18u)});
+        call_set(rt, ctx, 0x08A44598u, {buffer, block, length, 1u});
+    }
+    tail_call(ctx, 0x08B79A88u, {word(rt, buffer + 0x14u) + offset, source, length});
+}
 
 // A key string (empty, then func_08C32AAC(a1, &key)); with no object *a2, *a2 gets func_08A6D2D4(&local, &key) (kAssign
 // unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets func_08A6D2D4(&string, &key). The key
@@ -379,6 +440,37 @@ void attribute_by_name(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     call_set(rt, ctx, 0x08A5B9ECu, {key});
 }
 
+// Reads the attribute named at 0x08C9E55C of the object *a1; when its virtual slot 0x3C is 0x65 (func_088A57F4), the
+// attribute named at 0x08C9E564 goes, through its virtual slot 0xDC(it, 0), to func_088A6DE4(func_08854678(self), ...).
+// The object and the attributes report 0x08C9E14C through func_08A5BB7C when null.
+void func_088584A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t holder = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x50u);
+    const auto checked = [&](std::uint32_t object) {
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E14Cu});
+        return object;
+    };
+    const std::uint32_t first = frame.at(0x18u), second = frame.at(0x1Cu);
+    attribute_by_name(rt, ctx, checked(word(rt, holder)), 0x08C9E55Cu, first, frame.at(8u), frame.at(0xCu), frame.at(0x14u));
+    const std::uint32_t value = checked(word(rt, first));
+    ctx.gpr[3] = word(rt, value);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x3Cu);
+    const std::uint32_t kind = call_set(rt, ctx, ctx.gpr[2], {value}).v0;
+    const std::uint32_t wanted = call_set(rt, ctx, 0x088A57F4u, {}).v0;
+    if (kind == wanted) {
+        attribute_by_name(rt, ctx, checked(word(rt, holder)), 0x08C9E564u, second, frame.at(0u), frame.at(4u), frame.at(0x10u));
+        const std::uint32_t context = call_set(rt, ctx, 0x08854678u, {self}).v0;
+        const std::uint32_t other = checked(word(rt, second));
+        ctx.gpr[3] = word(rt, other);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
+        const std::uint32_t data = call_set(rt, ctx, ctx.gpr[2], {other, 0u}).v0;
+        call_set(rt, ctx, 0x088A6DE4u, {context, data});
+        call_set(rt, ctx, 0x08A5B9ECu, {second});
+    }
+    call_set(rt, ctx, 0x08A5B9ECu, {first});
+}
+
 // Batch 158: more members of the 0x08AA91F8 family (tools.family_rows), verified by synthetic cases.
 void func_08AA8F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C313ACu); }
 void func_08AA9028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C3139Cu); }
@@ -424,9 +516,12 @@ HOT135(0x08B2BC5Cu, func_08B2BC5C, Word);
 HOT135(0x08A44CCCu, func_08A44CCC, Word);
 HOT135(0x08A93D24u, func_08A93D24, Word);
 HOT135(0x08A9411Cu, func_08A9411C, Word);
+HOT135(0x0881BC1Cu, func_0881BC1C, Word);
+HOT135(0x08B2A7ECu, func_08B2A7EC, Word);
 HOT135(0x08A773B8u, func_08A773B8, Word);
 HOT135(0x08C325E0u, func_08C325E0, Word);
 HOT135(0x08C32350u, func_08C32350, Word);
+HOT135(0x08A44614u, func_08A44614, Word);
 HOT135(0x08C33268u, func_08C33268, Word);
 HOT135(0x08851760u, func_08851760, Void);
 HOT135(0x08851864u, func_08851864, Void);
@@ -436,6 +531,7 @@ HOT135(0x0889A57Cu, func_0889A57C, Word);
 // HOT135(0x08AA8F88u, func_08AA8F88, Void);  // no comparable synthetic case yet
 // HOT135(0x08AA9028u, func_08AA9028, Void);  // no comparable synthetic case yet
 // HOT135(0x08AA90B8u, func_08AA90B8, Void);  // no comparable synthetic case yet
+HOT135(0x088584A0u, func_088584A0, Word);
 HOT135(0x08AA9158u, func_08AA9158, Void);
 HOT135(0x08AA9318u, func_08AA9318, Void);
 // HOT135(0x08AA93A8u, func_08AA93A8, Void);  // no comparable synthetic case yet

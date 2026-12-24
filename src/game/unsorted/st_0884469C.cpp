@@ -181,48 +181,6 @@ void func_0884CF78(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {holder});
 }
 
-// Script access (result, key, count, value holder) to the 64-bit number at +0x18 of the record 0x0884C868 finds by key:
-// with count > 0 the held value's text is parsed into it, otherwise it is formatted to a string object put in result.
-void func_0884D1E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0xC0u);
-    if (count > 0) {
-        const u32 value = word(rt, holder);
-        if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D08Cu});
-        const u32 string = frame.at(0x14u);
-        call_virtual(rt, ctx, value, 0xCu, {string, value});
-        const u64 number = call_wide(rt, ctx, 0x08930170u, {word(rt, string)});
-        const u32 found = frame.at(0x10u);
-        call(rt, ctx, 0x0884C868u, {found, key});
-        const u32 record = word(rt, found);
-        if (record == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D094u});
-        put(rt, record + 0x18u, static_cast<u32>(number));
-        put(rt, record + 0x1Cu, static_cast<u32>(number >> 32));
-        call(rt, ctx, guest::holder_destroy, {found});
-        release_string_708(rt, ctx, word(rt, string), frame.at(1u));
-        return;
-    }
-    const u32 found = frame.at(0xCu);
-    call(rt, ctx, 0x0884C868u, {found, key});
-    const u32 record = word(rt, found);
-    if (record == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D094u});
-    const u32 high = word(rt, record + 0x1Cu);
-    const u32 low = word(rt, record + 0x18u);
-    const u32 buffer = frame.at(0x14u);
-    call(rt, ctx, 0x0892FFE0u, {low, high, buffer, 0x80u});
-    call(rt, ctx, guest::holder_destroy, {found});
-    const u32 string = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {string, buffer, frame.at(2u)});
-    const u32 object = frame.at(8u);
-    call(rt, ctx, 0x08A6D2D4u, {object, string});
-    if (result != object) call(rt, ctx, guest::holder_reset, {result, word(rt, object)});
-    call(rt, ctx, guest::holder_destroy, {object});
-    release_string_708(rt, ctx, word(rt, string), frame.at(0u));
-}
-
 // Calls 0x0884D3EC with the arguments (1, 0xFFFF).
 void func_0884D43C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0884D3ECu, {1u, 0xFFFFu});
@@ -241,5 +199,4 @@ GT_DECOMP(0x08849B8Cu, gt::game::st_0884469C::func_08849B8C, gt::ReturnKind::Wor
 GT_DECOMP(0x0884C724u, gt::game::st_0884469C::func_0884C724, gt::ReturnKind::Word);
 GT_DECOMP(0x0884CF6Cu, gt::game::st_0884469C::func_0884CF6C, gt::ReturnKind::Word);
 GT_DECOMP(0x0884CF78u, gt::game::st_0884469C::func_0884CF78, gt::ReturnKind::Word);
-GT_DECOMP(0x0884D1E0u, gt::game::st_0884469C::func_0884D1E0, gt::ReturnKind::Word);
 GT_DECOMP(0x0884D43Cu, gt::game::st_0884469C::func_0884D43C, gt::ReturnKind::Word);

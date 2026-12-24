@@ -42,21 +42,6 @@ void func_08A3523C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A3A5BCu, {member, second, third, fourth});
 }
 
-// Destructor of `self`: sets vtable 0x08CCE588, runs the base destructor 0x08A35114, releases the three holders at
-// +0x1C, +0x18 and +0x14, then tail-calls 0x08A780B0(self).
-void func_08A357FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCE588u);
-        call(rt, ctx, 0x08A35114u, {self});
-        call(rt, ctx, guest::holder_destroy, {self + 0x1Cu});
-        call(rt, ctx, guest::holder_destroy, {self + 0x18u});
-        call(rt, ctx, guest::holder_destroy, {self + 0x14u});
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // Destructor of `self`, identical to 08A357FC: vtable 0x08CCE588, base destructor 0x08A35114, the holders at +0x1C,
 // +0x18 and +0x14 released, then tail-call 0x08A780B0(self).
 void func_08A35848(Runtime &rt, AllegrexContext &ctx) {
@@ -119,22 +104,6 @@ void func_08A38A70(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, field);
 }
 
-// (out, key): 0x08A39AF0 fills the holder at `out` from `key`; the object's +0x124 mutex is locked (heap_lock), the
-// three words at +0x18, +0x1C and +0x20 are cleared, the mutex is unlocked (heap_unlock) and the holder is destroyed.
-void func_08A39B70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A39AF0u, {frame.at(0u), key});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD480u});
-    call(rt, ctx, guest::heap_lock, {object + 0x124u});
-    put(rt, object + 0x1Cu, 0u);
-    put(rt, object + 0x18u, 0u);
-    put(rt, object + 0x20u, 0u);
-    call(rt, ctx, guest::heap_unlock, {object + 0x124u});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // When `self` has a member at +0x14 and none at +0x18 yet: starts 0x08ABC990(member, - , word(+0x1C), float(+0x20),
 // byte(+0x24)) and stores its result at +0x18, then clears the byte at +0x2C. Returns the member's word when it exists
 // and the member at +0x18 already does, or the word at +0x18 left by the call; with no member at +0x14 v0 is left alone.
@@ -159,9 +128,7 @@ void func_08A3A348(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A350C4u, gt::game::st_08A35088::func_08A350C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3523Cu, gt::game::st_08A35088::func_08A3523C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A357FCu, gt::game::st_08A35088::func_08A357FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A35848u, gt::game::st_08A35088::func_08A35848, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3713Cu, gt::game::st_08A35088::func_08A3713C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A38A70u, gt::game::st_08A35088::func_08A38A70, gt::ReturnKind::Word);
-GT_DECOMP(0x08A39B70u, gt::game::st_08A35088::func_08A39B70, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3A348u, gt::game::st_08A35088::func_08A3A348, gt::ReturnKind::Word);

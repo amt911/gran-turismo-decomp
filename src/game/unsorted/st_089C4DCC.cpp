@@ -23,15 +23,6 @@ void func_089C4FDC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089785BCu, {value, 0xFFFFFFFFu});
 }
 
-// Calls 0x089C6610 with the caller's a0-a2 and a3 = its own stack pointer; returns the call's result.
-void func_089C6760(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg0 = argument(ctx, 0);
-    const u32 arg1 = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x089C6610u, {arg0, arg1, arg2, frame.at(0u)});
-}
-
 // Tail-calls 0x089C7710 with the global pointer at 0x08CF4E90 as a0.
 void func_089C79E4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089C7710u, {word(rt, 0x08CF4E90u)});
@@ -120,7 +111,6 @@ void func_089CBFC8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089C4DCCu, gt::game::st_089C4DCC::func_089C4DCC, gt::ReturnKind::Word);
 GT_DECOMP(0x089C4FDCu, gt::game::st_089C4DCC::func_089C4FDC, gt::ReturnKind::Word);
-GT_DECOMP(0x089C6760u, gt::game::st_089C4DCC::func_089C6760, gt::ReturnKind::Word);
 GT_DECOMP(0x089C79E4u, gt::game::st_089C4DCC::func_089C79E4, gt::ReturnKind::Word);
 GT_DECOMP(0x089C85A0u, gt::game::st_089C4DCC::func_089C85A0, gt::ReturnKind::Word);
 GT_DECOMP(0x089C8674u, gt::game::st_089C4DCC::func_089C8674, gt::ReturnKind::Word);

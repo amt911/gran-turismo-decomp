@@ -528,6 +528,28 @@ void func_0893D064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // second scratch through 0x089AB370 from a1; its handle (made with 0x08A5BB7C when null) and the key go to 0x089AAB80.
 void func_089ABA7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[17] = frame.at(4u); G[4] = G[17]; G[18] = 0u; G[16] = G[5]; G[5] = G[7]; if (static_cast<std::int32_t>(G[6]) > 0) { call_here(rt, ctx, 0x089A354Cu); G[4] = G[17]; G[18] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5B9ECu); } G[5] = G[16]; G[4] = frame.at(0u); call_here(rt, ctx, 0x089AB370u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CA50C4u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; G[5] = G[18]; call_here(rt, ctx, 0x089AAB80u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_089B3F78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CBB320u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CBB578u; put(rt, G[16] + 0x38u, G[2]); G[4] = G[4] + 0x120u; call_here(rt, ctx, 0x08B48804u); G[4] = G[16] + 0x11Cu; call_here(rt, ctx, 0x08A5B9ECu); G[3] = word(rt, G[16] + 0x118u); G[2] = 0x08D74FD0u; G[17] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[17] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08A0298Cu); } G[16] = s0; G[17] = s1; }
+// Walks the list at self+0x84 along the link at +0x54. Each node: its virtual at +0x19C, then the one at +0x1B4 when self+0x60
+// has bit 19 set, else the one at +0x1B0. Leaves v0 = 0 when the list was not empty.
+void func_089B527C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = G[4];
+    GuestFrame frame(ctx, 0x10u);
+    u32 node = word(rt, self + 0x84u);
+    if (node != 0u) {
+        do {
+            G[4] = node;
+            call_here(rt, ctx, word(rt, word(rt, node) + 0x19Cu));
+            G[4] = node;
+            if ((word(rt, self + 0x60u) & 0x00080000u) != 0u) {
+                call_here(rt, ctx, word(rt, word(rt, node) + 0x1B4u));
+            } else {
+                call_here(rt, ctx, word(rt, word(rt, node) + 0x1B0u));
+            }
+            node = word(rt, node + 0x54u);
+        } while (node != 0u);
+        G[2] = node;
+    }
+}
+
 void func_089D8C20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CBCDE0u; G[16] = G[4]; G[5] = 0xFFFFFFFFu; G[3] = word(rt, G[4] + 0x78u); put(rt, G[16], G[2]); G[4] = G[3] - 4u; G[17] = G[3] - 0xCu; G[3] = 0x08CBCFCCu; G[2] = 0x08D74FD0u; put(rt, G[16] + 0x38u, G[3]); if (G[17] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08A101F8u); G[4] = G[16]; G[5] = 0xA8u; G[6] = 4u; call_here(rt, ctx, 0x08A5BC54u); } G[16] = s0; G[17] = s1; }
 void func_08A13900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4] + 0x10u; G[19] = G[4]; G[4] = G[18]; G[17] = G[7]; G[16] = G[6]; call_here(rt, ctx, 0x08B34888u); G[6] = G[16]; G[4] = G[19] + 0x240u; G[7] = G[17]; G[5] = 0u; call_here(rt, ctx, 0x08ACCE9Cu); G[16] = G[2]; G[4] = G[18]; G[2] = 1u; if (G[16] != 0u) { store8(G[19] + 0x1F8u, G[2]); put(rt, G[19] + 0x1FCu, 0u); store8(G[19] + 0x1F7u, G[2]); store8(G[19] + 0x1FAu, 0u); store8(G[19] + 0x1FBu, 0u); } call_here(rt, ctx, 0x08B34B24u); G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 // With count > 0: takes the object at *a2 (made with 0x08A5BB7C when null), calls its virtual at +0x54 and passes the result
@@ -707,6 +729,7 @@ HOT201(0x0893D064u, func_0893D064, Float);
 // HOT201(0x089B3F78u, func_089B3F78, Word);  // no comparable synthetic case yet
 // HOT201(0x089D8C20u, func_089D8C20, Word);  // no comparable synthetic case yet
 // HOT201(0x08A13900u, func_08A13900, Word);  // no comparable synthetic case yet
+HOT201(0x089B527Cu, func_089B527C, Word);
 HOT201(0x08A25D14u, func_08A25D14, Word);
 // HOT201(0x08A5ECF4u, func_08A5ECF4, Word);  // no comparable synthetic case yet
 // HOT201(0x08A886C8u, func_08A886C8, Word);  // no comparable synthetic case yet

@@ -298,50 +298,6 @@ void func_08B2CA08(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, block);
 }
 
-// Starts the module whose state is at 0x08D68D00 (the second and third arguments are kept at +0x54 / +0x50): creates its channel
-// (+0x48) and its 0x14-byte object (+0x44). Returns 0, or 1 (no channel), 3 (start failed) or 2 (registration failed).
-void func_08B2D61C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 state = 0x08D68D00u;
-    const u32 name = argument(ctx, 0);
-    const u32 field_54 = argument(ctx, 1);
-    const u32 field_50 = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, state + 0x54u, field_54);
-    put(rt, state + 0x50u, field_50);
-    put(rt, state + 0x58u, 0u);
-    put(rt, state + 0x40u, 0u);
-    put8(rt, state + 0x4Cu, 0u);
-    put(rt, state - 8u, 0u);
-    put(rt, state + 0x44u, 0u);
-    put(rt, state + 0x48u, 0u);
-    call(rt, ctx, guest::memset, {state, 0u, 0x40u});
-    call(rt, ctx, 0x08B7C830u, {state, name, 4u});
-    const u32 channel = call(rt, ctx, 0x08C7AA18u, {0x08CB5438u, 0x08B2D314u, 0x20u, 0x1000u, 0x200000u, 0u});
-    put(rt, state + 0x48u, channel);
-    if (signed_of(channel) < 0) {
-        give(ctx, 1u);
-        return;
-    }
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u});
-    call(rt, ctx, 0x08B2EE10u, {object, 2u, 0x200u});
-    put(rt, state + 0x44u, object);
-    call(rt, ctx, 0x08B2EEB8u, {object});
-    if (signed_of(call(rt, ctx, 0x08B2D4E0u)) < 0) {
-        call(rt, ctx, 0x08B2EE2Cu, {word(rt, state + 0x44u), 0x03415001u, state + 0x48u, 4u, 0u, 0u});
-        call(rt, ctx, 0x08C7AA00u, {word(rt, state + 0x48u)});
-        give(ctx, 3u);
-        return;
-    }
-    if (signed_of(call(rt, ctx, 0x08C7A820u, {0x08CB542Cu, 0x03415001u, state + 0x48u, 4u, 0u, 0u})) < 0) {
-        call(rt, ctx, 0x08B2D45Cu);
-        call(rt, ctx, 0x08B2EE2Cu, {word(rt, state + 0x44u)});
-        call(rt, ctx, 0x08C7AA00u, {word(rt, state + 0x48u)});
-        give(ctx, 2u);
-        return;
-    }
-    give(ctx, 0u);
-}
-
 // Removes the entry that 0x08B2E13C picks from the table of 12-byte records at 0x08D68DC0 (count at 0x08D68D88), moving the later
 // ones down; runs between 0x08C7A888 and 0x08C7A8A8, the second taking what the first returned.
 void func_08B2E55C(Runtime &rt, AllegrexContext &ctx) {
@@ -384,5 +340,4 @@ GT_DECOMP(0x08B2A680u, gt::game::st_08B24B4C::func_08B2A680, gt::ReturnKind::Wor
 GT_DECOMP(0x08B2C504u, gt::game::st_08B24B4C::func_08B2C504, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2C8A0u, gt::game::st_08B24B4C::func_08B2C8A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2CA08u, gt::game::st_08B24B4C::func_08B2CA08, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2D61Cu, gt::game::st_08B24B4C::func_08B2D61C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2E55Cu, gt::game::st_08B24B4C::func_08B2E55C, gt::ReturnKind::Word);

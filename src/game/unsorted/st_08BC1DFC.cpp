@@ -51,82 +51,6 @@ void func_08BC1F40(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CC5288u);
 }
 
-// Tears down the object at a0 and sets its vtable to 0x08CC4310 and then to its own. It releases the shared members at +0x53C, +0x38,
-// +0x2C, +0x1C, +0x14 and +0xC and the pair at +0x528, and takes one use from the owner at +4. When that was the last use, the
-// held block at owner+0x38 is handed on: its table's first entry is tail-called with the block and the released pointer, else
-// the owner is passed to 0x08B64654.
-void func_08BC26B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 owner = word(rt, self + 4u);
-    u32 block = 0u;
-    u32 released = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CC4310u);
-        call(rt, ctx, 0x08B34888u, {owner});
-        if (word(rt, owner + 0x2Cu) != 0u && u8_at(rt, owner + 0x30u) == 0u) {
-            put8(rt, owner + 0x30u, 1u);
-            call(rt, ctx, 0x08B34B2Cu, {owner});
-            put8(rt, owner + 0x30u, 0u);
-        }
-        call(rt, ctx, 0x08B34B24u, {owner});
-        call(rt, ctx, 0x08BBC0A0u, {self + 0x540u});
-        release_block(rt, ctx, word(rt, self + 0x53Cu));
-        const u32 pair = word(rt, self + 0x52Cu);
-        if (pair != 0u) {
-            call_virtual(rt, ctx, pair, 0u, {pair, word(rt, self + 0x528u)});
-            put(rt, self + 0x52Cu, 0u);
-            put(rt, self + 0x528u, 0u);
-        }
-        put(rt, self + 0x74u, 0x08CC5454u);
-        put(rt, self + 0x70u, 0x08CC5438u);
-        put(rt, self + 0x74u, 0x08CC4320u);
-        put(rt, self + 0x70u, 0x08CD7118u);
-        put(rt, self + 0x6Cu, 0x08CC4338u);
-        put(rt, self + 0x3Cu, 0x08CC4358u);
-        release_block(rt, ctx, word(rt, self + 0x38u));
-        release_block(rt, ctx, word(rt, self + 0x2Cu));
-        release_block(rt, ctx, word(rt, self + 0x1Cu));
-        release_block(rt, ctx, word(rt, self + 0x14u));
-        release_block(rt, ctx, word(rt, self + 0xCu));
-        owner = word(rt, self + 4u);
-        call(rt, ctx, 0x08B34888u, {owner});
-        if (word(rt, owner + 0x2Cu) != 0u) {
-            const u32 uses = word(rt, owner + 0x2Cu) - 1u;
-            put(rt, owner + 0x2Cu, uses);
-            if (uses == 0u) {
-                const u32 held = word(rt, owner + 0x34u);
-                if (held != 0u) {
-                    block = word(rt, owner + 0x38u);
-                    released = held;
-                    put(rt, owner + 0x34u, 0u);
-                    put(rt, owner + 0x38u, 0u);
-                }
-                if (u8_at(rt, owner + 0x30u) != 0u) call(rt, ctx, 0x08B34C1Cu, {owner});
-            }
-            call(rt, ctx, 0x08B34B24u, {owner});
-            if (released != 0u) call_virtual(rt, ctx, released, 8u, {released});
-            if (block == 0u) return;
-        } else {
-            call(rt, ctx, 0x08B34B24u, {owner});
-            const u32 held = word(rt, owner + 0x38u);
-            if (held != 0u) {
-                call_virtual(rt, ctx, held, 0u, {held, word(rt, owner + 0x34u)});
-                put(rt, owner + 0x38u, 0u);
-                put(rt, owner + 0x34u, 0u);
-            }
-            call(rt, ctx, 0x08B28BE0u, {owner});
-        }
-    }
-    if (block != 0u) {
-        const u32 table = word(rt, block);
-        give(ctx, table);
-        tail_call(ctx, word(rt, table), {block, released});
-        return;
-    }
-    tail_call(ctx, 0x08B64654u, {owner});
-}
-
 // Stores a new 8-byte object (vtable 0x08CC4F50, its second part set by 0x08C7464C from the value in a2) in the slot at a1. The old
 // occupant of the slot, when there was one, is released by tail-calling its vtable's +4 entry with the occupant as a0; otherwise the
 // answer is 0.
@@ -237,7 +161,6 @@ void func_08BC62EC(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08BC1DFCu, gt::game::st_08BC1DFC::func_08BC1DFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC1F40u, gt::game::st_08BC1DFC::func_08BC1F40, gt::ReturnKind::Word);
-GT_DECOMP(0x08BC26B0u, gt::game::st_08BC1DFC::func_08BC26B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC3AC0u, gt::game::st_08BC1DFC::func_08BC3AC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC4DDCu, gt::game::st_08BC1DFC::func_08BC4DDC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC55DCu, gt::game::st_08BC1DFC::func_08BC55DC, gt::ReturnKind::Word);

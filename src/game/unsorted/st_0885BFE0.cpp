@@ -8,21 +8,6 @@ namespace st_0885BFE0 {
 
 using namespace gt::game::structured;
 
-// Locks the member at +8, calls 0x0885BF5C(this) when the byte at vtable +0x17 is set or 0x0885CF00(this) otherwise,
-// unlocks and returns the pick's result.
-void func_0885D010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 lock = self + 8u;
-    call(rt, ctx, guest::heap_lock, {lock});
-    const u32 vtable = word(rt, self);
-    u32 result;
-    if (u8_at(rt, vtable + 0x17u) != 0u) result = call(rt, ctx, 0x0885BF5Cu, {self});
-    else result = call(rt, ctx, 0x0885CF00u, {self});
-    call(rt, ctx, guest::heap_unlock, {lock});
-    give(ctx, result);
-}
-
 // Finds a slot of this + 0x118 (two words) that is free (-1) or holds `value`; the slot takes `value` and the object at
 // this + 0xB8 + 0x30 * slot is set up by 0x08897470(record, extra). Returns 1 when a slot was taken, 0 otherwise.
 void func_0885D950(Runtime &rt, AllegrexContext &ctx) {
@@ -184,7 +169,6 @@ void func_0885ECF4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0885BFE0
 } // namespace gt::game
 
-GT_DECOMP(0x0885D010u, gt::game::st_0885BFE0::func_0885D010, gt::ReturnKind::Word);
 GT_DECOMP(0x0885D950u, gt::game::st_0885BFE0::func_0885D950, gt::ReturnKind::Word);
 GT_DECOMP(0x0885DF24u, gt::game::st_0885BFE0::func_0885DF24, gt::ReturnKind::Word);
 GT_DECOMP(0x0885E25Cu, gt::game::st_0885BFE0::func_0885E25C, gt::ReturnKind::Word);

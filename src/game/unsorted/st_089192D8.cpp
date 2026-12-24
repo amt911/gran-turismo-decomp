@@ -52,15 +52,6 @@ void func_0891A508(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, 10.0f);
 }
 
-// (a0 = object): virtual call slot 0x44 of the object with (object), then tail-calls 0x089262EC with word(object+0x1F8).
-void func_0891A660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    call_virtual(rt, ctx, self, 0x44u, {self});
-    tail_call(ctx, 0x089262ECu, {word(rt, self + 0x1F8u)});
-}
-
 // (a0 = owner): tail-calls virtual slot 0x14 on the member pointer at owner+0x1FC with the same arguments.
 void func_0891C64C(Runtime &rt, AllegrexContext &ctx) {
     const u32 member = word(rt, argument(ctx, 0) + 0x1FCu);
@@ -206,7 +197,6 @@ void func_089203D8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089192D8u, gt::game::st_089192D8::func_089192D8, gt::ReturnKind::Word);
 GT_DECOMP(0x0891A508u, gt::game::st_089192D8::func_0891A508, gt::ReturnKind::Word);
-GT_DECOMP(0x0891A660u, gt::game::st_089192D8::func_0891A660, gt::ReturnKind::Word);
 GT_DECOMP(0x0891C64Cu, gt::game::st_089192D8::func_0891C64C, gt::ReturnKind::Word);
 GT_DECOMP(0x0891C660u, gt::game::st_089192D8::func_0891C660, gt::ReturnKind::Word);
 GT_DECOMP(0x0891C67Cu, gt::game::st_089192D8::func_0891C67C, gt::ReturnKind::Word);

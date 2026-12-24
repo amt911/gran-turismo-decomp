@@ -34,25 +34,6 @@ void func_08AEED10(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C7AA08u, {word(rt, kGlobal + 0x4F0u), 1u});
 }
 
-// (this, count, value): 0x08AEEEF4(this, count, value), then the seven-argument command 0x08AEED10(this, 1, count, value, 0, 0, 0)
-// and 0x08AEEFD4(this, 1). v0 = the last call's result.
-void func_08AEEE50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08AEEEF4u, {self, count, value});
-    call(rt, ctx, 0x08AEED10u, {self, 1u, count, value, 0u, 0u, 0u});
-    call(rt, ctx, 0x08AEEFD4u, {self, 1u});
-}
-
-// (this, x, a, b, c, d): 0x08AEED10(this, 2, x, a, b, c, d), the command variant with the selector 2.
-void func_08AEEEB8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08AEED10u, {argument(ctx, 0), 2u, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3),
-                                argument(ctx, 4), argument(ctx, 5)});
-}
-
 // (self, source): reads two fixed-point (12-bit) lookups of source fields +4/+8 and +0xC, multiplies them by the table row at
 // 0x08CE09D0 indexed by source+0x24/+0x1C, optionally averages the two through 0x08AD9860, and writes the results to the
 // rows of 0x08D41AD0 for self+0x18 == 1 or 2 (with 0x08AEDB60 for 2); returns 2 for any other selector.
@@ -177,8 +158,6 @@ void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AEED10u, gt::game::st_08AEED10::func_08AEED10, gt::ReturnKind::Word);
-GT_DECOMP(0x08AEEE50u, gt::game::st_08AEED10::func_08AEEE50, gt::ReturnKind::Word);
-GT_DECOMP(0x08AEEEB8u, gt::game::st_08AEED10::func_08AEEEB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEF1D0u, gt::game::st_08AEED10::func_08AEF1D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEF874u, gt::game::st_08AEED10::func_08AEF874, gt::ReturnKind::Void);
 GT_DECOMP(0x08AF1124u, gt::game::st_08AEED10::func_08AF1124, gt::ReturnKind::Word);

@@ -127,6 +127,12 @@ void func_08C588CC(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(static_cast<s32>(value));
 }
 
+void func_08A2DFE4(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = 0x08CF0000u;
+    ctx.gpr[4] = word(rt, 0x08CF6648u);
+    gt::tail_call(ctx, 0x08B094ACu, {});
+}
+
 // The flag byte at +0x81, inverted.
 void func_08835150(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load8(ctx.gpr[4] + 0x81u) ^ 0x1u;
@@ -525,6 +531,7 @@ SHAPE1(0x08BF3BC0u, func_08BF3BC0, Word);
 SHAPE1(0x08BF7A78u, func_08BF7A78, Word);
 SHAPE1(0x08C58894u, func_08C58894, Word);
 SHAPE1(0x08C588CCu, func_08C588CC, Word);
+SHAPE1(0x08A2DFE4u, func_08A2DFE4, Word);
 SHAPE1(0x08835150u, func_08835150, Word);
 SHAPE1(0x088FE2E0u, func_088FE2E0, Word);
 SHAPE1(0x08BE4F44u, func_08BE4F44, Word);

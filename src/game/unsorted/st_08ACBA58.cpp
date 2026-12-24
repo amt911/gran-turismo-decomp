@@ -26,11 +26,6 @@ void func_08ACC44C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08ACC314u, {0u, 0xFFFFu});
 }
 
-// Tail call of 0x08ACC8F0 with the word a0 points to.
-void func_08ACC93C(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08ACC8F0u, {word(rt, argument(ctx, 0))});
-}
-
 // Record a0 + index (a1) * 236; if its byte +0x41D is clear, sets it, stores value (a2) at +0x3E0 and tail-calls
 // 0x08ACE96C(a0, record + 0x334, value, record). An already-set record returns v0 = index.
 void func_08ACE9DC(Runtime &rt, AllegrexContext &ctx) {
@@ -78,7 +73,6 @@ void func_08AD0230(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08ACBA58u, gt::game::st_08ACBA58::func_08ACBA58, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACC440u, gt::game::st_08ACBA58::func_08ACC440, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACC44Cu, gt::game::st_08ACBA58::func_08ACC44C, gt::ReturnKind::Word);
-GT_DECOMP(0x08ACC93Cu, gt::game::st_08ACBA58::func_08ACC93C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACE9DCu, gt::game::st_08ACBA58::func_08ACE9DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACF2BCu, gt::game::st_08ACBA58::func_08ACF2BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACF2C8u, gt::game::st_08ACBA58::func_08ACF2C8, gt::ReturnKind::Word);

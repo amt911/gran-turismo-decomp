@@ -218,17 +218,6 @@ void func_0889E534(Runtime &rt, AllegrexContext &ctx) {
     for (u32 i = 4u; i != 0u; --i) destroy(blended + 0x18u + (i - 1u) * 0x1Cu);
 }
 
-// Constructor: (self, first, source_a, source_b, option, skip_last_step). Keeps two shared pointers from each source and a
-// new 0x3C-byte object at self+0x24, then starts self+0x30.
-void func_0889F010(Runtime &rt, AllegrexContext &ctx) {
-    construct_holder_031(rt, ctx);
-}
-
-// Constructor: (self, first, source_a, source_b, option, skip_last_step). Same code as 0x0889F010.
-void func_0889F1DC(Runtime &rt, AllegrexContext &ctx) {
-    construct_holder_031(rt, ctx);
-}
-
 // Interpolates entry `index` of the two tables of self (+8 and +0xC) with the weights self+0x10 / +0x14 into the two outputs;
 // when the entries' type bytes differ, the second table's values are copied instead. Returns that type byte.
 void func_088A045C(Runtime &rt, AllegrexContext &ctx) {
@@ -300,7 +289,5 @@ GT_DECOMP(0x0889B4A8u, gt::game::st_0889B4A8::func_0889B4A8, gt::ReturnKind::Wor
 GT_DECOMP(0x0889D738u, gt::game::st_0889B4A8::func_0889D738, gt::ReturnKind::Word);
 GT_DECOMP(0x0889DA58u, gt::game::st_0889B4A8::func_0889DA58, gt::ReturnKind::Word);
 GT_DECOMP(0x0889E534u, gt::game::st_0889B4A8::func_0889E534, gt::ReturnKind::Word);
-GT_DECOMP(0x0889F010u, gt::game::st_0889B4A8::func_0889F010, gt::ReturnKind::Word);
-GT_DECOMP(0x0889F1DCu, gt::game::st_0889B4A8::func_0889F1DC, gt::ReturnKind::Word);
 GT_DECOMP(0x088A045Cu, gt::game::st_0889B4A8::func_088A045C, gt::ReturnKind::Word);
 GT_DECOMP(0x088A1BC8u, gt::game::st_0889B4A8::func_088A1BC8, gt::ReturnKind::Word);

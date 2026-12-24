@@ -55,19 +55,6 @@ void func_08B19F60(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Runs 0x08B34888 on the object, sets its byte at +0x2C, then runs 0x08B34CA0 and 0x08B34B24 on it.
-void func_08B19FB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B34888u, {object});
-        put8(rt, object + 0x2Cu, 1u);
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B34CA0u, {object});
-    }
-    tail_call(ctx, 0x08B34B24u, {object});
-}
-
 // Runs the handler at object+0x18, when set, with the word at +0x1C; then 0x08B19FEC on object+0x10.
 void func_08B19FF4(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -109,20 +96,6 @@ void func_08B1BC98(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08B1AFB8u, {member});
     }
     tail_call(ctx, 0x08B1AFF4u, {member, argument(ctx, 1), 0x411Au, 0u});
-}
-
-// Under the object's own lock: updates three members and adds 1 to the float counter at +0x90.
-void func_08B1BCFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {object});
-        call(rt, ctx, 0x08B1B1E4u, {object + 0x98u});
-        call(rt, ctx, 0x08B1BC20u, {object + 0x78u});
-        call(rt, ctx, 0x08B1BB44u, {object + 0x28u});
-        put_float(rt, object + 0x90u, float_at(rt, object + 0x90u) + 1.0f);
-    }
-    tail_call(ctx, guest::heap_unlock, {object});
 }
 
 // Teardown with vtable 0x08CD9340: 0x08B1C68C(object, a1, -1, -1), 0x08B34DA0 on object+4, then 0x08B64654 on the object.
@@ -205,11 +178,9 @@ void func_08B1CF70(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08B18C78u, gt::game::st_08B18C78::func_08B18C78, gt::ReturnKind::Word);
 GT_DECOMP(0x08B194E0u, gt::game::st_08B18C78::func_08B194E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B19F60u, gt::game::st_08B18C78::func_08B19F60, gt::ReturnKind::Word);
-GT_DECOMP(0x08B19FB0u, gt::game::st_08B18C78::func_08B19FB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B19FF4u, gt::game::st_08B18C78::func_08B19FF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1AB08u, gt::game::st_08B18C78::func_08B1AB08, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1BC98u, gt::game::st_08B18C78::func_08B1BC98, gt::ReturnKind::Word);
-GT_DECOMP(0x08B1BCFCu, gt::game::st_08B18C78::func_08B1BCFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1C764u, gt::game::st_08B18C78::func_08B1C764, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1C7E4u, gt::game::st_08B18C78::func_08B1C7E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1CA60u, gt::game::st_08B18C78::func_08B1CA60, gt::ReturnKind::Word);

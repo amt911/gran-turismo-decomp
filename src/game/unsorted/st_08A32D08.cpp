@@ -26,25 +26,6 @@ void func_08A332C4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A33274u, {1u, 0xFFFFu});
 }
 
-// For the target holder (a0): 0x08A33604 builds a temporary from a1; the 64-bit answer of 0x08B1B668 for its object becomes, through
-// 0x08A83160, a new value that the target takes.
-void func_08A33BD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 value = frame.at(0x0u);
-    const u32 temporary = frame.at(0x4u);
-    call(rt, ctx, 0x08A33604u, {temporary, source});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CACCECu});
-    const u64 answer = call_wide(rt, ctx, 0x08B1B668u, {object + 0x14u});
-    // a1 is passed on as the destructor left it.
-    const u32 leftover = call_full(rt, ctx, guest::holder_destroy, {temporary}).a1;
-    call(rt, ctx, 0x08A83160u, {value, leftover, static_cast<u32>(answer), static_cast<u32>(answer >> 32)});
-    if (target != value) call(rt, ctx, guest::holder_reset, {target, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
-}
-
 // Forwards the word at 0x08CF66BC to 0x08A33D28.
 void func_08A33FA0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -110,7 +91,6 @@ void func_08A34E98(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A32D08u, gt::game::st_08A32D08::func_08A32D08, gt::ReturnKind::Word);
 GT_DECOMP(0x08A331D4u, gt::game::st_08A32D08::func_08A331D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A332C4u, gt::game::st_08A32D08::func_08A332C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A33BD4u, gt::game::st_08A32D08::func_08A33BD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A33FA0u, gt::game::st_08A32D08::func_08A33FA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3412Cu, gt::game::st_08A32D08::func_08A3412C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A34198u, gt::game::st_08A32D08::func_08A34198, gt::ReturnKind::Word);

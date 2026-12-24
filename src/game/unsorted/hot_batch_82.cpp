@@ -430,6 +430,21 @@ void func_08C338D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = node + 0x14u;
 }
 
+// func_08C33F44(out, a1, source): source[0] must be set (none: func_08A5BB7C(D_08CB30B8)); its virtual slot 3 fills the frame string (&temp, object), func_08C33F1C(a1, &temp) consumes it
+// and the temporary string is released. v0 as the last call leaves it.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null source object (func_08A5BB7C(D_08CB30B8) first), the shared empty temporary string and a release that frees it (func_08B8542C).
+void func_08C33F44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t second = ctx.gpr[5], source = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t temp = frame.at(4u);
+    const std::uint32_t object = word(rt, source);
+    ctx.gpr[4] = 0x08CB30B8u;
+    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
+    (void)call_keep(rt, ctx, word(rt, word(rt, object) + 0xCu), {temp, object});
+    (void)call_keep(rt, ctx, 0x08C33F1Cu, {second, temp});
+    release_string(rt, ctx, word(rt, temp), frame.at(0u));
+}
+
 // func_08C218D0(this, object): func_08A76AA0(&a); the owner func_08A61624(object) and func_08A7DBB0(owner, &a, this + 8), func_08A76AB4(&b, D_08CF6ED8) prepare a second holder b; when
 // func_08A7C28C(&b, &a) answers non-zero func_08A7E99C(owner, &b, this + 0x14, this + 0x18) runs; the destructors func_08A5B9EC(&b) / func_08A5B9EC(&a) end it.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08A7C28C answering 0 (func_08A7E99C skipped).
@@ -594,6 +609,23 @@ void func_08C40EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
+// func_08C34520(target, a1, source): source[0] must be set (none: func_08A5BB7C(D_08CB30B8)); its virtual slot 0x3C fills the frame holder b (&b, object); func_08A76ABC(&a, &b) copies it,
+// func_08C34248(a1, &a) consumes it and the holders are destroyed (func_08A5B9EC(&a), func_08A5B9EC(&b)).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null source object (func_08A5BB7C(D_08CB30B8) first).
+void func_08C34520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t second = ctx.gpr[5], source = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t copy = frame.at(0u), holder = frame.at(4u);
+    const std::uint32_t object = word(rt, source);
+    ctx.gpr[4] = 0x08CB30B8u;
+    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
+    (void)call_keep(rt, ctx, word(rt, word(rt, object) + 0xF0u), {holder, object});
+    (void)call_keep(rt, ctx, 0x08A76ABCu, {copy, holder});
+    (void)call_keep(rt, ctx, 0x08C34248u, {second, copy});
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {copy});
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder});
+}
+
 // func_08BE6098(target, a1, a2, a3): a holder on the frame (func_08A69B3C), a 0x1C-byte object from func_08A5BC20(0x1C, 4) built by func_08A725A0(object, &holder) gets the vtable D_08CCD5D8,
 // object[5] = a2 and object[6] = a3; the holder is destroyed (func_08A69D68), the object goes into a smart pointer (func_08A5D414(&p, &object)), func_08A7C5C8(target, &p) takes it and
 // func_08A5B9EC(&p) ends.
@@ -679,6 +711,7 @@ HOT82(0x08C297C8u, func_08C297C8, Word);
 HOT82(0x08B2432Cu, func_08B2432C, Word);
 HOT82(0x08C1BE44u, func_08C1BE44, Word);
 HOT82(0x08C338D4u, func_08C338D4, Word);
+HOT82(0x08C33F44u, func_08C33F44, Word);
 HOT82(0x08C218D0u, func_08C218D0, Word);
 // Not registered (no compared case changed memory (the erased range was empty or moved onto itself), so the gate cannot see its stores): HOT82(0x08C15E8Cu, func_08C15E8C, Word);
 HOT82(0x08B89CD4u, func_08B89CD4, Word);
@@ -695,5 +728,6 @@ HOT82(0x08B86F3Cu, func_08B86F3C, Word);
 HOT82(0x08B882FCu, func_08B882FC, Word);
 HOT82(0x08C25CCCu, func_08C25CCC, Word);
 HOT82(0x08C40EBCu, func_08C40EBC, Word);
+HOT82(0x08C34520u, func_08C34520, Word);
 HOT82(0x08BE6098u, func_08BE6098, Word);
 HOT82(0x08C1CFD0u, func_08C1CFD0, DoubleWord);

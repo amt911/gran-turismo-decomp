@@ -297,6 +297,40 @@ void func_08ACDC00(Runtime &rt, AllegrexContext &ctx) {
 // 0x088D390C(answer's word at +0x61C, object, object + 0xC, 6, f12 = it, f13 = 0), 0x088FD9D0(answer) stores the word
 // at +0x1C and the byte 1 at +0x20. v0 = the object.
 
+// 0x08AF8500 (a0 = the object, a1 = the index, t0 = the mode): the table at 0x08D4725C / 0x08D47260 bounds the index
+// (below the count it returns the `lui`'s leftover 0x08D40000, above the last index 1); the entry is the object's
+// word at +0x38 plus 48 bytes per index. Mode 1 with bit 9 of the entry set returns 1, mode 2 without it returns 2;
+// every other case ends in a tail call of 0x08AF84B0(entry, 0, object's word at +0x94).
+void func_08AF8500(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    const u32 mode = ctx.gpr[8];
+    const u32 table = 0x08D4725Cu;
+    const u32 count = word(rt, table);
+    ctx.gpr[2] = 0x08D40000u;
+    if (static_cast<s32>(index) < static_cast<s32>(count)) return;
+    if (static_cast<s32>(word(rt, table + 4u)) < static_cast<s32>(index)) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    const u32 entry = word(rt, self + 0x38u) + index * 48u;
+    const u32 bit = (word(rt, entry) >> 9) & 1u;
+    ctx.gpr[2] = entry;
+    if (mode == 1u) {
+        if (bit != 0u) {
+            ctx.gpr[2] = 1u;
+            return;
+        }
+    } else if (mode == 2u) {
+        if (bit == 0u) {
+            ctx.gpr[2] = 2u;
+            return;
+        }
+    }
+    ctx.gpr[2] = mode == 0u ? entry : (mode == 1u ? 1u : 2u);
+    tail_call(ctx, 0x08AF84B0u, {entry, 0u, word(rt, self + 0x94u)});
+}
+
 // 0x08B75EDC (a0 = a selector byte, a1 = the object): the low byte 0xFF returns 0; the four high bits pick: 0x20 the
 // word at +4, 0x30 the word at +8, 0x50 zero, 0x00/0x10 zero. 0x40, 0x60 and 0x70 run 0x08B77B04(selector, object)
 // twice (the first's branch is always taken) and then return the word at +8.
@@ -540,6 +574,7 @@ MAIN10(0x089B3F78u, func_089B3F78, Word);
 MAIN10(0x089D02B8u, func_089D02B8, Word);
 MAIN10(0x08ABFFA0u, func_08ABFFA0, Word);
 MAIN10(0x08ACDC00u, func_08ACDC00, Word);
+MAIN10(0x08AF8500u, func_08AF8500, Word);
 MAIN10(0x08B75EDCu, func_08B75EDC, Word);
 MAIN10(0x08BE642Cu, func_08BE642C, Word);
 MAIN10(0x08C2045Cu, func_08C2045C, Word);

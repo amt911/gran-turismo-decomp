@@ -110,63 +110,6 @@ void func_08B2F550(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Lists the keys of the source of object a0 into the 0x98-byte records at a1 (at most a2); a3 asks for names, t0 drops keys
-// missing from the object's 16-entry table. Returns the number of records, or -1 on failure or when the limit is reached.
-void func_08B2FC48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 records = argument(ctx, 1);
-    const u32 limit = argument(ctx, 2);
-    const u32 wants_names = argument(ctx, 3) & 0xFFu;
-    const u32 only_known = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x180u);
-    const u32 source = word(rt, self + 0xCu);
-    if (signed_of(source) < 0) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 list = frame.at(0x84u);
-    put(rt, frame.at(0u), 0xC0u);
-    if (signed_of(call(rt, ctx, 0x08C7AEA0u, {source, frame.at(0u), list})) < 0 || limit == 0u) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    u32 index = 0u;
-    for (u32 node = list; node != 0u; node = word(rt, node)) {
-        if (index == limit) {
-            give(ctx, 0xFFFFFFFFu);
-            return;
-        }
-        const u32 record = records + index * 0x98u;
-        const u32 key = node + 4u;
-        call(rt, ctx, guest::memset, {record, 0u, 0x98u});
-        put(rt, record, unaligned_word(rt, key));
-        put8(rt, record + 4u, u8_at(rt, key + 4u));
-        const u32 last_key_byte = u8_at(rt, key + 5u);
-        put(rt, record + 8u, 0xFFFFFFFFu);
-        put8(rt, record + 5u, last_key_byte);
-        const u32 key_high = word(rt, record + 4u);
-        const u32 key_low = word(rt, record);
-        for (u32 slot = 0u; slot != 16u; ++slot) {
-            const u32 row = self + slot * 0x98u;
-            if (word(rt, row + 0x928u) == key_low && word(rt, row + 0x92Cu) == key_high) {
-                put(rt, record + 8u, word(rt, row + 0x930u));
-                break;
-            }
-        }
-        if (only_known != 0u && word(rt, record + 8u) == 0xFFFFFFFFu) continue;
-        if (call(rt, ctx, guest::memcmp, {key, self + 0xA0u, 6u}) == 0u) put8(rt, record + 0x90u, 1u);
-        if (wants_names != 0u) {
-            if (u8_at(rt, record + 0x90u) != 0u) {
-                call(rt, ctx, 0x08B7C830u, {record + 0x10u, self + 0x1Cu, 0x80u});
-            } else if (signed_of(call(rt, ctx, 0x08C7AF00u, {key, frame.at(4u)})) >= 0) {
-                call(rt, ctx, 0x08B7C830u, {record + 0x10u, frame.at(4u), 0x80u});
-            }
-        }
-        ++index;
-    }
-    give(ctx, index);
-}
-
 // Destructor of the object in a0: clears the global at 0x08D69160, releases the block at +0x964C under the heap lock and
 // ends in 0x08B28DC4 on the member at +0x8FC.
 void func_08B2FEB4(Runtime &rt, AllegrexContext &ctx) {
@@ -182,109 +125,6 @@ void func_08B2FEB4(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, guest::heap_unlock, {heap});
     }
     tail_call(ctx, 0x08B28DC4u, {self + 0x8FCu});
-}
-
-// Under the lock at +0x8FC, opens on the object (a0) the resource described by the configuration block in a1 (its kind at +0
-// is 0, 1 or 2) and starts it. Returns 1 when 0x08B2F550 accepted the count at config+8, else 0.
-void func_08B30284(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 config = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 lock = self + 0x8FCu;
-    call(rt, ctx, guest::heap_lock, {lock});
-    const u32 loaded = [&]() -> u32 {
-        if (s32_at(rt, self + 0xCu) >= 0) {
-            call(rt, ctx, 0x08B301C4u, {self});
-            if (s32_at(rt, self + 0xCu) >= 0) return 0u;
-        }
-        if (u8_at(rt, self + 4u) == 0u) {
-            const u32 size = word(rt, config + 0x24u) + word(rt, config + 0x10u);
-            if (call(rt, ctx, 0x08B30000u, {self, size}) == 0u) return 0u;
-        }
-        call(rt, ctx, 0x08B2F44Cu, {self});
-        const u32 kind = word(rt, config);
-        u32 mode = 0u;
-        u32 handler = 0u;
-        if (kind == 1u) {
-            mode = 1u;
-            handler = 0x08B315F4u;
-            put8(rt, self + 5u, 1u);
-        } else if (kind == 2u) {
-            put8(rt, self + 5u, 1u);
-            handler = 0x08B30DA0u;
-            mode = 3u;
-        } else if (kind == 0u) {
-            handler = 0x08B30F78u;
-            mode = 2u;
-            put8(rt, self + 5u, 0u);
-        } else {
-            return 0u;
-        }
-        put(rt, frame.at(0u), handler);
-        const u32 handle = call(rt, ctx, 0x08C7AEA8u,
-                                {mode, word(rt, config + 4u), u16_at(rt, config + 0xCu), word(rt, config + 0x10u),
-                                 word(rt, config + 0x14u), word(rt, config + 0x18u), word(rt, config + 0x1Cu),
-                                 word(rt, config + 0x20u)});
-        if (signed_of(handle) < 0) return 0u;
-        s32 first = s32_at(rt, config + 0x2Cu);
-        s32 second = s32_at(rt, config + 0x34u);
-        const u32 first_was_low = first < 0xC00 ? 1u : 0u;
-        if (first_was_low != 0u) first = signed_of(static_cast<u32>(first) + 0xC00u);
-        if (second == 0) second = 0xC00;
-        const u64 base = call_wide(rt, ctx, 0x08B2E05Cu, {first_was_low});
-        const u32 bytes = word(rt, config + 0x44u) * 1000u;
-        put(rt, self + 0xCu, handle);
-        const u32 base_low = static_cast<u32>(base);
-        const u32 end_low = base_low + bytes;
-        const u32 bytes_sign = static_cast<u32>(signed_of(bytes) >> 31);
-        const u32 carry = end_low < base_low ? 1u : 0u;
-        const u32 end_high = static_cast<u32>(base >> 32) + bytes_sign + carry;
-        put(rt, self + 0x12B0u, end_low);
-        put(rt, self + 0x12B4u, end_high);
-        const u32 previous = call(rt, ctx, 0x08B2E0B0u, {bytes, bytes_sign, end_low, end_high, carry});
-        const u32 heap = call(rt, ctx, 0x08B35214u);
-        call(rt, ctx, guest::heap_lock, {heap});
-        const u32 high_fields = self + 0x10000u;
-        const u32 old_block = word(rt, high_fields - 0x69B4u);
-        put(rt, frame.at(0x10u), 0u);
-        call(rt, ctx, 0x08C7A950u, {old_block, frame.at(0x10u)});
-        call(rt, ctx, 0x08B2F1B4u, {self + 0x964Cu});
-        const u32 started = call(rt, ctx, 0x08C7AE98u,
-                                 {word(rt, self + 0xCu), word(rt, config + 0x28u), static_cast<u32>(first),
-                                  word(rt, config + 0x30u), static_cast<u32>(second), word(rt, config + 0x38u),
-                                  word(rt, config + 0x3Cu)});
-        if (signed_of(started) < 0) {
-            const u32 block = call(rt, ctx, 0x08B2F17Cu, {0x4C00u, 0u});
-            put(rt, high_fields - 0x69B4u, block);
-        } else {
-            call(rt, ctx, 0x08B35220u, {word(rt, frame.at(0x10u)), 0x4C00u});
-        }
-        call(rt, ctx, guest::heap_unlock, {heap});
-        call(rt, ctx, 0x08B2E0A4u, {previous});
-        if (signed_of(started) >= 0) {
-            if (word(rt, config) == 1u) {
-                const u32 key_low = word(rt, self + 0xA0u);
-                const u32 key_high = word(rt, self + 0xA4u);
-                put(rt, self + 0x12A8u, 0u);
-                put(rt, self + 0x928u, key_low);
-                put(rt, self + 0x92Cu, key_high);
-                put(rt, self + 0x930u, 0u);
-            } else {
-                put(rt, self + 0x12A8u, 0xFFFFFFFFu);
-            }
-            if (call(rt, ctx, 0x08B2F550u, {self, word(rt, config + 8u)}) != 0u) {
-                put8(rt, self + 7u, u8_at(rt, config + 0x40u));
-                put(rt, self + 0x10u, word(rt, config + 4u));
-                give(ctx, 1u);
-                if (word(rt, config) == 1u) call(rt, ctx, 0x08B2F690u, {self});
-                return 1u;
-            }
-        }
-        call(rt, ctx, 0x08B30110u, {self});
-        return 0u;
-    }();
-    call(rt, ctx, guest::heap_unlock, {lock});
-    give(ctx, loaded);
 }
 
 // Passes the value at +0 of the object to 0x08C7A938 when it is positive, then clears it.
@@ -379,9 +219,7 @@ GT_DECOMP(0x08B2F1B4u, gt::game::st_08B2F1B4::func_08B2F1B4, gt::ReturnKind::Wor
 GT_DECOMP(0x08B2F31Cu, gt::game::st_08B2F1B4::func_08B2F31C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2F468u, gt::game::st_08B2F1B4::func_08B2F468, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2F550u, gt::game::st_08B2F1B4::func_08B2F550, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2FC48u, gt::game::st_08B2F1B4::func_08B2FC48, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2FEB4u, gt::game::st_08B2F1B4::func_08B2FEB4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B30284u, gt::game::st_08B2F1B4::func_08B30284, gt::ReturnKind::Word);
 GT_DECOMP(0x08B31918u, gt::game::st_08B2F1B4::func_08B31918, gt::ReturnKind::Word);
 GT_DECOMP(0x08B31B3Cu, gt::game::st_08B2F1B4::func_08B31B3C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B31E80u, gt::game::st_08B2F1B4::func_08B31E80, gt::ReturnKind::Word);

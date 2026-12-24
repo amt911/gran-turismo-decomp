@@ -225,28 +225,6 @@ void func_08C78514(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C54CFCu, {target, flags});
 }
 
-// Copies the object described by source into self: primary at source+0 points at the vtable, its sub-object at +0xC
-// goes through 0x08C786B4(self + 8, sub); then the secondary at source+4 and its word at source+8 fill self. v0 = secondary.
-void func_08C7978C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{17u, 4u}, {16u, 0u}, {31u, 8u}});
-    const u32 primary = word(rt, source);
-    const u32 source_sub = word(rt, source + 0xCu);
-    const u32 primary_displacement = word(rt, primary - 0xCu);
-    put(rt, self, primary);
-    put(rt, self + primary_displacement, source_sub);
-    call(rt, ctx, 0x08C786B4u, {self + 8u, source_sub});
-    const u32 secondary = word(rt, source + 4u);
-    const u32 last = word(rt, source + 8u);
-    const u32 displacement = word(rt, secondary - 0xCu);
-    put(rt, self, secondary);
-    put(rt, self + displacement, last);
-    put(rt, self + 4u, 0u);
-    give(ctx, secondary);
-}
-
 } // namespace st_08C75FF8
 } // namespace gt::game
 
@@ -259,4 +237,3 @@ GT_DECOMP(0x08C766B4u, gt::game::st_08C75FF8::func_08C766B4, gt::ReturnKind::Wor
 GT_DECOMP(0x08C76AFCu, gt::game::st_08C75FF8::func_08C76AFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C773A4u, gt::game::st_08C75FF8::func_08C773A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C78514u, gt::game::st_08C75FF8::func_08C78514, gt::ReturnKind::Word);
-GT_DECOMP(0x08C7978Cu, gt::game::st_08C75FF8::func_08C7978C, gt::ReturnKind::Word);

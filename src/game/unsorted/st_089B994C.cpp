@@ -203,24 +203,6 @@ void func_089BF5D0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3457Cu, {base});
 }
 
-// // a0 = self: calls 0x089E0288(self), locks self+0x2B0 (0x08B344E0); when self+0x264 is zero, moves the record
-// at self+0x22C to the stack (0x089C5680), updates self+0x264 via 0x08A5BAD8 when it is not the temporary,
-// releases the temporary (0x08A5B9EC); then unlocks self+0x2B0 (0x08B3457C).
-void func_089BFB70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 base = self + 0x2B0u;
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x089E0288u, {self});
-    call(rt, ctx, 0x08B344E0u, {base});
-    if (word(rt, self + 0x264u) == 0u) {
-        call(rt, ctx, 0x089C5680u, {frame.at(0u), self + 0x22Cu});
-        const u32 slot = self + 0x264u;
-        if (slot != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-    call(rt, ctx, 0x08B3457Cu, {base});
-}
-
 } // namespace st_089B994C
 } // namespace gt::game
 
@@ -235,4 +217,3 @@ GT_DECOMP(0x089BF170u, gt::game::st_089B994C::func_089BF170, gt::ReturnKind::Wor
 GT_DECOMP(0x089BF39Cu, gt::game::st_089B994C::func_089BF39C, gt::ReturnKind::Word);
 GT_DECOMP(0x089BF568u, gt::game::st_089B994C::func_089BF568, gt::ReturnKind::Word);
 GT_DECOMP(0x089BF5D0u, gt::game::st_089B994C::func_089BF5D0, gt::ReturnKind::Word);
-GT_DECOMP(0x089BFB70u, gt::game::st_089B994C::func_089BFB70, gt::ReturnKind::Word);

@@ -74,61 +74,6 @@ void func_08BD7388(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object, 0x08CC3000u);
 }
 
-// a0 = self. Calls 0x08909D98(self[+0xC]) and 0x08BBD3B4(self[+0x10], self[+0xC]), then tail-calls
-// 0x08BBEA18(self[+0x10] + 0x98, self).
-void func_08BD96E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 item = word(rt, self + 0xCu);
-        call(rt, ctx, 0x08909D98u, {item});
-        call(rt, ctx, 0x08BBD3B4u, {word(rt, self + 0x10u), item});
-    }
-    tail_call(ctx, 0x08BBEA18u, {word(rt, self + 0x10u) + 0x98u, self});
-}
-
-// Copies the 0x1C-byte records of [from, end) to the array at dest: the word at +0, and two vectors of 2-byte elements (+4 / +0x10)
-// copied into new blocks, with their block ends at +8 and +0x14. Returns the dest cursor after the last record.
-void func_08BDE70C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 from = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    u32 destination = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    for (u32 source = from; source != end; source += 0x1Cu, destination += 0x1Cu) {
-        if (destination != 0u) {
-            put(rt, destination, word(rt, source));
-            const s32 first_span = signed_of(word(rt, source + 8u) - word(rt, source + 4u));
-            const u32 first_count = static_cast<u32>(first_span >> 1);
-            put(rt, destination + 4u, 0u);
-            put(rt, destination + 8u, 0u);
-            put(rt, destination + 0xCu, 0u);
-            u32 first_block = 0u;
-            if (first_count != 0u) first_block = call(rt, ctx, guest::malloc, {first_count * 2u});
-            put(rt, destination + 8u, first_block);
-            put(rt, destination + 4u, first_block);
-            put(rt, destination + 0xCu, first_block + first_count * 2u);
-            const u32 first_end = call(rt, ctx, 0x08BDD8D8u,
-                                       {word(rt, source + 4u), word(rt, source + 8u), first_block, frame.at(1u)});
-            put(rt, destination + 8u, first_end);
-
-            const s32 second_span = signed_of(word(rt, source + 0x14u) - word(rt, source + 0x10u));
-            const u32 second_count = static_cast<u32>(second_span >> 1);
-            put(rt, destination + 0x10u, 0u);
-            put(rt, destination + 0x14u, 0u);
-            put(rt, destination + 0x18u, 0u);
-            u32 second_block = 0u;
-            if (second_count != 0u) second_block = call(rt, ctx, guest::malloc, {second_count * 2u});
-            put(rt, destination + 0x14u, second_block);
-            put(rt, destination + 0x10u, second_block);
-            put(rt, destination + 0x18u, second_block + second_count * 2u);
-            const u32 second_end = call(rt, ctx, 0x08BDD910u,
-                                        {word(rt, source + 0x10u), word(rt, source + 0x14u), second_block, frame.at(0u)});
-            put(rt, destination + 0x14u, second_end);
-        }
-    }
-    give(ctx, destination);
-}
-
 // dest = a0, count = a1, source = a2: copies the 0x10-byte record at source into `count` consecutive records from dest
 // (a zero dest skips its record). v0 is 0xB6DB0000 when a count is given and no record is copied, else the last copy's result.
 void func_08BDF14C(Runtime &rt, AllegrexContext &ctx) {
@@ -308,8 +253,6 @@ void func_08BE4120(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08BD6718u, gt::game::st_08BD6718::func_08BD6718, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD7388u, gt::game::st_08BD6718::func_08BD7388, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD96E0u, gt::game::st_08BD6718::func_08BD96E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDE70Cu, gt::game::st_08BD6718::func_08BDE70C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDF14Cu, gt::game::st_08BD6718::func_08BDF14C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDF244u, gt::game::st_08BD6718::func_08BDF244, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDF33Cu, gt::game::st_08BD6718::func_08BDF33C, gt::ReturnKind::Word);

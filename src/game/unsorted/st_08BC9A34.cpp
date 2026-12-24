@@ -161,26 +161,6 @@ void func_08BCBDF4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// Calls 0x08961928 with a copy of the shared pair pointed to by t1 (a0-a3 and t0 are passed on, reordered), holding a
-// reference for the duration of the call.
-void func_08BCF9E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    const u32 fourth = argument(ctx, 3);
-    const u32 fifth = argument(ctx, 4);
-    const u32 pair = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = word(rt, pair + 4u);
-    const u32 value = word(rt, pair);
-    put(rt, frame.at(4u), block);
-    put(rt, frame.at(0u), value);
-    give(ctx, value);
-    retain_block(rt, ctx, block);
-    call(rt, ctx, 0x08961928u, {second, third, 0x088FEFC0u, first, fourth, fifth, frame.at(0u)});
-    release_block(rt, ctx, word(rt, frame.at(4u)));
-}
-
 // Builds a shared 0xA4-byte object with two strings copied from a2 and a3 and returns out, which receives
 // {object, control block}. a0 = out, a1 = word for +0x38, t0 = pointer to the holder.
 void func_08BD25E4(Runtime &rt, AllegrexContext &ctx) {
@@ -245,7 +225,6 @@ void func_08BD3F30(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08BC9A34u, gt::game::st_08BC9A34::func_08BC9A34, gt::ReturnKind::Word);
 GT_DECOMP(0x08BCBDF4u, gt::game::st_08BC9A34::func_08BCBDF4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BCF9E4u, gt::game::st_08BC9A34::func_08BCF9E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD25E4u, gt::game::st_08BC9A34::func_08BD25E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD3650u, gt::game::st_08BC9A34::func_08BD3650, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD3F30u, gt::game::st_08BC9A34::func_08BD3F30, gt::ReturnKind::Word);

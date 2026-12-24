@@ -153,39 +153,6 @@ void func_089BEA08(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089BE978u, {0x1u, 0xFFFFu});
 }
 
-// a0 = output string, a1 = source object, a2 = count, a3 = pointer to the held object: with a positive count the held
-// object's virtual +0x3C is stored as a flag byte at +0x260 of the object 0x089BEE4C looks up (asserted non-null); with
-// a count of at most 0 that flag goes into the output through 0x08A85B1C. v0 = the last release.
-void func_089C0538(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const s32 count = static_cast<s32>(argument(ctx, 2));
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    if (count > 0) {
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5E6Cu});
-        const u32 result = call_pointer(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object});
-        const u32 flag = result != 0u ? 1u : 0u;
-        call(rt, ctx, 0x089BEE4Cu, {frame.at(8u), source});
-        const u32 looked_up = word(rt, frame.at(8u));
-        if (looked_up == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5EB4u});
-        put8(rt, looked_up + 0x260u, flag);
-        call(rt, ctx, guest::holder_destroy, {frame.at(8u)});
-        return;
-    }
-    call(rt, ctx, 0x089BEE4Cu, {frame.at(0u), source});
-    const u32 looked_up = word(rt, frame.at(0u));
-    if (looked_up == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5EB4u});
-    const u32 flag = u8_at(rt, looked_up + 0x260u);
-    const u32 text = frame.at(4u);
-    call(rt, ctx, guest::new_integer_object, {text, flag != 0u ? 1u : 0u});
-    const u32 text_word = word(rt, text);
-    if (out != text) call(rt, ctx, guest::holder_reset, {out, text_word});
-    call(rt, ctx, guest::holder_destroy, {text});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // Tail call 0x089C09AC(word at 0x08CF4D74), with v0 = 0x08CF0000.
 void func_089C0D9C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -202,5 +169,4 @@ GT_DECOMP(0x089BC7E4u, gt::game::st_089BA6B0::func_089BC7E4, gt::ReturnKind::Wor
 GT_DECOMP(0x089BE7E4u, gt::game::st_089BA6B0::func_089BE7E4, gt::ReturnKind::Word);
 GT_DECOMP(0x089BE874u, gt::game::st_089BA6B0::func_089BE874, gt::ReturnKind::Word);
 GT_DECOMP(0x089BEA08u, gt::game::st_089BA6B0::func_089BEA08, gt::ReturnKind::Word);
-GT_DECOMP(0x089C0538u, gt::game::st_089BA6B0::func_089C0538, gt::ReturnKind::Word);
 GT_DECOMP(0x089C0D9Cu, gt::game::st_089BA6B0::func_089C0D9C, gt::ReturnKind::Word);

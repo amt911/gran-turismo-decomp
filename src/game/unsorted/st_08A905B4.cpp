@@ -120,32 +120,6 @@ void func_08A94448(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A94338u, {word(rt, 0x08CFF648u)});
 }
 
-// Copy assignment: self takes a fresh aligned copy of other's buffer (data +0x14, size +0x18/+0x1C, alignment +0x20).
-// Returns self; nothing is done when both are the same object.
-void func_08A94758(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 other = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (self != other) {
-        call(rt, ctx, 0x08A781D4u, {self, other});
-        const u32 old_data = word(rt, self + 0x14u);
-        if (old_data != 0u) call(rt, ctx, guest::free, {old_data});
-        const u32 size = word(rt, other + 0x1Cu);
-        const u32 alignment = word(rt, other + 0x20u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, size);
-        put(rt, self + 0x1Cu, size);
-        put(rt, self + 0x20u, alignment);
-        if (size != 0u) {
-            const u32 data = call(rt, ctx, guest::memalign, {alignment, size});
-            put(rt, self + 0x14u, data);
-            const u32 source = word(rt, other + 0x14u);
-            if (source != 0u) call(rt, ctx, guest::memcpy, {data, source, word(rt, other + 0x1Cu)});
-        }
-    }
-    give(ctx, self);
-}
-
 // Calls 0x08A94AC8 with (1, 0xFFFF).
 void func_08A94B18(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A94AC8u, {1u, 0xFFFFu});
@@ -181,7 +155,6 @@ GT_DECOMP(0x08A92588u, gt::game::st_08A905B4::func_08A92588, gt::ReturnKind::Wor
 GT_DECOMP(0x08A92F54u, gt::game::st_08A905B4::func_08A92F54, gt::ReturnKind::Word);
 GT_DECOMP(0x08A936F8u, gt::game::st_08A905B4::func_08A936F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A94448u, gt::game::st_08A905B4::func_08A94448, gt::ReturnKind::Word);
-GT_DECOMP(0x08A94758u, gt::game::st_08A905B4::func_08A94758, gt::ReturnKind::Word);
 GT_DECOMP(0x08A94B18u, gt::game::st_08A905B4::func_08A94B18, gt::ReturnKind::Word);
 GT_DECOMP(0x08A95680u, gt::game::st_08A905B4::func_08A95680, gt::ReturnKind::Word);
 GT_DECOMP(0x08A95A1Cu, gt::game::st_08A905B4::func_08A95A1C, gt::ReturnKind::Word);

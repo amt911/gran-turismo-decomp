@@ -83,25 +83,6 @@ void func_08A26D30(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0x30u, 0u);
 }
 
-// Runs the callback at object+0x30 (if any), then under the object's lock records its answer at +0x2D, arms the
-// time at +0x34 when the answer is nonzero and marks +0x2C.
-void func_08A2703C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 callback = word(rt, object + 0x30u);
-        give(ctx, callback);
-        u32 answer = 0u;
-        if (callback != 0u) answer = call_pointer(rt, ctx, callback, {object, argument(ctx, 1)});
-        call(rt, ctx, guest::heap_lock, {object});
-        put8(rt, object + 0x2Du, answer);
-        if (answer != 0u) put(rt, object + 0x34u, 0x000F4240u);
-        give(ctx, 1u);
-        put8(rt, object + 0x2Cu, 1u);
-    }
-    tail_call(ctx, guest::heap_unlock, {object});
-}
-
 // Takes the settings record reached from the object, refreshes it when its byte +4 is set, and stores the value of
 // 0x08B327AC(0x08D69170, 0) as a boolean object in the holder `object`.
 void func_08A2B5DC(Runtime &rt, AllegrexContext &ctx) {
@@ -207,7 +188,6 @@ void func_08A30D5C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A24DACu, gt::game::st_08A24DAC::func_08A24DAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A26D30u, gt::game::st_08A24DAC::func_08A26D30, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2703Cu, gt::game::st_08A24DAC::func_08A2703C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2B5DCu, gt::game::st_08A24DAC::func_08A2B5DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2C248u, gt::game::st_08A24DAC::func_08A2C248, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2D338u, gt::game::st_08A24DAC::func_08A2D338, gt::ReturnKind::Void);

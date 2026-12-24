@@ -33,24 +33,6 @@ static u32 slot_release_431(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Calls 0x08B943A0 on the object (offset, argument 2, count), then writes `count` bytes from `source` (argument 3) at
-// [object] + offset. Returns the object.
-void func_08B94540(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0), offset = argument(ctx, 1), third = argument(ctx, 2);
-    const u32 source = argument(ctx, 3), count = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B943A0u, {object, offset, third, count});
-    if (count != 0u) {
-        const u32 destination = word(rt, object) + offset;
-        if (count == 1u) {
-            put8(rt, destination, u8_at(rt, source));
-        } else {
-            call(rt, ctx, guest::memcpy, {destination, source, count});
-        }
-    }
-    give(ctx, object);
-}
-
 // Once-only setup of the static object at 0x08D752A8, behind the guard byte at 0x08D750F0. Returns the object.
 void func_08B95E40(Runtime &rt, AllegrexContext &ctx) {
     constexpr u32 guard = 0x08D750F0u, object = 0x08D752A8u, name = 0x08D752B4u;
@@ -186,7 +168,6 @@ void func_08B9FCD0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B93B20
 } // namespace gt::game
 
-GT_DECOMP(0x08B94540u, gt::game::st_08B93B20::func_08B94540, gt::ReturnKind::Word);
 GT_DECOMP(0x08B95E40u, gt::game::st_08B93B20::func_08B95E40, gt::ReturnKind::Word);
 GT_DECOMP(0x08B975B8u, gt::game::st_08B93B20::func_08B975B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B97DE0u, gt::game::st_08B93B20::func_08B97DE0, gt::ReturnKind::Word);

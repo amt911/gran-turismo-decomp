@@ -137,20 +137,6 @@ void func_089279E0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, word(rt, table + 0x2Cu), {object});
 }
 
-// (a0 = this, a1 = source): 0x08927A0C(source, this) copies the source in, then 0x08B507B8(this, ...) finishes with the
-// a1 the first callee left and the caller's a2/a3; returns this.
-void func_08927A88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    const u32 fourth = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    call(rt, ctx, 0x08927A0Cu, {source, self});
-    call_full(rt, ctx, 0x08B507B8u, {self, 0u, third, fourth});
-    give(ctx, self);
-}
-
 } // namespace st_08920470
 } // namespace gt::game
 
@@ -160,4 +146,3 @@ GT_DECOMP(0x08921290u, gt::game::st_08920470::func_08921290, gt::ReturnKind::Wor
 GT_DECOMP(0x089212D4u, gt::game::st_08920470::func_089212D4, gt::ReturnKind::Word);
 GT_DECOMP(0x0892145Cu, gt::game::st_08920470::func_0892145C, gt::ReturnKind::Word);
 GT_DECOMP(0x089279E0u, gt::game::st_08920470::func_089279E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08927A88u, gt::game::st_08920470::func_08927A88, gt::ReturnKind::Word);

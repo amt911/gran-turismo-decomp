@@ -124,22 +124,6 @@ void func_08AC71B4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0u);
 }
 
-// Under the object's lock, asks 0x08C7AB58(object + 0x2C value, argument); a negative answer sets byte +0x28 and returns 0, else returns 1.
-void func_08AC7428(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, guest::heap_lock, {self});
-    const s32 answer = static_cast<s32>(call(rt, ctx, 0x08C7AB58u, {word(rt, self + 0x2Cu), value}));
-    u32 result = 1u;
-    if (answer < 0) {
-        put8(rt, self + 0x28u, 1u);
-        result = 0u;
-    }
-    call(rt, ctx, guest::heap_unlock, {self});
-    give(ctx, result);
-}
-
 // Under the lock at +8, clears byte +0x566 when the float at +0x560 is zero, then hands the pending
 // pointer at +0x56C to 0x08AC69C0 and clears +0x5A4.
 void func_08AC77B0(Runtime &rt, AllegrexContext &ctx) {
@@ -153,22 +137,6 @@ void func_08AC77B0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B34B24u, {lock});
     if (pending != 0u) call(rt, ctx, 0x08AC69C0u, {pending});
     put(rt, self + 0x5A4u, 0u);
-}
-
-// Under the lock at +8, sets byte +0x566 and builds the callback record {0x08AC8484, this} into 0x08AC79B0, storing the answer at +0x56C.
-void func_08AC7F94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 lock = self + 8u;
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B34888u, {lock});
-    put8(rt, self + 0x566u, 1u);
-    put(rt, frame.at(0u), 0x08AC8484u);
-    put(rt, frame.at(4u), self);
-    const u32 first = call(rt, ctx, 0x08B2E314u, {6u, 1u});
-    const u32 second = call(rt, ctx, 0x08B2E134u, {first});
-    const u32 result = call(rt, ctx, 0x08AC79B0u, {frame.at(0u), second});
-    put(rt, self + 0x56Cu, result);
-    call(rt, ctx, 0x08B34B24u, {lock});
 }
 
 // Dispatches on the signed byte at object(+0x35): zero calls the virtual at vtable +0x70 of self's table, else tail-calls 0x08AD57F8(object).
@@ -249,9 +217,7 @@ GT_DECOMP(0x08AC4F98u, gt::game::st_08AC4F98::func_08AC4F98, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC50DCu, gt::game::st_08AC4F98::func_08AC50DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC6E78u, gt::game::st_08AC4F98::func_08AC6E78, gt::ReturnKind::Void);
 GT_DECOMP(0x08AC71B4u, gt::game::st_08AC4F98::func_08AC71B4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC7428u, gt::game::st_08AC4F98::func_08AC7428, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC77B0u, gt::game::st_08AC4F98::func_08AC77B0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC7F94u, gt::game::st_08AC4F98::func_08AC7F94, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC960Cu, gt::game::st_08AC4F98::func_08AC960C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACA30Cu, gt::game::st_08AC4F98::func_08ACA30C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACA460u, gt::game::st_08AC4F98::func_08ACA460, gt::ReturnKind::Word);

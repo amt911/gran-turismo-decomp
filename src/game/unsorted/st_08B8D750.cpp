@@ -125,16 +125,6 @@ void func_08B8F2B4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, out);
 }
 
-// Runs 0x08B8FE44 on the two words of the object with a stack buffer, then frees what the first word points to, if anything.
-void func_08B8FF64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B8FE44u, {word(rt, self), word(rt, self + 4u), frame.at(0u)});
-    const u32 block = word(rt, self);
-    give(ctx, block);
-    if (block != 0u) call(rt, ctx, guest::free, {block});
-}
-
 // Builds the two static type descriptors on first use and passes the object, its type id (virtual +8) and the descriptor to
 // 0x08B93430. Returns 0 for a null object.
 void func_08B93734(Runtime &rt, AllegrexContext &ctx) {
@@ -220,7 +210,6 @@ GT_DECOMP(0x08B8E500u, gt::game::st_08B8D750::func_08B8E500, gt::ReturnKind::Wor
 GT_DECOMP(0x08B8E65Cu, gt::game::st_08B8D750::func_08B8E65C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8ED98u, gt::game::st_08B8D750::func_08B8ED98, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8F2B4u, gt::game::st_08B8D750::func_08B8F2B4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B8FF64u, gt::game::st_08B8D750::func_08B8FF64, gt::ReturnKind::Word);
 GT_DECOMP(0x08B93734u, gt::game::st_08B8D750::func_08B93734, gt::ReturnKind::Word);
 GT_DECOMP(0x08B93BCCu, gt::game::st_08B8D750::func_08B93BCC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B93F38u, gt::game::st_08B8D750::func_08B93F38, gt::ReturnKind::Word);

@@ -99,19 +99,6 @@ void func_08A4C580(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {result});
 }
 
-// Sets up the object a0: after 0x08B2EEB8, a new 0x2C-byte member is built and kept at +0x78, then a 0x1000-byte block at +0x98.
-void func_08A4CD1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B2EEB8u, {0x08CF68F0u});
-    const u32 member = call(rt, ctx, 0x08B62344u, {0x2Cu});
-    call(rt, ctx, 0x08A50A7Cu, {member});
-    put(rt, object + 0x78u, member);
-    call(rt, ctx, 0x08A50400u, {member});
-    const u32 buffer = call(rt, ctx, 0x08B6461Cu, {0x1000u});
-    put(rt, object + 0x98u, buffer);
-}
-
 // Stores the four channels (a1, a2, a3, t0) as the colour word at +0x44 of a0.
 void func_08A4CE88(Runtime &rt, AllegrexContext &ctx) {
     put(rt, argument(ctx, 0) + 0x44u, packed_colour_587(ctx));
@@ -127,43 +114,6 @@ void func_08A4CFCC(Runtime &rt, AllegrexContext &ctx) {
     } else {
         tail_call(ctx, 0x08A4E58Cu, {argument(ctx, 0), argument(ctx, 1), flag, flag, flag});
     }
-}
-
-// Tears down the object a0: releases what +0x98 and +0x78 hold, clears +0x78 and finishes in 0x08A50AB0.
-void func_08A4D308(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 buffer = word(rt, object + 0x98u);
-        give(ctx, buffer);
-        if (buffer != 0u) call(rt, ctx, 0x08B61FC0u, {buffer});
-        call(rt, ctx, 0x08A5058Cu, {word(rt, object + 0x78u)});
-        const u32 member = word(rt, object + 0x78u);
-        if (member != 0u) {
-            call(rt, ctx, 0x08C1CC2Cu, {member + 0x14u, word(rt, member + 0x1Cu)});
-            call(rt, ctx, 0x08B64654u, {member});
-        }
-        put(rt, object + 0x78u, 0u);
-        call(rt, ctx, 0x08B2EE2Cu, {0x08CF68F0u});
-    }
-    tail_call(ctx, 0x08A50AB0u, {object});
-}
-
-// Destroys the singleton at 0x08CF68E8 if there is one: stops it, clears the pointer, tears it down and frees it.
-void func_08A4D37C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 singleton = 0x08CF68E8u;
-    u32 instance;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        instance = word(rt, singleton);
-        give(ctx, instance);
-        if (instance == 0u) return;
-        call(rt, ctx, 0x08A4DD4Cu, {instance});
-        instance = word(rt, singleton);
-        put(rt, singleton, 0u);
-        call(rt, ctx, 0x08A4D308u, {instance});
-    }
-    tail_call(ctx, 0x08B64654u, {instance});
 }
 
 // Creates the singleton at 0x08CF68E8 unless it exists: a 0xA8-byte object, constructed, set up, then handed to 0x08A4DDB8.
@@ -199,11 +149,8 @@ void func_08A4D6F4(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A4AE9Cu, gt::game::st_08A4AE9C::func_08A4AE9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4C580u, gt::game::st_08A4AE9C::func_08A4C580, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4CD1Cu, gt::game::st_08A4AE9C::func_08A4CD1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4CE88u, gt::game::st_08A4AE9C::func_08A4CE88, gt::ReturnKind::Void);
 GT_DECOMP(0x08A4CFCCu, gt::game::st_08A4AE9C::func_08A4CFCC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4D308u, gt::game::st_08A4AE9C::func_08A4D308, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4D37Cu, gt::game::st_08A4AE9C::func_08A4D37C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4D508u, gt::game::st_08A4AE9C::func_08A4D508, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4D6C8u, gt::game::st_08A4AE9C::func_08A4D6C8, gt::ReturnKind::Void);
 GT_DECOMP(0x08A4D6F4u, gt::game::st_08A4AE9C::func_08A4D6F4, gt::ReturnKind::Void);

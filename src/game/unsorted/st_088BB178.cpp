@@ -115,24 +115,9 @@ void func_088BBCF8(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, float_at(rt, holder + 0x1Cu));
 }
 
-// Looks up `key` with 0x088BBC40; when found, 0x088BBDB8(key) answers an object and f0 = its float at +0x14,
-// otherwise f0 = 0.
-void func_088BBE0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 found = call(rt, ctx, 0x088BBC40u, {key});
-    if (found == 0u) {
-        give_float(ctx, 0.0f);
-        return;
-    }
-    const u32 object = call(rt, ctx, 0x088BBDB8u, {key});
-    give_float(ctx, float_at(rt, object + 0x14u));
-}
-
 } // namespace st_088BB178
 } // namespace gt::game
 
 GT_DECOMP(0x088BB178u, gt::game::st_088BB178::func_088BB178, gt::ReturnKind::Word);
 GT_DECOMP(0x088BB44Cu, gt::game::st_088BB178::func_088BB44C, gt::ReturnKind::Word);
 GT_DECOMP(0x088BBCF8u, gt::game::st_088BB178::func_088BBCF8, gt::ReturnKind::Float);
-GT_DECOMP(0x088BBE0Cu, gt::game::st_088BB178::func_088BBE0C, gt::ReturnKind::Float);

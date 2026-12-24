@@ -33,22 +33,6 @@ void func_08B31AB4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, frame.at(0u)) == 1u ? 1u : 0u);
 }
 
-// If the global word at 0x08CE0C88 is non-negative, calls func_08C7AF28 with it; then calls func_08C7AF40 and func_08C7AF58
-// and tail-calls 0x08B2EE2C with the descriptor at 0x08D690FC.
-void func_08B32350(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 value = word(rt, 0x08CE0C88u);
-    if (signed_of(value) >= 0) call(rt, ctx, 0x08C7AF28u, {value});
-    call(rt, ctx, 0x08C7AF40u);
-    call(rt, ctx, 0x08C7AF58u);
-    tail_call(ctx, 0x08B2EE2Cu, {0x08D690FCu});
-}
-
-// Tail-calls func_08B329D8 with (0, 0xFFFF).
-void func_08B32A1C(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B329D8u, {0u, 0xFFFFu});
-}
-
 // Tail-calls func_08B329D8 with (1, 0xFFFF).
 void func_08B32A28(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B329D8u, {1u, 0xFFFFu});
@@ -93,8 +77,6 @@ void func_08B33930(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B31AB4u, gt::game::st_08B31AB4::func_08B31AB4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B32350u, gt::game::st_08B31AB4::func_08B32350, gt::ReturnKind::Word);
-GT_DECOMP(0x08B32A1Cu, gt::game::st_08B31AB4::func_08B32A1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B32A28u, gt::game::st_08B31AB4::func_08B32A28, gt::ReturnKind::Word);
 GT_DECOMP(0x08B32EACu, gt::game::st_08B31AB4::func_08B32EAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B32EB8u, gt::game::st_08B31AB4::func_08B32EB8, gt::ReturnKind::Word);

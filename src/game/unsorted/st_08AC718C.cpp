@@ -8,34 +8,6 @@ namespace st_08AC718C {
 
 using namespace gt::game::structured;
 
-// Tears the global state down: clears the byte at 0x08CFFF99, releases the shared block at 0x08CFFF9C and clears it,
-// spins on the byte at 0x08CFFF98 through 0x08B2EFDC while it is zero, then runs the shutdown calls and tail-calls
-// 0x08B2EE2C(0x08CFFF58).
-void func_08AC87E4(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 state = word(rt, 0x08CFFF9Cu);
-        give(ctx, 0x08D00000u);
-        put8(rt, 0x08CFFF99u, 0u);
-        call(rt, ctx, 0x08B1B99Cu, {state});
-        const u32 flag = u8_at(rt, 0x08CFFF98u);
-        put(rt, 0x08CFFF9Cu, 0u);
-        give(ctx, flag);
-        if (flag == 0u) {
-            for (;;) {
-                call(rt, ctx, 0x08B2EFDCu, {0xFFFFFFFFu, 0xFFFFFFFFu});
-                if (u8_at(rt, 0x08CFFF98u) != 0u) break;
-            }
-        }
-        const u32 result = call(rt, ctx, 0x08AEB954u);
-        call(rt, ctx, 0x08AD9784u, {result});
-        call(rt, ctx, 0x08AD9404u);
-        call(rt, ctx, 0x08B2EE2Cu, {0x08CFFF30u});
-        call(rt, ctx, 0x08B2EE2Cu, {0x08CFFF44u});
-    }
-    tail_call(ctx, 0x08B2EE2Cu, {0x08CFFF58u});
-}
-
 // Runs 0x08AD5B80(self+8) and then links self: word at +4 = self, word at +0 = 0.
 void func_08AC8B7C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -205,7 +177,6 @@ void func_08ACBA80(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AC718C
 } // namespace gt::game
 
-GT_DECOMP(0x08AC87E4u, gt::game::st_08AC718C::func_08AC87E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC8B7Cu, gt::game::st_08AC718C::func_08AC8B7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC8BACu, gt::game::st_08AC718C::func_08AC8BAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC98C0u, gt::game::st_08AC718C::func_08AC98C0, gt::ReturnKind::Word);

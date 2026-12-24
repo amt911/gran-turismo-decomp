@@ -278,6 +278,26 @@ void func_08B7E518(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B7E564u, {result, a0, a1, a2});
 }
 
+// func_08BD96E0(this): func_08909D98(this[0xC]); func_08BBD3B4(this[0x10], this[0xC]); then a tail call of func_08BBEA18(this[0x10] + 0x98, this).
+// Branches the routes do not take: none (a straight line).
+void func_08BD96E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    std::uint32_t target;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const std::uint32_t item = word(rt, self + 0xCu);
+        ctx.gpr[4] = item;
+        (void)call_keep(rt, ctx, 0x08909D98u, {item});
+        ctx.gpr[4] = word(rt, self + 0x10u);
+        ctx.gpr[5] = item;
+        (void)call_keep(rt, ctx, 0x08BBD3B4u, {word(rt, self + 0x10u), item});
+        target = word(rt, self + 0x10u) + 0x98u;
+        ctx.gpr[4] = target;
+        ctx.gpr[5] = self;
+    }
+    tail_call(ctx, 0x08BBEA18u, {target, self});
+}
+
 // func_08C40C90(tree, index, key) and func_08C40B9C(tree, index, key): the key is kept on the stack; end = tree + index * 8; for a non-null tree, found = LOOKUP(tree, end, &key) (func_08C40C04 / func_08C40B10);
 // a result other than `end` whose first word passes func_08B35FD8(found[0], key) == 0 is the answer, else 0 (a null tree answers 0 too).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null tree (the `beqz` to 08C40CDC / 08C40BE8), a lookup that answers `end` (the `beq`) and func_08B35FD8 answering non-zero (the final `beqz`): every compared call finds the entry (answer = the entry).
@@ -395,6 +415,7 @@ HOT85(0x088744FCu, func_088744FC, Word);
 HOT85(0x08884420u, func_08884420, Word);
 HOT85(0x0886FC04u, func_0886FC04, Word);
 HOT85(0x08B7E518u, func_08B7E518, Word);
+HOT85(0x08BD96E0u, func_08BD96E0, Word);
 HOT85(0x08C40C90u, func_08C40C90, Word);
 HOT85(0x08C40B9Cu, func_08C40B9C, Word);
 // Not registered: every compared range was shorter than 0x88 bytes (only the tail call to func_08BDA574 ran; the insertion loop never did).

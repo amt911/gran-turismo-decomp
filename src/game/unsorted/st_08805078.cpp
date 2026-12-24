@@ -63,30 +63,6 @@ void func_0880556C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08805510u, {0u, 0xFFFFu});
 }
 
-// Start-up sequence: 0x08B2DBF0(0x14D), FPU control register 31 cleared, eleven init calls, then a tail call to 0x08B1F178.
-// The later calls set no argument, so a0 is passed on as it stands.
-void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
-    u32 inherited = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B2DBF0u, {0x14Du});
-        ctx.fcr31 = 0u;
-        inherited = argument(ctx, 0);
-        call(rt, ctx, 0x08AD0974u, {inherited});
-        call(rt, ctx, 0x08AD0900u, {inherited});
-        call(rt, ctx, 0x08B33218u, {inherited});
-        call(rt, ctx, 0x08AD08A4u, {inherited});
-        call(rt, ctx, 0x08AD0820u, {inherited});
-        call(rt, ctx, 0x08B2DD2Cu, {inherited});
-        call(rt, ctx, 0x08B33688u, {inherited});
-        call(rt, ctx, 0x08B34060u, {inherited});
-        call(rt, ctx, 0x08AD083Cu, {inherited});
-        call(rt, ctx, 0x08B0EBF0u, {inherited});
-        call(rt, ctx, 0x08AB9B04u, {inherited});
-    }
-    tail_call(ctx, 0x08B1F178u, {inherited});
-}
-
 } // namespace st_08805078
 } // namespace gt::game
 
@@ -101,4 +77,3 @@ GT_DECOMP(0x0880542Cu, gt::game::st_08805078::func_0880542C, gt::ReturnKind::Wor
 GT_DECOMP(0x08805438u, gt::game::st_08805078::func_08805438, gt::ReturnKind::Word);
 GT_DECOMP(0x08805560u, gt::game::st_08805078::func_08805560, gt::ReturnKind::Word);
 GT_DECOMP(0x0880556Cu, gt::game::st_08805078::func_0880556C, gt::ReturnKind::Word);
-GT_DECOMP(0x08805C70u, gt::game::st_08805078::func_08805C70, gt::ReturnKind::Word);

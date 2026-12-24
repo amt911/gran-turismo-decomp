@@ -249,6 +249,10 @@ void func_089F2D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08C02570(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
+void func_08C104F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+
 void func_08C13DF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
@@ -620,6 +624,7 @@ HOT199(0x08B71980u, func_08B71980, Word);
 // HOT199(0x089F2CB8u, func_089F2CB8, Word);  // no comparable synthetic case yet
 // HOT199(0x089F2D40u, func_089F2D40, Word);  // no comparable synthetic case yet
 HOT199(0x08C02570u, func_08C02570, Word);
+HOT199(0x08C104F0u, func_08C104F0, Word);
 HOT199(0x08C13DF0u, func_08C13DF0, Word);
 HOT199(0x08C13F8Cu, func_08C13F8C, Word);
 HOT199(0x08C140E0u, func_08C140E0, Word);

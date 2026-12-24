@@ -74,21 +74,9 @@ void func_0893A31C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0893A2ACu, {object});
 }
 
-// Reads one field from the stream (a1) through its virtual +8; the value stays in the frame and is not used.
-void func_08970938(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, stream);
-    const u32 reader = frame.at(0x8u);
-    make_reader_r263(rt, reader, 0x08CCD978u, frame.at(0x4u));
-    call_pointer(rt, ctx, word(rt, table + 8u), {stream, reader, table});
-    destroy_reader_r263(rt, ctx, reader, frame.at(0u));
-}
-
 } // namespace st_08916D48
 } // namespace gt::game
 
 GT_DECOMP(0x089260C8u, gt::game::st_08916D48::func_089260C8, gt::ReturnKind::Word);
 GT_DECOMP(0x089277BCu, gt::game::st_08916D48::func_089277BC, gt::ReturnKind::Word);
 GT_DECOMP(0x0893A31Cu, gt::game::st_08916D48::func_0893A31C, gt::ReturnKind::Word);
-GT_DECOMP(0x08970938u, gt::game::st_08916D48::func_08970938, gt::ReturnKind::Word);

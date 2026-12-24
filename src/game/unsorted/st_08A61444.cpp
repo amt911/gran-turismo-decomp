@@ -70,33 +70,6 @@ void func_08A62D08(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, static_cast<u32>(count));
 }
 
-// Destructor: stores vtable 0x08CCB980, releases the objects of the pointer vector at +0x24 from the back (virtual
-// +0xC and +4), frees the vector, releases member +0x1C weakly and calls 0x08A780B0(this).
-void func_08A6397C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 vector = self + 0x24u;
-    put(rt, self, 0x08CCB980u);
-    while ((signed_of(word(rt, vector + 4u) - word(rt, self + 0x24u)) >> 2) != 0) {
-        const u32 object = word(rt, word(rt, vector + 4u) - 4u);
-        call_virtual(rt, ctx, object, 0xCu, {object, self});
-        call_virtual(rt, ctx, object, 4u, {object});
-        const u32 end = word(rt, vector + 4u) - 4u;
-        put(rt, vector + 4u, end);
-        give(ctx, end);
-    }
-    call(rt, ctx, 0x08A72B94u, {word(rt, self + 0x3Cu), self});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x54u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x4Cu});
-    call(rt, ctx, 0x08C1FBC4u, {word(rt, self + 0x24u), word(rt, vector + 4u), frame.at(0u)});
-    const u32 begin = word(rt, self + 0x24u);
-    const s32 capacity = signed_of(word(rt, vector + 8u) - begin) >> 2;
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(capacity) << 2, 4u});
-    const u32 member = word(rt, self + 0x1Cu);
-    if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
-    call(rt, ctx, 0x08A780B0u, {self});
-}
-
 // Runs the script machine set up by 0x08A62DC8 and stepped by 0x08A63F1C (state 2 pushes a new value 0x08A61E3C;
 // 1 returns 0x08A6158C's result, 0 returns 0x08A615C4's) and stores the result in the holder `out` (a0), which it
 // returns. a1 = machine, a2..t1 = arguments passed to 0x08A62DC8.
@@ -156,7 +129,6 @@ void func_08A64D88(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A61444u, gt::game::st_08A61444::func_08A61444, gt::ReturnKind::Word);
 GT_DECOMP(0x08A619FCu, gt::game::st_08A61444::func_08A619FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A62D08u, gt::game::st_08A61444::func_08A62D08, gt::ReturnKind::Word);
-GT_DECOMP(0x08A6397Cu, gt::game::st_08A61444::func_08A6397C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A64008u, gt::game::st_08A61444::func_08A64008, gt::ReturnKind::Word);
 GT_DECOMP(0x08A64668u, gt::game::st_08A61444::func_08A64668, gt::ReturnKind::Word);
 GT_DECOMP(0x08A64D88u, gt::game::st_08A61444::func_08A64D88, gt::ReturnKind::Word);

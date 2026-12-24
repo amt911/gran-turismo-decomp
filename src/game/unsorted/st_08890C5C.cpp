@@ -107,53 +107,6 @@ void func_08891854(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, ok);
 }
 
-// Builds two values from self+0xC with self+0x18 and self+0x1C into self+0x24 / +0x28, submits the indexed entry
-// (self+0x44 + 4*self+0x70) with the object's words +4..+0x18 to 0x0888FBD8, feeds both 0x08890C5C and 0x08890B20
-// results of that entry to 0x0889605C, runs 0x088963C4 on self+0x24, writes 0x481907FF into the indexed self+0x50
-// and sets the byte at self+0x6B. Leaves the command in v0 and the indexed slot in v1.
-void func_08891984(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 first = call(rt, ctx, 0x088984D4u, {word(rt, self + 0xCu), word(rt, self + 0x18u)});
-    put(rt, self + 0x24u, first);
-    const u32 second = call(rt, ctx, 0x088984D4u, {word(rt, self + 0xCu), word(rt, self + 0x1Cu)});
-    const u32 entry = word(rt, self + word(rt, self + 0x70u) * 4u + 0x44u);
-    const u32 arg_c = word(rt, self + 0xCu);
-    const u32 arg_10 = word(rt, self + 0x10u);
-    const u32 arg_14 = word(rt, self + 0x14u);
-    const u32 arg_18 = word(rt, self + 0x18u);
-    const u32 arg_8 = word(rt, self + 8u);
-    const u32 arg_4 = word(rt, self + 4u);
-    put(rt, self + 0x28u, second);
-    call(rt, ctx, 0x0888FBD8u, {entry, arg_4, arg_8, arg_c, arg_10, arg_14, 1u, arg_18});
-    const u32 key = word(rt, self + 0x24u);
-    const u32 entry2 = word(rt, self + word(rt, self + 0x70u) * 4u + 0x44u);
-    const u32 first_value = call(rt, ctx, 0x08890C5Cu, {entry2, 0u});
-    const u32 entry3 = word(rt, self + word(rt, self + 0x70u) * 4u + 0x44u);
-    const u32 second_value = call(rt, ctx, 0x08890B20u, {entry3, 0u});
-    call(rt, ctx, 0x0889605Cu, {key, first_value, second_value});
-    call(rt, ctx, 0x088963C4u, {word(rt, self + 0x24u)});
-    const u32 slot = self + word(rt, self + 0x70u) * 4u;
-    put(rt, slot + 0x50u, 0x481907FFu);
-    put8(rt, self + 0x6Bu, 1u);
-    give(ctx, 0x481907FFu);
-}
-
-// Tail-calls 0x088921E0 with the pointed-to object (a0 = *a0) and a null seventh argument (t2).
-void func_0889245C(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x088921E0u,
-              {word(rt, argument(ctx, 0)), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), argument(ctx, 4),
-               argument(ctx, 5), 0u});
-}
-
-// Tail-calls 0x088921E0 with the pointed-to object (a0 = *a0) and t2 = 1, the other arguments unchanged.
-void func_08892468(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x088921E0u,
-              {word(rt, argument(ctx, 0)), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), argument(ctx, 4),
-               argument(ctx, 5), 1u});
-}
-
 // Clears 0x26D0 bytes of the object (a0) with memset (0x08B36018) and sets the two sentinels at +0x22A8 / +0x22AC to -1;
 // returns the memset result.
 void func_08892B68(Runtime &rt, AllegrexContext &ctx) {
@@ -175,7 +128,4 @@ GT_DECOMP(0x088910E4u, gt::game::st_08890C5C::func_088910E4, gt::ReturnKind::Wor
 GT_DECOMP(0x08891278u, gt::game::st_08890C5C::func_08891278, gt::ReturnKind::Word);
 GT_DECOMP(0x088914B4u, gt::game::st_08890C5C::func_088914B4, gt::ReturnKind::Void);
 GT_DECOMP(0x08891854u, gt::game::st_08890C5C::func_08891854, gt::ReturnKind::Word);
-GT_DECOMP(0x08891984u, gt::game::st_08890C5C::func_08891984, gt::ReturnKind::Word);
-GT_DECOMP(0x0889245Cu, gt::game::st_08890C5C::func_0889245C, gt::ReturnKind::Word);
-GT_DECOMP(0x08892468u, gt::game::st_08890C5C::func_08892468, gt::ReturnKind::Word);
 GT_DECOMP(0x08892B68u, gt::game::st_08890C5C::func_08892B68, gt::ReturnKind::Word);

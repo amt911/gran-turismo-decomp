@@ -28,6 +28,7 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
+s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // s0-s7 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
@@ -85,6 +86,26 @@ private:
 // --- 0x088E6A9C: stores two words in the object a member lookup returns, then finishes on the member ----------------------
 
 // --- 0x088E6F94: the same lookup, returning the signed halfword at +0x1C of what it found (0 when nothing) ------------------
+void func_088E6F94(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = argument;
+    ctx.gpr[17] = self;
+    u32 result = 0u;
+    call_set(rt, ctx, 0x08B344E0u, {word(rt, self) + 0xECu});
+    const u32 object = word(rt, self);
+    const u32 found = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object, argument});
+    if (found != 0u) {
+        const s32 value = signed_half_at(rt, found + 0x1Cu);
+        result = static_cast<u32>(value);
+    }
+    ctx.gpr[18] = result;
+    call_set(rt, ctx, 0x08B3457Cu, {word(rt, self) + 0xECu});
+    ctx.gpr[2] = result;
+}
+
 // --- 0x088F1CC0: two vtable words around a released reference at +8 -----------------------------------------------------------
 
 // --- 0x08909928: calls a sink for each of up to three members, the last one as a tail call ---------------------------------
@@ -163,6 +184,24 @@ void func_08B11434(Runtime &rt, AllegrexContext &ctx) { relink_members(rt, ctx, 
 // --- 0x089BFB70: tears down a member it may still hold, between two locks of the block at +0x2B0 ------------------------------
 
 // --- 0x089C12F4: hands an argument to the member at +0x230, then lets the held object see +0x22C -------------------------------
+void func_089C12F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;
+        ctx.gpr[17] = argument;
+        ctx.gpr[18] = self + 0x2B0u;
+        call_set(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
+        call_set(rt, ctx, 0x08B855E0u, {self + 0x230u, argument});
+        const u32 member = word(rt, self + 0x264u);
+        ctx.gpr[4] = member;
+        if (member != 0u) call_indirect(rt, ctx, word(rt, word(rt, member) + 0x1Cu), {member, self + 0x22Cu});
+    }
+    tail_call(ctx, 0x08B3457Cu, {self + 0x2B0u});
+}
+
 // --- 0x089D8474: stores a float at +0x1C of the entry a virtual answers ------------------------------------------------------
 
 // --- 0x089DA370: whether the entry a virtual answers has a nonzero word at +8 (or, reversed, is empty) --------------------------
@@ -219,8 +258,10 @@ void func_08AB1A10(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p9::name, gt::ReturnKind::kind)
+NEW15(0x088E6F94u, func_088E6F94, Word);
 NEW15(0x08B10CC4u, func_08B10CC4, Word);
 NEW15(0x08B11434u, func_08B11434, Word);
+NEW15(0x089C12F4u, func_089C12F4, Word);
 NEW15(0x08A733ACu, func_08A733AC, Word);
 NEW15(0x08A96120u, func_08A96120, Word);
 NEW15(0x08AB028Cu, func_08AB028C, Word);

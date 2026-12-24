@@ -15,32 +15,6 @@ static u32 storage_bytes_439(u32 begin, u32 end) { return static_cast<u32>(signe
 
 } // namespace
 
-// Calls the two tagged targets of the holder's pairs (+0x14/+0x18 and +0x1C/+0x20): an odd tag calls the word the argument
-// points at, an even one calls the base; the first answer is the second call's argument. Copies the second answer's two words
-// to self and returns self.
-void func_08BEBF8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    const u32 base = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first_tag = word(rt, holder + 0x18u);
-    const u32 first_base = word(rt, holder + 0x14u);
-    const u32 first_argument = base + static_cast<u32>(signed_of(first_tag) >> 1);
-    u32 first_target = first_base;
-    if ((first_tag & 1u) != 0u) first_target = word(rt, word(rt, first_argument) + first_base);
-    const u32 first = call(rt, ctx, first_target, {first_argument, first_base});
-    const u32 second_tag = word(rt, holder + 0x20u);
-    const u32 second_base = word(rt, holder + 0x1Cu);
-    const u32 second_argument = first + static_cast<u32>(signed_of(second_tag) >> 1);
-    u32 second_target = second_base;
-    if ((second_tag & 1u) != 0u) second_target = word(rt, word(rt, second_argument) + second_base);
-    const u32 second = call(rt, ctx, second_target, {second_argument, first});
-    const u32 second_first_word = word(rt, second);
-    put(rt, self, second_first_word);
-    put(rt, self + 4u, word(rt, second + 4u));
-    give(ctx, self);
-}
-
 // Destroys the 12-byte object at a1: 0x08B5C094 on it, holder_destroy on object + 8, then 0x08A5BC54 frees the block
 // (alignment 4). Returns the object's first word, read before the calls.
 void func_08BEDE24(Runtime &rt, AllegrexContext &ctx) {
@@ -241,39 +215,9 @@ void func_08BF15D4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, new_capacity);
 }
 
-// Looks up the two indexed targets of the lookup object `self` through the words of `source` and calls the second with the
-// conversion of t0. Its float answer is formatted into the frame's text by 0x08B8C5AC; the text is assigned to `destination`
-// (holder_reset) unless it already is the destination, and then destroyed (holder_destroy). Returns that call's v0.
-void func_08BF4728(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 converted = call(rt, ctx, 0x08AA2A30u, {argument(ctx, 4)});
-    const u32 base = word(rt, source);
-    const u32 first_tag = word(rt, self + 0x18u);
-    const u32 first_base = word(rt, self + 0x14u);
-    const u32 first_argument = base + static_cast<u32>(signed_of(first_tag) >> 1);
-    u32 first_target = first_base;
-    if ((first_tag & 1u) != 0u) first_target = word(rt, word(rt, first_argument) + first_base);
-    const u32 first = call(rt, ctx, first_target, {first_argument, first_tag, first_base, first_target});
-    const u32 second_tag = word(rt, self + 0x20u);
-    const u32 second_base = word(rt, self + 0x1Cu);
-    const u32 second_argument = first + static_cast<u32>(signed_of(second_tag) >> 1);
-    u32 second_target = second_base;
-    if ((second_tag & 1u) != 0u) second_target = word(rt, word(rt, second_argument) + second_base);
-    give(ctx, second_target);
-    const GuestResult picked = call_full(rt, ctx, second_target, {second_argument, converted});
-    const u32 text = frame.at(0u);
-    call(rt, ctx, 0x08B8C5ACu, {text}, {picked.f0});
-    if (destination != text) call(rt, ctx, guest::holder_reset, {destination, word(rt, text)});
-    call(rt, ctx, guest::holder_destroy, {text});
-}
-
 } // namespace st_08BEBF8C
 } // namespace gt::game
 
-GT_DECOMP(0x08BEBF8Cu, gt::game::st_08BEBF8C::func_08BEBF8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEDE24u, gt::game::st_08BEBF8C::func_08BEDE24, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEE778u, gt::game::st_08BEBF8C::func_08BEE778, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEEE28u, gt::game::st_08BEBF8C::func_08BEEE28, gt::ReturnKind::Word);
@@ -282,4 +226,3 @@ GT_DECOMP(0x08BEF6F4u, gt::game::st_08BEBF8C::func_08BEF6F4, gt::ReturnKind::Wor
 GT_DECOMP(0x08BF0EF0u, gt::game::st_08BEBF8C::func_08BF0EF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF1080u, gt::game::st_08BEBF8C::func_08BF1080, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF15D4u, gt::game::st_08BEBF8C::func_08BF15D4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF4728u, gt::game::st_08BEBF8C::func_08BF4728, gt::ReturnKind::Word);

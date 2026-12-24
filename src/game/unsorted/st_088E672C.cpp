@@ -177,49 +177,6 @@ void func_088E9A6C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Builds a 0x234-byte request on the stack (name, payload, kind, sender) and hands it with the flag (arg 1) to the
-// manager's virtual +0x28; when accepted, clears the words +0x560..+0x574 and returns 1, else 0.
-void func_088EAC34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x260u);
-    const u32 gate_manager = word(rt, object + 0x538u);
-    const u32 flag = argument(ctx, 1) & 0xFFu;
-    if (call_virtual(rt, ctx, gate_manager, 0x9Cu, {gate_manager}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, guest::memset, {frame.at(0u), 0u, 0x234u});
-    const u32 item = call(rt, ctx, 0x08B08A88u, {word(rt, object + 0xA8u)});
-    const u32 source = word(rt, object + 0xA8u);
-    put(rt, frame.at(0u), item);
-    const u32 head = call(rt, ctx, 0x08B089F8u, {source});
-    put8(rt, frame.at(4u), head);
-    call(rt, ctx, 0x08B7C830u, {frame.at(5u), 0x08C89F2Cu, 0x20u});
-    const u32 size = call(rt, ctx, 0x088D4808u);
-    const u32 payload = call(rt, ctx, 0x08B08AC0u, {word(rt, object + 0xA8u)});
-    call(rt, ctx, guest::memcpy, {frame.at(0x25u), payload, size});
-    const u32 kind_source = word(rt, object + 0xA8u);
-    put(rt, frame.at(0x228u), size);
-    const u32 kind = call(rt, ctx, 0x08B08A70u, {kind_source});
-    const u32 manager = word(rt, object + 0x538u);
-    put16(rt, frame.at(0x22Cu), kind);
-    put(rt, frame.at(0x230u), object);
-    const u32 key = word(rt, object + 0xA8u);
-    const u32 table = word(rt, manager);
-    const u32 handler = word(rt, table + 0x28u);
-    const u32 owner = call(rt, ctx, 0x08B08AC0u, {key});
-    if (call(rt, ctx, handler, {manager, frame.at(0u), key, owner, size, flag}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, object + 0x574u, 0u);
-    put(rt, object + 0x560u, 0u);
-    put(rt, object + 0x564u, 0u);
-    put(rt, object + 0x568u, 0u);
-    put(rt, object + 0x570u, 0u);
-    give(ctx, 1u);
-}
-
 // Under the heap lock: the current record (virtual +0x50 with -1) takes the manager's value at +0x1C and two flags saying
 // whether its nonzero bytes among +0..+3 reach bytes +8 / +9; the four slots at +0x5A8 give the object's bytes +0x5B8 / +0x5B9.
 void func_088EB530(Runtime &rt, AllegrexContext &ctx) {
@@ -376,42 +333,6 @@ void func_088EC3C4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, guest::heap_unlock, {lock});
 }
 
-// Creates a session entry: fills a description on the stack (virtual +0x18 pair, names), asks the manager at +0x538 for a new
-// id (virtual +0x68), its slot (+0x90) and its record (+0x70), and stores them at +0x598 / +0x5A8 under the heap lock.
-void func_088EC42C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 options = frame.at(0x28u);
-    const u32 lock = object + 0xECu;
-    call(rt, ctx, guest::memset, {options, 0u, 0x40u});
-    const u32 pair_low = call_virtual(rt, ctx, object, 0x18u, {object, 0u});
-    const u32 pair_high = given_high(ctx);
-    put(rt, frame.at(0x48u), pair_low);
-    give(ctx, 0xFFFFFFFFu);
-    put(rt, frame.at(0x4Cu), pair_high);
-    put8(rt, frame.at(0x32u), 0xFFu);
-    const u32 session = call(rt, ctx, 0x08B0979Cu);
-    const u32 text = call(rt, ctx, 0x08B09974u, {session});
-    call(rt, ctx, 0x08B7C830u, {frame.at(0x33u), text, 0x11u});
-    call(rt, ctx, 0x08B09F98u, {frame.at(0u)});
-    call(rt, ctx, 0x08B09528u, {session, frame.at(0u)});
-    const u32 value_60 = call(rt, ctx, 0x08B09530u, {frame.at(0u)});
-    u32 manager = word(rt, object + 0x538u);
-    put(rt, frame.at(0x60u), value_60);
-    const u32 field_584 = static_cast<u32>(s16_at(rt, object + 0x584u));
-    const u32 id = call_virtual(rt, ctx, manager, 0x68u, {manager, field_584, 0x08CA0AC0u, 0u, options, 0u});
-    manager = word(rt, object + 0x538u);
-    const u32 index = call_virtual(rt, ctx, manager, 0x90u, {manager});
-    manager = word(rt, object + 0x538u);
-    const u32 slot = object + index * 4u;
-    const u32 record = call_virtual(rt, ctx, manager, 0x70u, {manager, id});
-    call(rt, ctx, guest::heap_lock, {lock});
-    put(rt, slot + 0x5A8u, record);
-    put(rt, slot + 0x598u, id);
-    call(rt, ctx, guest::heap_unlock, {lock});
-    call(rt, ctx, 0x08B09290u, {frame.at(0u)});
-}
-
 } // namespace st_088E672C
 } // namespace gt::game
 
@@ -421,9 +342,7 @@ GT_DECOMP(0x088E7EDCu, gt::game::st_088E672C::func_088E7EDC, gt::ReturnKind::Wor
 GT_DECOMP(0x088E9520u, gt::game::st_088E672C::func_088E9520, gt::ReturnKind::Word);
 GT_DECOMP(0x088E96F4u, gt::game::st_088E672C::func_088E96F4, gt::ReturnKind::Word);
 GT_DECOMP(0x088E9A6Cu, gt::game::st_088E672C::func_088E9A6C, gt::ReturnKind::Word);
-GT_DECOMP(0x088EAC34u, gt::game::st_088E672C::func_088EAC34, gt::ReturnKind::Word);
 GT_DECOMP(0x088EB530u, gt::game::st_088E672C::func_088EB530, gt::ReturnKind::Word);
 GT_DECOMP(0x088EBD38u, gt::game::st_088E672C::func_088EBD38, gt::ReturnKind::Word);
 GT_DECOMP(0x088EBEB8u, gt::game::st_088E672C::func_088EBEB8, gt::ReturnKind::Word);
 GT_DECOMP(0x088EC3C4u, gt::game::st_088E672C::func_088EC3C4, gt::ReturnKind::Word);
-GT_DECOMP(0x088EC42Cu, gt::game::st_088E672C::func_088EC42C, gt::ReturnKind::Word);

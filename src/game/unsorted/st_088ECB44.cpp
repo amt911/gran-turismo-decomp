@@ -43,26 +43,6 @@ void func_088ECBB0(Runtime &rt, AllegrexContext &ctx) {
     call_virtual(rt, ctx, queue, 0xF4u, {queue, 0u, 0xFFFFFFFFu, 8u, frame.at(0u), 0x10u});
 }
 
-// Packs a header {byte(a1), a2, a3, 0} plus a copy of (a3, t0) bytes at frame+4 and sends it through the virtual +0xF4 of
-// word(self + 0x538) as (member, 2, byte(a1 + 2), 9, frame, 0xF4).
-void func_088ECE38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 header = argument(ctx, 1);
-    const u32 kind = argument(ctx, 2);
-    const u32 data = argument(ctx, 3);
-    const u32 size = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x110u);
-    const u32 first = u8_at(rt, header);
-    put8(rt, frame.at(1u), kind);
-    put8(rt, frame.at(2u), size);
-    put8(rt, frame.at(0u), first);
-    put8(rt, frame.at(3u), 0u);
-    call(rt, ctx, guest::memcpy, {frame.at(4u), data, size});
-    const u32 member = word(rt, self + 0x538u);
-    const u32 channel = u8_at(rt, header + 2u);
-    call_virtual(rt, ctx, member, 0xF4u, {member, 2u, channel, 9u, frame.at(0u), 0xF4u});
-}
-
 // Writes byte(a1) into a stack byte and sends (2, byte(a1 + 2), 0xA, scratch, 4) through the virtual +0xF4 of word(self + 0x538).
 void func_088ECEAC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -149,7 +129,6 @@ void func_088EF210(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x088ECB44u, gt::game::st_088ECB44::func_088ECB44, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECBB0u, gt::game::st_088ECB44::func_088ECBB0, gt::ReturnKind::Word);
-GT_DECOMP(0x088ECE38u, gt::game::st_088ECB44::func_088ECE38, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECEACu, gt::game::st_088ECB44::func_088ECEAC, gt::ReturnKind::Word);
 GT_DECOMP(0x088ED6F4u, gt::game::st_088ECB44::func_088ED6F4, gt::ReturnKind::Word);
 GT_DECOMP(0x088EE660u, gt::game::st_088ECB44::func_088EE660, gt::ReturnKind::Word);

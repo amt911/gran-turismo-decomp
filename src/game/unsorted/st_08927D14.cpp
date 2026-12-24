@@ -172,45 +172,6 @@ void func_0892AE14(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// (a0 = this): stores the vtable 0x08CC6740, releases the object held at this + 0x264 through the first virtual of its
-// vtable with the word at this + 0x260 (clearing both), runs 0x08B22550(this) and tail-calls 0x08B64654(this).
-void func_0892B974(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 member = self + 0x260u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        put(rt, self, 0x08CC6740u);
-        const u32 held = word(rt, member + 4u);
-        if (held != 0u) {
-            call_virtual(rt, ctx, held, 0u, {held, word(rt, member)});
-            put(rt, member + 4u, 0u);
-            put(rt, member, 0u);
-        }
-        call(rt, ctx, 0x08B22550u, {self});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
-// (a0 = this): stores the vtable 0x08CC6740, releases the object held at this + 0x264 through the first virtual of its
-// vtable with the word at this + 0x260 (clearing both) and tail-calls 0x08B22550(this).
-void func_0892BC00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 member = self + 0x260u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        put(rt, self, 0x08CC6740u);
-        const u32 held = word(rt, member + 4u);
-        if (held != 0u) {
-            call_virtual(rt, ctx, held, 0u, {held, word(rt, member)});
-            put(rt, member + 4u, 0u);
-            put(rt, member, 0u);
-        }
-    }
-    tail_call(ctx, 0x08B22550u, {self});
-}
-
 // (a0 = self): walks the 0x72 eight-byte entries of the table at 0x08C8AB10 (the word at +0 passed as a0, self as a1),
 // calls guest::strcmp on each and returns the index of the first that returns 0, or -1 when every call returns nonzero.
 void func_0892C8DC(Runtime &rt, AllegrexContext &ctx) {
@@ -225,26 +186,6 @@ void func_0892C8DC(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     give(ctx, 0xFFFFFFFFu);
-}
-
-// (a0 = self): 0x08936DBC(self), then 0x089378D4(0x089363FC(), word(0x08D69524), self); clears the two register arrays
-// at 0x08CF296C and 0x08CF297C and returns the end address 0x08CF2984.
-void func_0892EE54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    call(rt, ctx, 0x08936DBCu, {self});
-    const u32 answer = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x089378D4u, {answer, word(rt, 0x08D69524u), self});
-    u32 first = 0x08CF297Cu;
-    u32 second = 0x08CF296Cu;
-    do {
-        put(rt, first, 0u);
-        first += 4u;
-        put(rt, second, 0u);
-        second += 4u;
-    } while (first != 0x08CF2984u);
-    give(ctx, 0x08CF2984u);
 }
 
 // (a0 = owner, a1 = pairs, a2 = values, a3 = count, t0 = flag): n = 0x0893205C(); for n > 0 and count > 0, for each
@@ -372,10 +313,7 @@ GT_DECOMP(0x08927D14u, gt::game::st_08927D14::func_08927D14, gt::ReturnKind::Wor
 GT_DECOMP(0x0892A614u, gt::game::st_08927D14::func_0892A614, gt::ReturnKind::Word);
 GT_DECOMP(0x0892A650u, gt::game::st_08927D14::func_0892A650, gt::ReturnKind::Word);
 GT_DECOMP(0x0892AE14u, gt::game::st_08927D14::func_0892AE14, gt::ReturnKind::Void);
-GT_DECOMP(0x0892B974u, gt::game::st_08927D14::func_0892B974, gt::ReturnKind::Word);
-GT_DECOMP(0x0892BC00u, gt::game::st_08927D14::func_0892BC00, gt::ReturnKind::Word);
 GT_DECOMP(0x0892C8DCu, gt::game::st_08927D14::func_0892C8DC, gt::ReturnKind::Word);
-GT_DECOMP(0x0892EE54u, gt::game::st_08927D14::func_0892EE54, gt::ReturnKind::Word);
 GT_DECOMP(0x089304D0u, gt::game::st_08927D14::func_089304D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08930A28u, gt::game::st_08927D14::func_08930A28, gt::ReturnKind::Word);
 GT_DECOMP(0x0893156Cu, gt::game::st_08927D14::func_0893156C, gt::ReturnKind::Word);

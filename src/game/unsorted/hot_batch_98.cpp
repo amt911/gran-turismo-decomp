@@ -1095,6 +1095,79 @@ void func_089F7F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 // ---- the "resize a vector, then hand each element to an object" family (func_08BED9A0, func_08C0D538, func_08C11D08): self[8] = n, self[0xC] = a vector of elements of 0x30 / 0x40 / 0x60 bytes ----
+// func_088DFB68(self, a1, a2 = key, a3, t0 = flag): inner = self + 4. func_088D4824(inner), func_088DF790(self), func_088D5028(inner, self[0x130] + 0x5C); ok = func_088D4C9C(inner). When ok: func_088DC1F0(self) == 0 returns 0; func_088E4EF8(self[0x640], inner, key) == 0 runs the slot 0x70 of self[0x148] (its answer feeds func_088E49D0(self[0x640], .)), clears self[0x640] and returns 0.
+// With a handler h = self[0x148] != 0 (n = self[0x640] != 0): n != 0 first takes a count (key == 0: -1; else key[0x7C], -1 unless positive), runs the slot 0x10 of h and gives its answer to func_088E43D0(self[0x640], ., count); then the slot 0xC of h (h, n) and the slot 0x80 of h (h, self[0x640] != 0). self[0x5B5] = (ok == 0). func_088DC784(self, 1), func_088D776C(self, 1), func_088FD974(func_088D4C6C(inner)).
+// func_088D62FC(inner) == 2: self[0x628] = self[0x62C], func_088CEF14(that, self, inner, self[0x134], self[0x14]), func_088CEF38(that, 0), func_088CEF58(that, func_088D4C50(inner)); == 4 (asked again): self[0x630] = self[0x634], func_088E7790(that, self, inner, self[0x134], self[0x14]), func_088E77A4(that, 0). v0 = func_088DC32C(self, flag, 1).
+// Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
+void func_088DFB68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t arg1 = ctx.gpr[5];
+    std::uint32_t key = ctx.gpr[6];
+    const std::uint32_t flag = ctx.gpr[8] & 0xFFu;
+    const std::uint32_t inner = self + 4u;
+    (void)call_set(rt, ctx, 0x088D4824u, {inner, arg1});
+    (void)call_set(rt, ctx, 0x088DF790u, {self});
+    (void)call_set(rt, ctx, 0x088D5028u, {inner, word(rt, self + 0x130u) + 0x5Cu});
+    const std::uint32_t ok = call_set(rt, ctx, 0x088D4C9Cu, {inner});
+    if (ok != 0u) {
+        if (call_set(rt, ctx, 0x088DC1F0u, {self}) == 0u) {
+            ctx.gpr[2] = 0u;
+            ctx.gpr[3] = 0u;
+            return;
+        }
+        if (call_set(rt, ctx, 0x088E4EF8u, {word(rt, self + 0x640u), inner, key}) == 0u) {
+            const std::uint32_t handler = word(rt, self + 0x148u);
+            const std::uint32_t named = word(rt, self + 0x640u);  // the delay slot of the jalr loads it before the call
+            const std::uint32_t answer = call_set_v0(rt, ctx, slot_of(rt, handler, 0x70u), {handler});
+            (void)call_set(rt, ctx, 0x088E49D0u, {named, answer});
+            put(rt, self + 0x640u, 0u);
+            ctx.gpr[2] = 0u;
+            ctx.gpr[3] = 0u;
+            return;
+        }
+    }
+    const std::uint32_t handler = word(rt, self + 0x148u);
+    if (handler != 0u) {
+        const std::uint32_t named = word(rt, self + 0x640u) != 0u ? 1u : 0u;
+        if (named != 0u) {
+            if (key == 0u) {
+                key = 0xFFFFFFFFu;
+            } else {
+                key = word(rt, key + 0x7Cu);
+                if (signed_of(key) <= 0) key = 0xFFFFFFFFu;
+            }
+            const std::uint32_t answer = call_set_v0(rt, ctx, slot_of(rt, handler, 0x10u), {handler});
+            (void)call_set(rt, ctx, 0x088E43D0u, {word(rt, self + 0x640u), answer, key});
+        }
+        const std::uint32_t again = word(rt, self + 0x148u);
+        (void)call_set_v0(rt, ctx, slot_of(rt, again, 0xCu), {again, named});
+        const std::uint32_t last = word(rt, self + 0x148u);
+        const std::uint32_t current = word(rt, self + 0x640u);
+        (void)call_set_v0(rt, ctx, slot_of(rt, last, 0x80u), {last, current != 0u ? 1u : 0u});
+    }
+    put8(rt, self + 0x5B5u, ok == 0u ? 1u : 0u);
+    (void)call_set(rt, ctx, 0x088DC784u, {self, 1u});
+    (void)call_set(rt, ctx, 0x088D776Cu, {self, 1u});
+    const std::uint32_t four = call_set(rt, ctx, 0x088D4C6Cu, {inner});
+    (void)call_set(rt, ctx, 0x088FD974u, {four});
+    if (call_set(rt, ctx, 0x088D62FCu, {inner}) == 2u) {
+        const std::uint32_t object = word(rt, self + 0x62Cu);
+        put(rt, self + 0x628u, object);
+        (void)call_set(rt, ctx, 0x088CEF14u, {object, self, inner, word(rt, self + 0x134u), word(rt, self + 0x14u)});
+        (void)call_set(rt, ctx, 0x088CEF38u, {word(rt, self + 0x628u), 0u});
+        const std::uint32_t value = call_set(rt, ctx, 0x088D4C50u, {inner});
+        (void)call_set(rt, ctx, 0x088CEF58u, {word(rt, self + 0x628u), value});
+    }
+    if (call_set(rt, ctx, 0x088D62FCu, {inner}) == 4u) {
+        const std::uint32_t object = word(rt, self + 0x634u);
+        put(rt, self + 0x630u, object);
+        (void)call_set(rt, ctx, 0x088E7790u, {object, self, inner, word(rt, self + 0x134u), word(rt, self + 0x14u)});
+        (void)call_set(rt, ctx, 0x088E77A4u, {word(rt, self + 0x630u), 0u});
+    }
+    ctx.gpr[2] = call_set(rt, ctx, 0x088DC32Cu, {self, flag, 1u});
+}
+
 // The descriptor {vtable, string data pointer (the shared empty string's data 0x08D74FDC), -1, element pointer} at `desc`.
 inline void descriptor_init(psprecomp::Runtime &rt, std::uint32_t desc, std::uint32_t vtable, std::uint32_t element) {
     put(rt, desc, vtable);
@@ -1960,6 +2033,7 @@ HOT98(0x08923E0Cu, func_08923E0C, Word);
 HOT98(0x08992AA4u, func_08992AA4, Word);
 HOT98(0x089F7F64u, func_089F7F64, Word);
 // HOT98(0x0888E81Cu, func_0888E81C, Word);  // HOT98: compared 0 or 1 case per run (hits=1), none changed memory
+HOT98(0x088DFB68u, func_088DFB68, Word);
 HOT98(0x08BED9A0u, func_08BED9A0, Word);
 HOT98(0x08C0D538u, func_08C0D538, Word);
 HOT98(0x08C11D08u, func_08C11D08, Word);

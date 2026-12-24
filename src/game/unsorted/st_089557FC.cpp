@@ -163,23 +163,6 @@ void func_08960BE8(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, value);
 }
 
-// For every node before the sentinel a0, calls the virtual +0x10 of the object at node + 8 with the object, then calls
-// 0x08BBC0A0(sentinel) and makes the sentinel an empty list.
-void func_08961310(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, sentinel);
-    while (node != sentinel) {
-        const u32 object = word(rt, node + 8u);
-        call_virtual(rt, ctx, object, 0x10u, {object});
-        node = word(rt, node);
-    }
-    give(ctx, node);  // the sentinel: an empty list's 0x08BBC0A0 leaves it
-    call(rt, ctx, 0x08BBC0A0u, {sentinel});
-    put(rt, sentinel + 4u, sentinel);
-    put(rt, sentinel, sentinel);
-}
-
 } // namespace st_089557FC
 } // namespace gt::game
 
@@ -190,4 +173,3 @@ GT_DECOMP(0x0895B5B0u, gt::game::st_089557FC::func_0895B5B0, gt::ReturnKind::Wor
 GT_DECOMP(0x0895B60Cu, gt::game::st_089557FC::func_0895B60C, gt::ReturnKind::Word);
 GT_DECOMP(0x0895B668u, gt::game::st_089557FC::func_0895B668, gt::ReturnKind::Word);
 GT_DECOMP(0x08960BE8u, gt::game::st_089557FC::func_08960BE8, gt::ReturnKind::Float);
-GT_DECOMP(0x08961310u, gt::game::st_089557FC::func_08961310, gt::ReturnKind::Word);

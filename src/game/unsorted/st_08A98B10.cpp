@@ -101,29 +101,6 @@ void func_08A9DCB0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, 0x08CFF6ECu));
 }
 
-// Destructor of `object` (vtable 0x08CD48C0): forgets the singleton, releases its holders, strings and containers, then
-// runs the base destructor and frees the 0x80 bytes.
-void func_08A9DDCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, object, 0x08CD48C0u);
-    call(rt, ctx, 0x08A9DCB0u, {1u});
-    call(rt, ctx, guest::holder_destroy, {object + 0x78u});
-    call(rt, ctx, guest::holder_destroy, {object + 0x74u});
-    call(rt, ctx, 0x08B28DC4u, {object + 0x4Cu});
-    release_string_600(rt, ctx, word(rt, object + 0x48u), frame.at(1u));
-    release_string_600(rt, ctx, word(rt, object + 0x44u), frame.at(0u));
-    call(rt, ctx, guest::holder_destroy, {object + 0x40u});
-    call(rt, ctx, guest::holder_destroy, {object + 0x3Cu});
-    call(rt, ctx, guest::holder_destroy, {object + 0x38u});
-    call(rt, ctx, guest::holder_destroy, {object + 0x34u});
-    call(rt, ctx, 0x08C2F9F0u, {object + 0x2Cu});
-    call(rt, ctx, 0x08C2F9A4u, {object + 0x24u});
-    call(rt, ctx, 0x08C301B0u, {object + 0xCu, word(rt, object + 0x14u)});
-    call(rt, ctx, 0x08A5BB5Cu, {object});
-    call(rt, ctx, 0x08A5BC54u, {object, 0x80u, 4u});
-}
-
 // Constructor of `object`: base constructor, vtable 0x08CD48E0, `value` at +0x20 and +0x24 cleared.
 void func_08A9E0F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -210,7 +187,6 @@ GT_DECOMP(0x08A98B10u, gt::game::st_08A98B10::func_08A98B10, gt::ReturnKind::Wor
 GT_DECOMP(0x08A9D0D4u, gt::game::st_08A98B10::func_08A9D0D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9D2ACu, gt::game::st_08A98B10::func_08A9D2AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9DCB0u, gt::game::st_08A98B10::func_08A9DCB0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A9DDCCu, gt::game::st_08A98B10::func_08A9DDCC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9E0F4u, gt::game::st_08A98B10::func_08A9E0F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9E20Cu, gt::game::st_08A98B10::func_08A9E20C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9E268u, gt::game::st_08A98B10::func_08A9E268, gt::ReturnKind::Word);

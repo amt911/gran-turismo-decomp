@@ -74,16 +74,6 @@ void func_088676B0(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, difference);
 }
 
-// Destructor body of the object in a0: releases its members and its weak reference.
-void func_088697E8(Runtime &rt, AllegrexContext &ctx) {
-    destroy_members_715(rt, ctx);
-}
-
-// Destructor body of the object in a0, the same code as 0x088697E8.
-void func_08869A10(Runtime &rt, AllegrexContext &ctx) {
-    destroy_members_715(rt, ctx);
-}
-
 // Whether 0x0886B010 returns nonzero for the member at +0x4238 of the object held at a0+4.
 void func_08869E84(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -170,8 +160,6 @@ void func_0886B328(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08866A90u, gt::game::st_08866A90::func_08866A90, gt::ReturnKind::Word);
 GT_DECOMP(0x088676B0u, gt::game::st_08866A90::func_088676B0, gt::ReturnKind::Float);
-GT_DECOMP(0x088697E8u, gt::game::st_08866A90::func_088697E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08869A10u, gt::game::st_08866A90::func_08869A10, gt::ReturnKind::Word);
 GT_DECOMP(0x08869E84u, gt::game::st_08866A90::func_08869E84, gt::ReturnKind::Word);
 GT_DECOMP(0x08869F34u, gt::game::st_08866A90::func_08869F34, gt::ReturnKind::Word);
 GT_DECOMP(0x08869F64u, gt::game::st_08866A90::func_08869F64, gt::ReturnKind::Word);

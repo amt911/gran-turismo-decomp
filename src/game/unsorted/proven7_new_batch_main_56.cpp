@@ -156,6 +156,50 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // object with 0x08A6972C) goes through 0x08A76AB4 into a frame slot that is copied to the result (unless it is the result) and released;
 // the frame object is released with 0x08A69D68.
 
+// 0x08938BEC (a0 = this): 0x08938DC8 fills a 0x3C-byte block on the frame, which is copied down; its words +0x20 / +0x10
+// go to this+4 / this+8; when the word the first points at is 'BDTG' (0x42445447), 0x08938AA4 and 0x0893A31C(this + 0x28,
+// that block's +0xC, 3) run and v0 = this->+8, otherwise v0 = -1.
+void func_08938BEC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x90u);
+    call(rt, ctx, 0x08938DC8u, {frame.at(0x40)});
+    u32 from = frame.at(0x40);
+    u32 to = frame.at(0);
+    do {
+        const u32 word_0 = word(rt, from);
+        const u32 word_1 = word(rt, from + 4u);
+        const u32 word_2 = word(rt, from + 8u);
+        const u32 word_3 = word(rt, from + 0xCu);
+        put(rt, to, word_0);
+        from += 0x10u;
+        to += 0x10u;
+        put(rt, to - 0xCu, word_1);
+        put(rt, to - 8u, word_2);
+        put(rt, to - 4u, word_3);
+    } while (from != frame.at(0x70));
+    {
+        const u32 word_2 = word(rt, from + 8u);
+        const u32 word_0 = word(rt, from);
+        const u32 word_1 = word(rt, from + 4u);
+        put(rt, to + 8u, word_2);
+        put(rt, to, word_0);
+        put(rt, to + 4u, word_1);
+    }
+    const u32 block = word(rt, frame.at(0x20));
+    const u32 second = word(rt, frame.at(0x10));
+    put(rt, self + 4u, block);
+    put(rt, self + 8u, second);
+    u32 result = 0xFFFFFFFFu;
+    if (word(rt, block) == 0x42445447u) {
+        call(rt, ctx, 0x08938AA4u, {self, block, to, 0xFFFFFFFFu});
+        const u32 header = word(rt, self + 4u);
+        call(rt, ctx, 0x0893A31Cu, {self + 0x28u, word(rt, header + 0xCu), 3u});
+        result = word(rt, self + 8u);
+    }
+    ctx.gpr[7] = result;
+    ctx.gpr[2] = result;
+}
+
 // 0x08A7D418 (a0 = a result, a1 = an argument): a new 0x2C-byte object (0x08B62344), vtable 0x08CD4108 (after 0x08CD1F30 for
 // 0x08A76AA0(+4)), 0x08A76AAC(+8, frame word = a1), an empty list at +0xC (head +0x10) filled by 0x08A7D1F8(a1, list); the first
 // and last links go to +0x24 / +0x28 and 0x08A851CC(result, object) takes it; v0 = the result.
@@ -247,4 +291,5 @@ void func_08A7D418(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p7::name, gt::ReturnKind::kind)
+NEW_MAIN56(0x08938BECu, func_08938BEC, Word);
 NEW_MAIN56(0x08A7D418u, func_08A7D418, Word);

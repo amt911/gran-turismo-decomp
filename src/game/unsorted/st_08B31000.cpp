@@ -127,77 +127,6 @@ void func_08B31D40(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Under the lock from 0x08B35214(), allocates the 0x2C00-byte block from 0x08B318E4 into *out (a0) and stores it;
-// unlocks, releases the holder from 0x08B2E0B0(out), and returns the 0x08C7AF08() answer.
-void func_08B323E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 holder = call(rt, ctx, 0x08B2E0B0u, {out});
-    const u32 lock = call(rt, ctx, 0x08B35214u);
-    call(rt, ctx, guest::heap_lock, {lock});
-    const u32 kept = call(rt, ctx, 0x08C7AF08u);
-    const u32 block = call(rt, ctx, 0x08B318E4u, {0x2C00u});
-    put(rt, out, block);
-    call(rt, ctx, guest::heap_unlock, {lock});
-    call(rt, ctx, 0x08B2E0A4u, {holder});
-    give(ctx, kept);
-}
-
-// Initializes the object (a0): 0x08B321C8(self) must answer non-zero, 0x08B2EEB8(0x08D69110) and 0x08C7AE60()
-// must not answer negative. Copies the 9-byte descriptor at self + 0xC into a frame record (8 bytes + byte at
-// +0xC), creates a holder via 0x08B2E0B0(first_word, last_byte), takes the lock 0x08B35214(), locks it, resets
-// self + 0x18 through 0x08B31918, allocates the 0x2C00-byte pool with 0x08C7AF18(0x2C00, 0x11, frame) (negative
-// answer: 0x08B318E4(0x2C00) stored at self + 0x18), unlocks and releases the holder. On allocation failure calls
-// 0x08C7AE40 and returns 0. Clears self + 4, registers 0x08B323CC(self) with 0x08C7AED0 (negative answer: frees via
-// 0x08B323E4(self + 0x18) and 0x08C7AE40 and returns 0), stores the id at 0x08CE0C84 and returns 1.
-void func_08B3265C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    if (call(rt, ctx, 0x08B321C8u, {self}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, 0x08B2EEB8u, {0x08D69110u});
-    if (signed_of(call(rt, ctx, 0x08C7AE60u)) < 0) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 descriptor = self + 0xCu;
-    const u32 first_word = word(rt, descriptor);
-    const u32 second_word = word(rt, descriptor + 4u);
-    const u32 last_byte = u8_at(rt, descriptor + 8u);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(4u), first_word);
-    put(rt, frame.at(8u), second_word);
-    put8(rt, frame.at(0xCu), last_byte);
-    const u32 holder = call(rt, ctx, 0x08B2E0B0u, {first_word, last_byte});
-    const u32 lock = call(rt, ctx, 0x08B35214u);
-    call(rt, ctx, guest::heap_lock, {lock});
-    call(rt, ctx, 0x08B31918u, {self + 0x18u});
-    const s32 pool = static_cast<s32>(call(rt, ctx, 0x08C7AF18u, {0x2C00u, 0x11u, frame.at(0u)}));
-    if (pool < 0) put(rt, self + 0x18u, call(rt, ctx, 0x08B318E4u, {0x2C00u}));
-    call(rt, ctx, guest::heap_unlock, {lock});
-    call(rt, ctx, 0x08B2E0A4u, {holder});
-    if (pool < 0) {
-        call(rt, ctx, 0x08C7AE40u);
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, self + 4u, 0u);
-    const s32 registered = static_cast<s32>(call(rt, ctx, 0x08C7AED0u, {0x08B323CCu, self}));
-    if (registered < 0) {
-        call(rt, ctx, 0x08B323E4u, {self + 0x18u});
-        call(rt, ctx, 0x08C7AE40u);
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, 0x08CE0C84u, static_cast<u32>(registered));
-    give(ctx, 1u);
-}
-
 // Phase/priority dispatch on the table at 0x08D69170: phase 1 with priority 0xFFFF tail-calls 0x08B328E8,
 // phase 0 with priority 0xFFFF tail-calls 0x08B32994; otherwise returns 0xFFFF.
 void func_08B329D8(Runtime &rt, AllegrexContext &ctx) {
@@ -240,7 +169,5 @@ void func_08B33080(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08B31000u, gt::game::st_08B31000::func_08B31000, gt::ReturnKind::Word);
 GT_DECOMP(0x08B31C7Cu, gt::game::st_08B31000::func_08B31C7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B31D40u, gt::game::st_08B31000::func_08B31D40, gt::ReturnKind::Word);
-GT_DECOMP(0x08B323E4u, gt::game::st_08B31000::func_08B323E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B3265Cu, gt::game::st_08B31000::func_08B3265C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B329D8u, gt::game::st_08B31000::func_08B329D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B33080u, gt::game::st_08B31000::func_08B33080, gt::ReturnKind::Word);

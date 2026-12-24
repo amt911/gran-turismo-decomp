@@ -22,23 +22,6 @@ void func_08AC12AC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC1060u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), frame.at(0u), flags});
 }
 
-// Calls 0x08AC0F08(a0, a1, a2, zeroes, value, flag byte): value is a copy of the two words at a3, the other stack blocks are zero.
-void func_08AC12E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 3);
-    const u32 flags = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 low = word(rt, source), high = word(rt, source + 4u);
-    put(rt, frame.at(8u), low);
-    put(rt, frame.at(0xCu), high);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    give(ctx, low);
-    call(rt, ctx, 0x08AC0F08u,
-         {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), frame.at(0u), frame.at(8u), flags});
-}
-
 // Makes a 0x44-byte object from a1 and a control block for it (counts 1, vtable 0x08CD65D8), stores both as the pair at a0
 // and returns a0.
 void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
@@ -56,32 +39,6 @@ void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out + 4u, block);
     call(rt, ctx, 0x08B8E380u, {out + 4u, object, object, 1u});
     give(ctx, out);
-}
-
-// Static teardown: runs the callback record at 0x08CFFCA8, then either finishes with 0x08AC2BAC on the object at 0x08CFFCA4
-// or with virtual +0x58 of the object at 0x08CFFCA0.
-void func_08AC2BD8(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 record = word(rt, 0x08CFFCA8u);
-        give(ctx, record);
-        if (record != 0u) {
-            const u32 callback = word(rt, record);
-            if (callback != 0u) call(rt, ctx, callback, {word(rt, record + 4u)});
-        }
-    }
-    give(ctx, 0x08D00000u);  // the upper half of the globals' address
-    const u32 second = word(rt, 0x08CFFCA4u);
-    if (second != 0u) {
-        tail_call(ctx, 0x08AC2BACu, {second});
-        return;
-    }
-    const u32 third = word(rt, 0x08CFFCA0u);
-    give(ctx, third);
-    if (third == 0u) return;
-    const u32 table = word(rt, third);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + 0x58u), {third});
 }
 
 // When the holder (a0) has a second word, marks it (byte +8) and tail calls virtual +0x30 of its object with that word and 1.
@@ -198,96 +155,14 @@ void func_08AC4398(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AC3308u, {singleton});
 }
 
-// Gets a buffer of count * 0x9A00 bytes (count from 0x08C1A1B8), hands it to 0x08B2B760 and finishes with 0x08C7ACD0.
-void func_08AC45F4(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 count = call(rt, ctx, 0x08C1A1B8u, {0x08CFFD10u});
-        const u32 size = count * 0x9A00u;
-        const u32 buffer = call(rt, ctx, 0x08B2B4D8u, {0x80u, size});
-        call(rt, ctx, 0x08B2B760u, {0x08CFFCF4u, buffer, size, 0x9A00u});
-        call(rt, ctx, 0x08B2EEB8u, {0x08CFFCB8u});
-    }
-    tail_call(ctx, 0x08C7ACD0u, {});
-}
-
-// Reads the next range of file (a0) from stream (a1), requiring it to lie in [a2, a2 + a3] and the position inside the
-// stream. Sets the byte at t0 (optional) on a short read. Returns the bytes read, 0 for nothing to read, -1 on failure.
-void func_08AC4CB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 file = argument(ctx, 0);
-    const u32 stream = argument(ctx, 1);
-    const u32 lower = argument(ctx, 2);
-    const u32 span = argument(ctx, 3);
-    const u32 short_flag = argument(ctx, 4);
-    constexpr u32 failed = 0xFFFFFFFFu;
-    GuestFrame frame(ctx, 0x30u);
-    if (short_flag != 0u) put8(rt, short_flag, 0u);
-    const u32 offset_slot = frame.at(0u), length_slot = frame.at(4u), position_slot = frame.at(8u);
-    put(rt, offset_slot, 0u);
-    put(rt, length_slot, 0u);
-    put(rt, position_slot, 0u);
-    if (signed_of(call(rt, ctx, 0x08C7AD00u, {file, offset_slot, length_slot, position_slot})) < 0) {
-        give(ctx, failed);
-        return;
-    }
-    const u32 offset = word(rt, offset_slot);
-    if (offset == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 length = word(rt, length_slot);
-    if (length == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 upper = span + lower;
-    const u32 end = offset + length;
-    if (offset < lower || offset >= upper || end < lower || upper < end) {
-        give(ctx, failed);
-        return;
-    }
-    const u32 info = call_virtual(rt, ctx, stream, 0x1Cu, {stream, 0u, 0u, upper});
-    const s32 position = s32_at(rt, position_slot);
-    const u32 size_low = word(rt, info + 0xB8u), size_high = word(rt, info + 0xBCu);
-    if (position < 0 || (size_high == 0u && static_cast<u32>(position) >= size_low)) {
-        give(ctx, failed);
-        return;
-    }
-    if (s32_at(rt, length_slot) <= 0) {
-        give(ctx, 0u);
-        return;
-    }
-    call_virtual(rt, ctx, stream, 0x14u, {stream, 0u, static_cast<u32>(position), 0u});
-    if (signed_of(given_high(ctx)) < 0) {
-        give(ctx, failed);
-        return;
-    }
-    const s32 count =
-        signed_of(call_virtual(rt, ctx, stream, 0x10u, {stream, word(rt, offset_slot), word(rt, length_slot)}));
-    if (count < 0) {
-        give(ctx, failed);
-        return;
-    }
-    if (short_flag != 0u && count < s32_at(rt, length_slot)) put8(rt, short_flag, 1u);
-    if (count > 0 && signed_of(call(rt, ctx, 0x08C7ACC8u, {file, static_cast<u32>(count)})) < 0) {
-        give(ctx, failed);
-        return;
-    }
-    give(ctx, static_cast<u32>(count));
-}
-
 } // namespace st_08AC12AC
 } // namespace gt::game
 
 GT_DECOMP(0x08AC12ACu, gt::game::st_08AC12AC::func_08AC12AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC12E4u, gt::game::st_08AC12AC::func_08AC12E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC2168u, gt::game::st_08AC12AC::func_08AC2168, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC2BD8u, gt::game::st_08AC12AC::func_08AC2BD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC2F5Cu, gt::game::st_08AC12AC::func_08AC2F5C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC2FB8u, gt::game::st_08AC12AC::func_08AC2FB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC35F0u, gt::game::st_08AC12AC::func_08AC35F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC38ACu, gt::game::st_08AC12AC::func_08AC38AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC3FD4u, gt::game::st_08AC12AC::func_08AC3FD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC4398u, gt::game::st_08AC12AC::func_08AC4398, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC45F4u, gt::game::st_08AC12AC::func_08AC45F4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC4CB8u, gt::game::st_08AC12AC::func_08AC4CB8, gt::ReturnKind::Word);

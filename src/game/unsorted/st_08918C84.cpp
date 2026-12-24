@@ -83,43 +83,6 @@ void func_0891A7D8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0891A6A0u, {child}, {current, 0.0f});
 }
 
-// Writes to the 3-float output (argument 0) the origin moved by a matrix built from what 0x088D390C gives for the matrix of the
-// holder (argument 1) and the floats at argument 2: a position and three angles, then an offset along the first axis.
-void func_0891B64C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0xF0u);
-    const u32 position = frame.at(0u);
-    const u32 angles = frame.at(0xCu);
-    const u32 origin = frame.at(0x18u);
-    const u32 result = frame.at(0x28u);
-    const u32 matrix = frame.at(0x40u);
-    const u32 local = frame.at(0x80u);
-    const u32 path = word(rt, word(rt, holder + 8u) + 0x61Cu);
-    call(rt, ctx, 0x088D390Cu, {path, position, angles, 6u}, {float_at(rt, source + 4u), 0.0f});
-    call(rt, ctx, 0x08B4E648u, {matrix});
-    for (u32 offset = 0u; offset < 12u; offset += 4u) put(rt, local + 0x30u + offset, word(rt, position + offset));
-    set_unit_axes_332(rt, local);
-    call(rt, ctx, 0x08B4E9D4u, {matrix, local});
-    call(rt, ctx, 0x08B4F3B0u, {matrix}, {float_at(rt, angles + 4u)});
-    call(rt, ctx, 0x08B4F2E4u, {matrix}, {float_at(rt, angles)});
-    call(rt, ctx, 0x08B4F47Cu, {matrix}, {float_at(rt, angles + 8u)});
-    put(rt, local + 0x30u, word(rt, source));
-    set_unit_axes_332(rt, local);
-    put(rt, local + 0x34u, 0u);
-    put(rt, local + 0x38u, 0u);
-    call(rt, ctx, 0x08B4E9D4u, {matrix, local});
-    put_float(rt, origin + 0xCu, 1.0f);
-    for (u32 offset = 0u; offset < 12u; offset += 4u) put(rt, origin + offset, 0u);
-    call(rt, ctx, 0x08B4A774u, {result, matrix, origin});
-    const u32 x = word(rt, result), y = word(rt, result + 4u), z = word(rt, result + 8u);
-    put(rt, output + 8u, z);
-    put(rt, output + 4u, y);
-    put(rt, output, x);
-    give(ctx, output);
-}
-
 // Copies 0x1D0 bytes of the list at +0x1FC into the object, transforms the point at +0x1E4 with them, then calls
 // 0x089281E4(+0x1E0, 0) if the record 0x088DA5F4(argument 1, argument 3) has 0 at +0x10, or, without a record, if the count at
 // +0x1F4 times the float at argument 2 reaches 5.
@@ -284,7 +247,6 @@ void func_089261BC(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08918C84u, gt::game::st_08918C84::func_08918C84, gt::ReturnKind::Word);
 GT_DECOMP(0x0891A3C8u, gt::game::st_08918C84::func_0891A3C8, gt::ReturnKind::Word);
 GT_DECOMP(0x0891A7D8u, gt::game::st_08918C84::func_0891A7D8, gt::ReturnKind::Word);
-GT_DECOMP(0x0891B64Cu, gt::game::st_08918C84::func_0891B64C, gt::ReturnKind::Word);
 GT_DECOMP(0x0891C920u, gt::game::st_08918C84::func_0891C920, gt::ReturnKind::Word);
 GT_DECOMP(0x0891FD68u, gt::game::st_08918C84::func_0891FD68, gt::ReturnKind::Word);
 GT_DECOMP(0x0891FF58u, gt::game::st_08918C84::func_0891FF58, gt::ReturnKind::Word);

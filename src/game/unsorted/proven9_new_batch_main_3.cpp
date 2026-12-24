@@ -115,6 +115,16 @@ void func_08A215F0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 
 // ---- 0x08B32350: when 0x08CE0C88 is not negative 0x08C7AF28(it); 0x08C7AF40(); 0x08C7AF58();
 // ---- 0x08B32994: vtable 0x08CDA730; 0x08B3252C(this); 0x08B31918(this + 0x18); vtable 0x08CDA7A8; v0 = it. ----
+// tail 0x08B2EE2C(0x08D690FC). ----
+void func_08B32350(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 value = word(rt, 0x08CE0C88u);
+    ctx.gpr[4] = value;  // the bltz delay slot: a0 = the value, taken or not
+    if (static_cast<s32>(value) >= 0) call(rt, ctx, 0x08C7AF28u, {value});
+    call(rt, ctx, 0x08C7AF40u);
+    call(rt, ctx, 0x08C7AF58u);
+    tail_call(ctx, 0x08B2EE2Cu, {0x08D690FCu});
+}
+
 void func_08B32994(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     put(rt, self, 0x08CDA730u);
@@ -248,5 +258,6 @@ void func_08C723C8(Runtime &rt, AllegrexContext &ctx) {
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p9::name, gt::ReturnKind::kind)
 NEWMAIN3(0x08B2F0D4u, func_08B2F0D4, Word);
 NEWMAIN3(0x08A215F0u, func_08A215F0, Word);
+NEWMAIN3(0x08B32350u, func_08B32350, Word);
 NEWMAIN3(0x08B32994u, func_08B32994, Word);
 NEWMAIN3(0x08C723C8u, func_08C723C8, Word);

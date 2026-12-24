@@ -327,29 +327,6 @@ void func_088FE5B4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, index * 4u + word(rt, table + 0xA4u)));
 }
 
-// Under the lock at self + 0x10: clears the byte at +0xB, runs 0x088FE6BC and 0x088FE308, unlocks, runs 0x08B28DC4, then
-// releases the helper at +4 through its first virtual (helper, word(self)) and clears both words.
-void func_088FE99C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 lock = self + 0x10u;
-    call(rt, ctx, guest::heap_lock, {lock});
-    put8(rt, self + 0xBu, 0u);
-    call(rt, ctx, 0x088FE6BCu, {self});
-    call(rt, ctx, 0x088FE308u, {self});
-    call(rt, ctx, guest::heap_unlock, {lock});
-    call(rt, ctx, 0x08B28DC4u, {lock});
-    const u32 helper = word(rt, self + 4u);
-    if (helper != 0u) {
-        const u32 table = word(rt, helper);
-        give(ctx, word(rt, table));
-        call_pointer(rt, ctx, word(rt, table), {helper, word(rt, self)});
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);
-    }
-}
-
 } // namespace st_088F7490
 } // namespace gt::game
 
@@ -361,4 +338,3 @@ GT_DECOMP(0x088FA8ACu, gt::game::st_088F7490::func_088FA8AC, gt::ReturnKind::Wor
 GT_DECOMP(0x088FB728u, gt::game::st_088F7490::func_088FB728, gt::ReturnKind::Word);
 GT_DECOMP(0x088FBE28u, gt::game::st_088F7490::func_088FBE28, gt::ReturnKind::Word);
 GT_DECOMP(0x088FE5B4u, gt::game::st_088F7490::func_088FE5B4, gt::ReturnKind::Word);
-GT_DECOMP(0x088FE99Cu, gt::game::st_088F7490::func_088FE99C, gt::ReturnKind::Word);

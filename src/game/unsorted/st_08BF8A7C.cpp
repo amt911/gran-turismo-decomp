@@ -38,19 +38,6 @@ void func_08BF8A7C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, answer);
 }
 
-// Empties the circular list around the sentinel (argument 0): each node has the holder at +8 destroyed and its 0xC bytes freed.
-void func_08BF8B64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, sentinel);
-    while (node != sentinel) {
-        const u32 next = word(rt, node);
-        call(rt, ctx, guest::holder_destroy, {node + 8u});
-        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-        node = next;
-    }
-}
-
 // Destroys the tree (argument 0) from node (argument 1): recurses into the child at +0xC, frees the 0x18-byte node and goes on
 // with the one at +8.
 void func_08BF913C(Runtime &rt, AllegrexContext &ctx) {
@@ -181,42 +168,6 @@ void func_08BFDF44(Runtime &rt, AllegrexContext &ctx) {
     call_pointer(rt, ctx, next_target, {next_object, value});
 }
 
-// Converts argument 4 (0x08AA2A30), passes the word at argument 2 through the two member functions of argument 0 (+0x14 and
-// +0x1C), the second also given the converted value, and stores the text made from the result in the holder at argument 1.
-void func_08BFE018(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 input = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 converted = call(rt, ctx, 0x08AA2A30u, {input});
-    const u32 adjust = word(rt, self + 0x18u);
-    const u32 base = word(rt, source);
-    const u32 method = word(rt, self + 0x14u);
-    const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-    u32 target = method;
-    if ((adjust & 1u) != 0u) {
-        const u32 slot = word(rt, object) + method;
-        target = word(rt, slot);
-        give(ctx, slot);
-    }
-    const u32 value = call(rt, ctx, target, {object, adjust, method, target});
-    const u32 next_adjust = word(rt, self + 0x20u);
-    const u32 next_object = value + static_cast<u32>(signed_of(next_adjust) >> 1);
-    u32 next_target;
-    if ((next_adjust & 1u) != 0u) {
-        const u32 next_method = word(rt, self + 0x1Cu);
-        next_target = word(rt, word(rt, next_object) + next_method);
-    } else {
-        next_target = word(rt, self + 0x1Cu);
-    }
-    const u32 picked = call_pointer(rt, ctx, next_target, {next_object, converted});
-    const u32 text = frame.at(0u);
-    call(rt, ctx, 0x08B8C564u, {text, picked});
-    if (destination != text) call(rt, ctx, guest::holder_reset, {destination, word(rt, text)});
-    call(rt, ctx, guest::holder_destroy, {text});
-}
-
 // Destroys the tree (argument 0) from node (argument 1): recurses into the child at +0xC, releases the members at +0x14 and
 // +0x10, frees the 0x18-byte node and goes on with the one at +8.
 void func_08BFEDA4(Runtime &rt, AllegrexContext &ctx) {
@@ -259,12 +210,10 @@ void func_08C013AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BF8A7Cu, gt::game::st_08BF8A7C::func_08BF8A7C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF8B64u, gt::game::st_08BF8A7C::func_08BF8B64, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF913Cu, gt::game::st_08BF8A7C::func_08BF913C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF933Cu, gt::game::st_08BF8A7C::func_08BF933C, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08BF981Cu, gt::game::st_08BF8A7C::func_08BF981C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFA134u, gt::game::st_08BF8A7C::func_08BFA134, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFDF44u, gt::game::st_08BF8A7C::func_08BFDF44, gt::ReturnKind::Word);
-GT_DECOMP(0x08BFE018u, gt::game::st_08BF8A7C::func_08BFE018, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFEDA4u, gt::game::st_08BF8A7C::func_08BFEDA4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C013ACu, gt::game::st_08BF8A7C::func_08C013AC, gt::ReturnKind::Word);

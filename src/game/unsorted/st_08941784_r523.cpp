@@ -8,22 +8,6 @@ namespace st_08941784_r523 {
 
 using namespace gt::game::structured;
 
-// Weighted sum of squares over `count` (byte at a0 + 0x149D) floats: sum of weight[i] * (x[i]^2 + y[i]^2), x = a1, y = a2,
-// weight = a3. Returns (f13 - sum) * f12 + sum.
-void func_089424EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = u8_at(rt, argument(ctx, 0) + 0x149Du);
-    const u32 xs = argument(ctx, 1), ys = argument(ctx, 2), weights = argument(ctx, 3);
-    const float scale = float_argument(ctx, 0), target = float_argument(ctx, 1);
-    float sum = 0.0f;
-    for (u32 index = 0u; index < count; ++index) {
-        const float x = float_at(rt, xs + index * 4u);
-        const float y = float_at(rt, ys + index * 4u);
-        const float weight = float_at(rt, weights + index * 4u);
-        sum = sum + weight * (x * x + y * y);
-    }
-    give_float(ctx, (target - sum) * scale + sum);
-}
-
 // min(1, throttle(+0x534) / (s / (c + (s + c)))) of the car's constants block (argument 0 is the car), where
 // s = (+0x57C + +0x580) * (s16 at +0x58E) * 0x38DBC304 and c is the float at 0x08CF2EA4.
 void func_08947AD8(Runtime &rt, AllegrexContext &ctx) {
@@ -90,6 +74,5 @@ static float gain_curve_r523(Runtime &rt, float extent, u32 low_offset, u32 high
 } // namespace st_08941784_r523
 } // namespace gt::game
 
-GT_DECOMP(0x089424ECu, gt::game::st_08941784_r523::func_089424EC, gt::ReturnKind::Float);
 GT_DECOMP(0x08947AD8u, gt::game::st_08941784_r523::func_08947AD8, gt::ReturnKind::Float);
 GT_DECOMP(0x0894F514u, gt::game::st_08941784_r523::func_0894F514, gt::ReturnKind::Float);

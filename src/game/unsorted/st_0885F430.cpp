@@ -30,13 +30,6 @@ void func_0885FC2C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0885FAA4u, {word(rt, self), argument(ctx, 1), 0xFFFFFFFFu});
 }
 
-// Calls 0x08860C80(*self, index, value, -1); returns its result.
-void func_08860FD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08860C80u, {word(rt, self), argument(ctx, 1), argument(ctx, 2), 0xFFFFFFFFu});
-}
-
 // When index (a1) is not negative: looks up the car in the owner's table, deep-copies it into `source` (a2) when both
 // are set, then tail-calls 0x088D7D04(table, index). Returns a2 untouched when index is negative.
 void func_08861C2C(Runtime &rt, AllegrexContext &ctx) {
@@ -117,7 +110,6 @@ void func_08866A84(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x0885F430u, gt::game::st_0885F430::func_0885F430, gt::ReturnKind::Word);
 GT_DECOMP(0x0885F444u, gt::game::st_0885F430::func_0885F444, gt::ReturnKind::Word);
 GT_DECOMP(0x0885FC2Cu, gt::game::st_0885F430::func_0885FC2C, gt::ReturnKind::Word);
-GT_DECOMP(0x08860FD8u, gt::game::st_0885F430::func_08860FD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08861C2Cu, gt::game::st_0885F430::func_08861C2C, gt::ReturnKind::Word);
 GT_DECOMP(0x088622B8u, gt::game::st_0885F430::func_088622B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08865D10u, gt::game::st_0885F430::func_08865D10, gt::ReturnKind::Word);

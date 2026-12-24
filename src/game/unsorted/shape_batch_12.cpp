@@ -1017,6 +1017,26 @@ void func_0884D470(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
+// Packs a four-byte header plus payload on the stack and sends it through the member's virtual +0xF4.
+void func_088ECE38(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 header = ctx.gpr[5];
+    const u32 kind = ctx.gpr[6];
+    const u32 data = ctx.gpr[7];
+    const u32 size = ctx.gpr[8];
+    GuestFrame frame(ctx, 0x110u);
+    const u32 first = rt.memory().load8(header);
+    rt.memory().store8(frame.at(0x1u), static_cast<std::uint8_t>(kind));
+    rt.memory().store8(frame.at(0x2u), static_cast<std::uint8_t>(size));
+    rt.memory().store8(frame.at(0x0u), static_cast<std::uint8_t>(first));
+    rt.memory().store8(frame.at(0x3u), 0u);
+    call(rt, ctx, 0x08B79A88u, {frame.at(0x4u), data, size});
+    const u32 member = word(rt, self + 0x538u);
+    const u32 channel = rt.memory().load8(header + 0x2u);
+    const u32 table = word(rt, member);
+    call_indirect(rt, ctx, word(rt, table + 0xF4u), {member, 2u, channel, 9u, frame.at(0x0u), 0xF4u});
+}
+
 // Base step, then forwards the three option bits of +0x1B0 when the name at +0x1A4 is not empty.
 void func_089E0478(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1374,6 +1394,7 @@ SHAPE12(0x089D6CA4u, func_089D6CA4, Float);
 SHAPE12(0x089D78B0u, func_089D78B0, Float);
 SHAPE12(0x08A807D0u, func_08A807D0, Word);
 SHAPE12(0x0884D470u, func_0884D470, Word);
+SHAPE12(0x088ECE38u, func_088ECE38, Word);
 SHAPE12(0x089E0478u, func_089E0478, Word);
 SHAPE12(0x08A523B0u, func_08A523B0, Word);
 SHAPE12(0x08A59888u, func_08A59888, Word);

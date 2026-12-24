@@ -55,22 +55,6 @@ void func_08AC0B14(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AC0AC4u, {0u, 0xFFFFu});
 }
 
-// Calls 0x08AC1060(a0, a1, four zeroed words, a copy of the 8 bytes at a2, low byte of a3), all records on the stack.
-void func_08AC1264(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 source = argument(ctx, 2);
-    const u32 flag = argument(ctx, 3) & 0xFFu;
-    const u32 low = word(rt, source), high = word(rt, source + 4u);
-    put(rt, frame.at(8u), low);
-    put(rt, frame.at(0xCu), high);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    give(ctx, low);
-    call(rt, ctx, 0x08AC1060u, {argument(ctx, 0), argument(ctx, 1), frame.at(0u), frame.at(8u), flag});
-}
-
 // Destructor of the object in a0: destroys its element array and the member at +4, then continues in the base release 0x08B64654.
 void func_08AC1364(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -188,7 +172,6 @@ GT_DECOMP(0x08ABFBBCu, gt::game::st_08ABFBBC::func_08ABFBBC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC08D4u, gt::game::st_08ABFBBC::func_08AC08D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC0B08u, gt::game::st_08ABFBBC::func_08AC0B08, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC0B14u, gt::game::st_08ABFBBC::func_08AC0B14, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC1264u, gt::game::st_08ABFBBC::func_08AC1264, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC1364u, gt::game::st_08ABFBBC::func_08AC1364, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC1654u, gt::game::st_08ABFBBC::func_08AC1654, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC1934u, gt::game::st_08ABFBBC::func_08AC1934, gt::ReturnKind::Word);

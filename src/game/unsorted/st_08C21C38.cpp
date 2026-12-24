@@ -92,54 +92,6 @@ void func_08C24838(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out, call(rt, ctx, 0x08C19348u, {argument(ctx, 1), byte, argument(ctx, 3)}));
 }
 
-// Makes two temporary strings from the two words at t0, runs the getter of self (a0) on the object at *a2 and then the
-// method at self+0x1C on its answer with both strings.
-void func_08C26328(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 2);
-    const u32 names = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A76ABCu, {frame.at(4u), names});
-    call(rt, ctx, 0x08A76ABCu, {frame.at(0u), names + 4u});
-    const u32 value = call_getter_443(rt, ctx, self, word(rt, source));
-    const Method_443 method = bound_method_443(rt, self + 0x1Cu, value);
-    call_pointer(rt, ctx, method.function, {method.object, frame.at(4u), frame.at(0u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-}
-
-// Converts the two words at t0 (the second into a temporary string), runs the getter of self (a0) on the object at *a2 and
-// then the method at self+0x1C on its answer with both.
-void func_08C26414(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 2);
-    const u32 names = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 converted = call(rt, ctx, 0x08AA2920u, {names});
-    call(rt, ctx, 0x08A76ABCu, {frame.at(0u), names + 4u});
-    const u32 value = call_getter_443(rt, ctx, self, word(rt, source));
-    const Method_443 method = bound_method_443(rt, self + 0x1Cu, value);
-    call_pointer(rt, ctx, method.function, {method.object, converted, frame.at(0u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
-// Runs the getter of self (a0) on the object at *a2, has the method at self+0x1C return a temporary string for it and the
-// converted t0, and assigns the string made from that by 0x08BF7C60 to text (a1).
-void func_08C26B8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 converted = call(rt, ctx, 0x08AA2920u, {argument(ctx, 4), text});
-    const u32 value = call_getter_443(rt, ctx, self, word(rt, source));
-    const Method_443 method = bound_method_443(rt, self + 0x1Cu, value);
-    call_pointer(rt, ctx, method.function, {frame.at(0u), method.object, converted});
-    call(rt, ctx, 0x08BF7C60u, {frame.at(4u), frame.at(0u)});
-    if (text != frame.at(4u)) call(rt, ctx, guest::holder_reset, {text, word(rt, frame.at(4u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // Calls 0x08BFEBAC(owner, owner + 4, node + 0x10) for every node in [first, last); 0x08B5F16C gives the next node.
 void func_08C27DC8(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = argument(ctx, 0);
@@ -169,23 +121,6 @@ void func_08C281AC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
-// Runs the getter of self (a0) on the object at *a2, then the method at self+0x1C on its answer with a temporary string made
-// from t0, and assigns the string 0x08B8C564 makes of the result to destination (a1).
-void func_08C282B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A80BACu, {frame.at(4u), argument(ctx, 4)});
-    const u32 value = call_getter_443(rt, ctx, self, word(rt, source));
-    const Method_443 method = bound_method_443(rt, self + 0x1Cu, value);
-    const u32 result = call_pointer(rt, ctx, method.function, {method.object, frame.at(4u)});
-    call(rt, ctx, 0x08B8C564u, {frame.at(0u), result});
-    if (destination != frame.at(0u)) call(rt, ctx, guest::holder_reset, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-}
-
 // Has 0x08A76AA0 fill a temporary string, lets 0x08A640EC work on it for the object at self+8 and copies it to self+4.
 void func_08C283A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -205,10 +140,6 @@ GT_DECOMP(0x08C21C38u, gt::game::st_08C21C38::func_08C21C38, gt::ReturnKind::Wor
 GT_DECOMP(0x08C23038u, gt::game::st_08C21C38::func_08C23038, gt::ReturnKind::Word);
 GT_DECOMP(0x08C24530u, gt::game::st_08C21C38::func_08C24530, gt::ReturnKind::Word);
 GT_DECOMP(0x08C24838u, gt::game::st_08C21C38::func_08C24838, gt::ReturnKind::Word);
-GT_DECOMP(0x08C26328u, gt::game::st_08C21C38::func_08C26328, gt::ReturnKind::Word);
-GT_DECOMP(0x08C26414u, gt::game::st_08C21C38::func_08C26414, gt::ReturnKind::Word);
-GT_DECOMP(0x08C26B8Cu, gt::game::st_08C21C38::func_08C26B8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C27DC8u, gt::game::st_08C21C38::func_08C27DC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C281ACu, gt::game::st_08C21C38::func_08C281AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C282B0u, gt::game::st_08C21C38::func_08C282B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C283A8u, gt::game::st_08C21C38::func_08C283A8, gt::ReturnKind::Word);

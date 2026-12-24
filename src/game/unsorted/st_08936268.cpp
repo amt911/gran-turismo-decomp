@@ -79,27 +79,6 @@ void func_08936894(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Loads the 15-word header of a1 into `object`: block at +4, its word +0x10 at +8. For a 'BDTG' block it also sets up the object
-// and returns object+8, otherwise -1.
-void func_08938BEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x90u);
-    call(rt, ctx, 0x08938DC8u, {frame.at(0x40u), argument(ctx, 1)});
-    copy_words_755(rt, frame.at(0x40u), frame.at(0u), 15u);
-    const u32 block = word(rt, frame.at(0x20u));
-    const u32 field_10 = word(rt, frame.at(0x10u));
-    put(rt, object + 4u, block);
-    put(rt, object + 8u, field_10);
-    if (word(rt, block) != 0x42445447u) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    call(rt, ctx, 0x08938AA4u, {object, block, frame.at(0x30u), 0xFFFFFFFFu});
-    const u32 header = word(rt, object + 4u);
-    call(rt, ctx, 0x0893A31Cu, {object + 0x28u, word(rt, header + 0xCu), 3u});
-    give(ctx, word(rt, object + 8u));
-}
-
 // Fills the 15-word structure at `output` (a0) with what 0x08B10204 builds from a1, and returns `output`.
 void func_08938DC8(Runtime &rt, AllegrexContext &ctx) {
     const u32 output = argument(ctx, 0);
@@ -193,7 +172,6 @@ GT_DECOMP(0x089363BCu, gt::game::st_08936268::func_089363BC, gt::ReturnKind::Wor
 GT_DECOMP(0x0893651Cu, gt::game::st_08936268::func_0893651C, gt::ReturnKind::Word);
 GT_DECOMP(0x08936544u, gt::game::st_08936268::func_08936544, gt::ReturnKind::Word);
 GT_DECOMP(0x08936894u, gt::game::st_08936268::func_08936894, gt::ReturnKind::Word);
-GT_DECOMP(0x08938BECu, gt::game::st_08936268::func_08938BEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08938DC8u, gt::game::st_08936268::func_08938DC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08939044u, gt::game::st_08936268::func_08939044, gt::ReturnKind::Word);
 GT_DECOMP(0x089395C0u, gt::game::st_08936268::func_089395C0, gt::ReturnKind::Word);

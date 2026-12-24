@@ -132,60 +132,6 @@ void func_08A1371C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B34B24u, {object + 0x10u});
 }
 
-// Constructor of the object in a0 (a1-a3 go to the base constructor): vtable, members, sub-objects and default values.
-void func_08A13FC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 view = self + 0x240u;
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x089C1614u, {self, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-    put(rt, self, 0x08CD0418u);
-    put(rt, self + 0xCu, 0u);
-    call(rt, ctx, 0x08B28D34u, {self + 0x10u});
-
-    put(rt, frame.at(8u), 0x08A13BE0u);
-    put(rt, frame.at(0xCu), self);
-    put(rt, frame.at(4u), 0x10000u);
-    put(rt, frame.at(0u), 0u);
-    const u32 first = call(rt, ctx, 0x08B2E314u, {3u, 0u});
-    const u32 second = call(rt, ctx, 0x08B2E134u, {first});
-    put(rt, self + 0x3Cu, call(rt, ctx, 0x08B1B92Cu, {frame.at(8u), frame.at(0u), second, 0u}));
-
-    put8(rt, self + 0x40u, 0u);
-    put8(rt, self + 0x41u, 0u);
-    for (u32 offset = 0x44u; offset <= 0x58u; offset += 4u) put(rt, self + offset, 0u);
-    call(rt, ctx, 0x08C15D40u, {self + 0x5Cu});
-    for (u32 offset = 0x78u; offset <= 0x9Cu; offset += 4u) put(rt, self + offset, 0u);
-    call(rt, ctx, 0x08B2410Cu, {self + 0xA0u});
-    call(rt, ctx, 0x08A19CC0u, {self + 0x140u});
-    call(rt, ctx, 0x08A19CC0u, {self + 0x178u});
-
-    put(rt, self + 0x1B8u, 4u);
-    put(rt, self + 0x1C0u, 0u);
-    put(rt, self + 0x1C4u, 0u);
-    put_float(rt, self + 0x1B0u, 1.0f);
-    put_float(rt, self + 0x1B4u, 1.0f);
-    put(rt, self + 0x1BCu, 0u);
-    put(rt, self + 0x1C8u, 0u);
-    for (u32 i = 0u; i < 8u; ++i) put8(rt, self + 0x1F4u + i, 0u);
-    put(rt, self + 0x1FCu, 0u);
-    give(ctx, 0u);
-    call(rt, ctx, 0x08B28D34u, {self + 0x200u});
-    call(rt, ctx, 0x08ACECFCu, {view});
-
-    put8(rt, self + 0x780u, 0u);
-    put8(rt, self + 0x781u, 0u);
-    put8(rt, self + 0x782u, 0u);
-    put(rt, self + 0x784u, 0u);
-    call(rt, ctx, 0x08ACCF00u, {self + 0x78u, 1u, 0u, 0u});
-    call(rt, ctx, 0x08ACCF00u, {self + 0x8Cu, 1u, 0u, 0u});
-    call(rt, ctx, 0x08A128E0u, {self + 0x1CCu, 0u, 0u});
-    call(rt, ctx, 0x08A128E0u, {self + 0x1E0u, 0u, 0u});
-    call(rt, ctx, 0x08ACCC38u, {view}, {1.0f});
-    call(rt, ctx, 0x08ACCBA0u, {view, 0u});
-    give(ctx, 0x08D00000u);
-    call(rt, ctx, 0x08ACF184u, {word(rt, 0x08CFFAACu), 1u});
-}
-
 // Gives the object at a0+0x18 a value: 0 when the flag in a1 (low byte) is set, otherwise the one 0x089C4FD4 reads
 // from the object fetched by 0x089C9C34.
 void func_08A14374(Runtime &rt, AllegrexContext &ctx) {
@@ -283,7 +229,6 @@ GT_DECOMP(0x08A12190u, gt::game::st_08A10268::func_08A12190, gt::ReturnKind::Wor
 GT_DECOMP(0x08A12218u, gt::game::st_08A10268::func_08A12218, gt::ReturnKind::Word);
 GT_DECOMP(0x08A12B60u, gt::game::st_08A10268::func_08A12B60, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1371Cu, gt::game::st_08A10268::func_08A1371C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A13FC8u, gt::game::st_08A10268::func_08A13FC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A14374u, gt::game::st_08A10268::func_08A14374, gt::ReturnKind::Word);
 GT_DECOMP(0x08A14778u, gt::game::st_08A10268::func_08A14778, gt::ReturnKind::Word);
 GT_DECOMP(0x08A14980u, gt::game::st_08A10268::func_08A14980, gt::ReturnKind::Word);

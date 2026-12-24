@@ -40,20 +40,6 @@ void func_08AF4504(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, result + 0xCu, value_c);
 }
 
-// Builds a record (self = a0) from the source (a1) and amount (f12): asks the source's virtual +0xC for a vector in
-// the stack slot, 0x08AF4478(self, vector, amount), the source's virtual +8 into the frame, then 0x08AF4504.
-void func_08AF4580(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const float amount = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0xA0u);
-    const u32 vector = frame.at(0x40u);
-    call_virtual(rt, ctx, source, 0xCu, {vector, source}, {amount});
-    call(rt, ctx, 0x08AF4478u, {self, vector}, {amount});
-    call_virtual(rt, ctx, source, 8u, {frame.at(0u), source});
-    call(rt, ctx, 0x08AF4504u, {self, frame.at(0u)});
-}
-
 // index = 0x08AF5668(self); returns 0 when index is negative, else self[+0x9C] + index * 128.
 void func_08AF569C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -174,7 +160,6 @@ void func_08AF639C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08AF4294u, gt::game::st_08AF4294::func_08AF4294, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF4504u, gt::game::st_08AF4294::func_08AF4504, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF4580u, gt::game::st_08AF4294::func_08AF4580, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF569Cu, gt::game::st_08AF4294::func_08AF569C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF5830u, gt::game::st_08AF4294::func_08AF5830, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF61A4u, gt::game::st_08AF4294::func_08AF61A4, gt::ReturnKind::Word);

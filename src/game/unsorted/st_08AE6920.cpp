@@ -52,29 +52,6 @@ void func_08AE753C(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, flag, value);
 }
 
-// a0 = object: walks the chain from object+0x1C while the link's word +8 is not negative; each node is ORed with the
-// object's flags (+0xC, mask 0x160) and its halfword +0x5C takes the object's +0x10 halfword +0x70.
-void func_08AE91CC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = argument(ctx, 0);
-    const u32 link = word(rt, object + 0x1Cu);
-    u32 flag = s32_at(rt, link + 8u) < 0 ? 1u : 0u;
-    u32 node = flag == 0u ? link : 0u;
-    u32 cursor = node;
-    while (node != 0u) {
-        const u32 bits = call(rt, ctx, 0x08AE8EACu, {node});
-        put(rt, object + 0xCu, word(rt, object + 0xCu) | (bits & 0x160u));
-        const u32 source = word(rt, object + 0x10u);
-        const s32 merged = s16_at(rt, source + 0x70u) | s16_at(rt, node + 0x5Cu);
-        cursor = word(rt, node + 4u);
-        put16(rt, node + 0x5Cu, static_cast<u32>(merged));
-        flag = s32_at(rt, cursor + 8u) < 0 ? 1u : 0u;
-        if (flag != 0u) cursor = 0u;
-        node = cursor;
-    }
-    give(ctx, flag);
-}
-
 // a0 = record index: returns the signed byte at record+4 (record = table[index], 56 bytes each).
 void func_08AE9EB8(Runtime &rt, AllegrexContext &ctx) {
     const u32 record = word(rt, 0x08D40A3Cu) + argument(ctx, 0) * 56u;
@@ -130,7 +107,6 @@ void func_08AEB8C8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08AE74F4u, gt::game::st_08AE6920::func_08AE74F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE753Cu, gt::game::st_08AE6920::func_08AE753C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE91CCu, gt::game::st_08AE6920::func_08AE91CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE9EB8u, gt::game::st_08AE6920::func_08AE9EB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE9ED8u, gt::game::st_08AE6920::func_08AE9ED8, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08AEA0A4u, gt::game::st_08AE6920::func_08AEA0A4, gt::ReturnKind::Word);

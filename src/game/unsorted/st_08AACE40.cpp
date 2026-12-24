@@ -51,23 +51,6 @@ void func_08AAECB0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, dest);
 }
 
-// Resets the object at self: writes vtable 0x08CD4A58 to *self; unless the sub-object at word(self+0x24) - 0xC is the
-// 0x08D74FD0 singleton, drops the count at inner-4 (0x08B60804) and, if that returned <= 0, frees it (0x08B8542C(inner-0xC, sp)).
-// Then calls 0x08B1E9F0(self+0x14) and 0x08A780B0(self); returns what 0x08A780B0 returns.
-void func_08AB47A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 inner = word(rt, self + 0x24u);
-    const u32 sub = inner - 0xCu;
-    put(rt, self, 0x08CD4A58u);
-    if (sub != 0x08D74FD0u) {
-        const s32 result = static_cast<s32>(call(rt, ctx, 0x08B60804u, {inner - 4u, 0xFFFFFFFFu}));
-        if (result <= 0) call(rt, ctx, 0x08B8542Cu, {sub, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08B1E9F0u, {self + 0x14u});
-    call(rt, ctx, 0x08A780B0u, {self});
-}
-
 // object: if object and *object are set, calls the virtual slot +0x18 of *object with it and returns that call's result;
 // returns 0 when either is null.
 void func_08ABBAE0(Runtime &rt, AllegrexContext &ctx) {
@@ -89,5 +72,4 @@ void func_08ABBAE0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AAECB0u, gt::game::st_08AACE40::func_08AAECB0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB47A0u, gt::game::st_08AACE40::func_08AB47A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABBAE0u, gt::game::st_08AACE40::func_08ABBAE0, gt::ReturnKind::Word);

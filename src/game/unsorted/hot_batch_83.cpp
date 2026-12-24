@@ -186,6 +186,22 @@ void func_08B8D96C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out, result);
 }
 
+// func_08C31920(a0, this, source): func_08C31444(source) answers a pair (v0, v1) and func_08C318F8(this, a1, v0, v1) is the tail call.
+// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
+void func_08C31920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[5], source = ctx.gpr[6];
+    GuestResult pair;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[4] = source;
+        pair = call_keep(rt, ctx, 0x08C31444u, {source}, {});
+        ctx.gpr[6] = pair.v0;
+        ctx.gpr[4] = self;
+        ctx.gpr[7] = pair.v1;
+    }
+    tail_call(ctx, 0x08C318F8u, {self, ctx.gpr[5], pair.v0, pair.v1});
+}
+
 // func_08B93B20(length, capacity): allocates a string representation for `length` characters when the old capacity is `capacity`: a length over 0x3FFFFFFC calls func_08B5ADDC(D_08C9F670) (the error);
 // a length above the old capacity is raised to twice the capacity when that is bigger; sizes (length + 0x1D) over 0x1000 that grew are rounded up to a whole 0x1000 page (and clamped to 0x3FFFFFFC,
 // size 0x40000009); func_08B35DA0(length + 0xD) allocates and the capacity is stored at +4 of the block. v0 = the block.
@@ -284,6 +300,7 @@ HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
 HOT83(0x08B8D96Cu, func_08B8D96C, Word);
+HOT83(0x08C31920u, func_08C31920, Word);
 HOT83(0x08B93B20u, func_08B93B20, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08B66524u, func_08B66524, Float);

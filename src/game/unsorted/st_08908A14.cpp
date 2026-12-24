@@ -31,32 +31,7 @@ void func_08909D98(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target, {block});
 }
 
-// (a0-a3 passed through, f12 and f13 = two floats): 0x08927120(a0-a3, f12, f13) answers an object; its vtable slot +0x38
-// is tail-called with the object and the same two floats (f20/f21 kept them over the lookup).
-void func_08927B84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg0 = argument(ctx, 0);
-    const u32 arg1 = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2);
-    const u32 arg3 = argument(ctx, 3);
-    const float first = float_argument(ctx, 0);
-    const float second = float_argument(ctx, 1);
-    u32 object;
-    u32 target;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const Saved saved(rt, ctx, frame, {{31u, 0x0u}});
-        put_float(rt, frame.at(0x10u), float_argument(ctx, 8));
-        put_float(rt, frame.at(0x14u), float_argument(ctx, 9));
-        object = call(rt, ctx, 0x08927120u, {arg0, arg1, arg2, arg3}, {first, second});
-        const u32 table = word(rt, object);
-        target = word(rt, table + 0x38u);
-    }
-    give(ctx, object);
-    tail_call(ctx, target, {object, arg1});
-}
-
 } // namespace st_08908A14
 } // namespace gt::game
 
 GT_DECOMP(0x08909D98u, gt::game::st_08908A14::func_08909D98, gt::ReturnKind::Word);
-GT_DECOMP(0x08927B84u, gt::game::st_08908A14::func_08927B84, gt::ReturnKind::Word);

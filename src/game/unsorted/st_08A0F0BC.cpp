@@ -152,16 +152,6 @@ void func_08A135B8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, value);
 }
 
-// (self): runs 0x08B2E924(self), then tail-calls 0x08A14B14(self).
-void func_08A14D6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B2E924u, {self});
-    }
-    tail_call(ctx, 0x08A14B14u, {self});
-}
-
 // (holder, min_x, min_y, max_x, max_y; five output pointers): rotates the four corners and the midpoints of the box
 // (min x, min y) / (max x, max y) by the angle in `holder` (word +0 clear: cosine at +4, negated sine at +8; else
 // identity) and grows the box around the rotated points. The box floats are stored at the five output pointers.
@@ -243,6 +233,5 @@ GT_DECOMP(0x08A0F344u, gt::game::st_08A0F0BC::func_08A0F344, gt::ReturnKind::Wor
 GT_DECOMP(0x08A0F858u, gt::game::st_08A0F0BC::func_08A0F858, gt::ReturnKind::Word);
 GT_DECOMP(0x08A12150u, gt::game::st_08A0F0BC::func_08A12150, gt::ReturnKind::Void);
 GT_DECOMP(0x08A135B8u, gt::game::st_08A0F0BC::func_08A135B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A14D6Cu, gt::game::st_08A0F0BC::func_08A14D6C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A153C4u, gt::game::st_08A0F0BC::func_08A153C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A154E4u, gt::game::st_08A0F0BC::func_08A154E4, gt::ReturnKind::Word);

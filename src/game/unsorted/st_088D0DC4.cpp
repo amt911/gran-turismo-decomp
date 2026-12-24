@@ -95,20 +95,6 @@ void func_088D2B34(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, method, {object, 0u});
 }
 
-// Calls 0x088FB5D8(self, 0x088DB5C4(*source), pair) with the pair {f13, f12} on the stack; returns self.
-void func_088D2D2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const float first = float_argument(ctx, 0);
-    const float second = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 value = call(rt, ctx, 0x088DB5C4u, {word(rt, source)});
-    put_float(rt, frame.at(0u), second);
-    put_float(rt, frame.at(4u), first);
-    call(rt, ctx, 0x088FB5D8u, {self, value, frame.at(0u)});
-    give(ctx, self);
-}
-
 // Value for self: the answer of 0x088D4E34(settings, -rolling_player_grid) when non-zero, else a byte of the found object
 // (+0x1A times 5 for start type 3, +0x24 otherwise), else 0x50.
 void func_088D30B0(Runtime &rt, AllegrexContext &ctx) {
@@ -349,7 +335,6 @@ void func_088D6928(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088D0DC4u, gt::game::st_088D0DC4::func_088D0DC4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D26A0u, gt::game::st_088D0DC4::func_088D26A0, gt::ReturnKind::Word);
 GT_DECOMP(0x088D2B34u, gt::game::st_088D0DC4::func_088D2B34, gt::ReturnKind::Word);
-GT_DECOMP(0x088D2D2Cu, gt::game::st_088D0DC4::func_088D2D2C, gt::ReturnKind::Word);
 GT_DECOMP(0x088D30B0u, gt::game::st_088D0DC4::func_088D30B0, gt::ReturnKind::Word);
 GT_DECOMP(0x088D31B0u, gt::game::st_088D0DC4::func_088D31B0, gt::ReturnKind::Word);
 GT_DECOMP(0x088D390Cu, gt::game::st_088D0DC4::func_088D390C, gt::ReturnKind::Word);

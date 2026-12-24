@@ -129,27 +129,6 @@ void func_088EAB20(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Query the member at self+0x538: its virtual +0xA0(self, byte), else its virtual +0x38(self, word(self+0xA8), byte).
-// When either answers nonzero, word +0x560 is cleared and the result is 2; otherwise 0.
-void func_088EABC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 byte = argument(ctx, 1) & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    const u32 member = word(rt, self + 0x538u);
-    if (call_virtual(rt, ctx, member, 0xA0u, {member, argument(ctx, 1)}) != 0u) {
-        put(rt, self + 0x560u, 0u);
-        give(ctx, 2u);
-        return;
-    }
-    const u32 other = word(rt, self + 0x538u);
-    if (call_virtual(rt, ctx, other, 0x38u, {other, word(rt, self + 0xA8u), byte}) != 0u) {
-        put(rt, self + 0x560u, 0u);
-        give(ctx, 2u);
-        return;
-    }
-    give(ctx, 0u);
-}
-
 // Forward (byte a1) to the member at self+0x538's virtual +0x8C.
 void func_088EB1BC(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, argument(ctx, 0) + 0x538u);
@@ -202,22 +181,6 @@ void func_088EB754(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, self + 0x5A8u + index * 4u));
 }
 
-// Run self's virtual +0xA4(self, a1), then the member's (self+0x538) virtual +0x44(self, a1): when that is nonzero,
-// word +0x56C is cleared and the answer is 5; otherwise self's virtual +0x10 runs again and the answer is 0.
-void func_088EC13C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    call_virtual(rt, ctx, self, 0xA4u, {self, argument(ctx, 1)});
-    const u32 member = word(rt, self + 0x538u);
-    if (call_virtual(rt, ctx, member, 0x44u, {member, argument(ctx, 1)}) != 0u) {
-        put(rt, self + 0x56Cu, 0u);
-        give(ctx, 5u);
-        return;
-    }
-    call_virtual(rt, ctx, self, 0x10u, {self, argument(ctx, 1)});
-    give(ctx, 0u);
-}
-
 // Advance one animation step (object, argument): 0x08B0979C(object, argument) gives the id and 0x08B099A4(id, 1) a
 // scale, whose span (scale * 0x3C) is compared with the counter +0x56C. When the component's (object+0x538) virtual
 // +0xBC holds, it runs the component's +0xA0, the object's +0xA8 (only when that answered) and its +0xAC, and answers
@@ -257,10 +220,8 @@ GT_DECOMP(0x088E97B0u, gt::game::st_088E8EB0::func_088E97B0, gt::ReturnKind::Wor
 GT_DECOMP(0x088EA900u, gt::game::st_088E8EB0::func_088EA900, gt::ReturnKind::Word);
 GT_DECOMP(0x088EAA34u, gt::game::st_088E8EB0::func_088EAA34, gt::ReturnKind::Word);
 GT_DECOMP(0x088EAB20u, gt::game::st_088E8EB0::func_088EAB20, gt::ReturnKind::Word);
-GT_DECOMP(0x088EABC8u, gt::game::st_088E8EB0::func_088EABC8, gt::ReturnKind::Word);
 GT_DECOMP(0x088EB1BCu, gt::game::st_088E8EB0::func_088EB1BC, gt::ReturnKind::Word);
 GT_DECOMP(0x088EB3B0u, gt::game::st_088E8EB0::func_088EB3B0, gt::ReturnKind::Word);
 GT_DECOMP(0x088EB714u, gt::game::st_088E8EB0::func_088EB714, gt::ReturnKind::Word);
 GT_DECOMP(0x088EB754u, gt::game::st_088E8EB0::func_088EB754, gt::ReturnKind::Word);
-GT_DECOMP(0x088EC13Cu, gt::game::st_088E8EB0::func_088EC13C, gt::ReturnKind::Word);
 GT_DECOMP(0x088EC1A8u, gt::game::st_088E8EB0::func_088EC1A8, gt::ReturnKind::Word);

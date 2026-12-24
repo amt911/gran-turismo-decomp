@@ -24,11 +24,6 @@ void func_08B19F10(Runtime &rt, AllegrexContext &ctx) {
     put(rt, obj + 0x5Cu, call(rt, ctx, 0x08B1B92Cu, {frame.at(0u), first, second, 0u}));
 }
 
-// Tail call of 0x08B1A5E8 with a0 = 0 and a1 = 0xFFFF.
-void func_08B1A62C(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x08B1A5E8u, {0u, 0xFFFFu});
-}
-
 // Tail call of 0x08B1A5E8 with a0 = 1 and a1 = 0xFFFF.
 void func_08B1A638(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B1A5E8u, {1u, 0xFFFFu});
@@ -104,7 +99,6 @@ void func_08B1C450(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B19F10u, gt::game::st_08B19F10::func_08B19F10, gt::ReturnKind::Word);
-GT_DECOMP(0x08B1A62Cu, gt::game::st_08B19F10::func_08B1A62C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1A638u, gt::game::st_08B19F10::func_08B1A638, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1A9ACu, gt::game::st_08B19F10::func_08B1A9AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1A9B8u, gt::game::st_08B19F10::func_08B1A9B8, gt::ReturnKind::Word);

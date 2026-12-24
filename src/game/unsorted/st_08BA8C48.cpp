@@ -26,31 +26,6 @@ static void move_bytes_r419(Runtime &rt, AllegrexContext &ctx, u32 to, u32 from,
 
 } // namespace
 
-// Destroys the object at a0: 0x08CC1918 vtable, clears the records before +0x4C down to +0x28 through 08BA76B8 and frees
-// each held pointer with guest::free, releases the node at +0x1C, calls 08B8E5D8(+8, +0xC, sp), frees +8, then sets the
-// 0x08CBF518 vtable and returns it in v0.
-void func_08BA8C48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, self, 0x08CC1918u);
-    u32 node = self + 0x4Cu;
-    const u32 begin = self + 0x28u;
-    while (node != begin) {
-        node -= 0xCu;
-        call(rt, ctx, 0x08BA76B8u, {word(rt, node), word(rt, node + 4u), frame.at(1u)});
-        const u32 held = word(rt, node);
-        if (held != 0u) call(rt, ctx, guest::free, {held});
-    }
-    const u32 element = word(rt, self + 0x1Cu);
-    put(rt, self, 0x08CC18E0u);
-    if (element != 0u) release_block(rt, ctx, element);
-    call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
-    const u32 member = word(rt, self + 8u);
-    if (member != 0u) call(rt, ctx, guest::free, {member});
-    put(rt, self, 0x08CBF518u);
-    give(ctx, 0x08CBF518u);
-}
-
 // Locked lookup of the string `key` in the circular list at +0x98 of *holder: result = {flag byte, object, control
 // block} with a new reference; a missing key gets a node inserted and flagged. Returns `result`.
 void func_08BC17C8(Runtime &rt, AllegrexContext &ctx) {
@@ -148,5 +123,4 @@ void func_08BC17C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08BA8C48
 } // namespace gt::game
 
-GT_DECOMP(0x08BA8C48u, gt::game::st_08BA8C48::func_08BA8C48, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC17C8u, gt::game::st_08BA8C48::func_08BC17C8, gt::ReturnKind::Word);

@@ -99,23 +99,6 @@ void func_08C0A1B8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, setter.target, {setter.object}, {converted});
 }
 
-// Calls the getter method at self+0x14 on base, then tail-calls the method at self+0x1C on what it returned.
-void func_08C104F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 base = argument(ctx, 1);
-    u32 result = 0u;
-    Method_r517 consumer;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Method_r517 getter = bind_method_r517(rt, self + 0x14u, base);
-        give(ctx, getter.slot);
-        result = call(rt, ctx, getter.target, {getter.object, base, getter.code, getter.target});
-        consumer = bind_method_r517(rt, self + 0x1Cu, result);
-    }
-    give(ctx, consumer.target);
-    tail_call(ctx, consumer.target, {consumer.object, result});
-}
-
 // Chains the methods at self+0x14 (on *base_slot) and self+0x1C; 0x08BE9040 builds a local from the result,
 // which is stored to out (unless out is the local itself) and then destroyed.
 void func_08C13EC0(Runtime &rt, AllegrexContext &ctx) {
@@ -140,5 +123,4 @@ GT_DECOMP(0x08BFC9B0u, gt::game::st_08BFC9B0::func_08BFC9B0, gt::ReturnKind::Wor
 GT_DECOMP(0x08C00298u, gt::game::st_08BFC9B0::func_08C00298, gt::ReturnKind::Word);
 GT_DECOMP(0x08C05924u, gt::game::st_08BFC9B0::func_08C05924, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0A1B8u, gt::game::st_08BFC9B0::func_08C0A1B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C104F0u, gt::game::st_08BFC9B0::func_08C104F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C13EC0u, gt::game::st_08BFC9B0::func_08C13EC0, gt::ReturnKind::Word);

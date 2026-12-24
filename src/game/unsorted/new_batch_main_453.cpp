@@ -56,6 +56,9 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     return result;
 }
 
+// The high half the loader leaves in a relocated `lui` (the low half is the `addiu`'s immediate): a function that returns
+// with such a pair untouched leaves this value in v0.
+constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 
 // vmmul.q's source register operand as the instruction encodes it: matrix 2, column 0, transposed (E200).
@@ -222,6 +225,28 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
+inline std::int8_t byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
+
+inline void take(AllegrexContext &ctx, const GuestResult &result) {
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+}
+// A guest call whose v0 / v1 / f0 stay in the registers like the original's after the `jal`.
+inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments = {}) {
+    const GuestResult result = call_guest(rt, ctx, address, arguments, {});
+    take(ctx, result);
+    return result;
+}
+// The same with the argument registers set like the original sets them before the `jal` (a0-a3, t0-t3).
+inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    return call_keep(rt, ctx, address, arguments).v0;
+}
+
 // The callee-saved registers s0-s7 and fp as they were at entry: the original saves them in its frame
 // and restores them before it returns or tail-calls.
 class SavedRegs {
@@ -242,6 +267,32 @@ private:
     u32 saved_[8];
     u32 saved_fp_;
 };
+
+// The guarded static D_08D750F8 (guard byte, func_08B6441C / func_08B64494) holds D_08D75100 (set to
+// D_08CBCD90 on the first call); then `slot` = D_08D75100. s1 = the guard, s2 = the holder, v0 = the lui
+// of the high half (0x08D70000) when the guard was set or func_08B6441C answered 0, the last call's
+// otherwise.
+inline void guarded_holder(Runtime &rt, AllegrexContext &ctx, u32 slot) {
+    const u32 guard = 0x08D750F8u, holder = 0x08D75100u;
+    ctx.gpr[3] = 0x08D70000u;
+    ctx.gpr[2] = static_cast<u32>(byte_at(rt, guard));
+    ctx.gpr[17] = guard;
+    bool acquired = false;
+    if (ctx.gpr[2] == 0u) {
+        const u32 answer = call_set(rt, ctx, 0x08B6441Cu, {guard});
+        if (answer != 0u) acquired = true;
+        else ctx.gpr[2] = 0x08D70000u;
+    } else {
+        ctx.gpr[2] = 0x08D70000u;
+    }
+    ctx.gpr[18] = holder;
+    if (acquired) {
+        ctx.gpr[2] = 0x08CBCD90u;
+        put(rt, holder, 0x08CBCD90u);
+        call_set(rt, ctx, 0x08B64494u, {guard});
+    }
+    put(rt, slot, holder);
+}
 
 // ---------------------------------------------------------------------------------------------------------
 // func_08B2E620 (a0 = a stack object the initializer at 0x08B7A13C fills, a1 = a thread record):
@@ -328,11 +379,62 @@ private:
 // 0x08B8542C(body, sp + 1) for the value and 0x08B8542C(body, sp) for the name). v0 is the last call's.
 
 // ---------------------------------------------------------------------------------------------------------
+// func_0880D478 (a0 = this, a1 = an argument): func_0896B0E4(this, a1); source = func_089BD4DC(this),
+// block = func_08B62344(0x210), func_0880BF70(block, source). With block different from the word at 0xE8:
+// the object at 0xEC, when set, has its vtable slot 0 called with (object) and both words are cleared; the
+// word at 0xE8 = block; the guarded static 0x08D750F8 (0x08D75100 set to 0x08CBCD90 on the first call) and
+// the word at 0xEC = 0x08D75100; the tail call is func_0880B5E8(the word at 0xE8, a1). (Same body as the
+// fixed draft of hot_batch_87: the allocation must not be captured in the delay slot of the next call.)
+void func_0880D478(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    {
+        GuestFrame frame(ctx, 0x20u);
+        SavedRegs saved(ctx);
+        ctx.gpr[18] = self;
+        ctx.gpr[19] = argument;
+        call_set(rt, ctx, 0x0896B0E4u, {self, argument});
+        ctx.gpr[4] = self;
+        const u32 source = call_set(rt, ctx, 0x089BD4DCu, {self});
+        ctx.gpr[4] = 0x210u;
+        ctx.gpr[16] = source;
+        const u32 block = call_set(rt, ctx, 0x08B62344u, {0x210u});
+        ctx.gpr[4] = block;
+        ctx.gpr[5] = source;
+        ctx.gpr[17] = block;
+        call_set(rt, ctx, 0x0880BF70u, {block, source});
+        const u32 current = word(rt, self + 0xE8u);
+        ctx.gpr[5] = current;
+        ctx.gpr[16] = self + 0xE8u;
+        if (block != current) {
+            const u32 object = word(rt, self + 0xECu);
+            ctx.gpr[4] = object;
+            if (object == 0u) {
+                put(rt, self + 0xE8u, block);
+            } else {
+                const u32 table = word(rt, object);
+                const u32 function = word(rt, table);
+                ctx.gpr[3] = table;
+                ctx.gpr[2] = function;
+                (void)call_keep(rt, ctx, function, {object});
+                put(rt, self + 0xECu, 0u);
+                put(rt, self + 0xE8u, 0u);
+                put(rt, self + 0xE8u, block);
+            }
+            guarded_holder(rt, ctx, self + 0xECu);
+        }
+        ctx.gpr[4] = word(rt, self + 0xE8u);
+        ctx.gpr[5] = argument;
+    }
+    tail_call(ctx, 0x0880B5E8u, {word(rt, self + 0xE8u), argument});
+}
+
 } // namespace
 } // namespace new_batch_main_441
 } // namespace gt::game
 
 #define MAIN441(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_441::name, gt::ReturnKind::kind)
+MAIN441(0x0880D478u, func_0880D478, Word);
 
 // ---- from main-session batch 442 (draft 4f9ab7cda59e83ff6ff239f82a66a91fc94d4017) ----
 // Main-session batch 442: functions an earlier draft mismatched in the gate (fix_info), rewritten by hand from
@@ -413,6 +515,21 @@ private:
     float saved_[4]{};
 };
 
+// A `jalr` through a register: v1 = the vtable the slot was read from, v0 = the slot (a callee that never writes v0
+// hands its own address back).
+GuestResult call_indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
+                          std::initializer_list<float> floats = {}) {
+    ctx.gpr[2] = target;
+    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result;
+}
+u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
+u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
+s32 sext16(u32 value) { return static_cast<std::int16_t>(value & 0xFFFFu); }
+
 // --- the "register every name of a list" tail (seven instances) ------------------------------------------------------
 
 // --- 0x088D4014 -----------------------------------------------------------------------------------------------------
@@ -470,6 +587,11 @@ using u32 = std::uint32_t;
 using s32 = std::int32_t;
 using u64 = std::uint64_t;
 using s64 = std::int64_t;
+
+u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
+    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
+    return ctx.gpr[2];
+}
 
 // The callee-saved registers the functions below use, put back on every exit (the gate compares s0-s7; a function that
 // saves them in its prologue and leaves them changed is a mismatch even when its arithmetic is right).

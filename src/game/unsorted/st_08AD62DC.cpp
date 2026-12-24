@@ -167,36 +167,6 @@ void func_08AD90AC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Shuts down the module whose state is at 0x08D405D0 and clears that state; logs an error when it was not running.
-void func_08AD9404(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 state = 0x08D405D0u;
-    constexpr u32 log_flags = 0x08CDFB3Cu;
-    GuestFrame frame(ctx, 0x10u);
-    const u32 running = word(rt, state);
-    give(ctx, running);
-    if (running == 0u) {
-        const u32 flags = word(rt, log_flags);
-        give(ctx, 0x08CE0000u);  // the address half loaded in the branch's delay slot
-        if ((flags & 1u) != 0u) call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C9085Cu, 0x335u, 0x08C909B8u});
-        return;
-    }
-    const u32 flags = word(rt, log_flags);
-    put(rt, state + 4u, 1u);
-    give(ctx, flags & 4u);
-    if ((flags & 4u) != 0u) call(rt, ctx, 0x08AD8464u, {0x08C909D0u});
-    call(rt, ctx, 0x08ADFC20u, {0u});
-    call(rt, ctx, 0x08AD96D8u, {}, {0.0f});
-    call(rt, ctx, 0x08ADBAD0u);
-    call(rt, ctx, 0x08AEB320u);
-    tear_down_modules_613(rt, ctx);
-    const u32 final_flags = word(rt, log_flags);
-    put(rt, state, 0u);
-    put(rt, state + 0x28u, 0u);
-    for (u32 offset = 4u; offset <= 0x24u; offset += 4u) put(rt, state + offset, 0u);
-    give(ctx, final_flags & 4u);
-    if ((final_flags & 4u) != 0u) call(rt, ctx, 0x08AD8464u, {0x08C909F4u});
-}
-
 // Per-frame update with a time step (f12): clamps it to [0, limit at 0x08CB6070] and runs the sub-module updates between two calls on the handle.
 void func_08AD95EC(Runtime &rt, AllegrexContext &ctx) {
     constexpr u32 state = 0x08D405D0u;
@@ -308,7 +278,6 @@ GT_DECOMP(0x08AD63FCu, gt::game::st_08AD62DC::func_08AD63FC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AD650Cu, gt::game::st_08AD62DC::func_08AD650C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD690Cu, gt::game::st_08AD62DC::func_08AD690C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD90ACu, gt::game::st_08AD62DC::func_08AD90AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD9404u, gt::game::st_08AD62DC::func_08AD9404, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD95ECu, gt::game::st_08AD62DC::func_08AD95EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD97D8u, gt::game::st_08AD62DC::func_08AD97D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD98F0u, gt::game::st_08AD62DC::func_08AD98F0, gt::ReturnKind::Word);

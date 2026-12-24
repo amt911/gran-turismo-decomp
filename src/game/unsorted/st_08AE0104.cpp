@@ -111,14 +111,6 @@ void func_08AE3568(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Calls 0x08AE3604 with a0 and the word at a1 +4.
-void func_08AE3AEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08AE3604u, {object, word(rt, source + 4u)});
-}
-
 // Flags (byte +0x5A) entries of the list at 0x08D40938: every entry of a node whose head matches (id at *(a0+0x24), a1, a2),
 // and in other nodes the entries that match those three themselves.
 void func_08AE4230(Runtime &rt, AllegrexContext &ctx) {
@@ -234,7 +226,6 @@ GT_DECOMP(0x08AE2980u, gt::game::st_08AE0104::func_08AE2980, gt::ReturnKind::Wor
 GT_DECOMP(0x08AE30A8u, gt::game::st_08AE0104::func_08AE30A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE313Cu, gt::game::st_08AE0104::func_08AE313C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE3568u, gt::game::st_08AE0104::func_08AE3568, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE3AECu, gt::game::st_08AE0104::func_08AE3AEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE4230u, gt::game::st_08AE0104::func_08AE4230, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE4BA4u, gt::game::st_08AE0104::func_08AE4BA4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5D60u, gt::game::st_08AE0104::func_08AE5D60, gt::ReturnKind::Word);

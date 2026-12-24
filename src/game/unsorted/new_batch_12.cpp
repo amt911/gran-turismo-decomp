@@ -94,6 +94,19 @@ void func_088DC1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (pending != 0u) tail_call(ctx, 0x088E649Cu, {pending, byte_at(rt, self + 0x30u)});
 }
 
+// 0x08927A88 (a0 = this, a1 = source): 0x08927A0C(a1, this) copies the source in, then 0x08B507B8(this, ...) finishes. That
+// second call sets no a1-a3 of its own: it runs with the a1 the first callee left and the caller's a2/a3 (0x08B507B8 is a
+// jump into a matrix copy that writes a2/a3 before reading them). v0 = this.
+void func_08927A88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    const u32 self = ctx.gpr[4];
+    ctx.gpr[16] = self;
+    const GuestResult first = call_keep(rt, ctx, 0x08927A0Cu, {ctx.gpr[5], self});
+    call_set(rt, ctx, 0x08B507B8u, {self, first.a1, ctx.gpr[6], ctx.gpr[7]});
+    ctx.gpr[2] = self;
+}
+
 // 0x08B0DD50 (a0 = this, a1, a2): the object at this + 0x38's virtual +0x74, called with (object, this, a1, a2).
 void func_08B0DD50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -274,6 +287,7 @@ void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
 NEW12(0x088DC1B8u, func_088DC1B8, Word);
+NEW12(0x08927A88u, func_08927A88, Word);
 NEW12(0x08B0DD50u, func_08B0DD50, Word);
 NEW12(0x08B49688u, func_08B49688, Word);
 NEW12(0x08B93AE8u, func_08B93AE8, Word);

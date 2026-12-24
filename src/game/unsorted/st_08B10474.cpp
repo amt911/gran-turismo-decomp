@@ -8,51 +8,12 @@ namespace st_08B10474 {
 
 using namespace gt::game::structured;
 
-// Object (a0) finishing: sets the flag byte at +0x9C, then runs 0x08B28C74 on +0x64, 0x08B2E224 on the pointer at +0x90 and 0x08B103EC on itself.
-void func_08B10474(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put8(rt, object + 0x9Cu, 1u);
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B28C74u, {object + 0x64u});
-        call(rt, ctx, 0x08B2E224u, {word(rt, object + 0x90u)});
-    }
-    tail_call(ctx, 0x08B103ECu, {object});
-}
-
 // Forwards to the virtual function at slot 0x88 of the object (a0), keeping a1 and a3, with a2 = 1 and t0 = t1 = 0.
 void func_08B104C4(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     const u32 method = word(rt, word(rt, object) + 0x88u);
     give(ctx, method);
     tail_call(ctx, method, {object, argument(ctx, 1), 1u, argument(ctx, 3), 0u, 0u});
-}
-
-// If 0x08B0DD88 accepts the inner object (first word of the holder at +0x5C of a0), hands it to the virtual +0x6C and three
-// helpers, then ends with the inner object's virtual +0x24.
-void func_08B10D34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 inner = 0u;
-    u32 last_method = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 holder = word(rt, object + 0x5Cu);
-        inner = word(rt, holder);
-        give(ctx, holder);
-        if (call(rt, ctx, 0x08B0DD88u, {inner}) == 0u) return;
-        const u32 methods = word(rt, object);
-        const u32 method = word(rt, methods + 0x6Cu);
-        give(ctx, methods);
-        call(rt, ctx, method, {object, inner});
-        call(rt, ctx, 0x08B10CC4u, {object, inner});
-        call(rt, ctx, 0x08B10A40u, {inner});
-        call(rt, ctx, 0x08B0E31Cu, {inner});
-        const u32 inner_methods = word(rt, inner);
-        give(ctx, inner_methods);
-        last_method = word(rt, inner_methods + 0x24u);
-    }
-    tail_call(ctx, last_method, {inner});
 }
 
 // When the byte at 0x08D47494 is set: finds in the list at 0x08D4745C the first node whose item has a key (+0x10) above that of
@@ -134,34 +95,6 @@ void func_08B11DD8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {object});
 }
 
-// Copies the string of the object's (a0) virtual +0x9C result to the destination (a2) if it is shorter than the limit (a3);
-// returns 1 if copied, else 0.
-void func_08B11EA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 destination = argument(ctx, 2);
-    const u32 limit = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    u32 copied = 0u;
-    const u32 holder = call_virtual(rt, ctx, object, 0x9Cu, {object});
-    const u32 text = call(rt, ctx, 0x08B17A98u, {holder});
-    if (call(rt, ctx, guest::strlen, {text}) < limit) {
-        copied = 1u;
-        call(rt, ctx, 0x08B7BB6Cu, {destination, text});
-    }
-    call(rt, ctx, 0x08B17AA8u, {holder});
-    give(ctx, copied);
-}
-
-// Runs 0x08C7B200 on the object (a0), then ends with 0x08B2EE2C on its member at +0x4D8.
-void func_08B120E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08C7B200u, {object});
-    }
-    tail_call(ctx, 0x08B2EE2Cu, {object + 0x4D8u});
-}
-
 // Translates count (a2) bytes from source (a1) to destination (a0) through the byte table at 0x08C92BC0.
 void func_08B1222C(Runtime &rt, AllegrexContext &ctx) {
     const u32 destination = argument(ctx, 0);
@@ -173,29 +106,6 @@ void func_08B1222C(Runtime &rt, AllegrexContext &ctx) {
         put8(rt, destination + i, translated);
         give(ctx, translated);
     }
-}
-
-// Reloads the state record at +0x10 of the holder (a1) for the object (a0): releases its handle (+0), advances its offset (+4)
-// by the object's +0x254 if +0x10 is positive, and stores the new handle from 0x08B11F8C, marking +0x10 as -1.
-void func_08B1297C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 state = word(rt, argument(ctx, 1) + 0x10u);
-    const s32 old_handle = s32_at(rt, state);
-    give(ctx, static_cast<u32>(old_handle));
-    if (old_handle >= 0) call(rt, ctx, 0x08B33A24u, {static_cast<u32>(old_handle)});
-    const s32 advance = s32_at(rt, state + 0x10u);
-    u32 offset = word(rt, state + 4u);
-    give(ctx, static_cast<u32>(advance));
-    if (advance > 0) {
-        const u32 step = word(rt, object + 0x254u);
-        offset += step;
-        put(rt, state + 4u, offset);
-        give(ctx, step);
-    }
-    const u32 handle = call(rt, ctx, 0x08B11F8Cu, {object, object + 0xACu, offset + word(rt, state + 8u)});
-    put(rt, state + 0x10u, 0xFFFFFFFFu);
-    put(rt, state, handle);
 }
 
 // Fills the 0x40-byte record (a0) from the status that 0x08C7A848 reads for the name (a1), keeps a2 and a3 in it and seals
@@ -242,15 +152,10 @@ void func_08B136A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B10474
 } // namespace gt::game
 
-GT_DECOMP(0x08B10474u, gt::game::st_08B10474::func_08B10474, gt::ReturnKind::Word);
 GT_DECOMP(0x08B104C4u, gt::game::st_08B10474::func_08B104C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B10D34u, gt::game::st_08B10474::func_08B10D34, gt::ReturnKind::Word);
 GT_DECOMP(0x08B10E58u, gt::game::st_08B10474::func_08B10E58, gt::ReturnKind::Word);
 GT_DECOMP(0x08B118A4u, gt::game::st_08B10474::func_08B118A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B11D7Cu, gt::game::st_08B10474::func_08B11D7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B11DD8u, gt::game::st_08B10474::func_08B11DD8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B11EA0u, gt::game::st_08B10474::func_08B11EA0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B120E0u, gt::game::st_08B10474::func_08B120E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1222Cu, gt::game::st_08B10474::func_08B1222C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B1297Cu, gt::game::st_08B10474::func_08B1297C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B136A8u, gt::game::st_08B10474::func_08B136A8, gt::ReturnKind::Word);

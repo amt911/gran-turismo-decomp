@@ -33,37 +33,6 @@ void func_08AF802C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, static_cast<u32>(static_cast<s32>(static_cast<s16>(width))));
 }
 
-// For an index within the bounds at 0x08D4725C/0x08D47260, takes the object's 48-byte entry (+0x38) and tail calls
-// 0x08AF84B0(entry, 0, object +0x94), except that mode 1 with bit 9 of the entry set returns 1 and mode 2 without it returns 2.
-void func_08AF8500(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const s32 index = signed_of(argument(ctx, 1));
-    const u32 mode = argument(ctx, 4);
-    const u32 bounds = 0x08D4725Cu;
-    if (index < s32_at(rt, bounds)) {
-        give(ctx, 0x08D40000u);
-        return;
-    }
-    if (s32_at(rt, bounds + 4u) < index) {
-        give(ctx, 1u);
-        return;
-    }
-    const u32 entry = word(rt, object + 0x38u) + static_cast<u32>(index) * 48u;
-    if (mode == 0u) {
-        give(ctx, entry);
-    } else {
-        const u32 flag = bit_field(word(rt, entry), 9u, 1u);
-        if (mode == 1u) {
-            give(ctx, 1u);
-            if (flag != 0u) return;
-        } else {
-            give(ctx, 2u);
-            if (mode == 2u && flag == 0u) return;
-        }
-    }
-    tail_call(ctx, 0x08AF84B0u, {entry, 0u, word(rt, object + 0x94u), 0u});
-}
-
 // When the byte at object +7 is not 0, tail calls 0x08AFCC0C(second, object +0x28, that byte, object byte +6 if bit 7 of the
 // first word is set (else -1), bit 8 of the first word). Otherwise returns 0.
 void func_08AF8624(Runtime &rt, AllegrexContext &ctx) {
@@ -225,7 +194,6 @@ void func_08AFACCC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AF802Cu, gt::game::st_08AF802C::func_08AF802C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF8500u, gt::game::st_08AF802C::func_08AF8500, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8624u, gt::game::st_08AF802C::func_08AF8624, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8750u, gt::game::st_08AF802C::func_08AF8750, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8A50u, gt::game::st_08AF802C::func_08AF8A50, gt::ReturnKind::Word);

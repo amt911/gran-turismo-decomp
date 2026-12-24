@@ -45,24 +45,6 @@ void func_08B2A634(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C501D8u, {first, second, third, 0x08B2A3D0u, pair_address});
 }
 
-// Asks 0x08B2A680(a2, a3, t0, 0; two float constants) for a length; unless negative, copies that many bytes from a2 + 8
-// to a0. Returns 1 when copied, 0 otherwise.
-void func_08B2A7EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    const u32 third = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x10u);
-    const s32 length = signed_of(call(rt, ctx, 0x08B2A680u, {source, second, third, 0u},
-                                      {float_of(0x3EA770CAu), float_of(0x3F5BC524u)}));
-    u32 copied = 0u;
-    if (length >= 0) {
-        call(rt, ctx, guest::memcpy, {destination, source + 8u, static_cast<u32>(length)});
-        copied = 1u;
-    }
-    give(ctx, copied);
-}
-
 // Unlinks the node at a1 from the table a0: previous at +8, next at +0xC, list heads at table + 0x10 + 4 * index, the index
 // given by 0x08B2C4A4. Returns table + 4 * index.
 void func_08B2C720(Runtime &rt, AllegrexContext &ctx) {
@@ -171,66 +153,6 @@ void func_08B2D45C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, answer);
 }
 
-// Sends the value 1 to the handle a0 (request 0x03416102); a failure sets the state 0x08D68CF8 to 7.
-void func_08B2D78C(Runtime &rt, AllegrexContext &ctx) {
-    send_value_636(rt, ctx, argument(ctx, 0), 1u);
-}
-
-// Sends the value 2 to the handle a0 (request 0x03416102); a failure sets the state 0x08D68CF8 to 7.
-void func_08B2D7D8(Runtime &rt, AllegrexContext &ctx) {
-    send_value_636(rt, ctx, argument(ctx, 0), 2u);
-}
-
-// Shutdown: closes the handle at 0x08CE0C78 if not negative (and sets it to -1), then releases and clears the positive
-// value at 0x08D68D64.
-void func_08B2DD88(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 handle_address = 0x08CE0C78u;
-    constexpr u32 block_address = 0x08D68D64u;
-    GuestFrame frame(ctx, 0x10u);
-    const s32 handle = s32_at(rt, handle_address);
-    give(ctx, static_cast<u32>(handle));
-    if (handle >= 0) {
-        call(rt, ctx, 0x08C7AF68u, {static_cast<u32>(handle)});
-        put(rt, handle_address, 0xFFFFFFFFu);
-    }
-    const s32 block = s32_at(rt, block_address);
-    give(ctx, static_cast<u32>(block));
-    if (block > 0) {
-        call(rt, ctx, 0x08C7A9C0u, {static_cast<u32>(block)});
-        put(rt, block_address, 0u);
-    }
-}
-
-// Reads a 64-bit value through 0x08C7B008, 0x08C7B000, 0x08C7B010 and 0x08B2DE94 using stack buffers; returns -1 (both
-// words) when the first or third step answers nonzero.
-void func_08B2DEE4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    if (call(rt, ctx, 0x08C7B008u, {frame.at(0u)}) != 0u) {
-        give_pair(ctx, 0xFFFFFFFFu, 0xFFFFFFFFu);
-        return;
-    }
-    call(rt, ctx, 0x08C7B000u, {frame.at(0u), frame.at(8u)});
-    if (call(rt, ctx, 0x08C7B010u, {frame.at(0x10u), frame.at(8u)}) != 0u) {
-        give_pair(ctx, 0xFFFFFFFFu, 0xFFFFFFFFu);
-        return;
-    }
-    call(rt, ctx, 0x08B2DE94u, {frame.at(0x10u)});
-}
-
-// Samples the 64-bit difference 0x08B2DEE4() - 0x08B2DF58() until it comes out the same twice in a row, and returns it.
-void func_08B2DFB4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    u64 previous = ~u64{0};
-    while (true) {
-        const u64 minuend = call_wide(rt, ctx, 0x08B2DEE4u);
-        const u64 subtrahend = call_wide(rt, ctx, 0x08B2DF58u);
-        const u64 difference = minuend - subtrahend;
-        if (difference == previous) break;
-        previous = difference;
-    }
-    give_pair(ctx, static_cast<u32>(previous), static_cast<u32>(previous >> 32));
-}
-
 // Step of the state object a0. State 1 with a name at +8: builds the path, opens it (retrying), keeps the handle at +0x10
 // and sets byte +4. State 2: checks the result of 0x08C7B168(word +0xC). Any other state returns 2.
 void func_08B2EEB8(Runtime &rt, AllegrexContext &ctx) {
@@ -281,14 +203,8 @@ void func_08B2EEB8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B2A634u, gt::game::st_08B2A634::func_08B2A634, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2A7ECu, gt::game::st_08B2A634::func_08B2A7EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2C720u, gt::game::st_08B2A634::func_08B2C720, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2C9B0u, gt::game::st_08B2A634::func_08B2C9B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2D314u, gt::game::st_08B2A634::func_08B2D314, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2D45Cu, gt::game::st_08B2A634::func_08B2D45C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2D78Cu, gt::game::st_08B2A634::func_08B2D78C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2D7D8u, gt::game::st_08B2A634::func_08B2D7D8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2DD88u, gt::game::st_08B2A634::func_08B2DD88, gt::ReturnKind::Word);
-GT_DECOMP(0x08B2DEE4u, gt::game::st_08B2A634::func_08B2DEE4, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08B2DFB4u, gt::game::st_08B2A634::func_08B2DFB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2EEB8u, gt::game::st_08B2A634::func_08B2EEB8, gt::ReturnKind::Word);

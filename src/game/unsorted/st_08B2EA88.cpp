@@ -131,23 +131,6 @@ void func_08B2FE44(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, valid ? 1u : 0u);
 }
 
-// When 0x08B319FC(object) is 3, makes sure the word at +0x18 is filled (0x08B318E4(0x2C00)) and answers whether it is
-// above zero; in any other state answers 1.
-void func_08B31A64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    u32 answer = 1u;
-    if (call(rt, ctx, 0x08B319FCu, {object}) == 3u) {
-        u32 value = word(rt, object + 0x18u);
-        if (value == 0u) {
-            value = call(rt, ctx, 0x08B318E4u, {0x2C00u});
-            put(rt, object + 0x18u, value);
-        }
-        answer = signed_of(value) > 0 ? 1u : 0u;
-    }
-    give(ctx, answer);
-}
-
 } // namespace st_08B2EA88
 } // namespace gt::game
 
@@ -162,4 +145,3 @@ GT_DECOMP(0x08B2F808u, gt::game::st_08B2EA88::func_08B2F808, gt::ReturnKind::Wor
 GT_DECOMP(0x08B2F848u, gt::game::st_08B2EA88::func_08B2F848, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2F854u, gt::game::st_08B2EA88::func_08B2F854, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2FE44u, gt::game::st_08B2EA88::func_08B2FE44, gt::ReturnKind::Word);
-GT_DECOMP(0x08B31A64u, gt::game::st_08B2EA88::func_08B31A64, gt::ReturnKind::Word);

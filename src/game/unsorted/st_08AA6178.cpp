@@ -24,18 +24,6 @@ void func_08AA6178(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// `self` (argument 0) and `out` (argument 1): 0x08AA623C(self) gives a 64-bit value that is stored at out and out + 4;
-// returns self.
-void func_08AA6298(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult result = call_full(rt, ctx, 0x08AA623Cu, {self});
-    put(rt, out, result.v0);
-    put(rt, out + 4u, result.v1);
-    give(ctx, self);
-}
-
 // Copies up to `count` bytes (t0) from the run that *out (argument 2) points to into the buffer word(word(self) + 0x14),
 // capped by the room (argument 3 minus *out), through 0x08A951B8; backwards when argument 1's low byte is set. Then
 // advances *out by the copied count and returns self (argument 0).
@@ -209,7 +197,6 @@ void func_08AAD510(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AA6178u, gt::game::st_08AA6178::func_08AA6178, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA6298u, gt::game::st_08AA6178::func_08AA6298, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA6CBCu, gt::game::st_08AA6178::func_08AA6CBC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA8E00u, gt::game::st_08AA6178::func_08AA8E00, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA9070u, gt::game::st_08AA6178::func_08AA9070, gt::ReturnKind::Word);

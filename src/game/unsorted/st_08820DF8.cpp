@@ -281,25 +281,6 @@ void func_08833B90(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {result});
 }
 
-// Like 0x08833B90, but the flag comes from 0x088DE9CC applied to what 0x0885EDF8 returns; the source object is
-// destroyed last.
-void func_08833CAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 source = frame.at(0u);
-    const u32 result = frame.at(4u);
-    call(rt, ctx, 0x088297A8u, {source});
-    const u32 object = word(rt, source);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9A2F8u});
-    const u32 converted = call(rt, ctx, 0x088294D0u, {object});
-    const u32 subject = call(rt, ctx, 0x0885EDF8u, {converted});
-    const u32 flag = call(rt, ctx, 0x088DE9CCu, {subject});
-    call(rt, ctx, guest::new_bool_object, {result, flag});
-    if (destination != result) call(rt, ctx, guest::holder_reset, {destination, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-    call(rt, ctx, guest::holder_destroy, {source});
-}
-
 } // namespace st_08820DF8
 } // namespace gt::game
 
@@ -314,4 +295,3 @@ GT_DECOMP(0x08829C4Cu, gt::game::st_08820DF8::func_08829C4C, gt::ReturnKind::Wor
 GT_DECOMP(0x0882D3D8u, gt::game::st_08820DF8::func_0882D3D8, gt::ReturnKind::Word);
 GT_DECOMP(0x0882E624u, gt::game::st_08820DF8::func_0882E624, gt::ReturnKind::Word);
 GT_DECOMP(0x08833B90u, gt::game::st_08820DF8::func_08833B90, gt::ReturnKind::Word);
-GT_DECOMP(0x08833CACu, gt::game::st_08820DF8::func_08833CAC, gt::ReturnKind::Word);

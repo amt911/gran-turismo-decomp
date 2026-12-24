@@ -127,15 +127,6 @@ void func_08C6FE68(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, method, {argument(ctx, 0), method});
 }
 
-// Applies the manipulator `method` to the virtual base of `self` (offset at vtable[-3]) and returns `self`.
-void func_08C6FEA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), method = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 base = self + word(rt, word(rt, self) - 0xCu);
-    call_pointer(rt, ctx, method, {base, method});
-    give(ctx, self);
-}
-
 // Constructs the object: its part at +4 by 0x08B65660, then the two vtables and the cleared fields of that part.
 void func_08C6FF80(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -201,7 +192,6 @@ GT_DECOMP(0x08C6F6B4u, gt::game::st_08C6A6C0::func_08C6F6B4, gt::ReturnKind::Wor
 GT_DECOMP(0x08C6F7E8u, gt::game::st_08C6A6C0::func_08C6F7E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6F818u, gt::game::st_08C6A6C0::func_08C6F818, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6FE68u, gt::game::st_08C6A6C0::func_08C6FE68, gt::ReturnKind::Word);
-GT_DECOMP(0x08C6FEA8u, gt::game::st_08C6A6C0::func_08C6FEA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6FF80u, gt::game::st_08C6A6C0::func_08C6FF80, gt::ReturnKind::Word);
 GT_DECOMP(0x08C70078u, gt::game::st_08C6A6C0::func_08C70078, gt::ReturnKind::Word);
 GT_DECOMP(0x08C70444u, gt::game::st_08C6A6C0::func_08C70444, gt::ReturnKind::Word);

@@ -34,54 +34,6 @@ void func_08BBD380(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out, call(rt, ctx, 0x08BBD2DCu, {argument(ctx, 1), byte, argument(ctx, 3)}));
 }
 
-// Runs the member-function pointer at +0x30/+0x34 of the object (a0) while holding the shared block at +0x2C. Unless a flag
-// (+0xD / +0xE, chosen by word +0xA8 of the state in a1) is set afterwards, it then lets go of the thing at +8.
-void func_08BC0190(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 state = argument(ctx, 1);
-    u32 block;
-    u32 vtable;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        block = word(rt, self + 0x2Cu);
-        retain_block(rt, ctx, block);
-        const u32 selector = word(rt, self + 0x34u);
-        put8(rt, self + 0xCu, 1u);
-        put8(rt, self + 0xEu, 0u);
-        const u32 base = word(rt, self + 0x28u);
-        const u32 adjusted = base + static_cast<u32>(signed_of(selector) >> 1);
-        u32 method;
-        if ((selector & 1u) != 0u) {
-            method = word(rt, word(rt, adjusted) + word(rt, self + 0x30u));
-            give(ctx, adjusted);
-        } else {
-            method = word(rt, self + 0x30u);
-            give(ctx, 1u);
-        }
-        call(rt, ctx, method, {adjusted, selector, base});
-        u32 flag;
-        if (word(rt, state + 0xA8u) != 0u) {
-            flag = u8_at(rt, self + 0xEu);
-        } else {
-            flag = u8_at(rt, self + 0xDu);
-            if (flag == 0u) flag = u8_at(rt, self + 0xEu);
-        }
-        give(ctx, flag);
-        if (flag == 0u) {
-            const u32 held = word(rt, self + 8u);
-            call_virtual(rt, ctx, held, 0xCu, {held, 0u});
-            call(rt, ctx, 0x08AC05F4u, {self});
-            put(rt, self + 8u, 0u);
-        }
-        if (block == 0u || !count_down(rt, ctx, block + 4u)) return;
-        call_virtual(rt, ctx, block, 8u, {block});
-        if (!count_down(rt, ctx, block + 8u)) return;
-        vtable = word(rt, block);
-        give(ctx, vtable);
-    }
-    tail_call(ctx, word(rt, vtable + 0xCu), {block});
-}
-
 // Drops one reference of the holder in a1 (count at +4). When the count reaches -1, calls the virtual function at +4 of the
 // object it holds (first word) and hands the holder to 0x08B64654.
 void func_08BC11DC(Runtime &rt, AllegrexContext &ctx) {
@@ -207,7 +159,6 @@ void func_08BC34A0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08BBA65Cu, gt::game::st_08BBA65C::func_08BBA65C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBA67Cu, gt::game::st_08BBA65C::func_08BBA67C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBD380u, gt::game::st_08BBA65C::func_08BBD380, gt::ReturnKind::Word);
-GT_DECOMP(0x08BC0190u, gt::game::st_08BBA65C::func_08BC0190, gt::ReturnKind::Void);
 GT_DECOMP(0x08BC11DCu, gt::game::st_08BBA65C::func_08BC11DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC12ACu, gt::game::st_08BBA65C::func_08BC12AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC31A0u, gt::game::st_08BBA65C::func_08BC31A0, gt::ReturnKind::Word);

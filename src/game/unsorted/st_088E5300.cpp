@@ -25,27 +25,6 @@ void func_088E5300(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Locks the object's +0x50 record path: locks +0xEC, stores a2 and a3 at +0x30/+0x34 of the record from
-// virtual +0x50(object, -1), then unlocks +0xEC (tail call).
-void func_088E642C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    u32 owner;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {word(rt, self) + 0xECu});
-        owner = word(rt, self);
-        const u32 record = call_virtual(rt, ctx, owner, 0x50u, {owner, 0xFFFFFFFFu});
-        if (record != 0u) {
-            put(rt, record + 0x30u, first);
-            put(rt, record + 0x34u, second);
-        }
-        owner = word(rt, self);
-    }
-    tail_call(ctx, guest::heap_unlock, {owner + 0xECu});
-}
-
 // If 0x088E511C(object) is nonzero, calls 0x088E6548(object) and the object's virtual +0x68(inner, a1 & 0xFF, a2). Always returns 1.
 void func_088E65E0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -58,40 +37,6 @@ void func_088E65E0(Runtime &rt, AllegrexContext &ctx) {
         call_virtual(rt, ctx, inner, 0x68u, {inner, value, extra});
     }
     give(ctx, 1u);
-}
-
-// Locks +0xEC, sets byte +7 of the record from virtual +0x50(inner, -1), unlocks +0x50's member +0xEC,
-// then returns 0x088E511C(self) with its low bit flipped.
-void func_088E66C0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = argument(ctx, 0);
-    call(rt, ctx, guest::heap_lock, {word(rt, self) + 0xECu});
-    const u32 current = word(rt, self);
-    const u32 entry = call_virtual(rt, ctx, current, 0x50u, {current, 0xFFFFFFFFu});
-    if (entry != 0u) put8(rt, entry + 7u, 1u);
-    call(rt, ctx, guest::heap_unlock, {word(rt, self) + 0xECu});
-    give(ctx, (call(rt, ctx, 0x088E511Cu, {self}) ^ 1u) & 0xFFu);
-}
-
-// Locks the object's +0xEC, stores a2 and a3 at +0x28/+0x2C of the record from its virtual +0x50(object, -1),
-// then unlocks +0xEC (tail call).
-void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    u32 member;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {word(rt, self) + 0xECu});
-        const u32 object = word(rt, self);
-        const u32 found = call_virtual(rt, ctx, object, 0x50u, {object, 0xFFFFFFFFu});
-        if (found != 0u) {
-            put(rt, found + 0x28u, first);
-            put(rt, found + 0x2Cu, second);
-        }
-        member = word(rt, self) + 0xECu;
-    }
-    tail_call(ctx, guest::heap_unlock, {member});
 }
 
 // If the object's signed byte +0x52D is 1: locks +0xEC, virtual +0x50(inner, -1), clears byte +6 of the record and the
@@ -117,21 +62,6 @@ void func_088E6B84(Runtime &rt, AllegrexContext &ctx) {
     if (tail) tail_call(ctx, guest::heap_unlock, {word(rt, self) + 0xECu});
 }
 
-// Locks +0x50 record path: locks +0xEC, reads the signed half at +0x1C of the record from virtual +0x50(inner, a1)
-// (0 when none), unlocks +0xEC and returns it.
-void func_088E6F94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 which = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = 0u;
-    call(rt, ctx, guest::heap_lock, {word(rt, self) + 0xECu});
-    const u32 object = word(rt, self);
-    const u32 found = call_virtual(rt, ctx, object, 0x50u, {object, which});
-    if (found != 0u) result = static_cast<u32>(s16_at(rt, found + 0x1Cu));
-    call(rt, ctx, guest::heap_unlock, {word(rt, self) + 0xECu});
-    give(ctx, result);
-}
-
 // Stores a1 at +0, a2 at +4, a3 at +8 and t0 at +0xC of the object at a0.
 void func_088E7790(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -145,10 +75,6 @@ void func_088E7790(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088E5300u, gt::game::st_088E5300::func_088E5300, gt::ReturnKind::Word);
-GT_DECOMP(0x088E642Cu, gt::game::st_088E5300::func_088E642C, gt::ReturnKind::Word);
 GT_DECOMP(0x088E65E0u, gt::game::st_088E5300::func_088E65E0, gt::ReturnKind::Word);
-GT_DECOMP(0x088E66C0u, gt::game::st_088E5300::func_088E66C0, gt::ReturnKind::Word);
-GT_DECOMP(0x088E6A9Cu, gt::game::st_088E5300::func_088E6A9C, gt::ReturnKind::Word);
 GT_DECOMP(0x088E6B84u, gt::game::st_088E5300::func_088E6B84, gt::ReturnKind::Word);
-GT_DECOMP(0x088E6F94u, gt::game::st_088E5300::func_088E6F94, gt::ReturnKind::Word);
 GT_DECOMP(0x088E7790u, gt::game::st_088E5300::func_088E7790, gt::ReturnKind::Word);
