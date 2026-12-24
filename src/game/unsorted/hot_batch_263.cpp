@@ -17,7 +17,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
@@ -28,20 +27,6 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
-
-// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee
-// does not take stays as the caller had it; v0 / v1 / f0 afterwards are the callee's.
-u32 call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
 
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating one (32 + its number).
 struct SavedSlot {

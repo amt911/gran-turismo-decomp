@@ -46,7 +46,6 @@ u32 virtual_call(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::i
     return call_indirect(rt, ctx, word(rt, word(rt, object) + slot), arguments);
 }
 
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 byte_s(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
@@ -77,21 +76,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     if (record == kEmptyRecord) return;
     if (static_cast<s32>(call_full(rt, ctx, kRelease, {data - 4u, 0xFFFFFFFFu}).v0) > 0) return;
     (void)call_full(rt, ctx, kDeallocate, {record, scratch});
-}
-
-// std::string::push_back on the string at `slot`: unshare or grow when needed, then the byte and the terminator.
-void push_back(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
-    u32 data = word(rt, slot);
-    const u32 grown = word(rt, data - 0xCu) + 1u;
-    if (word(rt, data - 8u) < grown || static_cast<s32>(word(rt, data - 4u)) > 0) {
-        (void)call_full(rt, ctx, kReserve, {slot, grown});
-        data = word(rt, slot);
-    }
-    put8(rt, data + word(rt, data - 0xCu), value);
-    data = word(rt, slot);
-    put(rt, data - 4u, 0u);
-    put(rt, data - 0xCu, grown);
-    put8(rt, data + grown, byte_u(rt, kZeroByte));
 }
 
 // The registers the original's prologue saves, in its frame: the guest unwinder reads them when a throw crosses it.

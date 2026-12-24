@@ -128,7 +128,6 @@ void func_089B5BD8(Runtime &rt, AllegrexContext &ctx) {
                 }
                 ++index;
             }
-            give(ctx, flag);
             object = call(rt, ctx, 0x08968A38u, {object});
         }
     }
@@ -151,7 +150,6 @@ void func_089B5CD4(Runtime &rt, AllegrexContext &ctx) {
                 ++index;
                 if (object == target) break;
             }
-            give(ctx, flag);
             object = call(rt, ctx, 0x08968A38u, {object});
         }
     }

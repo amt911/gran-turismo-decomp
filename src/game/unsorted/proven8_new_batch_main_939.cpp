@@ -31,10 +31,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return ctx.gpr[2];
 }
 
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // The callee-saved registers a body keeps values in: the original saves them in its prologue and restores them before it
 // returns (or before the tail jump), so the caller's values come back.
 class SavedRegisters {
@@ -69,90 +65,6 @@ constexpr u32 kAssign = 0x08A5BAD8u;
 constexpr u32 kDestroy = 0x08A5B9ECu;
 // Its null-object assert: func_08A5BB7C(message).
 constexpr u32 kAssert = 0x08A5BB7Cu;
-
-// `producer(object)` fills a value object at `object_address`; a null one trips the library assert at `message`.
-u32 produce(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 object_address, u32 message) {
-    call_set(rt, ctx, producer, {object_address});
-    const u32 object = word(rt, object_address);
-    if (object == 0u) call_set(rt, ctx, kAssert, {message});
-    return object;
-}
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
-
-// The same, then the object the value was read from is destroyed too — the tail of most wrappers below.
-void keep_string(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary, u32 object_address) {
-    keep_temporary(rt, ctx, target, temporary);
-    call_set(rt, ctx, kDestroy, {object_address});
-}
-
-// Wrapper shape 6: the object is destroyed first, then `field` of `getter(object)` (the getter's answer is kept in a
-// register across the destroy) goes through `formatter` into the string.
-void string_of_destroyed_field(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 getter, u32 field, u32 formatter,
-                               u32 message, const GuestFrame &frame, u32 object_offset, u32 string_offset) {
-    const u32 out = ctx.gpr[4];
-    const u32 object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const u32 record = call_set(rt, ctx, getter, {object});
-    call_set(rt, ctx, kDestroy, {frame.at(object_offset)});
-    call_set(rt, ctx, formatter, {frame.at(string_offset), word(rt, record + field)});
-    keep_temporary(rt, ctx, out, frame.at(string_offset));
-}
-
-// Wrapper shape 6b: the object is destroyed first, then the word at +0x14 of it is handed to `reader` and the answer goes
-// through `formatter` into the string.
-void string_of_destroyed_member(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 reader, u32 formatter, u32 message,
-                                const GuestFrame &frame, u32 object_offset, u32 string_offset) {
-    const u32 out = ctx.gpr[4];
-    const u32 object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const u32 member = word(rt, object + 0x14u);
-    call_set(rt, ctx, kDestroy, {frame.at(object_offset)});
-    const u32 value = call_set(rt, ctx, reader, {member});
-    call_set(rt, ctx, formatter, {frame.at(string_offset), value});
-    keep_temporary(rt, ctx, out, frame.at(string_offset));
-}
-
-// Wrapper shape 1b: the value is `getter(object)`, stored at `value_offset` and formatted from there into the string.
-void string_of_int_getter(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 getter, u32 message,
-                          const GuestFrame &frame, u32 object_offset, u32 value_offset, u32 string_offset) {
-    const u32 out = ctx.gpr[4];
-    const u32 object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    put(rt, frame.at(value_offset), call_set(rt, ctx, getter, {object}));
-    call_set(rt, ctx, 0x08A76AACu, {frame.at(string_offset), frame.at(value_offset)});
-    keep_string(rt, ctx, out, frame.at(string_offset), frame.at(object_offset));
-}
-
-// Wrapper shape 5: `getter(object)` answers a 64-bit value (v0/v1) that func_08A83160(string, a1, low, high) formats.
-// a1 is not written by the body: it reaches the formatter as the getter left it.
-void string_of_pair(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 getter, u32 message, const GuestFrame &frame,
-                    u32 object_offset, u32 string_offset) {
-    const u32 out = ctx.gpr[4];
-    const u32 object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const GuestResult value = call_guest(rt, ctx, getter, {object}, {});
-    ctx.gpr[2] = value.v0;
-    ctx.gpr[3] = value.v1;
-    ctx.fpr[0] = value.f0;
-    call_set(rt, ctx, 0x08A83160u, {frame.at(string_offset), ctx.gpr[5], value.v0, value.v1});
-    keep_string(rt, ctx, out, frame.at(string_offset), frame.at(object_offset));
-}
-
-// The chain wrappers: `producer(sp)` fills a temporary at sp, `converter(object)` makes an entry out of it,
-// `reader(entry)` answers the value (skipped when it is 0) and `formatter(sp + 4, value)` builds the string there.
-void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 message, u32 converter, u32 reader,
-                     u32 formatter) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = produce(rt, ctx, producer, frame.at(0u), message);
-    const u32 entry = call_set(rt, ctx, converter, {object});
-    u32 value = entry;
-    if (reader != 0u) value = call_set(rt, ctx, reader, {entry});
-    call_set(rt, ctx, formatter, {frame.at(4u), value});
-    keep_string(rt, ctx, target, frame.at(4u), frame.at(0u));
-}
 
 } // namespace
 

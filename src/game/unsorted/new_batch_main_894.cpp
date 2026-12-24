@@ -32,12 +32,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, address, arguments, {});
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.

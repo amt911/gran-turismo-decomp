@@ -18,7 +18,6 @@ void func_08882DC0(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = word(rt, self + 0xCu);
     const u32 second = word(rt, self + 8u);
     put(rt, self, 0x08CC1460u);
-    give(ctx, 0x08CC1460u);
     call(rt, ctx, 0x08882854u, {first, second});
     const u32 object = word(rt, self + 0x10u);
     if (object != 0u) {

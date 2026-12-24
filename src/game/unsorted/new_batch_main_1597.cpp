@@ -31,37 +31,12 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.fpr[0] = result.f0;
     return result;
 }
-u32 low24(u32 value) { return (value << 8) >> 8; }
-u32 low8(u32 value) { return (value << 24) >> 24; }
 void store8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 void store16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
 // A `lw v1, 0(self); lw v0, slot(v1); jalr v0` call: v0 holds the target, v1 the vtable.
 u32 call_vtable_slot(Runtime &rt, AllegrexContext &ctx, u32 self, u32 slot) {
     const u32 vtable = word(rt, self);
     return call_indirect(rt, ctx, word(rt, vtable + slot), {self});
-}
-// The same call written as `lw v1, 0(self); lw v0, slot(v1); jalr v1`: v0 still holds the vtable word.
-u32 call_through_v1(Runtime &rt, AllegrexContext &ctx, u32 self, u32 slot) {
-    const u32 vtable = word(rt, self);
-    const u32 target = word(rt, vtable + slot);
-    ctx.gpr[2] = vtable;
-    const GuestResult result = call_guest(rt, ctx, target, {self}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-// The release loop of the intrusive pointer the destructors drop: refcount at +4, then +8, then the vtable's slot 0xC.
-void release_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    const u32 first = word(rt, object + 4u);
-    put(rt, object + 4u, first - 1u);
-    if (first != 1u) return;
-    call_vtable_slot(rt, ctx, object, 8u);
-    const u32 second = word(rt, object + 8u);
-    put(rt, object + 8u, second - 1u);
-    if (second != 1u) return;
-    call_vtable_slot(rt, ctx, object, 0xCu);
 }
 
 // (value << 12) / 127 with the original's magic sequence: hi(x * 0x81020409) + x, >> 6, minus the sign.
@@ -112,17 +87,6 @@ void func_08B82B54(Runtime &rt, AllegrexContext &ctx) {
     put(rt, cell + 0x28u, 0u);
     call(rt, ctx, 0x08C7A9A0u, {owner, 1u});
     ctx.gpr[2] = 0u;
-}
-
-// Appends GE command words at the display list pointer and answers the advanced pointer.
-u32 emit_ge_words(Runtime &rt, std::initializer_list<u32> words) {
-    u32 cursor = word(rt, kGuListPointer);
-    for (const u32 value : words) {
-        put(rt, cursor, value);
-        cursor += 4u;
-    }
-    put(rt, kGuListPointer, cursor);
-    return cursor;
 }
 
 // 0x088845A0: destructor — three slots at +0x40, two arrays of subobjects, then the intrusive pointer at +0x50.

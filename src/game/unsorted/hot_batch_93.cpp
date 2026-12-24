@@ -93,8 +93,6 @@ inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { ret
 
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// %hi of an address as the lui / addiu pair builds it (the addiu has the signed %lo).
-inline std::uint32_t high_half(std::uint32_t address) { return (address + ((address & 0x8000u) != 0u ? 0x10000u : 0u)) & 0xFFFF0000u; }
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
 inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     unsigned reg = 4u;
@@ -108,15 +106,6 @@ inline std::uint32_t call_set_v0(psprecomp::Runtime &rt, psprecomp::AllegrexCont
     ctx.gpr[2] = address;
     return call_set(rt, ctx, address, arguments);
 }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
-// lwl / lwr pair at `address` + 3 / + 0: the little-endian word that starts at an unaligned address; swl / swr at + 3 / + 0 store one.
-inline std::uint32_t word_unaligned(psprecomp::Runtime &rt, std::uint32_t address) {
-    return static_cast<std::uint32_t>(rt.memory().load8(address)) | static_cast<std::uint32_t>(rt.memory().load8(address + 1u)) << 8 |
-           static_cast<std::uint32_t>(rt.memory().load8(address + 2u)) << 16 | static_cast<std::uint32_t>(rt.memory().load8(address + 3u)) << 24;
-}
-inline void put_unaligned(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) {
-    for (unsigned i = 0u; i < 4u; ++i) rt.memory().store8(address + i, static_cast<std::uint8_t>(value >> (8u * i)));
-}
 
 // The ll / sc counters (one thread: a plain load and store). A decrement leaves the old value in a0, v0 = 1 (the sc's success flag) and v1 = the address; an increment leaves v0 = 1 and v1 = the address.
 inline std::uint32_t atomic_decrement(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
@@ -127,7 +116,6 @@ inline std::uint32_t atomic_decrement(psprecomp::Runtime &rt, psprecomp::Allegre
     ctx.gpr[2] = 1u;
     return old;
 }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 // A virtual call: the slot at `offset` of the object's vtable (the word at object[0]) with the object as a0 and the remaining arguments after it.
 inline std::uint32_t slot_of(psprecomp::Runtime &rt, std::uint32_t object, std::uint32_t offset) { return word(rt, word(rt, object) + offset); }
 
@@ -142,24 +130,9 @@ inline void release_cell(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     if (signed_of(references) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, flag});
 }
 
-// mtc1 / cvt.s.w / div.s / mul.s on the context's float registers: mtc1 moves the raw bits, cvt.s.w converts the integer in the register's bits.
-inline void mtc1(psprecomp::AllegrexContext &ctx, unsigned fd, std::uint32_t bits) { ctx.fpr[fd] = std::bit_cast<float>(bits); }
-inline void cvt_s_w(psprecomp::AllegrexContext &ctx, unsigned fd, unsigned fs) { ctx.fpr[fd] = static_cast<float>(std::bit_cast<std::int32_t>(ctx.fpr[fs])); }
 inline std::uint32_t ins_bits(std::uint32_t target, std::uint32_t source, unsigned pos, unsigned size) {
     const std::uint32_t mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
     return (target & ~mask) | ((source << pos) & mask);
-}
-
-// The release of a counted object: one reference at +4 goes; when that was the last its virtual slot 8 runs, one reference at +8 goes and, when that was the last too, its virtual slot 0xC runs. The counters are ll / sc loops (one thread: a load and a store).
-inline void release_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    ctx.gpr[3] = object + 4u;
-    if (atomic_decrement(rt, ctx, object + 4u) != 1u) return;
-    ctx.gpr[2] = 1u;
-    (void)call_set(rt, ctx, slot_of(rt, object, 8u), {object});
-    ctx.gpr[3] = object + 8u;
-    if (atomic_decrement(rt, ctx, object + 8u) != 1u) return;
-    ctx.gpr[2] = 1u;
-    (void)call_set(rt, ctx, slot_of(rt, object, 0xCu), {object});
 }
 
 // A counted pointer slot replaced by `incoming` (the ll / sc counters read as plain load and store): the new object gets one more reference at +4 first (v0 = 1 and v1 = its counter's address, the sc's flag), the old one loses its reference at +4 and, when that was the last, its virtual slot 8 runs, it loses the reference
@@ -182,13 +155,6 @@ inline void assign_counted_pointer(psprecomp::Runtime &rt, psprecomp::AllegrexCo
         }
     }
     put(rt, slot, incoming);
-}
-
-// The ll / sc increment of a reference counter (one thread: a plain load and store): v0 = 1 (the sc's flag) and v1 = the counter's address stay behind.
-inline void atomic_increment(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------

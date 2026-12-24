@@ -21,34 +21,6 @@ using u8 = std::uint8_t;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards `v0` holds its result, as after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
-// `lw v1, slot(v0); jalr v1`: the callee starts with v0 = its own address.
-u32 call_indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-// A `jalr` whose v0 was loaded just before the slot (`lw v0, 0(a0); lw v1, slot(v0); jalr v1`): the callee starts
-// with v0 still holding that loaded word, not its own address.
-u32 call_keeping_v0(Runtime &rt, AllegrexContext &ctx, u32 v0, u32 target,
-                    std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = v0;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 // A callee that takes its float in $f12 and answers in $f0.
 float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                  std::initializer_list<float> floats) {
@@ -59,12 +31,7 @@ float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return result.f0;
 }
 
-// The `ins v0, zero, 0, 4` before the original's alloca: bytes with the low four cleared.
-u32 rounded_block(u32 bytes) { return bytes & ~0xFu; }
-
 u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 
 // s0-s7 are callee-saved: the original keeps values in them and restores the caller's on every exit.
 struct SavedCallee {

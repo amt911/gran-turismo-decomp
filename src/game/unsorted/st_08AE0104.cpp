@@ -177,7 +177,6 @@ void func_08AE5D60(Runtime &rt, AllegrexContext &ctx) {
         operand <= u8_at(rt, object + 0x87u)) {
         const u32 high_byte = call_pointer(rt, ctx, word(rt, object + 0x30u), {object, 1u}) << 8;
         const u32 peek_method = word(rt, object + 0x30u);
-        give(ctx, high_byte);
         const u32 low_byte = call(rt, ctx, peek_method, {object, 0u});
         const u32 packed = code << 16 | high_byte | low_byte;
         const u32 table = word(rt, word(rt, object + 0x10u) + 0x10u);

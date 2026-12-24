@@ -30,10 +30,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return result.v0;
 }
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee may read them) and the caller's
 // values come back at the end.
 class SavedRegisters {
@@ -53,16 +49,6 @@ private:
     u32 fp_;
     u32 saved_[8];
 };
-
-// The same for the shared empty string 0x08D75298, freed by 0x08B93554; the original leaves 0x08D75298 in v0 when it skips.
-void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 marker) {
-    if (pointer - 0xCu == 0x08D75298u) {
-        ctx.gpr[2] = 0x08D75298u;
-        return;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B93554u, {pointer - 0xCu, marker});
-}
 
 // 0x0885C3C8 (a0 = a pointer to the object pointer, a1 passed on): 0x08B344E0(a0 + 8, a1) runs first, then the object's
 // fields +4, +8, +0xC (= 1), the bytes +0x14..+0x19 (= 0), +0x10 and +0x28/+0x2C (= -1) are set, the objects at +0x7C,

@@ -218,20 +218,6 @@ void func_0894F6C8(Runtime &rt, AllegrexContext &ctx) {
 
 constexpr u32 kEmptyRep = 0x08D74FD0u; // the shared empty string representation (refcounted strings: rep = data - 0xC)
 
-// The assertion calls the file's null checks make (they come back, the code goes on with the null).
-void assert_a(Runtime &rt, AllegrexContext &ctx) { call(rt, ctx, 0x08A5BB7Cu, {0x08CB1D54u}); }
-void assert_b(Runtime &rt, AllegrexContext &ctx) { call(rt, ctx, 0x08A5BB7Cu, {0x08CB1D60u}); }
-
-// Releases a refcounted string whose data pointer is `data`: not the empty representation, and the 0x08B60804
-// (atomic add) of -1 on the count at data-4 gives <= 0, then 0x08B8542C destroys the representation (a1 = `slot`, the
-// stack address of the allocator argument). v0 is left as the last call left it; the empty case leaves it untouched.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 slot) {
-    const u32 rep = data - 0xCu;
-    if (rep == kEmptyRep) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {rep, slot});
-}
-
 
 // A function-local static float: when the guard byte is clear and 0x08B6441C (guard acquire) says to initialise, the
 // value is stored and 0x08B64494 (guard release) called.

@@ -39,10 +39,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u
     return call_result(rt, ctx, address, arguments).v0;
 }
 
-s32 signed_min(s32 a, s32 b) { return a < b ? a : b; }
-// `sllv` takes the shift amount modulo 32; the host shift must not be undefined behaviour for a table-driven amount.
-u32 shift_mask(u32 bits) { return (1u << (bits & 31u)) - 1u; }
-
 // 0x089006DC (a0 = the object): constructor. The three vtable words go to +0, +4 and +8, then the member constructors run
 // one after another on `object + offset` (each field is defaulted right where the asm stores it — a store in a `jal`'s
 // delay slot happens before that call), and the body ends in a tail call to 0x089000CC, whose result is v0.

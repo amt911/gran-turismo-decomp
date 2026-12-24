@@ -30,16 +30,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-// `lw v0, slot(v); jalr v0`: the callee starts with v0 = its own address.
-u32 call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
 
 // Callee-saved registers a body keeps its arguments in and puts back.
 struct SavedS0 {
@@ -103,68 +93,10 @@ struct SavedF20 {
     ~SavedF20() { ctx.set_fpr_bits(20, bits); }
 };
 
-// `trunc.w.s` toward zero. The routine only reaches it with values it means (a ratio times 255); an out-of-range
-// or NaN operand, which the hardware leaves undefined, answers 0 here.
-u32 trunc_to_word(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0u;
-    return static_cast<u32>(gt::trunc_word(value));
-}
-// The `div`/`mfhi` remainder of the vertex loop; a zero divisor would have trapped on the PSP.
-s32 signed_remainder(s32 value, s32 divisor) {
-    if (divisor == 0) return value;
-    return value % divisor;
-}
-
-// The PSP's `ll`/`sc` refcount decrement: one word, minus one, always stored here (a real `sc` retries until it
-// stores). The old count comes back.
-u32 refcount_decrement(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    return old;
-}
-// `lw v0, slot(vtable); jalr v0` on a refcounted object (v0/v1/f0 are the callee's afterwards).
-void virtual_call(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    call_target(rt, ctx, word(rt, word(rt, object) + slot), arguments);
-}
-// Release of one intrusive reference: -1 at +4; on the last one the virtual destructor at +8 runs, then -1 at +8;
-// on that last one the deallocator at +0xC runs. The vtable word is re-read before each virtual call, as the
-// original's `lw v1, 0(s0)` does (the destructor may replace it).
-void release_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    if (refcount_decrement(rt, object + 4u) != 1u) return;
-    virtual_call(rt, ctx, object, 8u, {object});
-    if (refcount_decrement(rt, object + 8u) != 1u) return;
-    virtual_call(rt, ctx, object, 0xCu, {object});
-}
-// The same release for an object whose +4 count is not touched: only +8, and the deallocator at +0xC.
-void release_object_second_count(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    if (refcount_decrement(rt, object + 8u) != 1u) return;
-    virtual_call(rt, ctx, object, 0xCu, {object});
-}
-
 // ---- 0x0888504C ----
 // ---- 0x088C7D50 ----
 // ---- 0x08924690 ----
 // ---- 0x08A6A6F0 ----
-// Appends one character to the copy-on-write string `out` (the library's push_back): the buffer is cloned first
-// when it is too small (`capacity` at -8 of the data) or shared (`refcount` at -4 being positive), the byte goes at
-// the current length (at -0xC), the length becomes length + 1, the refcount drops to 0 and the terminator follows.
-void append_character(Runtime &rt, AllegrexContext &ctx, u32 out, u32 character) {
-    u32 data = word(rt, out);
-    u32 length = word(rt, data - 0xCu);
-    const u32 needed = length + 1u;
-    if (word(rt, data - 8u) < needed || static_cast<s32>(word(rt, data - 4u)) > 0) {
-        call(rt, ctx, 0x08B864ECu, {out, needed});
-        data = word(rt, out);
-        length = word(rt, data - 0xCu);
-    }
-    rt.memory().store8(data + length, static_cast<u8>(character));
-    const u32 base = word(rt, out);
-    put(rt, base - 4u, 0u);
-    put(rt, base - 0xCu, needed);
-    rt.memory().store8(base + needed, 0u);
-}
 
 // ---- 0x08A6A6F0 (continued) ----
 // ---- 0x0886DB78 ----

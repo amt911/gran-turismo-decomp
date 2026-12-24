@@ -21,61 +21,8 @@ using u32 = std::uint32_t;
 using s32 = std::int32_t;
 using u64 = std::uint64_t;
 
-// A guest call; afterwards `v0` holds its result, as after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
-// The same, keeping v0 / v1 / f0 as the callee left them (a caller that reads v1 after the call).
-GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> floats = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// A guest call with the argument registers written like the original writes them before the jal (a0-a3, t0-t3).
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call(rt, ctx, target, arguments);
-}
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> floats) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : floats) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, target, arguments, floats);
-}
-
-// `lw v0, off(vtable); jalr v0`: v1 = the table, v0 = the slot's function before the call.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, function, arguments);
-}
-
-u32 lb(Runtime &rt, u32 address) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address)))); }
-u32 lh(Runtime &rt, u32 address) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address)))); }
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // The callee-saved registers a body keeps state in: the original restores them before it returns or tail-calls.
 struct SavedRegs {
@@ -269,61 +216,6 @@ void func_08882558(Runtime &rt, AllegrexContext &ctx) {
 // result at +0x59C, fills the 4-entry table at +0x77C (+0x20 each) and +0x780 (+0 each) with -1, calls 088DC1B8(self, 3), then
 // per entry of 088D9F80(self): 088E8184 and 088E8CC0 on *(self+0xC0)+0x2F8*i, clears +0x2D0/+0x2D4 and stamps the index. Finally
 // 088F89AC(*(self+0x14C)) when set, 088D9BBC(self, 0, 0), and a memset of *(self+0x644) with 0x340 zeros as a tail call.
-
-// The 8-bit alpha the two sprite functions pack: 255 unless `raw` is below `limit`, where the scaled value (raw/8 or raw/limit)
-// is taken when it is above 1; then the saturating trunc.w.s to a 32-bit integer, packed into bits 24..31 of a 0xFFFFFFFF word
-// when it fits a byte.
-u32 alpha_byte(float raw, float limit, bool eighth) {
-    float value = std::bit_cast<float>(0x437F0000u);  // 255.0
-    if (raw < limit) {
-        const float scaled = eighth ? psp_mul(raw, std::bit_cast<float>(0x3E000000u)) : raw / limit;
-        if (!(scaled < 0.0f) && std::bit_cast<float>(0x3F800000u) < scaled) value = psp_mul(scaled, std::bit_cast<float>(0x437F0000u));
-    }
-    u32 truncated;
-    if (std::bit_cast<float>(0x4F000000u) <= value) {
-        truncated = static_cast<u32>(gt::trunc_word(value - std::bit_cast<float>(0x4F000000u))) | 0x80000000u;
-    } else {
-        truncated = static_cast<u32>(gt::trunc_word(value));
-    }
-    return (truncated < 0x100u) ? ((truncated << 24) | 0x00FFFFFFu) : 0xFFFFFFFFu;
-}
-
-// The four 0x18-byte vertices both sprite functions write at `out`: the w component alternates 1.0/0.0 (or the other way for
-// `second`), the packed colour sits at +8 of each, and the three floats come from the frame's 0x20 / 0x30 / 0x50 / 0x40 blocks.
-void sprite_vertices(Runtime &rt, u32 out, bool second, u32 colour, u32 frame_base) {
-    const u32 one = 0x3F800000u;
-    put(rt, out + 0x08u, colour);
-    if (!second) {
-        put(rt, out + 0x00u, one);
-        put(rt, out + 0x04u, one);
-        put(rt, out + 0x18u, 0u);
-        put(rt, out + 0x1Cu, one);
-        put(rt, out + 0x30u, one);
-        put(rt, out + 0x34u, 0u);
-        put(rt, out + 0x48u, 0u);
-    } else {
-        put(rt, out + 0x00u, 0u);
-        put(rt, out + 0x04u, one);
-        put(rt, out + 0x18u, one);
-        put(rt, out + 0x1Cu, one);
-        put(rt, out + 0x30u, 0u);
-        put(rt, out + 0x34u, 0u);
-        put(rt, out + 0x48u, one);
-    }
-    put(rt, out + 0x0Cu, word(rt, frame_base + 0x20u));
-    put(rt, out + 0x10u, word(rt, frame_base + 0x24u));
-    put(rt, out + 0x14u, word(rt, frame_base + 0x28u));
-    put(rt, out + 0x24u, word(rt, frame_base + 0x30u));
-    put(rt, out + 0x28u, word(rt, frame_base + 0x34u));
-    put(rt, out + 0x2Cu, word(rt, frame_base + 0x38u));
-    put(rt, out + 0x3Cu, word(rt, frame_base + 0x50u));
-    put(rt, out + 0x40u, word(rt, frame_base + 0x54u));
-    put(rt, out + 0x44u, word(rt, frame_base + 0x58u));
-    put(rt, out + 0x4Cu, 0u);
-    put(rt, out + 0x54u, word(rt, frame_base + 0x40u));
-    put(rt, out + 0x58u, word(rt, frame_base + 0x44u));
-    put(rt, out + 0x5Cu, word(rt, frame_base + 0x48u));
-}
 
 // 0x088C7948 (a0 ignored, a1 = four vertices, a2 = flag): asks 08B5A668 for the two projection blocks in the frame, packs the
 // alpha of the frame's 0x18 value (raw/8, 255 when it does not fit), takes 0x60 bytes from 08B550E0, spins, sets each vertex's

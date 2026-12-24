@@ -130,20 +130,6 @@ void rescale_and_describe(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// A guest call with the argument registers set as the original sets them before the jal; v0 / v1 / f0 afterwards are the callee's.
-std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target,
-                       std::initializer_list<std::uint32_t> arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 } // namespace
 
 #define G ctx.gpr

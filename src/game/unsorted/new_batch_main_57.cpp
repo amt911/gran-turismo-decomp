@@ -49,18 +49,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     ctx.fpr[0] = result.f0;
     return result;
 }
-// `lw v0, (object); lw v1, slot(v0); jalr v1`: at the jalr v0 holds the vtable and v1 the target.
-GuestResult call_virtual_in_v1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 // A `jalr` to a target already in a register (v0 holds it at the call).
 GuestResult call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                         std::initializer_list<float> floats = {}) {
@@ -73,12 +61,8 @@ GuestResult call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 }
 
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-u32 signed_byte(u32 value) { return static_cast<u32>(static_cast<std::int8_t>(value)); }
-u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
 // An unaligned little-endian word (`lwl` + `lwr`).
 u32 unaligned_word(Runtime &rt, u32 address) {
     return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) | (byte_at(rt, address + 3u) << 24);
@@ -128,94 +112,10 @@ void stream_extract(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 }
 
 // --- a float attribute (0x089C2AC8 family): a0 = the object written, a2 > 0 sets, else reads; a3 = a holder (pointer to the
-// object the virtual slot 0x54 asks). `open` fills a scope slot on the frame; the two assert messages are the null checks'.
-void float_attribute(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message_scope, u32 message_holder, u32 offset) {
-    u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    if (static_cast<s32>(count) > 0) {
-        const u32 scope = frame.at(0x08);
-        call(rt, ctx, open, {scope});
-        self = word(rt, frame.at(0x08));
-        if (self == 0u) call(rt, ctx, kAssert, {message_scope});
-        holder = word(rt, holder);
-        if (holder == 0u) call(rt, ctx, kAssert, {message_holder});
-        const GuestResult result = call_virtual(rt, ctx, holder, 0x54u, {holder});
-        put_float(rt, self + offset, result.f0);
-        call(rt, ctx, kCloseScope, {scope});
-        return;
-    }
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, kAssert, {message_scope});
-    const float value = float_at(rt, object + offset);
-    ctx.fpr[12] = value;
-    const u32 second = frame.at(0x04);
-    call_full(rt, ctx, 0x08A87EECu, {second}, {value});
-    const u32 loaded = word(rt, frame.at(0x04));
-    ctx.gpr[5] = loaded;
-    if (self != second) call(rt, ctx, 0x08A5BAD8u, {self, loaded});
-    call(rt, ctx, kCloseScope, {second});
-    call(rt, ctx, kCloseScope, {frame.at(0)});
-}
 
 // --- 0x08A41554 family: walks a tree from its leftmost node to its header (a1 + the header offset), appending a value built
-// from each node (node + 0x10) to the vector at a0 + 0x14 (begin +4, end +8, `capacity` end); returns a0.
-void tree_to_vector(Runtime &rt, AllegrexContext &ctx, u32 header_offset, u32 first_offset) {
-    const u32 vector_owner = ctx.gpr[4];
-    const u32 tree = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 header = tree + header_offset;
-    call(rt, ctx, 0x08A98A70u, {vector_owner, tree});
-    u32 node = word(rt, tree + first_offset);
-    while (node != header) {
-        const u32 owner = word(rt, vector_owner);
-        const u32 vector = owner + 0x14u;
-        if (owner == 0u) call(rt, ctx, kAssert, {0x08CADBF4u});
-        call(rt, ctx, 0x08A6D2D4u, {frame.at(0), node + 0x10u});
-        u32 end = word(rt, vector + 4u);
-        const u32 limit = word(rt, vector + 8u);
-        if (end != limit) {
-            if (end != 0u) {
-                call(rt, ctx, 0x08A76ABCu, {end, frame.at(0)});
-                end = word(rt, vector + 4u);
-            }
-            put(rt, vector + 4u, end + 4u);
-        } else {
-            call(rt, ctx, 0x08B8A03Cu, {vector, end, frame.at(0)});
-        }
-        call(rt, ctx, kCloseScope, {frame.at(0)});
-        node = call(rt, ctx, 0x08B5F16Cu, {node});
-    }
-    ctx.gpr[2] = vector_owner;
-}
 
 // --- 0x08828BA4 family: a scope lookup; a2 > 0 passes the object's flag (the virtual slot 0x3C of the holder at a3) to `set`,
-// otherwise `get`'s answer is stored through a0 (a smart pointer on the frame, replaced when different).
-void scope_flag(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 scope = frame.at(0x04);
-    call(rt, ctx, 0x088248E4u, {scope, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    u32 object = word(rt, frame.at(0x04));
-    if (object == 0u) call(rt, ctx, kAssert, {0x08C99B4Cu});
-    const u32 member = word(rt, object + 0x14u);
-    call(rt, ctx, kCloseScope, {scope});
-    if (static_cast<s32>(count) > 0) {
-        holder = word(rt, holder);
-        if (holder == 0u) call(rt, ctx, kAssert, {0x08C99B24u});
-        const GuestResult result = call_virtual(rt, ctx, holder, 0x3Cu, {holder});
-        call(rt, ctx, set, {member, result.v0 != 0u ? 1u : 0u});
-        return;
-    }
-    const u32 value = call(rt, ctx, get, {member});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0), value});
-    if (out != frame.at(0)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0))});
-    call(rt, ctx, kCloseScope, {frame.at(0)});
-}
 
 // --- 0x08BFE808 family: inserts a new node (key from a3, 0x18 bytes) into the tree whose header is this + 4 and returns it.
 // `left` when the key is the smaller one or the parent is the header or `force` is set; `copy` is the second member's copy.
@@ -239,32 +139,6 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 copy) {
 }
 
 // --- 0x08C0C518 family: two pointer-to-member calls (the member descriptor is two words: an adjusted `this` shifted left by
-// one with bit 0 = virtual, and the function or vtable offset). A source object is built, passed through the first call
-// and the result to the second together with the new object on the frame.
-u32 member_this(u32 object, u32 adjust) { return object + static_cast<u32>(static_cast<s32>(adjust) >> 1); }
-u32 member_target(Runtime &rt, u32 self, u32 adjust, u32 pointer) {
-    return (adjust & 1u) != 0u ? word(rt, word(rt, self) + pointer) : pointer;
-}
-void member_pair(Runtime &rt, AllegrexContext &ctx, u32 build, u32 construct, u32 close) {
-    const u32 binder = ctx.gpr[4];
-    u32 source = ctx.gpr[6];
-    const u32 extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 built = call(rt, ctx, build, {extra});
-    call(rt, ctx, construct, {frame.at(0), extra + 4u});
-    const u32 first_adjust = word(rt, binder + 0x18u);
-    const u32 first_pointer = word(rt, binder + 0x14u);
-    source = word(rt, source);
-    const u32 first_self = member_this(source, first_adjust);
-    const u32 first_target = member_target(rt, first_self, first_adjust, first_pointer);
-    const GuestResult first = call_target(rt, ctx, first_target, {first_self, first_adjust, first_pointer, first_target});
-    const u32 second_adjust = word(rt, binder + 0x20u);
-    const u32 second_pointer = word(rt, binder + 0x1Cu);
-    const u32 second_self = member_this(first.v0, second_adjust);
-    const u32 second_target = member_target(rt, second_self, second_adjust, second_pointer);
-    call_target(rt, ctx, second_target, {second_self, built, frame.at(0)});
-    call(rt, ctx, close, {frame.at(0)});
-}
 
 // --- 0x088BA534 family: copies `size` bytes from the cursor at *a0 into a3 (a1) and advances the cursor: 1, 2, 4 and 8 bytes are
 // read directly (the 2 as two bytes, the 4 and 8 unaligned), anything else goes to the library copy 0x08B79A88.
@@ -338,35 +212,6 @@ void func_08BAC46C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = destination;
 }
 
-// Erases the element at `erased` of a vector of `size`-byte elements (a0 = the vector, its end at +4): the later elements move down one place
-// (every word but the first, the vtable; the count is the compiler's division of the byte distance by `size` through the multiplicative
-// inverse `inverse` after the shift `shift`), the end drops by `size` and the virtual at slot 0 of the new last element runs on it (the
-// destructor). Returns `erased`.
-void erase_and_destroy(Runtime &rt, AllegrexContext &ctx, u32 size, unsigned shift, u32 inverse) {
-    const u32 vector = ctx.gpr[4];
-    const u32 erased = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    u32 end = word(rt, vector + 4u);
-    const u32 first = erased + size;
-    if (first != end) {
-        const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(end - first) >> shift) * inverse);
-        if (count > 0) {
-            u32 from = first;
-            u32 to = erased;
-            for (s32 index = 0; index < count; ++index) {
-                for (u32 offset = 4u; offset < size; offset += 4u) put(rt, to + offset, word(rt, from + offset));
-                from += size;
-                to += size;
-            }
-            end = word(rt, vector + 4u);
-        }
-    }
-    const u32 last = end - size;
-    put(rt, vector + 4u, last);
-    call_virtual_in_v1(rt, ctx, last, 0u, {last});
-    ctx.gpr[2] = erased;
-}
-
 // 0x08BF4814: erase_and_destroy for 0x28-byte elements.
 // 0x08BECA44: the same for 0x30-byte elements.
 
@@ -414,11 +259,6 @@ bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
     ctx.gpr[2] = 1u;
     put(rt, address, old - 1u);
     return old == 1u;
-}
-void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
 }
 
 // 0x08B95120 (a0 = the owner, a1 = a tree node): releases the tree below a1 (the right child first, by recursion, then the node's two
@@ -701,33 +541,6 @@ void func_0880E0F8(Runtime &rt, AllegrexContext &ctx) {
 // virtual slot 0x3C answer at `offset` of the scope's object (`open` fills the scope slot), otherwise the value at `offset` (a signed halfword
 // or a word) goes to 0x08A85B1C and the string it builds replaces a0's when different.
 enum class Width { Half, Word };
-void int_attribute(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message_scope, u32 message_holder, u32 offset, Width width) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    if (static_cast<s32>(count) > 0) {
-        const u32 scope = frame.at(8);
-        call(rt, ctx, open, {scope});
-        const u32 object = word(rt, frame.at(8));
-        if (object == 0u) call(rt, ctx, kAssert, {message_scope});
-        holder = word(rt, holder);
-        if (holder == 0u) call(rt, ctx, kAssert, {message_holder});
-        const u32 answer = call_virtual(rt, ctx, holder, 0x3Cu, {holder}).v0;
-        if (width == Width::Half) put_half(rt, object + offset, answer);
-        else put(rt, object + offset, answer);
-        call(rt, ctx, kCloseScope, {scope});
-        return;
-    }
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, kAssert, {message_scope});
-    const u32 value = width == Width::Half ? signed_half(half_at(rt, object + offset)) : word(rt, object + offset);
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(4), value});
-    if (self != frame.at(4)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(4))});
-    call(rt, ctx, kCloseScope, {frame.at(4)});
-    call(rt, ctx, kCloseScope, {frame.at(0)});
-}
 
 // 0x0884C8E8: the halfword at +0x22.
 // 0x089C0450: the word at +0x22C + 0x1C.

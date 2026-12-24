@@ -477,61 +477,6 @@ void func_0899BEC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// func_0899CB44(this): the same build as func_0899BEC0 for the vector object this[0x28] (its {begin, end} at +0x14 / +0x18; null: func_08A5BB7C(D_08CA483C) first), handed to this[0x24]'s virtual slot 0xCC (null: func_08A5BB7C(D_08CA47D4) first). Runs only when the virtual slot 0x10C of this returns non-zero
-// and this[0x24] is non-zero; the array {sp[0x14], sp[0x18], sp[0x1C]} of count + 1 words has its first word from this[0x1C] (func_08A76AAC(sp + 0xC, sp + 8)) and the words 1.. copied from the vector's elements. v0 = 1 on every path.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (call_set(rt, ctx, slot_of(rt, self, 0x10Cu), {self}) != 0u && word(rt, self + 0x24u) != 0u) {`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA483Cu});`; `if (begin != frame.at(0xCu)) (void)call_set(rt, ctx, 0x08A5BAD8u, {begin, word(rt, frame.at(0xCu))});`; `if (elements != 0u) {`; `if (to != from) (void)call_set(rt, ctx, 0x08A5BAD8u, {to, word(rt, from)});`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA47D4u});`; `if (free_begin != 0u) (void)call_set(rt, ctx, 0x08A5BC54u, {free_begin, bytes, 4u});`
-void func_0899CB44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    if (call_set(rt, ctx, slot_of(rt, self, 0x10Cu), {self}) != 0u && word(rt, self + 0x24u) != 0u) {
-        const std::uint32_t holder_owner = self + 0x28u;
-        std::uint32_t object = word(rt, self + 0x28u);
-        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA483Cu});
-        const std::uint32_t elements = static_cast<std::uint32_t>(signed_of(word(rt, object + 0x18u) - word(rt, object + 0x14u)) >> 2);
-        const std::uint32_t count = elements + 1u;
-        std::uint32_t bytes = count << 2;
-        put(rt, frame.at(0x14u), 0u);
-        put(rt, frame.at(0x18u), 0u);
-        put(rt, frame.at(0x1Cu), 0u);
-        const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-        put(rt, frame.at(0x1Cu), block + bytes);
-        put(rt, frame.at(0x14u), block);
-        put(rt, frame.at(0x18u), block);  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08A76AA0u, {frame.at(4u)});
-        (void)call_set(rt, ctx, 0x08B85AF4u, {block, count, frame.at(4u), frame.at(1u)});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-        const std::uint32_t begin = word(rt, frame.at(0x14u));
-        put(rt, frame.at(0x18u), bytes + begin);
-        put(rt, frame.at(8u), word(rt, self + 0x1Cu));  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08A76AACu, {frame.at(0xCu), frame.at(8u)});
-        if (begin != frame.at(0xCu)) (void)call_set(rt, ctx, 0x08A5BAD8u, {begin, word(rt, frame.at(0xCu))});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-        if (elements != 0u) {
-            std::uint32_t index = 0u, cursor = 4u;
-            do {
-                const std::uint32_t vector = word(rt, holder_owner);
-                const std::uint32_t to = word(rt, frame.at(0x14u)) + cursor;
-                const std::uint32_t from = cursor - 4u + word(rt, vector + 0x14u);
-                ++index;
-                cursor += 4u;
-                if (to != from) (void)call_set(rt, ctx, 0x08A5BAD8u, {to, word(rt, from)});
-            } while (index < elements);
-        }
-        const std::uint32_t holder = frame.at(0x10u);
-        (void)call_set(rt, ctx, 0x08A76AA0u, {holder});
-        object = word(rt, self + 0x24u);
-        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA47D4u});
-        const std::uint32_t begin_now = word(rt, frame.at(0x14u)), end_now = word(rt, frame.at(0x18u));
-        (void)call_set(rt, ctx, slot_of(rt, object, 0xCCu), {object, holder, static_cast<std::uint32_t>(signed_of(end_now - begin_now) >> 2), begin_now});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {holder});
-        (void)call_set(rt, ctx, 0x08B856B0u, {word(rt, frame.at(0x14u)), word(rt, frame.at(0x18u)), frame.at(0u)});
-        const std::uint32_t free_begin = word(rt, frame.at(0x14u));
-        bytes = static_cast<std::uint32_t>(signed_of(word(rt, frame.at(0x1Cu)) - free_begin) >> 2) << 2;
-        if (free_begin != 0u) (void)call_set(rt, ctx, 0x08A5BC54u, {free_begin, bytes, 4u});
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // func_089B90B4(this, object): func_089B8BA0(this[0xC]); with this[8] negative a string holder at sp + 4 is made (func_089BAC14), the record at sp + 8 ({0x08CCED90, sp[0xC] = D_08D74FD0 + 0xC (the shared empty cell), sp[0x10] = -1, sp[0x14] = sp + 4}) goes to func_08A189C0(sp + 8, object) and func_089B8C6C(this[0xC], sp[4], s2) with s2 = this[0xC][0xC]
 // (read before the first call), the cell sp[0xC] is released (release_cell, flag sp + 1) and the holder at sp + 4 destroyed. With this[8] non-negative the same record is built per round (sp[0xC] = D_08D74FD0 + 0xC) and the virtual slot 8 of `object` runs with (object, sp + 8); the cell is released (flag sp), then, until object[0x34] is 0x103, a non-empty sp[4]
 // gives func_089B8C6C(this[0xC], sp[4], s2) and the holder is destroyed, the next round starting at func_089BAC14; when it is 0x103 the holder is destroyed and func_089EC958(object, 0x7D) ends it. v0 = the last callee's.
@@ -1183,17 +1128,6 @@ void func_08AF9010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = flags;
 }
 
-// func_08B29070(lo, hi): a class number 0..0x12 for the 64-bit value hi:lo (a0 = lo, a1 = hi) against two tables of thresholds. With hi == 0: lo below the word at D_08C93A00 + 0x14 is 0 / 1 for lo below / above 10 when lo < 100, then 2 (< 1000), 3 (< 10000) or 4;
-// otherwise (lo at least that word) the thresholds at +0x1C, +0x18, +0x24, +0x20 decide 5 / 6 (lo below the word at +0x1C: below +0x18 gives 5, else 6) or 7 / 8 (below +0x24: below +0x20 gives 7, else 8) or 9. With hi != 0 a tree of 64-bit comparisons "(hi:lo) < (T[off + 4]:T[off])" over the pairs of D_08C93940 (T = 0x08C93940; the offsets are the low
-// words: 0x70, 0x60, 0x58, 0x50, 0x68, 0x90, 0x80, 0x78, 0x88, each high word 4 above) picks the class: 0x74 -> (0x64 -> (0x5C -> (0x54 -> 9 / 0xA) / 0xB) / (0x6C -> 0xC / 0xD)) / (0x94 -> (0x84 -> (0x7C -> 0xE / 0xF) / (0x8C -> 0x10 / 0x11)) / 0x12).
-// v0 = a2 = the class. Every compare is unsigned; hi is compared first, lo only on equal high words (the asm's sltu / bne pairs).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `bool below_pair(psprecomp::Runtime &rt, std::uint32_t hi, std::uint32_t lo, std::uint32_t offset) {`; `if (hi < limit_hi) return true;`; `if (hi != limit_hi) return false;`; `return lo < word(rt, 0x08C93940u + offset);`
-bool below_pair(psprecomp::Runtime &rt, std::uint32_t hi, std::uint32_t lo, std::uint32_t offset) {
-    const std::uint32_t limit_hi = word(rt, 0x08C93940u + offset + 4u);
-    if (hi < limit_hi) return true;
-    if (hi != limit_hi) return false;
-    return lo < word(rt, 0x08C93940u + offset);
-}
 // func_08BD4270(this, arg): s2 = this + 0xC; func_08909B00(s2, arg); s6 = func_08BD2DC4(arg, (signed byte) this[0x24]). With this[0x20] == 1: p = func_08AF296C(arg) (s3), func_08BD3210(p, p[0], p[1]), fp = func_08BD2E5C(sp + 0x10, arg, 0); k = func_089099A0(s2) (0: skip to the end); k == 1: x = func_08906304(fp, this[4][0][0x30] + func_089099FC(s2, 0) * 48 + 4) and
 // func_08AF10C4(p, this) with f12 = x; otherwise func_08909A28(s2) / func_08909A38(s2) give (b, c) and func_08BD344C(sp + 0x50, b, c, sp + 0x20) with the record {sp[0x20] = p, this, s6, this[4][0], fp} (sp[0x24..0x30]); its five result words are copied to sp + 0x34..0x44. The end: func_08AF1124(p), func_08AF29C4(arg) and func_08AF1068(p, arg, (result ^ 1) & 0xFF).
 // With this[0x20] != 1: p = this[4]; func_089099A0(s2) == 0 ends; 1: func_08AFA170(p[0], func_089099FC(s2, 0), p, s6); otherwise (func_08909A28(s2), func_08909A38(s2)) = (b, c), sp[0] = p, sp[4] = s6, func_08AF8904(p[0], p), func_08BD2F8C(sp + 8, b, c, sp) and func_08AF8434(sp[8][0]), func_08AF8434(sp[0][0]). v0 = the last callee's.

@@ -39,54 +39,7 @@ u32 add_word(Runtime &rt, u32 address, u32 delta) {
 
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-u32 byte_at(Runtime &rt, u32 address) { return static_cast<u32>(rt.memory().load8(address)); }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-// The lwl/lwr pair at `address`: the little-endian word at any alignment.
-u32 unaligned_word(Runtime &rt, u32 address) {
-    return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) |
-           (byte_at(rt, address + 3u) << 24);
-}
-
-// Shared by 089C688C and 089C649C: walk the list at self+0x3C (a sentinel node at sp+0xC), each node's payload object
-// gets the vtable call at `slot` after a conversion through 089C4FD4. Leaves the frame as the caller set it.
-void list_walk(Runtime &rt, AllegrexContext &ctx, u32 self, u32 slot) {
-    const u32 sp = ctx.gpr[29];
-    const u32 head = sp + 0xCu;
-    const u32 owner = word(rt, self + 0x3Cu);
-    put(rt, sp + 0x1Cu, 0u);
-    put(rt, sp + 0xCu, 0u);
-    put(rt, sp + 0x10u, 0u);
-    put(rt, sp + 0x14u, head);
-    put(rt, sp + 0x18u, head);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-    call(rt, ctx, 0x08A7D1F8u, {owner, sp + 8u});
-    u32 node = word(rt, sp + 0x14u);
-    if (node != head) {
-        do {
-            call(rt, ctx, 0x089B4108u, {sp + 4u});
-            u32 payload = word(rt, node + 0x14u);
-            if (payload == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA63CCu});
-            const u32 vt = word(rt, payload);
-            const u32 first = word(rt, vt + 0x1Cu);
-            call(rt, ctx, 0x08A76AA0u, {sp});
-            call_indirect(rt, ctx, first, {payload, sp + 4u, sp});
-            call(rt, ctx, 0x08A5B9ECu, {sp});
-            payload = word(rt, sp + 4u);
-            if (payload == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6378u});
-            const u32 vt2 = word(rt, payload);
-            const u32 converted = call(rt, ctx, 0x089C4FD4u, {self});
-            const u32 second = word(rt, vt2 + slot);
-            call_indirect(rt, ctx, second, {payload, converted});
-            node = call(rt, ctx, 0x08B5F100u, {node});
-            call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-        } while (node != head);
-    }
-}
-
-void finish_list(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x08C00860u, {sp + 8u, word(rt, sp + 0x10u)});
-}
 
 
 void func_08939BF4(Runtime &rt, AllegrexContext &ctx) {

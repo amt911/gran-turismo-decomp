@@ -42,14 +42,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     ctx.gpr[2] = target;
     return call_full(rt, ctx, target, arguments);
 }
-// `lw v0, (object); lw v1, slot(v0); jalr v1`: at the jalr v0 holds the vtable and v1 the target.
-GuestResult call_virtual_v1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = target;
-    return call_full(rt, ctx, target, arguments);
-}
 
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
@@ -92,31 +84,6 @@ void tag_initializer(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, u32
 }
 
 // --- the scope-and-convert family. `open` fills the slot `open_slot` (frame offset 0 or 4) with an object, null-checked with
-// `message`; `convert` writes a value built from `argument` into the slot `result_slot` (the other one); the output (a0) is
-// assigned from it unless it is that slot itself; both slots are destroyed (result slot first).
-void scope_convert(Runtime &rt, AllegrexContext &ctx, u32 open, u32 open_slot, u32 message, u32 convert, u32 field_offset,
-                   int kind) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 result_slot_offset = open_slot == 0u ? 4u : 0u;
-    const u32 slot_open = frame.at(open_slot);
-    const u32 slot_result = frame.at(result_slot_offset);
-    call(rt, ctx, open, {slot_open});
-    const u32 object = word(rt, slot_open);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    u32 argument;
-    switch (kind) {
-    case 0: argument = (word(rt, object + field_offset) >> 9) & 1u; break;                    // ext 9, 1
-    case 1: argument = byte_at(rt, object + field_offset) != 0u ? 1u : 0u; break;              // lbu; sltu 0 < x
-    case 2: argument = word(rt, object + field_offset) & 0xFu; break;                          // andi 0xF
-    case 3: argument = word(rt, object + field_offset) != 0u ? 1u : 0u; break;                 // lw; sltu 0 < x
-    default: argument = word(rt, object + field_offset) == 0u ? 1u : 0u; break;               // lw; sltiu x < 1
-    }
-    call(rt, ctx, convert, {slot_result, argument});
-    if (out != slot_result) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, slot_result)});
-    call(rt, ctx, 0x08A5B9ECu, {slot_result});
-    call(rt, ctx, 0x08A5B9ECu, {slot_open});
-}
 
 // --- the vector destructors: two vtable words, a call that fills a block, then the buffer at +0xA8 is freed
 // (size = (end - begin) rounded down to a multiple of 1 << shift, alignment 4) and the base destructor runs.

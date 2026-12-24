@@ -28,16 +28,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void set_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-void set_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
-// Function-local `static` guard (a byte at `guard`; 0x08B6441C acquires, 0x08B64494 releases). Returns true when the caller
-// has to construct the instance and release the guard afterwards.
-bool guard_acquire(Runtime &rt, AllegrexContext &ctx, u32 guard) {
-    return byte_at(rt, guard) == 0u && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u;
-}
 
 // 0x08A018D8
 void func_08A018D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

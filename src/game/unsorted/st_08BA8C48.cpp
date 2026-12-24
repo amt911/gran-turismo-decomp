@@ -39,7 +39,6 @@ void func_08BA8C48(Runtime &rt, AllegrexContext &ctx) {
         node -= 0xCu;
         call(rt, ctx, 0x08BA76B8u, {word(rt, node), word(rt, node + 4u), frame.at(1u)});
         const u32 held = word(rt, node);
-        give(ctx, held);
         if (held != 0u) call(rt, ctx, guest::free, {held});
     }
     const u32 element = word(rt, self + 0x1Cu);
@@ -47,7 +46,6 @@ void func_08BA8C48(Runtime &rt, AllegrexContext &ctx) {
     if (element != 0u) release_block(rt, ctx, element);
     call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
     const u32 member = word(rt, self + 8u);
-    give(ctx, member);
     if (member != 0u) call(rt, ctx, guest::free, {member});
     put(rt, self, 0x08CBF518u);
     give(ctx, 0x08CBF518u);

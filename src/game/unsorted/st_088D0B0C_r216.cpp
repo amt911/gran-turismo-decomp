@@ -213,7 +213,6 @@ void func_088DF63C(Runtime &rt, AllegrexContext &ctx) {
     for (u32 index = 0u; signed_of(index) < signed_of(call(rt, ctx, 0x088D9F80u, {object})); ++index) {
         const u32 slots = word(rt, object + 0xC0u);
         const u32 slot = slots + index * 0x2F8u;
-        give(ctx, slots);
         const u32 tracker = call(rt, ctx, 0x088F8D58u, {word(rt, object + 0x14Cu), index});
         const u32 kind = call(rt, ctx, 0x088E85C4u, {slot});
         if (kind == 4u) {

@@ -270,7 +270,6 @@ void func_08B48308(Runtime &rt, AllegrexContext &ctx) {
     const u32 id = argument(ctx, 1) & 0xFFFFu;
     GuestFrame frame(ctx, 0x30u);
     if (word(rt, self + 0x38u) == 0u) {
-        give(ctx, 0u);
         call(rt, ctx, 0x08B3FA98u, {frame.at(0u)});
         const u32 status = call_virtual(rt, ctx, self, 0x54u, {self, id, frame.at(0u), 1u});
         if (signed_of(status) >= 0) {

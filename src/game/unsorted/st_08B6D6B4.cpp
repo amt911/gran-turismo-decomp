@@ -101,7 +101,6 @@ void func_08B73CB8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0x4D0u), record + 1u);
     const u32 failed = call(rt, ctx, 0x08B7394Cu, {frame.at(0u), frame.at(0x4E8u)});
     const u32 kind = word(rt, frame.at(0xE90u));
-    give(ctx, kind);  // v1
     if (failed != 0u || kind == 2u) {
         give(ctx, 0u);
         return;

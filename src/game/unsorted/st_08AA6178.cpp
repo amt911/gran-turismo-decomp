@@ -176,10 +176,8 @@ void func_08AAC6BC(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 2);
     GuestFrame frame(ctx, 0x20u);
     u32 source = word(rt, object + 0x1Cu);
-    give(ctx, source);
     if (source == 0u) {
         const u32 fallback = word(rt, object + 0x18u);
-        give(ctx, 0x08CB32D4u);
         if (fallback == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB32D4u});
         source = word(rt, fallback + 0xCu);
     }

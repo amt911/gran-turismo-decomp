@@ -44,20 +44,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offs
     ctx.gpr[2] = table;
     return call_keepf(rt, ctx, function, arguments, {});
 }
-// The same behind the null check the compiler emits: a null object runs the handler 0x08A5BB7C(message), then the call goes on.
-GuestResult call_virtual_checked(Runtime &rt, AllegrexContext &ctx, u32 object, u32 message, u32 offset) {
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    return call_virtual(rt, ctx, object, offset, {object});
-}
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-float bits_float(u32 bits) { return std::bit_cast<float>(bits); }
-u32 float_bits(float value) { return std::bit_cast<u32>(value); }
 
 // 0x088AD9E0 (a0 = object table, eight 0x44-byte entries): for every entry whose flag bit 0 (+0x84) is set, walk the path
 // node (+0x98) along its 16-byte point records (the count at +0xC; a negative count indexes backwards) until the vector
@@ -119,16 +105,6 @@ GuestResult call_virtual_target(Runtime &rt, AllegrexContext &ctx, u32 object, u
 // spec "prefix:body%tail" at its last ':' and last '%', and fill the record at +0xC: flags |= 0x10000, +8 = 0x0886B0A4(key),
 // +4 = 0x0886B0C8(key, 0), kind byte +0x24 (1, or 2 with a tail), and the two names through 0x08B35F60 / 0x08B945C4 at
 // +0xC / +0x10. Finishes with 0x08B98FB8(a0 + 0xC) and 0x0886BC14(key); v0 = 1.
-
-// A virtual call behind the compiler's null check (handler 0x08A5BB7C(message) when the object is null): the callee is
-// vtable[offset] of `object`, the arguments are the caller's, v0 holds the callee's address at the call.
-GuestResult call_virtual_args(Runtime &rt, AllegrexContext &ctx, u32 object, u32 message, u32 offset,
-                              std::initializer_list<u32> arguments) {
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 function = word(rt, word(rt, object) + offset);
-    ctx.gpr[2] = function;
-    return call_keepf(rt, ctx, function, arguments, {});
-}
 
 // 0x0883ED54 (a0 = result out, a1 = mode, a2 = list holder {+0 = source, +4 = names}): with a mode of 2 or more, read the
 // names object (+4) and each entry of the source (+0) as strings (vtable +0x84), parse the entry's text with 0x08930170 into

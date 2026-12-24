@@ -85,7 +85,6 @@ void func_08B33B30(Runtime &rt, AllegrexContext &ctx) {
             break;
         }
         if (static_cast<s32>(high) < 0 && retry) {
-            give(ctx, low);
             continue;
         }
         break;

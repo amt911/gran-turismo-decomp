@@ -23,15 +23,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
-// The COW-string release both record builders use: the handle's block sits at -0xC and its count at -4; when the count
-// reaches zero the block is freed. The empty-string handle 0x08D74FD0 is skipped (its block is not heap).
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 free_argument) {
-    if (handle - 0xCu == 0x08D74FD0u) return;
-    const u32 count = call(rt, ctx, 0x08B60804u, {handle - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(count) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {handle - 0xCu, free_argument});
-}
-
 // 0x08B5F7EC (a0 = stream, a1 = string, a2 = delimiter): the C++ library's getline(stream, string, delimiter). The
 // sentry (0x08C55FDC) not ok sets flag 4 and answers the stream, otherwise the string is cleared (0x08C74B68) and the
 // streambuf window at +8 / +0xC is scanned in chunks of min(0x3FFFFFFC - consumed, available, signed): 0x08B79998
@@ -151,27 +142,6 @@ void func_08B5F7EC(Runtime &rt, AllegrexContext &ctx) {
 // three components (and its 3, 4, 5 and 6, 7 ones) from the row's own +0 block toward its +0x20 block by a factor that
 // depends on the row's mode (+0x40): 0 lerps by f12, 1 advances the owner's +0x238 swirl and clamps the +0x234 amount,
 // 2 sets the amount from f12 (15 / 130 / 100 / 30) and clamps nothing. v0 = the output.
-
-// 0x0897B800 (a0 = object): rebuilds the circular list at +0x184 from the entries the bit set at +0x74 keeps. Every node
-// is copied into a frame record (0x08973DB0), requeued onto the list at +0x18C (0x08B5C094 / 0x08A5B9EC / 0x08A5BC54 /
-// 0x08A5BC20 / 0x08B5C078) and then either walked (0x08973C2C and the +0x10C virtual, with 0x0897B6E4 between rounds
-// while the last bit is set and 0x08B1A844 reports no interrupt) or dropped. When the walk stops, the +4 list is requeued
-// onto the frame list and the outermost round ends when the last bit is clear or an interrupt fires. The frame list's
-// entries whose object byte at +0x14 is clear are then pushed back onto +0x184 and the frame list is destroyed.
-bool last_bit_set(Runtime &rt, u32 bits) {
-    const s32 count = static_cast<s32>(word(rt, bits + 0xCu));
-    const u32 words = word(rt, bits + 8u);
-    const s32 index = count - 1;
-    const u32 bias = static_cast<u32>(index >> 31) >> 27;
-    const s32 word_index = (index < 0) ? count + 0x1E : index;
-    s32 bit = static_cast<s32>(((static_cast<u32>(index) + bias) & 0x1Fu) - bias);
-    u32 address = words + (static_cast<u32>(word_index >> 5) << 2);
-    if (bit < 0) {
-        bit += 0x20;
-        address -= 4u;
-    }
-    return ((1u << (static_cast<u32>(bit) & 31u)) & word(rt, address)) != 0u;
-}
 
 
 // 0x08A1D07C (a0 = the object, a1 = the mode, a2 = the source words, a3 = the record, t0 = the value): constructs the

@@ -52,7 +52,6 @@ void func_08AB2B50(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     u32 code = call(rt, ctx, 0x08A7107Cu, {object});
     if (code == 0xDu) {
-        give(ctx, 0xDu);
         const u32 next = call(rt, ctx, 0x08A7107Cu, {object});
         if (next != 0xAu) call(rt, ctx, 0x08A70D40u, {object, next, 0xAu});
         code = 0xAu;

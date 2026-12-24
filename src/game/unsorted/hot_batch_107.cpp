@@ -42,7 +42,6 @@ inline constexpr std::uint32_t lui_of(std::uint32_t address) { return (address +
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
 inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     unsigned reg = 4u;
@@ -51,66 +50,9 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments);
 }
-// A guest call with integer and float argument registers set like the original sets them before the jal (a0-a3, t0-t3 and f12-f15): v0 / v1 / f0 of the callee stay in the context.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// A virtual call the way the compiler issues it: v1 = the vtable (object[0]), v0 = the slot's function, then jalr v0. A callee that returns without setting v0 hands the function's address on to the caller's code, so both registers are set like the original sets them.
-inline GuestResult call_virtual_full(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                     std::initializer_list<std::uint32_t> arguments) {
-    const std::uint32_t table = word(rt, object);
-    const std::uint32_t function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, function, arguments, {});
-}
-inline std::uint32_t call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                  std::initializer_list<std::uint32_t> arguments) {
-    return call_virtual_full(rt, ctx, object, offset, arguments).v0;
-}
 
 
 
-
-// The reference-count steps of the shared-object holder: `ll/sc` on a word of guest memory (single-threaded here, the host never preempts inside one). The decrement leaves a0 = the old value, v1 = the word's address and v0 = 1 (the successful `sc`); true when the old value was 1 (the count reached zero).
-inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
-    const std::uint32_t old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-
-// One shared object of func_08B8FE44's elements: its use count (+4) goes down; when that was the last use the virtual slot 8 runs, then the weak count (+8) goes down and when that was the last one slot 0xC runs (a0 = the object for both).
-inline void release_shared(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    if (count_down(rt, ctx, object + 4u)) {
-        (void)call_virtual_full(rt, ctx, object, 8u, {object});
-        if (count_down(rt, ctx, object + 8u)) (void)call_virtual_full(rt, ctx, object, 0xCu, {object});
-    }
-}
-
-// The end of a destructor that releases its last shared object with a tail jump: `jr t9` to the object's virtual slot 0xC with a0 = the object (v0 = its vtable, t9 = the slot's function), after the frame is gone.
-inline void tail_virtual_slot_c(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    const std::uint32_t vtable = word(rt, object);
-    const std::uint32_t function = word(rt, vtable + 0xCu);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {object});
-}
 
 // ---- functions ----
 
@@ -174,28 +116,11 @@ void func_088A41CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     (void)call_set(rt, ctx, 0x088A5F00u, {ctx.gpr[4] + 8u});
 }
-// func_089833AC(this) -> (the float at +0xA0 + 21) x the float at +0xC0.
-void func_089833AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[1] = 0x41A80000u;
-    ctx.fpr[1] = 21.0f;
-    ctx.fpr[2] = float_at(rt, ctx.gpr[4] + 0xC0u);
-    ctx.fpr[0] = psp_mul(float_at(rt, ctx.gpr[4] + 0xA0u) + ctx.fpr[1], ctx.fpr[2]);
-}
-// func_088D4E08(this) -> whether the signed byte at (*this)+0x60 is not 0.
-void func_088D4E08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = sext8(byte_u(rt, ctx.gpr[3] + 0x60u)) != 0u ? 1u : 0u;
-}
 // func_088FD9D0() -> the byte at +0x10 of what func_088FD9AC() returns.
 void func_088FD9D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const std::uint32_t object = call_set(rt, ctx, 0x088FD9ACu, {});
     ctx.gpr[2] = byte_u(rt, object + 0x10u);
-}
-// func_08917E80(this, a1, a2, i): continue in func_08927550 with a0 = the word at this + i x 4 + 8.
-void func_08917E80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[7] = (ctx.gpr[7] << 2) + ctx.gpr[4];
-    tail_call(ctx, 0x08927550u, {word(rt, ctx.gpr[7] + 8u)});
 }
 // func_0885EF0C(this): continue in func_08865F4C with (*this) + 0x3F58.
 void func_0885EF0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -227,26 +152,9 @@ void func_088D61A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     ctx.gpr[2] = call_set(rt, ctx, 0x088D6114u, {}) != 0u ? 1u : 0u;
 }
-// func_0885F43C(this): continue in func_0885F430 with *this.
-void func_0885F43C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    tail_call(ctx, 0x0885F430u, {word(rt, ctx.gpr[4])});
-}
-// func_08891534(this): the byte at (*this)+0x11 = 1.
-void func_08891534(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = 1u;
-    put8(rt, ctx.gpr[3] + 0x11u, 1u);
-}
 
 // Byte-reversed word (wsbw).
 std::uint32_t swapped(std::uint32_t value) { return __builtin_bswap32(value); }
-
-// A tail call through the vtable of `object` (its slot at `slot`), as `lw v0, 0(object); lw t9, slot(v0); jr t9`.
-void tail_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot) {
-    ctx.gpr[2] = word(rt, object);
-    ctx.gpr[25] = word(rt, ctx.gpr[2] + slot);
-    tail_call(ctx, ctx.gpr[25], {object});
-}
 
 // The `call target(this, a1, k); return this` shape (`addiu a2, zero, k` before the jal).
 void call_k_return_self(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t k) {
@@ -265,11 +173,6 @@ void func_08BB0ED0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ca
 void func_08BB0EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_k_return_self(rt, ctx, 0x088BA534u, 1u); }
 void func_08BB1668(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_k_return_self(rt, ctx, 0x088BA534u, 4u); }
 void func_08BB16C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_k_return_self(rt, ctx, 0x088BA534u, 1u); }
-void func_08BB8B40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_k_return_self(rt, ctx, 0x088F19DCu, 1u); }
-void func_08BB8B98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_k_return_self(rt, ctx, 0x088F19DCu, 1u); }
-void func_08BB8B6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_k_return_self(rt, ctx, 0x088F19DCu, 4u); }
-void func_08BB8D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_k_return_self(rt, ctx, 0x088F19DCu, 8u); }
-void func_08BB8E40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_k_return_self(rt, ctx, 0x088F19DCu, 0x40u); }
 
 // func_08BBBECC(out, v, s): out = v x *s (three floats).
 void func_08BBBECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -320,17 +223,6 @@ void func_08BAE364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.fpr[(i & 1u) == 0u ? 1u : 0u] = value;
         put_float(rt, ctx.gpr[4] + 4u * i, value);
     }
-}
-// func_08AD58D8(this): sets the vtable 0x08CD6EA0, func_08AD5834(this), then func_08AD7DF8(this).
-void func_08AD58D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = 0x08CD6EA0u;
-        put(rt, self, 0x08CD6EA0u);
-        (void)call_set(rt, ctx, 0x08AD5834u, {self});
-    }
-    tail_call(ctx, 0x08AD7DF8u, {self});
 }
 // func_08A04C14(this) -> func_08A105B8(this), then this->+0xB4 = 0.
 void func_08A04C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -409,13 +301,6 @@ void func_08945EF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
     ctx.set_fpr_bits(0u, word(rt, object + (k != 1u ? 0x724u : 0x728u)));
 }
-// func_088D61E0() -> func_088D61C4() as a float (cvt.s.w).
-void func_088D61E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t value = call_set(rt, ctx, 0x088D61C4u, {});
-    ctx.set_fpr_bits(1u, value);
-    ctx.fpr[0] = static_cast<float>(static_cast<std::int32_t>(value));
-}
 // func_088FDA60() -> the byte-reversed word func_088FD9AC() points at.
 void func_088FDA60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -434,27 +319,6 @@ void func_088DA030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     (void)call_set(rt, ctx, 0x088D2098u, {word(rt, ctx.gpr[4] + 0x618u)});
     ctx.gpr[2] = base + call_set(rt, ctx, 0x088D9FD8u, {});
-}
-// func_088FDD68() -> (f0) the byte-reversed word at +8 of func_088FD9AC().
-void func_088FDD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t object = call_set(rt, ctx, 0x088FD9ACu, {});
-    ctx.gpr[3] = swapped(word(rt, object + 8u));
-    ctx.set_fpr_bits(0u, ctx.gpr[3]);
-}
-// func_088CEF14(this, a, b, c, d): +0..+0xC = a, b, c, d; +0x124, +0xA0 and the bytes +0xA4, +0xA5 cleared; then
-// func_088CEA34(this).
-void func_088CEF14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    put(rt, self, ctx.gpr[5]);
-    put(rt, self + 4u, ctx.gpr[6]);
-    put(rt, self + 8u, ctx.gpr[7]);
-    put(rt, self + 0xCu, ctx.gpr[8]);
-    put(rt, self + 0x124u, 0u);
-    put(rt, self + 0xA0u, 0u);
-    put8(rt, self + 0xA4u, 0u);
-    put8(rt, self + 0xA5u, 0u);
-    tail_call(ctx, 0x088CEA34u, {});
 }
 // func_08AC0C38(a0, a1, pair, flag): func_08AC0AAC(a0, a1, frame, flag's low byte) with frame = {0, 0, pair[0], pair[1]}.
 void func_08AC0C38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

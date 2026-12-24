@@ -105,7 +105,6 @@ void func_08B2F550(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, 0u);
         return;
     }
-    give(ctx, 0u);
     call(rt, ctx, guest::memset, {self + 0xB0u, 0u, 0x848u});
     put(rt, self + 0x8F8u, count);
     give(ctx, 1u);

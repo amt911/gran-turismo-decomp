@@ -58,7 +58,6 @@ void func_08C78130(Runtime &rt, AllegrexContext &ctx) {
     put(rt, stream + 0x10u, 0u);
     put(rt, stream + 0x18u, 0u);
     for (u32 i = 0u; i < 6u; ++i) put(rt, stream + 0x48u + i * 4u, state[i]);
-    give(ctx, data);
     const bool ready = call(rt, ctx, 0x08B61674u, {stream + 0x24u}) != 0u;
     give(ctx, ready && !failed ? stream : 0u);
 }

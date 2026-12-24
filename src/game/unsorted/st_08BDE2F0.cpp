@@ -105,7 +105,6 @@ void func_08BECA44(Runtime &rt, AllegrexContext &ctx) {
     const u32 last = end - 0x30u;
     put(rt, container + 4u, last);
     const u32 table = word(rt, end - 0x30u);
-    give(ctx, table);
     call(rt, ctx, word(rt, table), {last});
     give(ctx, buffer);
 }
@@ -132,7 +131,6 @@ void func_08BF4814(Runtime &rt, AllegrexContext &ctx) {
     const u32 last = end - 0x28u;
     put(rt, self + 4u, last);
     const u32 table = word(rt, end - 0x28u);
-    give(ctx, table);
     call(rt, ctx, word(rt, table), {last});
     give(ctx, destination);
 }

@@ -41,15 +41,9 @@ inline GuestResult call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
 inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
-// The value `lui` leaves for an address built by a relocated lui/addiu (or lui/load/store) pair: the high half, rounded up when the low half is negative.
-inline constexpr std::uint32_t lui_of(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
 inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     unsigned reg = 4u;
@@ -83,10 +77,6 @@ inline GuestResult call_virtual_full(psprecomp::Runtime &rt, psprecomp::Allegrex
         if (reg <= 11u) ctx.gpr[reg++] = argument;
     }
     return call_keep(rt, ctx, function, arguments, {});
-}
-inline std::uint32_t call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                  std::initializer_list<std::uint32_t> arguments) {
-    return call_virtual_full(rt, ctx, object, offset, arguments).v0;
 }
 
 
@@ -151,37 +141,6 @@ void func_08869220(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x0886A464u, {ctx.gpr[4] + 0x1B0u, ctx.gpr[5], 1u, 0u});
 }
 
-// func_088B0520(this = a0): under the lock this + 0x20 (func_08B34888 / func_08B34B24): while func_088AFB3C(this) answers a node other than the end marker this + 0xC: the entry func_08B5F444(node, marker); its shared object entry[6] (when not null) loses one reference (the `ll/sc` decrement of the word +8, single-threaded here) and, when that was the last, gets the virtual slot 0xC; the string entry[4] is released (the empty cell is D_08D75298 and the free func_08B93554 here); func_08B35254(entry) frees the entry and the count this[7] goes down by one. v0 = the unlock's.
-// Branches the routes do not take (checked against the asm by hand): the whole body of the loop (func_088AFB3C answers the end marker at once in every compared case: only the lock and unlock calls ran) -- which is why it is not registered.
-void func_088B0520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t lock = self + 0x20u, marker = self + 0xCu;
-    (void)call_set(rt, ctx, 0x08B34888u, {lock});
-    for (;;) {
-        const std::uint32_t node = call_set(rt, ctx, 0x088AFB3Cu, {self});
-        ctx.gpr[4] = node;
-        if (node == marker) break;
-        const std::uint32_t entry = call_set(rt, ctx, 0x08B5F444u, {node, marker});
-        const std::uint32_t shared = word(rt, entry + 0x18u);
-        ctx.gpr[4] = shared;
-        if (shared != 0u) {
-            const std::uint32_t counter = shared + 8u;
-            const std::uint32_t old = word(rt, counter);
-            ctx.gpr[3] = counter;
-            ctx.gpr[5] = old;
-            ctx.gpr[2] = 1u;
-            put(rt, counter, old - 1u);
-            if (old == 1u) (void)call_virtual_full(rt, ctx, shared, 0xCu, {shared});
-        }
-        release_cell(rt, ctx, word(rt, entry + 0x10u), frame.at(0u), 0x08D75298u, 0x08B93554u);
-        (void)call_set(rt, ctx, 0x08B35254u, {entry});
-        ctx.gpr[2] = word(rt, self + 0x1Cu) - 1u;
-        put(rt, self + 0x1Cu, ctx.gpr[2]);
-    }
-    (void)call_set(rt, ctx, 0x08B34B24u, {lock});
-}
-
 
 // The reference-count steps of the shared-object holder: `ll/sc` on a word of guest memory (single-threaded here, the host never preempts inside one). The decrement leaves a0 = the old value, v1 = the word's address and v0 = 1 (the successful `sc`); true when the old value was 1 (the count reached zero).
 inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
@@ -215,51 +174,6 @@ void func_08B8FE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (first != 0u) release_shared(rt, ctx, first);
         cursor += 0x10u;
     } while (cursor != last);
-}
-
-// func_08B34B2C(lock = a0): the recursive-lock entry: thread = func_08B2E6DC(lock), then with the interrupts masked (sceKernelCpuSuspendIntr, 0x08C7A888, and the resume 0x08C7A8A8 with the saved mask) the queue head lock[8] is looked at: with lock[0x20] == 0 or an owner lock[6] other than the thread, the answer is "not ours" (s1 = 1) and nothing changes; when the caller owns it, a wait node on the stack {0, thread, lock[7], lock[0x20], lock[9]} is pushed (lock[0xC] or lock[8] points at it, lock[0x20] = 1, lock[0xC] = sp, lock[0x24] = lock[7] = -1) and, after the resume, func_08B349C4(lock, 0) (a non-zero answer puts the thread to sleep, 0x08C7AA98), func_08B34748(lock, 0), and lock[0x20], lock[7], lock[9] get their saved values back.
-// Branches the compared cases do not take (checked against the asm by hand): the whole owner arm (the wait node, the sleep import and the restore of the three words) when no case has the caller as owner of a held lock.
-void func_08B34B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t lock = ctx.gpr[4];
-    const std::uint32_t thread = call_set(rt, ctx, 0x08B2E6DCu, {lock});
-    const std::uint32_t mask = call_set(rt, ctx, 0x08C7A888u, {});
-    ctx.gpr[4] = mask;
-    const std::uint32_t pending = word(rt, lock + 0x20u);
-    ctx.gpr[5] = pending;
-    std::uint32_t not_ours = 1u;
-    if (pending != 0u && thread == word(rt, lock + 0x18u)) {
-        const std::uint32_t saved_a = word(rt, lock + 0x1Cu);
-        const std::uint32_t saved_b = word(rt, lock + 0x24u);
-        const std::uint32_t tail = word(rt, lock + 0xCu);
-        put(rt, frame.at(4u), thread);
-        put(rt, frame.at(8u), saved_a);
-        put(rt, frame.at(0xCu), pending);
-        put(rt, frame.at(0x10u), saved_b);
-        put(rt, frame.at(0u), 0u);
-        if (tail != 0u) {
-            put(rt, tail, frame.at(0u));
-        } else {
-            put(rt, lock + 8u, frame.at(0u));
-        }
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        ctx.gpr[2] = 1u;
-        not_ours = 0u;
-        put(rt, lock + 0x20u, 1u);
-        put(rt, lock + 0xCu, frame.at(0u));
-        put(rt, lock + 0x24u, 0xFFFFFFFFu);
-        put(rt, lock + 0x1Cu, 0xFFFFFFFFu);
-    }
-    (void)call_set(rt, ctx, 0x08C7A8A8u, {mask});
-    if (not_ours != 0u) return;
-    if (call_set(rt, ctx, 0x08B349C4u, {lock, 0u}) != 0u) (void)call_set(rt, ctx, 0x08C7AA98u, {lock});
-    (void)call_set(rt, ctx, 0x08B34748u, {lock, 0u});
-    ctx.gpr[4] = word(rt, frame.at(0xCu));
-    ctx.gpr[3] = word(rt, frame.at(0x10u));
-    ctx.gpr[2] = word(rt, frame.at(8u));
-    put(rt, lock + 0x20u, ctx.gpr[4]);
-    put(rt, lock + 0x1Cu, ctx.gpr[2]);
-    put(rt, lock + 0x24u, ctx.gpr[3]);
 }
 
 // func_08B84B5C(sub = a0, handler = a1, argument = a2): the sub-interrupt 0x1E hook: with a handler, sceKernelRegisterSubIntrHandler(0x1E, sub, handler, argument) (0x08C7A7F8) and, when that did not fail (v0 >= 0), sceKernelEnableSubIntr(0x1E, sub) (0x08C7A808); without one sceKernelReleaseSubIntrHandler(0x1E, sub) (0x08C7A800). v0 is the last import's.
@@ -302,37 +216,20 @@ void func_0899B04C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 void func_089D8F3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08C0457Cu); }
 void func_089DBFC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0896BF44u, 0x08C06438u); }
 void func_089E2DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A093ECu, 0x08C07FE8u); }
-// Batch 140 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
-void func_08974F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08BEC8A8u); }
-void func_08975088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D7BE0u, 0x08BEC8E8u); }
-void func_0897FB14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0896BF44u, 0x08BEEA3Cu); }
 void func_08984358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0897D578u, 0x08BEF030u); }
 void func_0898A958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0896BF44u, 0x08BEFCDCu); }
 void func_089908D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089958A0u, 0x08BF087Cu); }
 void func_089940BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BF0960u); }
-void func_08997794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A02C2Cu, 0x08BF0BB0u); }
-void func_0899A660(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BF3334u); }
 void func_0899E074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BF409Cu); }
 void func_089A131C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08BF4688u); }
 void func_089A1440(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D7BE0u, 0x08BF46C8u); }
-void func_089A4AE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BF5A9Cu); }
 void func_089B4258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A02C2Cu, 0x08BFD1E4u); }
-void func_089B8580(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BFDEDCu); }
-void func_089B9B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089BCCDCu, 0x08BFE5A4u); }
-void func_089C0F84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089E2DB0u, 0x08BFFAD0u); }
-void func_089C2FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08BFFDC0u); }
-void func_089CAF8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08C01D9Cu); }
-void func_089D0A5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089958A0u, 0x08C02400u); }
-void func_089E6624(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0899B04Cu, 0x08C09670u); }
 void func_089EFD70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089E2DB0u, 0x08C0AAA0u); }
 void func_089F450C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089E2DB0u, 0x08C0B428u); }
 void func_089F6F74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08C0B560u); }
 void func_089F877C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08C0C30Cu); }
-void func_089F88A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D7BE0u, 0x08C0C34Cu); }
 void func_089FD2C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089BCCDCu, 0x08C0ECACu); }
 void func_089FEAE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08C0EE58u); }
-void func_089FFE38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08C0EF40u); }
-void func_08A0598C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08C10974u); }
 void func_08A05AB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D7BE0u, 0x08C109B4u); }
 void func_08A19F68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0897D578u, 0x08C18E94u); }
 

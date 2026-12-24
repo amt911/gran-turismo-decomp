@@ -88,12 +88,10 @@ void func_088A26E0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x088A6068u, {object + 8u, elements + slot * 1680u});
     if (u8_at(rt, args + 9u) == 0u) {
         const u32 entries = word(rt, self + 0x60u);
-        give(ctx, entries);
         call(rt, ctx, 0x088A3710u, {object, entries + slot * 20u});
     }
     const u32 notify = u8_at(rt, self + 0x18u);
     if (notify != 0u) {
-        give(ctx, notify);
         call(rt, ctx, 0x088A2364u, {word(rt, self + 0x3Cu), key});
     }
     const u32 next = word(rt, self + 0x1Cu) + 1u;

@@ -28,10 +28,6 @@ constexpr u32 kS0S1S2S3 = 0xFu;
 // The mask of the Allegrex `ins r, zero, 0, 10`: the low ten bits of the register, cleared.
 constexpr u32 kLow10Bits = 0x3FFu;
 
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
 struct SavedS0 {
     AllegrexContext &ctx;
     u32 value;

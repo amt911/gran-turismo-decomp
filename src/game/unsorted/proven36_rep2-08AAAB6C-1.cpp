@@ -34,29 +34,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-         std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
-u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u16 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put_byte(Runtime &rt, u32 address, u8 value) { rt.memory().store8(address, value); }
-void put_half(Runtime &rt, u32 address, u16 value) { rt.memory().store16(address, value); }
-
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
 
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee may read them) and the caller's
 // values come back at the end.
@@ -86,9 +63,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 marker)
     if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {pointer - 0xCu, marker});
 }
-void release_counted_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 marker) {
-    release_counted(rt, ctx, word(rt, slot), marker);
-}
 
 // 0x08BE6244 (a0 = a container whose word +4 is an end pointer, a1 = destination, a2 = source): assigns
 // ((end - source) >> 5) / 3 records of 0x60 bytes one by one — two words, five floats, then the sub-objects at +0x20 and
@@ -115,31 +89,6 @@ void release_counted_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 mark
 // bytes apart, as many as 0x088D9F80(this) answers) with a word +0xC and a byte +0x10 are released one by one
 // (0x088E6864, or 0x088E68F8 when one of the two is zero); 0x088E6A14 and 0x088E698C finish with the two counts
 // 0x088D9F80 and 0x088DA160 answer, after 0x088E6B0C/0x088E6B84 chose by 0x088FE2A4(this + 0x14).
-
-// The low half of `value * factor`, taken as a signed 32-bit word and divided by 100 (the original's magic 0x51EB851F).
-u32 hundredth_of(u16 value, u16 factor) {
-    const s32 low = std::bit_cast<s32>(static_cast<u32>(value) * static_cast<u32>(factor));
-    return static_cast<u32>(low / 100);
-}
-
-// The pair 0x0892CF9C / 0x0892D1C0 (a1 = the sums, a2 = the source, no frame): the 16 bytes at the sums' +0xC0 each take
-// one source byte added, the byte +0xBD takes another, and the halfwords +0x10A and +0x10C become the low half of
-// (their value times a source halfword) / 100. v0 = the first quotient (before the store truncates it).
-void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 second_byte, u32 first_half,
-                        u32 second_half) {
-    const u32 sums = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u8 delta = byte_at(rt, source + first_byte);
-    for (u32 offset = 0xC0u; offset < 0xD0u; ++offset) {
-        put_byte(rt, sums + offset, static_cast<u8>(byte_at(rt, sums + offset) + delta));
-    }
-    put_byte(rt, sums + 0xBDu, static_cast<u8>(byte_at(rt, sums + 0xBDu) + byte_at(rt, source + second_byte)));
-    const u32 first = hundredth_of(half_at(rt, sums + 0x10Au), half_at(rt, source + first_half));
-    const u32 second = hundredth_of(half_at(rt, sums + 0x10Cu), half_at(rt, source + second_half));
-    put_half(rt, sums + 0x10Au, static_cast<u16>(first));
-    put_half(rt, sums + 0x10Cu, static_cast<u16>(second));
-    ctx.gpr[2] = first;
-}
 
 // 0x08C3D12C (a0 = a begin/end/capacity container, a1 = the insertion position, a2 = a pointer to the value): with the
 // end word +4 short of the capacity word +8, the in-place path moves one word up (the end's word -4 into the end, the word
@@ -201,46 +150,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
 // into a local, and 0x089C9F24(source, &local, &assigned, count) runs; then the assigned block, the destination (when it is
 // not the first local) and the other local are released.
 
-// One element of the 0xC-byte ranges 0x089DBCE8 destroys: `release(word, word + 4, marker)` and then 0x08B35254 for the
-// element's first word when it is not null.
-void destroy_element(Runtime &rt, AllegrexContext &ctx, u32 element, u32 marker, u32 release) {
-    call(rt, ctx, release, {word(rt, element), word(rt, element + 4u), marker});
-    const u32 held = word(rt, element);
-    if (held != 0u) call(rt, ctx, 0x08B35254u, {held});
-}
-
-// 0x089DBCE8 and 0x089DBE58 (a0 = this, identical bodies): the vtable words 0x08CBC738 (at +0) and 0x08CBC970 (at +0x38)
-// are stored, this + 0x13C and +0x138 are released (0x08A5B9EC), the counted block at this + 0x134 is freed, and three
-// ranges of two 0xC-byte elements each — [this + 0x11C, this + 0x134) through 0x08C06684, [this + 0x104, this + 0x11C) and
-// [this + 0xEC, this + 0x104) through 0x08BF0BF0 — are destroyed from their last element down; 0x0896BC0C(this) finishes.
-void destroy_similar_object(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = self;  // s3
-    put(rt, self, 0x08CBC738u);
-    put(rt, self + 0x38u, 0x08CBC970u);
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x13Cu});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x138u});
-    release_counted(rt, ctx, word(rt, self + 0x134u), frame.at(3u));
-    for (u32 element = self + 0x128u;;) {
-        destroy_element(rt, ctx, element, frame.at(2u), 0x08C06684u);
-        if (element == self + 0x11Cu) break;
-        element -= 0xCu;
-    }
-    for (u32 element = self + 0x110u;;) {
-        destroy_element(rt, ctx, element, frame.at(1u), 0x08BF0BF0u);
-        if (element == self + 0x104u) break;
-        element -= 0xCu;
-    }
-    for (u32 element = self + 0xF8u;;) {
-        destroy_element(rt, ctx, element, frame.at(0u), 0x08BF0BF0u);
-        if (element == self + 0xECu) break;
-        element -= 0xCu;
-    }
-    call(rt, ctx, 0x0896BC0Cu, {self});
-}
-
 // 0x08B2D61C (a0 = an argument kept in s1, a1 and a2 = two words stored in the module's state 0x08D68D00): clears the
 // state block (0x08D68D00, 0x40 bytes, through 0x08B36018) ands its words +0x40, +0x44, +0x48, +0x4C, +0x50, +0x54, +0x58
 // and 0x08D68CF8, copies the a0 through 0x08B7C830(state, a0, 4), opens a channel (0x08C7AA18) whose handle goes to +0x48
@@ -253,26 +162,6 @@ void destroy_similar_object(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B35DA0(word sp+0x10) when a2 is zero (and this's byte +4 becomes 1) or the answer is 0 when the limit is smaller than
 // that word; 0x08B100D0(&output, a1, &record-with-both-counts, 1) fills 0x3C bytes at sp + 0xC0 that are copied to sp + 0x40,
 // a non-zero first word there answers 0, else 0x08B48A68(this, count) runs and the answer is 1.
-
-// The free-list head 0x08BB2340 uses: the pool's word +0x34 while its word +0x10 is `size`, else 0x08BB1D0C(pool + 0x24,
-// pool + 0x28, &size, 0x08BB1B40) answers a node whose word +0 is the new head (also stored back into pool + 0x34).
-u32 pool_free_head(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 size, u32 local) {
-    put(rt, local, size);
-    u32 head = word(rt, pool + 0x34u);
-    if (head == 0u || word(rt, head + 0x10u) != size) {
-        head = word(rt, call(rt, ctx, 0x08BB1D0Cu,
-                             {word(rt, pool + 0x24u), word(rt, pool + 0x28u), local, 0x08BB1B40u}));
-        put(rt, pool + 0x34u, head);
-    }
-    return head;
-}
-// The object goes to the head of the list at head + 0xC after the head's word +0x1C is decremented.
-void link_into_pool(Runtime &rt, u32 head, u32 object) {
-    const u32 next = word(rt, head + 0xCu);
-    put(rt, head + 0x1Cu, word(rt, head + 0x1Cu) - 1u);
-    put(rt, object, next);
-    put(rt, head + 0xCu, object);
-}
 
 // 0x08BB2340 (a0 = begin, a1 = end, an array of object pointers): nothing when they are equal; for every non-null object
 // the reference count at +0x10 is decremented and, when it reaches zero, the object's word +0xC goes into the first pool
@@ -292,15 +181,6 @@ void link_into_pool(Runtime &rt, u32 head, u32 object) {
 // and 0x089CD344(a2, &local). Both then release a counted block (`word + 8 - 0xC`): unless it is the shared empty block
 // 0x08D74FD0 or 0x08B60804(block + 4, -1) answers a positive count, 0x08B8542C(block, &marker) frees it. v0 = the last
 // release call's.
-
-// The release 0x0887A28C ends with: the block at `pointer` (its base is pointer - 0xC) is skipped when it is the shared
-// empty block 0x08D75298 or 0x08B60804(pointer - 4, -1) answers a positive count; otherwise 0x08B93554(base, marker) frees
-// it.
-void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 marker) {
-    if (pointer - 0xCu == 0x08D75298u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B93554u, {pointer - 0xCu, marker});
-}
 
 // 0x0887A28C (a0 = this, a1 = passed on): 0x08AB85F0(&local, a1) then 0x08AB856C(&local) twice (the last answer is the
 // count); with the local's word +0x10 positive, 0x08B62344(0x7C) answers a block that 0x0887FFBC gets with the count and
@@ -435,44 +315,6 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // and 0x08A7BDB0(node) run, a local description (0x08B85EB8(&local, 0x08A7BDB0(node), &marker)) is handed to
 // word(0x08A7BDB0(node) + 0x108), the local's block is released and this's word +4 gets virtual +0x188(node).
 
-// 0x08ABEF54 (a0 = this): the vtable word 0x08CD6390 is stored, 0x08ABF6C0(this + 0x144) and 0x08B28DC4(this + 0x11C) run,
-// and the 16 entries this + 0x110 / +0x114 / +0x118 (0x10 bytes apart, downwards from the highest) whose +0x118 word is set
-// are destroyed: the +0x110 word cleared, the array of 0x20-byte elements at +0x114 (their count in its word -4) each
-// released through its first virtual from the last element down and its storage freed (0x08B61FC0), the +0x118 block too,
-// and both words cleared. The vtable word 0x08CD63D8 is stored last.
-void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, self, 0x08CD6390u);
-    call(rt, ctx, 0x08ABF6C0u, {self + 0x144u});
-    call(rt, ctx, 0x08B28DC4u, {self + 0x11Cu});
-    for (u32 index = 0u; index != 16u; ++index) {
-        const u32 third = self + 0x110u - index * 0x10u;
-        const u32 second = self + 0x114u - index * 0x10u;
-        const u32 first = self + 0x118u - index * 0x10u;
-        if (word(rt, first) == 0u) continue;
-        put(rt, third, 0u);
-        const u32 elements = word(rt, second);
-        if (elements != 0u) {
-            const u32 end = elements + (word(rt, elements - 4u) << 5);
-            if (elements != end) {
-                u32 element = end - 0x20u;
-                do {
-                    const u32 destroyed = element;
-                    call_indirect(rt, ctx, word(rt, word(rt, element)), {element});
-                    element -= 0x20u;
-                    (void)destroyed;
-                } while (word(rt, second) != element + 0x20u);
-            }
-            call(rt, ctx, 0x08B61FC0u, {elements - 4u});
-        }
-        if (word(rt, first) != 0u) call(rt, ctx, 0x08B61FC0u, {word(rt, first)});
-        put(rt, second, 0u);
-        put(rt, first, 0u);
-    }
-    put(rt, self, 0x08CD63D8u);
-}
 // 0x08ABF410: the same body, then 0x08B64654(this) frees the object itself (a tail call).
 
 // 0x08B65728 (a0 = this, a1 = an index, a2 = a flag kept as a byte): a table of 8-byte entries starts inline at this + 0x24
@@ -545,24 +387,6 @@ void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
 // released, and a zero record answers 0. Otherwise the +0xC4 locks (this's word 0's and, when set, its word +4's) are taken,
 // 0x088ED374(this's word, 1) answers a record {a1, a2, byte +8 = 1, byte +9 = 0} that also takes a3's five words with its
 // byte +9 set to 1, the locks are released and v0 = 1 (or 0 when the record is missing).
-
-// The 0x40-byte identity 0x0891B64C writes at sp + 0x80: ones at +0, +0x14, +0x28, +0x3C and zeros at the other slots below
-// +0x30 (the translation column is the caller's).
-void put_identity_matrix(Runtime &rt, u32 address) {
-    put_float(rt, address, 1.0f);
-    put_float(rt, address + 0x14u, 1.0f);
-    put_float(rt, address + 0x28u, 1.0f);
-    put_float(rt, address + 0x3Cu, 1.0f);
-    put(rt, address + 0x10u, 0u);
-    put(rt, address + 0x20u, 0u);
-    put(rt, address + 4u, 0u);
-    put(rt, address + 0x24u, 0u);
-    put(rt, address + 8u, 0u);
-    put(rt, address + 0x18u, 0u);
-    put(rt, address + 0xCu, 0u);
-    put(rt, address + 0x1Cu, 0u);
-    put(rt, address + 0x2Cu, 0u);
-}
 
 // 0x0891B64C (a0 = a 3-float output, a1 = an object whose word +8's +0x61C is a matrix, a2 = three floats): 0x088D390C(matrix,
 // sp, sp + 0xC, 6, a2 + 4) fills three floats and three angles; 0x08B4E648(&matrix) starts it, the three floats go into its

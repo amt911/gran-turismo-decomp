@@ -133,24 +133,6 @@ void predicate_pair_object(Runtime &rt, AllegrexContext &ctx, u32 message, u32 c
     release_result(rt, ctx, destination, frame.at(0));
 }
 
-// The float predicate: a signed byte (or unsigned half) at a0+0x14 and the vtable method's int
-// result are converted to float, passed to 0x08B67720, truncated back to int and built at sp.
-void predicate_float(Runtime &rt, AllegrexContext &ctx, u32 message, u32 offset, bool unsigned_half) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 object = word(rt, ctx.gpr[7]);
-    const float left = unsigned_half
-                           ? static_cast<float>(rt.memory().load16(self + 0x14u))
-                           : static_cast<float>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(self + 0x14u))));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult method = call_virtual(rt, ctx, object, offset, {object});
-    const float right = static_cast<float>(static_cast<s32>(method.v0));
-    const GuestResult result = call_keepf(rt, ctx, 0x08B67720u, {}, {left, right});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0), static_cast<u32>(gt::trunc_word(result.f0))});
-    release_result(rt, ctx, destination, frame.at(0));
-}
-
 // The member order of the accessor predicate's comparison.
 enum class MemberOrder {
     GreaterEqual, // sltu a1, v0, limit; xori a1, a1, 1
@@ -158,77 +140,6 @@ enum class MemberOrder {
     NotEqual,     // xor a1, limit, v0; sltu a1, zero, a1
     Less,         // sltu a1, v0, limit
 };
-// The accessor predicate: the object's method at +0x5C fills the word at sp (a0 = sp, a1 = object);
-// the word is compared with a0+0x14, the bool built at sp+4 and stored, and 0x08A69D68 releases sp.
-void accessor_predicate(Runtime &rt, AllegrexContext &ctx, u32 message, MemberOrder order) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 object = word(rt, ctx.gpr[7]);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + 0x5Cu);
-    call_keep(rt, ctx, method, {frame.at(0), object});
-    const u32 limit = word(rt, self + 0x14u);
-    const u32 value = word(rt, frame.at(0));
-    u32 flag = 0u;
-    switch (order) {
-    case MemberOrder::GreaterEqual: flag = value >= limit ? 1u : 0u; break;
-    case MemberOrder::LessEqual: flag = limit >= value ? 1u : 0u; break;
-    case MemberOrder::NotEqual: flag = value != limit ? 1u : 0u; break;
-    case MemberOrder::Less: flag = value < limit ? 1u : 0u; break;
-    }
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(4), flag});
-    if (destination != frame.at(4)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(4))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A69D68u, {frame.at(0)});
-}
-
-// A guarded getter wrapper: build a handle at sp+4, read the word at its +0x14 before releasing it
-// (the release call's delay slot), and only when a2 <= 0 build the result at sp and store it.
-// v0 is the release's result on the guarded-out path, the final release's otherwise.
-void wrapper_guard(Runtime &rt, AllegrexContext &ctx, u32 first, u32 getter, u32 builder, u32 message) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 destination = ctx.gpr[4];
-    const u32 flag = ctx.gpr[6];
-    call(rt, ctx, first, {frame.at(4)});
-    const u32 handle = word(rt, frame.at(4));
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 field = word(rt, handle + 0x14u);
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-    if (static_cast<s32>(flag) > 0) return;
-    const u32 value = call(rt, ctx, getter, {field});
-    call(rt, ctx, builder, {frame.at(0), value});
-    release_result(rt, ctx, destination, frame.at(0));
-}
-
-// A virtual dispatch through a holder in t0: index = t0[1], offset = t0[0]. An odd index means the
-// offset is a vtable slot (base + index/2 is the object), an even one the function itself. The
-// result is built at sp+4 (int through 0x08A85B1C or float through 0x08A87EEC) and both
-// temporaries are released.
-void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder, bool float_result) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 destination = ctx.gpr[4];
-    const u32 holder = ctx.gpr[8];
-    const u32 index = word(rt, holder + 4u);
-    const u32 offset = word(rt, holder);
-    call(rt, ctx, first, {frame.at(0)});
-    const u32 base = word(rt, frame.at(0));
-    const u32 half = static_cast<u32>(static_cast<s32>(index) >> 1);
-    const u32 address = base + half;
-    const u32 target = (index & 1u) != 0u ? word(rt, word(rt, address) + offset) : offset;
-    const u32 temporary = frame.at(4);
-    if (float_result) {
-        const GuestResult result = call_keep(rt, ctx, target, {address});
-        call_keepf(rt, ctx, builder, {temporary}, {result.f0});
-    } else {
-        const GuestResult result = call_keep(rt, ctx, target, {address});
-        call(rt, ctx, builder, {temporary, result.v0});
-    }
-    if (destination != temporary) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, temporary)});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
 
 // 0x08A83824 (a0 = comparison, a1 = result, a3 = holder): 64-bit equality of a0+0x18/+0x1c with the
 // holder object's vtable method at +0x40.
@@ -316,9 +227,6 @@ void func_089C5BB8(Runtime &rt, AllegrexContext &ctx) {
 // result temporary is released and its v0 returned.
 
 // ---- main-session batch 12, part 2: the remaining functions of the batch ----
-
-s32 sext8(u32 value) { return static_cast<std::int8_t>(value); }
-u32 bswap32(u32 value) { return __builtin_bswap32(value); }
 
 // 0x08B01154 (a0 = index holder, a1 = table holder): clear the flag byte at +0x51 of every node from
 // the one a0+4 selects (nodes are 84 bytes, the next index is the node's signed halfword at +0x52)
@@ -518,29 +426,6 @@ void func_08B72704(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B95080 (a0 = object, a1 = node): walk the +0xC chain, recurse into each node's +0xC child,
 // destroy the +0x14 object and release the node; v0 = the last 0x08B35254 result.
 
-// 0x08BDD7D8 / 0x08BDDCC8 (a0 = first, a1 = end): destroy the 0x1C-byte records in [first, end),
-// running 0x08BDD7C8 on the two words at +0x10/+0x14, releasing the +0x10 object, then 0x08BDD7B8 on
-// the two words at +0 and +4 and releasing the +0 object.
-void destroy_range(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    if (first == end) return;
-    u32 current = first;
-    u32 slot = first + 4u;
-    for (;;) {
-        call(rt, ctx, 0x08BDD7C8u, {word(rt, slot + 0xCu), word(rt, slot + 0x10u), frame.at(1)});
-        current += 0x1Cu;
-        u32 value = word(rt, slot + 0xCu);
-        if (value != 0u) call(rt, ctx, 0x08B35254u, {value});
-        call(rt, ctx, 0x08BDD7B8u, {word(rt, slot), word(rt, slot + 4u), frame.at(0)});
-        value = word(rt, slot);
-        slot += 0x1Cu;
-        if (value != 0u) call(rt, ctx, 0x08B35254u, {value});
-        if (end == current) return;
-    }
-}
-
 // 0x08C2E724 (a0 = first, a1 = end, a2 = object): call the object's +8 virtual with each slot from
 // a0-4 downward; a non-zero answer destroys the slot (0x08A5BAD8) and loops, a zero answer stops and
 // tail-calls 0x08A5BAD8 with the end slot.
@@ -582,22 +467,6 @@ void func_088EB7C4(Runtime &rt, AllegrexContext &ctx) {
 // 0x0891AB20 (a0 = object, a1 = value): advance the a0+0x1F8 object's timer by 0.2 and set its float,
 // store a1 at its +8, then run 0x0892632C(a0+0x10) and 0x08B4A774(a0+0x1E4, a0+0x10, {0,0,0,1.0f}).
 
-// 0x08937BFC / 0x08937EBC (a0 = object): build the 0x3C-byte record 0x08938DC8 returns, copy it into
-// the frame, store its +0x10 and +0x20 words at a0+8 / a0+4, call 0x08937B0C (or 0x08937DCC) and
-// return the +0x10 word when the call reports, -1 otherwise.
-void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    GuestFrame frame(ctx, 0x90u);
-    const u32 self = ctx.gpr[4];
-    call(rt, ctx, 0x08938DC8u, {frame.at(0x40)});
-    for (u32 i = 0; i < 0x3Cu; i += 4) put(rt, frame.at(i), word(rt, frame.at(0x40) + i));
-    const u32 field8 = word(rt, frame.at(0x10));
-    const u32 field4 = word(rt, frame.at(0x20));
-    put(rt, self + 8u, field8);
-    put(rt, self + 4u, field4);  // sw in the jal's delay slot: the callee reads a0+4 first
-    const u32 result = call(rt, ctx, target, {self});
-    ctx.gpr[2] = (result != 0u) ? field8 : 0xFFFFFFFFu;
-}
-
 // 0x089C4C20 (a0/a1 inputs, a2 = output): build the 0x3C-byte record 0x08B10204 returns with mode 1,
 // copy it into the frame, and when the first word is zero store the +0x10 word at a2 and return the
 // +0x20 word (0 otherwise).
@@ -624,26 +493,6 @@ void func_089C4C20(Runtime &rt, AllegrexContext &ctx) {
         result = word(rt, frame.at(0x20));
     }
     ctx.gpr[2] = result;
-}
-
-// 0x08A5E294 / 0x08A8350C (a0 = comparison, a1 = result, a3 = holder): the 64-bit product of
-// a0+0x18/+0x1c and the object's vtable method's v0/v1, handed to the builder at sp.
-void multiply64(Runtime &rt, AllegrexContext &ctx, u32 message, u32 method_offset, u32 builder) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 object = word(rt, ctx.gpr[7]);
-    const u32 low = word(rt, self + 0x18u);
-    const u32 high = word(rt, self + 0x1Cu);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult method = call_virtual(rt, ctx, object, method_offset, {object});
-    const s64 a = static_cast<s64>((static_cast<u64>(high) << 32) | low);
-    const s64 b = static_cast<s64>((static_cast<u64>(method.v1) << 32) | method.v0);
-    const s64 product = a * b;
-    call_keep(rt, ctx, builder,
-              {frame.at(0), destination, static_cast<u32>(product),
-               static_cast<u32>(static_cast<u64>(product) >> 32)});
-    release_result(rt, ctx, destination, frame.at(0));
 }
 
 // 0x08B26E14 (a0 = node table, a1 = index, a2 = count): store count+1 at node+0xE and return the

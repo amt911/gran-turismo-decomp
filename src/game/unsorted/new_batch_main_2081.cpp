@@ -38,41 +38,9 @@ GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
     return result;
 }
 
-// The same with float arguments (f12, f13 ...).
-GuestResult call_result_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                          std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result;
-}
-
 // `wsbw`: byte-swap each word.
 u32 bswap32(u32 v) {
     return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24);
-}
-
-// The 60-byte result block the copy helpers below move into the caller's output (15 words, in order).
-void copy_out(Runtime &rt, u32 dst, u32 src) {
-    for (u32 i = 0; i < 60u; i += 4u) put(rt, dst + i, word(rt, src + i));
-}
-
-// The copy-with-temp family: a temp block of four words (the source pair at one of two offsets, zero at the other), the
-// callee writes 60 bytes at sp+0x10 and the copy moves them to the output (the a0 of the call).
-void temp_pair(Runtime &rt, u32 sp, u32 src, bool pair_first) {
-    if (pair_first) {
-        put(rt, sp, word(rt, src));
-        put(rt, sp + 4u, word(rt, src + 4u));
-        put(rt, sp + 8u, 0u);
-        put(rt, sp + 0xCu, 0u);
-    } else {
-        put(rt, sp, 0u);
-        put(rt, sp + 4u, 0u);
-        put(rt, sp + 8u, word(rt, src));
-        put(rt, sp + 0xCu, word(rt, src + 4u));
-    }
 }
 
 }  // namespace

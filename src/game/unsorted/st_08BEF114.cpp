@@ -79,7 +79,6 @@ void func_08BEFE64(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0896418Cu, {frame.at(0u)});
     const u32 field_10 = word(rt, holder + 0x10u);
     put(rt, frame.at(0x10u), field_10);
-    give(ctx, field_10);
     call(rt, ctx, 0x08A044D4u, {object, frame.at(0u)});
     give(ctx, object);
 }

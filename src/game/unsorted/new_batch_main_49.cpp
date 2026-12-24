@@ -46,17 +46,7 @@ GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_result(rt, ctx, target, arguments).v0;
 }
-u32 call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-               std::initializer_list<float> floats) {
-    return call_result(rt, ctx, target, arguments, floats).v0;
-}
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-// The original assembles each payload word (and the +0xD float) from four bytes, least significant first.
-u32 little_endian_word(Runtime &rt, u32 address) {
-    return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) |
-           (byte_at(rt, address + 3u) << 24);
-}
 // `lui $a1, 0x2` before the free of the old holder in 0x08A2E8CC: the allocation mode 0x20000, built in one step.
 constexpr u32 kAllocateMode2 = 0x2u << 16;
 
@@ -104,22 +94,6 @@ void func_08A2E8CC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08C41D90: a1 = a two-word block the opcode handlers fill, a3 = the object (its +0xC is the case table, its +4 a
-// value provider with virtuals at +0x14 / +0x18), t0 = the address of the stream cursor, t1 = a mode. One record:
-//   00            end of stream (returns 0)
-//   03 04         a byte / a little-endian half into the block's second word
-//   3B 3C         the same, advancing further
-//   3E            a signed half into the block's first word
-//   47            -1 into the first word
-//   0B 09 0A 3?   cursor skips
-//   08            a 16-byte payload (optionally decoded through the +4 object) and an index pair
-//   05            one of the 0x2710/0x2711/0x2712 records selects an entry of the case table
-//   36            an entry of the case table, then an index pair
-// Every other opcode advances the cursor by 1 and returns 1.
-//
-// The index pair shared by the 0x08 / 0x36 handlers (08C42160): a signed half at the cursor gives the byte offset.
-u32 skip_index_pair(Runtime &rt, u32 address) {
-    return address + 2u + signed_half((byte_at(rt, address + 1u) << 8) | byte_at(rt, address));
-}
 
 // --- 0x0888EE48: a0 = the object, a1 / a2 = the two arguments of the loader. The loader primitive 0x0888FC28 decides
 // whether there is anything to read (0: this returns 0), a parser is opened on the frame (0x0888F3CC) and filled from
@@ -202,22 +176,6 @@ void func_0888EE48(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x0881FEF4: a1 = a mode (5 and above does nothing), a2 = the output block (a pointer at +0, four smart-pointer
-// destinations at +4 / +8 / +0xC / +0x10). The object at *(a2) is asked for a 16-byte value (vtable +0xC), which is
-// converted (0x08B88F44) and parsed into a 0x3C-byte block on the frame (0x08B10204). A non-zero first word takes the
-// 0x08A40C14 path; a zero one walks the scene (0x08A32A94, 0x08A32350, 0x08B35254, 0x08A40C24, 0x08A5B9EC). Then
-// *(a2)+4 is looked up (0x08A76ABC) and its virtual +0x70 read (0x08A40CF8, 0x08A41258), *(a2)+8 the same way
-// (0x08A5BAD8), and the count from 0x08A40BF8 is handed to 0x0881FAF8 with the block at +0x34. For every element an
-// identifier pair (0x08930170) and a float (virtual +0x54) go to 0x0881FB28 against the record at +0x48. The frame's
-// smart pointers are released at the end.
-// The usual release of a smart pointer slot: nothing when it holds the static block 0x08D74FD0, else 0x08B60804 decides
-// (a count; 0 or less releases) and 0x08B8542C releases with `extra` as its second argument.
-void release_slot(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 extra) {
-    const u32 value = word(rt, slot);
-    const u32 block = value - 0xCu;
-    if (block == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu})) <= 0)
-        call(rt, ctx, 0x08B8542Cu, {block, extra});
-}
 
 
 // --- 0x0895DEC8: a0 = the object (word(a0+8) is the car, word(a0+0xC) the state block), a1 = a mode. A gear/assist

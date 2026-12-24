@@ -56,13 +56,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offs
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
 u32 load8u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void store8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void store16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// A byte copy, as the original's block copies leave it: `count` bytes from source to destination.
-void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 offset = 0u; offset != count; ++offset) store8(rt, destination + offset, load8u(rt, source + offset));
-}
 
 // ---------------------------------------------------------------------------------------------------
 // 0x088D2098 (a0 = destination record, a1 = source record): a partial copy of a 0x314-byte packed record. The
@@ -88,16 +81,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
 // with (out, state, source, c, t0, character, 0), or — for "%E<c>" / "%O<c>" — with the character behind the
 // letter in t1 and the letter in t2. v0 = the state word, v1 = the state byte.
 constexpr u32 kConversionCache = 0x11Du;  // the table object's 256-byte cache, per source byte
-
-s32 convert_character(Runtime &rt, AllegrexContext &ctx, u32 table, u32 raw) {
-    const u32 slot = table + (raw & 0xFFu);
-    const s32 cached = static_cast<std::int8_t>(rt.memory().load8(slot + kConversionCache));
-    if (cached != 0) return cached;
-    const s32 converted =
-        static_cast<std::int8_t>(call_virtual(rt, ctx, table, 0x20u, {table, raw, 0u}).v0);
-    if (converted != 0) store8(rt, slot + kConversionCache, static_cast<u32>(converted));
-    return converted;
-}
 
 
 // ---------------------------------------------------------------------------------------------------
@@ -171,19 +154,6 @@ void func_08B472AC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Shared pointers of the standard library: the reference count sits at control+8 (the original's ll/sc loops), and
-// a released count of one runs the object's virtual 0xC with the control block as a0. Wide strings use their own
-// empty cell (0x08D75298 / 0x08D74FD0) and _M_destroy (0x08B93554 / 0x08B8542C).
-void count_up(Runtime &rt, u32 address) { put(rt, address, word(rt, address) + 1u); }
-u32 count_down(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    return old;
-}
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 control) {
-    if (control == 0u) return;
-    if (count_down(rt, control + 8u) == 1u) (void)call_virtual(rt, ctx, control, 0x0Cu, {control});
-}
 void release_wide_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 empty_cell, u32 flag_slot, u32 destroy) {
     if (data - 0xCu == empty_cell) return;
     const u32 references = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});

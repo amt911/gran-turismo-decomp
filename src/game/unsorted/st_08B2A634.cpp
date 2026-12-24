@@ -120,7 +120,6 @@ void func_08B2D314(Runtime &rt, AllegrexContext &ctx) {
     if ((events & 1u) != 0u) {
         put(rt, frame.at(0u), 0xFFu);
         put(rt, state_address, 1u);
-        give(ctx, 0xFFu);
         const u32 handle = call(rt, ctx, 0x08C7AA18u, {0x08CB53E8u, 0x08B2D824u, 0x20u, 0x1000u, 0x00200000u, 0u, 1u});
         put(rt, handle_address, handle);
         if (signed_of(handle) < 0) {
@@ -159,13 +158,10 @@ void func_08B2D45C(Runtime &rt, AllegrexContext &ctx) {
     u32 answer = 0u;
     if (state == 1u || state == 2u || state == 3u) {
         if (state == 1u) {
-            give(ctx, 1u);
         } else {
             if (state == 3u) {
-                give(ctx, 1u);
                 call(rt, ctx, 0x08C7B160u, {value});
             } else {
-                give(ctx, 2u);
             }
             call(rt, ctx, 0x08C7B158u, {0x08CB5400u, 0u, 0u});
         }

@@ -41,10 +41,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, target, arguments).v0;
 }
-GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> floats) {
-    return call_keep(rt, ctx, target, arguments, floats);
-}
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u32 swap32(u32 value) { return __builtin_bswap32(value); }
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
@@ -67,12 +63,6 @@ bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
     ctx.gpr[2] = 1u;
     put(rt, address, old - 1u);
     return old == 1u;
-}
-void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old + 1u);
 }
 // Releases one use: the use count (+4) goes down; when that was the last use the virtual slot 8 runs, then the weak count
 // (+8) goes down and when that was the last one slot 0xC runs (a0 = the object for both).

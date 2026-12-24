@@ -51,39 +51,6 @@ inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offse
     return call_virtual_full(rt, ctx, object, offset, arguments).v0;
 }
 
-// ll/sc steps on a word of guest memory (single-threaded here): both leave v1 = the address and v0 = 1 (the successful sc).
-// The decrement leaves a0 = the old value and answers true when it was 1 (the count reached zero).
-inline bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-inline void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old + 1u);
-}
-// A counted block: use count at +4 down; at zero virtual slot 8, then the weak count at +8 down and at zero slot 0xC (a0 = the block).
-inline void release_shared(Runtime &rt, AllegrexContext &ctx, u32 block) {
-    if (count_down(rt, ctx, block + 4u)) {
-        (void)call_virtual_full(rt, ctx, block, 8u, {block});
-        if (count_down(rt, ctx, block + 8u)) (void)call_virtual_full(rt, ctx, block, 0xCu, {block});
-    }
-}
-// The counted-pointer slot assignment: unless the slot already holds `block`, the new block's use count goes up, the old block is
-// released and the slot takes the new one.
-inline void assign_counted(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 block) {
-    if (word(rt, slot) == block) return;
-    if (block != 0u) count_up(rt, ctx, block + 4u);
-    const u32 old = word(rt, slot);
-    if (old != 0u) release_shared(rt, ctx, old);
-    put(rt, slot, block);
-}
-
 // ---- functions ----
 
 // 0x08963418 (out = a0, in = a1): out[0..3] = 0; in[0] = text, in[1] = other text. A non-null text builds a counted block
@@ -567,17 +534,6 @@ void func_08948D04(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = f0;
 }
 
-// The null-pointer report of a counted-pointer dereference: func_08A5BB7C(message) when the pointer is null.
-inline void null_report(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 message) {
-    if (pointer == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-}
-// The "not found" answer: a default counted pointer (func_08A5D414(slot, 0x08CF6ED8)) assigned to *out unless out is that very slot, then released.
-void answer_default(Runtime &rt, AllegrexContext &ctx, u32 out, u32 slot) {
-    call(rt, ctx, 0x08A5D414u, {slot, 0x08CF6ED8u});
-    if (out != slot) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, slot)});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-}
-
 // 0x089BD8EC (this = a0, out = a1, key = a2): looks key up in the tree at this[0x5C] (func_08BFE8D8); not found (or no tree) -> *out gets a default
 // counted pointer. Found: the entry's counted pointer (entry + 0x14, copied with func_089FCC10) is read (a null one is reported with func_08A5BB7C),
 // its member +0x68 goes to *out (func_08A5BAD8) and, when *out is still empty, a new object is built on the stack (func_089C9C34 / func_089BD660 /
@@ -877,15 +833,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same leaving v0/v1/f0 as the callee left them (the float helpers below read the callee's f0 and keep v0/v1).
-GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 
 // --- the conditional copy assignment (0x08A5BAD8 / 0x08A76F20 / 0x08A76AA0 / 0x08A5B9EC) ---
 // a0 = the destination holder, a1 = the source holder. The source word at +0 is the object: null moves null into the
@@ -952,34 +899,6 @@ void assign_from_holder(Runtime &rt, AllegrexContext &ctx, u32 accessor) {
 // 0x08C012FC, point its words at +0x10 / +0xC at +0x18 and clear +8 / +0x14, run 0x089C946C, release the arrays at
 // +0x48 (0x08C01C34), +0x40, +0x3C and +0x38, release +0x30 (0x08C00980), trim +0x14 again, 0x08A780B0, and
 // continue in the tail call 0x08A5BC54(a0, 0x80, 4).
-
-// 0x08A13E70 and 0x08A13F1C (byte-identical bodies; a0 = object): store the vtable 0x08CD0418,
-// 0x08ACF184(word(0x08CFFAAC), 0), the byte at +0x41 becomes 1, then 0x08A1371C, 0x08B28C74(+0x10),
-// 0x08B1B99C(word(+0x3C)), 0x08A12AE0, 0x08ACEF04(+0x240), 0x08B28BE0(+0x200), 0x08A19DD4(+0x178),
-// 0x08A19DD4(+0x140), 0x08B241A0(+0xA0), 0x08C15D30(+0x5C), 0x08B28BE0(+0x10), and continue in the tail call
-// 0x089C16C8(a0).
-void construct_with_shared_registry(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 sub = self + 0x10u;
-        put(rt, self, 0x08CD0418u);
-        call(rt, ctx, 0x08ACF184u, {word(rt, 0x08CFFAACu), 0u});
-        rt.memory().store8(self + 0x41u, 1u);
-        call(rt, ctx, 0x08A1371Cu, {self});
-        call(rt, ctx, 0x08B28C74u, {sub});
-        call(rt, ctx, 0x08B1B99Cu, {word(rt, self + 0x3Cu)});
-        call(rt, ctx, 0x08A12AE0u, {self});
-        call(rt, ctx, 0x08ACEF04u, {self + 0x240u});
-        call(rt, ctx, 0x08B28BE0u, {self + 0x200u});
-        call(rt, ctx, 0x08A19DD4u, {self + 0x178u});
-        call(rt, ctx, 0x08A19DD4u, {self + 0x140u});
-        call(rt, ctx, 0x08B241A0u, {self + 0xA0u});
-        call(rt, ctx, 0x08C15D30u, {self + 0x5Cu});
-        call(rt, ctx, 0x08B28BE0u, {sub});
-    }
-    tail_call(ctx, 0x089C16C8u, {self});
-}
 
 // 0x08A142C8 (a0 = object, a1 = a string cell): lock 0x08B34888(object + 0xAC); the word at +0x108 is compared and
 // set to 1 with an ll/sc pair, and a non-zero word yields the lock back through 0x08B34B2C first. 0x08B7C830

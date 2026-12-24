@@ -24,12 +24,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards `v0` holds its result, as after the original's `jal` (a callee that never writes v0 returns what
-// v0 held when it was called, so the caller's v0 has to stay current).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
 // The same with float arguments ($f12, ...); afterwards v0 / v1 / f0 are the callee's.
 float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                  std::initializer_list<float> floats) {
@@ -61,10 +55,6 @@ private:
     AllegrexContext &ctx_;
     u32 saved_[8];
 };
-
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 index = 0u; index < count; ++index) put(rt, destination + 4u * index, word(rt, source + 4u * index));
-}
 
 // 0x089EDF44: the position of a value along a table of widths: the target is the mean of the first (n - 1) widths (words from
 // +0xA6C, n = word +0x264) times (float +0x258 - 1); the result is 1 for each whole width the target passes plus the fraction of

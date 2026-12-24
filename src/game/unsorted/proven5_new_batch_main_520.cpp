@@ -25,16 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// A call whose v0 / v1 both go on (the 64-bit answer of a `jal`): the callee's values stay in the context and
-// come back too, as a `jal` leaves them. `a1` is the one the callee left.
-GuestResult call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result;
-}
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 
 // s0 is callee-saved and compared: the bodies that use it set it like the original and put the caller's value back.
 struct Saved {

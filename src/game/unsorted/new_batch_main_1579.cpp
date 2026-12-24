@@ -45,9 +45,7 @@ void call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_
 }
 
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // The unlink tail shared by 08985F70, 08A40178, 08A6D420, 08A6658C and 08A672B4 (field offset and vtable differ):
 // *self = vtable; the node at (field's word - 0xC) is unlinked through 0x08B8542C unless the list sentinel 0x08D74FD0.

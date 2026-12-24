@@ -124,7 +124,6 @@ void func_08AC0290(Runtime &rt, AllegrexContext &ctx) {
         result = 0xFFFFFFFFu;
         if (callback != 0u) {
             const u32 context = word(rt, table + 0x134u);
-            give(ctx, context);
             result = call_pointer(rt, ctx, callback, {context});
         }
         call(rt, ctx, 0x08B0C71Cu, {holder});

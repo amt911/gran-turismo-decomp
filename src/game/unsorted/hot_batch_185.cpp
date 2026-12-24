@@ -148,10 +148,6 @@ private:
     float fpr_[12];
 };
 
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
-
 // 0x08A8A888 and 0x08A82AF0: 0x08A76ACC with the caller's a0-a3, then the vtable word and the caller's a2 / a3 at +0x18 / +0x1C.
 void construct_with_two_words(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 vtable) {
     const u32 object = ctx.gpr[4];

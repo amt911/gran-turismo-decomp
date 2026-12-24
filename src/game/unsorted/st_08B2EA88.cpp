@@ -126,7 +126,6 @@ void func_08B2F854(Runtime &rt, AllegrexContext &ctx) {
 void func_08B2FE44(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 id = word(rt, argument(ctx, 0) + 0xCu);
-    give(ctx, id);
     bool valid = false;
     if (signed_of(id) >= 0) valid = signed_of(call(rt, ctx, 0x08C7AE80u, {id})) >= 0;
     give(ctx, valid ? 1u : 0u);

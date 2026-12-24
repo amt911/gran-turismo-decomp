@@ -24,15 +24,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same for a callee that takes floats in $f12...; $f0 comes back and is kept, as the asm leaves it.
-GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 
 // A registry table at word(owner): {word +4 = entries, word +8 = count}. The entry at `index`, or 0 when out of range or empty.
 u32 table_entry(Runtime &rt, u32 owner, u32 index) {

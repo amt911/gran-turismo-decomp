@@ -26,34 +26,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// A guest call whose result is v0:v1; v1 is left in $v1 (ctx.gpr[3]) as the original leaves it.
-u32 call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result.v0;
-}
-
-// A guest call with float arguments ($f12...) and a float result ($f0).
-float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                 std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.f0;
-}
-
-u32 unsigned_byte(Runtime &rt, u32 a) { return rt.memory().load8(a); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
-// The original's ll/sc add on a reference count: returns the value before the add.
-u32 atomic_add(Runtime &rt, u32 address, u32 delta) {
-    const u32 before = word(rt, address);
-    put(rt, address, before + delta);
-    return before;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x088FED3C (161 insns): replaces the reference held at self+0x14 by the pair the callee 0x08963418 fills (16-byte
 // output on the stack): the new block's count is raised, the old one's dropped (its two virtual releases run when it

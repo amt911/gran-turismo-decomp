@@ -284,20 +284,6 @@ void func_08BE1DA4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B64654u, {self});
 }
 
-// 0x088D8CA8 (a0 = destination, a1 = source): copies four (word, shared block) pairs from a1 + 0, +8, +0x10, +0x18 into a0 + 0x678, +0x680,
-// +0x688, +0x690 (the word first; the block counts a use for the new block and releases the old one when they differ), then tail-calls
-// 0x08B90024(a0 + 0x698, a1 + 0x20).
-void assign_shared_pair(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    put(rt, destination, word(rt, source));
-    const u32 old_block = word(rt, destination + 4u);
-    const u32 new_block = word(rt, source + 4u);
-    if (new_block == old_block) return;
-    if (new_block != 0u) put(rt, new_block + 4u, word(rt, new_block + 4u) + 1u);
-    const u32 current = word(rt, destination + 4u);
-    if (current != 0u) release_shared(rt, ctx, current);
-    put(rt, destination + 4u, new_block);
-}
-
 // 0x088FE6BC (a0 = this): takes the lock at this + 0x10 (0x08B344E0), clears three flag bytes (+9, +8, +0xC), then, in the record the word at +0
 // points to, empties five (word, shared block) pairs ({+0x28, +0x2C}, {+0x20, +0x24}, {+8, +0xC}, {+0x34, +0x38}, then {+0x3C, +0x40} unconditionally):
 // a pair whose first word is non-zero has both cleared and its block released (the record is re-read after each release); ends by
@@ -440,15 +426,6 @@ void func_08A3B5CC(Runtime &rt, AllegrexContext &ctx) {
     for (const auto &entry : triples) call(rt, ctx, 0x08B878E8u, {self, entry[0], entry[1], entry[2]});
 }
 
-// One field read of 0x08884788: a small stack object is built from the stream (0x08AC2730 with the field index), read (0x08AC2894, its result
-// is the value) and destroyed (0x08AC26DC, result unused).
-u32 read_field(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 stream, u32 index) {
-    call(rt, ctx, 0x08AC2730u, {slot, stream, index});
-    const u32 value = call(rt, ctx, 0x08AC2894u, {slot});
-    call(rt, ctx, 0x08AC26DCu, {slot});
-    return value;
-}
-
 // 0x08884788 (a0 = this, a2 = stream): reads a four-character tag (0x08AC2690) and, for 'LPRB' (0x4C505242), 'REND' (0x52454E44) or 'DISP'
 // (0x44495350), the tag's fields: 'LPRB' passes one value (0x08AC2900) to 0x08884758(this, value); 'DISP' puts one field in bit 3 of this[4]'s
 // word +0x10; 'REND' reads nine fields into bits 0..2 of the word +0x10 and builds the flag word at +0xC from the others. v0 = 0 always.
@@ -480,19 +457,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
 // A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
 inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
                                      std::initializer_list<std::uint32_t> arguments) {
@@ -501,9 +465,7 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 
@@ -513,13 +475,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 // The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
 
 } // namespace
 
@@ -777,19 +732,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
 // A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
 inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
                                      std::initializer_list<std::uint32_t> arguments) {
@@ -797,46 +739,7 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
     ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
-// The virtual call as the compiler wrote it with the registers swapped: `lw v0, 0(obj); lw v1, slot(v0); jalr v1`.
-inline std::uint32_t call_virtual_v1(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
-                                     std::initializer_list<std::uint32_t> arguments) {
-    ctx.gpr[2] = word(rt, object);
-    ctx.gpr[3] = word(rt, ctx.gpr[2] + slot);
-    return call_set(rt, ctx, ctx.gpr[3], arguments);
-}
-inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
-inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-
-// A word read at any alignment (the original's lwl/lwr pair), little-endian.
-inline std::uint32_t word_unaligned(psprecomp::Runtime &rt, std::uint32_t address) {
-    return byte_u(rt, address) | (byte_u(rt, address + 1u) << 8) | (byte_u(rt, address + 2u) << 16) | (byte_u(rt, address + 3u) << 24);
-}
-
-// A word stored at any alignment (the original's swl/swr pair), little-endian.
-inline void put_unaligned(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) {
-    for (std::uint32_t index = 0u; index < 4u; ++index) put8(rt, address + index, value >> (index * 8u));
-}
-// Copies `bytes` (a multiple of 16) from `source` (any alignment) to the aligned `destination`, 16 bytes at a time: four
-// words loaded, then four stored.
-inline void copy_blocks(psprecomp::Runtime &rt, std::uint32_t destination, std::uint32_t source, std::uint32_t bytes) {
-    for (std::uint32_t offset = 0u; offset != bytes; offset += 16u) {
-        const std::uint32_t a = word_unaligned(rt, source + offset);
-        const std::uint32_t b = word_unaligned(rt, source + offset + 4u);
-        const std::uint32_t c = word_unaligned(rt, source + offset + 8u);
-        const std::uint32_t d = word_unaligned(rt, source + offset + 12u);
-        put(rt, destination + offset, a);
-        put(rt, destination + offset + 4u, b);
-        put(rt, destination + offset + 8u, c);
-        put(rt, destination + offset + 12u, d);
-    }
-}
-// wsbw: the bytes of a word reversed.
-inline std::uint32_t bswap32(std::uint32_t value) { return __builtin_bswap32(value); }
 
 // The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
 constexpr std::uint32_t kLock = 0x08B344E0u;
@@ -844,13 +747,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 // The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
 
 } // namespace
 
@@ -997,19 +893,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
 // A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
 inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
                                      std::initializer_list<std::uint32_t> arguments) {
@@ -1018,10 +901,7 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 
 // The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
@@ -1030,13 +910,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 // The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
 
 } // namespace
 
@@ -1172,19 +1045,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
 // A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
 inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
                                      std::initializer_list<std::uint32_t> arguments) {
@@ -1192,12 +1052,6 @@ inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::Allegrex
     ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
-inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
-inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 
 // The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
@@ -1206,13 +1060,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 // The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
 
 } // namespace
 
@@ -1361,75 +1208,6 @@ void func_08C4BD80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 namespace legacy_97 {
 namespace {
 using namespace gt::game::hot;
-
-inline void take(psprecomp::AllegrexContext &ctx, const GuestResult &result) {
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-}
-// A guest call whose results stay in the registers like the original's: v0 / v1 / f0 of the callee are what the next instruction sees, and a callee that sets
-// no v0 hands the previous one on to the code after it (the caller's own v0 is what call_guest starts the callee with).
-inline GuestResult call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, address, arguments, float_arguments);
-    take(ctx, result);
-    return result;
-}
-inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
-    return call_keep(rt, ctx, address, arguments, {}).v0;
-}
-inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
-inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
-// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
-inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments);
-}
-// A `lw v0, slot(vtable); jalr v0` call: the callee starts with v0 = its own address (call_indirect's rule).
-inline std::uint32_t call_set_v0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
-    ctx.gpr[2] = address;
-    return call_set(rt, ctx, address, arguments);
-}
-// A virtual call: the slot at `offset` of the object's vtable (the word at object[0]).
-inline std::uint32_t slot_of(psprecomp::Runtime &rt, std::uint32_t object, std::uint32_t offset) { return word(rt, word(rt, object) + offset); }
-// The HI of the MIPS signed `div` (what `mfhi` reads): the remainder; a zero divisor leaves the dividend (the recompiler's rule), INT_MIN / -1 leaves 0.
-inline std::uint32_t mips_hi(std::uint32_t dividend, std::uint32_t divisor) {
-    if (divisor == 0u) return dividend;
-    if (dividend == 0x80000000u && divisor == 0xFFFFFFFFu) return 0u;
-    return static_cast<std::uint32_t>(signed_of(dividend) % signed_of(divisor));
-}
-// A guest call with integer and float argument registers set like the original sets them before the jal (a0-a3, t0-t3 and f12-f15): v0 / v1 / f0 of the callee stay in the context.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-
-// The four floats of one row of a table of 16-byte rows (a glyph or digit table): rows = trunc(table[8]), the row is table + ((index - (rows - 1)) << 4) and the floats sit at row + base + 0 / 4 / 8 / 0xC (f12 / f13 / f14 / f15 in that order).
-inline std::array<float, 4> table_row(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t table, std::uint32_t index, std::uint32_t base) {
-    const std::uint32_t rows = ctx.fpu_float_to_word(float_at(rt, table + 8u), 1u);
-    const std::uint32_t row = table + ((index - (rows - 1u)) << 4u) + base;
-    return {float_at(rt, row), float_at(rt, row + 4u), float_at(rt, row + 8u), float_at(rt, row + 0xCu)};
-}
-// The static all-zero-or-default record a digit window uses for a leading zero (0x08CE29F0): its floats sit at +0 / 4 / 8 / 0xC.
-inline std::array<float, 4> record_floats(psprecomp::Runtime &rt, std::uint32_t row) {
-    return {float_at(rt, row), float_at(rt, row + 4u), float_at(rt, row + 8u), float_at(rt, row + 0xCu)};
-}
 
 // func_08B3177C(self): a state check on a record (self[0xC] < 0 returns that value; the rest tail-calls). self[8] != 0: self[8] = 0 and func_08B3027C(self). Otherwise func_08B344E0(self + 0x8FC); when self[5] == 0 and self[0x12A8] < 0 (signed) and func_08B2E05C() gives a 64-bit time (lo = v0, hi = v1) after the stamp (self[0x12B4]:self[0x12B0]) (compared signed on the high word, unsigned on the low), func_08B3457C(self + 0x8FC), func_08B2F70C(self, 8) and the tail call func_08B3027C(self). Else func_08B3457C(self + 0x8FC) and, when the byte self[0x9648] is 0, the tail call func_08B31600(self); otherwise the time func_08B2E05C() minus the stamp (self[0x9644]:self[0x9640]) as an absolute 64-bit value: above 10,000,000 gives func_08B2F70C(self, 8) and the tail call func_08B3027C(self), else the tail call func_08B31600(self).
 // Not registered (see its HOT97 line): every path outside the compared cases was read against the asm by hand and by an independent read-only review, none was run.

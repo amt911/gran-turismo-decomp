@@ -46,32 +46,6 @@ inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 constexpr u32 kLocaleIdWord = 0x08D77484u;
 constexpr u32 kCacheVtable = 0x08CDBAD8u;
 
-// The new cache object (0x68 bytes) both writers build when the locale has none yet.
-u32 build_cache(Runtime &rt, AllegrexContext &ctx, u32 locale_slot, u32 index) {
-    const u32 cache = call_full(rt, ctx, 0x08B62344u, {0x68u}).v0;
-    put(rt, cache, kCacheVtable);
-    put(rt, cache + 4u, 0u);
-    put(rt, cache + 8u, 0u);
-    put(rt, cache + 0xCu, 0u);
-    put8(rt, cache + 0x10u, 0u);
-    put(rt, cache + 0x14u, 0u);
-    put(rt, cache + 0x18u, 0u);
-    put(rt, cache + 0x1Cu, 0u);
-    put(rt, cache + 0x20u, 0u);
-    put8(rt, cache + 0x24u, 0u);
-    put8(rt, cache + 0x25u, 0u);
-    put8(rt, cache + 0x64u, 0u);
-    (void)call_full(rt, ctx, 0x08C661C4u, {cache, locale_slot});
-    (void)call_full(rt, ctx, 0x08B5C2F8u, {word(rt, locale_slot), cache, index});
-    return cache;
-}
-
-// sink->xsputn(text, length): vtable slot 0x30.
-u32 sink_write(Runtime &rt, AllegrexContext &ctx, u32 sink, u32 text, u32 length) {
-    ctx.gpr[3] = word(rt, sink);
-    return call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x30u), {sink, text, length});
-}
-
 constexpr u32 kWaitList = 0x08C7A8F0u;    // import stub
 constexpr u32 kReferEntry = 0x08C7A8F8u;  // import stub
 

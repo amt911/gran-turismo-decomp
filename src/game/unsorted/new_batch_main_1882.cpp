@@ -27,21 +27,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// `lw v1, (object); lw v0, slot(v1); jalr v0`: at the jalr v0 holds the target and v1 the vtable, so a callee that
-// never writes v0 returns its own address.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot,
-                         std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
 // The s-registers the bodies keep values in: the prologue saves them in the frame and the epilogue restores them, so
 // the caller's values come back at the exit (a callee can read them too, so they are set as the asm sets them).
 struct SavedS {

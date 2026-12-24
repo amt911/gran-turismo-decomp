@@ -21,23 +21,13 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-u32 call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-           std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 void put8(Runtime &rt, u32 address, u32 value) {
     rt.memory().store8(address, static_cast<std::uint8_t>(value));
 }
 void put16(Runtime &rt, u32 address, u32 value) {
     rt.memory().store16(address, static_cast<std::uint16_t>(value));
 }
-s32 signed_max(s32 a, s32 b) { return a > b ? a : b; }
 
 // 0x08B0029C (self = a0, a1 = a record, a2 = three floats, a3 = four floats, t0 = three floats or 0, t1 = three floats or
 // 0, t2/t3 = flag bytes, three stack words at the caller's sp +0/+4/+8): stores a3's four floats at self, a2's three at

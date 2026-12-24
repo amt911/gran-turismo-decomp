@@ -32,9 +32,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // The callee-saved registers s0-s7: the original saves and restores them, so the body may set them (a callee reads them
 // through the context) and they come back as they were.
@@ -54,22 +51,12 @@ private:
     u32 saved_[8];
 };
 
-// `div` followed by `mfhi`: the remainder, toward zero; INT_MIN / -1 leaves 0. The caller handles a zero divisor (the
-// original's `break 7`).
-u32 signed_remainder(u32 dividend, u32 divisor) {
-    if (divisor == 0xFFFFFFFFu) return 0u;
-    return static_cast<u32>(static_cast<s32>(dividend) % static_cast<s32>(divisor));
-}
-// The original's trap on a zero divisor (`break 7`); the recompiler stops the runtime there.
-void divide_by_zero(Runtime &rt, u32 pc) { rt.unsupported(pc, 0x000001CDu, "special? not lowered yet"); }
-
 
 // Nodes of 84 bytes in an array whose base is the container's word +0x60; a node's next link is the signed halfword at +0x52
 // (an index, negative at the end of the list) and the list starts at the halfword at +4 of the holder.
 constexpr u32 kNodeTable = 0x60u;
 constexpr u32 kNodeSize = 84u;
 constexpr u32 kNodeNext = 0x52u;
-u32 node_at(Runtime &rt, u32 container, s32 index) { return word(rt, container + kNodeTable) + kNodeSize * static_cast<u32>(index); }
 
 // 0x08B33AF4: polls 0x08B2DE00 (a0 as passed the first time, 100000 afterwards) and calls 0x08B2E2B8 while it answers non-zero.
 void func_08B33AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

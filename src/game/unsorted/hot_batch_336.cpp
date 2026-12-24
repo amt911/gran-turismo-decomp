@@ -23,10 +23,6 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
 }
 // The `lui` half of an address whose low half is added as a signed 16-bit immediate.
 constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-// `ext rt, rs, position, size`: the `size` bits of rs from `position`.
-constexpr std::uint32_t ext(std::uint32_t value, unsigned position, unsigned size) {
-    return (value >> position) & (size >= 32u ? 0xFFFFFFFFu : (1u << size) - 1u);
-}
 // `ins rt, rs, position, size`: rt's `size` bits from `position` replaced by rs's low bits.
 constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position, unsigned size) {
     const std::uint32_t mask = (size >= 32u ? 0xFFFFFFFFu : (1u << size) - 1u) << position;

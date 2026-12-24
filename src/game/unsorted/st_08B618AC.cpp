@@ -134,12 +134,10 @@ void func_08B62100(Runtime &rt, AllegrexContext &ctx) {
     Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     s32 state = s32_at(rt, 0x08CE0E04u);
     if (state < 0) {
-        give(ctx, static_cast<u32>(state));
         call(rt, ctx, 0x08B62038u);
         state = s32_at(rt, 0x08CE0E04u);
     }
     if (state != 0) {
-        give(ctx, static_cast<u32>(state));
         call(rt, ctx, guest::malloc, {8u});
         call(rt, ctx, 0x08B6459Cu);
     }

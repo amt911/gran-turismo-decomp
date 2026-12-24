@@ -28,13 +28,6 @@ u32 call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, u32 *high, std::ini
     *high = result.v1;
     return result.v0;
 }
-// A call whose callee's $a1 the next call in the original reads (a1 is caller-saved but left live).
-u32 call_keep_a1(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
 // Allegrex `ext rd, rs, pos, size`: (rs >> pos) & ((1 << size) - 1).
 u32 extract(u32 value, u32 position, u32 size) { return (value >> position) & ((1u << size) - 1u); }
 
@@ -125,19 +118,6 @@ void func_08B6E290(Runtime &rt, AllegrexContext &ctx) {
 // 0x089AFA10 (a0 = manager, a1 = peer list, a2 = list): takes a guard, inserts a new 12-byte record into the node the
 // guard names, builds a temporary list from a2 and copies the unflagged entries of the manager's list into it, then
 // releases the temporaries. v0 = the last release's result. Everything lives in the 0x70-byte frame.
-
-// One release step of an intrusive reference pair: the count at +4, then (once the first owner is gone) the count at +8
-// with a virtual destructor at vtable+8 / +0xC between them.
-void release_pair(Runtime &rt, AllegrexContext &ctx, u32 acquired) {
-    const u32 old_first = word(rt, acquired + 4u);
-    put(rt, acquired + 4u, old_first - 1u);
-    if (old_first != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, acquired) + 8u), {acquired});
-    const u32 old_second = word(rt, acquired + 8u);
-    put(rt, acquired + 8u, old_second - 1u);
-    if (old_second != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, acquired) + 0xCu), {acquired});
-}
 
 } // namespace
 } // namespace new_batch_main_990

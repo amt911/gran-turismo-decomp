@@ -72,45 +72,10 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
 u32 call_set_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
     return call_set(rt, ctx, target, arguments).v0;
 }
-// A call that only needs v0 back (the arguments are the ones listed).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, target, arguments).v0;
-}
-// A virtual call as the compiler issues it: v1 = the vtable, v0 = the slot's function, then `jalr v0`.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
-// `lw v1, 0(object); lw v0, offset(v1); jalr v0` with a null check site that asserts first.
-GuestResult call_virtual_checked(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, u32 site,
-                                 std::initializer_list<u32> arguments) {
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {site});
-    return call_virtual(rt, ctx, object, offset, arguments);
-}
 
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 bool signed_less(u32 left, u32 right) { return static_cast<s32>(left) < static_cast<s32>(right); }
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
-
-// The reference-count release the string helpers use: a temporary that is not the shared empty 0x08D74FD0 is passed to
-// 0x08B60804(&temporary - 4, -1) and, when that answers not-positive, to 0x08B8542C(&temporary - 0xC, scratch).
-void release_temporary(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    const u32 object = text - 0xCu;
-    ctx.gpr[2] = kEmpty;
-    if (object == kEmpty) return;
-    if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call_set(rt, ctx, 0x08B8542Cu, {object, scratch});
-    }
-}
 
 // --- holder constructors (3 functions) ------------------------------------------------------------------------------------
 // a0 = self, a1 = text, a2 = a pair of words, a3 / t0 = two more pairs. 0x08A5BC20(0x2C, 4) allocates the holder,

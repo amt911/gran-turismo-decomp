@@ -5,7 +5,6 @@
 08AB7754	sceImposeSetLanguageMode answered by the gate
 08ACDEF0	movie open: file read over a fake mount list, every sceMpeg / scePsmf call answered by the gate (17 a case)
 08AEAD38	sound start-up: sceAudio, semaphore and thread calls answered by the gate
-08AEC8C0	decoder records: sceAtracReinit and refused thread starts answered by the gate
 08AED0AC	decoder thread loop: sceAtrac3plus calls answered; the cases end it by a copy that lands on its own running flag
 08AEE144	event queue start-up: the refused thread start answered by the gate
 08B122C4	directory walk: sceIoDopen / Dread / Dclose answered by the gate, so the walk sees an empty directory

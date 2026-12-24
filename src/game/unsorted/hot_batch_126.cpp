@@ -65,12 +65,6 @@ inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t v
 inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-// The Allegrex div's quotient: -1 (numerator >= 0) or 1 when dividing by zero, 0x80000000 for 0x80000000 / -1.
-inline std::int32_t allegrex_div(std::int32_t numerator, std::int32_t denominator) {
-    if (denominator == 0) return numerator >= 0 ? -1 : 1;
-    if (numerator == INT32_MIN && denominator == -1) return INT32_MIN;
-    return numerator / denominator;
-}
 
 // The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
 constexpr std::uint32_t kLock = 0x08B344E0u;
@@ -79,26 +73,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
 
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
-
-// Releases the shared string whose data pointer sits at `slot` (the libstdc++ copy-on-write layout: the rep 0xC bytes
-// before the data, its count at -4): unless it is the empty rep `empty`, func_08B60804(&count, -1) steps the count and
-// `release`(rep, frame) frees it when the old count was not positive.
-inline void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t empty,
-                           std::uint32_t release, std::uint32_t frame_base) {
-    const std::uint32_t text = word(rt, slot);
-    const std::uint32_t rep = text - 0xCu;
-    ctx.gpr[4] = text - 4u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (rep == empty) return;
-    if (signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call_set(rt, ctx, release, {rep, frame_base});
-}
 // A 0x2C-byte focus entry is plain data (11 words); its assignment copies them all.
 void copy_entry(psprecomp::Runtime &rt, std::uint32_t to, std::uint32_t from) {
     for (std::uint32_t k = 0u; k != 0x2Cu; k += 4u) put(rt, to + k, word(rt, from + k));

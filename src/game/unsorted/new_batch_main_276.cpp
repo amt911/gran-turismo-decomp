@@ -774,19 +774,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards v0/v1/f0/a1 hold what the callee left, as after the original's `jal` (a callee that never writes
-// one leaves the caller's value: call_guest starts from this context).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-
 // The callee-saved registers a function keeps values in: stored into its frame where its prologue stores them (a callee can
 // read the stack below its caller's frame), given back when it returns.
 class Saved {

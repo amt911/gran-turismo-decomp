@@ -118,7 +118,6 @@ inline void atomic_increment(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     ctx.gpr[3] = address;
     ctx.gpr[2] = 1u;
 }
-inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 // %hi of an address as the lui / addiu pair builds it (the addiu has the signed %lo).

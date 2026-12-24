@@ -157,12 +157,6 @@ void store_answer_in_record(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     else put(rt, record + offset, answer);
     call_args(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-// Copies the scratch string `temp` into `destination` (0x08A5BAD8) unless it is the same one, then releases it (0x08A5B9EC).
-void assign_string_and_release(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 destination, u32 temp) {
-    ctx.gpr[4] = destination;
-    if (destination != temp) call_args(rt, ctx, 0x08A5BAD8u, {destination, word(rt, temp)});
-    call_args(rt, ctx, 0x08A5B9ECu, {temp});
-}
 
 using u32 = std::uint32_t;
 using s32 = std::int32_t;

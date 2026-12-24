@@ -32,10 +32,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                 std::initializer_list<float> floats) {
-    return call_full(rt, ctx, target, arguments, floats).f0;
-}
 
 // `lw v1, (object); lw v0, slot(v1); jalr v0`: at the jalr v0 holds the target and v1 the vtable.
 GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
@@ -43,19 +39,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     const u32 target = word(rt, table + slot);
     ctx.gpr[3] = table;
     ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// `lw v0, (object); lw a1, slot(v0); jalr a1`: at the jalr v0 holds the vtable and a1 the target.
-GuestResult call_virtual_in_a1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot,
-                               std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[2] = table;
-    ctx.gpr[5] = target;
     const GuestResult result = call_guest(rt, ctx, target, arguments, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
@@ -373,49 +356,6 @@ void func_08B2DD2C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, 0x08CE0C78u, call(rt, ctx, 0x08C7AF60u, {0xFFFFFFFFu, created}));
 }
 
-// The walk of 0x08B03CE4 / 0x08B047D0 (a0 = an object, a3 = a record, t0 = a listener): the chain of 84-byte nodes at
-// *(object + 0x60) from the record's signed halfword at +4; each node with a byte below 3 at +0x50 is reported to the
-// listener's virtual slot 8 with f12/f13/f14 = its floats at +0x34 / +0x24 / +0x2C. `swapped` flips the order of the
-// two arguments (s2 / s4) and of the node's two sub-pointers (+0x18 / +0xC).
-void walk_nodes(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot_index, u32 plain, u32 record, u32 listener,
-                bool swapped) {
-    GuestFrame frame(ctx, 0x60u);
-    u32 index = signed_half(half_at(rt, record + 4u));
-    if (static_cast<s32>(index) < 0) {
-        ctx.gpr[2] = index;
-        return;
-    }
-    const u32 entry_pointer = object + 0x60u;
-    const u32 entries = word(rt, object);
-    const u32 shared = entries + 240u * slot_index;
-    u32 node = word(rt, object + 0x60u) + 84u * index;
-    ctx.gpr[2] = 84u * index;
-    while (node != 0u) {
-        const bool report = byte_at(rt, node + 0x50u) < 3u;
-        ctx.gpr[2] = report ? 1u : 0u;
-        if (report) {
-            const u32 table = word(rt, listener);
-            const u32 target = word(rt, table + 8u);
-            ctx.gpr[3] = table;
-            ctx.gpr[2] = target;
-            const u32 first = swapped ? plain : shared;
-            const u32 second = swapped ? shared : plain;
-            const u32 third = swapped ? node + 0xCu : node + 0x18u;
-            const u32 fourth = swapped ? node + 0x18u : node + 0xCu;
-            const GuestResult result = call_guest(rt, ctx, target, {listener, first, second, third, fourth, node},
-                                                  {float_bits(word(rt, node + 0x34u)), float_bits(word(rt, node + 0x24u)),
-                                                   float_bits(word(rt, node + 0x2Cu))});
-            ctx.gpr[2] = result.v0;
-            ctx.gpr[3] = result.v1;
-            ctx.fpr[0] = result.f0;
-        }
-        index = signed_half(half_at(rt, node + 0x52u));
-        ctx.gpr[2] = 12u * index;
-        if (static_cast<s32>(index) < 0) return;
-        ctx.gpr[2] = word(rt, entry_pointer);
-        node = word(rt, entry_pointer) + 84u * index;
-    }
-}
 // 0x08B55F14 (a0 = an object, f12 = degrees): the 4x4 matrix at +0xD00 + 4 * word(+0xD10) is multiplied by a rotation about
 // the third axis (the angle in quarter turns, reduced modulo 4 first: vrot gives the sine and cosine in C000 / C010, C020 and
 // C030 are the unit vectors) and stored back; the words at +0xD18 / +0xD1C are OR'ed with +0xD20 / +0xD24. v0 = 0x3C360B61.

@@ -46,7 +46,6 @@ inline u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 sl
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }

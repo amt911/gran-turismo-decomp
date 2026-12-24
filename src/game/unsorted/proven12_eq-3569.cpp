@@ -28,23 +28,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-u32 signed_half(Runtime &rt, u32 a) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(a)))); }
-void put_half(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
-
-// Releases the string whose data pointer is stored at `slot` (reference count at data - 4, header at data - 0xC).
-// `scratch` is the caller's sp.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
-    constexpr u32 kEmptyHeader = 0x08D74FD0u;
-    const u32 data = word(rt, slot);
-    const u32 header = data - 0x0Cu;
-    ctx.gpr[2] = kEmptyHeader;
-    ctx.gpr[3] = data;
-    ctx.gpr[4] = data - 4u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (header == kEmptyHeader) return;
-    const u32 count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
 
 // Looks up entry `index` of self and copies the quad its virtual getter (+0x40 with the flag, else +0x38) answers.
 
@@ -90,12 +73,6 @@ void func_08AC79B0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, arguments + 4u, 0x3000u);
     put(rt, arguments, 0u);
     call(rt, ctx, 0x08B1B92Cu, {request, arguments, extra, 0u});
-}
-
-// Marks the entry at `base + offset` empty (halfwords -1, word 0 after the second).
-void clear_mark(Runtime &rt, u32 base, u32 offset) {
-    put_half(rt, base + offset + 2u, 0xFFFFu);
-    put(rt, base + offset + 4u, 0u);
 }
 
 // Resets the six sub-lists of the object *a0; the last reset is a tail call.

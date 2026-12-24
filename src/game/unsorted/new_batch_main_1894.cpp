@@ -30,8 +30,6 @@ u32 call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments, float_arguments).v0;
     return ctx.gpr[2];
 }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 

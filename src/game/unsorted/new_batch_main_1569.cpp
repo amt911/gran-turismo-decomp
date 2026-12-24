@@ -27,17 +27,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
-// wsbw: reverse the four bytes of a word.
-u32 bswap32(u32 v) { return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24); }
-
-// trunc.w.s: round toward zero, saturating like the FPU (NaN and overflow give the PSP's extremes).
-u32 trunc_w_s(float x) {
-    if (x != x) return 0x7FFFFFFFu;
-    if (x >= 2147483648.0f) return 0x7FFFFFFFu;
-    if (x < -2147483648.0f) return 0x80000000u;
-    return static_cast<u32>(static_cast<s32>(x));
-}
-
 // The vtable slot 0x10 / 0x18 pair: when slot 0x10 answers non-zero that answer is the result; else the object is
 // handed on to slot 0x18 (a tail call through the vtable, read after the first call).
 void func_08929E4C(Runtime &rt, AllegrexContext &ctx) {

@@ -67,11 +67,6 @@ private:
     u32 ra_;
 };
 
-// The byte-wise state copies of 0x08A3EC10: the original has an aligned and an unaligned shape that write the same bytes.
-void copy_bytes(Runtime &rt, u32 destination, u32 from, u32 count) {
-    for (u32 i = 0u; i < count; ++i) put_byte(rt, destination + i, byte_at(rt, from + i));
-}
-
 // --- 0x08BAAD9C (340 bytes): copies `records` blocks of 0xAC bytes from a2 to a1 (the first 0xA0 bytes and the word at
 // +0xA8; the word at +0xA4 is skipped), hands the advanced cursor, the container's end word and the frame to 0x08BAAD78,
 // shrinks the container's size by (a2 - a1) rounded down to 4 and returns a1. The count is `((word(a0+4) - a2) >> 2)`

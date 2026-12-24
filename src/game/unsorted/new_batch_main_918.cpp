@@ -21,12 +21,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-
 // 0x08ACC8D8 (a0 = object, a1, a2): 0x08ACC704(*a0, 1, a1, 0, a2) — the asm's `j`, with a2 moved to t0 in the delay slot.
 
 // 0x08B64564 (a0 = a function pointer): calls it, then 0x08B77B04, which never returns (it ends at 0x08B35530's trap).

@@ -43,35 +43,6 @@ constexpr u32 kAssert = 0x08A5BB7Cu;
 constexpr u32 kRelease = 0x08A5B9ECu;
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// 0x08C23B9C (a0 = object, a1 = destination): copies the two lists at +0x24 and +0x18 of the object the word at +8 yields, element
-// by element (12-byte records), into containers built with 0x08A6159C / 0x08A61624, then publishes them.
-void copy_records(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 list_object, u32 list_offset, u32 multiplier, u32 &cursor_out) {
-    // s3 = list_object + list_offset: {begin at +0, end at +4}
-    const u32 list = list_object + list_offset;
-    const u32 begin0 = word(rt, list_object + list_offset);
-    const s32 bytes = static_cast<s32>(word(rt, list + 4u) - begin0);
-    const u32 count_arg = static_cast<u32>(bytes >> 2) * multiplier;
-    u32 cursor = call(rt, ctx, 0x08A6159Cu, {destination, count_arg});
-    u32 begin = word(rt, list_object + list_offset);
-    u32 end = word(rt, list + 4u);
-    u32 offset = 0u;
-    u32 index = 0u;
-    for (;;) {
-        const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2) * multiplier;
-        const u32 target = begin + offset + 8u;
-        offset += 0xCu;
-        const bool more = index < count;
-        ++index;
-        if (!more) break;
-        if (target != cursor) {
-            call(rt, ctx, 0x08A5BAD8u, {target, word(rt, cursor)});
-            end = word(rt, list + 4u);
-            begin = word(rt, list);
-        }
-        cursor += 4u;
-    }
-    cursor_out = cursor;
-}
 
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -210,26 +181,6 @@ void func_08830FCC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// 0x08A90034 (a0 = object, a1 = flag byte, a2 = key, a3 = value pointer, t0 = reference pointer).
-// The block that clears the byte at +0x20 of the record's +0x14 entry around a 0x08A8FA4C call and then restores it.
-void clear_and_notify(Runtime &rt, AllegrexContext &ctx, u32 self, u32 record, u32 slot) {
-    u32 entry = word(rt, record + 0x14u);
-    const u32 entry_at_start = entry;
-    if (entry == 0u) {
-        call(rt, ctx, kAssert, {0x08CB1D60u});
-        entry = word(rt, record + 0x14u);
-    }
-    const u32 saved = rt.memory().load8(entry_at_start + 0x20u);
-    if (entry == 0u) call(rt, ctx, kAssert, {0x08CB1D60u});
-    rt.memory().store8(entry + 0x20u, 0u);
-    entry = word(rt, record + 0x14u);
-    if (entry == 0u) call(rt, ctx, kAssert, {0x08CB1D60u});
-    const u32 third = word(rt, entry + 0x14u);
-    call(rt, ctx, 0x08A8FA4Cu, {self, slot, third});
-    entry = word(rt, record + 0x14u);
-    if (entry == 0u) call(rt, ctx, kAssert, {0x08CB1D60u});
-    rt.memory().store8(entry + 0x20u, static_cast<std::uint8_t>(saved));
-}
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08A5AD68 (a0 = destination, a1 = source object, a2 = layout object): copies the source's items into the destination, one
@@ -372,82 +323,9 @@ void func_08884788(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// 0x0897B800 (a0 = object): rebuilds the circular list at +0x184 from the entries the bit set at +0x74 keeps.
-// The bit of the last element of the set at `bits`: {+8 = words, +0xC = count}.
-bool last_bit_set(Runtime &rt, u32 bits) {
-    const s32 count = static_cast<s32>(word(rt, bits + 0xCu));
-    const u32 words = word(rt, bits + 8u);
-    const s32 index = count - 1;
-    const u32 bias = static_cast<u32>(index >> 31) >> 27;
-    const s32 word_index = (index < 0) ? count + 0x1E : index;
-    s32 bit = static_cast<s32>(((static_cast<u32>(index) + bias) & 0x1Fu) - bias);
-    u32 address = words + (static_cast<u32>(word_index >> 5) << 2);
-    if (bit < 0) {
-        bit += 0x20;
-        address -= 4u;
-    }
-    return ((1u << (static_cast<u32>(bit) & 31u)) & word(rt, address)) != 0u;
-}
 
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// 0x088B82DC (no arguments): returns the payloads at 0x08D75FC0 and 0x08D75F9C to the free list at 0x08D75F5C (inserting each block
-// sorted by address and merging it with its neighbours) around two 0x08BB1B20 / 0x08BB1B30 calls.
-void release_block(Runtime &rt, AllegrexContext &ctx, u32 payload) {
-    constexpr u32 kGuard = 0x08D75F50u;
-    constexpr u32 kState = 0x08D75F5Cu;
-    if (rt.memory().load8(kGuard) == 0u) {
-        if (call(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
-            put(rt, kState + 0x18u, 0x1001u);
-            put(rt, kState + 0xCu, 0x08D75F68u);
-            put(rt, kState + 0x10u, 0u);
-            put(rt, kState + 4u, 0u);
-            put(rt, kState + 8u, 0u);
-            put(rt, kState + 0x14u, 0x08D75F68u);
-            put(rt, kState + 0x1Cu, 0u);
-            put(rt, kState + 0x20u, 0u);
-            put(rt, kState + 0x24u, 0u);
-            put(rt, kState, 0u);
-            call(rt, ctx, 0x08B64494u, {kGuard});
-            call(rt, ctx, 0x08B77B1Cu, {0x088B8234u});
-        }
-    }
-    u32 anchor = word(rt, kState + 0x14u);
-    const u32 block = payload - 8u;
-    for (;;) {
-        const bool below = anchor < block;
-        const u32 next = word(rt, anchor);
-        if (below && block < next) break;
-        const bool ahead = anchor < next;
-        const bool block_before_next = block < next;
-        if (!ahead) {
-            if (below) break;
-            if (block_before_next) break;
-        }
-        anchor = next;
-    }
-    put(rt, kState + 0x20u, word(rt, kState + 0x20u) - word(rt, block + 4u));
-    u32 size = word(rt, block + 4u);
-    u32 follower = word(rt, anchor);
-    if (block + (size << 3) == follower) {
-        const u32 follower_size = word(rt, follower + 4u);
-        const u32 follower_next = word(rt, follower);
-        put(rt, block + 4u, size + follower_size);
-        put(rt, block, follower_next);
-    } else {
-        put(rt, block, follower);
-    }
-    size = word(rt, anchor + 4u);
-    if (block != anchor + (size << 3)) {
-        put(rt, anchor, block);
-    } else {
-        const u32 merged = word(rt, block + 4u);
-        const u32 merged_next = word(rt, block);
-        put(rt, anchor + 4u, size + merged);
-        put(rt, anchor, merged_next);
-    }
-    put(rt, kState + 0x14u, anchor);
-}
 
 
 // ---------------------------------------------------------------------------------------------------------------------------

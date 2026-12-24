@@ -43,20 +43,11 @@ GuestResult call_slot(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset,
     ctx.gpr[2] = word(rt, table + offset);
     return callf(rt, ctx, ctx.gpr[2], arguments, {});
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
-// `div` / `divu` as the recompiled original computes lo and hi (a zero divisor keeps the MIPS fallback; the original's
-// generated `break` guard stops its own run there, so such a case is not comparable).
-u32 signed_quotient(s32 dividend, s32 divisor) {
-    if (divisor == 0) return dividend >= 0 ? 0xFFFFFFFFu : 1u;
-    if (dividend == static_cast<s32>(0x80000000u) && divisor == -1) return 0x80000000u;
-    return static_cast<u32>(dividend / divisor);
-}
 u32 signed_remainder(s32 dividend, s32 divisor) {
     if (divisor == 0) return static_cast<u32>(dividend);
     if (dividend == static_cast<s32>(0x80000000u) && divisor == -1) return 0u;

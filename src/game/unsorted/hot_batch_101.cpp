@@ -75,11 +75,6 @@ inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     }
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-inline std::uint32_t insert_bits(std::uint32_t target, std::uint32_t value, unsigned pos, unsigned size) {
-    const std::uint32_t mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
 
 // ---- functions ----
 
@@ -570,16 +565,6 @@ void func_08BBC08C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
 }
 
-// func_0885E794(object = a0) / func_0885E7B8(object = a0): v1 = object[0], v0 = v1[0x3F98] (a0 = v0), a1 = the flag (1 / 0, set first): when v0 is zero the function returns (v0 = 0), otherwise the tail jump func_08AB8858(v0, flag).
-inline void forward_flag_to_child(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t block = word(rt, ctx.gpr[4]);
-    ctx.gpr[3] = block;
-    const std::uint32_t child = word(rt, block + 0x3F98u);
-    ctx.gpr[2] = child;
-    ctx.gpr[4] = child;
-    if (child == 0u) return;
-    tail_call(ctx, 0x08AB8858u, {child, ctx.gpr[5]});
-}
 // func_0885E9EC(object = a0) / func_0885E9F8(object = a0): v0 = object[0]; the tail jump func_088DAD14 / func_088DAD54(v0[0x5AC]).
 void func_0885E9EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t block = word(rt, ctx.gpr[4]);

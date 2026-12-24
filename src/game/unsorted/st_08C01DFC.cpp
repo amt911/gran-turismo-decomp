@@ -258,7 +258,6 @@ void func_08C18DDC(Runtime &rt, AllegrexContext &ctx) {
     const u32 first_word = word(rt, object);
     call(rt, ctx, 0x08B5C094u, {object});
     const u32 owned = word(rt, object + 0xCu);
-    give(ctx, owned);
     if (owned != 0u) call(rt, ctx, guest::object_release_weak, {owned});
     release_string_441(rt, ctx, word(rt, object + 8u), frame.at(0u));
     call(rt, ctx, 0x08A5BC54u, {object, 0x10u, 4u});

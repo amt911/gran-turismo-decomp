@@ -42,10 +42,6 @@ u32 member_call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_
     return call(rt, ctx, target, arguments).v0;
 }
 
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put_half(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 u32 signed_byte_at(Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));

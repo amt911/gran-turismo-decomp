@@ -61,18 +61,6 @@ void copy_pair_and_tag(Runtime &rt, AllegrexContext &ctx, u32 tag) {
     ctx.gpr[2] = first;
 }
 
-// 0x08A66D6C / 0x08A67074: the byte at +4 is the tag, the word at +4 keeps only that byte, then the callee gets +8.
-void tagged_block(Runtime &rt, AllegrexContext &ctx, u32 tag_byte, u32 vtable) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put8(rt, self + 4u, tag_byte);
-    put(rt, self, vtable);
-    const u32 kept = word(rt, self + 4u) & 0xFFu;
-    put(rt, self + 4u, kept);
-    call(rt, ctx, 0x08A75D04u, {self + 8u});
-    put(rt, self + 0x14u, 0u);
-}
-
 // 0x08A647F4 / 0x08A64AA0: a0 gets vtable, a delegated call, then tail-calls 0x08A90480 with a0 = +0xC and a1 = a2.
 void tail_with_block(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable) {
     GuestFrame frame(ctx, 0x10u);

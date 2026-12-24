@@ -95,13 +95,11 @@ void func_08A6B920(Runtime &rt, AllegrexContext &ctx) {
             if (position < word(rt, data - 0xCu)) {
                 const s32 references = s32_at(rt, data - 4u);
                 if (references >= 0) {
-                    give(ctx, source + index);
                     call(rt, ctx, 0x08B88FF8u, {string, source, count});
                     data = word(rt, object + 0x1Cu);
                 }
                 put8(rt, data + position, u8_at(rt, source + index));
             } else {
-                give(ctx, 0u);
                 call(rt, ctx, 0x08BEED1Cu, {string, source, count});
             }
             position = word(rt, object + 0x20u) + 1u;
@@ -212,7 +210,6 @@ void func_08A74B34(Runtime &rt, AllegrexContext &ctx) {
     u32 item = word(rt, holder + 0x14u);
     if (item != 0u) {
         const u32 field_4 = word(rt, item + 4u);
-        give(ctx, field_4);
         if (field_4 == 0u) item = 0u;
     }
     const u32 item_text = call(rt, ctx, 0x08A7BDB0u, {item});

@@ -19,8 +19,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // A guest call: the argument registers are set as the original sets them before the jal (a0-a3, t0-t3 in order) and
 // afterwards v0 holds the result.
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
@@ -32,51 +30,8 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// The same, keeping v1 / f0 (a 64-bit or float result) and the callee's a1, which the caller's next call can read.
-GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {},
-                      std::initializer_list<float> floats = {}) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : floats) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
-GuestResult call_virtual_keep(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments = {},
-                              std::initializer_list<float> floats = {}) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_keep(rt, ctx, ctx.gpr[2], arguments, floats);
-}
-u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments = {}) {
-    return call_virtual_keep(rt, ctx, object, slot, arguments).v0;
-}
-
-// Allegrex trunc.w.s: toward zero; NaN and out of range give 0x7FFFFFFF. The integer travels in the float's bits
-// (an mfc1 right after it moves it out).
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-
 // Allegrex wsbw: the four bytes of a word reversed.
 u32 wsbw(u32 value) { return __builtin_bswap32(value); }
-
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline s32 half_s(Runtime &rt, u32 address) { return static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // The dispatch pair of the value-object library: func_08A5BAD8(dst, object) assigns, func_08A5B9EC(object) destroys.
 constexpr u32 kAssign = 0x08A5BAD8u;
@@ -92,69 +47,6 @@ constexpr u32 kWideRepDestroy = 0x08B93554u;
 void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary) {
     if (target != temporary) call(rt, ctx, kAssign, {target, word(rt, temporary)});
     call(rt, ctx, kDestroy, {temporary});
-}
-
-// The release of a libstdc++ copy-on-write string cell: nothing when the rep `data - 0xC` is the shared empty cell
-// `empty`, otherwise func_08B60804(data - 4, -1) steps its count and `dispose`(rep, frame) frees it when the old
-// count was not positive.
-void release_cell(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag, u32 empty, u32 dispose) {
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[4] = data - 4u;  // the delay slot of the compare
-    if (data - 0xCu == empty) return;
-    const u32 references = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    ctx.gpr[4] = data - 0xCu;
-    ctx.gpr[5] = flag;  // the delay slot of the branch
-    if (signed_of(references) <= 0) call(rt, ctx, dispose, {data - 0xCu, flag});
-}
-
-// A value object built in the frame at `temporary` from a static builder, its word thrown as `message` when null,
-// unwrapped, destroyed, then `describe` turns it into the text of the message object the target receives.
-void message_through_value(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u32 unwrap, u32 describe) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, build, {temporary});
-    u32 value = word(rt, temporary);
-    ctx.gpr[4] = message;
-    if (value == 0u) call(rt, ctx, kReportNull, {message});
-    value = call(rt, ctx, unwrap, {value});
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 text = call(rt, ctx, describe, {value});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
-// The same, but `produce` answers a 64-bit value (v0:v1) that becomes the temporary's: func_08A5DEE8(temp, -, a2:a3).
-void value_from_pair(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u32 unwrap, u32 produce) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, build, {temporary});
-    u32 value = word(rt, temporary);
-    ctx.gpr[4] = message;
-    if (value == 0u) call(rt, ctx, kReportNull, {message});
-    value = call(rt, ctx, unwrap, {value});
-    call(rt, ctx, kDestroy, {temporary});
-    const GuestResult produced = call_keep(rt, ctx, produce, {value});
-    call(rt, ctx, 0x08A5DEE8u, {frame.at(0u), produced.a1, produced.v0, produced.v1});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
-// `produce` answers one word that is stored in the frame before `make` builds the value object from it.
-void value_from_word(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u32 unwrap, u32 make) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 outer = frame.at(8u);
-    const u32 inner = frame.at(4u);
-    call(rt, ctx, build, {outer});
-    u32 value = word(rt, outer);
-    ctx.gpr[4] = message;
-    if (value == 0u) call(rt, ctx, kReportNull, {message});
-    value = call(rt, ctx, unwrap, {value});
-    put(rt, frame.at(0u), value);
-    call(rt, ctx, make, {inner, frame.at(0u)});
-    keep_temporary(rt, ctx, target, inner);
-    call(rt, ctx, kDestroy, {outer});
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -186,27 +78,6 @@ void value_from_word(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, 
 // (with word(frame+0) pointing at frame+4) and, when it answers 0, copies frame +4, +8, +0x10, +0x14 into
 // out +0, +4, +8, +0xC. v0 = the call's answer.
 
-// The nine report-shaped functions 0x08B5AADC..0x08B5B2DC: func_08C74A68 builds a value object at frame +4 from the
-// argument, func_08B61E98(8) makes the 8-byte object, `build` fills it from the temporary, and then either the shared
-// generic message or, when the temporary's rep is the wide empty cell 0x08D77498, the specific one is reported through
-// func_08B62498(object, message, callback); the cell is released (func_08B60804 / func_08C74884) in between, and the
-// generic message is reported last.
-void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 specific_message, u32 generic_message, u32 callback) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x08C74A68u, {temporary, self, frame.at(1u)});
-    const u32 object = call(rt, ctx, 0x08B61E98u, {8u});
-    call(rt, ctx, build, {object, temporary});
-    const u32 data = word(rt, temporary);
-    const u32 rep = data - 0xCu;
-    ctx.gpr[4] = data - 4u;
-    if (rep == 0x08D77498u) call(rt, ctx, 0x08B62498u, {object, specific_message, callback});
-    const u32 references = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (signed_of(references) <= 0) call(rt, ctx, 0x08C74884u, {rep, frame.at(0u)});
-    call(rt, ctx, 0x08B62498u, {object, generic_message, callback});
-}
-
 // 0x08BC1FE8(self): locks self->+0x10's +0x6C, refills its list at +8 from self->+0xC, and when func_08B2D1A8
 // returns the same as that object's +0x68 runs func_08B34CA0; unlocks, then a tail jump to
 // func_08BBEA18(self->+0x10 + 0x98, that object).
@@ -225,20 +96,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 specific_me
 // 0x0880B938(self): the interval is the word at 0x08CFFAAC's +0xF0 as a number times 1e-6, clamped to
 // [1/60, 0.05]; takes the lock at self, passes it in f12 to func_08869444(self + 0x30), then a tail jump to the
 // unlock func_08B3457C(self).
-
-// 0x0880D148(self, text) / 0x0880D1E0: builds a string at frame +4 from text (past a leading '/'), passes it with
-// self->+4 to `lookup`, releases the string (shared rep 0x08D74FD0, func_08B8542C) and answers the lookup's result.
-void text_lookup(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 target = word(rt, self + 4u);
-    const u32 offset = byte_u(rt, text) == 0x2Fu ? 1u : 0u;
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), text + offset, frame.at(1u)});
-    const u32 result = call(rt, ctx, lookup, {target, frame.at(4u)});
-    release_cell(rt, ctx, word(rt, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
-    ctx.gpr[2] = result;
-}
 
 // 0x0882F708(target): a value object at frame +4 (word reported as 0x08C9A2F8 when null) gives func_088294D0, is
 // destroyed, func_0885EBD0's 64-bit answer (and its a1) goes into func_08A5DEE8 at frame +0, which is assigned to the
@@ -306,33 +163,6 @@ void func_088420B0(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_membe
 // Otherwise func_08A56884 builds a value at frame +0 (null word reported as 0x08CAF778), the object's virtual slot 0xC
 // runs with (first, word), the temporary is destroyed and v0 = first.
 
-// 0x08A5E164 / 0x08A5E1FC(self, target, hole, holder): adds (or subtracts, 0x08A5E1FC) the 64-bit word at holder->+0's
-// virtual slot 0x50 to self's 64-bit [s0 = +0x18, s1 = +0x1C], and func_08A5DEE8 makes the temporary at frame +0 from
-// the two halves (its a1 passed on), which the target receives. A null holder is reported as 0x08CB0080.
-void value_add_sub(Runtime &rt, AllegrexContext &ctx, bool subtract) {
-    const u32 self = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    const u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 low = word(rt, self + 0x18u);
-    const u32 high = word(rt, self + 0x1Cu);
-    const u32 object = word(rt, holder);
-    ctx.gpr[4] = 0x08CB0080u;
-    if (object == 0u) call(rt, ctx, kReportNull, {0x08CB0080u});
-    const GuestResult addend = call_virtual_keep(rt, ctx, object, 0x50u, {object});
-    u32 sum_low;
-    u32 sum_high;
-    if (subtract) {
-        sum_low = low - addend.v0;
-        sum_high = high - addend.v1 - (sum_low > low ? 1u : 0u);
-    } else {
-        sum_low = low + addend.v0;
-        sum_high = high + addend.v1 + (sum_low < low ? 1u : 0u);
-    }
-    call(rt, ctx, 0x08A5DEE8u, {frame.at(0u), addend.a1, sum_low, sum_high});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
 // 0x08A86078(holder, target, hole, other): func_08B67720 gets the word at holder + 0x14 (as an integer) in f12 and
 // other->+0's virtual slot 0x3C (as an integer) in f13; its answer truncates toward zero (trunc.w.s) and
 // func_08A85B1C makes the value object at frame +0 from those integer bits, which the target receives. A null other is
@@ -341,26 +171,6 @@ void value_add_sub(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 // 0x08A8DAB4(first, second, third): the vector at first + 0x14 gets one more element: when its end (+4) differs from its
 // limit (+8) the slot is built by func_08AAE3A8(end, first + 0x20) and the end steps by 4, otherwise func_08C2B298
 // grows it; then a tail jump to func_08A8D574(first, second, third).
-
-// 0x08A927B8(first, hole, hole, other) / 0x08A92850: func_08A92548 builds a value object at frame +4 (with the a1
-// argument) and another at frame +8 (with other); their words compared by xor ("equal" when the xor is below one, or
-// for 0x08A92850 "equal" when it is zero) go to func_08A85B1C at frame +0, which the target receives; all three are
-// destroyed.
-void value_compare(Runtime &rt, AllegrexContext &ctx, bool equal_when_zero) {
-    const u32 target = ctx.gpr[4];
-    const u32 other = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    call(rt, ctx, 0x08A92548u, {first, ctx.gpr[5]});
-    call(rt, ctx, 0x08A92548u, {second, other});
-    const u32 differ = word(rt, first) ^ word(rt, second);
-    const u32 answer = equal_when_zero ? (differ != 0u ? 1u : 0u) : (differ < 1u ? 1u : 0u);
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), answer});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-    call(rt, ctx, kDestroy, {second});
-    call(rt, ctx, kDestroy, {first});
-}
 
 // 0x08AA6908(target, source): func_08AA65E4(source, source) gives a string word; the target becomes the shared empty
 // rep + 0xC (0x08D74FDC) and, when that word is not null, func_08B86674(target, word, 0) installs it, a negative count
@@ -402,25 +212,6 @@ void value_compare(Runtime &rt, AllegrexContext &ctx, bool equal_when_zero) {
 
 // 0x088334D8(target): the value object at frame +4 (message 0x08C9A2F8) unwrapped and destroyed, then func_0885EDF8 of
 // it and func_088DA880 of that give the word of the value object at frame +0 that the target receives.
-
-// 0x08833E1C, 0x08833FCC, 0x08834068 (target): the value object at frame +4 (message 0x08C9A2F8) unwrapped, func_0885EDF8
-// of it, the temporary destroyed, then `make` of that word and func_08A97A6C which builds the value object at frame +0
-// that the target receives.
-void value_through_list(Runtime &rt, AllegrexContext &ctx, u32 make) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x088297A8u, {temporary});
-    u32 value = word(rt, temporary);
-    ctx.gpr[4] = 0x08C9A2F8u;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08C9A2F8u});
-    value = call(rt, ctx, 0x088294D0u, {value});
-    const u32 object = call(rt, ctx, 0x0885EDF8u, {value});
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 made = call(rt, ctx, make, {object});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), made});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
 
 // 0x088345D4(target): the value object at frame +4 (message 0x08C9A2F8) unwrapped, func_0885EDF8 of it, the temporary
 // destroyed, then func_088DA460's float (f12) becomes the value object at frame +0 through func_08A87EEC, which the

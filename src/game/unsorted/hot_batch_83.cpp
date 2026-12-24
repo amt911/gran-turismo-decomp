@@ -52,7 +52,6 @@ inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContex
 inline float fbits(std::uint32_t bits) { return std::bit_cast<float>(bits); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-inline std::int16_t half_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -37,27 +37,12 @@ u32 indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = target;
     return invoke(rt, ctx, target, arguments).v0;
 }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
 // The `ll / sc` retry loop around a decrement: answers the word the way the loop's `a0` sees it (before it).
 u32 release(Runtime &rt, u32 address) {
     const u32 old = word(rt, address);
     put(rt, address, old - 1u);
     return old;
-}
-
-// `trunc.w.s` saturates to the 32-bit range (NaN -> the largest), as the PSP's FPU does; a host cast is undefined there.
-s32 trunc_word(float value) {
-    if (std::isnan(value)) return 0x7FFFFFFF;
-    if (value >= 2147483648.0f) return 0x7FFFFFFF;
-    if (value < -2147483648.0f) return -2147483647 - 1;
-    return static_cast<s32>(value);
-}
-// The GCC idiom for `(float)an_unsigned_int`: halves first when the sign bit is set.
-float unsigned_to_float(u32 value) {
-    if (static_cast<s32>(value) >= 0) return static_cast<float>(static_cast<s32>(value));
-    const float half = static_cast<float>(static_cast<s32>((value >> 1) | (value & 1u)));
-    return half + half;
 }
 
 // 0x08BA61DC (a0 = object, a1 = output): fills a 4-float block on the stack — from the records at +0xC / +0x10

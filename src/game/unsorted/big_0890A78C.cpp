@@ -35,12 +35,6 @@ u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void store_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 min_signed(u32 a, u32 b) {
-    const s32 x = static_cast<s32>(a), y = static_cast<s32>(b);
-    return static_cast<u32>(x < y ? x : y);
-}
 
 // s0-s7 and fp: every epilogue of these functions restores them, and the harness compares them.
 class Saved {

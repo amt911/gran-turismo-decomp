@@ -25,11 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same call with float arguments ($f12 on) and the callee's $f0 kept: the answer's v0 and f0 are both wanted.
-GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                     std::initializer_list<float> floats = {}) {
-    return call_guest(rt, ctx, target, arguments, floats);
-}
 u32 hword(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, value); }
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
@@ -351,15 +346,6 @@ constexpr float kHalf = std::bit_cast<float>(0x3F000000u);
 constexpr float kTenth = std::bit_cast<float>(0x3DCCCCCDu);
 constexpr float kNineteenHundredths = std::bit_cast<float>(0x3D4CCCCDu);
 constexpr float kMinusNineteenHundredths = std::bit_cast<float>(0xBD4CCCCDu);
-
-// `trunc.w.s` + `mfc1`: a plain float -> signed word conversion.
-s32 trunc_signed(float value) { return gt::trunc_word(value); }
-
-// The compiler's float -> unsigned word: `trunc.w.s`; `c.le.s 2^31`; the `sub.s` + `or 0x80000000` fixup.
-u32 trunc_unsigned(float value) {
-    if (value >= kTwoTo31) return static_cast<u32>(gt::trunc_word(value - kTwoTo31)) | 0x80000000u;
-    return static_cast<u32>(gt::trunc_word(value));
-}
 
 
 // func_08B83234 (08B83234, 0x8CC bytes): the sound-system pump. It answers 0 on every exit.

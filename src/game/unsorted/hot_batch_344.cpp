@@ -30,7 +30,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void set_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void set_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
@@ -67,11 +66,6 @@ u32 copy_chunks(Runtime &rt, u32 destination, u32 source, u32 size) {
     u32 first_word = 0u;
     for (u32 offset = 0u; offset < size; offset += 16u) first_word = copy_chunk(rt, destination + offset, source + offset, size - offset < 16u ? size - offset : 16u);
     return first_word;
-}
-// Two bytes, one after the other.
-void copy_pair(Runtime &rt, u32 destination, u32 source) {
-    set_byte(rt, destination, byte_at(rt, source));
-    set_byte(rt, destination + 1u, byte_at(rt, source + 1u));
 }
 
 // 0x08B08B60: the copy of a structure a1 into a0: scalar fields first (bytes +8 / +9 / +0xA / +0x38..+0x3A, words +0 / +4 / +0xC,

@@ -28,7 +28,6 @@ void func_08B0B1F8(Runtime &rt, AllegrexContext &ctx) {
     }
     u32 entry = table + 0x20u;
     for (s32 index = 0; index < signed_of(__builtin_bswap32(word(rt, table + 0xCu))); ++index) {
-        give(ctx, 1u);  // the successful index test, still there when the callee starts
         call(rt, ctx, 0x08B0B1D8u, {entry, remaining});
         entry += 0x10u;
     }

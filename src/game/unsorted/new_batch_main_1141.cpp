@@ -22,14 +22,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// The same call keeping v1: a caller that hands a 64-bit value on reads both words (a promoted double's pair).
-GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result;
-}
-
 // `jal 0x08A5BC20` allocates the block, `build` constructs on it, and the word that goes into the local is the block
 // pointer: the delay slot `addu s0, v0` of the build call runs before it, so it keeps the allocation, not the
 // constructor's v0 (the constructor returns its vtable). 0x08A76AB4 then takes the object and the local's address;

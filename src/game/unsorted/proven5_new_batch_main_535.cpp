@@ -90,24 +90,6 @@ void predicate_pair_compare(Runtime &rt, AllegrexContext &ctx, u32 message, u32 
     release_result(rt, ctx, destination, frame.at(0));
 }
 
-// The accessor predicate: the object's method at +0x5C fills the word at sp (a0 = sp, a1 = object); the word is compared
-// with a0+0x14 (sltu value, limit), the bool built at sp+4 and stored, and 0x08A69D68 releases sp.
-void accessor_less(Runtime &rt, AllegrexContext &ctx, u32 message) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 object = word(rt, ctx.gpr[7]);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 method = word(rt, word(rt, object) + 0x5Cu);
-    call_keep(rt, ctx, method, {frame.at(0), object});
-    const u32 limit = word(rt, self + 0x14u);
-    const u32 value = word(rt, frame.at(0));
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(4), value < limit ? 1u : 0u});
-    if (destination != frame.at(4)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(4))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A69D68u, {frame.at(0)});
-}
-
 // A virtual dispatch through a holder in t0: index = t0[1], offset = t0[0]. An odd index means the offset is a vtable
 // slot (base + index/2 is the object), an even one the function itself. The result is built at sp+4 (int through
 // 0x08A85B1C or float through 0x08A87EEC) and both temporaries are released.

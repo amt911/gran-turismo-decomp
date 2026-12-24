@@ -29,17 +29,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards v0 holds its result (the batch files' convention).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-// The `seb` pseudo-instruction: the low byte of `value`, sign-extended.
-s32 sign8(u32 value) { return static_cast<std::int8_t>(value & 0xFFu); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // The callee-saved registers s0-s7 / fp as they were at entry (the original saves and restores them).
 class SavedRegs {
 public:
@@ -59,32 +48,6 @@ private:
     u32 saved_[8];
     u32 saved_fp_;
 };
-
-// The ll / sc increment of a reference count (single-threaded here): v1 = the address, v0 = 1 (the successful `sc`).
-void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
-}
-// The decrement: leaves a0 = the old value, v1 = the address and v0 = 1 (the `sc`); true when the old value was 1.
-bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-// Releases one use of a counted object: the strong count (+4) goes down; when that was the last use the vtable word at +8 runs
-// with the object, then the weak count (+8) goes down and when that was the last one the word at +0xC runs. A null one does
-// nothing.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    if (!count_down(rt, ctx, object + 4u)) return;
-    (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-    if (!count_down(rt, ctx, object + 8u)) return;
-    (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-}
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x08C21D48 (a0 = self, a1 = argument): splices two counted-pointer sequences. 0x08A6158C(argument) answers the source holder
@@ -168,41 +131,8 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order):
-// what the callee does not take stays as the caller had it.
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call(rt, ctx, target, arguments);
-}
-// The same with the float arguments in f12-f15 as well.
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// A virtual call `object->slot(...)`: v1 = object[0], v0 = vtable[slot], the call, a0 = the object.
-u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // The compiler's division of a byte distance by an element size: (asm `lui 0xCCCC` / `ori 0xCCCD`) a distance >> 2 is a
@@ -214,59 +144,6 @@ constexpr u32 kDivideByThree = 0xAAAAAAABu;
 constexpr u32 kEmptyStringRep = 0x08D75298u;
 // The source location 0x08A5BB7C is called with when an entry's node pointer (entry + 4) is null.
 constexpr u32 kEntryAssert = 0x08CB39CCu;
-
-// The `ll/sc` reference-count steps of shared objects (single-threaded here, the host never preempts inside one):
-// the decrement leaves a0 = the old value, v1 = the word's address and v0 = 1 (the successful sc); true when the
-// old value was 1.
-bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-// Releases one use of a shared object: its use count (+4) goes down; when that was the last use the virtual slot
-// 8 runs, then the weak count (+8) goes down and when that was the last one slot 0xC runs (a0 = the object for
-// both). An empty object (a null control block) is not released.
-void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (!count_down(rt, ctx, object + 4u)) return;
-    call_virtual_at(rt, ctx, object, 8u, {object});
-    if (count_down(rt, ctx, object + 8u)) call_virtual_at(rt, ctx, object, 0xCu, {object});
-}
-// What follows 0x08B34888(owner) when one use is dropped: a count of 0 first unlocks, tells the weak holder (+0x34 /
-// +0x38, virtual slot 0) and runs 0x08B28BE0 / 0x08B64654; otherwise the count steps down and, when it reaches 0, the
-// weak state is taken out (slots 8 and 0 run after the unlock, 0x08B34C1C first when the byte at +0x30 is set).
-void lock_drop_use(Runtime &rt, AllegrexContext &ctx, u32 owner) {
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        call(rt, ctx, 0x08B34B24u, {owner});
-        const u32 holder = word(rt, owner + 0x38u);
-        if (holder != 0u) {
-            call_virtual_at(rt, ctx, holder, 0u, {holder, word(rt, owner + 0x34u)});
-            put(rt, owner + 0x38u, 0u);
-            put(rt, owner + 0x34u, 0u);
-        }
-        call(rt, ctx, 0x08B28BE0u, {owner});
-        call(rt, ctx, 0x08B64654u, {owner});
-        return;
-    }
-    put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) - 1u);
-    u32 dropped_second = 0u;
-    u32 dropped_first = 0u;
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        const u32 weak = word(rt, owner + 0x34u);
-        if (weak != 0u) {
-            dropped_second = word(rt, owner + 0x38u);
-            dropped_first = weak;
-            put(rt, owner + 0x34u, 0u);
-            put(rt, owner + 0x38u, 0u);
-        }
-        if (byte_u(rt, owner + 0x30u) != 0u) call(rt, ctx, 0x08B34C1Cu, {owner});
-    }
-    call(rt, ctx, 0x08B34B24u, {owner});
-    if (dropped_first != 0u) call_virtual_at(rt, ctx, dropped_first, 8u, {dropped_first});
-    if (dropped_second != 0u) call_virtual_at(rt, ctx, dropped_second, 0u, {dropped_second, dropped_first});
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08BBFAAC(vector, position, count, value): the libstdc++ vector<20-byte element>::insert(position, count, value)
@@ -924,20 +801,6 @@ void func_0881FEF4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0x1Cu)});
     release_slot(rt, ctx, frame.at(0x18u), frame.at(0u));
 }
-// The three level slots reset to zero (0x0880FAC takes the slot, the value and a level index 2 / 1 / 0).
-void reset_slots(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    call(rt, ctx, 0x08810FACu, {self, word(rt, self + 0x6Cu), 0u, 0u, 0u, 2u});
-    call(rt, ctx, 0x08810FACu, {self, word(rt, self + 0x68u), 0u, 0u, 0u, 1u});
-    call(rt, ctx, 0x08810FACu, {self, word(rt, self + 0x64u), 0u, 0u, 0u, 0u});
-}
-// The tail both non-early exits share: the shown mode byte (+0xC) becomes the state's mode word's low byte, the shown flag
-// byte (+0xD) the state's flag byte; v0 is the mode word.
-u32 finish(Runtime &rt, u32 self, u32 state) {
-    const u32 mode = word(rt, state + 0x110u);
-    rt.memory().store8(self + 0xCu, static_cast<std::uint8_t>(mode));
-    rt.memory().store8(self + 0xDu, static_cast<std::uint8_t>(rt.memory().load8(state + 0x108u)));
-    return mode;
-}
 
 // --- 0x08815DBC: a0 = the object (its byte at +0xC is the shown mode, +0xD the shown flag, +0x23C / +0x5C / +0x60 / +0x64 /
 // +0x68 / +0x6C / +0x88 the display blocks, +0x20 a running value, +0x26C the last time and +0x270 / +0x274 / +0x278 three
@@ -1201,28 +1064,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 }
 
 // --- 0x08962AC0: the reference counting of the shared-pointer control blocks --------------------------------
-// libstdc++'s counted base: the counter at +4 is the use count, the one at +8 the weak count, and the block's vtable
-// holds the dispose routine at +8 and the destroy routine at +0xC. The asm's ll/sc pair is one increment or one
-// decrement here; both leave v0 = 1 (the successful `sc` answer, the `addiu v0, zero, 1` of the retry loop), which the
-// exit paths below hand back untouched, so both helpers keep ctx.gpr[2] current.
-void add_reference(Runtime &rt, AllegrexContext &ctx, u32 control) {
-    put(rt, control + 4u, word(rt, control + 4u) + 1u);
-    ctx.gpr[2] = 1u;
-}
-// One decrement; when the use count falls from 1 the block's dispose slot runs and the weak count is decremented too,
-// and a weak count falling from 1 runs the destroy slot.
-void release_reference(Runtime &rt, AllegrexContext &ctx, u32 control) {
-    if (control == 0u) return;
-    const u32 uses = word(rt, control + 4u);
-    put(rt, control + 4u, uses - 1u);
-    ctx.gpr[2] = 1u;
-    if (uses != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, control) + 8u), {control});
-    const u32 weaks = word(rt, control + 8u);
-    put(rt, control + 8u, weaks - 1u);
-    ctx.gpr[2] = 1u;
-    if (weaks == 1u) call_indirect(rt, ctx, word(rt, word(rt, control) + 0xCu), {control});
-}
 
 // 0x08962AC0 (out = a0, self = a1, source = a2): assigns the two shared pointers the source pair names to `out`, the
 // pair's first word through func_08BE476C(out + 0x10, self, source[0], 0x80) and the second through the member at
@@ -1413,40 +1254,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call with the argument registers set the way the original's `jal` finds them: afterwards v0 / v1 /
-// f0 are the callee's (a callee that never writes v0 hands the previous one back).
-GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void copy3(Runtime &rt, u32 destination, u32 source) {
-    for (u32 at = 0u; at < 0xCu; at += 4u) put(rt, destination + at, word(rt, source + at));
-}
-
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.
 class SavedRegisters {
@@ -1487,29 +1294,6 @@ private:
     AllegrexContext &ctx_;
     float saved_[12];
 };
-
-// The reference-count word at object + 4 (an `ll`/`sc` pair in the original, one retry loop each; the case runs
-// single-threaded, so one read-modify-write is the same sequence).
-void add_ref(Runtime &rt, u32 object) {
-    const u32 count = word(rt, object + 4u);
-    put(rt, object + 4u, count + 1u);
-}
-// Returns the count as it was before the decrement (the original compares the value the `ll` returned).
-u32 release_ref(Runtime &rt, u32 where) {
-    const u32 count = word(rt, where);
-    put(rt, where, count - 1u);
-    return count;
-}
-// The shared-owner release the original inlines everywhere: the first count reaching zero runs vtable slot +8 with
-// the object, the second one slot +0xC; the table is re-read for the second call.
-void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (release_ref(rt, object + 4u) != 1u) return;
-    u32 table = word(rt, object);
-    call_indirect(rt, ctx, word(rt, table + 8u), {object});
-    if (release_ref(rt, object + 8u) != 1u) return;
-    table = word(rt, object);
-    call_indirect(rt, ctx, word(rt, table + 0xCu), {object});
-}
 
 // 0x088D81C4 (a0 = object): resource-load loop. 0x08B28C44(object + 0x6CC) runs first every round; a nonzero word at
 // object + 0x14 opens the body, and the byte at object + 0x6F8 ends the loop (its value is v0). The body builds the

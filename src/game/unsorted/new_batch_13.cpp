@@ -42,8 +42,6 @@ GuestResult call_keeping(Runtime &rt, AllegrexContext &ctx, u32 target, std::ini
     ctx.fpr[0] = result.f0;
     return result;
 }
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate (the disasm prints the unrelocated half).
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
 // Allegrex `wsbw`: the four bytes of a word reversed (records in this engine are stored big-endian).
 u32 wsbw(u32 value) { return __builtin_bswap32(value); }

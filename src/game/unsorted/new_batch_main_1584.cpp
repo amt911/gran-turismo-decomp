@@ -61,26 +61,6 @@ u32 drop_count(Runtime &rt, AllegrexContext &ctx, u32 address) {
     return before;
 }
 
-// Copies the 60-byte temporary at sp+0x10 .. sp+0x4C to out: 48 bytes in blocks of 16, then 12 bytes from sp+0x40.
-void copy_result(Runtime &rt, u32 sp, u32 out) {
-    u32 src = sp + 0x10u;
-    u32 dst = out;
-    do {
-        put(rt, dst, word(rt, src));
-        put(rt, dst + 4u, word(rt, src + 4u));
-        put(rt, dst + 8u, word(rt, src + 8u));
-        put(rt, dst + 0xCu, word(rt, src + 0xCu));
-        src += 0x10u;
-        dst += 0x10u;
-    } while (src != sp + 0x40u);
-    const u32 w0 = word(rt, src);
-    const u32 w1 = word(rt, src + 4u);
-    const u32 w2 = word(rt, src + 8u);
-    put(rt, dst + 8u, w2);
-    put(rt, dst, w0);
-    put(rt, dst + 4u, w1);
-}
-
 
 
 

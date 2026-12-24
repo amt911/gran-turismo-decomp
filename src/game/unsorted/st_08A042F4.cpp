@@ -132,7 +132,6 @@ void func_08A08D14(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0x100u, 0u);
     put(rt, object + 0x108u, 0u);
     put(rt, object + 0x104u, 0u);
-    give(ctx, 0x08CBC4C0u);
     call(rt, ctx, 0x089FA09Cu, {object + 0x10Cu, object + 0xF4u, object + 0x100u});
 
     put(rt, object + 0x11Cu, 0u);

@@ -76,22 +76,6 @@ void close_record(Runtime &rt, AllegrexContext &ctx, Source record) {
     if (!negative(first_sema)) (void)call_full(rt, ctx, kDeleteSema, {first_sema});
 }
 
-// Closes every complete record, frees the table and deletes the block's semaphore; answers 0.
-void abandon_records(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[3] = kBlock;
-    if (word(rt, kBlock + 0x478u) != 0u) {
-        for (s32 index = 0; index < static_cast<s32>(word(rt, kBlock + 0x47Cu)); ++index) {
-            const u32 record = word(rt, kBlock + 0x478u) + static_cast<u32>(index) * kRecordSize;
-            if (word(rt, record) != 0u) close_record(rt, ctx, [&] { return record; });
-        }
-        ctx.gpr[3] = kBlock;
-        (void)call_full(rt, ctx, 0x08AD85C8u, {word(rt, kBlock + 0x478u)});
-    }
-    const u32 sema = word(rt, kBlock + 0x474u);
-    if (!negative(sema)) (void)call_full(rt, ctx, kDeleteSema, {sema});
-    ctx.gpr[2] = 0u;
-}
-
 void teardown_block(Runtime &rt, AllegrexContext &ctx) {
     put(rt, kBlock + 0x90u, 0u);
     (void)call_full(rt, ctx, 0x08AEBCB8u, {kBlock + 0x64u});

@@ -25,10 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// What the loader leaves in a register whose `lui` was relocated to the high half of `address` (the pair it patches into
-// `lui` / `lw`: the high 16 bits, with the carry of a low half at or above 0x8000 folded in).
-u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
 // Callee-saved registers the originals set (and restore from their frame): restore them on the way out, since the
 // harness compares s0-s7, so the caller's values must come back.
 struct Saved {
@@ -41,20 +37,6 @@ struct Saved {
         ctx.gpr[18] = s2;
     }
 };
-
-// func_XXXXXXXX(this, a1): func_INIT(this, 0x08CF6ED8), frame popped, then func_TAIL(this, a1) as a tail call.
-void init_then_tail(Runtime &rt, AllegrexContext &ctx, u32 init, u32 tail) {
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self;
-        ctx.gpr[16] = argument;
-        (void)call(rt, ctx, init, {self, 0x08CF6ED8u});
-    }
-    tail_call(ctx, tail, {self, argument});
-}
 
 
 // 0x08B03408(dst, a1, source): copies a float3 into the stack's first three slots, appends 1.0f and calls func_08B03170.

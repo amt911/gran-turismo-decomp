@@ -28,14 +28,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same, with `v1` and `f0` too (a callee that never writes `v1` leaves it).
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 // A call whose arguments are floats ($f12...) and whose answer may be in $f0.
 GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                        std::initializer_list<float> floats) {
@@ -46,16 +38,6 @@ GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initi
     return result;
 }
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-// The FPU's division: 0/0 and inf/inf give the PSP's default NaN (0x7FC00000), not the host's.
-float psp_div(float a, float b) {
-    if ((a == 0.0f && b == 0.0f) || (std::isinf(a) && std::isinf(b))) return std::bit_cast<float>(0x7FC00000u);
-    return a / b;
-}
-// The FPU's square root: a negative operand gives the default NaN.
-float psp_sqrt(float a) {
-    if (a < 0.0f) return std::bit_cast<float>(0x7FC00000u);
-    return std::sqrt(a);
-}
 
 // s0-s7 and fp are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {

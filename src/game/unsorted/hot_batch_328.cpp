@@ -24,7 +24,6 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     const unsigned shift = 32u - bits;
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
-std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
 // `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
 constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
     return (value & ~(1u << position)) | ((source & 1u) << position);
@@ -96,22 +95,6 @@ u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
 }
 u32 signed_half(psprecomp::Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
-
-// ll / sc decrement of the word at `address` (nothing else runs here, so the store always succeeds and v0 is 1 afterwards): true when it was 1.
-bool decrement_reaches_zero(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    ctx.gpr[2] = 1u;
-    return old == 1u;
-}
-
-// Drops one use of a shared holder (use count +4, weak count +8): the last use calls the virtual +8, the last weak count the virtual +0xC.
-void release_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 holder) {
-    if (!decrement_reaches_zero(rt, ctx, holder + 4u)) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 8u), {holder});
-    if (!decrement_reaches_zero(rt, ctx, holder + 8u)) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder});
 }
 
 // A guest call with integer arguments (a0-a3, t0-t3) and float ones ($f12, $f13, ...), and a float result in $f0.
@@ -552,30 +535,6 @@ void update_slot_records(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
         ++i;
     }
     ctx.gpr[2] = 4u;
-}
-
-// 0x08BE03BC (a0 = the object): the destructor of an object holding three shared holders (+0x44, +0x10, +8; use count +4, weak count +8). Writes the vtable
-// 0x08CC6850, releases the holder at +0x44, writes the vtable 0x08CC6838, runs 0x08B28DC4(object + 0x18), releases the holder at +0x10 and finally the one at
-// +8, whose last weak-count drop is a tail call of its virtual +0xC made after the frame is gone (v0 = its vtable, $t9 = the target then).
-// Returns true when that tail call is due, with the holder in `tail_holder`.
-bool destroy_holder_object(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 &tail_holder) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    put(rt, self, 0x08CC6850u);
-    const u32 first = word(rt, self + 0x44u);
-    if (first != 0u) release_holder(rt, ctx, first);
-    put(rt, self, 0x08CC6838u);
-    call_set(rt, ctx, 0x08B28DC4u, {self + 0x18u});
-    const u32 second = word(rt, self + 0x10u);
-    if (second != 0u) release_holder(rt, ctx, second);
-    const u32 third = word(rt, self + 8u);
-    if (third == 0u) return false;
-    if (!decrement_reaches_zero(rt, ctx, third + 4u)) return false;
-    call_indirect(rt, ctx, word(rt, word(rt, third) + 8u), {third});
-    if (!decrement_reaches_zero(rt, ctx, third + 8u)) return false;
-    tail_holder = third;
-    return true;
 }
 
 // Appends two command words (a 0x5C or 0x5D command and its 24-bit / 8-bit operand) to the graphics list at the write pointer.

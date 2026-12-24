@@ -189,7 +189,6 @@ void func_088DEDE0(Runtime &rt, AllegrexContext &ctx) {
             put(rt, frame.at(8u), context_word);
             put(rt, frame.at(4u), field_1C);
             put(rt, frame.at(0xCu), 0u);
-            give(ctx, field_1C);
             call(rt, ctx, callback, {index, frame.at(0u), callback});
         }
         if (notify != 0u && word(rt, object + 0x640u) != 0u) {

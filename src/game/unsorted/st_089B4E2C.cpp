@@ -25,13 +25,6 @@ static void release_text_068(Runtime &rt, AllegrexContext &ctx, u32 data, u32 sc
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
-// The object held at `slot`; an empty one is reported to the null check.
-static u32 held_child_068(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 child = word(rt, slot);
-    if (child == 0u) call(rt, ctx, guest::null_object_check, {0x08CA59E4u});
-    return child;
-}
-
 } // namespace
 
 // Sets up `object`: its virtual +0x108 fills a string that is then dropped, +0x38 takes a new weakly held object,

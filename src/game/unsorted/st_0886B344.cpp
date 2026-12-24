@@ -128,9 +128,7 @@ void func_0886CBE8(Runtime &rt, AllegrexContext &ctx) {
         const u32 vtable = word(rt, object);
         const u32 method = word(rt, vtable + 0x28u);
         u32 rest = 0u;
-        give(ctx, vtable);
         if (has_colon) {
-            give(ctx, text + colon);
             rest = text + colon + 1u;
         }
         result = call(rt, ctx, method, {object, out, rest});

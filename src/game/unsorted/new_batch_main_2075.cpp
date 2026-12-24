@@ -60,8 +60,6 @@ constexpr u32 kS0S1 = 0x3u;
 constexpr u32 kS0S1S2 = 0x7u;
 constexpr u32 kS0S2S3 = 0xDu;
 
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // 0x08C7A724: a0 is shifted by -8 and the real body at 0x08C7A730 runs (tail call); v0 is untouched.
 
 // 0x08C7A710 (a0 = object): v0 = *(*(a0) - 0xC) (the virtual-base offset), a0 += v0, tail call 0x08C7A730.

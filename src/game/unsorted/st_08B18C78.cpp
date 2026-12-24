@@ -32,7 +32,6 @@ void func_08B194E0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     if (object != 0u) {
         const u32 table = word(rt, object);
-        give(ctx, table);
         call(rt, ctx, word(rt, table + 0x14u), {out, object, third, fifth});
     } else {
         put(rt, out, 0u);

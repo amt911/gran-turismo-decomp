@@ -59,7 +59,6 @@ GuestResult virtual_call(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
 [[nodiscard]] s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline float fbits(u32 bits) { return std::bit_cast<float>(bits); }
-inline u32 bits_of(float value) { return std::bit_cast<u32>(value); }
 // trunc.w.s: truncation toward zero, saturating outside the signed range like the FPU.
 u32 trunc_word(float value) {
     if (!(value < 2147483648.0f)) return 0x7FFFFFFFu;

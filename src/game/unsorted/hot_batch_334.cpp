@@ -27,15 +27,6 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
-// `trunc.w.s` as the recompiled baseline does it: NaN and +inf give 0x7FFFFFFF, -inf 0x80000000, finite values
-// truncate toward zero and clamp to the int32 range.
-std::uint32_t trunc_to_word(float value) {
-    if (std::isnan(value)) return 0x7FFFFFFFu;
-    const double t = std::trunc(static_cast<double>(value));
-    if (t >= 2147483647.0) return 0x7FFFFFFFu;
-    if (t <= -2147483648.0) return 0x80000000u;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(t));
-}
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
@@ -96,21 +87,6 @@ private:
     u32 fp_;
     float fpr_[12];
 };
-
-// One reference given back on a refcounted handle: the counter at +4 is decremented (`ll`/`sc`, never retried here) and, when
-// it reaches zero, the object is released through its vtable (the virtual at +8, then the second counter at +8 with the virtual
-// at +0xC, the object as a0). A zero handle holds nothing.
-void release_handle(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 handle) {
-    if (handle == 0u) return;
-    u32 counter = word(rt, handle + 0x4u);
-    put(rt, handle + 0x4u, counter - 1u);
-    if (counter != 1u) return;
-    call_set(rt, ctx, word(rt, word(rt, handle) + 0x8u), {handle});
-    counter = word(rt, handle + 0x8u);
-    put(rt, handle + 0x8u, counter - 1u);
-    if (counter != 1u) return;
-    call_set(rt, ctx, word(rt, word(rt, handle) + 0xCu), {handle});
-}
 
 // One 16-byte element assigned over another: its first word through the handle assignment 0x08B957D8, the other three copied.
 void assign_element(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 destination, u32 source) {

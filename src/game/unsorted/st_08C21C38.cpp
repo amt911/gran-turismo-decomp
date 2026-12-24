@@ -72,7 +72,6 @@ void func_08C24530(Runtime &rt, AllegrexContext &ctx) {
     u32 characters = word(rt, self);
     if (index < word(rt, characters - 0xCu)) {
         do {
-            give(ctx, index + characters);
             const s32 character = s8_at(rt, index + characters);
             if (call(rt, ctx, 0x08B79998u, {set, static_cast<u32>(character), count}) == 0u) {
                 give(ctx, index);

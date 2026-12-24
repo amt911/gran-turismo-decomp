@@ -34,77 +34,10 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-// `jalr v0` with the target in v0 (the compiler's pointer-to-member call): v0 holds the target at the call.
-GuestResult call_through(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    return call_full(rt, ctx, target, arguments);
-}
-// `lw v1, (object); lw v0, slot(v1); jalr v0`.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = target;
-    return call_full(rt, ctx, target, arguments);
-}
-
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-
-// C++ pointer to member as the compiler lays it out: `adjust` (bit 0 = virtual, the rest is twice the this-adjustment) and
-// `pointer` (the function, or the vtable offset when virtual). Gives the adjusted object and the function to call.
-void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object, u32 &target) {
-    object = base + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    target = (adjust & 1u) != 0u ? word(rt, word(rt, object) + pointer) : pointer;
-}
 
 // --- a node walk over [first, last) with stride 0x10: each node's first word minus 0xC is an object; unless it is the global
-// sentinel 0x08D75298 (or `sentinel`), 0x08B60804(word - 4, -1) is asked and a non-positive answer runs `action(object, frame)`.
-void walk_nodes(Runtime &rt, AllegrexContext &ctx, u32 sentinel, u32 action) {
-    u32 node = ctx.gpr[4];
-    const u32 last = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    if (node == last) return;
-    do {
-        const u32 value = word(rt, node);
-        ctx.gpr[2] = value;
-        const u32 object = value - 0xCu;
-        if (object != sentinel) {
-            const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu}));
-            if (count <= 0) call(rt, ctx, action, {object, frame.at(0)});
-        }
-        node += 0x10u;
-    } while (node != last);
-}
 
 // --- a freshly allocated 0x24-byte object (allocator 0x08A5BC20, constructor 0x08A80214(object, a1)), with the vtable `vtable`
-// and the two word pairs at a2 / a3 stored at +0x14/+0x18 and +0x1C/+0x20, is put in a frame slot, handed to 0x08A5D414 and
-// 0x08A7C5C8(a0, slot copy) and the copy released with 0x08A5B9EC.
-void new_registered_object(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
-    const u32 holder = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 first_pair = ctx.gpr[6];
-    const u32 second_pair = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 second_low = word(rt, second_pair);
-    const u32 first_low = word(rt, first_pair);
-    const u32 second_high = word(rt, second_pair + 4u);
-    const u32 first_high = word(rt, first_pair + 4u);
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
-    call(rt, ctx, 0x08A80214u, {object, argument});
-    put(rt, object, vtable);
-    put(rt, object + 0x18u, first_high);
-    put(rt, object + 0x14u, first_low);
-    put(rt, object + 0x20u, second_high);
-    put(rt, object + 0x1Cu, second_low);
-    put(rt, frame.at(0), object);
-    call(rt, ctx, 0x08A5D414u, {frame.at(4), frame.at(0)});
-    call(rt, ctx, 0x08A7C5C8u, {holder, frame.at(4)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-}
 
 // --- erase-shaped move: a0 = a vector (end pointer at +4), a1 = the destination iterator, a2 = the source iterator; the
 // elements from a2 to the end are copied down one by one with `copy`, `finish(end, frame)` closes the range, and the end
@@ -132,84 +65,9 @@ void vector_move_down(Runtime &rt, AllegrexContext &ctx, u32 copy, u32 finish) {
 }
 
 // --- two-stage constructor: a0 = this, a1 = a string, a2 = a flag; `base(this, 0, 0)` runs under the first vtable, the second
-// vtable is stored and, when the string matches both keys (0x08CB57E4, 0x08CB57E8 through 0x08B35FD8), 0x08B61B90 parses it into
-// a frame slot and `base(this, slot word, 0)` runs again; the slot is released with 0x08B61BC8.
-void keyed_constructor_a(Runtime &rt, AllegrexContext &ctx, u32 first_vtable, u32 second_vtable, u32 base) {
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] != 0u ? 1u : 0u;
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self + 4u, flag);
-    put(rt, self, first_vtable);
-    put(rt, self + 8u, 0u);
-    call(rt, ctx, base, {self, 0u, 0u});
-    put(rt, self, second_vtable);
-    if (call(rt, ctx, 0x08B35FD8u, {text, 0x08CB57E4u}) == 0u) return;
-    if (call(rt, ctx, 0x08B35FD8u, {text, 0x08CB57E8u}) == 0u) return;
-    call(rt, ctx, 0x08B61B90u, {frame.at(0), text, 0u});
-    call(rt, ctx, base, {self, word(rt, frame.at(0)), 0u});
-    call(rt, ctx, 0x08B61BC8u, {frame.at(0)});
-}
-// The same with the member at +8 built by 0x08B5C230(this, text, flag) and released / refilled around the parse.
-void keyed_constructor_b(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] != 0u ? 1u : 0u;
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self + 4u, flag);
-    put(rt, self, 0x08CDB7C0u);
-    ctx.gpr[2] = 0x08CDB7C0u;
-    const u32 member = call(rt, ctx, 0x08B5C230u, {self, text, flag});
-    put(rt, self + 8u, member);
-    put(rt, self, 0x08CDBA98u);
-    ctx.gpr[2] = 0x08CDBA98u;
-    if (call(rt, ctx, 0x08B35FD8u, {text, 0x08CB57E4u}) == 0u) return;
-    if (call(rt, ctx, 0x08B35FD8u, {text, 0x08CB57E8u}) == 0u) return;
-    call(rt, ctx, 0x08B61BC8u, {self + 8u});
-    call(rt, ctx, 0x08B61B90u, {self + 8u, text, 0u});
-}
 
 // --- the member-call pair: a0 = this, a1 = a result slot, a2 = pointer to a base pointer. The member pointer at this+0x14/+0x18
-// is called on the base, the member pointer at this+0x1C/+0x20 on its result, `parse(sp, result)` turns that into a frame
-// object, the slot is assigned from it when it is not the frame itself, and the frame object is released.
-void member_pair_call(Runtime &rt, AllegrexContext &ctx, u32 parse) {
-    const u32 self = ctx.gpr[4];
-    const u32 slot = ctx.gpr[5];
-    const u32 base_pointer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 adjust = word(rt, self + 0x18u);
-    const u32 base = word(rt, base_pointer);
-    const u32 pointer = word(rt, self + 0x14u);
-    u32 object = 0u;
-    u32 target = 0u;
-    resolve_member(rt, base, adjust, pointer, object, target);
-    const u32 first = call_through(rt, ctx, target, {object, pointer, base, adjust}).v0;
-    resolve_member(rt, first, word(rt, self + 0x20u), word(rt, self + 0x1Cu), object, target);
-    const u32 second = call_through(rt, ctx, target, {object, first}).v0;
-    call(rt, ctx, parse, {frame.at(0), second});
-    if (slot != frame.at(0)) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
 // --- the member call with a constructed argument: a0 = this, a1 = a base pointer holder, a2 = the argument for `construct`;
-// the member pointer at this+0x14/+0x18 is called on the base, the second at +0x24/+0x28 on its result with the
-// argument object built on the frame by `construct(sp, a2)`, which `0x08A5B9EC` releases.
-void member_call_with_argument(Runtime &rt, AllegrexContext &ctx, u32 construct) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 adjust = word(rt, self + 0x18u);
-    const u32 base = word(rt, holder);
-    const u32 pointer = word(rt, self + 0x14u);
-    u32 object = 0u;
-    u32 target = 0u;
-    resolve_member(rt, base, adjust, pointer, object, target);
-    const u32 first = call_through(rt, ctx, target, {object, pointer, base, adjust}).v0;
-    resolve_member(rt, first, word(rt, self + 0x28u), word(rt, self + 0x24u), object, target);
-    call(rt, ctx, construct, {frame.at(0), argument});
-    call_through(rt, ctx, target, {object, frame.at(0)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
 
 // 0x08BBE6F0 (a0 = first node, a1 = last node, stride 0x10): the node walk with action 0x08B93554.
 
@@ -221,22 +79,6 @@ void member_call_with_argument(Runtime &rt, AllegrexContext &ctx, u32 construct)
 // 0x0880C0AC (a0 = this, a1 = pointer to a word): 0x08B344E0(this); the frame pair {vtable 0x0880C838, this} (or {0, 0} when
 // the word is zero) goes to 0x0886924C(this + 0x30, pair); the word is copied to this+0x208 with 0x08A5BAD8 (unless a1 is
 // that very address); 0x08B3457C(this).
-
-// 0x08843680 / 0x08843DF4 (a0 = a result slot): 0x088435A8(frame) fills a handle; a null handle asserts with 0x08C9C7CC;
-// the member at `offset` of 0x08843404(handle) goes through 0x08A85B1C(frame + 4, member); the slot takes the frame copy with
-// 0x08A5BAD8 (unless it is the frame copy) and both frame objects are released.
-void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
-    const u32 slot = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x088435A8u, {frame.at(0)});
-    const u32 handle = word(rt, frame.at(0));
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9C7CCu});
-    const u32 record = call(rt, ctx, 0x08843404u, {handle});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(4), word(rt, record + offset)});
-    if (slot != frame.at(4)) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(4))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
 
 // 0x08C4F268 (a0 = first, a1 = last, a2 = destination; stride 0x10): copies the elements {word at +0 = a byte buffer of
 // word(+4) bytes, bytes +8 and +9, word +0xC}, allocating each destination buffer with 0x08B6461C(size); v0 = the end.
@@ -300,42 +142,9 @@ void func_08C311E0(Runtime &rt, AllegrexContext &ctx) { vector_move_down(rt, ctx
 // 0x08C1CE44 (a0, a1 = two tree headers: root +8, left-most +0xC, right-most +0x10, anchor +4, size +0x14): swaps their
 // contents, fixing the roots' parent links to the other header's anchor; v0 / v1 = the old sizes of a1 / a0.
 
-// 0x08C215DC / 0x08C216A4 (a0 = a descriptor with a value at +8, a1 = a target): the object 0x08A6158C(a1) points at (null
-// asserts with 0x08CB0284) is asked through its vtable slot 0x30; depending on the flag either 0x08A61DD4(a1, +8) runs first
-// and a converted frame string (0x08A85B1C(frame + 4, full_argument)) or 0x08A85B1C(frame, plain_argument) is applied to a1 with
-// 0x08A61584, and the string is released.
-void flag_convert(Runtime &rt, AllegrexContext &ctx, bool full_when_set, u32 full_argument, u32 plain_argument) {
-    const u32 descriptor = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = call(rt, ctx, 0x08A6158Cu, {target});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-    const bool set = call_virtual(rt, ctx, object, 0x30u, {object}).v0 != 0u;
-    if (set == full_when_set) {
-        call(rt, ctx, 0x08A61DD4u, {target, word(rt, descriptor + 8u)});
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(4), full_argument});
-        call(rt, ctx, 0x08A61584u, {target, frame.at(4)});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-    } else {
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0), plain_argument});
-        call(rt, ctx, 0x08A61584u, {target, frame.at(0)});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-    }
-}
-
 // 0x08C3E628 (a0 = a heap of 8-byte {word, float} entries, a1 = hole index, a2 = top index, a3 = pointer to the new entry): the
 // sift-up of a push: while the hole is above the top and the parent's key is not >= the new key, the parent moves down; then the
 // entry is stored in the hole. v0 = the address of the stored entry.
-
-// A shared string's header is 0xC below its text and its use count 4 below: unless it is the shared empty string 0x08D74FD0,
-// 0x08B60804(count, -1) answers whether others still use it and, when none do, 0x08B8542C(header, scratch) frees it.
-void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    ctx.gpr[2] = text;
-    const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
 
 // 0x08850684 (a0 = a result slot): 0x088547C4(frame) fills a handle (null asserts with 0x08C9D3BC); 0x08854678(handle) and
 // 0x088A6C68 give a value that 0x08B2B5E0 maps; 0x088A748C(object, mapped, value) and 0x08A44D9C(frame + 4, mapped, value, 1)

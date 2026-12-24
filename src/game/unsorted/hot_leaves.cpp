@@ -7620,17 +7620,6 @@ constexpr std::uint32_t kVtable9620 = 0x08CD9620u;
 constexpr std::uint32_t kHookFB38 = 0x08CDFB38u;      // the function pointer func_08AD85C8 calls
 constexpr std::uint32_t kFarValue = 0x481907FFu;      // the float func_088D07C0 fills with (156703.98)
 
-// Appends node to a singly linked list (head at list+0, tail at list+4, count at list+8, the node's
-// next at node+`next`).
-void append_node(psprecomp::Runtime &rt, std::uint32_t list, std::uint32_t node, std::uint32_t next) {
-    const std::uint32_t tail = word(rt, list + 0x4u);
-    rt.memory().store32(list + 0x4u, node);
-    if (tail != 0u) rt.memory().store32(tail + next, node);
-    else rt.memory().store32(list, node);
-    rt.memory().store32(node == 0u ? 0u : node + next, 0u);
-    rt.memory().store32(list + 0x8u, word(rt, list + 0x8u) + 1u);
-}
-
 } // namespace
 
 // Forwarders: func_08932730(pair) -> func_08930244(pair[0], pair[1]); func_089F0AFC(this) ->
@@ -8257,22 +8246,6 @@ void base_vtable_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, s
     rt.memory().store32(self, vtable);
     ctx.gpr[2] = vtable;
     tail_call(ctx, next, {self + offset});
-}
-
-// Registers the object on the list at kRegistry73E8 through its link at +0x4 (next, then owner at
-// +0x8), with the key at +0xC and the flag at +0x10, then func_08B1E1C0(this).
-void register_object(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint8_t flag) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t link = self + 0x4u;
-    rt.memory().store32(self, kVtable9370);
-    const std::uint32_t head = word(rt, kRegistry73E8);
-    rt.memory().store32(link + 0x4u, self);
-    rt.memory().store32(link, head);
-    rt.memory().store32(kRegistry73E8, link);
-    rt.memory().store8(self + 0x10u, flag);
-    rt.memory().store32(self + 0xCu, ctx.gpr[5]);
-    ctx.gpr[2] = head;
-    tail_call(ctx, 0x08B1E1C0u, {});
 }
 
 // `target(&field)` twice in a row (start, then the matching step) on the member at +0x4C; returns
@@ -31244,13 +31217,6 @@ constexpr std::uint32_t kEventTable = 0x08CDD244u;  // 24-byte entries: +0x4 wor
 // Stores `value` as a byte at the object (+0x0)'s `offset`.
 void object0_byte(psprecomp::Runtime &rt, std::uint32_t self, std::uint32_t offset, std::uint32_t value) {
     rt.memory().store8(word(rt, self) + offset, value);
-}
-
-// The 384-byte block the object (+0x0) selects with its signed byte +0x8.
-std::uint32_t selected_block(psprecomp::Runtime &rt, std::uint32_t self) {
-    const std::uint32_t object = word(rt, self);
-    const auto index = static_cast<std::int32_t>(static_cast<std::int8_t>(rt.memory().load8(object + 8u)));
-    return object + static_cast<std::uint32_t>(index) * 384u;
 }
 
 } // namespace

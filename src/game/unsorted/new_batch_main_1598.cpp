@@ -48,7 +48,6 @@ GuestResult call_vtable(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offse
     ctx.gpr[3] = target;
     return call_full(rt, ctx, target, arguments);
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 u32 byte_u(Runtime &rt, u32 a) { return rt.memory().load8(a); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }

@@ -81,59 +81,8 @@ private:
 };
 
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::int16_t half_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-
-// The release of a reference-counted body whose data pointer is `data` (body = data - 0xC, `shared` the shared empty body): unless it is the shared one, func_08B60804(data - 4, -1) takes a reference away and an answer <= 0 frees it with
-// `free_function`(body, free_argument).
-inline std::uint32_t release_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t data, std::uint32_t shared, std::uint32_t free_function, std::uint32_t free_argument,
-                                  unsigned body_register) {
-    const std::uint32_t body = data - 0xCu;
-    ctx.gpr[body_register] = body;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[4] = data - 4u;
-    if (body != shared) {
-        const std::uint32_t references = call_keep(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        ctx.gpr[4] = body;
-        ctx.gpr[5] = free_argument;
-        if (signed_of(references) <= 0) (void)call_keep(rt, ctx, free_function, {body, free_argument});
-    }
-    return body;
-}
-
-// The array destruction of an `operator delete[]`-style teardown: `array` is the first element, the element count sits at array[-1] (4 bytes before), each element of `stride` bytes has its vtable slot 0 called with (element) from the last to the first
-// (the loop ends when the word at `slot` equals the element just destroyed, which is the first one), then func_08B61FC0(first - 4) frees the block. s0 = the element, s1 = the cursor, as in the original.
-inline void destroy_elements(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t array, std::uint32_t stride) {
-    const std::uint32_t count = word(rt, array - 4u);
-    ctx.gpr[2] = count;
-    const std::uint32_t end = array + count * stride;
-    std::uint32_t cursor = end - stride;
-    ctx.gpr[16] = end;
-    ctx.gpr[3] = cursor;
-    ctx.gpr[17] = cursor;
-    std::uint32_t element = end;
-    if (array != end) {
-        for (;;) {
-            element = cursor;
-            const std::uint32_t vtable = word(rt, element);
-            const std::uint32_t function = word(rt, vtable);
-            ctx.gpr[16] = element;
-            ctx.gpr[4] = element;
-            ctx.gpr[2] = vtable;
-            ctx.gpr[3] = function;
-            cursor -= stride;
-            ctx.gpr[17] = cursor;
-            (void)call_keep(rt, ctx, function, {element});
-            ctx.gpr[2] = word(rt, slot);
-            ctx.gpr[3] = element - stride;
-            if (word(rt, slot) == element) break;
-        }
-    }
-    ctx.gpr[4] = element - 4u;
-    (void)call_keep(rt, ctx, 0x08B61FC0u, {element - 4u});
-}
 
 // func_0881D450(out): a holder h at sp + 4 = func_0881BD98(sp + 4) (its object o = *h, null: func_08A5BB7C(D_08C98F48) first); r = func_0881B068(o); func_08A5B9EC(sp + 4); a record at sp + 8 = func_088A79AC(sp + 8, 0); with r[0x10] and r[0x14] not both -1 (the pair r[0x10]:r[0x14]):
 // func_088A58A4(sp + 8, -1, r[0x10], r[0x14]) and func_088A599C(sp + 8, r[0xC]); func_08857EE4(sp, sp + 8, 0); unless `out` is sp func_08A5BAD8(out, [sp]); func_08A5B9EC(sp) and func_088A7548(sp + 8). v0 is the last call's.

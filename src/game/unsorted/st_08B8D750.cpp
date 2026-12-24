@@ -23,7 +23,6 @@ void func_08B8D750(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, 0xFFFFFFFFu);
         return;
     }
-    give(ctx, 0u);
     const u32 found = call(rt, ctx, 0x08B8D5D8u, {data + position, end, set, count + set, 0x08B8D5C4u});
     u32 offset = found - data;
     if (found == end && count != 0u) offset = 0xFFFFFFFFu;
@@ -111,7 +110,6 @@ void func_08B8F2B4(Runtime &rt, AllegrexContext &ctx) {
     const u32 held_block = word(rt, frame.at(0xCu));
     put(rt, frame.at(0u), held);
     put(rt, frame.at(4u), held_block);
-    give(ctx, held_block);
     retain_block(rt, ctx, held_block);
     call(rt, ctx, 0x0889E258u, {held, frame.at(0u)});
     release_block(rt, ctx, word(rt, frame.at(4u)));

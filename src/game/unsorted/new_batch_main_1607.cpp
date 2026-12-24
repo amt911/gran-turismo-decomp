@@ -32,11 +32,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// Allegrex `wsbh`: swap the bytes inside each halfword.
-u32 swap_bytes_in_halfwords(u32 value) {
-    return ((value & 0x00FF00FFu) << 8) | ((value >> 8) & 0x00FF00FFu);
-}
-
 // a0 = word(a0 + offset) in the delay slot, then `target` runs; the result is the callee's v0.
 void call_with_member(Runtime &rt, AllegrexContext &ctx, u32 target, u32 offset) {
     const u32 self = ctx.gpr[4];

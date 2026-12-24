@@ -46,33 +46,6 @@ u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 u32 signed_byte(u32 value) { return static_cast<u32>(static_cast<std::int8_t>(value)); }
-u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-
-// A 32-bit load as `lwl`/`lwr` do it: any alignment, little endian.
-u32 load_any(Runtime &rt, u32 address) {
-    return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) | (byte_at(rt, address + 3u) << 24);
-}
-void store_any(Runtime &rt, u32 address, u32 value) {
-    for (u32 i = 0; i < 4u; ++i) put_byte(rt, address + i, value >> (8u * i));
-}
-// The compiler's inline copy: 16 bytes per round (four words loaded, then four stored), `bytes` a multiple of 16.
-void copy_rounds(Runtime &rt, u32 to, u32 from, u32 bytes) {
-    for (u32 done = 0; done < bytes; done += 16u) {
-        u32 w[4];
-        for (u32 i = 0; i < 4u; ++i) w[i] = load_any(rt, from + done + 4u * i);
-        for (u32 i = 0; i < 4u; ++i) store_any(rt, to + done + 4u * i, w[i]);
-    }
-}
-
-// Drops one reference of the string whose data pointer is at `slot_address`; the last one frees the block (free_argument is the original's second argument).
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot_address, u32 free_argument) {
-    const u32 data = word(rt, slot_address);
-    const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
-    const u32 refs = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (!(static_cast<s32>(refs) > 0)) call(rt, ctx, 0x08B8542Cu, {header, free_argument});
-}
 
 // --- 0x088B1F60 (frame 0xC0): a0 = this, a1 = s3, a2 = source block.
 

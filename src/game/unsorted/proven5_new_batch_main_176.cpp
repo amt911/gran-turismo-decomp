@@ -37,20 +37,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same, with the registers the callee leaves behind: `v0`/`v1`/`f0` and `$a1` (caller-saved, but a
-// later call that does not pass `a1` hands the callee whatever the previous one left there).
-GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target,
-                      std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result;
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate (the disasm prints the
-// unrelocated half).
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 
 // Saves the caller's callee-saved registers selected by `mask` (bit n = s_n) and restores them on
 // scope exit.

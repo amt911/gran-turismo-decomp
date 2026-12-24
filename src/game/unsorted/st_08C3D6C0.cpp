@@ -151,10 +151,8 @@ void func_08C3F7A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 buffer = word(rt, object + 4u);
     const u32 field_8 = word(rt, object + 8u);
     put(rt, object, 0x08CD70F8u);
-    give(ctx, 0x08CD70F8u);
     call(rt, ctx, 0x08B8E4D0u, {buffer, field_8, frame.at(0u)});
     const u32 owned = word(rt, object + 4u);
-    give(ctx, owned);
     if (owned != 0u) call(rt, ctx, guest::free, {owned});
     put(rt, object, 0x08CD7118u);
     give(ctx, 0x08CD7118u);

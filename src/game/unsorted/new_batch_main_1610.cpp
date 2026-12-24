@@ -55,19 +55,9 @@ inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     }
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
-inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) {
-    rt.memory().store8(address, static_cast<std::uint8_t>(value));
-}
 inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) {
     rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
-// Allegrex `seb`: the low byte, sign-extended to 32 bits.
-inline std::uint32_t sext8(std::uint32_t value) {
-    const std::uint32_t byte = value & 0xFFu;
-    return (byte & 0x80u) != 0u ? byte | 0xFFFFFF00u : byte;
 }
 // Allegrex `wsbh`: the two bytes of each half swap places.
 inline std::uint32_t swap_half_bytes(std::uint32_t value) {
@@ -109,22 +99,6 @@ void func_08AD9708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // 0x08AC1130 (a0-a2 pass through, a3 = a byte): four zero words at a stack block, then func_08AC1060(a0, a1, a2, block, byte).
 
-// func_X(a0 = source, a1 = output): func_X2(a0, a1) answers in v0, which is stored at a1 (a halfword or a byte); v0 = a0.
-void call_then_store(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, bool halfword) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = out;
-    (void)call_keep(rt, ctx, target, {self, out});
-    if (halfword) {
-        put16(rt, out, ctx.gpr[2]);
-    } else {
-        put8(rt, out, ctx.gpr[2]);
-    }
-    ctx.gpr[2] = self;
-}
 // 0x08AA646C (a0 = source, a1 = output halfword): func_2A243C(a0, a1) answers; the halfword goes to a1; v0 = a0.
 // 0x08AA6538 (a0 = source, a1 = output byte): func_2A24DC(a0, a1) answers; the byte goes to a1; v0 = a0.
 
@@ -150,19 +124,6 @@ void func_08AF75DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08C3FF20u, {base, base + (index << 5), block});
 }
 
-// func_X(a0 = object, a1 = argument): func_Y(object, 0x08CF6ED8) runs, then func_Z(object, argument) is a tail call.
-void call_const_then_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t first_call, std::uint32_t tail) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t other = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = other;
-        ctx.gpr[17] = self;
-        (void)call_set(rt, ctx, first_call, {self, 0x08CF6ED8u});
-    }
-    tail_call(ctx, tail, {self, other});
-}
 // 0x088588AC (a0 = object, a1 = argument): func_08A76AB4(object, 0x08CF6ED8) runs, then func_08858784(object, argument) is a tail call.
 // 0x08974918: func_089D8A60(object, 0x08CF6ED8) runs, then func_0897482C(object, argument) is a tail call.
 // 0x0897DBDC: func_08A76AB4(object, 0x08CF6ED8) runs, then func_0897DAA4(object, argument) is a tail call.

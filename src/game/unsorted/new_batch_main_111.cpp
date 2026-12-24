@@ -41,7 +41,6 @@ u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u16 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-s32 swd(Runtime &rt, u32 address) { return static_cast<s32>(word(rt, address)); }
 
 // s0-s7 and fp are callee-saved: the body sets them where the original does and the entry values come back at the end.
 class SavedRegisters {
@@ -150,31 +149,7 @@ void func_089F88A0(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x089
 void func_089FFE38(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08A10020u, 0x08C0EF40u); }
 
 constexpr u32 kEmptyString = 0x08D74FD0u;
-// The compiler's string release: header = pointer - 0xC (kept in the callee-saved register `header_register`); unless it is the
-// shared empty one, 0x08B60804(pointer - 4, -1) drops a reference and a non-positive answer goes on to 0x08B8542C(header, marker).
-void release_string(Runtime &rt, AllegrexContext &ctx, unsigned header_register, u32 pointer, u32 marker) {
-    const u32 header = pointer - 0xCu;
-    ctx.gpr[header_register] = header;
-    if (header == kEmptyString) return;
-    call_keep(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(ctx.gpr[2]) <= 0) call_keep(rt, ctx, 0x08B8542Cu, {header, marker});
-}
 
-// 0x089DBCE8 (a0 = this): the vtable words 0x08CBC738 (at +0) and 0x08CBC970 (at +0x38) are stored, this + 0x13C and + 0x138 are
-// released (0x08A5B9EC), the counted block at this + 0x134 is freed, then three ranges of two 0xC-byte elements — the range
-// ending at this + 0x134 through 0x08C06684, the ones ending at +0x11C and +0x104 through 0x08BF0BF0 — are destroyed from the last
-// element down (`release(word, word + 4, &marker)`, then 0x08B35254 for the element's first word when it is not null);
-// 0x0896BC0C(this) finishes.
-void destroy_elements(Runtime &rt, AllegrexContext &ctx, u32 last, u32 first, u32 marker, u32 release) {
-    for (u32 element = last;; element -= 0xCu) {
-        ctx.gpr[16] = element;  // s0
-        call_keep(rt, ctx, release, {word(rt, element), word(rt, element + 4u), marker});
-        const u32 held = word(rt, element);
-        ctx.gpr[2] = held;
-        if (held != 0u) call_keep(rt, ctx, 0x08B35254u, {held});
-        if (element == first) break;
-    }
-}
 // 0x08ABEF54 (a0 = this): the vtable word 0x08CD6390 is stored, 0x08ABF6C0(this + 0x144) and 0x08B28DC4(this + 0x11C) run, then
 // sixteen entries (0x10 bytes apart, downwards from this + 0x110 / +0x114 / +0x118): the +0x110 word is cleared whatever happens
 // (the delay slot of the test of the +0x118 word); when the +0x118 word is set and the +0x114 array pointer is not null, the array

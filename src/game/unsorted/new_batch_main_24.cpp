@@ -211,11 +211,6 @@ void func_08B4A198(Runtime &, AllegrexContext &ctx) {
 // result. The early exits keep the asm's v0: 1 for a0 != 1, 0xFFFF for a1 != 0xFFFF.
 
 // ---- 0x08AEF1D0: fixed-point (12-bit fraction) sprite/geometry setup ----
-// s3 = a0 (selector at +0x18, index at +0x1C), s1 = a1 (source values). The two 08AF0E9C lookups scale a1's +4/+8, a
-// table at 0x08CE09D0 picked by 2*+0x24 + +0x1C scales them again, 08AD9860 picks between the two (when it answers 0
-// they are averaged), then a0+0x18 selects which block of state the result is written to.
-s32 mul32(s32 a, s32 b) { return static_cast<s32>(static_cast<u32>(a) * static_cast<u32>(b)); }
-s32 fixed12(s32 a, s32 b) { return mul32(a, b) >> 12; }
 // ---- 0x0886DB78: constructor of a large object (vtable 0x08CBF748, then 0x08CC6850) ----
 // Allocates a 0x338-byte body with 08B62344, initialises its member blocks through the member constructors, zeroes the
 // arrays and small blocks, copies a 14-byte run from 0x08C9F754, and parks the body at this+4. v0 = body + 0x330.

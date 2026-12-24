@@ -43,16 +43,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     }
     return call(rt, ctx, target, arguments);
 }
-// `lw v0, slot(vtable); jalr v0`: the callee starts with v0 = its own address, as the original enters it.
-u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    return call(rt, ctx, target, arguments);
-}
-GuestResult call_virtual_result(Runtime &rt, AllegrexContext &ctx, u32 target,
-                                std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    return call_result(rt, ctx, target, arguments);
-}
 
 // --- the multimap inserts (2 addresses) ----------------------------------------------------------------------
 // a1 = the map (moved to a0), a2 = the holder; `prepare` fills the frame for the map's key, read as the first
@@ -62,33 +52,6 @@ GuestResult call_virtual_result(Runtime &rt, AllegrexContext &ctx, u32 target,
 // destruction's answer on both paths.
 enum class KeyLoad { UnsignedByte, SignedByte };
 
-u32 load_key(Runtime &rt, u32 address, KeyLoad kind) {
-    const u32 value = rt.memory().load8(address);
-    return kind == KeyLoad::SignedByte ? static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))) : value;
-}
-
-void multimap_insert(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 insert, KeyLoad kind) {
-    const u32 map = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 pair = frame.at(0u);
-    const u32 node_slot = frame.at(4u);
-    const u32 key_slot = frame.at(8u);
-    call_set(rt, ctx, prepare, {map, pair});
-    const u32 node = word(rt, holder);
-    const u32 key = load_key(rt, pair, kind);
-    if (node == 0u) {
-        call_set(rt, ctx, insert, {key_slot, key});
-        if (holder != key_slot) call_set(rt, ctx, 0x08A5BAD8u, {holder, word(rt, key_slot)});
-        ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {key_slot});
-        return;
-    }
-    const u32 target = word(rt, word(rt, node) + 0xF4u);  // the jal's delay slot
-    call_set(rt, ctx, insert, {node_slot, key});
-    call(rt, ctx, target, {node, node_slot});  // v0 = insert's answer entering the virtual, as the asm
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {node_slot});
-}
-
 
 // 0x08C328B4 (a0 = holder, a1 = object, a2 = the output holder): func_08A950D0 builds a 0x10-byte record at sp
 // from the holder's word at +8; the object at a1 + 4 (reported through func_08A5BB7C against 0x08CB30B0 when null)
@@ -96,24 +59,6 @@ void multimap_insert(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 insert,
 // word at +8. The output is released when it is not sp, then the record: v0 = that destruction's answer.
 
 // --- a constructor plus two name tests (4 addresses) ---------------------------------------------------------
-// a0 = this, a1 = the boolean the base constructor stores, a2 = a name pointer the base keeps. The vtable is
-// stored at *this, then func_08B35FD8(a1, name) tells the type: the first name miss returns its own answer, the
-// second leaves 0, a match constructs the sub-object at this + 8 (func_08B61BC8 then func_08B61B90). v0 = the
-// last call's answer on every path.
-void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 name = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, base_constructor, {self, name});
-    put(rt, self, vtable);
-    if (call_set(rt, ctx, 0x08B35FD8u, {flag, 0x08CB57E4u}) != 0u) {
-        if (call_set(rt, ctx, 0x08B35FD8u, {flag, 0x08CB57E8u}) != 0u) {
-            call_set(rt, ctx, 0x08B61BC8u, {self + 8u});
-            ctx.gpr[2] = call_set(rt, ctx, 0x08B61B90u, {self + 8u, flag, 0u});
-        }
-    }
-}
 
 
 // 0x0885FCA4 (a0 = a holder): the object at the holder's word + 0x5AC is created by func_088D6AD0; a loop of at
@@ -184,36 +129,6 @@ void func_08A3FD58(Runtime &rt, AllegrexContext &ctx) {
 // 64-bit number in `order`; func_08A97A6C(sp, bool) builds a bool value object that func_08A5BAD8 copies into
 // a1 unless it already is the frame address, and func_08A5B9EC releases it.
 enum class PairOrder { UnsignedLess, UnsignedGreater, SignedLess, SignedGreater };
-
-void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 slot, PairOrder order) {
-    const u32 pair = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder_ref = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 low = word(rt, pair + 0x18u);
-    const u32 high = word(rt, pair + 0x1Cu);
-    const u32 object = word(rt, holder_ref);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {assert_text});
-    const GuestResult loaded = call_virtual_result(rt, ctx, word(rt, word(rt, object) + slot), {object});
-    bool less = false;
-    switch (order) {
-    case PairOrder::UnsignedLess:
-        less = loaded.v1 < high || (loaded.v1 == high && loaded.v0 < low);
-        break;
-    case PairOrder::UnsignedGreater:
-        less = high < loaded.v1 || (loaded.v1 == high && low < loaded.v0);
-        break;
-    case PairOrder::SignedLess:
-        less = static_cast<s32>(loaded.v1) < static_cast<s32>(high) || (loaded.v1 == high && loaded.v0 < low);
-        break;
-    case PairOrder::SignedGreater:
-        less = static_cast<s32>(high) < static_cast<s32>(loaded.v1) || (loaded.v1 == high && low < loaded.v0);
-        break;
-    }
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), less ? 1u : 0u, loaded.v0});
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 
 // 0x08A840F4 (a0 = the counted value's low word at +0x18 / high word at +0x1C, a1 = destination, a3 = holder

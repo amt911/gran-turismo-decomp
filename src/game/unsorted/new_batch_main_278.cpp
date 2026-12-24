@@ -1304,7 +1304,6 @@ u32 call_through(Runtime &rt, AllegrexContext &ctx, u32 v0_before, u32 target, s
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
 // The release of a string cell `data` (data - 0xC is the cell, the shared empty one being 0x08D74FD0): the count at
@@ -1542,7 +1541,6 @@ GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initi
     ctx.fpr[0] = result.f0;
     return result;
 }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
 // ---------------------------------------------------------------------------------------------------
 // 0x089F3D20 (a0 = object): stores the two vtables (at +0 and +0x38), destroys the eight temporaries at
@@ -1551,43 +1549,6 @@ void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address,
 // rest go to 0x08B8542C with a scratch byte of the frame (sp+7 down to sp+0). v0 = 0x089E2430's result.
 
 // ---------------------------------------------------------------------------------------------------
-// The red-black tree of 0x08C34ABC. A node holds the children at +8 (left) and +0xC (right), the string
-// at +0x10 and the secondary key (an unsigned word) at +0x14; the string's length sits at -0xC of the
-// string pointer, as the stdio/container code of this binary keeps it. The tree object holds the root
-// at +8 and the leftmost node at +0xC.
-//
-// The string comparison only runs when the secondary keys are equal, and compares the shorter of the two
-// strings through 0x08B36170; when that answers 0 the length difference decides. Both lengths travel
-// through sp+0 and sp+4 exactly as the asm selects between them (movn in the first test, movz in the
-// second), so the two slots are written and read back.
-bool key_string_less(Runtime &rt, AllegrexContext &ctx, u32 frame_base, u32 key, u32 node) {
-    const u32 key_string = word(rt, key);
-    const u32 key_length = word(rt, key_string - 0xCu);
-    put(rt, frame_base + 4u, key_length);
-    const u32 node_string = word(rt, node + 0x10u);
-    const u32 node_length = word(rt, node_string - 0xCu);
-    put(rt, frame_base, node_length);
-    const u32 shortest = node_length < key_length ? word(rt, frame_base) : word(rt, frame_base + 4u);
-    const s32 compared = static_cast<s32>(call(rt, ctx, 0x08B36170u, {key_string, node_string, shortest}));
-    const s32 difference = compared != 0 ? compared : static_cast<s32>(key_length - node_length);
-    return difference < 0;
-}
-// The second test, after the descent: node < key, the string compared the other way round.
-bool node_below_key(Runtime &rt, AllegrexContext &ctx, u32 frame_base, u32 node, u32 key, u32 key_secondary) {
-    const u32 node_secondary = word(rt, node + 0x14u);
-    if (node_secondary < key_secondary) return true;
-    if (key_secondary < node_secondary) return false;
-    const u32 node_string = word(rt, node + 0x10u);
-    const u32 node_length = word(rt, node_string - 0xCu);
-    put(rt, frame_base, node_length);
-    const u32 key_string = word(rt, key);
-    const u32 key_length = word(rt, key_string - 0xCu);
-    put(rt, frame_base + 4u, key_length);
-    const u32 shortest = key_length < node_length ? word(rt, frame_base + 4u) : word(rt, frame_base);
-    const s32 compared = static_cast<s32>(call(rt, ctx, 0x08B36170u, {node_string, key_string, shortest}));
-    const s32 difference = compared != 0 ? compared : static_cast<s32>(node_length - key_length);
-    return difference < 0;
-}
 
 // ---------------------------------------------------------------------------------------------------
 // 0x088AC6DC (a0 = self, a1 = other, f0 ignored): 1 when the segment from self to other crosses the ring

@@ -179,40 +179,6 @@ void func_08C178B0(Runtime &rt, AllegrexContext &ctx) {
 struct BoxExtents {
     float hi_x, lo_x, hi_z, lo_z;
 };
-float larger(float a, float b) { return a < b ? b : a; }
-float smaller(float a, float b) { return a < b ? a : b; }
-BoxExtents box_extents(Runtime &rt, u32 base, float origin_x, float origin_z) {
-    const float m38 = -float_at(rt, base + 0x38u);
-    const float m24 = float_at(rt, base + 0x24u);
-    const float m0c = float_at(rt, base + 0x0Cu);
-    const float m2c = float_at(rt, base + 0x2Cu);
-    const float m18 = float_at(rt, base + 0x18u);
-    const float m30 = -float_at(rt, base + 0x30u);
-    const float m14 = float_at(rt, base + 0x14u);
-    const float m20 = float_at(rt, base + 0x20u);
-    const float p24_0c = psp_mul(m24, m0c);
-    const float p18_38 = psp_mul(m18, m38);
-    const float p2c_18 = psp_mul(m2c, m18);
-    const float sum_b = p24_0c + p18_38;
-    const float sum_a = p24_0c + p2c_18;
-    const float p14_30 = psp_mul(m14, m30);
-    const float p0c_30 = psp_mul(m0c, m30);
-    const float p2c_20 = psp_mul(m2c, m20);
-    const float p24_14 = psp_mul(m24, m14);
-    const float p20_38 = psp_mul(m20, m38);
-    const float sum_h = p2c_20 + p14_30;
-    const float sum_d = p2c_18 + p0c_30;
-    const float sum_e = p24_14 + p20_38;
-    const float sum_c = p18_38 + p0c_30;
-    const float sum_g = p20_38 + p14_30;
-    const float sum_f = p24_14 + p2c_20;
-    BoxExtents out;
-    out.hi_x = larger(larger(sum_a, sum_b), larger(sum_c, sum_d)) + origin_x;
-    out.lo_x = smaller(smaller(sum_a, sum_b), smaller(sum_c, sum_d)) + origin_x;
-    out.hi_z = larger(larger(sum_f, sum_e), larger(sum_g, sum_h)) + origin_z;
-    out.lo_z = smaller(smaller(sum_f, sum_e), smaller(sum_g, sum_h)) + origin_z;
-    return out;
-}
 
 // ---- 0x0894C460: builds the output record (+0xCC.. timings, +0xC / +0x6C float tables, +0xD0, +0xDC, +0xE0) from the input ---------
 float cvt(s32 value) { return static_cast<float>(value); }

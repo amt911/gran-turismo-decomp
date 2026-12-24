@@ -178,7 +178,6 @@ void func_08AC391C(Runtime &rt, AllegrexContext &ctx) {
             put(rt, self + 0xCA0u, 0u);
             put(rt, self + 0xCA4u, 0u);
         }
-        give(ctx, known);  // 0x08AC30B4 may hand v0 back untouched
         cursor = call(rt, ctx, 0x08AC30B4u, {self, 0u});
     }
     put(rt, self + 0xC98u, cursor);

@@ -43,19 +43,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
 // A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`.
 inline u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
     ctx.gpr[3] = word(rt, object);
@@ -63,11 +50,6 @@ inline u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 sl
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-inline u32 bswap32(u32 value) { return __builtin_bswap32(value); }
-// The `sra n; mult magic` count of 12-byte elements from a byte distance.
-inline u32 elements12(u32 distance) { return static_cast<u32>(signed_of(distance) >> 2) * 0xAAAAAAABu; }
 
 // The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
 constexpr u32 kAssign = 0x08A5BAD8u;
@@ -132,77 +114,6 @@ constexpr u32 kValueText = 0x08CB39CCu;
 // destroyed.
 
 // --- func_08C60DE8 / func_08C61010 ---
-// 0x08C60DE8 and 0x08C61010 (a0-a3, t0, t1): the libstdc++ locale pair step — byte-identical bodies except the
-// `lw t2` offset (0x8 / 0x10 that tell which of the facet's two lookups answers). The facet found by func_08B5C2B0 in
-// the table at a3 + 0x6C (func_08B5A9FC when out of range or empty) gives t2; func_08C5FBAC(a0, {a1 pair}, {a2 pair},
-// a3, t0, t1, t2) answers a pair (v0, v1). When v0 is set and v1 is -1 the left side is asked for a character: the
-// byte at its current position (+8 below +0xC) or the object's virtual slot 0x24; -1 turns it into the end state
-// (v0 = 0, v1 = -1). Then, with the right side's first word clear or its state -1, the same read for the right side
-// (slot 0x24 through +0). Finally, when both sides are at their end or both are not, the flag word t0 points to gets
-// bit 2, and (v0, v1) is returned.
-void read_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const GuestFrame &frame, u32 facet_offset) {
-    const u32 a = ctx.gpr[4];
-    const u32 c = ctx.gpr[7];
-    const u32 d = ctx.gpr[8];
-    const u32 e = ctx.gpr[9];
-    put(rt, frame.at(0x30u), d);
-    const u32 left_first = word(rt, ctx.gpr[5]);
-    const u32 left_second = word(rt, ctx.gpr[5] + 4u);
-    const u32 right_first = word(rt, ctx.gpr[6]);
-    const u32 right_second = word(rt, ctx.gpr[6] + 4u);
-    const u32 index = call_set(rt, ctx, 0x08B5C2B0u, {0x08D77478u});
-    const u32 table = word(rt, c + 0x6Cu);
-    u32 extra = 0u;
-    if (!(index < word(rt, table + 8u))) {
-        call_set(rt, ctx, 0x08B5A9FCu, {});
-    } else {
-        const u32 entry = word(rt, word(rt, table + 4u) + index * 4u);
-        if (entry == 0u) {
-            call_set(rt, ctx, 0x08B5A9FCu, {});
-        } else {
-            extra = word(rt, word(rt, entry + 8u) + facet_offset);
-        }
-    }
-    put(rt, frame.at(0x14u), left_second);
-    put(rt, frame.at(0x10u), left_first);
-    put(rt, frame.at(0xCu), right_second);
-    put(rt, frame.at(8u), right_first);
-    const GuestResult result = call_keep(rt, ctx, 0x08C5FBACu, {a, frame.at(0x10u), frame.at(8u), c, d, e, extra});
-    u32 ret_first = result.v0;
-    u32 ret_second = result.v1;
-    put(rt, frame.at(0x20u), result.v0);
-    put(rt, frame.at(0x24u), result.v1);
-    put(rt, frame.at(0x10u), result.v0);
-    put(rt, frame.at(0x14u), result.v1);
-    const auto read = [&](u32 state) -> u32 {
-        // `sgetc` of the streambuf at `state`: the current byte, else its slot 0x24.
-        if (word(rt, state + 8u) < word(rt, state + 0xCu)) return byte_u(rt, word(rt, state + 8u));
-        return call_indirect(rt, ctx, word(rt, word(rt, state) + 0x24u), {state});
-    };
-    u32 left_char = 0xFFFFFFFFu;
-    if (result.v0 != 0u) {
-        left_char = result.v1;
-        if (result.v1 == 0xFFFFFFFFu) {
-            left_char = read(result.v0);
-            ret_second = left_char;
-            if (left_char == 0xFFFFFFFFu) {
-                ret_first = 0u;
-                ret_second = 0xFFFFFFFFu;
-            }
-        }
-    }
-    u32 right_state = right_second;
-    if (right_first == 0u) {
-        right_state = 0xFFFFFFFFu;
-    } else if (right_state == 0xFFFFFFFFu) {
-        right_state = read(right_first);
-    }
-    const bool right_at_end = right_state == 0xFFFFFFFFu;
-    const bool left_at_end = left_char == 0xFFFFFFFFu;
-    if (left_at_end == right_at_end) put(rt, word(rt, frame.at(0x30u)), word(rt, word(rt, frame.at(0x30u))) | 2u);
-    ctx.gpr[2] = ret_first;
-    ctx.gpr[3] = ret_second;
-}
 // --- func_0890265C ---
 // 0x0890265C (a0 = an animation record, a1 = a key, a2 = a cursor struct {index +0, +4}): the cursor's +4 index, when
 // it is positive, selects the frame range: through the table at +0x90 and its pairs of signed halfwords at +8 / +0xA

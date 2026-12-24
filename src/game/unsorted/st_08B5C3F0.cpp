@@ -221,12 +221,10 @@ void func_08B6197C(Runtime &rt, AllegrexContext &ctx) {
     const u32 error = call(rt, ctx, 0x08B77D40u);
     put(rt, error, 0u);
     while (call(rt, ctx, 0x08B61974u, {state}) != 0u) {
-        give(ctx, state);
         if (word(rt, call(rt, ctx, 0x08B77D40u)) != 4u) {
             give(ctx, 0u);
             return;
         }
-        give(ctx, 0u);
     }
     put(rt, state, value);
     put8(rt, state + 4u, 0u);

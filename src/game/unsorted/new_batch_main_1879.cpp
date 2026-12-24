@@ -46,13 +46,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-inline u32 load8(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store8(address, static_cast<std::uint8_t>(value));
-}
-inline s32 signed_half_at(Runtime &rt, u32 address) {
-    return static_cast<std::int16_t>(rt.memory().load16(address));
-}
 
 // `lw v0, slot(vtable); jalr v0` (or the call through a word already loaded): v0 = the target when it starts, v0 / v1 /
 // f0 as the callee leaves them.
@@ -196,91 +189,6 @@ void insert_shared_values(Runtime &rt, AllegrexContext &ctx, const InsertCallees
 // The entry table the lookup searches (0x08D40A3C); each entry is 0x38 bytes.
 constexpr u32 kEntryTable = 0x08D40A3Cu;
 constexpr u32 kEntryStride = 0x38u;
-
-u32 entry_at(Runtime &rt, u32 index) { return word(rt, kEntryTable) + index * kEntryStride; }
-bool entry_used(Runtime &rt, u32 entry) { return (load8(rt, entry + 4u) & 1u) != 0u; }
-
-// kind 0 (`descending` false) / kind 1 (`descending` true): the table's maximum by (key, +0xC) among the entries in
-// [begin, end) whose group matches and whose key passes the kind's test. Fewer than `wanted` group matches fall back.
-u32 select_entry(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 begin, u32 end, u32 key, u32 group, u32 wanted,
-                 bool descending) {
-    u32 best = 0xFFFFFFFFu;
-    s32 best_key = -1;
-    u32 best_order = 0xFFFFFFFFu;
-    u32 matched = 0u;
-    if (!(static_cast<s32>(end) < static_cast<s32>(begin))) {
-        u32 index = begin;
-        u32 entry = entry_at(rt, begin);
-        for (;;) {
-            if (entry_used(rt, entry) && word(rt, entry + 8u) == group) {
-                const s32 entry_key = signed_half_at(rt, entry + 6u);
-                const bool passes = descending ? entry_key > static_cast<s32>(key) : entry_key >= static_cast<s32>(key);
-                if (passes) {
-                    const u32 order = word(rt, entry + 0xCu);
-                    if (static_cast<s32>(best) < 0 || entry_key > best_key ||
-                        (entry_key == best_key && !(static_cast<s32>(order) < static_cast<s32>(best_order)))) {
-                        best = word(rt, entry);
-                        best_key = entry_key;
-                        best_order = order;
-                    }
-                }
-                ++matched;
-            }
-            ++index;
-            if (static_cast<s32>(end) < static_cast<s32>(index)) break;
-            entry += kEntryStride;
-        }
-    }
-    if (matched < wanted) return call(rt, ctx, 0x08AE9798u, {pair, key});
-    return best;
-}
-
-// kind 2: the entry at (0x08AD9E2C() % matches) of the group matches whose key is at least `key`.
-u32 select_remainder(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 begin, u32 end, u32 key, u32 group, u32 wanted) {
-    u32 count = 0u;
-    u32 matches = 0u;
-    {
-        u32 index = begin;
-        u32 entry = entry_at(rt, begin);
-        for (;;) {
-            const bool used = entry_used(rt, entry);
-            const u32 next = index + 1u;
-            const bool done = static_cast<s32>(end) < static_cast<s32>(next);
-            if (used && word(rt, entry + 8u) == group) {
-                ++count;
-                if (signed_half_at(rt, entry + 6u) >= static_cast<s32>(key)) ++matches;
-            }
-            index = next;
-            if (done) break;
-            entry += kEntryStride;
-        }
-    }
-    if (count < wanted) return call(rt, ctx, 0x08AE9798u, {pair, key});
-    if (matches == 0u) return 0xFFFFFFFFu;
-    const u32 remainder = static_cast<u32>(static_cast<s32>(call(rt, ctx, 0x08AD9E2Cu, {})) % static_cast<s32>(matches));
-    u32 seen = 0u;
-    {
-        u32 index = begin;
-        u32 entry = entry_at(rt, begin);
-        for (;;) {
-            const bool used = entry_used(rt, entry);
-            const u32 next = index + 1u;
-            const bool done = static_cast<s32>(end) < static_cast<s32>(next);
-            if (used && word(rt, entry + 8u) == group &&
-                signed_half_at(rt, entry + 6u) >= static_cast<s32>(key)) {
-                if (remainder == seen) return word(rt, entry);
-                ++seen;
-            }
-            index = next;
-            if (done) break;
-            entry += kEntryStride;
-        }
-    }
-    if ((word(rt, 0x08CDFB3Cu) & 1u) == 0u) return 0xFFFFFFFFu;
-    call(rt, ctx, 0x08AD83B8u,
-         {word(rt, 0x08CDFB40u), 0x08C91AB4u, 0x1BFu, 0x08C91B00u, count, matches, remainder});
-    return 0xFFFFFFFFu;
-}
 
 } // namespace
 

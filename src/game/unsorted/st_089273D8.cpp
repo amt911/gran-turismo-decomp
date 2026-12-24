@@ -36,7 +36,6 @@ void func_08927EAC(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = argument(ctx, 1);
     GuestFrame frame(ctx, 0x10u);
     const u32 key = word(rt, object + 0x1FB0u);
-    give(ctx, key);
     const u32 found = call(rt, ctx, 0x088DF13Cu, {target, key});
     give(ctx, word(rt, found + 0x54u) != 0u ? 1u : 0u);
 }

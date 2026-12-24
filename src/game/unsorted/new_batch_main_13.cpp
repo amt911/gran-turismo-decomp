@@ -38,10 +38,8 @@ using s32 = std::int32_t;
 
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 inline u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<uint8_t>(value)); }
 inline u32 sign_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<int8_t>(value))); }
-inline s32 sign_half(u32 value) { return static_cast<s32>(static_cast<int16_t>(value)); }
 
 inline void take(AllegrexContext &ctx, const GuestResult &result) {
     ctx.gpr[2] = result.v0;
@@ -57,10 +55,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
 inline u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same when the caller needs v1 / f0 as well.
-inline GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, address, arguments, {});
-}
 // A call with the argument registers the original sets before the `jal` (a0-a3, t0-t3 in order).
 inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
     unsigned reg = 4u;
@@ -68,19 +62,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
         if (reg <= 11u) ctx.gpr[reg++] = argument;
     }
     return call_keep(rt, ctx, address, arguments);
-}
-// The same for a callee that also takes floats in $f12-$f15.
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : floats) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, floats);
 }
 // `lw v0, slot(vtable); jalr v0`: the callee starts with v0 = its own address, which one that never writes v0
 // returns — the caller then sees the target, as the original's caller does.
@@ -92,11 +73,6 @@ inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 // left as the previous code set it, so a callee that never writes v0 hands that value on.
 inline GuestResult call_indirect_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
     return call_keep(rt, ctx, target, arguments, {});
-}
-// MIPS `ins rd, rs, pos, size`.
-inline u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
 }
 
 // --- the map insert (14 addresses) ---------------------------------------------------------------------------
@@ -162,113 +138,11 @@ void map_erase(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 erase) {
 // --- a map insert keyed by a value read from the frame (5 addresses) -----------------------------------------
 enum class KeyLoad { UnsignedHalf, UnsignedByte, SignedHalf, SignedByte };
 
-u32 load_key(Runtime &rt, u32 address, KeyLoad kind) {
-    switch (kind) {
-    case KeyLoad::UnsignedHalf: return half_at(rt, address);
-    case KeyLoad::UnsignedByte: return byte_at(rt, address);
-    case KeyLoad::SignedHalf: return static_cast<u32>(sign_half(half_at(rt, address)));
-    case KeyLoad::SignedByte: return sign_byte(byte_at(rt, address));
-    }
-    return 0u;
-}
-
-// a1 = the map (moved to a0), a2 = the holder; `prepare` fills the frame for the map, and the key is the first
-// halfword/byte of it. With no node, `insert` adds the key with the temporary at sp+8 as its a0, the holder is
-// released when it is not that temporary, and the temporary is destroyed. With a node, `insert` works on sp+4, the
-// node's virtual at vtable + 0xF4 (a0 = node, a1 = sp+4) runs, and the temporary at sp+4 is destroyed.
-void multimap_insert(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 insert, KeyLoad kind) {
-    const u32 map = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 pair = frame.at(0u);
-    const u32 node_slot = frame.at(4u);
-    const u32 key_slot = frame.at(8u);
-    call_set(rt, ctx, prepare, {map, pair});
-    const u32 node = word(rt, holder);
-    const u32 key = load_key(rt, pair, kind);
-    if (node == 0u) {
-        call_set(rt, ctx, insert, {key_slot, key});
-        if (holder != key_slot) call_set(rt, ctx, 0x08A5BAD8u, {holder, word(rt, key_slot)});
-        ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {key_slot});
-        return;
-    }
-    const u32 target = word(rt, word(rt, node) + 0xF4u);
-    call_set(rt, ctx, insert, {node_slot, key});
-    call_indirect_keep(rt, ctx, target, {node, node_slot});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {node_slot});
-}
-
 // --- the member-pointer dispatch (5 addresses) ---------------------------------------------------------------
-// a1 holds two (offset, function) pairs: the packed word at +0x18 resp. +0x20 has bit 0 set when the call is
-// indirect, and its upper bits are an offset added to a2 (first) / to the first result (second). The target is the
-// word at +0x14 resp. +0x1C, or the virtual at that word of the adjusted object. The last call takes a0 = a0 and
-// a1 = the second result; v0 = a0 (the original's s1) however the calls went.
-void dispatch_pair(Runtime &rt, AllegrexContext &ctx, u32 last_call) {
-    const u32 result_holder = ctx.gpr[4];
-    const u32 pairs = ctx.gpr[5];
-    const u32 base = ctx.gpr[6];
-    const u32 first_offset = word(rt, pairs + 0x18u);
-    const u32 first_object = base + static_cast<u32>(signed_of(first_offset) >> 1);
-    const u32 first_function = word(rt, pairs + 0x14u);
-    const u32 first_target = (first_offset & 1u) != 0u ? word(rt, word(rt, first_object) + first_function) : first_function;
-    ctx.gpr[2] = first_target;  // both paths leave the target in v0 before the jalr
-    const u32 first_result = call_indirect_keep(rt, ctx, first_target, {first_object}).v0;
-    const u32 second_offset = word(rt, pairs + 0x20u);
-    const u32 second_object = first_result + static_cast<u32>(signed_of(second_offset) >> 1);
-    const u32 second_function = word(rt, pairs + 0x1Cu);
-    const u32 second_target = (second_offset & 1u) != 0u ? word(rt, word(rt, second_object) + second_function) : second_function;
-    ctx.gpr[2] = second_target;
-    const u32 second_result = call_indirect_keep(rt, ctx, second_target, {second_object}).v0;
-    call_set(rt, ctx, last_call, {result_holder, second_result});
-    ctx.gpr[2] = result_holder;
-}
 
 // --- reset the global list at 0x08D75F5C (4 addresses) -------------------------------------------------------
-// Destroy every node from the list tail back to the head (the destructor 0x08BB1534 takes the word before each
-// node), then rebuild the list around the table 0x08D75F68 with zeroed counters (0x08BB1324 / 0x08BB1304) and free
-// the head (0x08B35254) when it is not null. v0 = the last call's answer.
-void reset_global_list(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kList = 0x08D75F5Cu;
-    GuestFrame frame(ctx, 0x20u);
-    u32 node = word(rt, kList + 4u);
-    const u32 head = word(rt, kList);
-    while (node != head) {
-        call_set(rt, ctx, 0x08BB1534u, {word(rt, node - 4u)});
-        node -= 4u;
-    }
-    const u32 body = kList;
-    call_set(rt, ctx, 0x08BB1324u, {body, ctx.gpr[5], word(rt, body + 4u)});
-    put(rt, body + 0xCu, 0x08D75F68u);
-    put(rt, body + 0x10u, 0u);
-    put(rt, body + 0x1Cu, 0u);
-    put(rt, body + 0x20u, 0u);
-    put(rt, body + 0x24u, 0u);
-    put(rt, body + 0x14u, 0u);
-    call_set(rt, ctx, 0x08BB1304u, {word(rt, kList), word(rt, body + 4u), frame.at(0u)});
-    const u32 first = word(rt, kList);
-    if (first != 0u) call_set(rt, ctx, 0x08B35254u, {first});
-}
 
 // --- two stack-built pieces handed to a setter (2 addresses) -------------------------------------------------
-// a0 = the output holder. `first(a0 = sp)` and func_08A3F848(a0 = sp+4) build two handles (each checked against an
-// "empty" string), then func_08B2171C copies what the second holds (+0x14) from the first (+0x1C), the output is
-// released when it is not sp+4, and both temporaries are destroyed. v0 = the last destruction's answer.
-void pair_apply(Runtime &rt, AllegrexContext &ctx, u32 first, u32 first_assert) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 source = frame.at(0u);
-    const u32 target = frame.at(4u);
-    call_set(rt, ctx, first, {source, ctx.gpr[5]});
-    call_set(rt, ctx, 0x08A3F848u, {target, ctx.gpr[5]});
-    const u32 first_value = word(rt, source);
-    if (first_value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {first_assert});
-    const u32 second_value = word(rt, target);
-    if (second_value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADA5Cu});
-    call_set(rt, ctx, 0x08B2171Cu, {second_value + 0x14u, first_value + 0x1Cu});
-    if (out != target) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, target)});
-    call_set(rt, ctx, 0x08A5B9ECu, {target});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {source});
-}
 
 // --- assign into a string object (2 addresses) ---------------------------------------------------------------
 // a0 = the string object, a1 = a value passed through, a2 = an offset added to the object's data pointer. The
@@ -295,53 +169,8 @@ void string_assign(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32 marker
 }
 
 // --- a constructor plus two name tests (4 addresses) ---------------------------------------------------------
-// a0 = this, a1 = the boolean the base constructor stores, a2 = a name pointer the base keeps. The vtable is
-// stored at *this, then func_08B35FD8(a1, name) tells the type: the first name miss returns its own answer, the
-// second leaves 0, a match constructs the sub-object at this + 8 (func_08B61BC8 then func_08B61B90). v0 = the
-// last call's answer on every path.
-void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    const u32 name = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, base_constructor, {self, name});
-    put(rt, self, vtable);
-    if (call_set(rt, ctx, 0x08B35FD8u, {flag, 0x08CB57E4u}) != 0u) {
-        if (call_set(rt, ctx, 0x08B35FD8u, {flag, 0x08CB57E8u}) != 0u) {
-            call_set(rt, ctx, 0x08B61BC8u, {self + 8u});
-            ctx.gpr[2] = call_set(rt, ctx, 0x08B61B90u, {self + 8u, flag, 0u});
-        }
-    }
-}
 
 // --- a handle stored into an object (2 addresses) -----------------------------------------------------------
-// a0 = the object, a1 = the value stored by the first call, a2 = whether the flag goes to func_08876188 as 1.
-// func_08AB85F0 builds a handle at sp+4, func_08AB856C reads it twice (the second answer is the argument of
-// func_088757EC), func_08876188 stores with the flag, and the handle's word at sp+4 (an object at -0xC) is
-// released when it is not the table 0x08D75298: func_08B60804 decides (> 0 returns it, else func_08B93554 runs).
-void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 handle = frame.at(4u);
-    call_set(rt, ctx, 0x08AB85F0u, {handle, value});
-    call_set(rt, ctx, 0x08AB856Cu, {handle});
-    const u32 second = call_set(rt, ctx, 0x08AB856Cu, {handle});
-    call_set(rt, ctx, 0x088757ECu, {self, second});
-    call_set(rt, ctx, 0x08876188u, {self, value, flag_value, 0u});
-    const u32 holder = word(rt, handle);
-    const u32 tail = holder - 0xCu;
-    if (tail == 0x08D75298u) {
-        ctx.gpr[2] = 0x08D75298u;
-        return;
-    }
-    const u32 code = call_set(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu});
-    if (signed_of(code) > 0) {
-        ctx.gpr[2] = code;
-        return;
-    }
-    ctx.gpr[2] = call_set(rt, ctx, 0x08B93554u, {tail, frame.at(0u)});
-}
 
 void func_08835B2C(Runtime &rt, AllegrexContext &ctx) { map_insert(rt, ctx, 0x08835940u); }
 void func_088434FC(Runtime &rt, AllegrexContext &ctx) { map_insert(rt, ctx, 0x088433FCu); }

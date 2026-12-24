@@ -116,22 +116,6 @@ inline void release_cell(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     if (signed_of(references) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, flag});
 }
 
-// clear_vector_words(vector, copy, slot): the vector {begin, end, capacity} at `vector` is cleared (the three words zero) and its old contents handed on: func_08C02614(begin, end, slot), then a non-null block is freed with func_08A5BC54(begin, ((capacity - begin) >> 2) * 4, 4). The old words are kept at frame[`copy`..+8] like the original does.
-inline void clear_vector_words(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const GuestFrame &frame, std::uint32_t vector, std::uint32_t copy, std::uint32_t slot) {
-    const std::uint32_t begin = word(rt, vector), end = word(rt, vector + 4u), capacity = word(rt, vector + 8u);
-    put(rt, vector, 0u);
-    put(rt, vector + 4u, 0u);
-    put(rt, vector + 8u, 0u);
-    put(rt, frame.at(copy), begin);
-    put(rt, frame.at(copy + 8u), capacity);
-    put(rt, frame.at(copy + 4u), end);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08C02614u, {begin, end, slot});
-    const std::uint32_t block = word(rt, frame.at(copy));
-    const std::uint32_t words = static_cast<std::uint32_t>(signed_of(word(rt, frame.at(copy + 8u)) - block) >> 2);
-    ctx.gpr[2] = words;
-    if (block != 0u) (void)call_set(rt, ctx, 0x08A5BC54u, {block, words << 2, 4u});
-}
-
 // A floating-point register as it was at entry (the original saves the callee-saved $f20 / $f21 in its frame and restores them before it returns).
 class SavedFloat {
 public:

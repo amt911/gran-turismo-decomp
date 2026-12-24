@@ -122,7 +122,6 @@ void func_08B77C14(Runtime &rt, AllegrexContext &ctx) {
         while (low < high) {
             const u32 middle = (low + high) >> 1;
             const u32 element = base + size * middle;
-            give(ctx, low + high);
             const s32 order = signed_of(call(rt, ctx, compare, {key, element}));
             if (order < 0) {
                 high = middle;

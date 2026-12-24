@@ -29,17 +29,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-// A `lw v1, slot(v0); jalr v1` call: v0 keeps the vtable it held, so the callee does not start with v0 = its address.
-GuestResult call_via(Runtime &rt, AllegrexContext &ctx, u32 v0, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = v0;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 u32 wsbw(u32 value) { return __builtin_bswap32(value); }  // Allegrex wsbw: the bytes of the word reversed
-void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
 
 // --- 0x0895BD2C ---
 // a0 = owner: state = word(a0+8), sub = word(a0+0xC) + 0x270. Two queries (0x0895549C, 0x0895BC94) run first; the

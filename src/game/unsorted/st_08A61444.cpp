@@ -46,7 +46,6 @@ void func_08A62D08(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = argument(ctx, 1);
     GuestFrame frame(ctx, 0x20u);
     const u32 owner = word(rt, self + 0x3Cu);
-    give(ctx, owner);
     const u32 shared = word(rt, owner + 0x1Cu);
     const u32 node = call(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
     put(rt, node + 4u, value);

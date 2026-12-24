@@ -160,7 +160,6 @@ void func_0890835C(Runtime &rt, AllegrexContext &ctx) {
             found = 1u;
         }
     }
-    give(ctx, found);
     give_pair(ctx, found, found);
 }
 

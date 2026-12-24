@@ -166,20 +166,6 @@ struct IndexedLookup {
 // a1 (five floats, a word at +8 and two objects via 0x089FB570), then shrinks the container's end by one record and destroys
 // that record through its vtable's first virtual. v0 = a1, the buffer.
 
-// The smart-pointer temporary the asm releases: a header word at `address`, whose -0xC word is the shared empty block
-// (0x08D74FD0, not released); otherwise 0x08B60804 settles the reference count and 0x08B8542C frees it when it is not positive.
-u32 release_block(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 block = word(rt, address);
-    const u32 inner = block - 0xCu;
-    if (inner == 0x08D74FD0u) {
-        ctx.gpr[2] = inner;
-        return inner;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return ctx.gpr[2];
-    ctx.gpr[2] = call(rt, ctx, 0x08B8542Cu, {inner, ctx.gpr[29]});
-    return ctx.gpr[2];
-}
-
 // 0x089C0538 (a0 = the output string, a1 = source object, a2 = a count, a3 = pointer to the object): with a positive count the
 // pointed object's virtual +0x3C (as a flag) is stored at +0x260 of the looked-up object; otherwise that flag is formatted into
 // the output. v0 = the last release.

@@ -56,7 +56,6 @@ void func_08B1257C(Runtime &rt, AllegrexContext &ctx) {
     const u32 next = argument(ctx, 0) + 1u;
     GuestFrame frame(ctx, 0x20u);
     put(rt, frame.at(0u), next);
-    give(ctx, next);
     const u32 result = call(rt, ctx, 0x08B12268u, {frame.at(0u)});
     give(ctx, word(rt, frame.at(0u)) + result);
 }

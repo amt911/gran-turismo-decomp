@@ -37,9 +37,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return result.v0;
 }
 
-// The `lui` half of an absolute address whose `lo` is added as a signed 16-bit immediate.
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
 // s0 / s1 are callee-saved: the original keeps values in them across the calls and gives the caller's back.
 struct SavedS0 {
     AllegrexContext &ctx;
@@ -53,43 +50,6 @@ struct SavedS1 {
     explicit SavedS1(AllegrexContext &c) : ctx(c), value(c.gpr[17]) {}
     ~SavedS1() { ctx.gpr[17] = value; }
 };
-
-// The singleton accessor: getter(holder) fills the holder at sp; object = word(holder), asserted against `message`
-// when null; `action` runs on object + offset (or, with `through_pointer`, on the word at object + offset); the
-// holder is destroyed. v0 / v1 / f0 are the destructor's.
-void held_object_call(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 message, u32 action, u32 offset,
-                      bool through_pointer) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 holder = frame.at(0u);
-    call_set(rt, ctx, getter, {holder});
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    ctx.gpr[4] = message;  // `lui/addiu a0, message`, before the branch
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    call_set(rt, ctx, action, {through_pointer ? word(rt, object + offset) : object + offset});
-    call_set(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
-// A walk over the global intrusive list whose head is the word at `head`: for every node the object at
-// node + object_offset has the virtual at `slot` of its vtable called with the object; the next node is the word at
-// node + next_offset. v0 starts as the head load's `lui` half (what the original returns when the list is empty) and
-// v1 ends as the last next pointer (zero when the walk ends).
-void walk_list(Runtime &rt, AllegrexContext &ctx, u32 head, u32 object_offset, u32 slot, u32 next_offset) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = high_half(head);
-    for (u32 node = word(rt, head); node != 0u;) {
-        const u32 object = word(rt, node + object_offset);
-        ctx.gpr[4] = object;
-        const u32 table = word(rt, object);
-        ctx.gpr[3] = table;
-        call_indirect(rt, ctx, word(rt, table + slot), {object});
-        const u32 next = word(rt, node + next_offset);
-        ctx.gpr[3] = next;
-        node = next;
-    }
-}
 
 // Frees every node of the circular list whose sentinel is `self` (the node after the last one is the sentinel
 // again). v0 / v1 are the last release's.

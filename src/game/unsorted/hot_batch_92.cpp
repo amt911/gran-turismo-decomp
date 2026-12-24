@@ -143,22 +143,6 @@ inline void release_cell(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     if (signed_of(references) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, flag});
 }
 
-// mtc1 / cvt.s.w / div.s / mul.s on the context's float registers: mtc1 moves the raw bits, cvt.s.w converts the integer in the register's bits.
-inline void mtc1(psprecomp::AllegrexContext &ctx, unsigned fd, std::uint32_t bits) { ctx.fpr[fd] = std::bit_cast<float>(bits); }
-inline void cvt_s_w(psprecomp::AllegrexContext &ctx, unsigned fd, unsigned fs) { ctx.fpr[fd] = static_cast<float>(std::bit_cast<std::int32_t>(ctx.fpr[fs])); }
-
-// The release of a counted object: one reference at +4 goes; when that was the last its virtual slot 8 runs, one reference at +8 goes and, when that was the last too, its virtual slot 0xC runs. The counters are ll / sc loops (one thread: a load and a store).
-inline void release_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    ctx.gpr[3] = object + 4u;
-    if (atomic_decrement(rt, ctx, object + 4u) != 1u) return;
-    ctx.gpr[2] = 1u;
-    (void)call_set(rt, ctx, slot_of(rt, object, 8u), {object});
-    ctx.gpr[3] = object + 8u;
-    if (atomic_decrement(rt, ctx, object + 8u) != 1u) return;
-    ctx.gpr[2] = 1u;
-    (void)call_set(rt, ctx, slot_of(rt, object, 0xCu), {object});
-}
-
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 

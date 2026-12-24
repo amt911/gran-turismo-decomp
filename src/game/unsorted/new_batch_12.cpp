@@ -47,11 +47,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     }
     return call_keep(rt, ctx, target, arguments).v0;
 }
-// `lw v0, something; jalr target`: the callee starts with the v0 the caller already held (not the target).
-u32 call_keeping_v0(Runtime &rt, AllegrexContext &ctx, u32 v0_before, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = v0_before;
-    return call_set(rt, ctx, target, arguments);
-}
 
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
@@ -60,7 +55,6 @@ void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address
 // The Allegrex `wsbh`: the bytes of each halfword swapped.
 u32 bswap16(u32 value) { return ((value & 0xFFu) << 8) | ((value >> 8) & 0xFFu); }
 u32 sign_extend_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-u32 sign_extend_half(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
 // A constant record size (index * 384) built by the original as `(i << 9) - (i << 7)`.
 u32 record_offset(Runtime &rt, u32 holder) { return static_cast<u32>(signed_byte_at(rt, holder + 8u)) * 384u; }
 

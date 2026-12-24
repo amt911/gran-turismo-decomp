@@ -34,9 +34,6 @@ using psprecomp::AllegrexContext;
 using psprecomp::Runtime;
 using u32 = std::uint32_t;
 
-// `j target; nop`: continue in the target with every argument register exactly as it came in.
-void forward_all(Runtime &, AllegrexContext &ctx, u32 target) { tail_call(ctx, target, {}); }
-
 // `j target; lw a0, offset(a0)`: the member at `offset` of the object replaces a0 (the load is the delay slot, so it
 // happens before the target runs); a1-a3 and t0-t3 are untouched.
 void forward_member(Runtime &rt, AllegrexContext &ctx, u32 target, u32 offset) {
@@ -46,11 +43,6 @@ void forward_member(Runtime &rt, AllegrexContext &ctx, u32 target, u32 offset) {
 // `j target; addiu a0, a0, addend`: a0 becomes the sub-object at `this + addend`, no load.
 void forward_this_plus(Runtime &, AllegrexContext &ctx, u32 target, u32 addend) {
     tail_call(ctx, target, {ctx.gpr[4] + addend});
-}
-
-// `j target; addiu a0, zero, value`.
-void forward_first_constant(Runtime &, AllegrexContext &ctx, u32 target, u32 value) {
-    tail_call(ctx, target, {value});
 }
 
 // `j target; addiu a2, zero, value` (a0-a1 as they came in).
@@ -183,78 +175,6 @@ using s32 = std::int32_t;
 // The session/global the two 0x089338xx getters read their object from (a pointer word in .data).
 constexpr u32 kSession = 0x08CF2968u;
 
-// 0x0886006C / 0x088E46DC / 0x088E4704: `lw a0, 0(a0); lw v0, 0(a0); lw t9, slot(v0); jr t9` — the virtual at `slot` of the
-// vtable `*(*a0)`, called with the object as a0; v0 is the vtable word at the jump, t9 the target.
-void deref_virtual_tail(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 vtable = word(rt, object);
-    const u32 target = word(rt, vtable + slot);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object});
-}
-
-// 0x088E43A8 / 0x088E444C: the same dispatch through slot of the vtable, but the asm keeps the vtable in v1 and the target
-// in v0 (`lw v1, 0(a0); lw v0, slot(v1); addu t9, v0, zero`); `mask_second_argument` is the `andi a1, a1, 0xFF` of the first.
-void virtual_tail_keeping_vtable(Runtime &rt, AllegrexContext &ctx, u32 slot, bool mask_second_argument) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 vtable = word(rt, object);
-    const u32 target = word(rt, vtable + slot);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = target;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object, mask_second_argument ? (ctx.gpr[5] & 0xFFu) : ctx.gpr[5]});
-}
-
-// 0x08C78724 and the four 0x08C798xx / 0x08C79Exx twins: `lw v0, 0(a0); lw v0, -0xC(v0); addu a0, a0, v0` — a virtual-base
-// adjustment, this += the offset at *(*(this) - 0xC), then the tail call; v0 keeps the offset.
-void adjust_and_jump(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    const u32 offset = word(rt, word(rt, self) - 0xCu);
-    ctx.gpr[2] = offset;
-    tail_call(ctx, target, {self + offset});
-}
-
-// 0x08C76264: v0 = *(a0) (the data pointer of the holder), a1 = a1 - v0 (the position inside the data), a2 = a2 - a1;
-// then 0x08C75FF8(a0, position, count, a3, t0).
-void relative_tail(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    ctx.gpr[2] = data;
-    tail_call(ctx, target, {ctx.gpr[4], position - data, count - position, ctx.gpr[7], ctx.gpr[8]});
-}
-
-// 0x08C76214 / 0x08C76228 / 0x08C7623C / 0x08C76250: the same, and t0 = t0 - a3 (the source length relative to the source
-// object's own base), so the tail call gets five arguments.
-void relative_tail_with_length(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    const u32 source_length = ctx.gpr[8];
-    ctx.gpr[2] = data;
-    tail_call(ctx, target, {ctx.gpr[4], position - data, count - position, source, source_length - source});
-}
-
-// 0x08C7506C: like 0x08C76264 but the fifth argument is the signed byte of t0 (`seb t0, t0`), not a subtraction.
-void relative_tail_with_signed_length(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const s32 length = static_cast<std::int8_t>(ctx.gpr[8] & 0xFFu);
-    ctx.gpr[2] = data;
-    tail_call(ctx, target, {ctx.gpr[4], position - data, count - position, ctx.gpr[7], static_cast<u32>(length)});
-}
-
-// 0x08ACFFC4 / 0x08AD414C: the vtable word (a `lui`/`addiu` pair) goes to *(a0) in the delay slot of the jump to the base
-// destructor, which is entered with the object untouched. v0 stays the constant.
-void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 target) {
-    put(rt, ctx.gpr[4], vtable);
-    ctx.gpr[2] = vtable;
-    tail_call(ctx, target, {ctx.gpr[4]});
-}
-
 // 0x08C78738: `addiu a0, a0, -8`, then 0x08C78744(a0 - 8) — a second-base adjustment with nothing loaded (the offset
 // member at -0xC of the first base is not read here). v0 is not written.
 
@@ -366,35 +286,6 @@ using u32 = std::uint32_t;
 using s32 = std::int32_t;
 using s16 = std::int16_t;
 
-// A guest call with the argument registers the original sets before its `jal`, in order (a0-a3,
-// t0-t3); registers the call does not pass keep the values the caller had, as they do at the jal.
-// Afterwards v0 / v1 / f0 are the callee's, as a recompiled call leaves them.
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-// The high half a `lui`/`lw` pair builds before the relocation's offset is added (the register the
-// original leaves behind, never a value the function returns).
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
-// `jalr $a0`: the target is also the first argument and, unlike `lw v0, slot; jalr v0`, the call
-// leaves v0 to the caller's value, so the callee starts from the registers as they stand.
-u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 // --- the fatal-path wrappers: jalr a0, then 0x08B77B04, no epilogue ----------------------------------
 
 // 0x08B64564 (a0 = the function to run): a 0x10-byte frame, s0 spilled to sp in the jalr's delay
@@ -499,68 +390,9 @@ using psprecomp::AllegrexContext;
 using Runtime = psprecomp::Runtime;
 using u32 = std::uint32_t;
 
-// A guest call: the arguments go in a0-a3/t0-t3 and stay there (so the next call, which the asm gives no argument
-// registers, passes them on), and v0, v1 and f0 afterwards are the callee's, as after the original's `jal`.
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 constexpr u32 kEmptyHolder = 0x08CF6ED8u;  // a holder that holds nothing (the as-class casts reset to it)
 constexpr u32 kThrow = 0x08B62498u;        // (exception, type_info, destructor): noreturn, its return address is the next function
 constexpr u32 kNewException = 0x08B61E98u; // (size) -> a new exception object
-
-// The `as class` casts: reset the output holder to the shared empty holder with `copy`, then that class's checked
-// assignment `cast(out, source)` finishes in a tail call. v0 at the jump is the copy's result.
-void as_class(Runtime &rt, AllegrexContext &ctx, u32 copy, u32 cast) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    call_set(rt, ctx, copy, {out, kEmptyHolder});
-    tail_call(ctx, cast, {out, source});
-}
-
-// Destructor of a class whose own work is one member: reset the vtable, destroy the member at `offset`, then the base
-// destructor in a tail call. v0 at the jump is the member destructor's result.
-void destroy_member(Runtime &rt, AllegrexContext &ctx, u32 table, u32 offset, u32 member_destroyer, u32 base) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, table);
-        call_set(rt, ctx, member_destroyer, {self + offset});
-    }
-    tail_call(ctx, base, {self});
-}
-
-// The same with one more step before the tail: destroy the member, release the object itself (its second virtual),
-// then the deallocation finishes.
-void destroy_member_then_release(Runtime &rt, AllegrexContext &ctx, u32 table, u32 offset, u32 member_destroyer,
-                                 u32 release, u32 deallocate) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, table);
-        call_set(rt, ctx, member_destroyer, {self + offset});
-        call_set(rt, ctx, release, {self});
-    }
-    tail_call(ctx, deallocate, {self});
-}
-
-// A throw helper: allocate the exception object, store its vtable and throw it. The throw never returns, so nothing
-// follows it (v0 is the throw's, which is never read).
-void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info, u32 destructor) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 exception = call_set(rt, ctx, kNewException, {4u});
-    put(rt, exception, table);
-    call_set(rt, ctx, kThrow, {exception, type_info, destructor});
-}
 
 // ---- 0x08AD093C ----
 // A thread body: two initialisers run, the second's result goes to 0x08B344E0 (its a0 sits in that call's delay
@@ -683,12 +515,6 @@ using psprecomp::AllegrexContext;
 using psprecomp::Runtime;
 using u32 = std::uint32_t;
 
-// A guest call; afterwards `v0` holds its result, as after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
 // ---- 0x08AD0900: 0x08B1A8BC(0x08AD093C); 0x08B2ECAC(0x08CB4A18, 0x08AD08D8, 0); tail 0x08C7A8C0(that). ----
 
 // ---- 0x08B32950: self = a0; *self = 0x08CDA730; 0x08B3252C(self); 0x08B31918(self + 0x18); *self = 0x08CDA7A8;
@@ -704,36 +530,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // v0 = 0x08042100. ----
 
 // ---- 0x08B843B0: as 0x08B84324 with 0x08C7B0E8. ----
-
-// The four loop destructors: `destroy` runs on every word from a0 up to (not including) a1; v0 is the last call's.
-void destroy_range(Runtime &rt, AllegrexContext &ctx, u32 destroy) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 end = ctx.gpr[5];
-    for (u32 p = ctx.gpr[4]; p != end; p += 4u) call(rt, ctx, destroy, {p});
-}
-
-// The four `this` reassigners: value = getter(this); setter(&local, value) moves it into the local; release it; then the
-// local is destroyed. -> v0 is the destructor's result. The local starts at sp + 0.
-void name_assign(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 setter) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = call(rt, ctx, getter, {self});
-    call(rt, ctx, setter, {frame.at(0u), value});
-    if (self != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// The checked forwarders: object = this->+4; a null one is reported through the empty assert at 0x08CB30B0; then the
-// original tail-calls `target` with (object, a1) after popping its frame.
-void forward_checked(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    const u32 argument = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    }
-    tail_call(ctx, target, {object, argument});
-}
 
 // ---- 0x08ACB500: 0x08ACB4F8(this); when this->+4 exists, call its vtable word 0 with (object, *this) and clear both
 // words. v0 is the last call's. ----
@@ -759,16 +555,6 @@ struct SavedS0 {
     explicit SavedS0(AllegrexContext &c) : ctx(c), value(c.gpr[16]) {}
     ~SavedS0() { ctx.gpr[16] = value; }
 };
-void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_string, u32 action) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, getter, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_string});
-    call(rt, ctx, action, {object});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 } // namespace
 } // namespace new_batch_main_173_p5
@@ -810,12 +596,6 @@ using psprecomp::AllegrexContext;
 using psprecomp::Runtime;
 using u32 = std::uint32_t;
 
-// A guest call; afterwards v0 holds its result, as it does after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
 // s0 is callee-saved: the original keeps the object in it across the calls and restores the caller's value at the
 // end (lw s0, 0x10(sp) in the accessors, 0x0(sp) in the destructors), so the visible exit state has the entry s0 back.
 struct SavedS0 {
@@ -830,21 +610,6 @@ inline constexpr u32 kReportNull = 0x08A5BB7Cu;
 // The holder release: 0x08A5B9EC releases word(holder) through 0x08A5B970, or does nothing for a null holder;
 // v0 = the release's result (the holder's word when null).
 inline constexpr u32 kReleaseHolder = 0x08A5B9ECu;
-
-// The guard accessor: maker(guard) fills the holder at frame.at(0) (a1, the native's self, goes in as it came); the
-// object is the holder's word; a null one reports and the action still runs on it; then the holder is released.
-// v0 = the release's result, the last call's.
-void held_object_action(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u32 maker, u32 message, u32 action,
-                        u32 action_offset) {
-    SavedS0 saved(ctx);
-    const u32 holder = frame.at(0u);
-    call(rt, ctx, maker, {holder});
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, kReportNull, {message});
-    call(rt, ctx, action, {object + action_offset});
-    call(rt, ctx, kReleaseHolder, {holder});
-}
 
 // --- 0x089A53B0: MRootWindow::setPreloadAfterRealized (adhoc native, registrar 0x383108) ---
 // --- 0x089BF92C: MMovieFace::clearKey (adhoc native, registrar 0x383108) ---

@@ -28,15 +28,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// The same for a callee that takes its floats in $f12-$f15 and answers in $f0.
-u32 call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
 float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                  std::initializer_list<float> floats) {
     const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
@@ -64,11 +55,6 @@ u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u16 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-
-// The compiler's byte copies (a run of lwl/lwr pairs is one unaligned word copy).
-void copy_bytes(Runtime &rt, u32 to, u32 from, u32 bytes) {
-    for (u32 i = 0; i < bytes; i += 4u) put(rt, to + i, word(rt, from + i));
-}
 
 // 0x08A511E0 (a0 = object, a1 = a handle/name argument): fills the object from a 0xA8-byte descriptor the file helpers
 // read into its frame, allocates the two strips and the two line tables, then starts the worker thread at 0x08A5176C.
@@ -183,75 +169,6 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
 // the two words at the caller's stack top, $f12-$f15 = four floats): asks the object's virtual at +8 whether the point is
 // inside, then resolves the four corner offsets through 0x088C5834 and writes the chosen distances out. v0 = 1 when the
 // point was hit, 0 otherwise.
-
-// 0x08902C00 and 0x08905000 (one body, two addresses; a0 = a float pair output, a1/a2/a3/t0 = three 0x28-byte geometry
-// structs): picks the edge pair 0x08905594 reports, wraps the distance at +0x24 of the two structs into +0x48 of a local
-// record, then measures the gap: a cross product, a scale by that record's first float, a second cross product, a length,
-// and out[0] = sqrt(length) * (record[1] - 1 on the edge-pair path, record[1] on the other); out[1] = the wrapped value or
-// -1 when the wrap's check fails. v0 = the output pointer.
-void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg_a2, u32 arg_a3, u32 arg_t0) {
-    SavedCallee saved(ctx);
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 record = frame.at(0x48u);
-    const u32 other_vec = frame.at(0x54u);
-    const u32 measure_vec = frame.at(0x60u);
-    u32 selector = call(rt, ctx, 0x08905594u, {record, arg_a2, arg_a3, arg_t0, arg_a3 + 0x0Cu, arg_t0 + 0x0Cu});
-    if (selector == 0u) {
-        if (call(rt, ctx, 0x08905594u, {record, arg_a2, arg_a3 + 0x0Cu, arg_t0 + 0x0Cu, arg_a3 + 0x18u, arg_t0 + 0x18u}) == 0u) {
-            put_float(rt, out, 0.0f);
-            put_float(rt, out + 4u, -1.0f);
-            ctx.gpr[2] = out;
-            return;
-        }
-    }
-    float wrapped = -1.0f;
-    const float reach = float_at(rt, record);
-    // The check is on the record's third word, the factor is its first one.
-    if (std::fabs(float_at(rt, record + 8u)) < std::bit_cast<float>(0x7F7FFFFFu)) {
-        const float limit = float_at(rt, arg_a3 + 0x24u);
-        const float scale = float_at(rt, arg_a1 + 0x14u);
-        float value = float_at(rt, arg_t0 + 0x24u);
-        if (value < limit) value += scale;
-        value -= limit;
-        wrapped = limit + value * reach;
-        if (scale < wrapped) wrapped -= scale;
-    }
-    const auto measure = [&](u32 first, u32 second, u32 third) {
-        copy_bytes(rt, second, first, 0x0Cu);
-        call_floats(rt, ctx, 0x08B4A5E8u, {second}, {reach});
-        copy_bytes(rt, third, other_vec, 0x0Cu);
-        call(rt, ctx, 0x08B4AA34u, {third, third, second});
-        copy_bytes(rt, measure_vec, third, 0x0Cu);
-        return call_float(rt, ctx, 0x08B4A720u, {measure_vec}, {});
-    };
-    float result;
-    if (selector != 0u) {
-        const u32 first = frame.at(0x24u);
-        put_float(rt, frame.at(0x2Cu), float_at(rt, arg_t0 + 0x14u) - float_at(rt, arg_t0 + 0x08u));
-        put_float(rt, frame.at(0x5Cu), float_at(rt, arg_a3 + 0x14u) - float_at(rt, arg_a3 + 0x08u));
-        put_float(rt, other_vec, float_at(rt, arg_a3 + 0x0Cu) - float_at(rt, arg_a3 + 0x00u));
-        put_float(rt, frame.at(0x24u), float_at(rt, arg_t0 + 0x0Cu) - float_at(rt, arg_t0 + 0x00u));
-        put(rt, frame.at(0x58u), 0u);
-        put(rt, frame.at(0x28u), 0u);
-        call(rt, ctx, 0x08B4AA68u, {first, first, other_vec});
-        result = std::sqrt(measure(frame.at(0x24u), frame.at(0x30u), frame.at(0x3Cu))) *
-                 (float_at(rt, frame.at(0x4Cu)) - 1.0f);
-    } else {
-        const u32 first = frame.at(0x00u);
-        const float from = float_at(rt, arg_a3 + 0x0Cu);
-        put_float(rt, frame.at(0x5Cu), float_at(rt, arg_a3 + 0x20u) - float_at(rt, arg_a3 + 0x14u));
-        put_float(rt, frame.at(0x08u), float_at(rt, arg_t0 + 0x20u) - float_at(rt, arg_t0 + 0x14u));
-        put_float(rt, other_vec, float_at(rt, arg_a3 + 0x18u) - from);
-        put_float(rt, frame.at(0x00u), float_at(rt, arg_t0 + 0x18u) - float_at(rt, arg_t0 + 0x0Cu));
-        put(rt, frame.at(0x58u), 0u);
-        put(rt, frame.at(0x04u), 0u);
-        call(rt, ctx, 0x08B4AA68u, {first, first, other_vec});
-        result = std::sqrt(measure(frame.at(0x00u), frame.at(0x0Cu), frame.at(0x18u))) * float_at(rt, frame.at(0x4Cu));
-    }
-    put_float(rt, out, result);
-    put_float(rt, out + 4u, wrapped);
-    ctx.gpr[2] = out;
-}
 
 // 0x08B7E014 (a0 = an errno word to set, a1 = text, a2 = an end pointer or null, a3 = base): the 64-bit text-to-number
 // parser: it skips the class-8 (space) characters, takes a sign, resolves base 0 / 16 from a "0x" prefix, accumulates the

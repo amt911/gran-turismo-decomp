@@ -85,7 +85,6 @@ void func_0887F37C(Runtime &rt, AllegrexContext &ctx) {
     const u32 flag = u8_at(rt, self + 0x20u);
     u32 result = 0u;
     if (flag != 0u) {
-        give(ctx, flag);
         result = call(rt, ctx, 0x08883010u, {word(rt, self + 0x74u)}) != 0u ? 1u : 0u;
     }
     give(ctx, result);

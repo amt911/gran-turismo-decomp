@@ -61,7 +61,6 @@ void func_08A69D84(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 table = word(rt, object);
     const u32 method = word(rt, table + 0x5Cu);
-    give(ctx, method);
     call_pointer(rt, ctx, method, {value, object});
     const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
     call(rt, ctx, 0x08A76ACCu, {block});

@@ -37,7 +37,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
 
 // `j 0x0885F430` with a0 = *a0 in the delay slot; the three instructions after it are not reached from this entry.

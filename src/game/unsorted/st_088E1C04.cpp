@@ -126,7 +126,6 @@ void func_088E4DFC(Runtime &rt, AllegrexContext &ctx) {
         last_word = word(rt, record + 0x10u + index * 4u);
         put(rt, words_out + index * 4u, last_word);
     }
-    give(ctx, last_word);
     (void)call(rt, ctx, guest::heap_unlock, {word(rt, holder) + 0x1C8u});
     give(ctx, (word(rt, first_out) + 1u) != 0u ? 1u : 0u);
 }

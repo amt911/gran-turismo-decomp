@@ -158,7 +158,6 @@ void func_0897C460(Runtime &rt, AllegrexContext &ctx) {
     put(rt, block, 0x08CC9758u);
     put8(rt, block + 0x3Cu, 0u);
     put(rt, frame.at(0u), block);
-    give(ctx, 0x08CC9758u);
     call(rt, ctx, 0x089D5E8Cu, {frame.at(4u), frame.at(0u)});
     call(rt, ctx, 0x0897783Cu, {origin, frame.at(4u)});
     call(rt, ctx, guest::holder_destroy, {frame.at(4u)});

@@ -41,32 +41,12 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     }
     return call_keep(rt, ctx, target, arguments).v0;
 }
-// The same with float arguments in f12-f15.
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 19u) ctx.fpr[freg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 // A `lw v0, slot(vtable); jalr v0` call: the callee starts with v0 = its own address (call_indirect's rule).
 u32 call_slot(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
     ctx.gpr[2] = target;
     return call_indirect(rt, ctx, target, arguments);
 }
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
-inline float fbits(u32 bits) { return std::bit_cast<float>(bits); }
 void copy_words(Runtime &rt, u32 to, u32 from, u32 words) {
     for (u32 index = 0u; index != words; ++index) put(rt, to + 4u * index, word(rt, from + 4u * index));
 }
@@ -77,12 +57,6 @@ u32 drop_count(Runtime &rt, u32 object, u32 offset) {
     const u32 old = word(rt, address);
     put(rt, address, old - 1u);
     return old;
-}
-void release_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (drop_count(rt, object, 4u) != 1u) return;
-    (void)call_slot(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-    if (drop_count(rt, object, 8u) != 1u) return;
-    (void)call_slot(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
 }
 // The PSP float-to-integer sequence (trunc.w.s with the 2^31 fix-up).
 u32 float_to_u32(float value) {

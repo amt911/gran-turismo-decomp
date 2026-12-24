@@ -128,7 +128,6 @@ void func_089DE7D4(Runtime &rt, AllegrexContext &ctx) {
     }
     constexpr u32 kEmptyString = 0x08D74FD0u + 0xCu;
     put(rt, object + 0x134u, kEmptyString);
-    give(ctx, kEmptyString);
     call(rt, ctx, 0x089E4BB8u, {object + 0x138u});
     call(rt, ctx, 0x089E4BB8u, {object + 0x13Cu});
 

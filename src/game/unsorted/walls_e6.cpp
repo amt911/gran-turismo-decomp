@@ -596,18 +596,6 @@ constexpr u32 kSetState = 0x08A615D4u;
 
 enum class Phase { Check, Dispatch, Pop, Drain, Done };
 
-// Entry count of the stack vector (begin at +0, end at +4).
-u32 depth(Runtime &rt, u32 stack) {
-    return static_cast<u32>(static_cast<s32>(word(rt, stack + 4u) - word(rt, stack)) >> 2);
-}
-// Runs slots +0xC (leave, given the machine) and +4 (destroy) of the top entry.
-void retire_top(Runtime &rt, AllegrexContext &ctx, u32 stack, u32 self) {
-    const u32 top = word(rt, word(rt, stack + 4u) - 4u);
-    ctx.gpr[5] = self;
-    (void)call_virtual(rt, ctx, top, 0xCu, {top, self});
-    (void)call_virtual(rt, ctx, top, 4u, {top});
-}
-
 }  // namespace
 }  // namespace walls_e6
 }  // namespace gt::game

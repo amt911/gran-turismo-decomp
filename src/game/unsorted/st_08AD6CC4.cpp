@@ -191,7 +191,6 @@ void func_08ADAEEC(Runtime &rt, AllegrexContext &ctx) {
     if (entry != 0u) {
         const s32 enabled = s8_at(rt, entry + 0x14u);
         if (enabled != 0) {
-            give(ctx, static_cast<u32>(enabled));
             result = signed_of(call(rt, ctx, 0x08ADAB0Cu, {object})) > 0 ? 0u : 1u;
         }
     }

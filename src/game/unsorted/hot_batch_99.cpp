@@ -48,7 +48,6 @@ inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { ret
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
 inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     unsigned reg = 4u;
@@ -66,12 +65,6 @@ inline std::uint32_t call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexCon
     ctx.gpr[3] = table;
     ctx.gpr[2] = function;
     return call_set(rt, ctx, function, arguments);
-}
-// The HI of the MIPS signed `div` (what `mfhi` reads): the remainder; a zero divisor leaves the dividend (the recompiler's rule), INT_MIN / -1 leaves 0.
-inline std::uint32_t mips_hi(std::uint32_t dividend, std::uint32_t divisor) {
-    if (divisor == 0u) return dividend;
-    if (dividend == 0x80000000u && divisor == 0xFFFFFFFFu) return 0u;
-    return static_cast<std::uint32_t>(signed_of(dividend) % signed_of(divisor));
 }
 // A guest call with integer and float argument registers set like the original sets them before the jal (a0-a3, t0-t3 and f12-f15): v0 / v1 / f0 of the callee stay in the context.
 inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
@@ -418,98 +411,6 @@ void func_08C3E4E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         } while (s0 < last);
     }
     tail_call(ctx, 0x08C3E450u, {first, middle, s0});
-}
-
-// func_08B57968(x = a0, kind = a1, f12): kind - 6 selects a case of the jump table at 0x08C95728 (5 entries; any other kind returns with v0 = 0). With s1 = x - 0x65:
-// 6: tail jump func_08B577F8(state, 0x87, s1) (state = 0x08D6CE00); 7: when f12 == the float at 0x08CB61C4 the byte state[s1 * 0x28 + 0x1C1] = 0, otherwise it is 1 and func_08B58178(f12) (a VFPU sine/cosine helper) gives f0; then func_08B577F8(state, 0x8B, s1) with f12 = f0; both then state[0x6C] |= 0x400 and v0 = that word, v1 = state;
-// 8 / 9 / 10: tail jump func_08B57938(state, 0x7B / 0x7C / 0x7D, s1). In the tail-jump cases v0 is the table slot's address as the original leaves it.
-void func_08B57968(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t index = ctx.gpr[5] - 6u;
-    const std::uint32_t s1 = ctx.gpr[4] - 0x65u;
-    ctx.gpr[5] = index;
-    if (!(index < 5u)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[2] = 0x08C95728u + (index << 2);
-    ctx.gpr[3] = 0x08C95728u;
-    switch (index) {
-    case 0u:
-        tail_call(ctx, 0x08B577F8u, {kGuState, 0x87u, s1});
-        return;
-    case 1u: {
-        const std::uint32_t entry = kGuState + s1 * 0x28u + 0x1C1u;
-        ctx.fpr[0] = float_at(rt, 0x08CB61C4u);
-        if (ctx.fpr[12] == ctx.fpr[0]) {
-            put8(rt, entry, 0u);
-        } else {
-            put8(rt, entry, 1u);
-            (void)call_keep(rt, ctx, 0x08B58178u, {}, {ctx.fpr[12]});
-            ctx.fpr[12] = ctx.fpr[0];
-            (void)call_setf(rt, ctx, 0x08B577F8u, {kGuState, 0x8Bu, s1}, {ctx.fpr[12]});
-        }
-        const std::uint32_t flags = word(rt, kGuState + 0x6Cu) | 0x400u;
-        put(rt, kGuState + 0x6Cu, flags);
-        ctx.gpr[2] = flags;
-        ctx.gpr[3] = kGuState;
-        return;
-    }
-    case 2u:
-        tail_call(ctx, 0x08B57938u, {kGuState, 0x7Bu, s1});
-        return;
-    case 3u:
-        tail_call(ctx, 0x08B57938u, {kGuState, 0x7Cu, s1});
-        return;
-    default:
-        tail_call(ctx, 0x08B57938u, {kGuState, 0x7Du, s1});
-        return;
-    }
-}
-
-// func_08AE1D6C(a0 = owner, key = a1, limit = a2, table = a3, count = t0 (fp), pos = t1 (s4), total = t2 (s6), flags = t3): walks `total` positions in chunks and answers the new position (v0 = s4). When key | limit is 0 both become -1. While s7 < total (do-while on s6 > 0, else v0 = t1):
-// s2 = total - s7, cut to limit - pos when limit >= 0 (signed min); s3 = pos + s2. When the table (12-byte rows at table + 4 + 12 i, word keys) is non-null, s2 > 0 and count > 0, every row i whose key is not below pos and is below s3 calls func_08AE0CD8(owner, i) (do-while over count rows).
-// Then, when limit >= 0 and s3 >= limit: pos = key and flags (when non-null) |= 0x100 (pos = key even for a null flags pointer: the delay slot of the beqz loads it); otherwise pos = s3. s7 += s2.
-void func_08AE1D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t owner = ctx.gpr[4];
-    std::uint32_t key = ctx.gpr[5];
-    std::uint32_t limit = ctx.gpr[6];
-    const std::uint32_t table = ctx.gpr[7];
-    const std::uint32_t count = ctx.gpr[8];
-    std::uint32_t pos = ctx.gpr[9];
-    const std::uint32_t total = ctx.gpr[10];
-    const std::uint32_t flags = ctx.gpr[11];
-    if ((key | limit) == 0u) {
-        key = 0xFFFFFFFFu;
-        limit = 0xFFFFFFFFu;
-    }
-    if (!(signed_of(total) <= 0)) {
-        const bool limited = signed_of(limit) >= 0;
-        std::uint32_t done = 0u;
-        do {
-            std::uint32_t step = total - done;
-            if (limited) {
-                const std::uint32_t room = limit - pos;
-                if (signed_of(room) < signed_of(step)) step = room;
-            }
-            const std::uint32_t end = pos + step;
-            if (table != 0u && signed_of(step) > 0 && signed_of(count) > 0) {
-                std::uint32_t i = 0u;
-                do {
-                    const std::uint32_t row_key = word(rt, table + 4u + 0xCu * i);
-                    if (!(signed_of(row_key) < signed_of(pos)) && signed_of(row_key) < signed_of(end)) (void)call_set(rt, ctx, 0x08AE0CD8u, {owner, i});
-                    ++i;
-                } while (signed_of(i) < signed_of(count));
-            }
-            if (limited && !(signed_of(end) < signed_of(limit))) {
-                pos = key;
-                if (flags != 0u) put(rt, flags, word(rt, flags) | 0x100u);
-            } else {
-                pos = end;
-            }
-            done += step;
-        } while (signed_of(done) < signed_of(total));
-    }
-    ctx.gpr[2] = pos;
 }
 
 // func_08B58218(mask = a0): pushes a six-word command block on the graphics display list (state = 0x08D6CE00, list pointer state[0x5C], the block pointer state[0x60] moves down 0x18). func_08B59118(state, 0x3C) is called first. t7 = 0 and t8 = 1; mask & 2: t7 = state[0xA4] with its top byte cleared and t8 = 0x101; mask & 0x10: t8 |= 0x200, t7 |= state[0xDC] << 24;
@@ -1535,23 +1436,6 @@ void func_08C0E654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08C1BF48(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor func_08C1BE44).
 void func_08C1BF48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { rb_find_insert(rt, ctx, 0x08C1BE44u); }
-
-// func_08978080(a0, count = a1, holder = a2): with count > 0 the object s0 = holder[0] (null reports through func_08A5BB7C(0x08CA2F84)) is asked for its float with the virtual slot 0x54 and a0 = trunc(f0 * 60.0f); otherwise a0 = 1. It ends in the tail jump func_089C4558(a0, a1, a2, a3) (only a0 changes).
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `void func_08978080(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {`; `if (!(signed_of(count) <= 0)) {`; `if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA2F84u});`.
-void func_08978080(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t count = ctx.gpr[5];
-    const std::uint32_t holder = ctx.gpr[6];
-    std::uint32_t a0 = 1u;
-    if (!(signed_of(count) <= 0)) {
-        const std::uint32_t s0 = word(rt, holder);
-        if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA2F84u});
-        ctx.gpr[3] = word(rt, s0);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
-        const GuestResult r = call_keep(rt, ctx, ctx.gpr[2], {s0}, {});
-        a0 = ctx.fpu_float_to_word_ct<1u>(psp_mul(r.f0, std::bit_cast<float>(0x42700000u)));
-    }
-    tail_call(ctx, 0x089C4558u, {a0});
-}
 
 // func_08AA1D7C(stream = a0, value = a2 (low word), a3 (high word)): writes the 64-bit value big-endian: byte i (0..7) = bits 56 - 8 i .. 63 - 8 i of a3:a2 (the original builds each with a funnel shift (a2 >> n) | ((a3 << 1) << (31 - n)), or a3 >> n for n >= 32), into 8 bytes at sp, then stream->vtable[0x10C](stream, sp, 8); v0 is that call's.
 void func_08AA1D7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

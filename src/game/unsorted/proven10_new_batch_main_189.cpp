@@ -43,64 +43,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same, keeping v1 and f0 (a caller that passes the callee's v1 on reads it after the jal).
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
-// The reference-counted string release the deallocators share: `data - 0xC` against the shared empty representation
-// `empty`; otherwise `release(data - 4, -1)` and, when that count reaches zero or below, `free(data - 0xC, scratch)`
-// (0x08B60804 / 0x08B8542C, and 08C74884 in the throw helper). `scratch` is a byte of the caller's frame the free
-// helper takes the address of.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 release, u32 free_storage, u32 empty, u32 data, u32 scratch) {
-    const u32 count = data - 0xCu;
-    if (count == empty) return;
-    if (static_cast<s32>(call(rt, ctx, release, {data - 4u, 0xFFFFFFFFu})) <= 0)
-        call(rt, ctx, free_storage, {count, scratch});
-}
-
-// The vector release two of the deallocators share (0x08A90B18, 0x0899796C): `prepare(begin, word(base + 4), scratch)`,
-// then - when the begin pointer was not null - `0x08A5BC54(begin, ((word(base + 8) - begin) >> 2) << 2, 4)`.
-void release_vector(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 base, u32 scratch) {
-    call(rt, ctx, prepare, {word(rt, base), word(rt, base + 4u), scratch});
-    const u32 begin = word(rt, base);
-    if (begin == 0u) return;
-    const u32 count = static_cast<u32>(static_cast<s32>(word(rt, base + 8u) - begin) >> 2);
-    call(rt, ctx, 0x08A5BC54u, {begin, count << 2, 4u});
-}
-
-// The shared body of 0x08B895E0 / 0x08C0DBBC (a0 = container with an end pointer at +4, a1 = destination, a2 = source):
-// copies whole 0x20-byte elements of [source, word(a0+4)) (each copied through `element_copy` with its +0x10 word, and
-// only when the two addresses differ), finishes the range through `finish` and shrinks the container's size by the
-// copied byte count with the low five bits cleared. v0 = a1.
-void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_copy, u32 finish) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const s32 count = static_cast<s32>(word(rt, self + 4u) - source) >> 5;
-    u32 out = destination;
-    if (count > 0) {
-        u32 from = source;
-        for (s32 index = 0; index < count; ++index) {
-            if (from != out) {
-                call(rt, ctx, element_copy, {out, from});
-                put(rt, out + 0x10u, word(rt, from + 0x10u));
-            }
-            from += 0x20u;
-            out += 0x20u;
-        }
-    }
-    call(rt, ctx, finish, {out, word(rt, self + 4u), frame.at(0u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~31u));
-    ctx.gpr[2] = destination;
-}
 
 // 0x144 (0x08B5AA30, a0 = text): builds a string at sp+4 through 0x08C74A68, allocates an 8-byte exception object
 // (0x08B61E98), runs 0x08B5B4F4(object, &text), drops the string's storage (0x08B60804 / 0x08C74884, the shared empty
@@ -200,23 +142,6 @@ void func_08C122C8(Runtime &rt, AllegrexContext &ctx) {
 // members at +0x184 and +0x180 (0x08A5B9EC), releases the two 0xC-byte vectors at this+0x164 and this+0x158 in that
 // order (0x08BF0F4C / 0x08A5BC54), the member at +0x154 when it is not null, and goes on in 0x08994D78(object).
 
-// The shared body of 0x08B6518C / 0x08B6526C (a0 = object): vtable 0x08CDC170 at +0, the word at +4 from a boolean, the
-// byte at +0xC from a boolean that only counts with a non-null pointer, +0x10 / +0x14 zero, the word at +0x18 from the
-// pointer (0x08B64CC0() when it is null) and two 0x100-byte zeroed buffers at +0x1D and +0x11D (0x08B36018) with the
-// bytes at +0x1C / +0x21D cleared. v0 = the last memset's answer.
-void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 pointer, bool flagged, u32 inherited) {
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CDC170u);
-    put(rt, self + 4u, word_at_four ? 1u : 0u);
-    put8(rt, self + 0xCu, (pointer != 0u && flagged) ? 1u : 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x18u, pointer != 0u ? pointer : call(rt, ctx, 0x08B64CC0u, {self, inherited}));
-    call(rt, ctx, 0x08B36018u, {self + 0x1Du, 0u, 0x100u});
-    put8(rt, self + 0x1Cu, 0u);
-    call(rt, ctx, 0x08B36018u, {self + 0x11Du, 0u, 0x100u});
-    put8(rt, self + 0x21Du, 0u);
-}
 // 0x224 (0x08B6518C, a0 = object, a1, a2 = the pointer, a3 = a flag byte, t0 = a boolean): the pointer is a2 and the
 // flag a3's byte.
 // 0x224 (0x08B6526C, a0 = object, a1 = the pointer, a2 = a flag byte, a3 = a boolean): a copy of 0x08B6518C whose

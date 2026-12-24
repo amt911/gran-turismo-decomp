@@ -45,7 +45,6 @@ void func_08C756C4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const s32 references = s32_at(rt, data - 4u);
     if (references >= 0) {
-        give(ctx, static_cast<u32>(references));
         call(rt, ctx, 0x08C75524u, {self, offset});
         data = word(rt, self);
     }
