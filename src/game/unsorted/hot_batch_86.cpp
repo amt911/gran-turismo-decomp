@@ -159,37 +159,6 @@ inline void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
     }
 }
 
-// func_08A6BBE8(this, name): o = this[0] (null: func_08A5BB7C(D_08CB05D8) runs first); the temporary string t (sp + 4) is built by func_08B85EB8(t, name, sp + 1), u (sp + 8) by func_08A6D2D4(u, t), r = func_08A8220C(o, u), u is destroyed (func_08A5B9EC)
-// and t released (func_08B60804 / func_08B8542C). v0 = r.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this[0] is never null (the func_08A5BB7C assertion call is skipped by the `bnez s1` at 0x08A6BC14).
-void func_08A6BBE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t this_ref = ctx.gpr[4], name = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    ctx.gpr[19] = frame.at(4u);
-    ctx.gpr[18] = frame.at(8u);
-    ctx.gpr[16] = name;
-    const std::uint32_t object = word(rt, this_ref);
-    ctx.gpr[17] = object;
-    ctx.gpr[4] = 0x08CB05D8u;
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB05D8u});
-    ctx.gpr[6] = frame.at(1u);
-    ctx.gpr[5] = name;
-    ctx.gpr[4] = frame.at(4u);
-    (void)call_keep(rt, ctx, 0x08B85EB8u, {frame.at(4u), name, frame.at(1u)});
-    ctx.gpr[5] = frame.at(4u);
-    ctx.gpr[4] = frame.at(8u);
-    (void)call_keep(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = frame.at(8u);
-    const std::uint32_t answer = call_keep(rt, ctx, 0x08A8220Cu, {object, frame.at(8u)});
-    ctx.gpr[4] = frame.at(8u);
-    ctx.gpr[17] = answer;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_string(rt, ctx, frame.at(4u), frame.at(0u));
-    ctx.gpr[2] = answer;
-}
-
 // func_08A29588 / func_08AA6D68 / func_08AB6AD0 (this): a class registration. The holder h (sp) is built by func_08A69B3C(h, text); p = func_08A5BC20(0x38, 4), func_08A7E914(p, h), [sp + 4] = p and func_08A76AB4(this, sp + 4);
 // func_08A69D68(h) releases it; then each registration at this[0] (null: func_08A5BB7C(message) runs first): func_08B86FB0(o, name, handler) with o = this[0] read again each time. v0 = this.
 inline void class_registration(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t text, std::uint32_t message, const std::uint32_t *names, const std::uint32_t *handlers, unsigned count) {
@@ -332,7 +301,6 @@ HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (compared only on the empty range): HOT86(0x08C49C28u, func_08C49C28, Word);
 // Not registered (compared only on the empty range): HOT86(0x08B895E0u, func_08B895E0, Word);
 // Not registered (compared only on the empty range): HOT86(0x08C0DBBCu, func_08C0DBBC, Word);
-HOT86(0x08A6BBE8u, func_08A6BBE8, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT86(0x08A13844u, func_08A13844, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x0892FCE0u, func_0892FCE0, Word);
 HOT86(0x08A29588u, func_08A29588, Word);
