@@ -9,13 +9,13 @@ so the game runs on PC from day one; then each translated function is replaced b
 checked to behave exactly like the original. A byte-identical binary is not the goal (Sony's exact
 compilers are not public).
 
-> **Status (2026-12-22)**
+> **Status (2026-12-24)**
 >
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
 > - **🧩 Decompilation:** 35,987 of 36,009 functions (99.94 %; 99.79 % of the bytes) are C/C++ in `src/` (by hand or from a template); structured
->   rewrites: 3,005 of 7,764 bodies that kept values in PSP registers are structured C now, the rest follow. The
+>   rewrites: 7,125 of 7,764 bodies that kept values in PSP registers are structured C now, the rest follow. The
 >   other 22 are the C++ runtime's own machinery and stay recompiled for now (below). The rest were checked against the
 >   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 126 have none of the
 >   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 1,680 functions have their real name, each
