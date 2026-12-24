@@ -863,6 +863,34 @@ void func_08B05F9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // allocates a second block the same way and, when that is not null, calls 0x08C524C4 with (second, first). Tail-calls 0x08B1FBEC with
 // (a0+0xC, second).
 void func_08B47FD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[20] = G[6]; G[6] = 0x10u; G[19] = G[5]; G[5] = 0xCu; G[18] = G[4]; G[16] = G[7]; G[4] = word(rt, G[4] + 0x28u); call_here(rt, ctx, 0x08B2CB18u); G[17] = G[2]; G[5] = 0xCu; G[6] = 0x10u; if (G[2] != 0u) { put(rt, G[2], G[19]); put(rt, G[2] + 4u, G[20]); put(rt, G[2] + 8u, G[16]); } G[4] = word(rt, G[18] + 0x28u); call_here(rt, ctx, 0x08B2CB18u); G[16] = G[2]; G[5] = G[17]; G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08C524C4u); G[4] = G[18] + 0xCu; G[5] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; jump(ctx, 0x08B1FBECu); }
+// Allocates a block (0x08B59AC8) of unit * (a1 rounded up to 64) * a2 bytes, unit = 4 when a3 is 3, else 2. The block pointer is stored at
+// a0; when it is not null the object gets a2 at +0x1C and +0xC, a3 at +4, a1 at +8 and +0x18, and zeros at +0x10 and +0x14. Answers 1 when the
+// block was allocated, else 0.
+void func_08B52870(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = G[4];
+    const u32 count = G[5];
+    const u32 stride = G[6];
+    const u32 kind = G[7];
+    GuestFrame frame(ctx, 0x20u);
+    const u32 unit = kind == 3u ? 4u : 2u;
+    const u32 rounded = (count + 0x3Fu) & ~0x3Fu;
+    G[4] = unit * rounded * stride;
+    call_here(rt, ctx, 0x08B59AC8u);
+    const u32 block = G[2];
+    put(rt, object, block);
+    G[2] = 0u;
+    if (block != 0u) {
+        put(rt, object + 0x1Cu, stride);
+        put(rt, object + 4u, kind);
+        put(rt, object + 0x18u, count);
+        put(rt, object + 8u, count);
+        put(rt, object + 0xCu, stride);
+        put(rt, object + 0x10u, 0u);
+        put(rt, object + 0x14u, 0u);
+        G[2] = 1u;
+    }
+}
+
 void func_08B61540(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 name = ctx.gpr[5];
@@ -1015,6 +1043,7 @@ HOT205(0x08ADFCECu, func_08ADFCEC, Word);
 HOT205(0x08AE9540u, func_08AE9540, Word);
 // HOT205(0x08B05F9Cu, func_08B05F9C, Float);  // a synthetic case mismatched: two NaN inputs, the payload of the add.s depends on the host operand order (FINDINGS, NaN payload)
 // HOT205(0x08B47FD8u, func_08B47FD8, Word);  // no comparable synthetic case yet
+HOT205(0x08B52870u, func_08B52870, Word);
 HOT205(0x08B61540u, func_08B61540, Word);
 HOT205(0x08B785BCu, func_08B785BC, Word);
 HOT205(0x08BA3678u, func_08BA3678, Word);
