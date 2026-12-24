@@ -163,6 +163,48 @@ void func_08BAC284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = f0;
 }
 
+// func_08B93B20(length, capacity): allocates a string representation for `length` characters when the old capacity is `capacity`: a length over 0x3FFFFFFC calls func_08B5ADDC(D_08C9F670) (the error);
+// a length above the old capacity is raised to twice the capacity when that is bigger; sizes (length + 0x1D) over 0x1000 that grew are rounded up to a whole 0x1000 page (and clamped to 0x3FFFFFFC,
+// size 0x40000009); func_08B35DA0(length + 0xD) allocates and the capacity is stored at +4 of the block. v0 = the block.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a length over 0x3FFFFFFC (the error call), a length below twice the old capacity (the doubling), sizes over 0x1000 (the page rounding and the clamp to 0x3FFFFFFC / request 0x40000009) and a zero request; the compared cases take the plain allocation.
+void func_08B93B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    std::uint32_t length = ctx.gpr[4];
+    const std::uint32_t old = ctx.gpr[5];
+    constexpr std::uint32_t kMax = 0x3FFFFFFCu;
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[6] = kMax;
+    const std::uint32_t original = length;
+    if (kMax < length) {
+        ctx.gpr[4] = 0x08C9F670u;
+        (void)call_keep(rt, ctx, 0x08B5ADDCu, {0x08C9F670u});
+    }
+    std::uint32_t request;
+    std::uint32_t size = original + 0x1Du;
+    if (old < original) {
+        const std::uint32_t twice = old << 1;
+        if (original < twice) length = twice;
+        size = length + 0x1Du;
+    }
+    request = length + 0xDu;
+    ctx.gpr[3] = size;
+    if (!(size < 0x1001u) && old < length) {
+        size = 0x1000u - (size & 0xFFFu);
+        ctx.gpr[3] = size;
+        length += size;
+        request = length + 0xDu;
+        if (kMax < length) {
+            length = kMax;
+            request = 0x40000009u;
+        }
+    }
+    ctx.gpr[2] = 0u;
+    if (request != 0u) {
+        ctx.gpr[4] = request;
+        ctx.gpr[2] = call_keep(rt, ctx, 0x08B35DA0u, {request});
+    }
+    put(rt, ctx.gpr[2] + 4u, length);
+}
+
 // func_08A34DA8(this): f12 = this's float at +0x24, f13 = 0.0, f14 = 1.0 and the tail call func_08A34D78(this).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08A34DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -218,5 +260,6 @@ HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
+HOT83(0x08B93B20u, func_08B93B20, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08B66524u, func_08B66524, Float);
