@@ -188,6 +188,54 @@ GuestResult reduce_quadrant(Runtime &rt, AllegrexContext &ctx, bool swapped) {
     ctx.gpr[3] = result.v1;
     return result;
 }
+// 0x08B945C4 (a0 = a string holder, a1 = a source begin, a2 = a count): assigns the count bytes at `begin` to the
+// string. The count above 0x3FFFFFFC asserts (0x08B5ADDC). When the source is outside the string's own buffer or the
+// buffer reports spare room at word(data - 4) (a signed test), 0x08B94540(self, 0, word(data - 0xC), begin, count) takes
+// over (tail call). Otherwise the bytes are copied (0x08B79A88, or 0x08B79BAC when the source overlaps and the count is
+// above one, or one byte inline), word(data - 4) = 0, word(data - 0xC) = count, byte(data + count) = the global terminator
+// at 0x08CBF760, and v0 = self.
+void func_08B945C4(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kLimit = 0x3FFFFFFCu;
+    constexpr u32 kTerminator = 0x08CBF760u;
+    const u32 self = ctx.gpr[4];
+    const u32 begin = ctx.gpr[5];
+    const u32 count = ctx.gpr[6];
+    SavedRegisters saved(ctx, {16u, 17u});
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[17] = self;
+    ctx.gpr[16] = count;
+    const u32 data = word(rt, self);
+    const u32 length = word(rt, data - 0xCu);
+    if (count > kLimit) call_set(rt, ctx, 0x08B5ADDCu, {0x08C9F6DCu});
+    if (begin < data || data + length < begin || static_cast<s32>(word(rt, data - 4u)) > 0) {
+        tail_call(ctx, 0x08B94540u, {self, 0u, length, begin, count});
+        return;
+    }
+    const u32 offset = begin - data;
+    if (offset >= count) {
+        if (count == 1u) {
+            put8(rt, data, byte_u(rt, begin));
+        } else {
+            call_set(rt, ctx, 0x08B79A88u, {data, begin, count});
+        }
+    } else if (offset != 0u) {
+        if (count == 1u) {
+            put8(rt, data, byte_u(rt, begin));
+        } else {
+            call_set(rt, ctx, 0x08B79BACu, {data, begin, count});
+        }
+    }
+    put(rt, data - 4u, 0u);
+    const u32 end = data + count;
+    put(rt, data - 0xCu, count);
+    const u32 terminator = byte_u(rt, kTerminator);
+    put8(rt, end, terminator);
+    ctx.gpr[2] = self;
+    ctx.gpr[3] = end;
+    ctx.gpr[4] = 0x08CC0000u;
+    ctx.gpr[5] = terminator;
+}
+
 void func_08B65CB4(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx, false); }
 void func_08B65DE0(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx, true); }
 
@@ -221,6 +269,7 @@ void func_08BFEFAC(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x0
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2086::name, gt::ReturnKind::kind)
+NEWM(0x08B945C4u, func_08B945C4, Word);
 NEWM(0x08BFEFACu, func_08BFEFAC, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);

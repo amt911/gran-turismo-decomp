@@ -252,6 +252,30 @@ void func_08AC6F3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08AC7384 (a0 = this, a1-a3 = out): locks with 0x08B344E0, asks 0x08C7AB30 for three words at sp+0/+4/+8 and
 // returns 1 with them copied out, or 0 (and sets +0x28) when it reports a negative result.
 void func_08AC7384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x30u); G[16] = G[4]; G[20] = G[7]; G[19] = G[6]; G[18] = G[5]; call_here(rt, ctx, 0x08B344E0u); G[5] = frame.at(0u); G[4] = word(rt, G[16] + 0x2Cu); G[6] = frame.at(4u); G[7] = frame.at(8u); call_here(rt, ctx, 0x08C7AB30u); G[17] = 0u; if (static_cast<std::int32_t>(G[2]) < 0) { G[2] = 1u; store8(G[16] + 0x28u, G[2]); } else { G[2] = word(rt, frame.at(4u)); G[4] = word(rt, frame.at(8u)); G[3] = word(rt, frame.at(0u)); G[17] = 1u; put(rt, G[18], G[3]); put(rt, G[19], G[2]); put(rt, G[20], G[4]); } G[4] = G[16]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
+// 0x08B0F780 (a0, a1, a2, a3 = out): builds a temporary at sp+0, 0x08B0EA48 makes the object; when non-null its
+// +0x7C/+0x98/+0x9C are set and 0x08B0DE3C / 0x08B0EA58 finish it. v0 is +0xB8, negated when +0xA8 is non-zero
+// (or -1 without an object); 0x08B0DDF0 releases the temporary.
+// 0x08AEDA20 (a0 = an index, a1 = a flag; v0 = the object at 0x08D41AD0's table or 0): a non-negative index below word(0x08D41AD0 + 0x47C) gives
+// word(0x08D41AD0 + 0x478) + 0x60B0 * index; when that is not null and its byte +0x3A is zero it is the answer, else 0. With the flag set and bit 0
+// of 0x08CDFB3C set, 0x08AD83B8(word(0x08CDFB40), 0x08C91F50, 0x9D4, 0x08C92334) logs that (t0-t3 hold the flag, the index and the caller's
+// t2/t3, as the asm copies them).
+void func_08AEDA20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 index = ctx.gpr[4], complain = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
+    const u32 table = 0x08D41AD0u;
+    if (static_cast<s32>(index) >= 0 && !(static_cast<s32>(word(rt, table + 0x47Cu) - 0x1u) < static_cast<s32>(index))) {
+        const u32 entry = word(rt, table + 0x478u) + index * 0x60B0u;
+        if (entry != 0u && load8(entry + 0x3Au) == 0u) {
+            ctx.gpr[2] = entry;
+            return;
+        }
+    }
+    if (complain != 0u && (word(rt, 0x08CDFB3Cu) & 0x1u) != 0u)
+        call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0x9D4u, 0x08C92334u, complain, index, ctx.gpr[10], ctx.gpr[11]});
+    ctx.gpr[2] = 0u;
+}
+
 // 0x08B26E14 (a0 = a table base, a1 = an index (x16 bytes), a2 = a value): reads the entry's signed half +8, then stores a2 as its
 // half +0xE. Each signed half of the entry (+8, then +0xA) that is >= 0 is a child index: the function calls itself on it with a2 + 1
 // and the child's answer replaces the running value (unsigned max of the two). Returns that maximum.
@@ -326,6 +350,7 @@ HOT206(0x08B778B0u, func_08B778B0, Word);
 // HOT206(0x08A8B858u, func_08A8B858, Word);  // no comparable synthetic case yet
 // HOT206(0x08AC36E0u, func_08AC36E0, Word);  // no comparable synthetic case yet
 HOT206(0x08AC6F3Cu, func_08AC6F3C, Float);
+HOT206(0x08AEDA20u, func_08AEDA20, Word);
 HOT206(0x08B37D8Cu, func_08B37D8C, Word);
 // HOT206(0x08AC7384u, func_08AC7384, Word);  // no comparable synthetic case yet
 // HOT206(0x08B26E14u, func_08B26E14, Word);  // no comparable synthetic case yet

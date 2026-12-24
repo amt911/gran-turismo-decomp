@@ -164,6 +164,92 @@ u32 start_thread(Runtime &rt, AllegrexContext &ctx, u32 functor, u32 routine, u3
     return call_full(rt, ctx, kStartThread, {functor, value}).v0;
 }
 
+void func_08B452EC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 descriptor = ctx.gpr[7];
+    const u32 size = ctx.gpr[8];
+    GuestFrame frame(ctx, 0x50u);
+    if (size < 0x18u) {
+        put(rt, frame.at(0x14u), self);
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    put(rt, frame.at(0x14u), self);
+    const u32 entry = call_full(rt, ctx, 0x08B3EBD0u, {self + 0x154u, signed_half(rt, descriptor + 0xAu)}).v0;
+    if (entry == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    const u32 bank = word(rt, entry);
+    if (bank == 0u) {
+        ctx.gpr[2] = self;
+        return;
+    }
+    const u32 table = self + kVoiceTable;
+    const u32 capacity = word(rt, table + 0x480u);
+    const u32 sound_id = signed_half(rt, descriptor + 8u);
+    for (u32 i = 0u; i != capacity; ++i) {
+        if (byte(rt, table + 0x400u + i) != 0u && word(rt, table + 0x200u + 4u * i) == sound_id) {
+            if (word(rt, table + 4u * i) != 0u) {
+                ctx.gpr[2] = table + 4u * i;
+                return;
+            }
+            break;
+        }
+    }
+    u32 stream = 0u;
+    if (byte(rt, descriptor + 0xEu) != 0u) {
+        stream = size < bank + 0x18u ? 0u : descriptor + 0x18u;
+    }
+    put(rt, frame.at(0x10u), stream);
+    const u32 pool = self + kVoicePool;
+    const u32 format = word(rt, entry + 4u);
+    const u32 byte8 = byte(rt, entry + 8u);
+    const u32 byte9 = byte(rt, entry + 9u);
+    const u32 voice = call_full(rt, ctx, kAllocFromPool, {pool, 0x60u, 0x10u}).v0;
+    if (voice != 0u) {
+        const u32 voice_id = signed_half(rt, descriptor + 8u);
+        const u32 halfword_c = half(rt, descriptor + 0xCu);
+        const u32 byte_f = byte(rt, descriptor + 0xFu);
+        const u32 halfword_a = signed_half(rt, descriptor + 0xAu);
+        const u32 data = word(rt, frame.at(0x10u));
+        put(rt, frame.at(0u), halfword_c);
+        put(rt, frame.at(4u), byte_f);
+        put(rt, frame.at(8u), halfword_a);
+        put(rt, frame.at(0xCu), pool);
+        (void)call_full(rt, ctx, kVoiceInit, {voice, voice_id, 0u, data, bank, format, byte8, byte9});
+    }
+    const u32 low = word(rt, descriptor + 0x10u);
+    const u32 high = word(rt, descriptor + 0x14u);
+    put(rt, voice + 0x18u, low);
+    put(rt, voice + 0x1Cu, high);
+    {
+        const u32 a1 = word(rt, entry + 0xCu);
+        const u32 a2 = word(rt, entry + 0x10u);
+        const u32 a3 = word(rt, entry + 0x14u);
+        (void)call_full(rt, ctx, 0x08B3E64Cu, {voice, a1, a2, a3});
+    }
+    const u32 key = signed_half(rt, voice);
+    const u32 node = new_node(rt, ctx, pool, voice);
+    (void)insert_node(rt, table, 0x80u, key, node);
+    if (static_cast<s32>(signed_half(rt, voice + 0x28u)) >= 0 && word(rt, entry + 0xCu) != 0u) {
+        const u32 a1 = signed_half(rt, descriptor + 0xCu);
+        const u32 a2 = signed_half(rt, voice);
+        (void)call_full(rt, ctx, 0x08B3ED00u, {entry, a1, a2});
+    }
+    const u32 channel_key = signed_half(rt, voice + 0x16u);
+    const u32 channel = call_full(rt, ctx, 0x08B3F098u,
+                                  {word(rt, frame.at(0x14u)) + 0x8DCu, ctx.gpr[5], channel_key,
+                                   static_cast<u32>(static_cast<s32>(channel_key) >> 31)})
+                            .v0;
+    if (channel == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (byte(rt, channel + 5u) == 0u) put_byte(rt, channel + 5u, 1u);
+    ctx.gpr[2] = 1u;
+}
+
 void func_08AC8110(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x60u);
@@ -491,6 +577,7 @@ void func_08B137E0(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 GT_DECOMP(0x08B3EE94u, gt::game::walls_e3::func_08B3EE94, gt::ReturnKind::Word);
+GT_DECOMP(0x08B452ECu, gt::game::walls_e3::func_08B452EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC8110u, gt::game::walls_e3::func_08AC8110, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE476Cu, gt::game::walls_e3::func_08BE476C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B137E0u, gt::game::walls_e3::func_08B137E0, gt::ReturnKind::Word);

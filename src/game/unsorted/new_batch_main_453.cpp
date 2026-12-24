@@ -56,6 +56,9 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     return result;
 }
 
+// The high half the loader leaves in a relocated `lui` (the low half is the `addiu`'s immediate): a function that returns
+// with such a pair untouched leaves this value in v0.
+constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 
 // vmmul.q's source register operand as the instruction encodes it: matrix 2, column 0, transposed (E200).
@@ -222,6 +225,28 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
+inline std::int8_t byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
+
+inline void take(AllegrexContext &ctx, const GuestResult &result) {
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+}
+// A guest call whose v0 / v1 / f0 stay in the registers like the original's after the `jal`.
+inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments = {}) {
+    const GuestResult result = call_guest(rt, ctx, address, arguments, {});
+    take(ctx, result);
+    return result;
+}
+// The same with the argument registers set like the original sets them before the `jal` (a0-a3, t0-t3).
+inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    return call_keep(rt, ctx, address, arguments).v0;
+}
+
 // The callee-saved registers s0-s7 and fp as they were at entry: the original saves them in its frame
 // and restores them before it returns or tail-calls.
 class SavedRegs {
@@ -242,6 +267,32 @@ private:
     u32 saved_[8];
     u32 saved_fp_;
 };
+
+// The guarded static D_08D750F8 (guard byte, func_08B6441C / func_08B64494) holds D_08D75100 (set to
+// D_08CBCD90 on the first call); then `slot` = D_08D75100. s1 = the guard, s2 = the holder, v0 = the lui
+// of the high half (0x08D70000) when the guard was set or func_08B6441C answered 0, the last call's
+// otherwise.
+inline void guarded_holder(Runtime &rt, AllegrexContext &ctx, u32 slot) {
+    const u32 guard = 0x08D750F8u, holder = 0x08D75100u;
+    ctx.gpr[3] = 0x08D70000u;
+    ctx.gpr[2] = static_cast<u32>(byte_at(rt, guard));
+    ctx.gpr[17] = guard;
+    bool acquired = false;
+    if (ctx.gpr[2] == 0u) {
+        const u32 answer = call_set(rt, ctx, 0x08B6441Cu, {guard});
+        if (answer != 0u) acquired = true;
+        else ctx.gpr[2] = 0x08D70000u;
+    } else {
+        ctx.gpr[2] = 0x08D70000u;
+    }
+    ctx.gpr[18] = holder;
+    if (acquired) {
+        ctx.gpr[2] = 0x08CBCD90u;
+        put(rt, holder, 0x08CBCD90u);
+        call_set(rt, ctx, 0x08B64494u, {guard});
+    }
+    put(rt, slot, holder);
+}
 
 // ---------------------------------------------------------------------------------------------------------
 // func_08B2E620 (a0 = a stack object the initializer at 0x08B7A13C fills, a1 = a thread record):
@@ -413,6 +464,21 @@ private:
     float saved_[4]{};
 };
 
+// A `jalr` through a register: v1 = the vtable the slot was read from, v0 = the slot (a callee that never writes v0
+// hands its own address back).
+GuestResult call_indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
+                          std::initializer_list<float> floats = {}) {
+    ctx.gpr[2] = target;
+    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result;
+}
+u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
+u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
+s32 sext16(u32 value) { return static_cast<std::int16_t>(value & 0xFFFFu); }
+
 // --- the "register every name of a list" tail (seven instances) ------------------------------------------------------
 
 // --- 0x088D4014 -----------------------------------------------------------------------------------------------------
@@ -470,6 +536,11 @@ using u32 = std::uint32_t;
 using s32 = std::int32_t;
 using u64 = std::uint64_t;
 using s64 = std::int64_t;
+
+u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
+    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
+    return ctx.gpr[2];
+}
 
 // The callee-saved registers the functions below use, put back on every exit (the gate compares s0-s7; a function that
 // saves them in its prologue and leaves them changed is a mismatch even when its arithmetic is right).
@@ -842,6 +913,58 @@ private:
 // loads this's word +0x10 into v0 before it tests it, so a zero there returns 0, not the previous call's answer.
 
 // --- 0x08891F04 -----------------------------------------------------------------------------------------------------
+// a0 = this. Nothing when its word 0 is clear (v0 = 0); otherwise 0x088F8BAC(word +0x94, 0, 0) and
+// 0x0888F53C(this + 8, word 0, word +4) answer a count, 0x0888FBF8(this + 8, words +0x8C..+0x9C, count, -1 when the byte
+// +0x10 is clear else 0) runs, a buffer of ((count * 4) + 0x1E) with its low four bits cleared is taken from the stack
+// (below the fixed frame, sp only restored by `sp = fp` at the end) and filled by 0x088F8BAC(word +0x94, buffer, count);
+// for every entry, 0x08890C5C(this + 8, index) and 0x08890B20(this + 8, index) answer two objects that
+// 0x08896040(entry, first answer, second answer) gets. Then the object at word +0x94 gets its virtual +0x1C, this's byte
+// +0xA0 becomes 1 and 0x088910B8(this + 0x14) runs. v0 = 1 (0 when there was nothing to do).
+//
+// Gate detail of the earlier draft: `s0: original 0x08D691D8, decompiled 0x08D691D9`. In the loop the first answer goes
+// to s0 in the *second* call's delay slot (`addu s0, v0` at 0x08892008) and is the third argument, while a2 is the
+// second answer: 0x08896040(entry, first answer, second answer). The draft passed the second answer twice.
+void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    ctx.gpr[30] = ctx.gpr[29];  // fp = sp
+    ctx.gpr[18] = self;
+    u32 result = 0u;            // v1, the answer
+    if (word(rt, self) != 0u) {
+        call_set(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), 0u, 0u});
+        const u32 count = call_set(rt, ctx, 0x0888F53Cu, {self + 8u, word(rt, self), word(rt, self + 4u)});
+        ctx.gpr[22] = count;
+        ctx.gpr[21] = self + 8u;
+        const u32 last = byte_at(rt, self + 0x10u) != 0u ? 0u : 0xFFFFFFFFu;
+        call_set(rt, ctx, 0x0888FBF8u, {self + 8u, word(rt, self + 0x8Cu), word(rt, self + 0x90u), word(rt, self + 0x94u),
+                                    word(rt, self + 0x98u), word(rt, self + 0x9Cu), count, last});
+        const u32 size = ((count << 2) + 0x1Eu) & ~15u;
+        // The original lowers sp by `size` here and restores it with `sp = fp` at the very end.
+        GuestFrame array(ctx, size);
+        const u32 base = array.at(0u);
+        call_set(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), base, count});
+        if (static_cast<s32>(count) > 0) {
+            u32 element = base;  // s3
+            for (u32 index = 0u; index != count; ++index) {
+                const u32 entry = word(rt, element);  // s1
+                ctx.gpr[19] = element;
+                const u32 first = call_set(rt, ctx, 0x08890C5Cu, {self + 8u, index});  // s0, in the next call's delay
+                ctx.gpr[16] = first;
+                const u32 second = call_set(rt, ctx, 0x08890B20u, {self + 8u, index});
+                call_set(rt, ctx, 0x08896040u, {entry, first, second});
+                element += 4u;
+            }
+        }
+        const u32 listener = word(rt, self + 0x94u);
+        call_virtual(rt, ctx, listener, 0x1Cu, {listener});
+        put_byte(rt, self + 0xA0u, 1u);
+        call_set(rt, ctx, 0x088910B8u, {self + 0x14u});
+        result = 1u;
+    }
+    ctx.gpr[2] = result;
+}
+
 // --- 0x08AF5164 -----------------------------------------------------------------------------------------------------
 // a0 = this, a1 = a flag kept as a byte. With this's byte +0x426 set and the flag clear, the views at this + 0x1A8 and
 // this + 0x27C get their virtual +0x14 (v0 = the vtable word first for the first one, the slot in v1). With the byte
@@ -935,6 +1058,7 @@ private:
 } // namespace gt::game
 
 #define MAIN445(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_445::name, gt::ReturnKind::kind)
+MAIN445(0x08891F04u, func_08891F04, Word);
 // 0x08A9C340 stays unregistered: the routes reach this one-time setup and registering it un-verifies ~390 callees
 // (docs/FINDINGS.md, "Registering a one-shot boot function can silently un-verify what it calls"; hot_batch_310 holds an
 // older unregistered register-level version of the same address that this body replaces). Gate it with GT_DECOMP_ONLY.

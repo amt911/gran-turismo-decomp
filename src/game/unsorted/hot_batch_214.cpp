@@ -473,6 +473,34 @@ void func_088F6F04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = 6u * static_cast<u32>(quotient);
     ctx.fpr[0] = std::bit_cast<float>(last_word);
 }
+// 0x0898564C: reads a string from the stream a1 (its virtual +8 gets the 0x08CCD978 descriptor), drops the temporary, and stores
+// at self + 0x70 a float: 1.0 when the text word is zero, 0.0 otherwise.
+void func_0898564C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 stream = ctx.gpr[5];
+    {
+        GuestFrame frame(ctx, 0x30u);
+        const u32 text = frame.at(4u);
+        const u32 vtable = word(rt, stream);
+        put(rt, frame.at(0xCu), kEmptyStreamText + 0xCu);
+        put(rt, frame.at(0x10u), 0xFFFFFFFFu);
+        put(rt, frame.at(0x14u), text);
+        put(rt, frame.at(8u), 0x08CCD978u);
+        ctx.gpr[4] = stream;
+        ctx.gpr[5] = frame.at(8u);
+        call_here(rt, ctx, word(rt, vtable + 8u));
+        const u32 data = word(rt, frame.at(0xCu));
+        ctx.gpr[3] = data;
+        ctx.gpr[2] = 0x08CCD990u;
+        put(rt, frame.at(8u), 0x08CCD990u);
+        drop_string_reference(rt, ctx, frame, data, kEmptyStreamText, 0x08B8542Cu);
+        const u32 flag = word(rt, text);
+        ctx.gpr[2] = flag;
+        ctx.fpr[0] = flag == 0u ? 1.0f : 0.0f;
+        put_float(rt, self + 0x70u, ctx.fpr[0]);
+    }
+}
+
 // 0x0898E358: calls 0x0898E170 with a0 = the frame slot sp+4 (a1..a3 pass through); the text there and the object that a3 points to
 // are each checked for null (0x08A5BB7C asserts). It calls the object's virtual +0x3C, then 0x0898D8D4(text, that result), releases
 // sp+4 (0x08A5B9EC), calls 0x08A85B1C(sp+0, the new result), releases the word at sp+0 through 0x08A5BAD8 when a0 is not sp+0, and
@@ -695,6 +723,7 @@ HOT214(0x088E8D1Cu, func_088E8D1C, Word);
 // HOT214(0x088ECCD4u, func_088ECCD4, Word);  // no comparable synthetic case yet
 HOT214(0x088F6F04u, func_088F6F04, Word);
 // HOT214(0x0898E358u, func_0898E358, Word);  // no comparable synthetic case yet
+HOT214(0x0898564Cu, func_0898564C, Word);
 HOT214(0x08A347FCu, func_08A347FC, Word);
 // HOT214(0x08A58394u, func_08A58394, Word);  // no comparable synthetic case yet
 // HOT214(0x08AB1F0Cu, func_08AB1F0C, Word);  // no comparable synthetic case yet

@@ -219,6 +219,88 @@ void func_08B7B0CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     give(0xFFFFFFFFu);
 }
 
+// 0x08AEE934 (a0 = an object, a1 = the address of a descriptor word, a2 = an offset, a3 = a buffer, t0 = a length, t1 = a pointer to a word that
+// stops the loop once nonzero): until that word is set, and while the object answers 0x08AEE5A0 (and 0x08AEE608), it seeks the descriptor
+// to the offset (0x08C7A880, 64-bit position, whence 0) and reads `length` bytes into the buffer (0x08C7A830, repeated until all arrived or an
+// error). A short or failed read, with the debug flag (bit 0 of 0x08CDFB3C) set, is reported (0x08AD83B8); a negative result lets the object
+// try to recover (0x08AEE5C8 / 0x08AEE8C0, wait 10000 us with 0x08C7A988, descriptor set to -1 and reopened by 0x08AEE744) before 0x08AEE6E0
+// finishes the round. v0 = what the asm leaves: the stop word, or the last call's / length leftovers on the early exits.
+void func_08AEE934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4], slot = ctx.gpr[5], offset = ctx.gpr[6], buffer = ctx.gpr[7], length = ctx.gpr[8], stop_word = ctx.gpr[9];
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegisters saved(rt, ctx, frame, {{30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {31u, 0x34u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
+    ctx.gpr[30] = offset;
+    ctx.gpr[23] = buffer;
+    ctx.gpr[22] = slot;
+    ctx.gpr[21] = object;
+    ctx.gpr[20] = stop_word;
+    ctx.gpr[19] = length;
+    const bool reads = static_cast<s32>(0u) < static_cast<s32>(length);
+    ctx.gpr[2] = reads ? 1u : 0u;
+    if (word(rt, stop_word) != 0u) return;
+    put(rt, frame.at(0x4u), ctx.gpr[2]);
+    for (;;) {
+        ctx.gpr[4] = object;
+        if (call_set(rt, ctx, 0x08AEE5A0u, {object}) != 0u) {
+            if (call_set(rt, ctx, 0x08AEE608u, {ctx.gpr[4]}) == 0u) return;
+        }
+        const u32 descriptor = word(rt, slot);
+        ctx.gpr[18] = descriptor;
+        call_set(rt, ctx, 0x08C7A880u, {descriptor, ctx.gpr[5], offset, static_cast<u32>(static_cast<s32>(offset) >> 31), 0u});
+        u32 moved = ctx.gpr[2];
+        ctx.gpr[17] = moved;
+        if (static_cast<s32>(ctx.gpr[3]) >= 0) {
+            ctx.gpr[2] = word(rt, frame.at(0x4u));
+            ctx.gpr[16] = 0u;
+            moved = 0u;
+            ctx.gpr[17] = 0u;
+            if (ctx.gpr[2] != 0u) {
+                u32 done = 0u;
+                u32 remaining = length;
+                for (;;) {
+                    const u32 got = call_set(rt, ctx, 0x08C7A830u, {descriptor, buffer + done, remaining});
+                    done += got;
+                    ctx.gpr[16] = done;
+                    moved = got;
+                    ctx.gpr[17] = got;
+                    if (static_cast<s32>(got) < 0) break;
+                    remaining = length - done;
+                    ctx.gpr[2] = remaining;
+                    if (!(static_cast<s32>(done) < static_cast<s32>(length))) {
+                        moved = done;
+                        ctx.gpr[17] = done;
+                        break;
+                    }
+                }
+            }
+        }
+        ctx.gpr[16] = 0x08CE0000u;
+        if (moved == length) return;
+        ctx.gpr[2] = 0x08C90000u;
+        if ((word(rt, 0x08CDFB3Cu) & 0x1u) != 0u) {
+            call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xC28u, 0x08C92524u, object, moved});
+        }
+        bool reopened = false;  // the reopen path jumps past 0x08AEE6E0, to the test of the stop word
+        if (static_cast<s32>(moved) < 0) {
+            ctx.gpr[6] = stop_word;
+            if (call_set(rt, ctx, 0x08AEE5C8u, {object}) != 0u) {
+                call_set(rt, ctx, 0x08AEE8C0u, {object, word(rt, slot)});
+                call_set(rt, ctx, 0x08C7A988u, {0x2710u});
+                const u32 old = word(rt, slot);
+                ctx.gpr[17] = old;
+                put(rt, slot, 0xFFFFFFFFu);
+                call_set(rt, ctx, 0x08AEE744u, {object, slot, frame.at(0x0u), stop_word});
+                if ((word(rt, 0x08CDFB3Cu) & 0x4u) != 0u) call_set(rt, ctx, 0x08AD8464u, {0x08C92510u, old, word(rt, slot)});
+                reopened = true;
+            }
+        }
+        if (!reopened) call_set(rt, ctx, 0x08AEE6E0u, {stop_word});
+        const u32 stop = word(rt, stop_word);
+        ctx.gpr[2] = stop;
+        if (stop != 0u) return;
+    }
+}
+
 // 0x088567F4 (a0 = the output string handle, a1 = a label record, a2 = a count, a3 = a pointer to an object pointer):
 // builds a text at sp+0x18 from a base string (0x088547C4 into sp+0xC, then 0x08854678 + 0x088A5A48 with sp+0x10 and
 // sp+0x14) and one formatted value: 0x08B48F04 gives a float (truncated by trunc.w.s), 0x08B48C30 a count and
@@ -259,6 +341,7 @@ void func_088E44BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT333(0x089CDDF8u, func_089CDDF8, Word);  // no comparable synthetic case yet
 // HOT333(0x08B122C4u, func_08B122C4, Word);  // no comparable synthetic case yet
 HOT333(0x08B7B0CCu, func_08B7B0CC, Word);
+HOT333(0x08AEE934u, func_08AEE934, Word);
 // HOT333(0x088567F4u, func_088567F4, Word);  // no comparable synthetic case yet
 // HOT333(0x08856AD8u, func_08856AD8, Word);  // no comparable synthetic case yet
 // HOT333(0x088E44BCu, func_088E44BC, Word);  // no comparable synthetic case yet
