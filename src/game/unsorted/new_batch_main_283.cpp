@@ -255,95 +255,6 @@ void func_08B6AF7C(Runtime &rt, AllegrexContext &ctx) {
 // other answer clears byte state+0xD4 and returns.
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x088BD288 (a0 = holder, a1 = params, a2 = geometry pair at +0x44/+0x48, a3 = density record at +4/+0x1A8,
-// t0 = extra word, f12 = a, f13 = b): a speed factor.
-// a <= b leaves $f0 untouched (the function's only early answer). Otherwise i = (s8)byte(holder+0x12) picks an entry of
-// 0x0894268C(word(params), 0, i) (a table of floats at +8, 4 bytes each) and of its second answer (+0x16C per entry);
-// word(params)+0x13CC * 0.5 / word(params)+0x328 feeds 0x089468C0(answer + 0x224) whose result scales it, then
-// * word(params)+0x137C * word(params)+0x1350. With word(0x088DF13C(word(params+8), word(params+0xC)) + 0x54) zero the
-// first two of the four 0x118-byte entries at word(params+4) (their +0xCC floats) average that value. A positive
-// float(record+4) scales it (unless float(object+0x1360) < 55.5555 or the half at +0x13E0 is below 500), a positive
-// float(record+0x1A8) applies 0x088BB4B8(i, record, extra) as (1 - x) + x*result with a 0.1 floor, and the final
-// geometry term uses float(record+0x44)/+0x48 (the +0x48 one dropped when byte(holder+0x28) is 1), the object's
-// +0x13AC and 0x08B49CC8(float(holder+0x1C)). Result in $f0; f20-f24 are locals here, never written back.
-void func_088BD288(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 params = ctx.gpr[5];
-    const u32 geometry = ctx.gpr[6];         // a2: the +0x44 / +0x48 pair
-    const u32 density_record = ctx.gpr[7];   // a3: the +4 / +0x1A8 pair and 0x088BB4B8's a1
-    const u32 extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    const float a = ctx.fpr[12];  // f23
-    const float b = ctx.fpr[13];  // f24
-    if (a <= b) return;
-    const s32 index = signed_byte(rt, holder + 0x12u);
-    const u32 table = call(rt, ctx, 0x0894268Cu, {word(rt, params), 0u, static_cast<u32>(index)});
-    const u32 object = word(rt, params);
-    const float scaled = psp_mul(float_at(rt, object + 0x13CCu), 0.5f) / float_at(rt, object + 0x328u);  // f21
-    float total = float_at(rt, table + 4u * static_cast<u32>(index) + 8u);  // f20
-    const u32 owner = call(rt, ctx, 0x0894268Cu, {object, 0u, static_cast<u32>(index)});
-    (void)call_keep(rt, ctx, 0x089468C0u, {owner + 0x224u}, {scaled});
-    total = psp_mul(total, ctx.fpr[0]);
-    const u32 entry = call(rt, ctx, 0x0894268Cu, {word(rt, params), 0u, static_cast<u32>(index)});
-    total = psp_mul(total, float_at(rt, entry + 0x16Cu));  // +0x16C of the third lookup
-    const u32 table_owner = word(rt, params);
-    total = psp_mul(total, float_at(rt, table_owner + 0x137Cu));
-    total = psp_mul(total, float_at(rt, table_owner + 0x1350u));
-    const u32 object2 = call(rt, ctx, 0x088DF13Cu, {word(rt, params + 8u), word(rt, params + 0xCu)});
-    float factor = total;  // f22
-    if (word(rt, object2 + 0x54u) == 0u) {
-        const u32 elements = word(rt, params + 4u);
-        float sum = 0.0f;
-        u32 counted = 0u;
-        for (u32 attempt = 0u; attempt < 4u; ++attempt) {
-            // Only the first two of the four 0x118-byte entries add (the beql skips the rest).
-            if (attempt < 2u) {
-                sum = sum + float_at(rt, elements + 0x118u * attempt + 0xCCu);
-                ++counted;
-            }
-        }
-        if (counted != 0u) factor = psp_mul(total, sum) / static_cast<float>(counted);
-    }
-    const float density = float_at(rt, density_record + 4u);        // f2
-    float over = float_at(rt, density_record + 0x1A8u);             // f21
-    if (!(density <= 0.0f)) {
-        const float threshold = float_at(rt, object + 0x1360u);
-        if (!(threshold < fbits(0x425E38E4u)) && signed_half(rt, object + 0x13E0u) < 0x1F4) {
-            factor = psp_mul(factor, density);
-        }
-    }
-    if (0.0f < over) {
-        const float one = 1.0f;
-        const float rest = one - over;
-        const GuestResult push =
-            call_keep(rt, ctx, 0x088BB4B8u, {static_cast<u32>(index), density_record, extra}, {a});
-        float combined = rest + psp_mul(over, push.f0);
-        if (combined < fbits(0x3DCCCCCDu)) combined = fbits(0x3DCCCCCDu);
-        factor = psp_mul(factor, combined);
-    }
-    const float one = 1.0f;
-    float f2 = float_at(rt, geometry + 0x48u);
-    const float g1 = float_at(rt, geometry + 0x44u);
-    const float g0 = psp_mul(b, g1);
-    const float g2 = psp_mul(a, g1);
-    const float h0 = psp_mul(b, g0);
-    const float h1 = psp_mul(a, g2);
-    const float i0 = h0 + one;
-    const float i1 = h1 + one;
-    if (byte_u(rt, holder + 0x28u) == 1u) f2 = 0.0f;
-    const float sum1 = f2 + i0;
-    const float sum2 = f2 + i1;
-    float speed = psp_mul(factor, fbits(0x411CCCCDu));
-    float ceiling = float_at(rt, object + 0x13ACu);  // f21 is reassigned to the object's ceiling here
-    speed = psp_mul(speed, sum2 + sum1);
-    speed = psp_mul(speed, 0.5f);
-    speed = speed + speed;
-    const float divisor = one / speed;
-    if (ceiling < divisor) ceiling = divisor;
-    const float wrap = call_keep(rt, ctx, 0x08B49CC8u, {}, {float_at(rt, holder + 0x1Cu)}).f0;
-    ctx.fpr[0] = psp_mul(psp_mul(ceiling, one - wrap), psp_mul(a + b, a - b)) + 0.0f;
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08B5FB4C (a0 = stream, a1 = buffer, a2 = size, a3 = delimiter as a signed char): istream::getline. The sentry at
 // 0x08C55FDC(&sentry, stream, 1) decides; without it the buffer is only terminated and the state flags are merged.
@@ -358,7 +269,6 @@ void func_088BD288(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN229(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_229::name, gt::ReturnKind::kind)
-NEW_MAIN229(0x088BD288u, func_088BD288, Float);
 NEW_MAIN229(0x08B6AF7Cu, func_08B6AF7C, Float);
 
 // ---- from main-session batch 230 (draft 553fa8869d17a2565ec6b01e66593bb392729266) ----
@@ -1623,148 +1533,11 @@ u32 unaligned_word(Runtime &rt, u32 address) {
 }
 
 // --- 0x08B30A6C: the default message handler ----------------------------------------------------------------
-//
-// Called by the dispatcher 0x08B3141C as func_08B30A6C(self, selector, first, second, third). Under the object's lock
-// (0x08B344E0 / 0x08B3457C on self + 0x8FC) it builds the message block the callback at self + 0x14 receives:
-//   +0  the id from 0x08B2F774(self, selector)     +4  the third argument's first word
-//   +8  the first argument's first word (if any)   +0xC/+0xD  the first argument's bytes +4/+5
-//   +0x10 the second argument (id 11: second - 0xC)  +0x14 the third argument (id 11: third + 0xC)
-// The id 11 path is the "short message" special case: it compares the 64-bit pair at third +4/+8 with the object's
-// cached pair at +0xA0/+0xA4 and, when it is neither that nor (-1, -1), hands it to 0x08B30660; a (-1, -1) pair goes to
-// 0x08B308FC. The message word at +4 then selects the follow-up: 3 builds a request block at sp+0x38 (with the matrix
-// helper 0x08B79A88) and calls 0x08B2F950, 4 calls 0x08B2FAD0, 5 copies the pair into self + 0x9638/+0x963C, 6-11 only
-// call the callback, and 12/13 clear a matching 8-byte entry of the 16-entry table at self + 0x95B8 (no callback).
-// Every path ends by releasing the lock; the callback runs with a0 = the message block and a1 = self + 0x18.
-void func_08B30A6C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x200u);
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 selector = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 third = ctx.gpr[8];
-    const u32 lock = self + 0x8FCu;
-    const u32 message = frame.at(0x20u);
-    const u32 request = frame.at(0x38u);
-    ctx.gpr[22] = lock;
-    ctx.gpr[19] = self;
-    ctx.gpr[21] = selector;
-    ctx.gpr[20] = second;
-    ctx.gpr[17] = third;
-    ctx.gpr[16] = first;  // s0 is set in the lock call's delay slot
-    call(rt, ctx, 0x08B344E0u, {lock});
-    const u32 callback = word(rt, self + 0x14u);
-    if (callback == 0u) {
-        call(rt, ctx, 0x08B3457Cu, {lock});
-        return;
-    }
-    // The callback is the handler, called with the message block and the word at self + 0x18.
-    const auto invoke_handler = [&](u32 handler) {
-        call_keep(rt, ctx, handler, {message, word(rt, self + 0x18u)});
-        call(rt, ctx, 0x08B3457Cu, {lock});
-    };
-    const auto release = [&] { call(rt, ctx, 0x08B3457Cu, {lock}); };
-
-    // The six-word message block, then the header word and bytes (only when a header is passed).
-    for (u32 at = 0u; at <= 0x14u; at += 4u) put(rt, message + at, 0u);
-    if (first != 0u) {
-        put(rt, message + 8u, unaligned_word(rt, first));
-        rt.memory().store8(message + 0xCu, rt.memory().load8(first + 4u));
-        rt.memory().store8(message + 0xCu + 1u, rt.memory().load8(first + 5u));
-    }
-    put(rt, message, call(rt, ctx, 0x08B2F774u, {self, selector}));
-    put(rt, message + 0x10u, second);
-    put(rt, message + 0x14u, third);
-    const u32 id = word(rt, message);
-    if (id != 11u) {
-        invoke_handler(callback);
-        return;
-    }
-    if (third == 0u) {  // no payload
-        invoke_handler(callback);
-        return;
-    }
-    if (static_cast<s32>(second) <= 0) {
-        invoke_handler(callback);
-        return;
-    }
-    // The payload pair at third +4/+8, and the message's own copy of the record pointers.
-    const u32 low = unaligned_word(rt, third + 4u);
-    const u32 high = unaligned_word(rt, third + 8u);
-    const u32 command = unaligned_word(rt, third);
-    put(rt, message + 4u, command);
-    put(rt, message + 0x14u, third + 0xCu);
-    put(rt, message + 0x10u, second - 0xCu);
-    if ((low | high) != 0u) {
-        if (rt.memory().load8(self + 5u) != 0u) {
-            const bool cached = word(rt, self + 0xA0u) == low && word(rt, self + 0xA4u) == high;
-            if (!cached) {
-                if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-                    call(rt, ctx, 0x08B308FCu, {self, third + 0xCu, second - 0xCu, third + 0xCu, 1u, 1u});
-                } else {
-                    // A new pair: 0x08B30660 takes it with the record pointers and two stack words.
-                    put(rt, frame.at(0u), 1u);
-                    put(rt, frame.at(4u), 0u);
-                    call(rt, ctx, 0x08B30660u,
-                         {self, third + 0xCu, low, high, third + 0xCu, second - 0xCu, command, 1u});
-                }
-            }
-        }
-    }
-    switch (command - 3u) {
-    case 0u: {  // 3: the request block {record word, record +4, message +8, message +0xC}
-        const u32 record = word(rt, message + 0x14u);
-        put(rt, request, word(rt, record));
-        put(rt, request + 4u, word(rt, record + 4u));
-        put(rt, request + 0xA0u, word(rt, record + 8u));
-        put(rt, request + 0xA4u, word(rt, record + 0xCu));
-        call(rt, ctx, 0x08B79A88u, {frame.at(0xE0u), record + 0x10u, word(rt, record + 4u)});
-        put(rt, request + 8u, word(rt, message + 8u));
-        put(rt, request + 0xCu, word(rt, message + 0xCu));
-        call(rt, ctx, 0x08B2F950u, {self, request});
-        invoke_handler(word(rt, self + 0x14u));
-        return;
-    }
-    case 1u:  // 4
-        call(rt, ctx, 0x08B2FAD0u, {self, word(rt, message + 0x14u), word(rt, message + 0x10u)});
-        invoke_handler(word(rt, self + 0x14u));
-        return;
-    case 2u:  // 5: the pair lands in the object's cache when its byte +5 is clear
-        if (rt.memory().load8(self + 5u) == 0u) {
-            const u32 pair = word(rt, message + 0x14u);
-            put(rt, self + 0x10000u - 0x69C8u, word(rt, pair));
-            put(rt, self + 0x10000u - 0x69C4u, word(rt, pair + 4u));
-        }
-        invoke_handler(word(rt, self + 0x14u));
-        return;
-    case 9u:
-    case 10u: {  // 12, 13: drop the matching 8-byte entry of the 16-entry table at self + 0x95B8
-        const u32 key_low = word(rt, message + 8u);
-        const u32 key_high = word(rt, message + 0xCu);
-        for (u32 index = 0u; index != 16u; ++index) {
-            const u32 entry = self + 0x95B8u + index * 8u;
-            if (word(rt, entry) != key_low) continue;
-            if (word(rt, entry + 4u) == key_high) {
-                put(rt, entry, 0u);
-                put(rt, entry + 4u, 0u);
-                break;
-            }
-        }
-        release();
-        return;
-    }
-    default:  // 6..11 and everything outside 3..13
-        invoke_handler(word(rt, self + 0x14u));
-        return;
-    }
-}
-
 // --- 0x08B6A844: atan2f's core ------------------------------------------------------------------------------------
 } // namespace
 } // namespace new_batch_main_234
 } // namespace gt::game
 
 #define NEW234(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_234::name, gt::ReturnKind::kind)
-NEW234(0x08B30A6Cu, func_08B30A6C, Word);
 NEW234(0x08B5B78Cu, func_08B5B78C, Word);
 

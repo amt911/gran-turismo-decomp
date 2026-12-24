@@ -212,33 +212,9 @@ void func_08A78F54(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// 0x08860500 (a0 = this, a1 / a2 / a3 = three values): marks *this[0x3FDB] = 1, runs 0x08860080(*this, a3 & 0xFF),
-// then 0x088D7DFC(*(*this + 0x5AC), a1, a2 & 0xFF, *this + 0x3E7C) and clears the mark (v1 = *this at the end).
-void func_08860500(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6] & 0xFFu;
-    const u32 third = ctx.gpr[7] & 0xFFu;  // `andi a1, a3, 0xFF` before the 0x08860080 call
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = first;
-    ctx.gpr[18] = second;
-    ctx.gpr[17] = self;
-    const u32 block = word(rt, self);
-    put8(rt, block + 0x3FDBu, 1u);
-    const u32 inner = word(rt, block + 0x5ACu);
-    ctx.gpr[16] = inner;
-    call_set(rt, ctx, 0x08860080u, {block, third});
-    call_set(rt, ctx, 0x088D7DFCu, {inner, first, second, word(rt, self) + 0x3E7Cu});
-    const u32 final_block = word(rt, self);  // `lw v1, 0(s1)` after the call
-    put8(rt, final_block + 0x3FDBu, 0u);
-    ctx.gpr[3] = final_block;
-}
-
 } // namespace
 } // namespace new_batch_main_933
 } // namespace gt::game
 
 #define NEW933(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_933::name, gt::ReturnKind::kind)
 NEW933(0x08A78F54u, func_08A78F54, Word);
-NEW933(0x08860500u, func_08860500, Word);

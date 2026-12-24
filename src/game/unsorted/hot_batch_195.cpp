@@ -448,35 +448,6 @@ void func_0886DF90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // and tail-calls 08B64654(self).
 void func_08882928(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC1460u; G[16] = G[4]; G[17] = G[16] + 0xCu; G[4] = word(rt, G[4] + 0xCu); G[5] = word(rt, G[16] + 8u); put(rt, G[16], G[2]); call_here(rt, ctx, 0x08882854u); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0xCu); call_here(rt, ctx, G[2]); put(rt, G[17] + 4u, 0u); put(rt, G[16] + 0xCu, 0u); } G[2] = 0x08CBF428u; put(rt, G[16], G[2]); G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B64654u); }
 void func_088CFA9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x40u); G[5] = frame.at(0u); G[6] = frame.at(0xCu); put(rt, frame.at(0x30u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; ctx.fpr[12] = ctx.fpr[13]; ctx.fpr[13] = 0.0f; G[7] = 6u; G[2] = word(rt, G[4]); G[16] = word(rt, G[2] + 0x61Cu); G[4] = G[16]; call_here(rt, ctx, 0x088D390Cu); ctx.fpr[12] = float_at(rt, frame.at(0x10u)); G[4] = G[16]; ctx.fpr[12] = ctx.fpr[20] - ctx.fpr[12]; call_here(rt, ctx, 0x088D2DE0u); ctx.fpr[1] = ctx.fpr[0]; ctx.fpr[0] = 0.0f; if (ctx.fpr[1] < ctx.fpr[0]) ctx.fpr[1] = -ctx.fpr[1]; ctx.fpr[0] = ctx.fpr[1]; } G[16] = s0; ctx.fpr[20] = f20; }
-// With obj = word(self): when byte obj + 0x52D is 0, calls 08B344E0(obj + 0xEC), then slot 0x50 of word(obj)'s vtable with
-// (word(self), -1). When that answer p is set, sets byte p + 6 and byte word(self) + 0x52D to 1. Then tail-jumps to 08B3457C(word(self) + 0xEC).
-void func_088E6B0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, self);
-    const u32 done = sext(load8(object + 0x52Du), 8u);
-    ctx.gpr[2] = done;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object + 0xECu;
-    if (done != 0u) return;
-    call_set(rt, ctx, 0x08B344E0u, {object + 0xECu});
-    const u32 owner = word(rt, self);
-    const u32 vtable = word(rt, owner);
-    const u32 method = word(rt, vtable + 0x50u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = vtable;
-    const u32 answer = call_set(rt, ctx, method, {owner, 0xFFFFFFFFu});
-    ctx.gpr[3] = 1u;
-    if (answer != 0u) {
-        store8(answer + 6u, 1u);
-        const u32 reloaded = word(rt, self);
-        ctx.gpr[2] = reloaded;
-        store8(reloaded + 0x52Du, 1u);
-    }
-    ctx.gpr[4] = word(rt, self) + 0xECu;
-    jump(ctx, 0x08B3457Cu);
-}
-
 void func_088E798C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x40u); G[7] = 6u; G[18] = G[4]; G[17] = G[5]; G[5] = frame.at(0u); G[16] = frame.at(0xCu); G[6] = G[16]; put(rt, frame.at(0x30u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[13]; ctx.fpr[13] = 0.0f; G[2] = word(rt, G[4]); G[4] = word(rt, G[2] + 0x61Cu); call_here(rt, ctx, 0x088D390Cu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[18]; G[5] = G[17]; G[6] = frame.at(0u); G[7] = G[16]; call_here(rt, ctx, 0x088E7894u); } G[16] = s0; G[17] = s1; G[18] = s2; ctx.fpr[20] = f20; }
 // Table init for the record at a0: halfwords +8 = -1 and +0xA = 0. Each of the 255 words of the table at word(self+4), one
 // 0x40-byte row apart, keeps its high bits and takes the row index (1..255) in its low 13 bits. The word at table+0x3FC0 gets
@@ -633,45 +604,6 @@ void func_08B628BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // called with the first answer as a1 (after 0x08CB0284 is reported through 0x08A5BB7C when the object is null). Then a1 (a0 = the
 // same a1) and the first answer are tail-called into 0x08A61584.
 void func_08C201AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[4] = G[5]; G[17] = G[5]; call_here(rt, ctx, 0x08A6158Cu); G[4] = G[17]; G[18] = G[2]; call_here(rt, ctx, 0x08A6158Cu); G[16] = word(rt, G[2]); G[4] = 0x08CB0284u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[4] = G[16]; G[2] = word(rt, G[3] + 0xC4u); G[5] = G[18]; call_here(rt, ctx, G[2]); G[4] = G[17]; G[5] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08A61584u); }
-// 0x08C73E84: `a0` points at an object whose word at -0xC from its vtable-like first word is the total size. The size of 0x08B35F60(a1)
-// is subtracted (the remainder is `total - used`); the smaller of `used` and `total` is passed to 0x08B36170(object, a1, that size).
-// A zero answer from it gives the remainder instead.
-void func_08C73E84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    const u32 s1 = G[17];
-    const u32 s2 = G[18];
-    const u32 s3 = G[19];
-    {
-        GuestFrame frame(ctx, 0x30u);
-        const u32 query = G[5];
-        const u32 object = word(rt, G[4]);
-        const u32 total = word(rt, object - 0xCu);
-        G[19] = query;
-        G[18] = object;
-        G[16] = total;
-        put(rt, frame.at(0u), total);
-        G[4] = query;
-        call_here(rt, ctx, 0x08B35F60u);
-        const u32 used = G[2];
-        G[17] = used;
-        G[3] = used < total ? 1u : 0u;
-        put(rt, frame.at(4u), used);
-        const u32 smaller_slot = G[3] != 0u ? frame.at(4u) : frame.at(0u);
-        G[2] = smaller_slot;
-        const u32 remainder = total - used;
-        G[4] = object;
-        G[6] = word(rt, smaller_slot);
-        G[5] = query;
-        G[16] = remainder;
-        call_here(rt, ctx, 0x08B36170u);
-        if (G[2] == 0u) G[2] = remainder;
-    }
-    G[16] = s0;
-    G[17] = s1;
-    G[18] = s2;
-    G[19] = s3;
-}
-
 // 0x08C79ED8: sets self's vtable (0x08CDC374) and the one at +0xA8 (0x08CDC388), runs 0x08C786B4(self + 4), then copies the table at
 // 0x08CDC358 (its word at +4 is the base, +8 the value stored into the base-relative slot) and sets vtable 0x08CDB088 at +0xA8.
 // Tail-calls 0x08B6543C(self + 0xA8).
@@ -726,7 +658,6 @@ HOT195(0x088758FCu, func_088758FC, Word);
 // HOT195(0x08882928u, func_08882928, Word);  // no comparable synthetic case yet
 // HOT195(0x088CFA9Cu, func_088CFA9C, Float);  // no comparable synthetic case yet
 // HOT195(0x088E798Cu, func_088E798C, Word);  // no comparable synthetic case yet
-HOT195(0x088E6B0Cu, func_088E6B0C, Word);
 HOT195(0x088F2BE8u, func_088F2BE8, Word);
 // HOT195(0x089B0044u, func_089B0044, Word);  // no comparable synthetic case yet
 // HOT195(0x089CFD28u, func_089CFD28, Word);  // no comparable synthetic case yet
@@ -742,7 +673,6 @@ HOT195(0x088F2BE8u, func_088F2BE8, Word);
 // HOT195(0x08B1297Cu, func_08B1297C, Word);  // no comparable synthetic case yet
 HOT195(0x089C1E34u, func_089C1E34, Word);
 HOT195(0x08B18CECu, func_08B18CEC, Word);
-HOT195(0x08C73E84u, func_08C73E84, Word);
 // HOT195(0x08B38C78u, func_08B38C78, Word);  // no comparable synthetic case yet
 // HOT195(0x08B628BCu, func_08B628BC, Word);  // no comparable synthetic case yet
 // HOT195(0x08C201ACu, func_08C201AC, Word);  // no comparable synthetic case yet

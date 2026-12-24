@@ -329,78 +329,6 @@ void func_08C35D44(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08C70A50 ---
-// a0 = object, a1 = argument: builds a temporary at sp+0x20 (0x08C70314) and, through the virtual slot 3 (or slot 4
-// for the flag values 0x40 and 8) of the holder at +0x80 of the sub-object, asks it to accept the argument; a
-// non-zero answer sets bit 0 of the sub-object's +0x14 through 0x08C54CFC. The tail clears the +0x2000 flag path
-// through 0x08B62318. v0 = a0.
-void func_08C70A50(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    call(rt, ctx, 0x08C70314u, {frame.at(0x20u), self});
-    u32 v1 = word(rt, frame.at(0x24u));
-    if (rt.memory().load8(frame.at(0x20u)) != 0u) {
-        u32 object = self + word(rt, word(rt, self) - 0xCu);
-        if (rt.memory().load8(object + 0x75u) == 0u) {
-            put8(rt, object + 0x74u, call(rt, ctx, 0x08C5477Cu, {object, 0x20u}));
-            put8(rt, object + 0x75u, 1u);
-            object = self + word(rt, word(rt, self) - 0xCu);
-        }
-        const u32 selector = static_cast<u32>(signed_byte(rt, object + 0x74u));
-        const u32 flags = word(rt, object + 0x0Cu) & 0x4Au;
-        const u32 holder = word(rt, object + 0x80u);
-        if (holder == 0u) {
-            ctx.gpr[2] = call(rt, ctx, 0x08B5A9FCu);
-            return;
-        }
-        const u32 table = word(rt, holder);
-        u32 answer;
-        if (flags == 0x40u || flags == 0x08u) {
-            put8(rt, frame.at(0x1Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
-            put(rt, frame.at(0x18u), word(rt, object + 0x78u));
-            const u32 target = word(rt, table + 0x10u);
-            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
-            answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x18u), object, selector, argument});
-        } else {
-            put8(rt, frame.at(0x0Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
-            put(rt, frame.at(0x08u), word(rt, object + 0x78u));
-            const u32 target = word(rt, table + 0x0Cu);
-            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
-            answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x08u), object, selector, argument});
-        }
-        put(rt, frame.at(0x34u), ctx.gpr[3]);
-        put(rt, frame.at(0x30u), answer);
-        if ((ctx.gpr[3] & 0xFFu) != 0u) {
-            const u32 sub = self + word(rt, word(rt, self) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | 1u});
-        }
-        v1 = word(rt, frame.at(0x24u));
-    }
-    const u32 head = word(rt, word(rt, v1) - 0xCu) + v1;
-    if ((word(rt, head + 0x0Cu) & 0x2000u) == 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    if (call(rt, ctx, 0x08B62318u) != 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    const u32 base = word(rt, frame.at(0x24u));
-    const u32 base2 = base + word(rt, word(rt, base) - 0xCu);
-    const u32 slot = word(rt, base2 + 0x78u);
-    if (slot != 0u) {
-        const u32 table = word(rt, slot);
-        const u32 target = word(rt, table + 0x18u);
-        if (call_virtual(rt, ctx, target, target, {slot}) == 0xFFFFFFFFu) {
-            const u32 again = word(rt, frame.at(0x24u));
-            const u32 sub = again + word(rt, word(rt, again) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | 1u});
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- 0x089C9F24 ---
 // a0 = object, a1 = a holder pointer, a2 = a second object, a3 = a flag byte: builds two temporaries (0x08B85EB8 at
 // sp+4 and 0x089C8818 at sp+8), takes the lock 0x08B2E05C, and when 0x089C9CE4 accepts the pair calls the object's
@@ -894,7 +822,6 @@ MAIN21(0x08B987B8u, func_08B987B8, Word);
 MAIN21(0x08BAFF8Cu, func_08BAFF8C, Word);
 MAIN21(0x08C2EF40u, func_08C2EF40, Word);
 MAIN21(0x08C35D44u, func_08C35D44, Word);
-MAIN21(0x08C70A50u, func_08C70A50, Word);
 MAIN21(0x089DCADCu, func_089DCADC, Word);
 MAIN21(0x08A17818u, func_08A17818, Word);
 MAIN21(0x08BF95F0u, func_08BF95F0, Void);

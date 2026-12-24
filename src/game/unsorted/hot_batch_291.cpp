@@ -219,84 +219,6 @@ void func_08A0268C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[17] = word(rt, frame.at(0x14u));
     G[16] = word(rt, frame.at(0x10u));
 }
-// Bounding box of a list: zeroes the 4-word box at `out`, then for each node of `*(arg + 0xF4)` gets its box through
-// 0x0896A35C and unions it into `out`, moving to the node that 0x08968A38 returns (0 ends the walk). Returns `out`.
-void func_08A00D00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x14u), G[17]);
-    put(rt, frame.at(0x24u), G[31]);
-    put(rt, frame.at(0x20u), G[20]);
-    put(rt, frame.at(0x1Cu), G[19]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x10u), G[16]);
-
-    auto &F = ctx.fpr;
-    const std::uint32_t out = G[4];
-    const std::uint32_t object = G[5];
-    put(rt, out, 0u);
-    put(rt, out + 4u, 0u);
-    put(rt, out + 8u, 0u);
-    put(rt, out + 0xCu, 0u);
-    std::uint32_t node = word(rt, object + 0xF4u);
-    if (node != 0u) {
-        do {
-            G[4] = node;
-            G[5] = frame.at(0u);
-            G[6] = frame.at(4u);
-            G[7] = frame.at(8u);
-            G[8] = frame.at(0xCu);
-            put(rt, frame.at(0u), 0u);
-            put(rt, frame.at(4u), 0u);
-            put(rt, frame.at(8u), 0u);
-            put(rt, frame.at(0xCu), 0u);
-            call_here(rt, ctx, 0x0896A35Cu);
-
-            G[4] = node;
-            const float o0 = float_at(rt, out);
-            const float b0 = float_at(rt, frame.at(0u));
-            const float b1 = float_at(rt, frame.at(4u));
-            const float b2 = float_at(rt, frame.at(8u));
-            const float b3 = float_at(rt, frame.at(0xCu));
-            const float low0 = o0 < b0 ? o0 : b0;
-            const float sum0 = b0 + b2;
-            const float sum1 = b1 + b3;
-            const float o1 = float_at(rt, out + 4u);
-            const float low1 = o1 < b1 ? o1 : b1;
-            const float o2 = float_at(rt, out + 8u);
-            float span0 = o0 + o2;
-            if (span0 < sum0) span0 = sum0;
-            const float o3 = float_at(rt, out + 0xCu);
-            const float span1_raw = o1 + o3;
-            const bool taller = span1_raw < sum1;
-            span0 = span0 - low0;
-            float span1 = taller ? sum1 : span1_raw;
-            span1 = span1 - low1;
-            put_float(rt, out, low0);
-            put_float(rt, out + 8u, span0);
-            put_float(rt, out + 4u, low1);
-            put_float(rt, out + 0xCu, span1);
-            F[0] = span1;
-            F[1] = span0;
-            F[2] = o1;
-            F[3] = b1;
-            F[4] = o0;
-            F[5] = low1;
-            F[6] = low0;
-            F[7] = sum0;
-            F[8] = sum1;
-            call_here(rt, ctx, 0x08968A38u);
-            node = G[2];
-        } while (G[2] != 0u);
-    }
-    G[2] = out;
-
-    G[17] = word(rt, frame.at(0x14u));
-    G[20] = word(rt, frame.at(0x20u));
-    G[19] = word(rt, frame.at(0x1Cu));
-    G[18] = word(rt, frame.at(0x18u));
-    G[16] = word(rt, frame.at(0x10u));
-}
-
 void func_08A1C5CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x14u), G[17]); G[5] = 0x08CAA224u; G[6] = frame.at(1u); G[18] = G[4]; G[16] = frame.at(4u); G[2] = word(rt, G[4]); G[4] = G[16]; G[17] = word(rt, G[2] + 0x108u); call_here(rt, ctx, 0x08B85EB8u); G[5] = G[16]; G[4] = G[18]; call_here(rt, ctx, G[17]); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } call_here(rt, ctx, 0x08A76A94u); G[16] = G[2]; G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BA08u); G[2] = word(rt, G[18] + 0x38u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u); G[5] = 0x08CF6F14u; G[6] = 0x08A1CA40u; put(rt, G[18] + 0x38u, G[16]); G[4] = G[18]; call_here(rt, ctx, 0x08B8850Cu); G[5] = 0x08CAA278u; G[6] = 0x08A1C704u; G[4] = G[18]; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CAA28Cu; G[6] = 0x08A1C3B0u; G[4] = G[18]; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CAA2A0u; G[6] = 0x08A1C408u; G[4] = G[18]; G[7] = 0u; call_here(rt, ctx, 0x08B8D51Cu); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[17] = word(rt, frame.at(0x14u)); }  } }
 // Does nothing when a2 >= 2. Otherwise: fills a temporary (0x08A94DA0), takes the service at 0x08CF6648 (0x08B09A04),
 // calls the virtual slots +0x3C of the pointer in a3, then +0xDC and +0xD8 of the temporary's object, then merges the
@@ -478,7 +400,6 @@ void func_08A510B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT291(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_291::name, gt::ReturnKind::kind)
-HOT291(0x08A00D00u, func_08A00D00, Word);
 // HOT291(0x08A1C5CCu, func_08A1C5CC, Word);  // no comparable synthetic case yet
 // HOT291(0x08A3397Cu, func_08A3397C, Word);  // no comparable synthetic case yet
 // HOT291(0x08A33AA8u, func_08A33AA8, Word);  // no comparable synthetic case yet

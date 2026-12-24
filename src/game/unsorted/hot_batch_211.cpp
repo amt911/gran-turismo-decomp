@@ -488,43 +488,6 @@ void func_08857BEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x088F9480 runs on it with self+0x5B4 and the object, 0x0889717C runs on a3 and, when that returns non-zero, 0x088F8924
 // runs on the object. The object's +0x50 byte then gets t1's low byte.
 void func_0885DF24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; const std::uint32_t s6 = G[22]; { GuestFrame frame(ctx, 0x20u); G[22] = G[9] & 0xFFu; G[17] = G[5]; G[5] = G[7]; G[16] = G[8]; G[8] = G[22]; G[21] = G[6]; G[6] = G[17]; G[20] = G[7]; G[7] = G[16]; G[19] = G[4]; G[4] += 0x5BCu; call_here(rt, ctx, 0x08896CD8u); G[18] = G[2]; G[6] = G[17]; G[7] = G[16]; G[5] = G[2]; if (G[2] != 0u) { put(rt, G[2] + 4u, G[21]); G[4] = word(rt, G[19] + 0x5B4u); call_here(rt, ctx, 0x088F9480u); G[4] = G[20]; call_here(rt, ctx, 0x0889717Cu); G[4] = G[18]; if (G[2] != 0u) call_here(rt, ctx, 0x088F8924u); store8(G[18] + 0x50u, G[22]); } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; G[22] = s6; }
-// Scales the three float arguments by 0x3C8EFA35 (pi / 180): f13 into 0x08B4F174 on the object at self+0xC (its +0x30..+0x3C
-// floats are kept first), then f14 into 0x08B4F47C and f12 into 0x08B4F2E4 on the same object. The kept floats are then written
-// back to the object's +0x30..+0x3C.
-void func_0887051C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const float first = ctx.fpr[12];
-    const float second = ctx.fpr[14];
-    const float third = ctx.fpr[13];
-    const float scale = std::bit_cast<float>(0x3C8EFA35u);
-    const u32 object = word(rt, self + 0xCu);
-    ctx.gpr[2] = object;
-    put_float(rt, frame.at(0u), float_at(rt, object + 0x30u));
-    put_float(rt, frame.at(4u), float_at(rt, object + 0x34u));
-    put_float(rt, frame.at(8u), float_at(rt, object + 0x38u));
-    put_float(rt, frame.at(0xCu), float_at(rt, object + 0x3Cu));
-    ctx.gpr[4] = object;
-    ctx.fpr[12] = psp_mul(third, scale);
-    call_here(rt, ctx, 0x08B4F174u);
-    ctx.fpr[12] = psp_mul(second, scale);
-    ctx.gpr[4] = word(rt, self + 0xCu);
-    call_here(rt, ctx, 0x08B4F47Cu);
-    ctx.fpr[12] = psp_mul(first, scale);
-    ctx.gpr[4] = word(rt, self + 0xCu);
-    call_here(rt, ctx, 0x08B4F2E4u);
-    const u32 target = word(rt, self + 0xCu);
-    ctx.gpr[2] = target;
-    ctx.fpr[0] = float_at(rt, frame.at(0u));
-    put_float(rt, target + 0x30u, ctx.fpr[0]);
-    ctx.fpr[1] = float_at(rt, frame.at(4u));
-    put_float(rt, target + 0x34u, ctx.fpr[1]);
-    ctx.fpr[0] = float_at(rt, frame.at(8u));
-    put_float(rt, target + 0x38u, ctx.fpr[0]);
-    ctx.fpr[1] = float_at(rt, frame.at(0xCu));
-    put_float(rt, target + 0x3Cu, ctx.fpr[1]);
-}
-
 // Sets self's vtable to 0x08CC11C8 and its +0x70 vtable to 0x08CC1204, runs 0x0886AA0C on self for the selectors 5, 2, 4, 6
 // and 3. A non-null object at self+0x78 is destroyed through its vtable slot 0 (a1 = the word at self+0x74) and both words are
 // cleared. Then +0x70 becomes 0x08CC1180 and 0x0886A858 runs on self; finally 0x08B64654 is tail-called on self.
@@ -777,7 +740,6 @@ HOT211(0x08857BECu, func_08857BEC, Word);
 // HOT211(0x08A3523Cu, func_08A3523C, Word);  // no comparable synthetic case yet
 // HOT211(0x08AB5620u, func_08AB5620, Word);  // no comparable synthetic case yet
 // HOT211(0x08ABD034u, func_08ABD034, Word);  // no comparable synthetic case yet
-HOT211(0x0887051Cu, func_0887051C, Word);
 HOT211(0x088B5534u, func_088B5534, Word);
 HOT211(0x08B112FCu, func_08B112FC, Word);
 // HOT211(0x08B301C4u, func_08B301C4, Word);  // no comparable synthetic case yet

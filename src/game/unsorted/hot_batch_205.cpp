@@ -559,48 +559,6 @@ void func_088F7B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (!(point_value <= 0.0f)) ctx.gpr[2] = 0u;
 }
-// Three components at a0 (+0, +4, +8) from the pair at a1 / a2 at index a3 and the parameter f12: the weights alpha (on a2) and beta
-// (on a1) come from the index's pair; the component at index a3 is the parameter itself, the others are beta * a1 + alpha * a2.
-// The parameter is answered back in f12 when index 2 (the component unchanged).
-void func_088FB338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 index = ctx.gpr[7];
-    const float parameter = ctx.fpr[12];
-    const u32 offset = index << 2;
-    ctx.gpr[2] = offset + second;
-    ctx.gpr[3] = offset + first;
-    ctx.fpr[1] = float_at(rt, offset + first);
-    ctx.fpr[2] = float_at(rt, offset + second);
-    ctx.gpr[1] = 0x3F800000u;
-    ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[1]);
-    ctx.fpr[5] = parameter;
-    ctx.fpr[3] = ctx.fpr[2] - ctx.fpr[1];
-    ctx.fpr[2] = ctx.fpr[2] - parameter;
-    ctx.fpr[1] = parameter - ctx.fpr[1];
-    ctx.gpr[3] = out + 4u;
-    ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[3];
-    ctx.fpr[3] = parameter;
-    ctx.fpr[4] = psp_mul(ctx.fpr[0], ctx.fpr[1]);
-    ctx.fpr[2] = psp_mul(ctx.fpr[0], ctx.fpr[2]);
-    float component[3] = {parameter, parameter, parameter};
-    for (u32 k = 0u; k < 3u; ++k) {
-        if (index != k) {
-            ctx.fpr[1] = float_at(rt, first + 4u * k);
-            ctx.fpr[0] = float_at(rt, second + 4u * k);
-            ctx.fpr[1] = psp_mul(ctx.fpr[2], ctx.fpr[1]);
-            ctx.fpr[0] = psp_mul(ctx.fpr[4], ctx.fpr[0]);
-            component[k] = ctx.fpr[1] + ctx.fpr[0];
-        }
-        put_float(rt, out + 4u * k, component[k]);
-    }
-    ctx.fpr[3] = component[0];
-    ctx.fpr[5] = component[1];
-    ctx.fpr[12] = component[2];
-    ctx.gpr[2] = 2u;
-}
-
 // Drops the reference held at a0 + 0x14 (both holder fields cleared): when the object's count at +4 falls to 0, its virtual +8 runs;
 // when its count at +8 then falls to 0, its virtual +0xC runs. The holder's flag bytes +1 and +0 are cleared last.
 // (The original uses ll/sc; this is the same sequence without atomicity.)
@@ -1059,7 +1017,6 @@ HOT205(0x088CF554u, func_088CF554, Float);
 HOT205(0x088DA2F4u, func_088DA2F4, Word);
 // HOT205(0x088EC09Cu, func_088EC09C, Word);  // no comparable synthetic case yet
 HOT205(0x088F7B48u, func_088F7B48, Word);
-HOT205(0x088FB338u, func_088FB338, Word);
 HOT205(0x08910C84u, func_08910C84, Word);
 // HOT205(0x08928880u, func_08928880, Word);  // no comparable synthetic case yet
 HOT205(0x0893A61Cu, func_0893A61C, Word);

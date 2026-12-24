@@ -32,45 +32,7 @@ void copy_range(Runtime &rt, u32 &from, s32 count, u32 &to) {
     }
 }
 
-void func_08BF9F3C(Runtime &rt, AllegrexContext &ctx) {
-    u32 first = ctx.gpr[4];
-    const u32 first_end = ctx.gpr[5];
-    u32 second = ctx.gpr[6];
-    const u32 second_end = ctx.gpr[7];
-    u32 out = ctx.gpr[8];
-
-    while (second != second_end && first != first_end) {
-        const u32 second_object = word(rt, second);
-        const u32 first_object = word(rt, first);
-        const s32 second_key = static_cast<s32>(word(rt, second_object + kKeyOffset));
-        const s32 first_key = static_cast<s32>(word(rt, first_object + kKeyOffset));
-        bool take_second = false;
-        if (second_key < first_key) {
-            take_second = true;
-        } else if (!(first_key < second_key)) {
-            const s32 first_tag = static_cast<s32>(word(rt, first + 4u));
-            const s32 second_tag = static_cast<s32>(word(rt, second + 4u));
-            take_second = second_tag < first_tag;
-        }
-        if (take_second) {
-            put(rt, out, second_object);
-            put(rt, out + 4u, word(rt, second + 4u));
-            second += 8u;
-        } else {
-            put(rt, out, first_object);
-            put(rt, out + 4u, word(rt, first + 4u));
-            first += 8u;
-        }
-        out += 8u;
-    }
-
-    copy_range(rt, first, static_cast<s32>(first_end - first) >> 3, out);
-    copy_range(rt, second, static_cast<s32>(second_end - second) >> 3, out);
-    ctx.gpr[2] = out;
-}
-
 } // namespace
 } // namespace big_08BF9F3C
 } // namespace gt::game
 
-GT_DECOMP(0x08BF9F3Cu, gt::game::big_08BF9F3C::func_08BF9F3C, gt::ReturnKind::Word);

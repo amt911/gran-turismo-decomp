@@ -168,44 +168,6 @@ void func_08BFC0C4(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, target, {second, object});
 }
 
-// Converts an unsigned 64-bit tick count and a millisecond value to seconds and passes a request on.
-void func_0888B980(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const s32 milliseconds = static_cast<s32>(ctx.gpr[7]);
-    const u32 extra = ctx.gpr[8];
-    gt::GuestFrame frame(ctx, 0xB0u);
-    const u32 sp = frame.at(0u);
-    const float length = static_cast<float>(milliseconds) / 1000.0f;
-    const u32 source = word(rt, self + 4u);
-    put(rt, sp + 0x10u, extra);
-    put(rt, sp + 0xCu, second);
-    put(rt, sp + 8u, first);
-    put(rt, sp, 0x13u);
-    put_float(rt, sp + 0x14u, length);
-    const u32 low = call(rt, ctx, 0x088D9C70u, {source, first, second, static_cast<u32>(milliseconds), extra});
-    const u32 high = ctx.gpr[3];
-    float ticks;
-    if (static_cast<s32>(call(rt, ctx, 0x08B6EE4Cu, {low, high, 0u, 0u})) > 0) {
-        const GuestResult converted = call_guest(rt, ctx, 0x08B6EF68u, {low, high}, {});
-        ctx.gpr[2] = converted.v0;
-        ctx.gpr[3] = converted.v1;
-        ticks = converted.f0;
-    } else {
-        const u32 half_low = (low & 1u) | ((high << 31) | (low >> 1));
-        const u32 half_high = high >> 1;
-        const GuestResult converted = call_guest(rt, ctx, 0x08B6EF68u, {half_low, half_high}, {});
-        ctx.gpr[2] = converted.v0;
-        ctx.gpr[3] = converted.v1;
-        ticks = converted.f0 + converted.f0;
-    }
-    const float seconds = ticks / 1000.0f;
-    const u32 sink = word(rt, self + 0x18u);
-    put_float(rt, sp + 0x18u, seconds);
-    call(rt, ctx, 0x088936A4u, {sink, sp});
-}
-
 // Looks a value up through two temporary handles and applies it to the first.
 void func_08A087AC(Runtime &rt, AllegrexContext &ctx) {
     const s32 count = static_cast<s32>(ctx.gpr[6]);
@@ -838,7 +800,6 @@ SHAPE17(0x08A2D764u, func_08A2D764, Word);
 SHAPE17(0x08AE7F3Cu, func_08AE7F3C, Word);
 SHAPE17(0x08BEBDF0u, func_08BEBDF0, Word);
 SHAPE17(0x08BFC0C4u, func_08BFC0C4, Word);
-SHAPE17(0x0888B980u, func_0888B980, Word);
 SHAPE17(0x08A087ACu, func_08A087AC, Word);
 SHAPE17(0x08AD8AF0u, func_08AD8AF0, Word);
 SHAPE17(0x08AE832Cu, func_08AE832C, Word);

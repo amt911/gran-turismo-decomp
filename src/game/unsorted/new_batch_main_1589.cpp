@@ -224,42 +224,6 @@ void func_089FCC98(Runtime &rt, AllegrexContext &ctx) {
 // +0xC, the next index at +2 and the value at +8; 0xFF ends the chain. The entry found on a later hop is moved to the
 // front through 0x08B59BC0 / 0x08B59B7C(this, this+0x204, ...). v0 = the value at +8, or 0.
 
-// 0x088A2FA4 (a0 = this): vtable 0x08CC27E8; 0x08B61FC0(word(this+0xC)); the object at word(this+8) through vtable slot 4;
-// then the vector at this+4, count at head-4 and 0x7C-byte elements destroyed through slot 0 from the end (loop while
-// word(this+4) differs from the element just destroyed), 0x08B61FC0(last-4); vtable 0x08CC2990. v0 = 0x08CC2990 always.
-void func_088A2FA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CC27E8u);
-    const u32 first = word(rt, self + 0xCu);
-    if (first != 0u) call(rt, ctx, 0x08B61FC0u, {first});
-    const u32 second = word(rt, self + 8u);
-    if (second != 0u) {
-        call_indirect(rt, ctx, word(rt, word(rt, second) + 4u), {second});
-    }
-    const u32 head = word(rt, self + 4u);
-    if (head != 0u) {
-        const u32 count = word(rt, head - 4u);
-        const u32 end = head + count * 0x7Cu;
-        u32 previous = end - 0x7Cu;
-        u32 slot = previous;
-        u32 last = end;
-        if (head != end) {
-            do {
-                const u32 vtable = word(rt, slot);
-                last = previous;
-                ctx.gpr[4] = previous;
-                slot -= 0x7Cu;
-                call_indirect(rt, ctx, word(rt, vtable), {previous});
-                previous = last - 0x7Cu;
-            } while (word(rt, self + 4u) != last);
-        }
-        call(rt, ctx, 0x08B61FC0u, {last - 4u});
-    }
-    put(rt, self, 0x08CC2990u);
-    ctx.gpr[2] = 0x08CC2990u;
-}
-
 // 0x088DAB68: 64-bit arithmetic over helper pairs. 0x088DAAF4 gives the operand; 0x08B6EE4C(x, 0, 0) decides the sign
 // (v0 > 0 takes the operand, else x/2 with the low bit folded in through 0x08B6EE80 and 0x08B71328); then 0x08B71394
 // with 0x40080000, 0x08B71720 with 0x40490000 and 0x08B6F1B8. v0/v1 = the last pair.
@@ -511,7 +475,6 @@ NEW1589(0x088A7A74u, func_088A7A74, Word);
 NEW1589(0x08917C70u, func_08917C70, Word);
 NEW1589(0x08919114u, func_08919114, Word);
 NEW1589(0x089FCC98u, func_089FCC98, Word);
-NEW1589(0x088A2FA4u, func_088A2FA4, Word);
 NEW1589(0x088DAB68u, func_088DAB68, Word);
 NEW1589(0x088FA08Cu, func_088FA08C, Word);
 NEW1589(0x08B7AFDCu, func_08B7AFDC, Word);

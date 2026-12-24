@@ -111,65 +111,6 @@ void func_08B4B4A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, G[5] + 0xCu, float_at(rt, G[6] + 0xCu));
 }
 
-// func_08B060E8 (a0 = self, a1 = record, a2 = first vector block, a3 = second vector block; f12 = scale, f13 = cap):
-// four dot products through 0x08BBBEC4 — self's vectors +0 / +0xC against the first block's +0x38 / +0x50 and self's
-// +0x18 / +0x24 against the second block's +0x38 / +0x50 — summed as (d0 + d1) + (d2 + d3), then the record's field
-// +0x30 clamped by f13 and negated, times f12, is the floor: result = min(total * record[+0x2C], -min(field, f13)*f12)
-// + total. Float result in f0.
-void func_08B060E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0u), G[16]);
-    put(rt, frame.at(4u), G[17]);
-    put(rt, frame.at(8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    put_float(rt, frame.at(0x24u), ctx.fpr[21]);
-    put_float(rt, frame.at(0x28u), ctx.fpr[22]);
-    put_float(rt, frame.at(0x2Cu), ctx.fpr[23]);
-    put_float(rt, frame.at(0x30u), ctx.fpr[24]);
-    const std::uint32_t self = G[4];
-    const std::uint32_t record = G[5];
-    const std::uint32_t first = G[6];
-    const std::uint32_t second = G[7];
-    ctx.fpr[24] = ctx.fpr[12];
-    ctx.fpr[23] = ctx.fpr[13];
-
-    G[4] = self;
-    G[5] = first + 0x38u;
-    call_here(rt, ctx, 0x08BBBEC4u);
-    ctx.fpr[21] = ctx.fpr[0];
-    G[4] = self + 0xCu;
-    G[5] = first + 0x50u;
-    call_here(rt, ctx, 0x08BBBEC4u);
-    ctx.fpr[22] = ctx.fpr[0];
-    G[4] = self + 0x18u;
-    G[5] = second + 0x38u;
-    call_here(rt, ctx, 0x08BBBEC4u);
-    ctx.fpr[20] = ctx.fpr[0];
-    G[4] = self + 0x24u;
-    G[5] = second + 0x50u;
-    call_here(rt, ctx, 0x08BBBEC4u);
-
-    const float total = (ctx.fpr[21] + ctx.fpr[22]) + (ctx.fpr[20] + ctx.fpr[0]);
-    float limit = float_at(rt, record + 0x30u);
-    if (!(limit < ctx.fpr[23])) limit = ctx.fpr[23];
-    const float floor_value = psp_mul(-limit, ctx.fpr[24]);
-    const float scaled = psp_mul(total, float_at(rt, record + 0x2Cu));
-    ctx.fpr[0] = scaled < floor_value ? scaled : floor_value;
-    ctx.fpr[0] = ctx.fpr[0] + total;
-
-    G[16] = word(rt, frame.at(0u));
-    G[17] = word(rt, frame.at(4u));
-    G[18] = word(rt, frame.at(8u));
-    G[19] = word(rt, frame.at(0xCu));
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-    ctx.fpr[21] = float_at(rt, frame.at(0x24u));
-    ctx.fpr[22] = float_at(rt, frame.at(0x28u));
-    ctx.fpr[23] = float_at(rt, frame.at(0x2Cu));
-    ctx.fpr[24] = float_at(rt, frame.at(0x30u));
-}
-
 // func_08B31FAC (a0 = record whose +4 must be 2, a1 = output records of 0x14 bytes, a2 = count): 0x08C7AEF8 fills
 // sp with a list head and sp+4 with the list body — a failure (-1) or an empty list (0) ends at once. Each entry's +4
 // goes to the output's first word, then +8..+0xF (a word copy of 8 bytes) and the six bytes at +0x10 follow at +4 and
@@ -257,5 +198,4 @@ void func_08B31FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT241(0x08AA3AF8u, func_08AA3AF8, Word);  // no comparable synthetic case yet
 // HOT241(0x08AB6564u, func_08AB6564, Word);  // no comparable synthetic case yet
 HOT241(0x08B4B4A0u, func_08B4B4A0, Word);
-HOT241(0x08B060E8u, func_08B060E8, Float);
 HOT241(0x08B31FACu, func_08B31FAC, Word);

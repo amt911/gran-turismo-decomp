@@ -289,98 +289,12 @@ void func_08B4235C(Runtime &rt, AllegrexContext &ctx) {
 // bit set or the second mask, then clears the node's + 0x5C halfword. A node whose key needs neither goes through
 // 0x08AE87C4 first and only then builds it. Every other node is handed to 0x08AE740C.
 
-// 0x08C5F1C8 (a1 = a {word, byte} pair, a2 = the holder, t0 / t1 / t2 = three more arguments; a0 and a3 are not
-// read): looks the type 0x08D77478 up in the holder's container at + 0x6C (0x08B5C2B0 gives the index) and, when it
-// is there, builds a four-byte key in the frame for that element with 0x08B61010 (element, 0x90-byte scratch block,
-// 0x80, key, t0) and 0x08B35F60, then either answers the pair's byte (+4) or asks the pair's own virtual + 0x30
-// whether the answer equals the length. The key's first byte is the state's + 0x42 (or the + 0x18 virtual with 0x25
-// when + 0x1C is clear, after the + 0x1C virtual filled it with a 0..0xFF pattern verified by 0x08B36170); the next two
-// are t1 / t2, or t2 / t1 with a zero in between, and the last is zero. Returns the pair's word in v0 and the byte the
-// frame holds at + 8 in v1 (the pair's byte when it is not zero, else whether the lengths differed).
-void func_08C5F1C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pair = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    const u32 argument0 = ctx.gpr[8];
-    const u32 argument1 = sext8(ctx.gpr[9]);   // `seb t1`
-    const u32 argument2 = sext8(ctx.gpr[10]);  // `seb t2`
-    GuestFrame frame(ctx, 0x160u);
-    const u32 sp = frame.at(0u);
-    const u32 context = word(rt, pair);
-    const u32 flag = byte_u(rt, pair + 4u);
-    put(rt, sp + 0x110u, flag);
-    put(rt, sp + 0x114u, argument0);
-    put(rt, sp + 0x118u, argument1);
-    put(rt, sp + 0x11Cu, argument2);
-    const u32 state = call_set(rt, ctx, 0x08B64C80u, {holder + 0x6Cu});
-    u32 element = ctx.gpr[23];  // s7: only written when the index is in range
-    u32 block = ctx.gpr[19];    // s3: the 0x90-byte scratch block, only set on the path below
-    const u32 index = call_set(rt, ctx, 0x08B5C2B0u, {0x08D77478u});
-    const u32 container = word(rt, holder + 0x6Cu);
-    const u32 count = word(rt, container + 8u);
-    const bool in_range = index < count;
-    if (in_range) element = word(rt, word(rt, container + 4u) + index * 4u);
-    // Reads the state's + 0x18 virtual with 0x25 and stores its answer as the key's first byte.
-    const auto read_marker = [&](u32 table) {
-        put8(rt, sp, call_slot(rt, ctx, table, word(rt, table + 0x18u), {state, 0x25u}));
-    };
-    if (!in_range || element == 0u) {
-        // 0x08C5F3BC: the out-of-range path builds an object with 0x08B5A9FC; the code the compiler placed after it
-        // keeps whatever v1 that left (the `lw v1, 0(s2)` never ran), exactly as the original does.
-        ctx.gpr[4] = index;
-        call_set(rt, ctx, 0x08B5A9FCu, {index});
-        const u32 table = ctx.gpr[3];
-        put8(rt, state + 0x1Cu, 2u);
-        read_marker(table);
-    } else {
-        ctx.gpr[29] = sp - 0x90u;
-        block = ctx.gpr[29];
-        if (signed_byte(rt, state + 0x1Cu) != 0) {
-            put8(rt, sp, byte_u(rt, state + 0x42u));
-        } else {
-            // 0x08C5F324: number the scratch buffer 0..0xFF, let the state's + 0x1C virtual fill the key against it
-            // and verify it with 0x08B36170, then read the + 0x18 virtual.
-            for (u32 i = 0; i != 0x100u; ++i) put8(rt, sp + 0xCu + i, i);
-            const u32 pattern = sp + 0xCu;
-            const u32 table = word(rt, state);
-            const u32 target = word(rt, table + 0x1Cu);
-            call_slot(rt, ctx, table, target, {state, pattern, sp + 0x10Cu, state + 0x1Du});
-            put8(rt, state + 0x1Cu, 1u);
-            if (call_set(rt, ctx, 0x08B36170u, {pattern, state + 0x1Du, 0x100u}) != 0u) {
-                put8(rt, state + 0x1Cu, 2u);
-            }
-            read_marker(word(rt, state));
-        }
-    }
-    if (argument2 != 0u) {
-        put8(rt, sp + 3u, 0u);
-        put8(rt, sp + 1u, argument2);
-        put8(rt, sp + 2u, argument1);
-    } else {
-        put8(rt, sp + 2u, 0u);
-        put8(rt, sp + 1u, argument1);
-    }
-    ctx.gpr[8] = word(rt, sp + 0x114u);
-    // The fifth argument (t0) is the value the frame slot holds, reloaded as the original does at 0x08C5F290.
-    call_set(rt, ctx, 0x08B61010u, {element, block, 0x80u, sp, word(rt, sp + 0x114u)});
-    const u32 length = call_set(rt, ctx, 0x08B35F60u, {block});
-    u32 result = flag;
-    if (flag == 0u) {
-        const u32 table = word(rt, context);
-        const u32 target = word(rt, table + 0x30u);
-        result = call_slot(rt, ctx, table, target, {context, block, length}) != length ? 1u : 0u;
-    }
-    put8(rt, sp + 8u, result);
-    ctx.gpr[2] = context;
-    ctx.gpr[3] = word(rt, sp + 8u);
-}
-
 } // namespace
 
 // v0 is compared for the Word ones, both halves for the pair 0x08C5F1C8 returns.
 #define NEW205(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_205::name, gt::ReturnKind::kind)
 NEW205(0x0895A0D8u, func_0895A0D8, Word);
 NEW205(0x08B4235Cu, func_08B4235C, Word);
-NEW205(0x08C5F1C8u, func_08C5F1C8, DoubleWord);
 
 } // namespace new_batch_main_205
 } // namespace gt::game

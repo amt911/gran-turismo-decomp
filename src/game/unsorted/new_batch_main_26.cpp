@@ -280,14 +280,6 @@ void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg
 // at 0x08B49D7C and blended with the weights in the tables at 0x08CF2A28..0x08CF2A40 when the byte at 0x08CF2A48 is set.
 // v0 = f0 = the mapped value.
 
-void func_08902C00(Runtime &rt, AllegrexContext &ctx) {
-    measure_gap(rt, ctx, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]);
-}
-
-void func_08905000(Runtime &rt, AllegrexContext &ctx) {
-    measure_gap(rt, ctx, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]);
-}
-
 // 0x08AED688 (a0 = owner, a1 = a byte, a2 = a mode, a3 = a byte, t0/t1/t2/t3 = words, the word at the caller's stack top):
 // takes a free entry (byte +0x38 clear) out of the global table at 0x08D41AD0 (+0x478 array, +0x47C count; stride 0x60B0),
 // initialises it from the arguments and the mode's flag word (0x1000/0x4000, or 0x1001/0x2000 for the modes 0x34, 0x42,
@@ -462,7 +454,5 @@ void func_08977B14(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW26(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_26::name, gt::ReturnKind::kind)
 NEW26(0x08876850u, func_08876850, Word);
-NEW26(0x08902C00u, func_08902C00, Word);
-NEW26(0x08905000u, func_08905000, Word);
 NEW26(0x08AED688u, func_08AED688, Word);
 NEW26(0x08977B14u, func_08977B14, Void);
