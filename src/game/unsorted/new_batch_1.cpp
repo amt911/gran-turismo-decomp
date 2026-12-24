@@ -46,6 +46,18 @@ void throw_out_of_range(Runtime &rt, AllegrexContext &ctx, u32 message, u32 comp
 // The unsigned minimum the asm builds with `sltu` and `movz`.
 u32 minimum(u32 a, u32 b) { return b < a ? b : a; }
 
+// 0x08C7359C (a0 = pointer to the string data, a1 = position): the address of the character at the position, or throws.
+void func_08C7359C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 data = word(rt, ctx.gpr[4]);
+    const u32 position = ctx.gpr[5];
+    ctx.gpr[4] = data;
+    if (position < length_of(rt, data)) {
+        ctx.gpr[2] = data + position;
+        return;
+    }
+    throw_out_of_range(rt, ctx, 0x08CB581Cu, 0u);
+}
+
 // 0x08C76930 (a0 = result, a1 = pointer to the string data, a2 = position, a3): a position past the length throws, else
 // 0x08C768C8 does the work and the result is returned in v0.
 void func_08C76930(Runtime &rt, AllegrexContext &ctx) {
@@ -159,6 +171,38 @@ void func_08C76860(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, c
 void func_08C768C8(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08CB594Cu, 0x08C76750u); }
 void func_08C76978(Runtime &rt, AllegrexContext &ctx) { substring_t1(rt, ctx, 0x08CB594Cu); }
 
+// 0x08C7570C (a0 = pointer to the string data, a1 = position): the address of the character at the position; when the
+// representation's word at -4 is not negative (shared) 0x08C75524 is called first (it may reallocate), and the data pointer is
+// read again afterwards. A position past the length throws.
+void func_08C7570C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 saved_s1 = ctx.gpr[17];
+    const u32 string = ctx.gpr[4];
+    const u32 position = ctx.gpr[5];
+    ctx.gpr[17] = string;
+    ctx.gpr[16] = position;
+    const u32 data = word(rt, string);
+    ctx.gpr[3] = data;
+    if (!(position < length_of(rt, data))) {
+        ctx.gpr[2] = 0u;
+        throw_out_of_range(rt, ctx, 0x08CB581Cu, 0u);
+    } else {
+        ctx.gpr[2] = data + position;
+        if (static_cast<s32>(word(rt, data - 4u)) >= 0) {
+            {
+                GuestFrame frame(ctx, 0x10u);
+                call(rt, ctx, 0x08C75524u);
+            }
+            ctx.gpr[3] = word(rt, string);
+            ctx.gpr[2] = ctx.gpr[3] + position;
+        } else {
+            ctx.gpr[2] = data + position;
+        }
+    }
+    ctx.gpr[16] = saved_s0;
+    ctx.gpr[17] = saved_s1;
+}
+
 // The stream state setters (a0 = the object, a1 = the bits): the exception mask is the word at +0x10, the state the word at +0x14.
 // 0x08C54D8C ORs the bits into the state and calls 0x08B6250C when any of them is in the mask (v0 = the new state).
 void func_08C54D8C(Runtime &rt, AllegrexContext &ctx) {
@@ -266,6 +310,63 @@ void string_from_range(Runtime &rt, AllegrexContext &ctx) {
 void func_08C7488C(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ctx); }
 void func_08C76750(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ctx); }
 
+// 0x08C75C94 (a0 = the string, a1 = pointer to another string's data, a2 = a position in it, a3 = a count): appends a part of the
+// other string. A position past its length throws (0x08B5AEDC); the count is cut to what is left; zero returns the string; a
+// representation that is too small or shared goes through 0x08C75840 first (the other string's data pointer is read again after
+// it); the characters are copied (a byte, or 0x08B79A88), the length stored, the reference count zeroed and the terminator written.
+void func_08C75C94(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved[5] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20]};
+    const u32 string = ctx.gpr[4];
+    const u32 other = ctx.gpr[5];
+    const u32 position = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[20] = other;
+    ctx.gpr[19] = string;
+    ctx.gpr[17] = position;
+    u32 source = word(rt, other);
+    const u32 other_length = length_of(rt, source);
+    ctx.gpr[3] = other_length;
+    ctx.gpr[5] = source;
+    ctx.gpr[16] = ctx.gpr[7];
+    const bool past = other_length < position;
+    ctx.gpr[2] = past ? 1u : 0u;
+    if (past) {
+        call(rt, ctx, kThrowOutOfRange, {0x08CB591Cu});
+        return;
+    }
+    const u32 rest = other_length - position;
+    const u32 count = minimum(ctx.gpr[7], rest);
+    ctx.gpr[16] = count;
+    ctx.gpr[3] = rest;
+    ctx.gpr[2] = string;
+    if (count != 0u) {
+        u32 data = word(rt, string);
+        u32 length = length_of(rt, data);
+        const u32 new_length = count + length;
+        ctx.gpr[18] = new_length;
+        ctx.gpr[7] = data;
+        if (word(rt, data - 8u) < new_length || static_cast<s32>(word(rt, data - 4u)) > 0) {
+            call(rt, ctx, 0x08C75840u, {string, new_length});
+            source = word(rt, other);
+            data = word(rt, string);
+            length = length_of(rt, data);
+        }
+        ctx.gpr[2] = 1u;
+        if (count == 1u) {
+            rt.memory().store8(data + length, rt.memory().load8(source + position));
+        } else {
+            call(rt, ctx, 0x08B79A88u, {data + length, source + position, count});
+        }
+        data = word(rt, string);
+        put(rt, data - 4u, 0u);
+        put(rt, data - 12u, new_length);
+        ctx.gpr[2] = rt.memory().load8(0x08CDBE28u);
+        rt.memory().store8(data + new_length, static_cast<std::uint8_t>(ctx.gpr[2]));
+        ctx.gpr[2] = string;
+    }
+    for (unsigned i = 0u; i < 5u; ++i) ctx.gpr[16u + i] = saved[i];
+}
+
 // 0x08C4F32C (a0 = a vector of 16-byte elements: begin, end, end of storage; a1 = the capacity wanted): the reserve member. More
 // than 0x0FFFFFFF elements throws the length error (0x08B5ADDC); a vector that is already big enough is left alone; else new
 // storage is allocated (0x08B35DA0), the elements are moved over (0x08C4F268) and destroyed in the old storage (0x08C4F218), the
@@ -320,15 +421,18 @@ void func_08C4F32C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1(address, name, kind) GT_DECOMP(address, gt::game::new_batch_1::name, gt::ReturnKind::kind)
+NEW1(0x08C7359Cu, func_08C7359C, Word);
 NEW1(0x08C76930u, func_08C76930, Word);
 NEW1(0x08C75268u, func_08C75268, Word);
 NEW1(0x08B9479Cu, func_08B9479C, Word);
 NEW1(0x08C76860u, func_08C76860, Word);
 NEW1(0x08C768C8u, func_08C768C8, Word);
 NEW1(0x08C76978u, func_08C76978, Word);
+NEW1(0x08C7570Cu, func_08C7570C, Word);
 NEW1(0x08C54D8Cu, func_08C54D8C, Word);
 NEW1(0x08C54CFCu, func_08C54CFC, Word);
 NEW1(0x08C74110u, func_08C74110, Word);
 NEW1(0x08C7488Cu, func_08C7488C, Word);
 NEW1(0x08C76750u, func_08C76750, Word);
+NEW1(0x08C75C94u, func_08C75C94, Word);
 NEW1(0x08C4F32Cu, func_08C4F32C, Word);
