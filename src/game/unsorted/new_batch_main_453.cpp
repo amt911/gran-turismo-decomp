@@ -913,58 +913,6 @@ private:
 // loads this's word +0x10 into v0 before it tests it, so a zero there returns 0, not the previous call's answer.
 
 // --- 0x08891F04 -----------------------------------------------------------------------------------------------------
-// a0 = this. Nothing when its word 0 is clear (v0 = 0); otherwise 0x088F8BAC(word +0x94, 0, 0) and
-// 0x0888F53C(this + 8, word 0, word +4) answer a count, 0x0888FBF8(this + 8, words +0x8C..+0x9C, count, -1 when the byte
-// +0x10 is clear else 0) runs, a buffer of ((count * 4) + 0x1E) with its low four bits cleared is taken from the stack
-// (below the fixed frame, sp only restored by `sp = fp` at the end) and filled by 0x088F8BAC(word +0x94, buffer, count);
-// for every entry, 0x08890C5C(this + 8, index) and 0x08890B20(this + 8, index) answer two objects that
-// 0x08896040(entry, first answer, second answer) gets. Then the object at word +0x94 gets its virtual +0x1C, this's byte
-// +0xA0 becomes 1 and 0x088910B8(this + 0x14) runs. v0 = 1 (0 when there was nothing to do).
-//
-// Gate detail of the earlier draft: `s0: original 0x08D691D8, decompiled 0x08D691D9`. In the loop the first answer goes
-// to s0 in the *second* call's delay slot (`addu s0, v0` at 0x08892008) and is the third argument, while a2 is the
-// second answer: 0x08896040(entry, first answer, second answer). The draft passed the second answer twice.
-void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[30] = ctx.gpr[29];  // fp = sp
-    ctx.gpr[18] = self;
-    u32 result = 0u;            // v1, the answer
-    if (word(rt, self) != 0u) {
-        call_set(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), 0u, 0u});
-        const u32 count = call_set(rt, ctx, 0x0888F53Cu, {self + 8u, word(rt, self), word(rt, self + 4u)});
-        ctx.gpr[22] = count;
-        ctx.gpr[21] = self + 8u;
-        const u32 last = byte_at(rt, self + 0x10u) != 0u ? 0u : 0xFFFFFFFFu;
-        call_set(rt, ctx, 0x0888FBF8u, {self + 8u, word(rt, self + 0x8Cu), word(rt, self + 0x90u), word(rt, self + 0x94u),
-                                    word(rt, self + 0x98u), word(rt, self + 0x9Cu), count, last});
-        const u32 size = ((count << 2) + 0x1Eu) & ~15u;
-        // The original lowers sp by `size` here and restores it with `sp = fp` at the very end.
-        GuestFrame array(ctx, size);
-        const u32 base = array.at(0u);
-        call_set(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), base, count});
-        if (static_cast<s32>(count) > 0) {
-            u32 element = base;  // s3
-            for (u32 index = 0u; index != count; ++index) {
-                const u32 entry = word(rt, element);  // s1
-                ctx.gpr[19] = element;
-                const u32 first = call_set(rt, ctx, 0x08890C5Cu, {self + 8u, index});  // s0, in the next call's delay
-                ctx.gpr[16] = first;
-                const u32 second = call_set(rt, ctx, 0x08890B20u, {self + 8u, index});
-                call_set(rt, ctx, 0x08896040u, {entry, first, second});
-                element += 4u;
-            }
-        }
-        const u32 listener = word(rt, self + 0x94u);
-        call_virtual(rt, ctx, listener, 0x1Cu, {listener});
-        put_byte(rt, self + 0xA0u, 1u);
-        call_set(rt, ctx, 0x088910B8u, {self + 0x14u});
-        result = 1u;
-    }
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08AF5164 -----------------------------------------------------------------------------------------------------
 // a0 = this, a1 = a flag kept as a byte. With this's byte +0x426 set and the flag clear, the views at this + 0x1A8 and
 // this + 0x27C get their virtual +0x14 (v0 = the vtable word first for the first one, the slot in v1). With the byte
@@ -1058,7 +1006,6 @@ void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN445(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_445::name, gt::ReturnKind::kind)
-MAIN445(0x08891F04u, func_08891F04, Word);
 // 0x08A9C340 stays unregistered: the routes reach this one-time setup and registering it un-verifies ~390 callees
 // (docs/FINDINGS.md, "Registering a one-shot boot function can silently un-verify what it calls"; hot_batch_310 holds an
 // older unregistered register-level version of the same address that this body replaces). Gate it with GT_DECOMP_ONLY.
