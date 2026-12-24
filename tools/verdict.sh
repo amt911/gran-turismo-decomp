@@ -40,6 +40,8 @@ ctest --test-dir build 2>&1 | grep -E 'tests passed|Failed'
 # from the gate's (GT_GATE_CPUS), so overlapping them changes no result; their lines are printed after the boot line, in the
 # same form as before.
 synth_out=$logs/synth.out
+# What an earlier verdict of this PR left is not this run's result (verdict 1617 reported a mismatch already fixed).
+rm -f "recomp/analysis/gt_diff_v${tag:?}_"*.log "recomp/analysis/gt_diff_v${tag:?}_"*.exit
 only_list=$PWD/$logs/synth_only.txt
 # GT_VERDICT_SCOPE: a verdict_scope.py to run instead of the tree's (the runners pass the verdict branch's copy, so a PR
 # based on an older main still gets the current scope rules).
@@ -76,8 +78,10 @@ else
     CPU_LOCK_DIR="${CPU_LOCK_DIR:-/tmp/claude-$(id -u)}/synth" GT_SYNTH_ROUTE=$group GT_GATE_CPU_LOCK="verdict synth $tag $group" \
       taskset -c "$synth_cpus" .venv/bin/python -m tools.decomp_gate synth "$t" $only 2>&1 \
       | grep -E "^all routes|exit [^02]" | head -3
-    grep -ah "synthetic: [0-9]* functions in" recomp/analysis/gt_diff_${t}_*.log
-    echo "mismatched: $(grep -ah 'mismatched [1-9]' recomp/analysis/gt_diff_${t}_*.log | grep -oE '@0x[0-9A-F]+' | sort -u | tr '\n' ' ')"
+    # The group's scenes by name: `gt_diff_v1617_challenge_*` also took the route challenge_pass (verdict 1617).
+    scene_logs=(); for scene in ${group//,/ }; do scene_logs+=("recomp/analysis/gt_diff_${t}_$scene.log"); done
+    grep -ahs "synthetic: [0-9]* functions in" "${scene_logs[@]}"
+    echo "mismatched: $(grep -ahs 'mismatched [1-9]' "${scene_logs[@]}" | grep -oE '@0x[0-9A-F]+' | sort -u | tr '\n' ' ')"
   done
 fi
 ) > "$synth_out" 2>&1 &
