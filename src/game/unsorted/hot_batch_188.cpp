@@ -112,31 +112,6 @@ void func_088183D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x0885EC98: the subject is the word at +0x5AC of the object in word(a0). Calls 0x088DA0BC(subject), then 0x088DE700(subject, a1)
 // and, when that returns nonzero, 0x088A40B0(it); then tail-calls 0x088DA57C(subject, a1).
 void func_0885EC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[2] = word(rt, G[4]); G[16] = word(rt, G[2] + 0x5ACu); G[4] = G[16]; call_here(rt, ctx, 0x088DA0BCu); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x088DE700u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x088A40B0u); G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x088DA57Cu); }
-// 0x088A60E8: owner = word(a0); the record is owner + 0x180 * (the signed byte at owner+8) + 0x38, passed to 0x08932558, and the
-// result is the first argument of the tail call 0x08930A9C(result, owner, a1, a2).
-void func_088A60E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        const u32 owner = word(rt, G[4]);
-        const u32 arg_a1 = G[5];
-        const u32 arg_a2 = G[6];
-        const u32 level = signed_byte(rt, owner + 0x8u);
-        const u32 record = owner + ((level << 9) - (level << 7)) + 0x38u;
-        G[17] = arg_a2;
-        G[16] = arg_a1;
-        G[2] = level << 7;
-        G[3] = owner;
-        G[4] = record;
-        call_here(rt, ctx, 0x08932558u);
-        G[4] = G[2];
-        G[5] = owner;
-        G[6] = arg_a1;
-        G[7] = arg_a2;
-    }
-    jump(ctx, 0x08930A9Cu);
-}
-
 // 0x088F8DB4: for an index a1 in 0..3, the bit a1 of the word at a0 + 0x2C + 4 * (a1 >> 5) makes the result 0. Otherwise the signed
 // byte at a0 + a1 + 0x24 (negative: result 0) selects the word at 4 * (2 * a1 + byte) + a0 + 4.
 void func_088F8DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -670,7 +645,6 @@ void func_08C75524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT188(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_188::name, gt::ReturnKind::kind)
 // HOT188(0x088183D4u, func_088183D4, Word);  // no comparable synthetic case yet
 // HOT188(0x0885EC98u, func_0885EC98, Word);  // no comparable synthetic case yet
-HOT188(0x088A60E8u, func_088A60E8, Word);
 HOT188(0x088F8DB4u, func_088F8DB4, Word);
 HOT188(0x088FDFE0u, func_088FDFE0, Word);
 // HOT188(0x088FE308u, func_088FE308, Word);  // no comparable synthetic case yet
