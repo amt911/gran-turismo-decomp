@@ -74,52 +74,6 @@ void func_0885F938(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088F8A84u, {target, index, final_count});
 }
 
-// a0 = self. If word +0 is set: reads the entries of the object at +0x94 into a stack array, hands each with its two
-// companions to 0x08896040, notifies the object (virtual +0x1C), sets byte +0xA0 and returns 1; else returns 0.
-void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                                       {21u, 0x24u}, {22u, 0x28u}, {30u, 0x2Cu}, {31u, 0x30u}});
-    const auto restore = [&] {
-        restore_saved_r2237(rt, ctx, frame,
-                            {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                             {21u, 0x24u}, {22u, 0x28u}, {30u, 0x2Cu}, {31u, 0x30u}});
-    };
-    if (word(rt, self) == 0u) {
-        restore();
-        give(ctx, 0u);
-        return;
-    }
-    const u32 count = call(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), 0u, 0u});
-    const u32 stream = self + 8u;
-    call(rt, ctx, 0x0888F53Cu, {stream, word(rt, self), word(rt, self + 4u)});
-    const u32 last = u8_at(rt, self + 0x10u) != 0u ? 0u : 0xFFFFFFFFu;
-    call(rt, ctx, 0x0888FBF8u,
-         {stream, word(rt, self + 0x8Cu), word(rt, self + 0x90u), word(rt, self + 0x94u), word(rt, self + 0x98u),
-          word(rt, self + 0x9Cu), count, last});
-    // variable-size stack array: the stack stays lowered until the function returns
-    GuestFrame array(ctx, (count * 4u + 0x1Eu) & ~0xFu);
-    const u32 entries = array.at(0u);
-    call(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), entries, count});
-    if (signed_of(count) > 0) {
-        u32 index = 0u;
-        do {
-            const u32 entry = word(rt, entries + index * 4u);
-            const u32 first = call(rt, ctx, 0x08890C5Cu, {stream, index});
-            const u32 second = call(rt, ctx, 0x08890B20u, {stream, index});
-            call(rt, ctx, 0x08896040u, {entry, first, second});
-            ++index;
-        } while (index != count);
-    }
-    const u32 object = word(rt, self + 0x94u);
-    call_virtual(rt, ctx, object, 0x1Cu, {object});
-    put8(rt, self + 0xA0u, 1u);
-    call(rt, ctx, 0x088910B8u, {self + 0x14u});
-    restore();
-    give(ctx, 1u);
-}
-
 // Draws the list item `index` of this with a state chosen from `forced` (low byte of a2) and the object `object`, calls
 // 0x0894D9D0 with `record` (t0) passed as the extra argument, then calls 0x088A24D0 and tail-calls 0x088A258C.
 void func_088A25A8(Runtime &rt, AllegrexContext &ctx) {
@@ -259,33 +213,9 @@ void func_08963814(Runtime &rt, AllegrexContext &ctx) {
     restore();
 }
 
-// Dispatches on the mode (a1): 0 calls 0x08B77D5C(0); 1 calls the object at *a2's vtable slot 0x3C and passes its
-// result to 0x08B77D5C. v0 is 1 unless the last call left another value.
-void func_08AA0CAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 1);
-    const u32 slot = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    if (mode == 0u) call(rt, ctx, 0x08B77D5Cu, {0u});
-    if (mode != 1u) {
-        restore_saved_r2237(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        give(ctx, 1u);
-        return;
-    }
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB28D0u});
-    const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    call(rt, ctx, 0x08B77D5Cu, {result});
-    // ra was loaded before the calls on this path, so it ends as the last `jal` set it
-    restore_saved_r2237(rt, ctx, frame, {{16u, 0x0u}});
-    leave_return_address_r2237(ctx, 0x08AA0D00u);
-}
-
 } // namespace st_0885F938_r2237
 } // namespace gt::game
 
 GT_DECOMP(0x0885F938u, gt::game::st_0885F938_r2237::func_0885F938, gt::ReturnKind::Word);
-GT_DECOMP(0x08891F04u, gt::game::st_0885F938_r2237::func_08891F04, gt::ReturnKind::Word);
 GT_DECOMP(0x088A25A8u, gt::game::st_0885F938_r2237::func_088A25A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08963814u, gt::game::st_0885F938_r2237::func_08963814, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA0CACu, gt::game::st_0885F938_r2237::func_08AA0CAC, gt::ReturnKind::Word);

@@ -987,6 +987,82 @@ void func_08B6DFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     finish(cut + inverse);
 }
 
+// func_08B8BF44(first, last, depth, a3): the libstdc++ __introsort_loop over 24-byte elements {word, word, vector of
+// halfwords at +8 (begin, end, capacity)}; elements compare by those vectors (func_08B8A72C(begin, end, begin, end)). A
+// range of at most 16 elements returns 1. With depth 0, or after `depth` partitions, func_08B8BC08(first, last, last, ..)
+// (the heap sort fallback) ends it. Else the median of the first, middle and last element is copied to a frame element
+// (its vector duplicated: func_08A5BC20, func_08B8A654), func_08B8B4A4(first, last, &element, capacity end) partitions,
+// the copy is destroyed (func_08B8A644) and freed (func_08A5BC54), the upper part is sorted recursively with depth - 1
+// and the loop goes on with the lower one while it has more than 16 elements; v0 = that last count.
+void func_08B8BF44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t first = ctx.gpr[4];
+    std::uint32_t last = ctx.gpr[5];
+    const std::uint32_t limit = ctx.gpr[6];
+    const std::uint32_t saved_s0 = ctx.gpr[16];
+    GuestFrame frame(ctx, 0x60u);
+    const auto count_between = [&](std::uint32_t high, std::uint32_t low) { return static_cast<std::uint32_t>(signed_of(high - low) >> 3) * 0xAAAAAAABu; };
+    std::uint32_t count = count_between(last, first);
+    if (signed_of(count) < 17) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    if (limit == 0u) {
+        call_set(rt, ctx, 0x08B8BC08u, {first, last, last, saved_s0});
+        return;
+    }
+    const auto less = [&](std::uint32_t left, std::uint32_t right) {
+        return call_set(rt, ctx, 0x08B8A72Cu, {word(rt, left + 8u), word(rt, left + 0xCu), word(rt, right + 8u), word(rt, right + 0xCu)}) != 0u;
+    };
+    std::uint32_t depth = limit;
+    std::uint32_t iterations = 0u;
+    const std::uint32_t temp = frame.at(8u);
+    const std::uint32_t vector = frame.at(0x10u);
+    for (;;) {
+        const std::uint32_t half = static_cast<std::uint32_t>(signed_of(count + (count >> 31)) >> 1);
+        const std::uint32_t middle = first + half * 24u;
+        const std::uint32_t tail = last - 0x18u;
+        --depth;
+        std::uint32_t pivot;
+        if (less(first, middle)) {
+            if (less(middle, tail)) pivot = middle;
+            else if (less(first, tail)) pivot = tail;
+            else pivot = first;
+        } else {
+            if (less(first, tail)) pivot = first;
+            else if (less(middle, tail)) pivot = tail;
+            else pivot = middle;
+        }
+        put(rt, temp + 4u, word(rt, pivot + 4u));
+        put(rt, temp, word(rt, pivot));
+        put(rt, vector + 4u, 0u);
+        put(rt, vector, 0u);
+        const std::uint32_t bytes = (word(rt, pivot + 0xCu) - word(rt, pivot + 8u)) & ~1u;
+        put(rt, vector + 8u, 0u);
+        const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+        const std::uint32_t capacity = block + bytes;
+        put(rt, vector, block);
+        put(rt, vector + 4u, block);
+        put(rt, vector + 8u, capacity);
+        const std::uint32_t end = call_set(rt, ctx, 0x08B8A654u, {word(rt, pivot + 8u), word(rt, pivot + 0xCu), block, frame.at(1u)});
+        put(rt, vector + 4u, end);
+        const std::uint32_t split = call_set(rt, ctx, 0x08B8B4A4u, {first, last, temp, capacity});
+        call_set(rt, ctx, 0x08B8A644u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
+        const std::uint32_t begin = word(rt, vector);
+        const std::uint32_t size = static_cast<std::uint32_t>(signed_of(word(rt, vector + 8u) - begin) >> 1) << 1;
+        if (begin != 0u) call_set(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
+        call_set(rt, ctx, 0x08B8BF44u, {split, last, depth, split});
+        count = count_between(split, first);
+        last = split;
+        ctx.gpr[2] = count;
+        if (signed_of(count) < 17) return;
+        ++iterations;
+        if (limit == iterations) {
+            call_set(rt, ctx, 0x08B8BC08u, {first, last, last, split});
+            return;
+        }
+    }
+}
+
 // func_08C30F28(vector, position, count, value): the libstdc++ vector<string>::_M_fill_insert (elements are 4-byte string
 // pointers; vector = {begin, end, capacity}). Nothing for count 0. With room: a frame copy of *value (func_08B88F44);
 // when more elements follow the position than count, the last `count` are copied up (func_08C30DAC), the earlier ones
@@ -1622,6 +1698,7 @@ HOT114(0x0891179Cu, func_0891179C, Word);
 // HOT114(0x088D2098u, func_088D2098, Word);  // batch 114: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT114(0x08810010u, func_08810010, Word);
 HOT114(0x08B6DFD0u, func_08B6DFD0, Float);
+HOT114(0x08B8BF44u, func_08B8BF44, Word);
 HOT114(0x08C30F28u, func_08C30F28, Word);
 HOT114(0x08AF98F0u, func_08AF98F0, Word);
 HOT114(0x0899EFFCu, func_0899EFFC, Word);
