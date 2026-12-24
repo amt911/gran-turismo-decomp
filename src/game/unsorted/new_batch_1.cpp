@@ -46,28 +46,6 @@ void throw_out_of_range(Runtime &rt, AllegrexContext &ctx, u32 message, u32 comp
 // The unsigned minimum the asm builds with `sltu` and `movz`.
 u32 minimum(u32 a, u32 b) { return b < a ? b : a; }
 
-// 0x08C76930 (a0 = result, a1 = pointer to the string data, a2 = position, a3): a position past the length throws, else
-// 0x08C768C8 does the work and the result is returned in v0.
-void func_08C76930(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 result = ctx.gpr[4];
-    const u32 data = word(rt, ctx.gpr[5]);
-    const u32 length = length_of(rt, data);
-    ctx.gpr[2] = data;
-    ctx.gpr[3] = length;
-    const bool past = length < ctx.gpr[6];
-    ctx.gpr[8] = past ? 1u : 0u;
-    ctx.gpr[16] = result;
-    if (past) {
-        throw_out_of_range(rt, ctx, 0x08CB5968u, data);
-    } else {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08C768C8u);
-        ctx.gpr[2] = result;
-    }
-    ctx.gpr[16] = saved_s0;
-}
-
 // The substring members (a0 = where the result goes, a1 = pointer to the source string data, a2 = position, a3 = count): a
 // position past the length throws; else the count is cut to what is left and the copy helper gets (data + position,
 // data + position + count, a third argument) and its result is stored at a0. The first group keeps the data pointer in t0 and
@@ -383,7 +361,6 @@ void func_08C4F32C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1(address, name, kind) GT_DECOMP(address, gt::game::new_batch_1::name, gt::ReturnKind::kind)
-NEW1(0x08C76930u, func_08C76930, Word);
 NEW1(0x08B9479Cu, func_08B9479C, Word);
 NEW1(0x08C76860u, func_08C76860, Word);
 NEW1(0x08C768C8u, func_08C768C8, Word);

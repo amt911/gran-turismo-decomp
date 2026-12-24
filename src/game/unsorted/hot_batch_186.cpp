@@ -903,29 +903,6 @@ void func_08AD3BA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08AD393Cu, {head, found});
 }
-// Walks the list from a0 (node: +4 next, +8 a signed value; a negative value ends the walk). When a1 is set, stores each
-// node's value at a1 + 4 * i. v0 = the number of nodes.
-void func_08AD8C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 buffer = ctx.gpr[5];
-    ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[4] = 0u;
-    if (!(static_cast<s32>(word(rt, ctx.gpr[3] + 8u)) < 0)) ctx.gpr[4] = ctx.gpr[3];
-    u32 count = 0u;
-    if (ctx.gpr[4] != 0u) {
-        ctx.gpr[6] = buffer;
-        do {
-            ++count;
-            if (buffer != 0u) put(rt, ctx.gpr[6], word(rt, ctx.gpr[4] + 8u));
-            ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
-            ctx.gpr[6] += 4u;
-            if (static_cast<s32>(word(rt, ctx.gpr[3] + 8u)) < 0) ctx.gpr[3] = 0u;
-            ctx.gpr[4] = ctx.gpr[3];
-        } while (ctx.gpr[3] != 0u);
-    }
-    ctx.gpr[7] = count;
-    ctx.gpr[2] = count;
-}
-
 // Calls 0x08ADFCEC once per word from a0 on, with that word as a0 and a2 as a1, a1 times (nothing when a1 <= 0).
 // Once the word at 0x08D40930 is set: calls 0x08AD85C8 on the words at +0x24 and +0x3C of that object, then 0x08B36018 on the
 // object (a1 = 0, a2 = 0x48). When it is zero, nothing is called and v0 is the high half of the object's address.
@@ -1681,7 +1658,6 @@ HOT186(0x08ACB168u, func_08ACB168, Word);
 HOT186(0x08ACB360u, func_08ACB360, Word);
 // HOT186(0x08ACC93Cu, func_08ACC93C, Word);  // no comparable synthetic case yet
 HOT186(0x08AD3BA4u, func_08AD3BA4, Word);
-HOT186(0x08AD8C5Cu, func_08AD8C5C, Word);
 HOT186(0x08AE3C84u, func_08AE3C84, Word);
 HOT186(0x08AE69A0u, func_08AE69A0, Word);
 HOT186(0x08AFBAFCu, func_08AFBAFC, Word);
