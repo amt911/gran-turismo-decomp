@@ -56,11 +56,7 @@ GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return callf(rt, ctx, target, arguments, floats);
 }
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-s32 signed_of(u32 value) { return static_cast<s32>(value); }
-u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
 
 // $f20 / $f21 are callee-saved; the originals save and restore them.
 struct SavedFloats {
@@ -346,123 +342,6 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
 // rebuilds the object through 08B85EB8, 08B36170 and the virtual at +0x11C. The many stack temporaries are libstdc++
 // strings and the list node; only the addresses the callees take matter.
 
-// 0x08AC9CC8(self, name, create): looks the name up (08AC99A4 over the pair 08B1CE38 returns); a hit returns
-// entry + 0x28. Without `create` (low byte) 0. Else a new entry (08AC9A68): for the name 0x08CB4948 an object per word
-// of the zero-terminated list 08C3CEDC(0x08D00120) is made (08B62344(20) + 08AD5590, named by 08B37640, through
-// 08AD5460 / 08AD542C / 08ADC988) into the vector at entry + 0x30, 08AD36AC is told the size sum and 08AC963C(entry,
-// object->+0x10, text, size, index, running sum) records each; for any other name one object is made from the name
-// (destroyed through its virtual slot 4 and the entry 08AC9240 on failure), pushed on that vector and recorded.
-// Success sets entry->+0x28 = self, entry->+0x2C = entry and returns entry + 0x28.
-void func_08AC9CC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 create = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x1040u);
-    constexpr u32 kDefaultName = 0x08CB4948u;
-    constexpr u32 kFormat = 0x08CB4950u;
-    call_set(rt, ctx, 0x08B1CE38u, {name, name});
-    const u32 pair_low = ctx.gpr[2];
-    const u32 pair_high = ctx.gpr[3];
-    const u32 found = call_set(rt, ctx, 0x08AC99A4u, {pair_low, pair_high});
-    if (found != 0u) {
-        ctx.gpr[2] = found + 0x28u;
-        return;
-    }
-    if (create == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    u32 entry;
-    const u32 text = frame.at(0x808u);
-    if (call_set(rt, ctx, 0x08B35FD8u, {name, kDefaultName}) == 0u) {
-        const u32 owner = call_set(rt, ctx, 0x08AD354Cu, {});
-        const u32 label = call_set(rt, ctx, 0x08C1A0C4u, {0x08D00138u});
-        call_set(rt, ctx, 0x08B37640u, {frame.at(8u), kFormat, owner, label});
-        const u32 list = call_set(rt, ctx, 0x08C3CEDCu, {0x08D00120u});
-        if (word(rt, list) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        u32 count = 0u;
-        for (u32 cursor = list;; cursor += 4u) {
-            ++count;
-            if (word(rt, cursor + 4u) == 0u) break;
-        }
-        entry = call_set(rt, ctx, 0x08AC9A68u, {kDefaultName});
-        const u32 objects = entry + 0x30u;
-        put(rt, frame.at(4u), 0u);
-        const u32 begin = word(rt, objects);
-        const u32 end = word(rt, objects + 4u);
-        const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
-        if (count < size) call_set(rt, ctx, 0x08C3D0C8u, {objects, begin + count * 4u, end});
-        else call_set(rt, ctx, 0x08C3D298u, {objects, end, count - size, frame.at(4u)});
-        u32 total = 0u;
-        if (signed_of(count) > 0) {
-            u32 cursor = list;
-            for (u32 index = 0u; index != count; ++index) {
-                const u32 block = call_set(rt, ctx, 0x08B62344u, {0x14u});
-                call_set(rt, ctx, 0x08AD5590u, {block});
-                put(rt, word(rt, objects) + index * 4u, block);
-                call_set(rt, ctx, 0x08B37640u, {frame.at(0x408u), kFormat, frame.at(8u), word(rt, cursor)});
-                cursor += 4u;
-                if (call_set(rt, ctx, 0x08AD5460u, {block, frame.at(0x408u)}) != 0u) {
-                    call_set(rt, ctx, 0x08AD542Cu, {block});
-                    total += call_set(rt, ctx, 0x08ADC988u, {word(rt, block + 0x10u), 0u});
-                }
-            }
-        }
-        call_set(rt, ctx, 0x08AD36ACu, {entry, total});
-        if (signed_of(count) > 0) {
-            u32 running = 0u;
-            for (u32 index = 0u; index != count; ++index) {
-                const u32 object = word(rt, word(rt, objects) + index * 4u);
-                const u32 resource = word(rt, object + 0x10u);
-                const u32 resource_size = call_set(rt, ctx, 0x08ADC988u, {resource, text});
-                call_set(rt, ctx, 0x08AC963Cu, {entry, resource, text, resource_size, index, running});
-                running += resource_size;
-            }
-        }
-    } else {
-        entry = call_set(rt, ctx, 0x08AC9A68u, {name});
-        const u32 block = call_set(rt, ctx, 0x08B62344u, {0x14u});
-        call_set(rt, ctx, 0x08AD5590u, {block});
-        if (call_set(rt, ctx, 0x08AD5460u, {block, name}) == 0u) {
-            if (block != 0u) {
-                ctx.gpr[3] = word(rt, block);
-                ctx.gpr[2] = word(rt, ctx.gpr[3] + 4u);
-                call_set(rt, ctx, ctx.gpr[2], {block});
-            }
-            call_set(rt, ctx, 0x08AC9240u, {entry});
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call_set(rt, ctx, 0x08AD542Cu, {block});
-        const u32 resource = word(rt, block + 0x10u);
-        const u32 resource_size = call_set(rt, ctx, 0x08ADC988u, {resource, text});
-        call_set(rt, ctx, 0x08AD36ACu, {entry, resource_size});
-        put(rt, frame.at(0u), block);
-        const u32 objects = entry + 0x30u;
-        u32 end = word(rt, objects + 4u);
-        if (end == word(rt, objects + 8u)) {
-            call_set(rt, ctx, 0x08C3D12Cu, {objects, end, frame.at(0u)});
-        } else {
-            if (end != 0u) {
-                put(rt, end, block);
-                end = word(rt, objects + 4u);
-            }
-            put(rt, objects + 4u, end + 4u);
-        }
-        call_set(rt, ctx, 0x08AC963Cu, {entry, resource, text, resource_size, 0u, 0u});
-    }
-    if (entry == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, entry + 0x28u, self);
-    put(rt, entry + 0x2Cu, entry);
-    ctx.gpr[2] = entry + 0x28u;
-}
-
 } // namespace
 } // namespace new_batch_main_241
 } // namespace gt::game
@@ -470,7 +349,6 @@ void func_08AC9CC8(Runtime &rt, AllegrexContext &ctx) {
 #define NEWMAIN241(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_241::name, gt::ReturnKind::kind)
 NEWMAIN241(0x0889AD18u, func_0889AD18, Word);
 NEWMAIN241(0x088C85E4u, func_088C85E4, Word);
-NEWMAIN241(0x08AC9CC8u, func_08AC9CC8, Word);
 
 // ---- from main-session batch 242 (draft 364b63d4116a2d5a2ee4381cb06964c2cd8ed6ea) ----
 // New batch, main session 242: seven functions the recompiler emitted that no src/ file defines or registers. Written
@@ -521,31 +399,6 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
     return result;
-}
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    return call_set(rt, ctx, target, arguments).v0;
-}
-// `lw v1, slot(vtable); jalr v1` with v0 = the slot and v1 = the vtable, as the original leaves them.
-GuestResult call_slot(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = target;
-    return call_set(rt, ctx, target, arguments);
-}
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-
-// Allegrex `trunc.w.s`: toward zero; NaN and values out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-// The compiler's float -> unsigned-bits conversion: trunc.w.s, plus the 2^31 fixup for values >= 2^31 (0x4F000000).
-u32 float_bits_unsigned(float value) {
-    constexpr float kTwo31 = 2147483648.0f;
-    if (!(kTwo31 <= value)) return static_cast<u32>(trunc_w_s(value));
-    return static_cast<u32>(trunc_w_s(value - kTwo31)) | (0x8000u << 16);
 }
 
 // -------------------------------------------------------------------------------------------------------------------
@@ -641,90 +494,6 @@ void func_088ACFD8(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // -------------------------------------------------------------------------------------------------------------------
-// 0x08901DB8 / 0x089041C8: one body, the twins differ only in the byte table's offset in the object (0x98 vs 0x80) and
-// the function the negative-level path hands the job to. a0 = object, a1 = passed through, a2 = the node (six floats:
-// two control points at lane k and k + 3), a3 = the first point array, t0 = the second, t1 = the table index, t2 = the
-// level, t3 = the node lane. Returns 1 when a child reports a hit, 0 otherwise.
-s32 spine_step(Runtime &rt, AllegrexContext &ctx, u32 address, u32 table_offset, u32 delegate) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 node = ctx.gpr[6];
-    const u32 out_a = ctx.gpr[7];
-    const u32 out_b = ctx.gpr[8];
-    const u32 index = ctx.gpr[9];
-    const s32 level = static_cast<s32>(ctx.gpr[10]);
-    const u32 lane = ctx.gpr[11];
-    GuestFrame frame(ctx, 0x70u);
-    const auto answer = [&](s32 value) {
-        ctx.gpr[2] = static_cast<u32>(value);
-        return value;
-    };
-    const auto recurse = [&](u32 child_node, u32 a3, u32 t0, u32 table_index, s32 child_level, u32 child_lane) {
-        return static_cast<s32>(call_set(rt, ctx, address,
-                                          {self, argument, child_node, a3, t0, table_index,
-                                           static_cast<u32>(child_level), child_lane})
-                                    .v0);
-    };
-    if (level < 0) {
-        return answer(static_cast<s32>(call_set(rt, ctx, delegate,
-                                                 {self, argument, node, out_b, lane, index,
-                                                  static_cast<u32>(level), lane})
-                                           .v0));
-    }
-    const u32 byte = rt.memory().load8(word(rt, self + table_offset) + index);
-    const unsigned k = byte >> 6;
-    const float weight = (static_cast<float>(byte & 0x3Fu) + 0.5f) * 0.015625f;
-    const float height = psp_mul(float_at(rt, node + 4u * k), 1.0f - weight) +
-                         psp_mul(weight, float_at(rt, node + 0xCu + 4u * k));
-    const float to_a = float_at(rt, out_a + 4u * k) - height;
-    const float to_b = float_at(rt, out_b + 4u * k) - height;
-    const u32 child_lane = lane * 2u;
-    const u32 copy = frame.at(0xCu);
-    const u32 split = frame.at(0u);
-    const u32 child_index = index + (1u << (static_cast<unsigned>(level) & 31u));
-    if (psp_mul(to_a, to_b) < 0.0f) {
-        // The segment crosses the surface: split it at the crossing point and pin the node's lane to the height.
-        // The two point arrays are read before the node copy is written (the original loads them first).
-        const float span = float_at(rt, out_b + 4u * k) - float_at(rt, out_a + 4u * k);
-        const float along = psp_mul(height - float_at(rt, out_a + 4u * k), 1.0f / span);
-        const float rest = psp_mul(to_b, 1.0f / span);
-        const float point_a0 = float_at(rt, out_a);
-        const float point_a1 = float_at(rt, out_a + 4u);
-        const float point_a2 = float_at(rt, out_a + 8u);
-        const float point_b0 = float_at(rt, out_b);
-        const float point_b1 = float_at(rt, out_b + 4u);
-        const float point_b2 = float_at(rt, out_b + 8u);
-        for (u32 i = 0; i < 6u; ++i) put_float(rt, copy + 4u * i, float_at(rt, node + 4u * i));
-        put_float(rt, split + 8u, psp_mul(rest, point_a2) + psp_mul(along, point_b2));
-        put_float(rt, split, psp_mul(rest, point_a0) + psp_mul(along, point_b0));
-        put_float(rt, split + 4u, psp_mul(rest, point_a1) + psp_mul(along, point_b1));
-        put_float(rt, split + 4u * k, height);  // the asm's `swc1 f20, 0(s6)` with s6 = sp + 4k: the split's own lane, exact
-        if (to_a < 0.0f) {
-            put_float(rt, copy + 0xCu + 4u * k, height);
-            if (recurse(copy, out_a, split, index + 1u, level - 1, child_lane) != 0) return answer(1);
-            put_float(rt, copy + 0xCu + 4u * k, float_at(rt, node + 0xCu + 4u * k));
-            put_float(rt, copy + 4u * k, height);
-            if (recurse(copy, split, out_b, child_index, level - 1, child_lane + 1u) != 0) return answer(1);
-            return answer(0);
-        }
-        put_float(rt, copy + 4u * k, height);
-        if (recurse(copy, out_a, split, child_index, level - 1, child_lane + 1u) != 0) return answer(1);
-        put_float(rt, copy + 0xCu + 4u * k, height);
-        put_float(rt, copy + 4u * k, float_at(rt, node + 4u * k));
-        if (recurse(copy, split, out_b, index + 1u, level - 1, child_lane) != 0) return answer(1);
-        return answer(0);
-    }
-    // No crossing: one child over a copy of the node with one lane pinned to the height.
-    for (u32 i = 0; i < 6u; ++i) put_float(rt, copy + 4u * i, float_at(rt, node + 4u * i));
-    if (to_a < 0.0f) {
-        put_float(rt, copy + 0xCu + 4u * k, height);
-        if (recurse(copy, out_a, out_b, index + 1u, level - 1, child_lane) != 0) return answer(1);
-    } else {
-        put_float(rt, copy + 4u * k, height);
-        if (recurse(copy, out_a, out_b, child_index, level - 1, child_lane + 1u) != 0) return answer(1);
-    }
-    return answer(0);
-}
 
 // -------------------------------------------------------------------------------------------------------------------
 // 0x08B14188 (a0 = the reader object): a UMD read loop. Takes the handle at 0x08CB4BA0, seeks to +0x254, then reads
@@ -805,26 +574,6 @@ GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 load16(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// The compiler's virtual calls; the register that holds the function pointer differs between them and a
-// callee that never writes v0 hands the caller whatever the original left there.
-GuestResult call_slot_fn(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
-GuestResult call_slot_table(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[2] = table;  // `lw v0, 0(object); lw v1, off(v0); jalr v1`
-    ctx.gpr[3] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
 
 // --- 0x08B7394C ---
 // A command parser: memset the 0x9C8-byte output, take the record 08B7721C(index - 1, self + 0x4D8), walk
@@ -1304,14 +1053,6 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
     }
     return call_keep(rt, ctx, target, arguments, floats);
 }
-// A virtual call as the compiler writes it: `lw v1, 0(object); lw v0, slot(v1)` and `jalr v0` with a0 = object
-// unless the caller passed another set (the original's v1 / v0 hold the vtable and the target at the call).
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments,
-                         std::initializer_list<float> floats = {}) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments, floats);
-}
 // The null check the original compiles as "branch over a call to the null-message printer"; the code then goes on
 // with the null (the printer throws in the release build, this is the debug shape).
 u32 checked(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 message) {
@@ -1323,17 +1064,6 @@ constexpr u32 kDestroy = 0x08A5B9ECu;
 
 // The element count of a begin/end pair as the asm computes it: `subu`, `sra 2`, then compared unsigned.
 u32 element_count(u32 begin, u32 end) { return static_cast<u32>(static_cast<s32>(end - begin) >> 2); }
-
-// Releases the shared string whose data pointer sits at `slot` (the libstdc++ copy-on-write layout: the empty
-// rep is 0x08D74FD0, the count 4 bytes before the data): unless the rep is the empty one, func_08B60804 steps
-// the count by -1 and func_08B8542C(rep, scratch) frees it when the old count was not positive.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
-    const u32 text = word(rt, slot);
-    const u32 rep = text - 0xCu;
-    if (rep == 0x08D74FD0u) return;
-    if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}).v0) > 0) return;
-    call_set(rt, ctx, 0x08B8542Cu, {rep, scratch});
-}
 
 // f20, f21 and f22 are callee-saved: the original restores them from its frame on every exit.
 struct SavedFloats {
@@ -1644,11 +1374,6 @@ using s16 = std::int16_t;
 using s8 = std::int8_t;
 using GuestResult = gt::GuestResult;
 
-// A guest call; afterwards v0 holds its result (the batch files' convention).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
 // A guest call that leaves v0/v1/f0 as the callee left them (a callee that never writes v0 hands the caller's value on).
 GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     const GuestResult result = call_guest(rt, ctx, target, arguments, {});
@@ -1668,8 +1393,6 @@ GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initi
 }
 // `lbu` / `lhu` / `lh` / `seb` widen a loaded field the way the instruction does.
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-s16 half_s(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
 u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<s8>(value))); }
 
 // $f20 and $f22 are callee-saved: the body sets them where the original does and the caller's values come back at exit.
@@ -1841,183 +1564,12 @@ void func_08AA6E38(Runtime &rt, AllegrexContext &ctx) {
 // record while that fails, finds the insertion point by the class bytes and stores the record. The buffer's answer
 // from 0x08B2C1C0 is returned, and 0x08B2C1C0's argument (the record) is left at +0x2D0.
 
-// 0x08908A14 (a0 = the output object, a1 = a path object whose word at +0x98 is the node list, a2 = the control
-// array of six floats: four values at 0,4,8,0xC and their weights at 0xC,0x10,0x14, i.e. four (value, rate) pairs).
-// 0x08908260 fills sp+0/sp+4 with two parameters (the path object at +0x20, the control array, the two outputs).
-// The frame holds a table of 24-byte records from sp+8, each {node, parent level, step, value[3]}: levels 0 and 1
-// are seeded with the two interpolations of the control array's first and last pair, then the loop walks the node
-// list. A node's low two bits pick which of the four stencils it uses (0 ends the branch and asks 0x0890835C
-// whether to accept it, storing the node's offset at a0+0x34); the stencil is evaluated (the node's value at +4
-// against the four values and weights), the result pushed as a new level, and the walk either follows the node's
-// +8 link or backtracks to the record's saved node and parent level. The return is 1 when a branch was accepted and
-// 0 when the list is exhausted.
-void func_08908A14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 path = ctx.gpr[5];
-    const u32 control = ctx.gpr[6];
-    SavedFloats saved_floats(ctx, {20u});
-    GuestFrame frame(ctx, 0x4F0u);
-    call_keepf(rt, ctx, 0x08908260u, {path + 0x20u, control, frame.at(0x0u), frame.at(0x4u)}, {});
-    if (ctx.gpr[2] == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    // The four control values and their four weights.
-    const float value0 = float_at(rt, control + 0x0u);
-    const float value1 = float_at(rt, control + 0x4u);
-    const float value2 = float_at(rt, control + 0x8u);
-    const float weight0 = float_at(rt, control + 0xCu);
-    const float weight1 = float_at(rt, control + 0x10u);
-    const float weight2 = float_at(rt, control + 0x14u);
-    const float first = float_at(rt, frame.at(0x0u));
-    const float second = float_at(rt, frame.at(0x4u));
-    // Levels 0 and 1: the control array's two end pairs interpolated by the two parameters. A negative first
-    // parameter leaves level 0 at zero with the values themselves.
-    if (0.0f <= first) {
-        put_float(rt, frame.at(0x10u), first);
-        put_float(rt, frame.at(0x14u), value0 + psp_mul(first, weight0));
-        put_float(rt, frame.at(0x18u), value1 + psp_mul(first, weight1));
-        put_float(rt, frame.at(0x1Cu), value2 + psp_mul(first, weight2));
-    } else {
-        put_float(rt, frame.at(0x10u), 0.0f);
-        put_float(rt, frame.at(0x14u), value0);
-        put_float(rt, frame.at(0x18u), value1);
-        put_float(rt, frame.at(0x1Cu), value2);
-    }
-    put(rt, frame.at(0x20u), 0u);  // the node of level 1
-    put_float(rt, frame.at(0x28u), second);
-    put_float(rt, frame.at(0x2Cu), value0 + psp_mul(second, weight0));
-    put_float(rt, frame.at(0x30u), value1 + psp_mul(second, weight1));
-    put_float(rt, frame.at(0x34u), value2 + psp_mul(second, weight2));
-    u32 node = word(rt, path + 0x98u);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.fpr[20] = 1.0f;
-    // Record `level` starts at sp+8+24*level: +0 the node to resume at, +4 the parent level, +8 the step, +0xC..+0x14
-    // the three stencil values.
-    const auto record = [&](u32 level) { return frame.at(0x8u) + 24u * level; };
-    const auto record_value = [&](u32 level, u32 index) { return float_at(rt, record(level) + 0xCu + 4u * index); };
-    u32 level = 1u;
-    u32 parent = 0u;
-    // Backtrack: pop this level's record, the walk resumes at its saved node one level up.
-    const auto backtrack = [&]() {
-        const u32 saved_node = word(rt, record(level));
-        const u32 saved_level = word(rt, record(level) + 4u);
-        parent = level;
-        level = saved_level;
-        node = saved_node;
-    };
-    for (;;) {
-        const u32 flags = word(rt, node);
-        const u32 count = flags & 3u;
-        const u32 index = count - 1u;
-        if (count == 0u) {
-            // The end of a branch: 0x0890835C gets the object, the path, the control array, the node's data and the
-            // two levels' steps; a nonzero answer accepts it and stores the node's offset.
-            call_keepf(rt, ctx, 0x0890835Cu, {self, path, control, node + 0x8u, flags >> 2},
-                       {float_at(rt, record(parent) + 0x8u), float_at(rt, record(level) + 0x8u)});
-            if (ctx.gpr[2] != 0u) {
-                put(rt, self + 0x34u, node - path);
-                ctx.gpr[2] = 1u;
-                return;
-            }
-            backtrack();
-            if (node == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-            continue;
-        }
-        const float node_value = float_at(rt, node + 0x4u);
-        const float difference = node_value - record_value(parent, index);
-        u32 resume = 0u;
-        u32 next = 0u;
-        if (0.0f <= difference) {
-            if (record_value(level, index) <= node_value) {
-                // The value is within this level's span: follow the node's +8 link, or give the branch up.
-                if ((flags & 0x4u) == 0u) {
-                    backtrack();
-                    if (node == 0u) {
-                        ctx.gpr[2] = 0u;
-                        return;
-                    }
-                    continue;
-                }
-                node += 0x8u;
-                continue;
-            }
-            if (difference == 0.0f) {
-                if ((flags >> 3) == 0u) {
-                    backtrack();
-                    if (node == 0u) {
-                        ctx.gpr[2] = 0u;
-                        return;
-                    }
-                    continue;
-                }
-                node += flags >> 3;
-                continue;
-            }
-            // The value lies before this level's span: resume at the node's far link, follow its +8 link.
-            resume = (flags >> 3) != 0u ? node + (flags >> 3) : 0u;
-            next = (flags & 0x4u) != 0u ? node + 0x8u : 0u;
-        } else {
-            if (node_value < record_value(level, index)) {
-                if ((flags >> 3) == 0u) {
-                    backtrack();
-                    if (node == 0u) {
-                        ctx.gpr[2] = 0u;
-                        return;
-                    }
-                    continue;
-                }
-                node += flags >> 3;
-                continue;
-            }
-            // The value lies past this level's span: resume at the node's +8 link, follow its far link.
-            resume = (flags & 0x4u) != 0u ? node + 0x8u : 0u;
-            next = (flags >> 3) != 0u ? node + (flags >> 3) : 0u;
-        }
-        // The stencil: the node's value against the control array's four (value, weight) pairs, re-centred on the
-        // current value, pushed as a new level (skipping a level the parent just used).
-        const float span = float_at(rt, control + 0xCu + 4u * index);
-        const float delta = node_value - float_at(rt, control + 4u * index);
-        const u32 previous_index = count < 3u ? count : count - 3u;
-        const u32 following_index = (count + 1u) < 3u ? count + 1u : count - 2u;
-        const float previous_value =
-            float_at(rt, control + 4u * previous_index) +
-            psp_mul(delta, float_at(rt, control + 0xCu + 4u * previous_index));
-        const float following_value =
-            float_at(rt, control + 4u * following_index) +
-            psp_mul(delta, float_at(rt, control + 0xCu + 4u * following_index));
-        const u32 new_level = parent == level + 1u ? level + 2u : level + 1u;
-        const u32 target = record(new_level);
-        put_float(rt, target + 0xCu + 4u * index, node_value);
-        put_float(rt, target + 0xCu + 4u * previous_index, previous_value);
-        put_float(rt, target + 0xCu + 4u * following_index, following_value);
-        put_float(rt, target + 0x8u, psp_mul(ctx.fpr[20] / span, delta));
-        put(rt, target + 0x4u, level);
-        put(rt, target, resume);
-        level = new_level;
-        node = next;
-        if (node == 0u) {
-            backtrack();
-            if (node == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-    }
-}
 } // namespace
 } // namespace new_batch_main_245
 } // namespace gt::game
 
 #define NEW245(address, name) GT_DECOMP(address, gt::game::new_batch_main_245::name, gt::ReturnKind::Word)
 NEW245(0x08AA6E38u, func_08AA6E38);
-NEW245(0x08908A14u, func_08908A14);
 
 // ---- from main-session batch 246 (draft a15b63db932a975a7a00467e9fe44e07725566fe) ----
 // New batch 246 (main session): the six long functions (234-237 instructions) listed for it, all written and registered.
@@ -2083,38 +1635,7 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     set_arguments(ctx, arguments);
     return call_result(rt, ctx, address, arguments).v0;
 }
-// The same with f12-f15 as well.
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    set_arguments(ctx, arguments);
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_result(rt, ctx, address, arguments, float_arguments);
-}
-// A `lw v1, 0(a0); lw v0, slot(v1); jalr v0` virtual call: v1 = the vtable, v0 = the slot's function before the call.
-inline GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    set_arguments(ctx, arguments);
-    return call_result(rt, ctx, function, arguments);
-}
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-inline s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-inline s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// A word at any alignment (`lwl` + `lwr`): the guest is little endian.
-inline u32 unaligned_word(Runtime &rt, u32 address) {
-    return rt.memory().load8(address) | rt.memory().load8(address + 1u) << 8u | rt.memory().load8(address + 2u) << 16u |
-           static_cast<u32>(rt.memory().load8(address + 3u)) << 24u;
-}
-inline void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
-    for (unsigned index = 0u; index < 4u; ++index) put8(rt, address + index, value >> (8u * index));
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The child-walk pair 0x08A192D4 / 0x08A7B8C8: one body, two constant sets (the assertion strings the null checks
@@ -2136,94 +1657,6 @@ struct ChildWalk {
     u32 alternate;  // func_08A7B544's wrapper output
     u32 key;        // the word handed to func_08A7C0E0
 };
-
-// The libstdc++ COW string release the tail of the function ends with: a pointer at `slot`, the 12-byte header in front
-// of it, the static empty string 0x08D74FD0 short-circuit (v0 = that address, v1 = the `lui` half), else the refcount
-// step func_08B60804(pointer - 4, -1) and, when it does not answer > 0, func_08B8542C(pointer - 0xC, scratch).
-inline void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
-    const u32 pointer = word(rt, slot);
-    const u32 block = pointer - 0xCu;
-    if (block == 0x08D74FD0u) {
-        ctx.gpr[2] = 0x08D74FD0u;
-        ctx.gpr[3] = 0x08D70000u;
-        return;
-    }
-    if (signed_of(call_set(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
-    (void)call_set(rt, ctx, 0x08B8542Cu, {block, scratch});
-}
-
-void walk_children(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, const ChildWalk &k) {
-    const u32 self = ctx.gpr[4];
-    const u32 visitor = ctx.gpr[5];
-    u32 node = word(rt, self + 0x14u);
-    if (node == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {k.container_null});
-    // The walked node's own path, handed to the visitor's "begin" call; the converted temporary is destroyed at once.
-    (void)call_set(rt, ctx, 0x08A7F8E8u, {frame.at(k.path1), node, 0u, k.separator});
-    (void)call_set(rt, ctx, 0x08A76724u, {frame.at(0x34u), frame.at(k.path1)});
-    (void)call_set(rt, ctx, 0x08A8DB8Cu, {visitor, frame.at(0x34u)});
-    (void)call_set(rt, ctx, 0x08A75A88u, {frame.at(0x34u)});
-    // The child list: a sentinel node in the frame (word 0 = next, +4 = previous, +8 / +0xC = the sentinel itself for the
-    // iterator's end), filled by func_08A7D1F8 through the handle at frame +0x40.
-    node = word(rt, self + 0x14u);
-    const u32 sentinel = frame.at(0x44u);
-    put(rt, frame.at(0x54u), 0u);
-    put(rt, sentinel, 0u);
-    put(rt, frame.at(0x48u), 0u);
-    put(rt, frame.at(0x4Cu), sentinel);
-    put(rt, frame.at(0x50u), sentinel);
-    if (node == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {k.container_null});
-    (void)call_set(rt, ctx, 0x08A7D1F8u, {node, frame.at(0x40u)});
-    u32 current = word(rt, frame.at(0x4Cu));
-    while (current != sentinel) {
-        const u32 attribute = word(rt, current + 0x14u);
-        if (attribute == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {k.child_null});
-        // The node's owner: the object at attribute + 0x10, real only when its own +4 word is set.
-        const u32 holder = word(rt, attribute + 0x10u);
-        if (holder != 0u && word(rt, holder + 4u) != 0u) {
-            if (holder == word(rt, self + 0x14u)) {
-                // One of the walked node's own: handed straight to the visitor's slot 0x28 (a0 = the child).
-                (void)call_virtual(rt, ctx, attribute, 0x28u, {attribute, visitor});
-            } else {
-                put(rt, frame.at(k.key), holder);
-                (void)call_set(rt, ctx, 0x08A7C0E0u, {frame.at(k.held), frame.at(k.key)});
-                const u32 output = word(rt, frame.at(k.held));
-                if (output == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {k.output_null});
-                // The lookup's object gets its own path, then func_08A8CE2C applies the visitor to it.
-                (void)call_set(rt, ctx, 0x08A7F8E8u, {frame.at(k.path2), output, 0u, k.separator});
-                (void)call_set(rt, ctx, 0x08A76724u, {frame.at(0x28u), frame.at(k.path2)});
-                (void)call_set(rt, ctx, 0x08A8CE2Cu, {frame.at(k.output), visitor, frame.at(0x28u)});
-                (void)call_set(rt, ctx, 0x08A75A88u, {frame.at(0x28u)});
-                if (word(rt, frame.at(k.output)) == 0u) {
-                    // The direct application answered nothing: wrap the object (func_08A7BCC0 + func_08A7B544) and call
-                    // its slot 0x28, then destroy the wrapper.
-                    const u32 again = word(rt, frame.at(k.held));
-                    if (again == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {k.output_null});
-                    const u32 converted = call_set(rt, ctx, 0x08A7BCC0u, {again});
-                    (void)call_set(rt, ctx, 0x08A7B544u, {frame.at(k.alternate), converted, frame.at(k.held)});
-                    const u32 wrapped = word(rt, frame.at(k.alternate));
-                    if (wrapped == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {k.wrapper_null});
-                    (void)call_virtual(rt, ctx, wrapped, 0x28u, {wrapped, visitor});
-                    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(k.alternate)});
-                }
-                // The child's path goes through func_08A76724, then func_08A5D444 + func_08A9032C; the temporaries and
-                // the string are released.
-                (void)call_set(rt, ctx, 0x08A76724u, {frame.at(k.cursor), frame.at(k.path2)});
-                const u32 child = word(rt, current + 0x14u);
-                if (child == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {k.child_null});
-                const u32 converted_child = call_set(rt, ctx, 0x08A5D444u, {child});
-                (void)call_set(rt, ctx, 0x08A9032Cu, {visitor, frame.at(k.cursor), converted_child, current + 0x10u});
-                (void)call_set(rt, ctx, 0x08A75A88u, {frame.at(k.cursor)});
-                (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(k.output)});
-                release_string(rt, ctx, frame.at(k.path2), frame.at(1u));
-                (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(k.held)});
-            }
-        }
-        current = call_set(rt, ctx, 0x08B5F100u, {current});
-    }
-    (void)call_set(rt, ctx, 0x08A8C1C4u, {visitor});
-    (void)call_set(rt, ctx, 0x08C00860u, {frame.at(0x40u), word(rt, frame.at(0x48u))});
-    release_string(rt, ctx, frame.at(k.path1), frame.at(0u));
-}
 
 // 0x08A192D4 — the walk of the children of a0->+0x14 for the visitor a1.
 // 0x08A7B8C8 — the same body with its own constants (and its own frame slots).
@@ -2316,61 +1749,6 @@ void func_08A15800(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 0x0889A5BC(self, painter): fills the skin list at self + 0x8E0 from the painter's entries.
-//
-// The painter's slot 0x10 fills the frame at +0x28 (three floats) and slot 0x14 the frame at +0x4C; func_08B4B114 then
-// builds a transform from the first three floats into self + 0x460. self + 0xB08 (a byte) is cleared and self + 0xB04
-// takes the painter. The painter's slot 0x100 is the count limit; the two maybe-null sub-objects at self + 0x20 (its +8)
-// and at self + 0x30 / self + 0x68 (their +0x68) are negotiated with func_08AF8FF0 when func_08AF923C answers more than
-// the limit. The painter's slot 0xF4 gives the entry limit; the list (self + 0x8E0 begin, +0x8E4 end) holds 32-byte
-// entries, and min(count, limit) of them are updated: the painter's slot 0xF8(painter, index, entry, entry + 0x10) must
-// answer non-zero (the answer is stored as the byte at entry + 0x1C); then func_08BAC1D8(entry) gives the destination
-// quaternion, func_08BAC1E0(entry + 0x10) a handle, func_08BAC270(handle, frame + 0x34), func_08BAC25C(frame + 0x5C,
-// frame + 0x18), func_08BAC428(frame + 0x40, the two words at the second pair's v1), func_08BAC284(handle, the pair's v0,
-// frame + 0x40) and func_08BAC248(frame + 0x5C, destination) give two quaternions whose product (a x b, in x / y / z / w
-// order) is written to the destination. With a positive entry count the loop runs that many times, and func_08AF61A4
-// (self + 0x20's +8 or 0, begin, begin, 0, 0) closes it; v0 is its answer (the limit when no entry was updated).
-void quaternion_product(Runtime &rt, u32 destination, u32 left, u32 right) {
-    const float left_x = float_at(rt, left);
-    const float left_y = float_at(rt, left + 4u);
-    const float left_z = float_at(rt, left + 8u);
-    const float left_w = float_at(rt, left + 0xCu);
-    const float right_x = float_at(rt, right);
-    const float right_y = float_at(rt, right + 4u);
-    const float right_z = float_at(rt, right + 8u);
-    const float right_w = float_at(rt, right + 0xCu);
-    // The asm's order: every product first, then the sums (x = f2, y = f1, z = f0, w = f3).
-    const float w0 = psp_mul(left_w, right_w);
-    const float x0 = psp_mul(left_x, right_x);
-    const float y0 = psp_mul(left_z, right_y);
-    float x1 = psp_mul(left_z, right_x);
-    const float x2 = psp_mul(left_x, right_z);
-    float z1 = psp_mul(left_x, right_y);
-    const float z2 = psp_mul(left_y, right_x);
-    float y1 = psp_mul(left_y, right_z);
-    x1 = x1 - x2;
-    const float x3 = psp_mul(left_x, right_w);
-    const float y2 = psp_mul(left_y, right_y);
-    y1 = y1 - y0;
-    const float y3 = psp_mul(left_y, right_w);
-    const float w1 = w0 - x0;
-    const float z3 = psp_mul(left_z, right_w);
-    z1 = z1 - z2;
-    const float x4 = psp_mul(left_w, right_x);
-    const float y4 = psp_mul(left_w, right_y);
-    const float w = w1 - y2;
-    const float y = (y1 + x3) + x4;
-    const float x = (x1 + y3) + y4;
-    const float z0 = z1 + z3;
-    const float z5 = psp_mul(left_z, right_z);
-    const float z6 = psp_mul(left_w, right_z);
-    const float z = z0 + z6;
-    const float result_w = w - z5;
-    put_float(rt, destination + 0u, y);
-    put_float(rt, destination + 0xCu, result_w);
-    put_float(rt, destination + 4u, x);
-    put_float(rt, destination + 8u, z);
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08862438(self, index, source): builds the 0x50-byte record at self + 0x4120 + 0x50 * index from `source` and its

@@ -70,45 +70,6 @@ void func_08B5927C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// Calls a member-pointer getter for a float and an object, then tail-calls a member-pointer setter with both.
-void func_08C38110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 pointer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const GuestResult first = call_guest(rt, ctx, 0x08AA2898u, {ctx.gpr[8]}, {});
-    ctx.gpr[2] = first.v0;
-    ctx.gpr[3] = first.v1;
-    const float value = first.f0;
-    const u32 getAdjust = word(rt, self + 0x18u);
-    const u32 base = word(rt, pointer);
-    const u32 getEntry = word(rt, self + 0x14u);
-    const u32 object = base + static_cast<u32>(static_cast<s32>(getAdjust) >> 1);
-    u32 getter = getEntry;
-    if ((getAdjust & 1u) != 0u) {
-        const u32 slot = word(rt, object) + getEntry;
-        ctx.gpr[2] = slot;
-        getter = word(rt, slot);
-    }
-    const u32 target = call(rt, ctx, getter, {object, getAdjust, getEntry, getter});
-    const u32 setAdjust = word(rt, self + 0x20u);
-    const u32 shift = static_cast<u32>(static_cast<s32>(setAdjust) >> 1);
-    const u32 receiver = target + shift;
-    u32 setter = 0u;
-    ctx.gpr[2] = setAdjust & 1u;
-    ctx.gpr[3] = shift;
-    if ((setAdjust & 1u) != 0u) {
-        const u32 entry = word(rt, self + 0x1Cu);
-        const u32 slot = word(rt, receiver) + entry;
-        ctx.gpr[3] = entry;
-        ctx.gpr[2] = slot;
-        setter = word(rt, slot);
-    } else {
-        setter = word(rt, self + 0x1Cu);
-    }
-    ctx.fpr[12] = value;
-    gt::tail_call(ctx, setter, {receiver, target});
-}
-
 // Scales the integer at +0xF0 to seconds, hands it to four setters of one global object and finishes the screen setup.
 void func_08ACF2D4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -158,29 +119,6 @@ void func_08AE8118(Runtime &rt, AllegrexContext &ctx) {
     const u32 slot = row * 6u + self + kind;
     rt.memory().store8(slot + 0x38u, static_cast<std::uint8_t>(value));
     ctx.gpr[2] = slot;
-}
-
-// Parses an entry (by id, or by name when the id is negative) and dispatches type 0x12; reports otherwise.
-void func_08AEAA00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 id = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), id);
-    u32 found = 0u;
-    if (static_cast<s32>(id) >= 0) {
-        found = call(rt, ctx, 0x08ADC4E0u, {id, argument, frame.at(0x4u), frame.at(0x8u), frame.at(0xCu)});
-    } else {
-        ctx.gpr[8] = frame.at(0xCu);
-        found = call(rt, ctx, 0x08ADC764u, {argument, frame.at(0x0u), frame.at(0x4u), frame.at(0x8u), frame.at(0xCu)});
-    }
-    if (found != 0u && word(rt, frame.at(0x4u)) == 0x12u) {
-        call(rt, ctx, 0x08AEA91Cu, {word(rt, frame.at(0x0u)), word(rt, frame.at(0x8u))});
-        return;
-    }
-    if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91D20u, 0x2E6u, 0x08C91DCCu, argument});
-    }
-    ctx.gpr[2] = 0u;
 }
 
 // Builds a temporary resource from the object at +0x78, and stores one of its values at +0xB4.
@@ -290,51 +228,6 @@ void func_08AC6C60(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     ctx.gpr[2] = 0xFFFFu;
-}
-
-// Destructor of an object with two vectors (32- and 16-byte elements); a1 is the object.
-void func_08B896E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    if (self == 0u) return;
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x2D8u});
-    call(rt, ctx, 0x08B891ACu, {word(rt, self + 0x23Cu), word(rt, self + 0x23Cu + 0x4u), frame.at(0x1u)});
-    const u32 wide = word(rt, self + 0x23Cu);
-    const u32 wideBytes = static_cast<u32>(static_cast<s32>(word(rt, self + 0x23Cu + 0x8u) - wide) >> 5) << 5u;
-    ctx.gpr[2] = wide;
-    ctx.gpr[5] = wideBytes;
-    if (wide != 0u) call(rt, ctx, 0x08A5BC54u, {wide, wideBytes, 4u});
-    call(rt, ctx, 0x08B891BCu, {word(rt, self + 0x230u), word(rt, self + 0x230u + 0x4u), frame.at(0x0u)});
-    const u32 narrow = word(rt, self + 0x230u);
-    const u32 narrowBytes = static_cast<u32>(static_cast<s32>(word(rt, self + 0x230u + 0x8u) - narrow) >> 4) << 4u;
-    ctx.gpr[2] = narrow;
-    if (narrow != 0u) call(rt, ctx, 0x08A5BC54u, {narrow, narrowBytes, 4u});
-    call(rt, ctx, 0x08B64654u, {self});
-}
-
-// Queries a 64-bit time, adds a delay in milliseconds and submits a timed request to the object at +0x538.
-void func_088ECBB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 delay = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, self);
-    const u32 low = call_indirect(rt, ctx, word(rt, table + 0x18u), {self, 0u, second, third});
-    const u32 high = ctx.gpr[3];
-    const u32 ticks = delay * 1000u;
-    const u32 sum = low + ticks;
-    const u32 carry = sum < low ? 1u : 0u;
-    const u32 queue = word(rt, self + 0x538u);
-    put(rt, frame.at(0x0u), sum);
-    put(rt, frame.at(0x4u), carry + high + static_cast<u32>(static_cast<s32>(ticks) >> 31));
-    rt.memory().store16(frame.at(0xAu), static_cast<std::uint16_t>(first));
-    rt.memory().store16(frame.at(0x8u), static_cast<std::uint16_t>(second));
-    rt.memory().store8(frame.at(0xCu), static_cast<std::uint8_t>(third));
-    const u32 queueTable = word(rt, queue);
-    ctx.gpr[3] = queueTable;
-    call_indirect(rt, ctx, word(rt, queueTable + 0xF4u), {queue, 0u, 0xFFFFFFFFu, 8u, frame.at(0x0u), 0x10u});
 }
 
 // Copies a buffer through a 4 KiB ring, flushing through the virtual at +0x120 each time it fills; returns the length.
@@ -606,42 +499,6 @@ void func_088B1A90(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(self + 0x328u, 0u);
     put(rt, self + 0x8u, 0u);
     put(rt, self + 0xCu, 0u);
-}
-
-// If armed, seeds the 48-bit random generator (srand48 layout) and clears the pointer queue.
-void func_088B2238(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    if (rt.memory().load8(self + 0x328u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 seed = word(rt, self + 0x2FCu);
-    const u32 factorLow = word(rt, self + 0x300u);
-    const u32 factorHigh = word(rt, self + 0x304u);
-    const u32 upper = seed >> 16u;
-    u32 low = (seed << 16u) | 0x330Eu;
-    u32 high = upper;
-    rt.memory().store8(self + 0x329u, 2u);
-    ctx.gpr[2] = seed << 16u;
-    ctx.gpr[3] = upper;
-    if ((factorLow | factorHigh) != 0u) {
-        low = call(rt, ctx, 0x08B708C4u, {low, upper, factorLow, factorHigh});
-        high = ctx.gpr[3];
-    }
-    put(rt, self + 0x300u + 0x8u, low);
-    put(rt, self + 0x300u + 0xCu, high);
-    call(rt, ctx, 0x088B4080u, {self + 0x310u, 1u});
-    const u32 end = word(rt, self + 0x2ECu);
-    const u32 begin = word(rt, self + 0x2E4u);
-    put(rt, frame.at(0x0u), 0x088B4938u);
-    put(rt, frame.at(0x4u), 0u);
-    ctx.gpr[2] = 0x088B4938u;
-    call(rt, ctx, 0x08BB0C98u, {begin, end, frame.at(0x0u)});
-    put(rt, frame.at(0x8u), ctx.gpr[2]);
-    put(rt, frame.at(0xCu), ctx.gpr[3]);
-    put(rt, frame.at(0x10u), ctx.gpr[2]);
-    put(rt, frame.at(0x14u), ctx.gpr[3]);
 }
 
 // Advances the connection state: marks it, or sends the pending object to the sink at +0x538.
@@ -1022,17 +879,13 @@ void func_08805090(Runtime &rt, AllegrexContext &ctx) {
 #define SHAPE16(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_16::name, gt::ReturnKind::kind)
 
 SHAPE16(0x08B5927Cu, func_08B5927C, Word);
-SHAPE16(0x08C38110u, func_08C38110, Word);
 SHAPE16(0x08ACF2D4u, func_08ACF2D4, Word);
 SHAPE16(0x08AE8118u, func_08AE8118, Word);
-SHAPE16(0x08AEAA00u, func_08AEAA00, Word);
 SHAPE16(0x08974558u, func_08974558, Void);
 SHAPE16(0x089A0980u, func_089A0980, Void);
 SHAPE16(0x089F7B14u, func_089F7B14, Void);
 SHAPE16(0x08A04E84u, func_08A04E84, Void);
 SHAPE16(0x08AC6C60u, func_08AC6C60, Word);
-SHAPE16(0x08B896E4u, func_08B896E4, Void);
-SHAPE16(0x088ECBB0u, func_088ECBB0, Word);
 SHAPE16(0x08A88C48u, func_08A88C48, Word);
 SHAPE16(0x08B188D4u, func_08B188D4, Word);
 SHAPE16(0x088AF108u, func_088AF108, Word);
@@ -1042,7 +895,6 @@ SHAPE16(0x08A70B7Cu, func_08A70B7C, Void);
 SHAPE16(0x08805444u, func_08805444, Word);
 SHAPE16(0x08808E60u, func_08808E60, Word);
 SHAPE16(0x088B1A90u, func_088B1A90, Word);
-SHAPE16(0x088B2238u, func_088B2238, Word);
 SHAPE16(0x088EB234u, func_088EB234, Word);
 SHAPE16(0x089D6D8Cu, func_089D6D8C, Float);
 SHAPE16(0x08B5965Cu, func_08B5965C, Word);

@@ -39,54 +39,7 @@ u32 add_word(Runtime &rt, u32 address, u32 delta) {
 
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-u32 byte_at(Runtime &rt, u32 address) { return static_cast<u32>(rt.memory().load8(address)); }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-// The lwl/lwr pair at `address`: the little-endian word at any alignment.
-u32 unaligned_word(Runtime &rt, u32 address) {
-    return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) |
-           (byte_at(rt, address + 3u) << 24);
-}
-
-// Shared by 089C688C and 089C649C: walk the list at self+0x3C (a sentinel node at sp+0xC), each node's payload object
-// gets the vtable call at `slot` after a conversion through 089C4FD4. Leaves the frame as the caller set it.
-void list_walk(Runtime &rt, AllegrexContext &ctx, u32 self, u32 slot) {
-    const u32 sp = ctx.gpr[29];
-    const u32 head = sp + 0xCu;
-    const u32 owner = word(rt, self + 0x3Cu);
-    put(rt, sp + 0x1Cu, 0u);
-    put(rt, sp + 0xCu, 0u);
-    put(rt, sp + 0x10u, 0u);
-    put(rt, sp + 0x14u, head);
-    put(rt, sp + 0x18u, head);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-    call(rt, ctx, 0x08A7D1F8u, {owner, sp + 8u});
-    u32 node = word(rt, sp + 0x14u);
-    if (node != head) {
-        do {
-            call(rt, ctx, 0x089B4108u, {sp + 4u});
-            u32 payload = word(rt, node + 0x14u);
-            if (payload == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA63CCu});
-            const u32 vt = word(rt, payload);
-            const u32 first = word(rt, vt + 0x1Cu);
-            call(rt, ctx, 0x08A76AA0u, {sp});
-            call_indirect(rt, ctx, first, {payload, sp + 4u, sp});
-            call(rt, ctx, 0x08A5B9ECu, {sp});
-            payload = word(rt, sp + 4u);
-            if (payload == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6378u});
-            const u32 vt2 = word(rt, payload);
-            const u32 converted = call(rt, ctx, 0x089C4FD4u, {self});
-            const u32 second = word(rt, vt2 + slot);
-            call_indirect(rt, ctx, second, {payload, converted});
-            node = call(rt, ctx, 0x08B5F100u, {node});
-            call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-        } while (node != head);
-    }
-}
-
-void finish_list(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x08C00860u, {sp + 8u, word(rt, sp + 0x10u)});
-}
 
 
 void func_08939BF4(Runtime &rt, AllegrexContext &ctx) {
@@ -380,70 +333,6 @@ void func_08871794(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-void func_08AF54BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 dst = ctx.gpr[5];
-    const u32 src = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = ctx.gpr[29];
-    if (word(rt, self + 0x9Cu) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    // The saved registers sit above the 256-bit mask: a table of more than 256 blocks reads them as mask words.
-    for (u32 i = 0u; i < 4u; ++i) put(rt, sp + 0x20u + 4u * i, ctx.gpr[16u + i]);
-    put(rt, sp + 0x30u, ctx.gpr[31]);
-    call(rt, ctx, 0x08C3FBF0u, {sp, 0u});
-    if (src != 0u) {
-        const u32 end = src + count * 28u;
-        u32 rec = src;
-        while (rec != end) {
-            const u32 id = word(rt, rec);
-            const u32 mask_at = sp + ((static_cast<u32>(static_cast<s32>(id) >> 5)) << 2);
-            const u32 t3 = unaligned_word(rt, rec + 4u);
-            const u32 t4 = unaligned_word(rt, rec + 8u);
-            const u32 t0 = unaligned_word(rt, rec + 0xCu);
-            const u32 t1 = unaligned_word(rt, rec + 0x10u);
-            const u32 t2 = unaligned_word(rt, rec + 0x14u);
-            const u32 t5 = unaligned_word(rt, rec + 0x18u);
-            put(rt, mask_at, word(rt, mask_at) | (1u << (id & 31u)));
-            const u32 out = dst + id * 24u;
-            put(rt, out + 0x14u, t5);
-            put(rt, out, t3);
-            put(rt, out + 4u, t4);
-            put(rt, out + 8u, t0);
-            put(rt, out + 0xCu, t1);
-            put(rt, out + 0x10u, t2);
-            rec += 0x1Cu;
-        }
-    }
-    const u32 limit = static_cast<u32>(rt.memory().load16(self + 0x98u)) << 7;
-    const u32 table = word(rt, self + 0x9Cu);
-    const u32 blk_end = table + limit;
-    ctx.gpr[2] = limit;
-    if (table == blk_end) return;
-    u32 blk = table;
-    u32 out = dst;
-    u32 index = 0u;
-    do {
-        const u32 mask_word = word(rt, sp + ((index >> 5) << 2));
-        const u32 clear = ((mask_word >> (index & 31u)) & 1u) ^ 1u;
-        ctx.gpr[2] = clear;
-        if (clear != 0u) {
-            put(rt, out, word(rt, blk + 0x50u));
-            put(rt, out + 4u, word(rt, blk + 0x54u));
-            put(rt, out + 8u, word(rt, blk + 0x58u));
-            put(rt, out + 0xCu, word(rt, blk + 0x5Cu));
-            put(rt, out + 0x10u, word(rt, blk + 0x60u));
-            put(rt, out + 0x14u, word(rt, blk + 0x64u));
-        }
-        blk += 0x80u;
-        out += 0x18u;
-        index += 1u;
-    } while (blk != blk_end);
-}
-
 void func_089E8964(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -509,5 +398,4 @@ NEWM(0x08911A20u, func_08911A20, Word);
 NEWM(0x088E939Cu, func_088E939C, Word);
 NEWM(0x0897F89Cu, func_0897F89C, Word);
 NEWM(0x08871794u, func_08871794, Word);
-NEWM(0x08AF54BCu, func_08AF54BC, Word);
 NEWM(0x089E8964u, func_089E8964, Word);

@@ -29,10 +29,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 byte_s(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // The callee-saved general registers: the originals save and restore them, the bodies set them because callees may read
 // them (the harness compares them at return).
 struct SavedRegisters {
@@ -77,56 +73,6 @@ struct ScopedStackPointer {
 
 // --- 0883F508: reserves `count` entries (a non-positive count is measured first), fills two alloca arrays through
 // --- 0889B0B0: builds an orthonormal basis: the first axis is (a2 - a1) normalized into this[0..2], the second is
-// (a3 - a1) kept at the frame, the third is their cross product into this[0x20..0x28] (0x088996D8) normalized, then
-// this[0x10..0x18] = cross(third, first); the translation is a1 and w = 1.0f.
-void func_0889B0B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 origin = ctx.gpr[5];
-    const u32 first_axis = ctx.gpr[6];
-    const u32 second_axis = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    SavedFloat20 saved_float(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 third = self + 0x20u;
-    ctx.gpr[18] = third;
-    ctx.gpr[17] = origin;
-    ctx.gpr[16] = self;
-    const float one = 1.0f;
-    ctx.fpr[20] = one;
-    const float ox = float_at(rt, origin);
-    const float oy = float_at(rt, origin + 4u);
-    const float oz = float_at(rt, origin + 8u);
-    const float ax = float_at(rt, first_axis) - ox;
-    const float ay = float_at(rt, first_axis + 4u) - oy;
-    const float az = float_at(rt, first_axis + 8u) - oz;
-    const float bx = float_at(rt, second_axis) - ox;
-    const float by = float_at(rt, second_axis + 4u) - oy;
-    const float bz = float_at(rt, second_axis + 8u) - oz;
-    put_float(rt, frame.at(0u), bx);
-    put_float(rt, frame.at(4u), by);
-    put_float(rt, frame.at(8u), bz);
-    const float scale = one / std::sqrt(psp_mul(ax, ax) + psp_mul(ay, ay) + psp_mul(az, az));
-    put_float(rt, self, psp_mul(ax, scale));
-    put_float(rt, self + 4u, psp_mul(ay, scale));
-    put_float(rt, self + 8u, psp_mul(az, scale));
-    call(rt, ctx, 0x088996D8u, {third, self, frame.at(0u)});
-    const float tx = float_at(rt, third);
-    const float ty = float_at(rt, third + 4u);
-    const float tz = float_at(rt, third + 8u);
-    const float tscale = one / std::sqrt(psp_mul(tx, tx) + psp_mul(ty, ty) + psp_mul(tz, tz));
-    put_float(rt, third, psp_mul(tx, tscale));
-    put_float(rt, third + 4u, psp_mul(ty, tscale));
-    put_float(rt, third + 8u, psp_mul(tz, tscale));
-    call(rt, ctx, 0x088996D8u, {self + 0x10u, third, self});
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    put_float(rt, self + 0x30u, float_at(rt, origin));
-    put_float(rt, self + 0x34u, float_at(rt, origin + 4u));
-    put_float(rt, self + 0x38u, float_at(rt, origin + 8u));
-    put_float(rt, self + 0x3Cu, one);
-}
-
 // --- 08AE22E8: clamps two range bounds to +/-0x1000 for sound category `index` (< 0x20), stores them when they changed,
 // then walks the category's active objects and notifies each one (0x08ADDF88). v0 is the asm's: 0 for a rejected index,
 // the notification call's result, the stored high word when nothing changed, or the category/helper results.
@@ -182,107 +128,11 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
 void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt, ctx); }
 
 // --- 08B20330: initializes a state block: -1 at +0 and zeros at +4..+0xC, two 0x100-byte tables copied in at +0x10
-// and +0x114 (with a zero word between them), the 0x20-byte table at +0x214 (then zeroed), and the fields at
-// +0x234..+0x24C. Returns 5.
-void func_08B20330(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0xFFFFFFFFu);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0u);
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x10u + i, word(rt, 0x08C9366Cu + i));
-    put(rt, self + 0x110u, 0u);
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x114u + i, word(rt, 0x08C9356Cu + i));
-    for (u32 i = 0u; i < 0x20u; i += 4u) put(rt, self + 0x214u + i, word(rt, 0x08C9354Cu + i));
-    call(rt, ctx, 0x08B36018u, {self + 0x214u, 0u, 0x20u});
-    put(rt, self + 0x234u, 0x14u);
-    put(rt, self + 0x238u, 5u);
-    put(rt, self + 0x24Cu, 0u);
-    put(rt, self + 0x23Cu, 0u);
-    put(rt, self + 0x240u, 0u);
-    put(rt, self + 0x244u, 0u);
-    put(rt, self + 0x248u, 0u);
-    ctx.gpr[2] = 5u;
-}
-// func_08B20330 with other constants:
-void func_08B201E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0xFFFFFFFFu);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0u);
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x10u + i, word(rt, 0x08C9366Cu + i));
-    put(rt, self + 0x110u, 0u);
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x114u + i, word(rt, 0x08C9356Cu + i));
-    for (u32 i = 0u; i < 0x20u; i += 4u) put(rt, self + 0x214u + i, word(rt, 0x08C9354Cu + i));
-    call(rt, ctx, 0x08B36018u, {self + 0x214u, 0u, 0x20u});
-    put(rt, self + 0x234u, 0x14u);
-    put(rt, self + 0x238u, 5u);
-    put(rt, self + 0x24Cu, 0u);
-    put(rt, self + 0x23Cu, 0u);
-    put(rt, self + 0x240u, 0u);
-    put(rt, self + 0x244u, 0u);
-    put(rt, self + 0x248u, 0u);
-    ctx.gpr[2] = 5u;
-}
-
 // --- 08B3265C: starts a subsystem: asks 0x08B321C8 whether it is available, opens 0x08D69110, then copies this's 9-byte
 // descriptor at +0xC into a local (its first word goes to 0x08B2E0B0), allocates a 0x2C00-byte pool (0x08C7AF18) and
 // registers this with 0x08C7AED0. Returns 1 on success, 0 otherwise.
 
 // --- 08B57968: a graphics-library command dispatcher on (a1 - 6) with five cases; each forwards to a library helper and
-// returns, except the value case, which sets the per-slot flag byte and raises the library's flush bit. v0 is 0 for a
-// command outside 0..4 and the new flag word for the value case.
-void func_08B57968(Runtime &rt, AllegrexContext &ctx) {
-    const u32 command = ctx.gpr[5] - 6u;
-    const u32 index = ctx.gpr[4] - 0x65u;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = index;
-    const u32 state = 0x08D6CE00u;
-    switch (command) {
-    case 0u:
-        tail_call(ctx, 0x08B577F8u, {state, 0x87u, index});
-        return;
-    case 1u: {
-        const u32 slot = state + (index << 3u) + (index << 5u) + 0x1C1u;  // index * 0x28, as the asm shifts it
-        if (float_at(rt, 0x08CB61C4u) == ctx.fpr[12]) {
-            put_byte(rt, slot, 0u);
-        } else {
-            put_byte(rt, slot, 1u);
-            // The asm sets no a0 before this call: it still holds the jump-table entry (this case's own address).
-            const GuestResult scaled = call_guest(rt, ctx, 0x08B58178u, {0x08B579D0u}, {});
-            ctx.gpr[2] = scaled.v0;
-            ctx.fpr[0] = scaled.f0;
-            const GuestResult forwarded = call_guest(rt, ctx, 0x08B577F8u, {state, 0x8Bu, index}, {scaled.f0});
-            ctx.gpr[2] = forwarded.v0;
-        }
-        const u32 flags = word(rt, state + 0x6Cu) | 0x400u;
-        put(rt, state + 0x6Cu, flags);
-        ctx.gpr[2] = flags;
-        return;
-    }
-    case 2u:
-        tail_call(ctx, 0x08B57938u, {state, 0x7Bu, index});
-        return;
-    case 3u:
-        tail_call(ctx, 0x08B57938u, {state, 0x7Cu, index});
-        return;
-    case 4u:
-        tail_call(ctx, 0x08B57938u, {state, 0x7Du, index});
-        return;
-    default:
-        ctx.gpr[2] = 0u;
-        return;
-    }
-}
-
 // --- 08BBEA18: walks the intrusive list starting at this and releases every node that is not marked busy and whose
 // holder is empty: destroys its sub-list (0x08BBD1B8 + the virtual at +4), drops the reference at +0x10 (atomic
 // decrement, virtual at +0xC at zero) and frees the block at +8 (0x08B60804 / 0x08B93554), then frees the node itself.
@@ -296,110 +146,12 @@ void func_08B57968(Runtime &rt, AllegrexContext &ctx) {
 // pair of counters at +4 / +8 whose last release runs the virtual at +8 / +0xC); the last release is a tail call.
 
 // --- 08ADD8D8: looks `name` (a1) up in the table behind a0 (guarding a negative a0 and an empty a1), optionally
-// switching to the entry's alternative text when the first match is not usable; writes the found text to *a2.
-// v0 is the guard value for a rejected call, the table for a missing one, and otherwise 0 or the text that got copied.
-void func_08ADD8D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table_id = ctx.gpr[4];
-    u32 name = ctx.gpr[5];
-    const u32 output = ctx.gpr[6];
-    const u32 guard = (table_id >> 31u) | (name < 1u ? 1u : 0u);
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[20] = output;
-    ctx.gpr[18] = name;
-    put(rt, output, 0u);
-    ctx.gpr[2] = guard;
-    if (guard != 0u) return;
-    const u32 table = call(rt, ctx, 0x08ADB278u, {table_id, 0u});
-    ctx.gpr[17] = table;
-    if (table == 0u) return;
-    const u32 entries = word(rt, table + 0x3Cu);
-    if (entries == 0u) return;
-    ctx.gpr[19] = 0u;
-    u32 index = 0u;
-    const bool alternative_table = !(static_cast<s32>(name) < static_cast<s32>(entries)) &&
-                                   static_cast<s32>(name) < static_cast<s32>(word(rt, table + 0x4Cu));
-    if (!alternative_table) {
-        if (static_cast<s32>(word(rt, table + 0x40u)) <= 0) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        for (;;) {
-            const u32 text = word(rt, word(rt, table + 0x3Cu) + index * 8u + 0xCu);  // the asm reloads +0x3C
-            const u32 candidate = text != 0u ? word(rt, table + 0x14u) + text : 0x08C90E14u;
-            if (call(rt, ctx, 0x08B35FD8u, {candidate, name}) == 0u) {
-                name = candidate;
-                break;
-            }
-            index += 1u;
-            ctx.gpr[19] = index;
-            if (!(static_cast<s32>(index) < static_cast<s32>(word(rt, table + 0x40u)))) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-    }
-    ctx.gpr[2] = word(rt, table + 0x44u);
-    if (ctx.gpr[2] != 0u) {
-        u32 end = name;
-        while (byte_u(rt, end) != 0u) end += 1u;
-        call(rt, ctx, 0x08ADDBE8u, {output, end + 1u});
-    }
-    const u32 alternative = word(rt, table + 0x48u);
-    if (alternative == 0u) return;
-    call(rt, ctx, 0x08ADDBE8u, {output, alternative});
-}
-
 // --- 08B666E8: resolves a 64-bit key (a0, a1) through 0x08B67E04 and the global at 0x08C96698; on the slow path it fills
 // --- 08B78850: copies a0 into a0 (a0 = destination, a1 = block size, a2 = count, a3 = source cursor) block by block,
 // --- 08B93734: registers this object's type once: builds the two shared descriptors at 0x08D750F0 and 0x08D75060 when
-// they are not built yet, then tail-calls 0x08B93430 with the object, its type id and the descriptor. Returns 0 for a
-// null object.
-void func_08B93734(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    if (self == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 type = call_indirect(rt, ctx, word(rt, word(rt, self) + 8u), {self});
-    ctx.gpr[18] = type;
-    if (byte_s(rt, 0x08D75068u) == 0) {
-        if (call(rt, ctx, 0x08B6441Cu, {0x08D75068u}) != 0u) {
-            if (byte_s(rt, 0x08D750F0u) == 0) {
-                if (call(rt, ctx, 0x08B6441Cu, {0x08D750F0u}) != 0u) {
-                    put(rt, 0x08D752A8u + 8u, 0x08CBF670u);
-                    put(rt, 0x08D752A8u + 4u, 0x08D752B4u);
-                    put(rt, 0x08D752A8u, 0u);
-                    call(rt, ctx, 0x08B64494u, {0x08D750F0u});
-                }
-            }
-            put(rt, 0x08D752C4u, 0x08D752A8u);
-            call(rt, ctx, 0x08B64494u, {0x08D75068u});
-        }
-    }
-    if (byte_s(rt, 0x08D75060u) == 0) {
-        if (call(rt, ctx, 0x08B6441Cu, {0x08D75060u}) != 0u) {
-            put(rt, 0x08D752B8u + 8u, 0x08CBF670u);
-            put(rt, 0x08D752B8u + 4u, 0x08D752C4u);
-            put(rt, 0x08D752B8u, 0u);
-            call(rt, ctx, 0x08B64494u, {0x08D75060u});
-        }
-    }
-    tail_call(ctx, 0x08B93430u, {self, type, 0x08D752B8u, 0u});
-}
-
 } // namespace
 } // namespace new_batch_main_972
 } // namespace gt::game
 
 #define NEW972(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_972::name, gt::ReturnKind::kind)
-NEW972(0x0889B0B0u, func_0889B0B0, Word);
 NEW972(0x0898325Cu, func_0898325C, Void);
-NEW972(0x08B20330u, func_08B20330, Word);
-NEW972(0x08B201E0u, func_08B201E0, Word);
-NEW972(0x08B57968u, func_08B57968, Word);
-NEW972(0x08ADD8D8u, func_08ADD8D8, Word);
-NEW972(0x08B93734u, func_08B93734, Word);

@@ -26,57 +26,6 @@ using s32 = std::int32_t;
     return result.v0;
 }
 
-// 0x08A5AB64 (a0 = obj, a1 = frame, a2 = slot): walks the chain in obj+0x38 while slot+0 is null (index slot+0x3C);
-// otherwise, when slot+0 virtual +0x78 is true, copies slot->virtual+0x7C() clamped to obj+0x3C entries via virtual +0x84.
-void func_08A5AB64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 frame = ctx.gpr[5];
-    const u32 slot = ctx.gpr[6];
-    GuestFrame gframe(ctx, 0x40u);
-    if (word(rt, slot) == 0u) {
-        if (word(rt, self + 0x3Cu) == 0u) return;
-        u32 index = 0u;
-        do {
-            u32 entry = word(rt, self + 0x38u);
-            if (entry == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAFB04u});
-            u32 vtable = word(rt, entry);
-            u32 n = call_indirect(rt, ctx, word(rt, vtable + 0x120u), {entry});
-            const u32 scaled = index * n;
-            index = index + 1u;
-            u32 ptr = word(rt, frame + 0x1Cu);
-            if (ptr == 0u) {
-                u32 list = word(rt, frame + 0x18u);
-                if (list == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAFB0Cu});
-                ptr = word(rt, list + 0x0Cu);
-            }
-            const u32 a3 = ptr + scaled;
-            call(rt, ctx, 0x08A57B54u, {gframe.at(4), self + 0x38u, frame + 0x18u, a3});
-            u32 item = word(rt, gframe.at(4));
-            if (item == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAFBB4u});
-            call(rt, ctx, 0x08A56824u, {item, slot});
-            call(rt, ctx, 0x08A5B9ECu, {gframe.at(4)});
-        } while (index < word(rt, self + 0x3Cu));
-        return;
-    }
-    u32 vtable = word(rt, word(rt, slot));
-    if (call_indirect(rt, ctx, word(rt, vtable + 0x78u), {word(rt, slot)}) == 0u) return;
-    u32 item = word(rt, slot);
-    if (item == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAFB14u});
-    vtable = word(rt, item);
-    u32 count = call_indirect(rt, ctx, word(rt, vtable + 0x7Cu), {item});
-    const u32 limit = word(rt, self + 0x3Cu);
-    if (limit < count) count = limit;
-    if (count == 0u) return;
-    for (u32 i = 0u; i != count; ++i) {
-        u32 src = word(rt, slot);
-        if (src == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAFB14u});
-        u32 svt = word(rt, src);
-        call_indirect(rt, ctx, word(rt, svt + 0x84u), {gframe.at(0), src, i});
-        call(rt, ctx, 0x08A5670Cu, {frame, i, gframe.at(0)});
-        call(rt, ctx, 0x08A5B9ECu, {gframe.at(0)});
-    }
-}
-
 // 0x08A6E5B0 (a0 = out, a1 = a, a2 = count, a3 = b): compares two sequences obtained by virtual +0x0C into the frame;
 // stores whether the shorter prefix matches into out as a string (0x08A97A6C), releasing temporaries.
 void func_08A6E5B0(Runtime &rt, AllegrexContext &ctx) {
@@ -150,5 +99,4 @@ void func_08A6E5B0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define SHAPE68(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_68::name, gt::ReturnKind::kind)
-SHAPE68(0x08A5AB64u, func_08A5AB64, Word);
 SHAPE68(0x08A6E5B0u, func_08A6E5B0, Void);

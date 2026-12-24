@@ -1,0 +1,131 @@
+// Structured rewrites of functions from 08890C5C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08890C5C {
+
+using namespace gt::game::structured;
+
+namespace {
+
+// Reverses the four bytes of a word (the Allegrex `wsbw` instruction; records in this engine are big-endian).
+static u32 byte_swapped_521(u32 value) {
+    return __builtin_bswap32(value);
+}
+
+} // namespace
+
+// Resolves the entry of `self` (a0) through 0x08890AC0 and its record through 0x0888F548; when the record's flags (+4,
+// big-endian) are zero, adds the word at self+0 to the big-endian word at first+8; answers that value big-endian.
+void func_08890C5C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    const Saved saved(rt, ctx, frame, {{31u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
+    const u32 first = call(rt, ctx, 0x08890AC0u, {self, argument(ctx, 1)});
+    const u32 answer = call(rt, ctx, 0x0888F548u, {self});
+    u32 value = word(rt, first + 8u);
+    if (byte_swapped_521(word(rt, answer + 4u)) == 0u) {
+        value = byte_swapped_521(byte_swapped_521(value) + word(rt, self));
+    }
+    put(rt, frame.at(0u), value);
+    give(ctx, byte_swapped_521(word(rt, frame.at(0u))));
+}
+
+// Stores five words into the object (a0): a1..a3 at +0x8C..+0x94, t0 at +0x98, t1 at +0x9C.
+void func_08891080(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    put(rt, object + 0x8Cu, argument(ctx, 1));
+    put(rt, object + 0x90u, argument(ctx, 2));
+    put(rt, object + 0x94u, argument(ctx, 3));
+    put(rt, object + 0x98u, argument(ctx, 4));
+    put(rt, object + 0x9Cu, argument(ctx, 5));
+}
+
+// Resets the object (a0) through 0x088DAD00(object->0x8C, 0), then tail-calls the virtual slot +0x20 of object->0x94.
+void func_088910E4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+        call(rt, ctx, 0x088DAD00u, {word(rt, object + 0x8Cu), 0u});
+    }
+    const u32 target = word(rt, object + 0x94u);
+    const u32 vtable = word(rt, target);
+    give(ctx, vtable);
+    tail_call(ctx, word(rt, vtable + 0x20u), {target});
+}
+
+// Stores five words into the object (a0): a1..a3 at +4..+0xC, t0 at +0x10, t1 at +0x14.
+void func_08891278(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    put(rt, object + 4u, argument(ctx, 1));
+    put(rt, object + 8u, argument(ctx, 2));
+    put(rt, object + 0xCu, argument(ctx, 3));
+    put(rt, object + 0x10u, argument(ctx, 4));
+    put(rt, object + 0x14u, argument(ctx, 5));
+}
+
+// Stores five words (a1..a3, t0, t1) into the object at self+0 via 0x08891080, then into self+0x14 via 0x08891278.
+void func_088914B4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 value1 = argument(ctx, 1);
+    const u32 value2 = argument(ctx, 2);
+    const u32 value3 = argument(ctx, 3);
+    const u32 value4 = argument(ctx, 4);
+    const u32 value5 = argument(ctx, 5);
+    {
+        GuestFrame frame(ctx, 0x20u);
+        const Saved saved(rt, ctx, frame,
+                          {{31u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+        call(rt, ctx, 0x08891080u, {word(rt, self), value1, value2, value3, value4, value5});
+    }
+    tail_call(ctx, 0x08891278u, {word(rt, self) + 0x14u, value1, value2, value3, value4, value5});
+}
+
+// Loads the entry `key` of `count` bytes into the buffer at self+0x34: when the capacity (+0x40) is at least `count`,
+// 0x08891124(key, count) accepts it, the bytes are copied, the stream at self+0x4C is reset and 0x0889095C opens the
+// record, whose flags (+0x7C, big-endian) go to self+0x58 with the byte at self+0x6A set. Returns 1 on success, 0 else.
+void func_08891854(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 key = argument(ctx, 1);
+    const u32 count = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    const Saved saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+    u32 ok = 0u;
+    if (word(rt, self + 0x40u) >= count && call(rt, ctx, 0x08891124u, {key, count}) != 0u) {
+        call(rt, ctx, 0x08B79A88u, {word(rt, self + 0x34u), key, count});
+        call(rt, ctx, 0x08890068u, {word(rt, self + 0x4Cu)});
+        const u32 stream = call(rt, ctx, 0x0889095Cu, {word(rt, self + 0x4Cu), 0u});
+        const u32 record = byte_swapped_521(word(rt, stream + 0xCu));
+        const u32 flags = word(rt, record + 0x7Cu);
+        put8(rt, self + 0x6Au, 1u);
+        put(rt, self + 0x58u, flags);
+        ok = 1u;
+    }
+    give(ctx, ok);
+}
+
+// Clears 0x26D0 bytes of the object (a0) with memset (0x08B36018) and sets the two sentinels at +0x22A8 / +0x22AC to -1;
+// returns the memset result.
+void func_08892B68(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    const Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    const u32 result = call(rt, ctx, 0x08B36018u, {self, 0u, 0x26D0u});
+    put(rt, self + 0x22A8u, 0xFFFFFFFFu);
+    put(rt, self + 0x22ACu, 0xFFFFFFFFu);
+    give(ctx, result);
+}
+
+} // namespace st_08890C5C
+} // namespace gt::game
+
+GT_DECOMP(0x08890C5Cu, gt::game::st_08890C5C::func_08890C5C, gt::ReturnKind::Word);
+GT_DECOMP(0x08891080u, gt::game::st_08890C5C::func_08891080, gt::ReturnKind::Word);
+GT_DECOMP(0x088910E4u, gt::game::st_08890C5C::func_088910E4, gt::ReturnKind::Word);
+GT_DECOMP(0x08891278u, gt::game::st_08890C5C::func_08891278, gt::ReturnKind::Word);
+GT_DECOMP(0x088914B4u, gt::game::st_08890C5C::func_088914B4, gt::ReturnKind::Void);
+GT_DECOMP(0x08891854u, gt::game::st_08890C5C::func_08891854, gt::ReturnKind::Word);
+GT_DECOMP(0x08892B68u, gt::game::st_08890C5C::func_08892B68, gt::ReturnKind::Word);

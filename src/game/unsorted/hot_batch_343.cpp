@@ -24,12 +24,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards `v0` holds its result, as after the original's `jal` (a callee that never writes v0 returns what
-// v0 held when it was called, so the caller's v0 has to stay current).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
 // The same with float arguments ($f12, ...); afterwards v0 / v1 / f0 are the callee's.
 float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                  std::initializer_list<float> floats) {
@@ -61,47 +55,6 @@ private:
     AllegrexContext &ctx_;
     u32 saved_[8];
 };
-
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 index = 0u; index < count; ++index) put(rt, destination + 4u * index, word(rt, source + 4u * index));
-}
-
-// 0x08B4FA78: a blend of two four-word values by the weight f12: the first for 0, the second for 1, else each scaled by
-// 0x08B4A6A0 (by 1 - weight and by weight) in a frame copy and combined with 0x08B4A890; the result goes to a0.
-void func_08B4FA78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(ctx);
-    const u32 result = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const float weight = ctx.fpr[12];
-    ctx.gpr[17] = result;
-    ctx.gpr[16] = second;
-    ctx.fpr[1] = 1.0f;
-    if (weight == 0.0f) {
-        copy_words(rt, result, first, 4u);
-        return;
-    }
-    ctx.fpr[12] = 1.0f - weight;
-    if (weight == 1.0f) {
-        copy_words(rt, result, second, 4u);
-        return;
-    }
-    const u32 scaled_first = frame.at(0x10u);
-    const u32 scaled_second = frame.at(0x0u);
-    const u32 sum = frame.at(0x20u);
-    copy_words(rt, scaled_first, first, 4u);
-    call_float(rt, ctx, 0x08B4A6A0u, {scaled_first}, {1.0f - weight});
-    ctx.fpr[12] = weight;
-    copy_words(rt, scaled_second, second, 4u);
-    call_float(rt, ctx, 0x08B4A6A0u, {scaled_second}, {weight});
-    copy_words(rt, sum, scaled_first, 4u);
-    call(rt, ctx, 0x08B4A890u, {sum, sum, scaled_second});
-    put(rt, result + 4u, word(rt, sum + 4u));
-    put(rt, result, word(rt, sum));
-    put(rt, result + 0xCu, word(rt, sum + 0xCu));
-    put(rt, result + 8u, word(rt, sum + 8u));
-}
 
 // 0x089EDF44: the position of a value along a table of widths: the target is the mean of the first (n - 1) widths (words from
 // +0xA6C, n = word +0x264) times (float +0x258 - 1); the result is 1 for each whole width the target passes plus the fraction of
@@ -480,61 +433,6 @@ void func_088CEA7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = byte_97;   // the last byte the original loads into v0
 }
 
-// 0x08960BE8: evaluates the curve at a0 (kind word 0: 1 quadratic, 2 a curve through 0x08B49D7C, 3 an eighth-power one, else
-// the identity) at |f12|, mirrored for a negative f12; when a1 is non-zero the slope goes to its word.
-void func_08960BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 curve = ctx.gpr[4];
-    const u32 slope_out = ctx.gpr[5];
-    const float x = ctx.fpr[12];
-    ctx.gpr[17] = slope_out;
-    ctx.gpr[16] = curve;
-    const float magnitude = x < 0.0f ? -x : x;
-    float value;
-    switch (word(rt, curve)) {
-    case 1u: {
-        const float centre = float_at(rt, curve + 4u);
-        const float scale = float_at(rt, curve + 0xCu);
-        const float offset = float_at(rt, curve + 8u);
-        const float delta = magnitude - centre;
-        const float square = psp_mul(delta, scale);
-        value = psp_mul(delta, square) + offset;
-        if (slope_out != 0u) put_float(rt, slope_out, psp_mul(delta, scale + scale));
-        break;
-    }
-    case 2u: {
-        const float shaped = call_float(rt, ctx, 0x08B49D7Cu, {}, {magnitude - float_at(rt, curve + 4u)});
-        const float scale = float_at(rt, curve + 0xCu);
-        const float offset = float_at(rt, curve + 8u);
-        value = psp_mul(shaped, scale) + offset;
-        if (slope_out != 0u) {
-            const float divisor = shaped < std::bit_cast<float>(0x3C23D70Au) ? std::bit_cast<float>(0x3CA3D70Au) : shaped + shaped;
-            put_float(rt, slope_out, scale / divisor);
-        }
-        break;
-    }
-    case 3u: {
-        const float scale = float_at(rt, curve + 0xCu);
-        const float offset = float_at(rt, curve + 8u);
-        const float square = psp_mul(magnitude, magnitude);
-        const float fourth = psp_mul(square, square);
-        const float linear = psp_mul(magnitude, offset);
-        const float cube = psp_mul(magnitude, square);
-        const float high = psp_mul(fourth, psp_mul(fourth, scale));
-        value = high + linear;
-        if (slope_out != 0u) put_float(rt, slope_out, offset + psp_mul(cube, psp_mul(fourth, psp_mul(scale, std::bit_cast<float>(0x41000000u)))));
-        break;
-    }
-    default:
-        value = magnitude;
-        if (slope_out != 0u) put_float(rt, slope_out, 1.0f);
-        break;
-    }
-    if (x < 0.0f) value = -value;
-    ctx.fpr[0] = value;
-}
-
 // 0x08B6ECC4: x * 2^n for the float f12 and the integer a0: zero, infinities and NaNs come back (doubled
 // for the last two), a subnormal is scaled up by 2^25 first, the exponent field is rewritten when the result is normal, a result
 // below the smallest normal is built by scaling the exponent (+ 25) and a huge or tiny one goes through 0x08B6EE30 with a constant.
@@ -601,7 +499,6 @@ void func_08B6ECC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT343(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_343::name, gt::ReturnKind::kind)
-HOT343(0x08B4FA78u, func_08B4FA78, Word);
 HOT343(0x089EDF44u, func_089EDF44, Float);
 HOT343(0x08BB1180u, func_08BB1180, Word);
 HOT343(0x08C40938u, func_08C40938, Word);
@@ -610,5 +507,4 @@ HOT343(0x0892C0C8u, func_0892C0C8, Word);
 HOT343(0x0892DD3Cu, func_0892DD3C, Word);
 HOT343(0x0893AA4Cu, func_0893AA4C, Word);
 HOT343(0x088CEA7Cu, func_088CEA7C, Word);
-HOT343(0x08960BE8u, func_08960BE8, Float);
 HOT343(0x08B6ECC4u, func_08B6ECC4, Float);

@@ -1012,6 +1012,7 @@ L_08C61EC8:
     ctx.gpr[2] = returned;
     ctx.gpr[3] = returned_char;
 }
+
 } // namespace
 } // namespace big_08C61C54
 } // namespace gt::game

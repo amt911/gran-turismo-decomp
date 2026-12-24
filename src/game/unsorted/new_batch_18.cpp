@@ -634,13 +634,4 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW18(address, name, kind) GT_DECOMP(address, gt::game::new_batch_18::name, gt::ReturnKind::kind)
 
-NEW18(0x089E2548u, func_089E2548, Word);
-NEW18(0x08A4AE9Cu, func_08A4AE9C, Word);
-NEW18(0x08ACD2ECu, func_08ACD2EC, Word);
-NEW18(0x08BDD028u, func_08BDD028, Word);
-NEW18(0x089A5AB0u, func_089A5AB0, Word);
-NEW18(0x08BF6B98u, func_08BF6B98, Word);
 NEW18(0x08BEB7BCu, func_08BEB7BC, Word);
-NEW18(0x08C06104u, func_08C06104, Word);
-NEW18(0x08C07B50u, func_08C07B50, Word);
-NEW18(0x08BFF7B8u, func_08BFF7B8, Word);

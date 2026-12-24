@@ -43,20 +43,11 @@ GuestResult call_slot(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset,
     ctx.gpr[2] = word(rt, table + offset);
     return callf(rt, ctx, ctx.gpr[2], arguments, {});
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
-// `div` / `divu` as the recompiled original computes lo and hi (a zero divisor keeps the MIPS fallback; the original's
-// generated `break` guard stops its own run there, so such a case is not comparable).
-u32 signed_quotient(s32 dividend, s32 divisor) {
-    if (divisor == 0) return dividend >= 0 ? 0xFFFFFFFFu : 1u;
-    if (dividend == static_cast<s32>(0x80000000u) && divisor == -1) return 0x80000000u;
-    return static_cast<u32>(dividend / divisor);
-}
 u32 signed_remainder(s32 dividend, s32 divisor) {
     if (divisor == 0) return static_cast<u32>(dividend);
     if (dividend == static_cast<s32>(0x80000000u) && divisor == -1) return 0u;
@@ -343,28 +334,6 @@ void func_0884607C(Runtime &rt, AllegrexContext &ctx) {
 // object, 0x08A5BAB8(+0x30, sp) assigns it, and the member at +0x30 (reported through 0x08A5BB7C(0x08CB1E08) when null) gets
 // a1 at +0x34.
 
-// 0x08AA0800 (a0 = object, a1/a2/a3/t0 = the source values): 0x08A6D2D4(sp, 0x08CFF348) builds an empty value,
-// 0x08AA0690(sp, a2, a3, t0) inserts, and when it answered non-zero and sp holds a value, 0x08A6BFFC reads it and
-// 0x08B7C830(a0, value, a1) converts it. v0 = 1 when that happened, else 0; 0x08A5B9EC(sp) releases the value.
-void func_08AA0800(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(0u), 0x08CFF348u});
-    u32 result = 0u;
-    if (call(rt, ctx, 0x08AA0690u, {frame.at(0u), second, third, fourth}) != 0u && word(rt, frame.at(0u)) != 0u) {
-        const u32 value = call(rt, ctx, 0x08A6BFFCu, {word(rt, frame.at(0u))});
-        call(rt, ctx, 0x08B7C830u, {self, value, first});
-        result = 1u;
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = result;
-}
-
 // 0x08AE10E8 (a0 = object, a1 = a value, f12 = a float): 0x08AEB808(a0) runs, a buffer of ((word 0x08D4069C) * 4 + 0xF)
 // rounded down to 16 is carved off the stack, 0x08ADE328(buffer, a0, 0) fills it and 0x08AEB82C(buffer) prepares it; the
 // value is clamped to [-0x80, 0x80], 0x08ADFC5C(clamped) converts it, and 0x08AE0F64(buffer, prepared, converted, float)
@@ -561,7 +530,6 @@ NEW1587(0x0884607Cu, func_0884607C, Word);
 NEW1587(0x08A737ECu, func_08A737EC, Word);
 NEW1587(0x08A96560u, func_08A96560, Word);
 NEW1587(0x08A9FDA0u, func_08A9FDA0, Word);
-NEW1587(0x08AA0800u, func_08AA0800, Word);
 NEW1587(0x08AD5C34u, func_08AD5C34, Word);
 NEW1587(0x08B2AD5Cu, func_08B2AD5C, Word);
 NEW1587(0x08B2C7E8u, func_08B2C7E8, Word);

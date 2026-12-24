@@ -21,22 +21,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-
-// Clears the range of a container at the object: size = end - begin rounded down to `align` bytes, a new block from 0x08A5BC54-side
-// allocator, then the reset through 0x089D8D30. Shared by the two constructor-shaped functions below.
-void construct_range_reset(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 vtable_member, u32 constructor, u32 shift) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = ctx.gpr[4];
-    put(rt, object, vtable);
-    put(rt, object + 0x38u, vtable_member);
-    call(rt, ctx, constructor, {word(rt, object + 0xA8u), word(rt, object + 0xACu)});
-    const u32 begin = word(rt, object + 0xA8u);
-    const s32 bytes = static_cast<s32>(word(rt, object + 0xB0u) - begin);
-    const u32 size = static_cast<u32>(bytes >> shift) << shift;
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
-    call(rt, ctx, 0x089D8D30u, {object});
-}
 
 // Shape of 0x089DA2EC / 0x089DA3E4: a0 = output, a1 = object, a2 = count. When the object's byte +0x8C is set, the count becomes
 // (r - count - 1) where r = vtable +0x1C8 of the object. Then vtable +0x1D0 runs on (object, count) and `final_call` on (output, result).
@@ -57,26 +41,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 }
 
 }  // namespace
-
-// 0x08B82FFC: when the word at 0x08D72E4C is 1, calls 0x08C7ABB8 on the four words of the table at 0x08D740D8.., then clears three
-// words; v0 = 0x80440002, or 0 after the clear.
-void func_08B82FFC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = 0x80440002u;
-    if (word(rt, 0x08D72E4Cu) == 1u) {
-        call(rt, ctx, 0x08C7ABB8u, {word(rt, 0x08D740D8u), 1u});
-        const u32 table = 0x08D740ECu;
-        call(rt, ctx, 0x08C7ABB8u, {word(rt, table), 1u});
-        call(rt, ctx, 0x08C7ABB8u, {word(rt, table + 4u), 1u});
-        call(rt, ctx, 0x08C7ABB8u, {word(rt, table + 8u), 1u});
-        put(rt, 0x08D740E4u, 0u);
-        put(rt, 0x08D72E4Cu, 0u);
-        put(rt, 0x08D740E0u, 0u);
-        result = 0u;
-    }
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
 
 // 0x08AE91CC (a0 = object): walks the chain from object+0x1C while the link's word +8 is not negative; each node is ORed with the
 // object's flags (+0xC, mask 0x160) and its halfword +0x5C takes the object's +0x10 halfword +0x70.
@@ -160,7 +124,6 @@ void func_0890BCA8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p3::name, gt::ReturnKind::kind)
-NEWM(0x08B82FFCu, func_08B82FFC, Word);
 NEWM(0x08AAEAACu, func_08AAEAAC, Word);
 NEWM(0x089DA2ECu, func_089DA2EC, Word);
 NEWM(0x089DA3E4u, func_089DA3E4, Word);

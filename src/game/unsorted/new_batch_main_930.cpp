@@ -228,6 +228,3 @@ void func_08AF4294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 #define NEW930(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_930::name, gt::ReturnKind::kind)
 NEW930(0x088E0B78u, func_088E0B78, Word);
-NEW930(0x089176ECu, func_089176EC, Word);
-NEW930(0x089C6AB4u, func_089C6AB4, Word);
-NEW930(0x08AF4294u, func_08AF4294, Word);

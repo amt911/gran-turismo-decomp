@@ -21,34 +21,6 @@ using u8 = std::uint8_t;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards `v0` holds its result, as after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
-// `lw v1, slot(v0); jalr v1`: the callee starts with v0 = its own address.
-u32 call_indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-// A `jalr` whose v0 was loaded just before the slot (`lw v0, 0(a0); lw v1, slot(v0); jalr v1`): the callee starts
-// with v0 still holding that loaded word, not its own address.
-u32 call_keeping_v0(Runtime &rt, AllegrexContext &ctx, u32 v0, u32 target,
-                    std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = v0;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 // A callee that takes its float in $f12 and answers in $f0.
 float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                  std::initializer_list<float> floats) {
@@ -59,12 +31,7 @@ float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return result.f0;
 }
 
-// The `ins v0, zero, 0, 4` before the original's alloca: bytes with the low four cleared.
-u32 rounded_block(u32 bytes) { return bytes & ~0xFu; }
-
 u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 
 // s0-s7 are callee-saved: the original keeps values in them and restores the caller's on every exit.
 struct SavedCallee {
@@ -86,121 +53,6 @@ struct SavedCallee {
 // holder at sp+0xC, when non-null, has the caller (a0) copied into sp+4 (that copy's vtable slot 0x1C gets the object,
 // the holder at sp+8 and the copy), and finally the holder at sp+8 is passed to another virtual slot 0xCC. Each holder
 // is released (0x08A5B9EC) after use. v0 is the last release's.
-
-// 0x08B518F4 (a0 = command record: text at +0x20, lengths at +0x1C / +0x14, kind at +0x18, context at +0x10, the two
-// callbacks at +4 / +8): tokenises the text with 0x08B52238 / 0x08B51F38, building the argument table at fp+0x28, then
-// copies the tokens into a prefix at the lowered sp and a table of C strings, and hands them to the callback the kind
-// selects (1: +4 with the table, 2: +8, 3: both, 0/other: none). v0 = 1 when a callback handles it, 0 for kind 0.
-void func_08B518F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 context = ctx.gpr[4];
-    SavedCallee saved(ctx);
-    GuestFrame frame(ctx, 0x880u);
-    const u32 fp = frame.at(0);
-    u32 stack = fp;
-    // Every alloca lowers sp, as the original's `ins`-rounded `subu sp` does: the callees' frames start below the
-    // strings and the table, not on top of them.
-    const auto alloca_block = [&](u32 bytes) {
-        stack -= rounded_block(bytes);
-        ctx.gpr[29] = stack;
-        return stack;
-    };
-    u32 records = 0u;
-    u32 previous = 0u;
-    u32 state = 0u;
-    u32 counter = 0xFFFFFFFFu;
-    u32 limit = 0u;
-    u32 cursor = fp + 0x28u;
-    u32 quoted = 0u;
-    put(rt, fp + 0x834u, context + 0x20u);  // the `sw v0` in the call's delay slot: the text, not the return value
-    call(rt, ctx, 0x08B52238u, {fp, context + 0x20u, word(rt, context + 0x1Cu), word(rt, context + 0x14u)});
-    const u32 flag = word(rt, context + 0x18u) == 2u ? 1u : 0u;
-    put(rt, fp + 0x830u, flag);
-    limit = word(rt, context + 0x1Cu) - 1u;
-    for (;;) {
-        const u32 token = call(rt, ctx, 0x08B51F38u, {fp});
-        if (token == 0u) break;
-        const u32 text = word(rt, fp + 0x20u);
-        s32 first = 0;
-        if (byte_at(rt, token + 0xCu) != 0u) first = signed_byte(rt, token + 0x04u);
-        const u32 toggle = quoted ^ 1u;
-        if (state == 1u && first == 0x3D) {  // '=' right after the separator
-            put(rt, cursor + 4u, previous);
-            cursor += 8u;
-            records += 1u;
-            put(rt, cursor, text);
-            state = 2u;
-        }
-        if ((static_cast<u32>(first) ^ 0x22u) == 0u) quoted = toggle;  // a quote toggles the quoted state
-        if (quoted != 0u) {
-            counter += 1u;
-            previous = text;
-            continue;
-        }
-        if (first == 0x20 || first == 0x09 || first == 0x0D || first == 0x0A) {
-            const bool closing = state < 2u;
-            if (limit == word(rt, context + 0x1Cu) - 1u) limit = counter;
-            if (!closing) {
-                put(rt, cursor + 4u, previous);
-                records += 1u;
-                cursor += 8u;
-            }
-            put(rt, cursor, text);
-            state = 1u;
-        }
-        counter += 1u;
-        previous = text;
-    }
-    if (state >= 2u) {
-        put(rt, fp + 0x28u + records * 8u + 4u, previous);
-        records += 1u;
-    }
-    const u32 length = limit - flag;
-    const u32 prefix = alloca_block(length + 0x20u);
-    call(rt, ctx, 0x08B36018u, {prefix, 0u, length + 2u});
-    call(rt, ctx, 0x08B79A88u, {prefix, word(rt, fp + 0x834u) + flag, length + 1u});
-    const u32 words = records * 4u;
-    const u32 table = alloca_block(words + 0x22u);
-    put(rt, table + words, 0u);  // the terminator: stored unconditionally, it sits in the loop test's delay slot
-    u32 pointer_cursor = table;
-    u32 record_cursor = fp + 0x2Cu;
-    for (u32 i = 0u; i < records; ++i) {
-        const u32 start = word(rt, record_cursor - 4u);
-        const u32 end = word(rt, record_cursor);
-        const u32 span = end - start;
-        const u32 entry = alloca_block(span + 0x1Fu);
-        put(rt, pointer_cursor, entry);
-        u32 copy_length = span;
-        u32 source = start;
-        if (signed_byte(rt, start) == 0x22) {  // strip the surrounding quotes
-            copy_length = span - 2u;
-            source = start + 1u;
-        }
-        call(rt, ctx, 0x08B79A88u, {entry, source, copy_length});
-        record_cursor += 8u;
-        pointer_cursor += 4u;
-        put_byte(rt, entry + copy_length, 0u);
-    }
-    const u32 kind = word(rt, context + 0x18u);
-    const u32 base = word(rt, context + 0x10u);
-    const u32 first_callback = word(rt, context + 0x04u);
-    const u32 second_callback = word(rt, context + 0x08u);
-    u32 answer;
-    if (kind == 1u) {
-        if (first_callback != 0u) call_indirect(rt, ctx, first_callback, {base, prefix, table});
-        answer = 1u;
-    } else if (kind == 2u) {
-        if (second_callback != 0u) call_indirect(rt, ctx, second_callback, {base, prefix});
-        answer = 1u;
-    } else if (kind == 3u) {
-        if (first_callback != 0u) call_indirect(rt, ctx, first_callback, {base, prefix, table});
-        if (second_callback != 0u) call_indirect(rt, ctx, second_callback, {base, prefix, table});
-        answer = 1u;
-    } else {
-        answer = kind == 0u ? 0u : 1u;
-    }
-    call(rt, ctx, 0x08B52284u, {fp});
-    ctx.gpr[2] = answer;
-}
 
 // 0x0893D6A4 (a0 = a curve block with the breakpoints at +0x18..+0x34, a1 = a table index, f12 = x): maps x through
 // the block. The byte at 0x08CDE655 selects the plain piecewise form; otherwise the shape is eased through the curve
@@ -318,5 +170,4 @@ void func_0893D6A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW916(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_916::name, gt::ReturnKind::kind)
-NEW916(0x08B518F4u, func_08B518F4, Word);
 NEW916(0x0893D6A4u, func_0893D6A4, Float);

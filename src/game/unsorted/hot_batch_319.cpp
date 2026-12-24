@@ -19,15 +19,6 @@ namespace {
 using namespace gt::game::hot;
 
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
-// `trunc.w.s` as the recompiled baseline does it: NaN and +inf give 0x7FFFFFFF, -inf 0x80000000, finite values
-// truncate toward zero and clamp to the int32 range.
-std::uint32_t trunc_to_word(float value) {
-    if (std::isnan(value)) return 0x7FFFFFFFu;
-    const double t = std::trunc(static_cast<double>(value));
-    if (t >= 2147483647.0) return 0x7FFFFFFFu;
-    if (t <= -2147483648.0) return 0x80000000u;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(t));
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
@@ -38,20 +29,6 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
-
-// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee
-// does not take stays as the caller had it; v0 / v1 / f0 afterwards are the callee's.
-u32 call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
 
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating one (32 + its number).
 struct SavedSlot {
@@ -100,68 +77,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x088B73D0 (a0 = the object, a1 = the source; v0 = the last call's): sets up the object's matrices from the source. 0x08B498AC(frame, frame + 4) with f12 = the source's float +0x10 gives (frame +0, +4) two floats (sine / cosine style): the 3 x 4 matrix at
-// the object (+0x00..+0x2C: rows (-b, 0, a, 0), (0, 1, 0, 0), (-a, 0, -b, 0) with a = frame +0 and b = frame +4) and its translation row +0x30 = the source's floats +4, +8, +0xC and 1.0. The 0x40 bytes are copied to +0x40
-// and that copy is inverted in place: the translation becomes minus its product with the rotation rows (each sum in the order row0 + row1 + row2) and the rotation is transposed (words +4 <-> +0x10, +8 <-> +0x20, +0x18 <-> +0x24; +0xC, +0x1C, +0x2C
-// cleared). The source's floats +0x20 / +0x24 go to +0x80 / +0x84 and +0x188 is cleared. 0x088B6758(object, frame + 8, ...) then takes the negated floats +0x64, +0x68, +0x6C of the source (frame +8, +0xC, +0x10).
-void func_088B73D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = self;
-    ctx.fpr[12] = float_at(rt, source + 0x10u);
-    call_set(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(0x4u)});
-    const float sine = float_at(rt, frame.at(0x0u)), cosine = float_at(rt, frame.at(0x4u));
-    put_float(rt, self + 0x4u, 0.0f);
-    put_float(rt, self + 0x0u, -cosine);
-    put_float(rt, self + 0x8u, sine);
-    put_float(rt, self + 0xCu, 0.0f);
-    put_float(rt, self + 0x10u, 0.0f);
-    put_float(rt, self + 0x1Cu, 0.0f);
-    put_float(rt, self + 0x14u, 1.0f);
-    put_float(rt, self + 0x18u, 0.0f);
-    put_float(rt, self + 0x20u, -sine);
-    put_float(rt, self + 0x28u, -cosine);
-    put_float(rt, self + 0x2Cu, 0.0f);
-    put_float(rt, self + 0x24u, 0.0f);
-    const u32 translation = self + 0x30u, origin = source + 0x4u;
-    put_float(rt, translation, float_at(rt, origin));
-    put_float(rt, translation + 0x4u, float_at(rt, origin + 0x4u));
-    put_float(rt, translation + 0x8u, float_at(rt, origin + 0x8u));
-    put_float(rt, translation + 0xCu, 1.0f);
-    const u32 matrix = self + 0x40u;
-    for (u32 offset = 0; offset < 0x40u; offset += 4u) put(rt, matrix + offset, word(rt, self + offset));
-    auto at = [&](u32 offset) { return float_at(rt, matrix + offset); };
-    const float t_x = at(0x30u), t_y = at(0x34u), t_z = at(0x38u);
-    const float x = -(psp_mul(at(0x0u), t_x) + psp_mul(at(0x4u), t_y) + psp_mul(at(0x8u), t_z));
-    const float y = -(psp_mul(at(0x10u), t_x) + psp_mul(at(0x14u), t_y) + psp_mul(at(0x18u), t_z));
-    const float z = -(psp_mul(at(0x20u), t_x) + psp_mul(at(0x24u), t_y) + psp_mul(at(0x28u), t_z));
-    const u32 row = matrix + 0x30u;
-    put_float(rt, row, x);
-    put_float(rt, row + 0xCu, 1.0f);
-    put_float(rt, row + 0x4u, y);
-    put_float(rt, row + 0x8u, z);
-    const float m10 = at(0x10u), m20 = at(0x20u), m24 = at(0x24u), m4 = at(0x4u), m8 = at(0x8u), m18 = at(0x18u);
-    put_float(rt, matrix + 0x4u, m10);
-    put_float(rt, matrix + 0x18u, m24);
-    put_float(rt, matrix + 0x10u, m4);
-    put_float(rt, matrix + 0x8u, m20);
-    put_float(rt, matrix + 0x20u, m8);
-    put_float(rt, matrix + 0x24u, m18);
-    put(rt, matrix + 0xCu, 0u);
-    put(rt, matrix + 0x2Cu, 0u);
-    put(rt, matrix + 0x1Cu, 0u);
-    put_float(rt, self + 0x80u, float_at(rt, source + 0x20u));
-    put_float(rt, self + 0x84u, float_at(rt, source + 0x24u));
-    put(rt, self + 0x188u, 0u);
-    const u32 direction = source + 0x64u;
-    put_float(rt, frame.at(0x8u), -float_at(rt, direction));
-    put_float(rt, frame.at(0xCu), -float_at(rt, direction + 0x4u));
-    put_float(rt, frame.at(0x10u), -float_at(rt, direction + 0x8u));
-    call_set(rt, ctx, 0x088B6758u, {self, frame.at(0x8u)});
-}
 // 0x088CFEB0 (a0 = self, a1 = an object with a vtable): refreshes the transform of self. The record of self (0x088DA788) and its
 // owner (0x088FE518, then the object's vtable +0x38 gives the two sub-results placed by 0x088FAB84 and 0x088FAC80), a placement by
 // 0x088D390C, then the floats at +0x148..+0x158 come from the object's vtable (+0x3C, +0x18) and the two float helpers 0x088D2DE0
@@ -363,178 +278,7 @@ void func_08B06978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = ctx.gpr[2] + ctx.gpr[4];
     call_here(rt, ctx, 0x08B057F0u);
 }
-// 0x08B063FC (a0 = object, a1..a3 and t0 = arguments, f12 / f13 = floats): fills the object's three sub-blocks (+0x0, +0x70,
-// +0xE0; each with a 0x08B05F9C pass and a packed word at +0x6C). It calls 0x08BAC270, 0x08C4AC98 and 0x08BAC428 to set up
-// the first sources, then 0x08BAE264 / 0x08BAE2B0 for each block, 0x08B05F9C with the floats from the argument block
-// (+0x34 / +0x38 / +0x3C), and 0x08B062BC, which packs the word at +0x6C from t0 and the constants 0xFFF / 0x3FF. Returns v0 = 3.
-void func_08B063FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    const u32 arg3 = ctx.gpr[7];
-    const u32 arg4 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegisters saved(rt, ctx, frame, {{23u, 0x6Cu}, {22u, 0x68u}, {16u, 0x50u}, {30u, 0x70u}, {21u, 0x64u}, {20u, 0x60u},
-                                          {19u, 0x5Cu}, {18u, 0x58u}, {17u, 0x54u}, {55u, 0x8Cu}, {54u, 0x88u}, {53u, 0x84u},
-                                          {52u, 0x80u}});
-    put(rt, frame.at(0x74u), ctx.gpr[31]);
-    const u32 block70 = object + 0x70u;
-    const u32 blockE0 = object + 0xE0u;
-    const u32 arg2c = arg2 + 0xCu;
-    ctx.gpr[23] = arg1;
-    ctx.gpr[22] = arg2c;
-    ctx.gpr[16] = object;
-    ctx.gpr[30] = arg4;
-    ctx.gpr[21] = arg2;
-    ctx.gpr[19] = arg3;
-    ctx.gpr[20] = frame.at(0x34u);
-    ctx.gpr[18] = blockE0;
-    ctx.gpr[17] = block70;
-    ctx.fpr[23] = ctx.fpr[13];
-    ctx.fpr[22] = ctx.fpr[12];
-    ctx.fpr[21] = std::bit_cast<float>(0xFF7FFFFFu);
 
-    // first sources: 0x08BAC270 on (arg2 + 0x18, arg3 + 0x20), then 0x08C4AC98 on the frame
-    ctx.gpr[4] = arg2 + 0x18u;
-    ctx.gpr[5] = arg3 + 0x20u;
-    call_here(rt, ctx, 0x08BAC270u);
-    ctx.gpr[4] = frame.at(0x18u);
-    ctx.gpr[5] = arg2c;
-    put(rt, frame.at(0x18u), ctx.gpr[2]);
-    ctx.fpr[20] = 1.0f;
-    put(rt, frame.at(0x1Cu), ctx.gpr[3]);
-    put(rt, frame.at(0x40u), ctx.gpr[2]);
-    put(rt, frame.at(0x44u), ctx.gpr[3]);
-    call_here(rt, ctx, 0x08C4AC98u);
-    ctx.gpr[4] = ctx.gpr[20];
-    put(rt, frame.at(0x24u), ctx.gpr[3]);
-    put(rt, frame.at(0x40u), ctx.gpr[2]);
-    put(rt, frame.at(0x44u), ctx.gpr[3]);
-    put(rt, frame.at(0x20u), ctx.gpr[2]);
-    ctx.gpr[6] = word(rt, ctx.gpr[2] + 0x4u);
-    ctx.gpr[5] = word(rt, ctx.gpr[2] + 0x0u);
-    call_here(rt, ctx, 0x08BAC428u);
-    ctx.gpr[6] = word(rt, frame.at(0x24u));
-    ctx.gpr[5] = ctx.gpr[20];
-    ctx.gpr[4] = frame.at(0x28u);
-    call_here(rt, ctx, 0x08BAC428u);
-
-    // block +0: a pair of 0x08BAE264 / 0x08BAE2B0, then the 0x08B05F9C pass and the packed word
-    ctx.gpr[4] = ctx.gpr[22];
-    ctx.gpr[5] = object;
-    put_float(rt, object, ctx.fpr[20]);
-    put(rt, object + 0x8u, 0u);
-    put(rt, object + 0x4u, 0u);
-    call_here(rt, ctx, 0x08BAE264u);
-    ctx.gpr[6] = ctx.gpr[3];
-    ctx.gpr[5] = ctx.gpr[2];
-    ctx.gpr[4] = object + 0xCu;
-    put(rt, frame.at(0x40u), ctx.gpr[2]);
-    put(rt, frame.at(0x44u), ctx.gpr[3]);
-    put(rt, frame.at(0x10u), ctx.gpr[2]);
-    put(rt, frame.at(0x14u), ctx.gpr[3]);
-    call_here(rt, ctx, 0x08BAE2B0u);
-    ctx.fpr[12] = ctx.fpr[22];
-    ctx.fpr[13] = ctx.fpr[23];
-    const float sample0 = float_at(rt, arg2 + 0x34u);
-    ctx.fpr[0] = sample0;
-    ctx.fpr[14] = float_at(rt, frame.at(0x28u));
-    ctx.gpr[4] = object;
-    put_float(rt, object + 0x68u, ctx.fpr[21]);
-    ctx.gpr[5] = arg3;
-    put_float(rt, object + 0x60u, sample0);
-    call_here(rt, ctx, 0x08B05F9Cu);
-    ctx.gpr[3] = 0xFFFu;
-    ctx.gpr[2] = word(rt, object + 0x6Cu);
-    put_float(rt, object + 0x64u, ctx.fpr[0]);
-    ctx.gpr[6] = arg1;
-    ctx.gpr[2] = (ctx.gpr[2] & ~0xFFFu) | (ctx.gpr[3] & 0xFFFu);
-    ctx.gpr[2] = (ctx.gpr[2] & ~0x3FF000u) | ((arg4 << 12) & 0x3FF000u);
-    ctx.gpr[3] = 0x3FFu;
-    ctx.gpr[2] = (ctx.gpr[2] & ~0xFFC00000u) | ((ctx.gpr[3] << 22) & 0xFFC00000u);
-    ctx.gpr[4] = object;
-    put(rt, object + 0x6Cu, ctx.gpr[2]);
-    ctx.gpr[5] = arg3;
-    call_here(rt, ctx, 0x08B062BCu);
-
-    // block +0x70: the same steps on the second sub-block (its sample is +0x38 of the argument block)
-    put_float(rt, block70 + 0x4u, ctx.fpr[20]);
-    ctx.gpr[4] = ctx.gpr[22];
-    ctx.gpr[5] = block70;
-    put(rt, block70 + 0x8u, 0u);
-    put(rt, object + 0x70u, 0u);
-    call_here(rt, ctx, 0x08BAE264u);
-    ctx.gpr[6] = ctx.gpr[3];
-    ctx.gpr[5] = ctx.gpr[2];
-    ctx.gpr[4] = block70 + 0xCu;
-    put(rt, frame.at(0x40u), ctx.gpr[2]);
-    put(rt, frame.at(0x44u), ctx.gpr[3]);
-    put(rt, frame.at(0x8u), ctx.gpr[2]);
-    put(rt, frame.at(0xCu), ctx.gpr[3]);
-    call_here(rt, ctx, 0x08BAE2B0u);
-    ctx.fpr[12] = ctx.fpr[22];
-    ctx.fpr[13] = ctx.fpr[23];
-    const float sample1 = float_at(rt, arg2 + 0x38u);
-    ctx.fpr[0] = sample1;
-    ctx.fpr[14] = float_at(rt, frame.at(0x2Cu));
-    ctx.gpr[4] = block70;
-    put_float(rt, block70 + 0x68u, ctx.fpr[21]);
-    ctx.gpr[5] = arg3;
-    put_float(rt, block70 + 0x60u, sample1);
-    call_here(rt, ctx, 0x08B05F9Cu);
-    ctx.gpr[3] = 0xFFFu;
-    ctx.gpr[2] = word(rt, block70 + 0x6Cu);
-    put_float(rt, block70 + 0x64u, ctx.fpr[0]);
-    ctx.gpr[6] = arg1;
-    ctx.gpr[2] = (ctx.gpr[2] & ~0xFFFu) | (ctx.gpr[3] & 0xFFFu);
-    ctx.gpr[2] = (ctx.gpr[2] & ~0x3FF000u) | ((arg4 << 12) & 0x3FF000u);
-    ctx.gpr[3] = 0x3FFu;
-    ctx.gpr[2] = (ctx.gpr[2] & ~0xFFC00000u) | ((ctx.gpr[3] << 22) & 0xFFC00000u);
-    ctx.gpr[4] = block70;
-    put(rt, block70 + 0x6Cu, ctx.gpr[2]);
-    ctx.gpr[5] = arg3;
-    call_here(rt, ctx, 0x08B062BCu);
-
-    // block +0xE0: the same steps on the third sub-block (sample +0x3C, frame +0x30)
-    put_float(rt, blockE0 + 0x8u, ctx.fpr[20]);
-    ctx.gpr[4] = ctx.gpr[22];
-    ctx.gpr[5] = blockE0;
-    put(rt, blockE0 + 0x4u, 0u);
-    put(rt, object + 0xE0u, 0u);
-    call_here(rt, ctx, 0x08BAE264u);
-    ctx.gpr[6] = ctx.gpr[3];
-    ctx.gpr[5] = ctx.gpr[2];
-    ctx.gpr[4] = object + 0xECu;
-    put(rt, frame.at(0x40u), ctx.gpr[2]);
-    put(rt, frame.at(0x44u), ctx.gpr[3]);
-    put(rt, frame.at(0x0u), ctx.gpr[2]);
-    put(rt, frame.at(0x4u), ctx.gpr[3]);
-    call_here(rt, ctx, 0x08BAE2B0u);
-    ctx.fpr[12] = ctx.fpr[22];
-    ctx.fpr[13] = ctx.fpr[23];
-    const float sample2 = float_at(rt, arg2 + 0x3Cu);
-    ctx.fpr[0] = sample2;
-    ctx.fpr[14] = float_at(rt, frame.at(0x30u));
-    ctx.gpr[4] = blockE0;
-    ctx.gpr[5] = arg3;
-    put_float(rt, blockE0 + 0x68u, ctx.fpr[21]);
-    put_float(rt, blockE0 + 0x60u, sample2);
-    call_here(rt, ctx, 0x08B05F9Cu);
-    ctx.gpr[3] = 0xFFFu;
-    ctx.gpr[2] = word(rt, blockE0 + 0x6Cu);
-    ctx.gpr[4] = blockE0;
-    put_float(rt, blockE0 + 0x64u, ctx.fpr[0]);
-    ctx.gpr[2] = (ctx.gpr[2] & ~0xFFFu) | (ctx.gpr[3] & 0xFFFu);
-    ctx.gpr[2] = (ctx.gpr[2] & ~0x3FF000u) | ((arg4 << 12) & 0x3FF000u);
-    ctx.gpr[3] = 0x3FFu;
-    ctx.gpr[2] = (ctx.gpr[2] & ~0xFFC00000u) | ((ctx.gpr[3] << 22) & 0xFFC00000u);
-    put(rt, blockE0 + 0x6Cu, ctx.gpr[2]);
-    ctx.gpr[6] = arg1;
-    ctx.gpr[5] = arg3;
-    call_here(rt, ctx, 0x08B062BCu);
-
-    ctx.gpr[2] = 3u;
-}
 void func_08B066B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x90u); put(rt, frame.at(0x74u), G[31]); put(rt, frame.at(0x70u), G[30]); put(rt, frame.at(0x6Cu), G[23]); put(rt, frame.at(0x68u), G[22]); put(rt, frame.at(0x64u), G[21]); put(rt, frame.at(0x60u), G[20]); put(rt, frame.at(0x5Cu), G[19]); put(rt, frame.at(0x58u), G[18]); put(rt, frame.at(0x54u), G[17]); put(rt, frame.at(0x50u), G[16]); auto &F = ctx.fpr; G[30] = G[6]; G[23] = G[4]; G[22] = G[7]; G[21] = G[30] + 0xCu; put_float(rt, frame.at(0x84u), F[21]); F[21] = F[13]; put_float(rt, frame.at(0x80u), F[20]); F[20] = F[12]; G[2] = word(rt, G[6] + 0x0u); G[3] = word(rt, G[6] + 0x4u); G[6] = word(rt, G[6] + 0x8u); put(rt, G[4] + 0x0u, G[2]); put(rt, G[4] + 0x4u, G[3]); G[4] = G[21]; put(rt, frame.at(0x44u), G[5]); G[5] = G[30]; put(rt, G[23] + 0x8u, G[6]); put(rt, frame.at(0x48u), G[8]); put(rt, frame.at(0x4Cu), G[9]); call_here(rt, ctx, 0x08BAE264u); G[5] = G[2]; G[6] = G[3]; G[4] = G[23] + 0xCu; put(rt, frame.at(0x30u), G[2]); put(rt, frame.at(0x34u), G[3]); put(rt, frame.at(0x10u), G[2]); put(rt, frame.at(0x14u), G[3]); call_here(rt, ctx, 0x08BAE2B0u); F[13] = F[21]; F[0] = float_at(rt, G[30] + 0x34u); F[12] = F[20]; G[4] = G[23]; G[5] = G[30]; G[6] = G[22]; put(rt, G[23] + 0x68u, 0u); put_float(rt, G[23] + 0x60u, F[0]); call_here(rt, ctx, 0x08B0603Cu); G[3] = 0xFFFu; G[2] = word(rt, G[23] + 0x6Cu); put_float(rt, G[23] + 0x64u, F[0]); G[4] = G[23]; G[2] = (G[2] & ~0xFFFu) | ((G[3] << 0) & 0xFFFu); G[3] = word(rt, frame.at(0x48u)); G[5] = G[22]; G[2] = (G[2] & ~0x3FF000u) | ((G[3] << 12) & 0x3FF000u); G[3] = 0x3FFu; G[2] = (G[2] & ~0xFFC00000u) | ((G[3] << 22) & 0xFFC00000u); put(rt, G[23] + 0x6Cu, G[2]); G[6] = word(rt, frame.at(0x44u)); call_here(rt, ctx, 0x08B062BCu); F[21] = float_at(rt, G[30] + 0x28u); F[0] = std::bit_cast<float>(0u); ctx.set_fpu_condition(F[21] == F[0]); { const bool tk = ctx.fpu_condition(); G[2] = 0x1u; if (!tk) { G[17] = frame.at(0x18u); G[5] = G[17]; G[6] = frame.at(0x24u); G[4] = G[30]; call_here(rt, ctx, 0x08B0562Cu); G[2] = word(rt, frame.at(0x18u)); G[6] = word(rt, frame.at(0x20u)); G[3] = word(rt, frame.at(0x1Cu)); G[16] = G[23] + 0x70u; put(rt, G[23] + 0x70u, G[2]); G[2] = G[22] + 0x38u; G[5] = G[17]; G[4] = G[21]; put(rt, G[16] + 0x4u, G[3]); G[18] = G[23] + 0x7Cu; G[20] = G[22] + 0x50u; put(rt, frame.at(0x40u), G[2]); G[17] = G[23] + 0xE0u; G[19] = G[23] + 0xECu; put(rt, G[16] + 0x8u, G[6]); call_here(rt, ctx, 0x08BAE264u); G[6] = G[3]; G[5] = G[2]; G[4] = G[18]; put(rt, frame.at(0x30u), G[2]); put(rt, frame.at(0x34u), G[3]); put(rt, frame.at(0x8u), G[2]); put(rt, frame.at(0xCu), G[3]); call_here(rt, ctx, 0x08BAE2B0u); G[4] = G[16]; F[0] = float_at(rt, G[30] + 0x38u); put_float(rt, G[16] + 0x68u, F[21]); G[5] = word(rt, frame.at(0x40u)); put_float(rt, G[16] + 0x60u, F[0]); call_here(rt, ctx, 0x08BBBEC4u); F[20] = F[0]; G[4] = G[18]; G[5] = G[20]; call_here(rt, ctx, 0x08BBBEC4u); G[3] = word(rt, frame.at(0x4Cu)); G[2] = word(rt, G[16] + 0x6Cu); F[20] = F[20] + F[0]; G[4] = G[16]; G[2] = (G[2] & ~0xFFFu) | ((G[3] << 0) & 0xFFFu); G[3] = word(rt, frame.at(0x48u)); put_float(rt, G[16] + 0x64u, F[20]); G[5] = G[22]; G[2] = (G[2] & ~0x3FF000u) | ((G[3] << 12) & 0x3FF000u); G[6] = word(rt, frame.at(0x44u)); G[3] = 0x3FFu; G[2] = (G[2] & ~0xFFC00000u) | ((G[3] << 22) & 0xFFC00000u); put(rt, G[16] + 0x6Cu, G[2]); call_here(rt, ctx, 0x08B062BCu); G[4] = G[21]; G[6] = word(rt, frame.at(0x2Cu)); G[3] = word(rt, frame.at(0x28u)); G[2] = word(rt, frame.at(0x24u)); G[5] = frame.at(0x24u); put(rt, G[23] + 0xE0u, G[2]); put(rt, G[17] + 0x8u, G[6]); put(rt, G[17] + 0x4u, G[3]); call_here(rt, ctx, 0x08BAE264u); G[6] = G[3]; G[5] = G[2]; G[4] = G[19]; put(rt, frame.at(0x30u), G[2]); put(rt, frame.at(0x34u), G[3]); put(rt, frame.at(0x0u), G[2]); put(rt, frame.at(0x4u), G[3]); call_here(rt, ctx, 0x08BAE2B0u); G[4] = G[17]; F[0] = float_at(rt, G[30] + 0x3Cu); G[5] = word(rt, frame.at(0x40u)); put_float(rt, G[17] + 0x68u, F[21]); put_float(rt, G[17] + 0x60u, F[0]); call_here(rt, ctx, 0x08BBBEC4u); F[20] = F[0]; G[4] = G[19]; G[5] = G[20]; call_here(rt, ctx, 0x08BBBEC4u); G[3] = word(rt, frame.at(0x4Cu)); G[2] = word(rt, G[17] + 0x6Cu); F[20] = F[20] + F[0]; G[4] = G[17]; G[2] = (G[2] & ~0xFFFu) | ((G[3] << 0) & 0xFFFu); G[3] = word(rt, frame.at(0x48u)); put_float(rt, G[17] + 0x64u, F[20]); G[5] = G[22]; G[2] = (G[2] & ~0x3FF000u) | ((G[3] << 12) & 0x3FF000u); G[6] = word(rt, frame.at(0x44u)); G[3] = 0x3FFu; G[2] = (G[2] & ~0xFFC00000u) | ((G[3] << 22) & 0xFFC00000u); put(rt, G[17] + 0x6Cu, G[2]); call_here(rt, ctx, 0x08B062BCu); G[2] = 0x3u; } } F[21] = float_at(rt, frame.at(0x84u)); F[20] = float_at(rt, frame.at(0x80u));  G[30] = word(rt, frame.at(0x70u)); G[23] = word(rt, frame.at(0x6Cu)); G[22] = word(rt, frame.at(0x68u)); G[21] = word(rt, frame.at(0x64u)); G[20] = word(rt, frame.at(0x60u)); G[19] = word(rt, frame.at(0x5Cu)); G[18] = word(rt, frame.at(0x58u)); G[17] = word(rt, frame.at(0x54u)); G[16] = word(rt, frame.at(0x50u)); }  } }
 void func_089164E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x100u); put(rt, frame.at(0xECu), G[31]); put(rt, frame.at(0xE8u), G[22]); put(rt, frame.at(0xE4u), G[21]); put(rt, frame.at(0xE0u), G[20]); put(rt, frame.at(0xDCu), G[19]); put(rt, frame.at(0xD8u), G[18]); put(rt, frame.at(0xD4u), G[17]); put(rt, frame.at(0xD0u), G[16]); auto &F = ctx.fpr; G[6] = 0x6u; G[22] = frame.at(0x90u); G[18] = frame.at(0x48u); G[17] = G[5]; G[19] = G[17] + 0x10u; G[16] = G[4]; G[20] = G[17] + 0x20u; put_float(rt, frame.at(0xF4u), F[21]); F[21] = F[12]; G[21] = G[17] + 0x30u; put_float(rt, frame.at(0xF0u), F[20]); G[1] = 0x3F800000u; F[20] = std::bit_cast<float>(G[1]); G[5] = word(rt, G[4] + 0x4u); G[4] = frame.at(0xCu); call_here(rt, ctx, 0x088D32E0u); F[0] = float_at(rt, frame.at(0xCu)); G[5] = word(rt, G[16] + 0x4u); F[12] = F[21] + F[20]; put_float(rt, frame.at(0x28u), F[0]); G[4] = frame.at(0u); G[6] = 0x6u; F[0] = float_at(rt, frame.at(0x10u)); put_float(rt, frame.at(0x34u), F[20]); G[16] = frame.at(0x58u); put_float(rt, frame.at(0x2Cu), F[0]); F[0] = float_at(rt, frame.at(0x14u)); put_float(rt, frame.at(0x30u), F[0]); call_here(rt, ctx, 0x088D32E0u); G[4] = frame.at(0x18u); F[0] = float_at(rt, frame.at(0x28u)); F[2] = float_at(rt, frame.at(0x0u)); F[3] = float_at(rt, frame.at(0x4u)); F[4] = float_at(rt, frame.at(0x8u)); F[1] = float_at(rt, frame.at(0x2Cu)); put_float(rt, frame.at(0x18u), F[0]); G[5] = G[4]; G[6] = frame.at(0x38u); F[0] = float_at(rt, frame.at(0x30u)); put_float(rt, frame.at(0x38u), F[2]); put_float(rt, frame.at(0x3Cu), F[3]); put_float(rt, frame.at(0x40u), F[4]); put_float(rt, frame.at(0xCu), F[2]); put_float(rt, frame.at(0x10u), F[3]); put_float(rt, frame.at(0x14u), F[4]); put_float(rt, frame.at(0x1Cu), F[1]); put_float(rt, frame.at(0x20u), F[0]); put_float(rt, frame.at(0x5Cu), F[20]); put_float(rt, frame.at(0x34u), F[20]); put_float(rt, frame.at(0x44u), F[20]); put_float(rt, frame.at(0x24u), F[20]); put(rt, frame.at(0x58u), 0u); put(rt, frame.at(0x60u), 0u); put(rt, frame.at(0x64u), 0u); call_here(rt, ctx, 0x08B4A8D4u); G[4] = G[18]; F[0] = float_at(rt, frame.at(0x18u)); F[1] = float_at(rt, frame.at(0x1Cu)); put_float(rt, frame.at(0x34u), F[20]); put_float(rt, frame.at(0x48u), F[0]); F[0] = float_at(rt, frame.at(0x20u)); put_float(rt, frame.at(0x4Cu), F[1]); put_float(rt, frame.at(0x50u), F[0]); put(rt, frame.at(0x54u), 0u); call_here(rt, ctx, 0x08B4A744u); F[0] = std::sqrt(F[0]); G[4] = G[18]; F[12] = F[20] / F[0]; call_here(rt, ctx, 0x08B4A6A0u); G[4] = G[16]; put(rt, frame.at(0x64u), 0u); call_here(rt, ctx, 0x08B4A744u); F[0] = std::sqrt(F[0]); G[4] = G[16]; F[12] = F[20] / F[0]; call_here(rt, ctx, 0x08B4A6A0u); G[5] = G[16]; G[6] = G[18]; G[4] = frame.at(0x78u); call_here(rt, ctx, 0x08B4A82Cu); F[0] = float_at(rt, frame.at(0x58u)); F[1] = float_at(rt, frame.at(0x5Cu)); F[2] = std::bit_cast<float>(0u); put_float(rt, frame.at(0xA0u), F[0]); G[1] = 0x3F000000u; F[9] = std::bit_cast<float>(G[1]); G[1] = 0x3E4C0000u; G[1] = G[1] | 0xCCCDu; F[6] = std::bit_cast<float>(G[1]); F[0] = float_at(rt, frame.at(0x60u)); put_float(rt, frame.at(0xA4u), F[1]); G[1] = 0xBF000000u; F[7] = std::bit_cast<float>(G[1]); G[1] = 0x3F990000u; G[1] = G[1] | 0x999Au; F[8] = std::bit_cast<float>(G[1]); put_float(rt, frame.at(0xA8u), F[0]); G[4] = G[17]; G[5] = G[22]; F[0] = float_at(rt, frame.at(0x48u)); F[1] = float_at(rt, frame.at(0x64u)); F[3] = float_at(rt, frame.at(0x78u)); put_float(rt, frame.at(0xB0u), F[0]); G[6] = G[17]; F[0] = float_at(rt, frame.at(0x50u)); put_float(rt, frame.at(0xACu), F[1]); put_float(rt, frame.at(0xB8u), F[0]); F[1] = float_at(rt, frame.at(0x4Cu)); F[0] = float_at(rt, frame.at(0x28u)); F[4] = float_at(rt, frame.at(0x7Cu)); put_float(rt, frame.at(0xB4u), F[1]); put_float(rt, frame.at(0xC0u), F[0]); F[1] = float_at(rt, frame.at(0x54u)); F[0] = float_at(rt, frame.at(0x30u)); F[5] = float_at(rt, frame.at(0x80u)); put_float(rt, frame.at(0xBCu), F[1]); put_float(rt, frame.at(0xC8u), F[0]); F[1] = float_at(rt, frame.at(0x2Cu)); F[0] = float_at(rt, frame.at(0x34u)); put_float(rt, frame.at(0x90u), F[3]); put_float(rt, frame.at(0x94u), F[4]); put_float(rt, frame.at(0x98u), F[5]); put_float(rt, frame.at(0xC4u), F[1]); put_float(rt, frame.at(0x68u), F[3]); put_float(rt, frame.at(0x6Cu), F[4]); put_float(rt, frame.at(0x70u), F[5]); put_float(rt, frame.at(0x9Cu), F[2]); put_float(rt, frame.at(0x74u), F[2]); put_float(rt, frame.at(0xCCu), F[0]); put_float(rt, G[17] + 0x0u, F[9]); put_float(rt, G[17] + 0x4u, F[6]); put_float(rt, G[17] + 0x8u, F[2]); put_float(rt, G[17] + 0x10u, F[7]); put_float(rt, G[17] + 0xCu, F[20]); put_float(rt, G[19] + 0x4u, F[6]); put_float(rt, G[19] + 0x8u, F[2]); put_float(rt, G[19] + 0xCu, F[20]); put_float(rt, G[17] + 0x20u, F[7]); put_float(rt, G[20] + 0x4u, F[8]); put_float(rt, G[20] + 0x8u, F[2]); put_float(rt, G[20] + 0xCu, F[20]); put_float(rt, G[17] + 0x30u, F[9]); put_float(rt, G[21] + 0x4u, F[8]); put_float(rt, G[21] + 0x8u, F[2]); put_float(rt, G[21] + 0xCu, F[20]); call_here(rt, ctx, 0x08B4A774u); G[4] = G[19]; G[5] = G[22]; G[6] = G[19]; call_here(rt, ctx, 0x08B4A774u); G[4] = G[20]; G[5] = G[22]; G[6] = G[20]; call_here(rt, ctx, 0x08B4A774u); G[4] = G[21]; G[5] = G[22]; G[6] = G[21]; call_here(rt, ctx, 0x08B4A774u); F[21] = float_at(rt, frame.at(0xF4u)); F[20] = float_at(rt, frame.at(0xF0u));  G[22] = word(rt, frame.at(0xE8u)); G[21] = word(rt, frame.at(0xE4u)); G[20] = word(rt, frame.at(0xE0u)); G[19] = word(rt, frame.at(0xDCu)); G[18] = word(rt, frame.at(0xD8u)); G[17] = word(rt, frame.at(0xD4u)); G[16] = word(rt, frame.at(0xD0u)); }  } }
 // 0x089475F0: a leaf table computation with no calls. It reads 24 bytes from 0x08CDE054..0x08CDE06E, turns them into floats
@@ -622,8 +366,6 @@ void func_089475F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = tail0;
 }
 void func_088C9088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0xD0u); put(rt, frame.at(0x90u), G[20]); put(rt, frame.at(0x8Cu), G[19]); put(rt, frame.at(0xA4u), G[31]); put(rt, frame.at(0xA0u), G[30]); put(rt, frame.at(0x9Cu), G[23]); put(rt, frame.at(0x98u), G[22]); put(rt, frame.at(0x94u), G[21]); put(rt, frame.at(0x88u), G[18]); put(rt, frame.at(0x84u), G[17]); put(rt, frame.at(0x80u), G[16]); auto &F = ctx.fpr; G[5] = 0x9u; G[20] = 0x9u; G[19] = G[4]; put_float(rt, frame.at(0xB4u), F[21]); F[21] = F[12]; put_float(rt, frame.at(0xC0u), F[24]); put_float(rt, frame.at(0xBCu), F[23]); put_float(rt, frame.at(0xB8u), F[22]); put_float(rt, frame.at(0xB0u), F[20]); G[4] = word(rt, G[4] + 0x4u); call_here(rt, ctx, 0x088D2C30u); { const bool tk = G[2] != 0u; G[4] = word(rt, G[19] + 0x4u); if (!tk) { G[5] = 0x2u; G[20] = 0x2u; call_here(rt, ctx, 0x088D2C30u); G[3] = 0x6u; if (G[2] == 0u) G[20] = G[3]; G[4] = word(rt, G[19] + 0x4u); } } G[5] = 0x8u; G[16] = 0x8u; call_here(rt, ctx, 0x088D2C30u); { const bool tk = G[2] != 0u; G[5] = 0x1u; if (!tk) { G[4] = word(rt, G[19] + 0x4u); G[16] = 0x1u; call_here(rt, ctx, 0x088D2C30u); G[3] = 0x6u; if (G[2] == 0u) G[16] = G[3]; } } G[1] = 0x3F990000u; G[1] = G[1] | 0x999Au; F[20] = std::bit_cast<float>(G[1]); F[20] = F[21] + F[20]; F[12] = F[21]; G[5] = word(rt, G[19] + 0x4u); G[17] = frame.at(0x18u); G[4] = G[17]; G[6] = G[20]; call_here(rt, ctx, 0x088D32E0u); F[12] = F[20]; G[5] = word(rt, G[19] + 0x4u); G[18] = frame.at(0x24u); G[6] = G[20]; G[4] = G[18]; call_here(rt, ctx, 0x088D32E0u); F[12] = F[21]; G[5] = word(rt, G[19] + 0x4u); G[6] = G[16]; G[4] = frame.at(0x30u); call_here(rt, ctx, 0x088D32E0u); F[12] = F[20]; G[5] = word(rt, G[19] + 0x4u); G[6] = G[16]; G[4] = frame.at(0x3Cu); call_here(rt, ctx, 0x088D32E0u); F[0] = float_at(rt, frame.at(0x30u)); G[16] = frame.at(0x48u); G[6] = G[17]; put_float(rt, frame.at(0x48u), F[0]); G[4] = G[16]; G[5] = G[16]; F[0] = float_at(rt, frame.at(0x34u)); G[17] = frame.at(0x54u); G[1] = 0x3F800000u; F[20] = std::bit_cast<float>(G[1]); put_float(rt, frame.at(0x4Cu), F[0]); G[23] = 0u; G[22] = 0u; F[0] = float_at(rt, frame.at(0x38u)); G[30] = frame.at(0xCu); G[21] = frame.at(0x60u); put_float(rt, frame.at(0x50u), F[0]); call_here(rt, ctx, 0x08B4AA68u); G[6] = G[18]; F[0] = float_at(rt, frame.at(0x3Cu)); G[5] = G[17]; G[4] = G[17]; put_float(rt, frame.at(0x54u), F[0]); G[20] = frame.at(0x6Cu); G[18] = G[19] + 0x8ECu; F[0] = float_at(rt, frame.at(0x40u)); put_float(rt, frame.at(0x58u), F[0]); F[0] = float_at(rt, frame.at(0x44u)); put_float(rt, frame.at(0x5Cu), F[0]); call_here(rt, ctx, 0x08B4AA68u); G[4] = G[16]; call_here(rt, ctx, 0x08B4A720u); G[4] = G[17]; F[22] = std::sqrt(F[0]); call_here(rt, ctx, 0x08B4A720u); F[21] = std::sqrt(F[0]); G[4] = G[16]; G[1] = 0x41A00000u; F[0] = std::bit_cast<float>(G[1]); F[24] = F[22] / F[0]; F[23] = F[21] / F[0]; call_here(rt, ctx, 0x08B4A720u); F[0] = std::sqrt(F[0]); G[4] = G[16]; F[12] = F[20] / F[0]; call_here(rt, ctx, 0x08B4A5E8u); G[4] = G[17]; call_here(rt, ctx, 0x08B4A720u); F[0] = std::sqrt(F[0]); G[4] = G[17]; F[12] = F[20] / F[0]; call_here(rt, ctx, 0x08B4A5E8u); while (true) { F[4] = std::bit_cast<float>(G[22]); F[1] = float_at(rt, frame.at(0x48u)); F[2] = float_at(rt, frame.at(0x4Cu)); F[0] = static_cast<float>(static_cast<std::int32_t>(bits_of(F[4]))); F[3] = float_at(rt, frame.at(0x50u)); G[4] = G[30]; G[23] = G[23] + 0x2u; F[12] = psp_mul(F[24], F[0]); G[22] = G[22] + 0x1u; ctx.set_fpu_condition(F[22] < F[12]); { const bool tk = !ctx.fpu_condition(); F[20] = psp_mul(F[23], F[0]); if (!tk) { F[12] = F[22]; } } ctx.set_fpu_condition(F[21] < F[20]); { const bool tk = ctx.fpu_condition(); if (tk) { F[20] = F[21]; } else { } } put_float(rt, frame.at(0x10u), F[2]); put_float(rt, frame.at(0x14u), F[3]); put_float(rt, frame.at(0xCu), F[1]); call_here(rt, ctx, 0x08B4A5E8u); G[5] = G[21]; F[0] = float_at(rt, frame.at(0x18u)); F[1] = float_at(rt, frame.at(0x1Cu)); G[6] = G[30]; put_float(rt, frame.at(0x60u), F[0]); G[4] = G[21]; F[0] = float_at(rt, frame.at(0x20u)); put_float(rt, frame.at(0x64u), F[1]); put_float(rt, frame.at(0x68u), F[0]); call_here(rt, ctx, 0x08B4AA34u); F[12] = F[20]; F[0] = float_at(rt, frame.at(0x54u)); F[1] = float_at(rt, frame.at(0x58u)); G[4] = frame.at(0u); put_float(rt, frame.at(0x0u), F[0]); F[0] = float_at(rt, frame.at(0x5Cu)); put_float(rt, frame.at(0x4u), F[1]); put_float(rt, frame.at(0x8u), F[0]); call_here(rt, ctx, 0x08B4A5E8u); G[6] = frame.at(0u); F[0] = float_at(rt, frame.at(0x24u)); F[1] = float_at(rt, frame.at(0x28u)); G[4] = G[20]; put_float(rt, frame.at(0x6Cu), F[0]); G[5] = G[20]; F[0] = float_at(rt, frame.at(0x2Cu)); put_float(rt, frame.at(0x70u), F[1]); put_float(rt, frame.at(0x74u), F[0]); call_here(rt, ctx, 0x08B4AA34u); G[4] = G[19]; G[5] = G[21]; call_here(rt, ctx, 0x088C896Cu); G[4] = G[19]; G[5] = G[20]; call_here(rt, ctx, 0x088C896Cu); F[1] = float_at(rt, frame.at(0x64u)); F[2] = float_at(rt, frame.at(0x68u)); F[0] = float_at(rt, frame.at(0x60u)); F[3] = float_at(rt, frame.at(0x6Cu)); F[4] = float_at(rt, frame.at(0x70u)); F[5] = float_at(rt, frame.at(0x74u)); G[2] = 0x28u; put_float(rt, G[18] + 0xFFFFFFF8u, F[0]); put_float(rt, G[18] + 0xFFFFFFFCu, F[1]); put_float(rt, G[18] + 0x0u, F[2]); G[18] = G[18] + 0x18u; put_float(rt, G[18] + 0xFFFFFFECu, F[3]); put_float(rt, G[18] + 0xFFFFFFF0u, F[4]); { const bool tk = G[23] != G[2]; put_float(rt, G[18] + 0xFFFFFFF4u, F[5]); if (!tk) break; } } F[24] = float_at(rt, frame.at(0xC0u)); F[23] = float_at(rt, frame.at(0xBCu)); F[22] = float_at(rt, frame.at(0xB8u)); F[21] = float_at(rt, frame.at(0xB4u)); F[20] = float_at(rt, frame.at(0xB0u));  G[20] = word(rt, frame.at(0x90u)); G[19] = word(rt, frame.at(0x8Cu)); G[30] = word(rt, frame.at(0xA0u)); G[23] = word(rt, frame.at(0x9Cu)); G[22] = word(rt, frame.at(0x98u)); G[21] = word(rt, frame.at(0x94u)); G[18] = word(rt, frame.at(0x88u)); G[17] = word(rt, frame.at(0x84u)); G[16] = word(rt, frame.at(0x80u)); }  } }
-void func_088AE41C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0xD0u); put(rt, frame.at(0xB4u), G[31]); put(rt, frame.at(0xB0u), G[30]); put(rt, frame.at(0xACu), G[23]); put(rt, frame.at(0xA8u), G[22]); put(rt, frame.at(0xA4u), G[21]); put(rt, frame.at(0xA0u), G[20]); put(rt, frame.at(0x9Cu), G[19]); put(rt, frame.at(0x98u), G[18]); put(rt, frame.at(0x94u), G[17]); put(rt, frame.at(0x90u), G[16]); auto &F = ctx.fpr; G[30] = G[4]; G[22] = G[30] + 0x3Cu; G[21] = frame.at(0x28u); G[20] = frame.at(0x18u); G[19] = frame.at(0x54u); G[17] = frame.at(0x44u); G[16] = G[5]; G[5] = frame.at(0x4u); put_float(rt, frame.at(0xC4u), F[21]); G[1] = 0x3F800000u; F[21] = std::bit_cast<float>(G[1]); G[23] = G[16] + 0x3Cu; put_float(rt, frame.at(0xC0u), F[20]); G[2] = word(rt, G[4] + 0x3D0u); F[12] = float_at(rt, G[4] + 0x14u); G[4] = frame.at(0u); G[3] = G[2] << 6; G[2] = G[2] << 2; G[2] = G[2] + G[3]; G[2] = G[2] + 0x60u; G[2] = G[16] + G[2]; put(rt, frame.at(0x84u), G[2]); call_here(rt, ctx, 0x08B67C24u); G[4] = frame.at(0x8u); F[12] = float_at(rt, G[16] + 0x14u); G[5] = frame.at(0xCu); call_here(rt, ctx, 0x08B67C24u); F[2] = float_at(rt, frame.at(0x8u)); F[1] = float_at(rt, frame.at(0x0u)); G[2] = word(rt, frame.at(0x84u)); F[5] = -F[2]; F[0] = -F[1]; F[4] = float_at(rt, frame.at(0x4u)); F[3] = float_at(rt, frame.at(0xCu)); G[8] = G[16]; G[18] = G[2] + 0x4u; G[4] = G[30]; G[2] = G[30] + 0x3F0u; G[5] = frame.at(0x20u); G[6] = G[17]; G[7] = G[19]; put_float(rt, frame.at(0x50u), F[4]); put_float(rt, frame.at(0x5Cu), F[5]); put_float(rt, frame.at(0x44u), F[4]); put_float(rt, frame.at(0x58u), F[2]); put_float(rt, frame.at(0x60u), F[3]); put_float(rt, frame.at(0x54u), F[3]); put_float(rt, frame.at(0x48u), F[1]); put(rt, frame.at(0x80u), G[2]); put_float(rt, frame.at(0x4Cu), F[0]); call_here(rt, ctx, 0x088ACFD8u); G[7] = G[16]; G[5] = G[17]; G[6] = G[19]; G[4] = G[30]; call_here(rt, ctx, 0x088ACBA0u); G[4] = G[17]; call_here(rt, ctx, 0x08B4D0C8u); G[4] = G[19]; call_here(rt, ctx, 0x08B4D0C8u); G[2] = word(rt, G[18] + 0x20u); put(rt, G[18] + 0x3Cu, G[30]); G[4] = G[20]; G[2] = G[2] | 0x2u; put(rt, G[18] + 0x20u, G[2]); G[3] = word(rt, G[30] + 0x3CCu); put(rt, G[18] + 0x40u, G[3]); F[12] = float_at(rt, G[30] + 0x42Cu); F[1] = float_at(rt, frame.at(0x24u)); F[0] = float_at(rt, frame.at(0x20u)); F[12] = F[21] / F[12]; put_float(rt, frame.at(0x1Cu), F[1]); put_float(rt, frame.at(0x18u), F[0]); call_here(rt, ctx, 0x08B4A560u); G[4] = G[22]; G[5] = G[22]; G[6] = G[20]; call_here(rt, ctx, 0x08B4AC0Cu); G[6] = frame.at(0x20u); G[5] = G[17]; G[4] = G[21]; call_here(rt, ctx, 0x08B4AD90u); G[4] = word(rt, frame.at(0x80u)); G[5] = G[21]; F[20] = float_at(rt, G[30] + 0x48u); call_here(rt, ctx, 0x08B4ABECu); F[3] = float_at(rt, G[30] + 0x430u); F[12] = float_at(rt, G[16] + 0x42Cu); F[1] = float_at(rt, frame.at(0x20u)); F[3] = F[21] / F[3]; F[12] = F[21] / F[12]; F[2] = float_at(rt, frame.at(0x24u)); put_float(rt, frame.at(0x10u), F[1]); G[4] = frame.at(0x10u); put_float(rt, frame.at(0x14u), F[2]); F[0] = psp_mul(F[0], F[3]); F[20] = F[20] + F[0]; put_float(rt, G[30] + 0x48u, F[20]); call_here(rt, ctx, 0x08B4A560u); G[4] = G[23]; G[5] = G[23]; G[6] = frame.at(0x10u); call_here(rt, ctx, 0x08B4AC30u); G[5] = G[19]; G[4] = frame.at(0x30u); G[6] = frame.at(0x20u); call_here(rt, ctx, 0x08B4AD90u); G[4] = G[18]; G[5] = frame.at(0x30u); F[20] = float_at(rt, G[16] + 0x48u); call_here(rt, ctx, 0x08B4ABECu); F[2] = float_at(rt, G[16] + 0x430u); G[1] = 0xBF800000u; F[1] = std::bit_cast<float>(G[1]); G[2] = word(rt, G[30] + 0x3FCu); F[1] = F[1] / F[2]; F[0] = psp_mul(F[0], F[1]); F[20] = F[20] + F[0]; { const bool tk = G[2] == 0u; put_float(rt, G[16] + 0x48u, F[20]); if (!tk) { G[4] = frame.at(0x20u); G[5] = G[4]; call_here(rt, ctx, 0x08B4ABCCu); G[1] = 0x4BE40000u; G[1] = G[1] | 0xE1C0u; F[1] = std::bit_cast<float>(G[1]); ctx.set_fpu_condition(F[1] < F[0]); { const bool tk = !ctx.fpu_condition(); put_float(rt, G[30] + 0x418u, F[0]); if (!tk) { G[2] = word(rt, frame.at(0x80u)); F[1] = float_at(rt, G[30] + 0x3F0u); G[4] = word(rt, G[30] + 0x3FCu); F[0] = float_at(rt, G[2] + 0x4u); F[12] = std::bit_cast<float>(0u); put_float(rt, frame.at(0x38u), F[1]); F[0] = -F[0]; G[16] = frame.at(0x64u); put_float(rt, frame.at(0x3Cu), F[12]); G[17] = G[30] + 0x400u; G[18] = G[30] + 0x1Cu; put_float(rt, frame.at(0x40u), F[0]); call_here(rt, ctx, 0x08956200u); F[12] = std::bit_cast<float>(0u); G[4] = word(rt, G[30] + 0x3FCu); F[21] = F[0]; call_here(rt, ctx, 0x089562D0u); F[20] = F[0]; G[4] = word(rt, G[30] + 0x3FCu); F[12] = std::bit_cast<float>(0u); call_here(rt, ctx, 0x08956268u); F[14] = -F[0]; F[13] = F[20]; F[12] = F[21]; G[4] = G[16]; call_here(rt, ctx, 0x08B4CBDCu); G[4] = G[16]; G[5] = frame.at(0x38u); call_here(rt, ctx, 0x08B4BAA8u); F[1] = float_at(rt, G[30] + 0x1Cu); F[0] = float_at(rt, frame.at(0x38u)); F[2] = float_at(rt, G[30] + 0x24u); F[20] = float_at(rt, frame.at(0x3Cu)); F[0] = F[0] + F[1]; G[4] = word(rt, G[30] + 0x3FCu); F[20] = F[20] + F[2]; put_float(rt, G[30] + 0x400u, F[0]); call_here(rt, ctx, 0x089552E8u); G[1] = 0x3E990000u; G[1] = G[1] | 0x999Au; F[1] = std::bit_cast<float>(G[1]); F[0] = psp_mul(F[0], F[1]); F[2] = float_at(rt, frame.at(0x40u)); G[3] = G[30] + 0x40Cu; F[20] = F[20] + F[0]; put_float(rt, G[17] + 0x4u, F[20]); F[0] = float_at(rt, G[18] + 0x4u); F[2] = F[2] - F[0]; put_float(rt, G[17] + 0x8u, F[2]); G[2] = word(rt, frame.at(0x84u)); F[0] = float_at(rt, G[2] + 0xCu); F[1] = float_at(rt, G[2] + 0x10u); G[2] = 0x1u; F[0] = -F[0]; put_float(rt, G[30] + 0x40Cu, F[0]); put_float(rt, G[3] + 0x8u, F[1]); put(rt, G[3] + 0x4u, 0u); store8(G[30] + 0x43Fu, G[2]); } } } } G[4] = frame.at(0x20u); call_here(rt, ctx, 0x08B4A708u); F[0] = std::sqrt(F[0]); F[21] = float_at(rt, frame.at(0xC4u)); F[20] = float_at(rt, frame.at(0xC0u));  G[30] = word(rt, frame.at(0xB0u)); G[23] = word(rt, frame.at(0xACu)); G[22] = word(rt, frame.at(0xA8u)); G[21] = word(rt, frame.at(0xA4u)); G[20] = word(rt, frame.at(0xA0u)); G[19] = word(rt, frame.at(0x9Cu)); G[18] = word(rt, frame.at(0x98u)); G[17] = word(rt, frame.at(0x94u)); G[16] = word(rt, frame.at(0x90u)); }  } }
-void func_0889973C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0xE0u); put(rt, frame.at(0xC0u), G[30]); put(rt, frame.at(0xBCu), G[23]); put(rt, frame.at(0xC4u), G[31]); put(rt, frame.at(0xB8u), G[22]); put(rt, frame.at(0xB4u), G[21]); put(rt, frame.at(0xB0u), G[20]); put(rt, frame.at(0xACu), G[19]); put(rt, frame.at(0xA8u), G[18]); put(rt, frame.at(0xA4u), G[17]); put(rt, frame.at(0xA0u), G[16]); auto &F = ctx.fpr; G[30] = G[5]; put_float(rt, frame.at(0xD8u), F[22]); put_float(rt, frame.at(0xD4u), F[21]); put_float(rt, frame.at(0xD0u), F[20]); G[2] = word(rt, G[4] + 0xB84u); { const bool tk = G[2] == 0u; G[23] = G[4]; if (!tk) { G[4] = G[5]; call_here(rt, ctx, 0x08AF2924u); G[4] = G[30]; G[21] = G[2]; call_here(rt, ctx, 0x08AF2834u); G[4] = G[30]; G[22] = G[2]; call_here(rt, ctx, 0x08AF2840u); G[4] = G[30]; G[5] = 0u; put(rt, frame.at(0x90u), G[2]); call_here(rt, ctx, 0x08AF284Cu); G[5] = 0u; G[4] = G[30]; call_here(rt, ctx, 0x08AF2858u); G[4] = 0x1u; call_here(rt, ctx, 0x08B56A00u); G[4] = frame.at(0x50u); call_here(rt, ctx, 0x08B567F4u); F[20] = float_at(rt, frame.at(0x50u)); G[1] = 0x3FE30000u; G[1] = G[1] | 0x8E39u; F[0] = std::bit_cast<float>(G[1]); G[4] = frame.at(0u); F[20] = psp_mul(F[20], F[0]); F[0] = float_at(rt, frame.at(0x64u)); G[5] = frame.at(0x4u); G[6] = frame.at(0x8u); F[20] = F[20] / F[0]; G[1] = 0x3EB30000u; G[1] = G[1] | 0x3333u; F[0] = std::bit_cast<float>(G[1]); G[7] = frame.at(0xCu); G[1] = 0x3DF50000u; G[1] = G[1] | 0xC28Fu; F[21] = std::bit_cast<float>(G[1]); F[22] = std::bit_cast<float>(0u); G[20] = frame.at(0x10u); F[20] = psp_mul(F[20], F[0]); call_here(rt, ctx, 0x08B551D0u); F[0] = float_at(rt, frame.at(0x8u)); G[1] = 0xBF000000u; F[2] = std::bit_cast<float>(G[1]); F[2] = psp_mul(F[20], F[2]); F[4] = static_cast<float>(static_cast<std::int32_t>(bits_of(F[0]))); F[0] = float_at(rt, frame.at(0xCu)); G[1] = 0x3F000000u; F[1] = std::bit_cast<float>(G[1]); F[2] = F[2] + F[1]; F[1] = static_cast<float>(static_cast<std::int32_t>(bits_of(F[0]))); F[0] = psp_mul(F[20], F[4]); G[18] = word(rt, frame.at(0x0u)); F[2] = psp_mul(F[2], F[4]); F[3] = psp_mul(F[1], F[21]); F[21] = F[21] / F[20]; F[4] = std::bit_cast<float>(trunc_to_word(F[0])); F[5] = std::bit_cast<float>(trunc_to_word(F[2])); F[1] = psp_mul(F[1], F[22]); F[0] = std::bit_cast<float>(trunc_to_word(F[3])); G[2] = bits_of(F[4]); G[17] = word(rt, frame.at(0x4u)); F[2] = std::bit_cast<float>(trunc_to_word(F[1])); G[19] = G[18] + G[2]; G[2] = bits_of(F[5]); G[6] = G[19]; G[18] = G[2] + G[18]; G[2] = bits_of(F[0]); G[4] = G[18]; G[16] = G[17] + G[2]; G[2] = bits_of(F[2]); G[7] = G[16]; G[17] = G[2] + G[17]; G[5] = G[17]; call_here(rt, ctx, 0x08B58A54u); G[6] = G[19]; G[7] = G[16]; G[5] = G[17]; G[4] = G[18]; call_here(rt, ctx, 0x08B58978u); G[1] = 0x40200000u; F[12] = std::bit_cast<float>(G[1]); F[13] = F[12]; F[12] = psp_mul(F[21], F[12]); G[1] = 0x3F800000u; F[14] = std::bit_cast<float>(G[1]); G[16] = G[17] + G[16]; G[19] = G[18] + G[19]; call_here(rt, ctx, 0x08B562E0u); G[1] = 0x3DAC0000u; G[1] = G[1] | 0x831u; F[12] = std::bit_cast<float>(G[1]); call_here(rt, ctx, 0x08B540E0u); G[4] = 0u; call_here(rt, ctx, 0x08B56A00u); G[4] = 0x1u; call_here(rt, ctx, 0x08B587F8u); G[4] = G[20]; call_here(rt, ctx, 0x08B567F4u); call_here(rt, ctx, 0x08B56510u); G[1] = 0x3F800000u; F[12] = std::bit_cast<float>(G[1]); G[1] = 0xBF800000u; F[14] = std::bit_cast<float>(G[1]); F[13] = F[12]; call_here(rt, ctx, 0x08B562E0u); G[4] = G[20]; call_here(rt, ctx, 0x08B566BCu); G[5] = 0x2u; G[4] = G[30]; call_here(rt, ctx, 0x08AF2930u); G[4] = 0x4u; call_here(rt, ctx, 0x08B58218u); G[4] = word(rt, G[23] + 0xB84u); G[3] = word(rt, G[4] + 0x0u); G[2] = word(rt, G[3] + 0x0u); { const std::uint32_t tg = G[2]; G[5] = G[30]; call_here(rt, ctx, tg); } G[4] = 0u; call_here(rt, ctx, 0x08B587F8u); G[4] = 0x70u; call_here(rt, ctx, 0x08B58874u); G[4] = 0x1u; call_here(rt, ctx, 0x08B58A74u); F[12] = F[22]; call_here(rt, ctx, 0x08B581BCu); G[4] = 0x4u; call_here(rt, ctx, 0x08B58218u); G[1] = 0x3F800000u; F[12] = std::bit_cast<float>(G[1]); call_here(rt, ctx, 0x08B581BCu); G[1] = 0x3F800000u; F[12] = std::bit_cast<float>(G[1]); call_here(rt, ctx, 0x08B540E0u); G[4] = word(rt, frame.at(0x0u)); G[5] = word(rt, frame.at(0x4u)); G[6] = word(rt, frame.at(0x8u)); G[7] = word(rt, frame.at(0xCu)); call_here(rt, ctx, 0x08B58A54u); G[5] = word(rt, frame.at(0x4u)); G[6] = word(rt, frame.at(0x8u)); G[7] = word(rt, frame.at(0xCu)); G[4] = word(rt, frame.at(0x0u)); call_here(rt, ctx, 0x08B58978u); call_here(rt, ctx, 0x08AFBF3Cu); G[4] = 0x2u; call_here(rt, ctx, 0x08B54FB8u); F[12] = F[22]; F[13] = F[22]; G[1] = 0x3F800000u; F[15] = std::bit_cast<float>(G[1]); F[14] = F[22]; call_here(rt, ctx, 0x08B5A838u); G[5] = G[16]; G[4] = G[18]; G[6] = G[18]; G[7] = G[17]; call_here(rt, ctx, 0x08B5547Cu); G[4] = G[19] + 0xFFFFFFFFu; G[6] = G[4]; G[5] = G[16]; G[7] = G[17]; G[16] = G[16] + 0xFFFFFFFFu; call_here(rt, ctx, 0x08B5547Cu); G[6] = G[19]; G[7] = G[16]; G[5] = G[16]; G[4] = G[18]; call_here(rt, ctx, 0x08B5547Cu); G[4] = G[30]; G[5] = G[21]; call_here(rt, ctx, 0x08AF2930u); G[4] = G[30]; G[5] = G[22]; call_here(rt, ctx, 0x08AF284Cu); G[5] = word(rt, frame.at(0x90u)); G[4] = G[30]; call_here(rt, ctx, 0x08AF2858u); G[4] = G[30]; call_here(rt, ctx, 0x08AF2864u); } } F[22] = float_at(rt, frame.at(0xD8u)); F[21] = float_at(rt, frame.at(0xD4u)); F[20] = float_at(rt, frame.at(0xD0u));  G[30] = word(rt, frame.at(0xC0u)); G[23] = word(rt, frame.at(0xBCu)); G[22] = word(rt, frame.at(0xB8u)); G[21] = word(rt, frame.at(0xB4u)); G[20] = word(rt, frame.at(0xB0u)); G[19] = word(rt, frame.at(0xACu)); G[18] = word(rt, frame.at(0xA8u)); G[17] = word(rt, frame.at(0xA4u)); G[16] = word(rt, frame.at(0xA0u)); }  } }
 // 0x08BCCA54 (a0 = out): builds a new object of 0x4B0 bytes (0x08B62344) and fills it: the 0x08BA.. setters of its
 // vectors and floats (+0x4 .. +0x38: 1000.0, 0.9, 200.0, 100.0 ...), the sub-objects at +0x3DC, +0x3EC, +0x3FC .. +0x49C
 // through 0x08BC.., 0x08BCC.. and 0x08BCB.. constructors, the floats 0.1 and 0.5, and the zeroed fields of +0x4A4 .. +0x4AC.
@@ -830,7 +572,7 @@ void func_08BCCA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store8(ctx.gpr[3] + 0x8u, ctx.gpr[2]);
     ctx.gpr[2] = word(rt, arg_slot);
 }
-void func_08B06C10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0xF0u); put(rt, frame.at(0xC4u), G[21]); put(rt, frame.at(0xC0u), G[20]); put(rt, frame.at(0xB4u), G[17]); put(rt, frame.at(0xD4u), G[31]); put(rt, frame.at(0xD0u), G[30]); put(rt, frame.at(0xCCu), G[23]); put(rt, frame.at(0xC8u), G[22]); put(rt, frame.at(0xBCu), G[19]); put(rt, frame.at(0xB8u), G[18]); auto &F = ctx.fpr; G[2] = G[6] + 0x18u; G[21] = G[7]; G[20] = G[6]; G[17] = G[4]; G[4] = G[8] + 0x20u; put(rt, frame.at(0xA4u), G[5]); G[5] = G[2]; put(rt, frame.at(0xA8u), G[9]); put(rt, frame.at(0xACu), G[10]); G[30] = G[20] + 0xCu; G[23] = frame.at(0x6Cu); G[22] = G[8]; G[19] = G[17] + 0xE0u; G[18] = G[17] + 0x70u; put(rt, frame.at(0xB0u), G[16]); put_float(rt, frame.at(0xECu), F[23]); F[23] = F[13]; put_float(rt, frame.at(0xE8u), F[22]); F[22] = F[12]; put_float(rt, frame.at(0xE4u), F[21]); G[1] = 0xFF7F0000u; G[1] = G[1] | 0xFFFFu; F[21] = std::bit_cast<float>(G[1]); put_float(rt, frame.at(0xE0u), F[20]); G[1] = 0x3F800000u; F[20] = std::bit_cast<float>(G[1]); put(rt, frame.at(0xA0u), G[2]); call_here(rt, ctx, 0x08BDCCB8u); G[4] = frame.at(0x48u); G[5] = G[21] + 0x20u; put(rt, frame.at(0x48u), G[2]); put(rt, frame.at(0x4Cu), G[3]); put(rt, frame.at(0x90u), G[2]); put(rt, frame.at(0x94u), G[3]); call_here(rt, ctx, 0x08C4AC70u); G[4] = frame.at(0x50u); G[5] = G[30]; put(rt, frame.at(0x50u), G[2]); put(rt, frame.at(0x54u), G[3]); put(rt, frame.at(0x90u), G[2]); put(rt, frame.at(0x94u), G[3]); call_here(rt, ctx, 0x08C4ACACu); G[16] = G[2]; put(rt, frame.at(0x5Cu), G[3]); G[4] = frame.at(0x78u); put(rt, frame.at(0x94u), G[3]); put(rt, frame.at(0x90u), G[2]); put(rt, frame.at(0x58u), G[2]); G[2] = word(rt, G[2] + 0x0u); G[6] = word(rt, G[2] + 0x4u); G[5] = word(rt, G[2] + 0x0u); call_here(rt, ctx, 0x08BAE2FCu); G[6] = word(rt, G[16] + 0x4u); G[4] = G[23]; G[5] = frame.at(0x78u); call_here(rt, ctx, 0x08BAC428u); G[6] = word(rt, frame.at(0x5Cu)); G[5] = G[23]; G[4] = frame.at(0x60u); call_here(rt, ctx, 0x08BAC428u); G[4] = G[30]; G[5] = G[17]; put_float(rt, G[17] + 0x0u, F[20]); put(rt, G[17] + 0x8u, 0u); put(rt, G[17] + 0x4u, 0u); call_here(rt, ctx, 0x08BAE264u); G[6] = G[3]; G[5] = G[2]; G[4] = G[17] + 0xCu; put(rt, frame.at(0x94u), G[3]); put(rt, frame.at(0x44u), G[3]); put(rt, frame.at(0x90u), G[2]); put(rt, frame.at(0x40u), G[2]); call_here(rt, ctx, 0x08BAE2B0u); G[4] = G[17]; call_here(rt, ctx, 0x08C46D64u); G[5] = G[2]; G[4] = G[17] + 0x18u; put(rt, frame.at(0x14u), G[2]); call_here(rt, ctx, 0x08BAE364u); G[5] = G[17]; G[4] = word(rt, frame.at(0xA0u)); call_here(rt, ctx, 0x08BAE264u); G[4] = frame.at(0x38u); put(rt, frame.at(0x3Cu), G[3]); put(rt, frame.at(0x94u), G[3]); put(rt, frame.at(0x38u), G[2]); put(rt, frame.at(0x90u), G[2]); call_here(rt, ctx, 0x08C4ACC8u); G[4] = frame.at(0x78u); put(rt, frame.at(0x10u), G[2]); G[6] = word(rt, G[2] + 0x4u); G[5] = word(rt, G[2] + 0x0u); call_here(rt, ctx, 0x08BAE2B0u); G[4] = G[17] + 0x24u; G[5] = frame.at(0x78u); call_here(rt, ctx, 0x08BAE364u); F[12] = F[22]; F[13] = F[23]; F[0] = float_at(rt, G[20] + 0x34u); F[14] = float_at(rt, frame.at(0x60u)); G[4] = G[17]; put_float(rt, G[17] + 0x68u, F[21]); G[5] = G[21]; G[6] = G[22]; put_float(rt, G[17] + 0x60u, F[0]); call_here(rt, ctx, 0x08B061D8u); G[3] = 0xFFFu; G[2] = word(rt, G[17] + 0x6Cu); put_float(rt, G[17] + 0x64u, F[0]); G[6] = G[22]; G[2] = (G[2] & ~0xFFFu) | ((G[3] << 0) & 0xFFFu); G[3] = word(rt, frame.at(0xA8u)); G[7] = word(rt, frame.at(0xA4u)); G[4] = G[17]; G[2] = (G[2] & ~0x3FF000u) | ((G[3] << 12) & 0x3FF000u); G[3] = word(rt, frame.at(0xACu)); G[5] = G[21]; G[2] = (G[2] & ~0xFFC00000u) | ((G[3] << 22) & 0xFFC00000u); put(rt, G[17] + 0x6Cu, G[2]); call_here(rt, ctx, 0x08B06978u); G[4] = G[30]; put_float(rt, G[18] + 0x4u, F[20]); G[5] = G[18]; put(rt, G[18] + 0x8u, 0u); put(rt, G[17] + 0x70u, 0u); call_here(rt, ctx, 0x08BAE264u); G[6] = G[3]; G[5] = G[2]; G[4] = G[17] + 0x7Cu; put(rt, frame.at(0x94u), G[3]); put(rt, frame.at(0x34u), G[3]); put(rt, frame.at(0x90u), G[2]); put(rt, frame.at(0x30u), G[2]); call_here(rt, ctx, 0x08BAE2B0u); G[4] = G[18]; call_here(rt, ctx, 0x08C46D64u); G[5] = G[2]; G[4] = G[17] + 0x88u; put(rt, frame.at(0xCu), G[2]); call_here(rt, ctx, 0x08BAE364u); G[5] = G[18]; G[4] = word(rt, frame.at(0xA0u)); call_here(rt, ctx, 0x08BAE264u); G[4] = frame.at(0x28u); put(rt, frame.at(0x2Cu), G[3]); put(rt, frame.at(0x94u), G[3]); put(rt, frame.at(0x28u), G[2]); put(rt, frame.at(0x90u), G[2]); call_here(rt, ctx, 0x08C4ACC8u); G[4] = frame.at(0x78u); put(rt, frame.at(0x8u), G[2]); G[6] = word(rt, G[2] + 0x4u); G[5] = word(rt, G[2] + 0x0u); call_here(rt, ctx, 0x08BAE2B0u); G[4] = G[17] + 0x94u; G[5] = frame.at(0x78u); call_here(rt, ctx, 0x08BAE364u); F[12] = F[22]; F[13] = F[23]; F[0] = float_at(rt, G[20] + 0x38u); F[14] = float_at(rt, frame.at(0x64u)); G[4] = G[18]; put_float(rt, G[18] + 0x68u, F[21]); G[5] = G[21]; G[6] = G[22]; put_float(rt, G[18] + 0x60u, F[0]); call_here(rt, ctx, 0x08B061D8u); G[3] = 0xFFFu; G[2] = word(rt, G[18] + 0x6Cu); put_float(rt, G[18] + 0x64u, F[0]); G[6] = G[22]; G[2] = (G[2] & ~0xFFFu) | ((G[3] << 0) & 0xFFFu); G[3] = word(rt, frame.at(0xA8u)); G[4] = G[18]; G[5] = G[21]; G[2] = (G[2] & ~0x3FF000u) | ((G[3] << 12) & 0x3FF000u); G[3] = word(rt, frame.at(0xACu)); G[2] = (G[2] & ~0xFFC00000u) | ((G[3] << 22) & 0xFFC00000u); put(rt, G[18] + 0x6Cu, G[2]); G[7] = word(rt, frame.at(0xA4u)); call_here(rt, ctx, 0x08B06978u); put_float(rt, G[19] + 0x8u, F[20]); G[4] = G[30]; G[5] = G[19]; put(rt, G[19] + 0x4u, 0u); put(rt, G[17] + 0xE0u, 0u); call_here(rt, ctx, 0x08BAE264u); G[6] = G[3]; G[5] = G[2]; G[4] = G[17] + 0xECu; put(rt, frame.at(0x94u), G[3]); put(rt, frame.at(0x24u), G[3]); put(rt, frame.at(0x90u), G[2]); put(rt, frame.at(0x20u), G[2]); call_here(rt, ctx, 0x08BAE2B0u); G[4] = G[19]; call_here(rt, ctx, 0x08C46D64u); G[5] = G[2]; G[4] = G[17] + 0xF8u; put(rt, frame.at(0x4u), G[2]); call_here(rt, ctx, 0x08BAE364u); G[5] = G[19]; G[4] = word(rt, frame.at(0xA0u)); call_here(rt, ctx, 0x08BAE264u); G[4] = frame.at(0x18u); put(rt, frame.at(0x1Cu), G[3]); put(rt, frame.at(0x94u), G[3]); put(rt, frame.at(0x18u), G[2]); put(rt, frame.at(0x90u), G[2]); call_here(rt, ctx, 0x08C4ACC8u); G[4] = frame.at(0x78u); put(rt, frame.at(0x0u), G[2]); G[6] = word(rt, G[2] + 0x4u); G[5] = word(rt, G[2] + 0x0u); call_here(rt, ctx, 0x08BAE2B0u); G[4] = G[17] + 0x104u; G[5] = frame.at(0x78u); call_here(rt, ctx, 0x08BAE364u); F[0] = float_at(rt, G[20] + 0x3Cu); F[12] = F[22]; F[13] = F[23]; F[14] = float_at(rt, frame.at(0x68u)); G[4] = G[19]; G[5] = G[21]; put_float(rt, G[19] + 0x68u, F[21]); G[6] = G[22]; put_float(rt, G[19] + 0x60u, F[0]); call_here(rt, ctx, 0x08B061D8u); G[3] = 0xFFFu; G[2] = word(rt, G[19] + 0x6Cu); put_float(rt, G[19] + 0x64u, F[0]); G[4] = G[19]; G[2] = (G[2] & ~0xFFFu) | ((G[3] << 0) & 0xFFFu); G[3] = word(rt, frame.at(0xA8u)); G[5] = G[21]; G[6] = G[22]; G[2] = (G[2] & ~0x3FF000u) | ((G[3] << 12) & 0x3FF000u); G[3] = word(rt, frame.at(0xACu)); G[2] = (G[2] & ~0xFFC00000u) | ((G[3] << 22) & 0xFFC00000u); put(rt, G[19] + 0x6Cu, G[2]); G[7] = word(rt, frame.at(0xA4u)); call_here(rt, ctx, 0x08B06978u); G[16] = word(rt, frame.at(0xB0u)); F[23] = float_at(rt, frame.at(0xECu)); F[22] = float_at(rt, frame.at(0xE8u)); F[21] = float_at(rt, frame.at(0xE4u)); F[20] = float_at(rt, frame.at(0xE0u)); G[2] = 0x3u;  G[21] = word(rt, frame.at(0xC4u)); G[20] = word(rt, frame.at(0xC0u)); G[17] = word(rt, frame.at(0xB4u)); G[30] = word(rt, frame.at(0xD0u)); G[23] = word(rt, frame.at(0xCCu)); G[22] = word(rt, frame.at(0xC8u)); G[19] = word(rt, frame.at(0xBCu)); G[18] = word(rt, frame.at(0xB8u)); }  } }
+
 // 0x08B07630 (a0 = the object filled, a1 = a further argument of the 0x08B06978 calls, a2 = the source,
 // a3 / t0 = two more sources, t1 / t2 / t3 = three flag fields, f12 / f13 = two floats; v0 = 1 when the source's
 // float +0x28 is zero, else 3): the object is a series of 0x70-byte blocks, each one described by
@@ -856,20 +598,15 @@ void func_088CAC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT319(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_319::name, gt::ReturnKind::kind)
-HOT319(0x088B73D0u, func_088B73D0, Word);
 // HOT319(0x088CFEB0u, func_088CFEB0, Word);  // no comparable synthetic case yet
 HOT319(0x08B4DBC4u, func_08B4DBC4, Word);
 // HOT319(0x088CD9C8u, func_088CD9C8, Word);  // no comparable synthetic case yet
 // HOT319(0x08AFF7E0u, func_08AFF7E0, Word);  // no comparable synthetic case yet
-HOT319(0x08B06978u, func_08B06978, Word);
-HOT319(0x08B063FCu, func_08B063FC, Word);
 // HOT319(0x08B066B8u, func_08B066B8, Word);  // no comparable synthetic case yet
 // HOT319(0x089164E8u, func_089164E8, Word);  // no comparable synthetic case yet
+HOT319(0x08B06978u, func_08B06978, Word);
 HOT319(0x089475F0u, func_089475F0, Word);
-// HOT319(0x088C9088u, func_088C9088, Word);  // no comparable synthetic case yet
-HOT319(0x088AE41Cu, func_088AE41C, Word);
-HOT319(0x0889973Cu, func_0889973C, Word);
 HOT319(0x08BCCA54u, func_08BCCA54, Word);
-HOT319(0x08B06C10u, func_08B06C10, Word);
+// HOT319(0x088C9088u, func_088C9088, Word);  // no comparable synthetic case yet
 // HOT319(0x08B07630u, func_08B07630, Word);  // no comparable synthetic case yet
 // HOT319(0x088CAC4Cu, func_088CAC4C, Word);  // no comparable synthetic case yet

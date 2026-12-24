@@ -168,41 +168,6 @@ void func_08890FA4(Runtime &rt, AllegrexContext &ctx) {
 // 0x0889836C: *a0 = 0x08CC20A8; a0+0x38 (if non-null) gets slot 1 called; a0+0x30 (if non-null) gets slot 1 called
 // and its result is v0 (0 otherwise); a0+0x38 and a0+0x30 are cleared; tail call 0x088F897C(a0).
 
-// 0x08A0F858: for each node from word(a0+0x4C): if slot 0x174 of its vtable answers 0, tail call the slot 0x168
-// of that node's vtable with a0 = node (v0 = that target). Otherwise continue; v0 = 0 when the chain runs out.
-void func_08A0F858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 tail_target = 0u;
-    u32 tail_node = 0u;
-    bool tail_path = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        u32 node = word(rt, self + 0x4Cu);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        while (node != 0u) {
-            const u32 r = call(rt, ctx, word(rt, word(rt, node) + 0x174u), {node});
-            if (r == 0u) {
-                tail_target = word(rt, word(rt, node) + 0x168u);
-                tail_node = node;
-                tail_path = true;
-                break;
-            }
-            node = word(rt, node + 0x4Cu);
-        }
-        if (!tail_path) {
-            ctx.gpr[2] = 0u;
-        }
-    }
-    if (tail_path) {
-        ctx.gpr[2] = tail_target;
-        ctx.gpr[25] = tail_target;
-        tail_call(ctx, tail_target, {tail_node});
-    }
-}
-
 // 0x08AAD580: 0x08AACE40(a0, 0); 0x08B28DC4(a0+0x84); 0x08C345A8(a0+0x68, word(a0+0x70)). If a0 != 0 and a0 != a0+0x68:
 // 26 times { 0x08A69D68(cursor); cursor -= 4 } with cursor starting at a0+0x64.
 
@@ -445,7 +410,6 @@ NEW1578(0x08AEDAF4u, func_08AEDAF4);
 NEW1578(0x08874258u, func_08874258);
 NEW1578(0x08890BC8u, func_08890BC8);
 NEW1578(0x08890FA4u, func_08890FA4);
-NEW1578(0x08A0F858u, func_08A0F858);
 NEW1578(0x08AB9998u, func_08AB9998);
 NEW1578(0x08AF9544u, func_08AF9544);
 NEW1578(0x08B18EA8u, func_08B18EA8);

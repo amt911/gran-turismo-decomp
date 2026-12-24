@@ -30,10 +30,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return result.v0;
 }
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee may read them) and the caller's
 // values come back at the end.
 class SavedRegisters {
@@ -54,46 +50,12 @@ private:
     u32 saved_[8];
 };
 
-// The same for the shared empty string 0x08D75298, freed by 0x08B93554; the original leaves 0x08D75298 in v0 when it skips.
-void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 marker) {
-    if (pointer - 0xCu == 0x08D75298u) {
-        ctx.gpr[2] = 0x08D75298u;
-        return;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B93554u, {pointer - 0xCu, marker});
-}
-
 // 0x0885C3C8 (a0 = a pointer to the object pointer, a1 passed on): 0x08B344E0(a0 + 8, a1) runs first, then the object's
 // fields +4, +8, +0xC (= 1), the bytes +0x14..+0x19 (= 0), +0x10 and +0x28/+0x2C (= -1) are set, the objects at +0x7C,
 // +0x80, +0x84 and +0x88 are released (0x088D5AFC, 0x0889406C, 0x08893D08, 0x088D43E4), the helper at +0x78 is released
 // through its first virtual (the word at its +4, with its word +0) and freed (0x08B64654), the four records of this->word
 // (0x188 bytes apart) are reset (0x0885D5E0), the words +0x1C and +0x20 are set to -1, and 0x08B3457C(a0 + 8) finishes (a
 // tail call). v0 is that tail call's.
-
-// 0x088D57A0 (a0 = a pointer to the destination pointer, a1 = the source): copies 0x60 bytes from a1 to the block
-// word(a0), 0x20 bytes from a1 + 0x60 to block + 0x60, then the two bytes a1 + 0x80; 0x088EF51C(block + 0x82) and
-// 0x088D4800() finish. v0 = a1 + 0x90 (what 0x088D4800 answers past the source).
-void func_088D57A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = source;  // s0
-    u32 destination = word(rt, holder);
-    for (u32 offset = 0u; offset != 0x60u; offset += 4u) {
-        put(rt, destination + offset, word(rt, source + offset));
-    }
-    destination = word(rt, holder);
-    for (u32 offset = 0u; offset != 0x80u - 0x60u; offset += 4u) {
-        put(rt, destination + 0x60u + offset, word(rt, source + 0x60u + offset));
-    }
-    put_byte(rt, destination + 0x80u, byte_at(rt, source + 0x80u));
-    put_byte(rt, destination + (0x80u + 1u), byte_at(rt, source + (0x80u + 1u)));
-    call(rt, ctx, 0x088EF51Cu, {word(rt, holder) + 0x82u});
-    const u32 length = call(rt, ctx, 0x088D4800u, {});
-    ctx.gpr[2] = source + length;
-}
 
 // 0x088D0DC4 (a0 = this, a2 = a source, a3 = a holder whose byte +0 says whether to look at all, t0 = an object): with
 // the byte set, this + 0x1C (a fixed-point word) times 0x088FB028(t0) plus this + 0x20 is compared with this + 0x18
@@ -107,65 +69,6 @@ void func_088D57A0(Runtime &rt, AllegrexContext &ctx) {
 // signed halfword through 0x08B03A04; 0x08BBB908(object + 0x10, begin, end) and 0x08BBB6F8(object + 4, begin, end) destroy
 // the ranges, then both vectors' begin/end/capacity words are moved to the stack and cleared, and each old begin is freed
 // (0x08B35254) after the range destructor ran.
-
-// 0x088B0AA0 (a0 = a string object, a1 = a source that may be null): the object's word 0 becomes the shared empty
-// string's body 0x08D752A4 (and nothing else runs when the source is null); otherwise 0x088B04F4(&local, source) and
-// 0x08B957D8(object, &local) build the string and the local's block is released. Then, refreshing the object's word after
-// every 0x08BAFF30(object) call (the sign of the word before it says one is needed), a leading '/' skips the '~' check
-// that would else run 0x08BAFD74(object, 0, 0x08CA0A24, 10); while the last character (0x08B99E48(object, length - 1, 0)
-// shortens the string) is '/' or ' ' the object is trimmed, and any other character answers the object itself.
-void func_088B0AA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;         // s1
-    ctx.gpr[18] = 0x08D75298u;  // s2
-    put(rt, self, 0x08D75298u + 0xCu);
-    if (source == 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    call(rt, ctx, 0x088B04F4u, {frame.at(4u), source});
-    call(rt, ctx, 0x08B957D8u, {self, frame.at(4u)});
-    release_list_block(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-    u32 text = word(rt, self);
-    if (static_cast<s32>(word(rt, text - 4u)) >= 0) {
-        call(rt, ctx, 0x08BAFF30u, {self});
-        text = word(rt, self);
-    }
-    if (signed_byte_at(rt, text) != '/') {
-        if (static_cast<s32>(word(rt, text - 4u)) >= 0) {
-            call(rt, ctx, 0x08BAFF30u, {self});
-            text = word(rt, self);
-        }
-        if (signed_byte_at(rt, text) != '~') {
-            call(rt, ctx, 0x08BAFD74u, {self, 0u, 0x08CA0A24u, 0xAu});
-            text = word(rt, self);
-        }
-    }
-    u32 last = word(rt, text - 0xCu) - 1u;  // s0
-    if (static_cast<s32>(word(rt, text - 4u)) >= 0) {
-        call(rt, ctx, 0x08BAFF30u, {self});
-        text = word(rt, self);
-    }
-    for (;;) {
-        const s32 character = signed_byte_at(rt, text + last);
-        if (character != '/') {
-            if (character != ' ') {
-                ctx.gpr[2] = self;
-                return;
-            }
-        }
-        call(rt, ctx, 0x08B99E48u, {self, word(rt, text - 0xCu) - 1u, 0u});
-        text = word(rt, self);
-        last = word(rt, text - 0xCu) - 1u;
-        if (static_cast<s32>(word(rt, text - 4u)) >= 0) {
-            call(rt, ctx, 0x08BAFF30u, {self});
-            text = word(rt, self);
-        }
-    }
-}
 
 // 0x08B8D5D8 (a0 = first, a1 = last, a2 = a needle, a3 = the needle's end, t0 = a predicate(position, needle)): the first
 // position in [first, last) where the needle matches under the predicate (non-zero on a match). A one-character needle is
@@ -292,7 +195,5 @@ void func_08ABEF54(Runtime &rt, AllegrexContext &ctx) { destroy_entry_array(rt, 
 } // namespace gt::game
 
 #define NEW975(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_975::name, gt::ReturnKind::kind)
-NEW975(0x088B0AA0u, func_088B0AA0, Word);
-NEW975(0x088D57A0u, func_088D57A0, Word);
 NEW975(0x08ABEF54u, func_08ABEF54, Word);
 NEW975(0x08C4B5C8u, func_08C4B5C8, Word);

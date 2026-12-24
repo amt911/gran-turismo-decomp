@@ -255,20 +255,6 @@ void func_08B89CF0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CBE300u;
 }
 
-// 0x08BB88FC (a0 = start, a1 = end, a2 = a word source): fills the bytes [a0, a1) with the low byte of the word at
-// a2, re-reading it every iteration (`bnel`'s delay slot); v0 = the last value loaded, untouched when a0 == a1.
-void func_08BB88FC(Runtime &rt, AllegrexContext &ctx) {
-    u32 position = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    while (position != end) {
-        const u32 value = word(rt, ctx.gpr[6]);
-        ctx.gpr[2] = value;
-        rt.memory().store8(position, static_cast<std::uint8_t>(value));
-        ++position;
-    }
-    ctx.gpr[4] = position;
-}
-
 } // namespace
 } // namespace new_batch_main_2
 } // namespace gt::game
@@ -311,4 +297,3 @@ NEWM2(0x08B57E68u, func_08B57E68, Word);
 NEWM2(0x08B5C280u, func_08B5C280, Word);
 NEWM2(0x08B6258Cu, func_08B6258C, Word);
 NEWM2(0x08B89CF0u, func_08B89CF0, Word);
-NEWM2(0x08BB88FCu, func_08BB88FC, Word);

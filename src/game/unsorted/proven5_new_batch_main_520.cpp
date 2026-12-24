@@ -194,17 +194,6 @@ void func_08961374(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = value;
 }
-// 0x08A8DB94 (a0 = destination, a1 = base, a2 = a value, a3 = another): func_08A8D308(a0, base, base + 0x20, a2, a3)
-// runs, then v0 = a0.
-void func_08A8DB94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 base = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    (void)call(rt, ctx, 0x08A8D308u, {self, base, base + 0x20u, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[2] = self;
-}
 // 0x08AC0160 (a0 = object): vtable 0x08CD6450 goes to +0 (the address in v0, then the store in the `jal`'s delay
 // slot), func_08AC00D8(object) runs, then func_08B28BE0(object + 4) is a tail call; v0 at the tail call is that
 // call's result.
@@ -264,7 +253,6 @@ NEW520(0x08C31D3Cu, func_08C31D3C, Word);
 NEW520(0x088646E4u, func_088646E4, Word);
 NEW520(0x088659D0u, func_088659D0, Word);
 NEW520(0x08961374u, func_08961374, Word);
-NEW520(0x08A8DB94u, func_08A8DB94, Word);
 NEW520(0x08B14EC0u, func_08B14EC0, Word);
 NEW520(0x08C3181Cu, func_08C3181C, Word);
 NEW520(0x08C319A4u, func_08C319A4, Word);

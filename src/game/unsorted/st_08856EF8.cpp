@@ -94,6 +94,58 @@ void func_08858AC4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B87108u, {self, 0x08C9E5E8u, 0x08858870u});
 }
 
+// MRaceOperator::clear: under the mutex at a0 + 8, resets the fields of the object a0 points to, its parts, its helper at
+// +0x78 and its four 0x188-byte entries.
+void func_0885C3C8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 lock_argument = argument(ctx, 1);
+    const u32 mutex = self + 8u;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        call(rt, ctx, guest::heap_lock, {mutex, lock_argument});
+        // The object pointer is read again for every store: a store can alias it.
+        put(rt, word(rt, self) + 4u, 0u);
+        put(rt, word(rt, self) + 8u, 0u);
+        put(rt, word(rt, self) + 0xCu, 1u);
+        put8(rt, word(rt, self) + 0x14u, 0u);
+        put8(rt, word(rt, self) + 0x16u, 0u);
+        put8(rt, word(rt, self) + 0x15u, 0u);
+        put8(rt, word(rt, self) + 0x17u, 0u);
+        put8(rt, word(rt, self) + 0x18u, 0u);
+        put(rt, word(rt, self) + 0x10u, 0xFFFFFFFFu);
+        put8(rt, word(rt, self) + 0x19u, 0u);
+        const u32 object = word(rt, self);
+        put(rt, object + 0x2Cu, 0xFFFFFFFFu);
+        put(rt, object + 0x28u, 0xFFFFFFFFu);
+        const u32 first_owner = word(rt, self);
+        call(rt, ctx, 0x088D5AFCu, {word(rt, first_owner + 0x7Cu), first_owner});
+        call(rt, ctx, 0x0889406Cu, {word(rt, word(rt, self) + 0x80u)});
+        call(rt, ctx, 0x08893D08u, {word(rt, word(rt, self) + 0x84u)});
+        call(rt, ctx, 0x088D43E4u, {word(rt, word(rt, self) + 0x88u)});
+        const u32 helper = word(rt, word(rt, self) + 0x78u);
+        if (helper != 0u) {
+            const u32 held = word(rt, helper + 4u);
+            if (held != 0u) {
+                call_virtual(rt, ctx, held, 0u, {held, word(rt, helper)});
+                put(rt, helper + 4u, 0u);
+                put(rt, helper, 0u);
+            }
+            call(rt, ctx, 0x08B64654u, {helper});
+        }
+        put(rt, word(rt, self) + 0x78u, 0u);
+        for (u32 offset = 0u; offset != 0x620u; offset += 0x188u) {
+            call(rt, ctx, 0x0885D5E0u, {word(rt, word(rt, self)) + offset});
+        }
+        u32 address = 0u;
+        for (u32 index = 0u; index != 2u; ++index) {
+            address = word(rt, self) + index * 4u;
+            put(rt, address + 0x1Cu, 0xFFFFFFFFu);
+        }
+        give(ctx, address);
+    }
+    tail_call(ctx, guest::heap_unlock, {mutex, 2u, 0xFFFFFFFFu});
+}
+
 // Constructor of the race operator at a0: allocates its 0x138-byte object, four 0x188-byte entries and four parts, then
 // clears it with MRaceOperator::clear.
 void func_0885C5C0(Runtime &rt, AllegrexContext &ctx) {
@@ -228,6 +280,7 @@ GT_DECOMP(0x08856EF8u, gt::game::st_08856EF8::func_08856EF8, gt::ReturnKind::Wor
 GT_DECOMP(0x08856FF8u, gt::game::st_08856EF8::func_08856FF8, gt::ReturnKind::Word);
 GT_DECOMP(0x088570F8u, gt::game::st_08856EF8::func_088570F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08858AC4u, gt::game::st_08856EF8::func_08858AC4, gt::ReturnKind::Word);
+GT_DECOMP(0x0885C3C8u, gt::game::st_08856EF8::func_0885C3C8, gt::ReturnKind::Word);
 GT_DECOMP(0x0885C5C0u, gt::game::st_08856EF8::func_0885C5C0, gt::ReturnKind::Word);
 GT_DECOMP(0x0885CBCCu, gt::game::st_08856EF8::func_0885CBCC, gt::ReturnKind::Word);
 GT_DECOMP(0x0885DA7Cu, gt::game::st_08856EF8::func_0885DA7C, gt::ReturnKind::Word);

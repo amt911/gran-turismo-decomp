@@ -78,6 +78,39 @@ void func_08938018(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
+// Loads the resource `key` of this (a1) into `destination` (a2) under the lock at this+0x3C, using the cache at this+0x28: a cached
+// entry gives the cache's +4 word; otherwise the element is copied or unpacked, recorded in the cache, and its table's +0xC given.
+void func_08938CB4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 key = argument(ctx, 1);
+    const u32 destination = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 lock = self + 0x3Cu;
+    const u32 cache = self + 0x28u;
+    u32 size = 0u;
+    call(rt, ctx, guest::heap_lock, {lock});
+    if (call(rt, ctx, 0x0893A414u, {cache, key, destination}) != 0u) {
+        size = word(rt, cache + 4u);
+    } else {
+        const u32 index = call(rt, ctx, 0x08938684u, {self, key});
+        const u32 table = word(rt, self + 4u);
+        if (index < word(rt, table + 8u)) {
+            const u32 offset = word(rt, table + index * 8u + 0x14u);
+            const u32 flags = u16_at(rt, table + 4u);
+            const u32 source = word(rt, self + 0x24u) + offset;
+            size = word(rt, table + 0xCu);
+            if ((flags & 1u) != 0u) {
+                call(rt, ctx, 0x08938940u, {self, source, destination});
+            } else {
+                call(rt, ctx, guest::memcpy, {destination, source, size});
+            }
+            call(rt, ctx, 0x0893A4ACu, {cache, key, index, destination});
+        }
+    }
+    call(rt, ctx, guest::heap_unlock, {lock});
+    give(ctx, size);
+}
+
 // Counts the consecutive entries of this that answer `wanted` (a1), starting at the one 0x089399B8 finds; -1 when it finds none.
 void func_08939A50(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -228,6 +261,7 @@ void func_0893C870(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08937918u, gt::game::st_08937918::func_08937918, gt::ReturnKind::Word);
 GT_DECOMP(0x08937D90u, gt::game::st_08937918::func_08937D90, gt::ReturnKind::Word);
 GT_DECOMP(0x08938018u, gt::game::st_08937918::func_08938018, gt::ReturnKind::Word);
+GT_DECOMP(0x08938CB4u, gt::game::st_08937918::func_08938CB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08939A50u, gt::game::st_08937918::func_08939A50, gt::ReturnKind::Word);
 GT_DECOMP(0x08939D50u, gt::game::st_08937918::func_08939D50, gt::ReturnKind::Word);
 GT_DECOMP(0x08939DB8u, gt::game::st_08937918::func_08939DB8, gt::ReturnKind::Word);

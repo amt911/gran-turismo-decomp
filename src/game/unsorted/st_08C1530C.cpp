@@ -1,0 +1,131 @@
+// Structured rewrites of functions from 08C1530C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08C1530C {
+
+using namespace gt::game::structured;
+
+namespace {
+
+// Calls the getter at self+0x14 on the member of *slot, then tail calls the setter at self+0x24 on the same member with the
+// getter's result and 0x08B8C590(source). Offsets at self+0x18 / self+0x28: bit 0 = virtual, the rest is the this adjustment.
+static void getter_then_setter_r518(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0), slot = argument(ctx, 1), source = argument(ctx, 2);
+    u32 object, setter;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const s32 delta = s32_at(rt, self + 0x18u);
+        const u32 base = word(rt, slot);
+        const u32 getter = word(rt, self + 0x14u);
+        const u32 target_object = base + static_cast<u32>(delta >> 1);
+        u32 target = getter;
+        if ((delta & 1) != 0) target = word(rt, word(rt, target_object) + getter);
+        const u32 got = call_pointer(rt, ctx, target, {target_object, base, getter, static_cast<u32>(delta)});
+        const s32 setter_delta = s32_at(rt, self + 0x28u);
+        object = got + static_cast<u32>(setter_delta >> 1);
+        if ((setter_delta & 1) != 0) {
+            const u32 offset = word(rt, self + 0x24u);
+            setter = word(rt, word(rt, object) + offset);
+        } else {
+            setter = word(rt, self + 0x24u);
+        }
+        const u32 value = call(rt, ctx, 0x08B8C590u, {source});
+        tail_call(ctx, setter, {object, value});
+    }
+}
+
+// Compares two values through the predicate at (*self)+0x2C: they are assigned into two temporary holders, the predicate's slot
+// 0xCC fills a third holder at `holders`, and that holder's slot 0x30 gives the answer. `holders` is 12 bytes of stack.
+static u32 ask_predicate_r518(Runtime &rt, AllegrexContext &ctx, u32 self, u32 holders, u32 left, u32 right) {
+    const u32 result_holder = holders, left_holder = holders + 4u, right_holder = holders + 8u, end = holders + 0xCu;
+    const u32 owner = word(rt, self);
+    call(rt, ctx, 0x08A76AA0u, {result_holder});
+    for (u32 holder = left_holder; holder != end; holder += 4u) call(rt, ctx, 0x08A76AA0u, {holder});
+    if (left_holder != left) call(rt, ctx, 0x08A5BAD8u, {left_holder, word(rt, left)});
+    if (right_holder != right) call(rt, ctx, 0x08A5BAD8u, {right_holder, word(rt, right)});
+    u32 predicate = word(rt, owner + 0x2Cu);
+    if (predicate == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
+    call_virtual(rt, ctx, predicate, 0xCCu, {predicate, result_holder, 2u, left_holder});
+    predicate = word(rt, result_holder);
+    if (predicate == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
+    const u32 answer = call_virtual(rt, ctx, predicate, 0x30u, {predicate});
+    for (u32 holder = end; holder != left_holder;) {
+        holder -= 4u;
+        call(rt, ctx, 0x08A5B9ECu, {holder});
+    }
+    call(rt, ctx, 0x08A5B9ECu, {result_holder});
+    return answer;
+}
+
+} // namespace
+
+// Property copy: reads through the getter of self for the object in *a1, then passes it and 0x08B8C590(a2) to the setter.
+void func_08C1530C(Runtime &rt, AllegrexContext &ctx) {
+    getter_then_setter_r518(rt, ctx);
+}
+
+// Property copy: reads through the getter of self for the object in *a1, then passes it and 0x08B8C590(a2) to the setter.
+void func_08C1D8C4(Runtime &rt, AllegrexContext &ctx) {
+    getter_then_setter_r518(rt, ctx);
+}
+
+// Lower-bound search of key (a1) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
+// ordered by the predicate. Returns the node found, or the end node when there is none or key orders before it.
+void func_08C29370(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0), key = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x50u);
+    const u32 end = self + 4u;
+    u32 best = end;
+    for (u32 node = word(rt, self + 8u); node != 0u;) {
+        if (ask_predicate_r518(rt, ctx, self, frame.at(0u), node + 0x10u, key) != 0u) {
+            node = word(rt, node + 0xCu);
+        } else {
+            best = node;
+            node = word(rt, node + 8u);
+        }
+    }
+    u32 found = end;
+    if (best != end && ask_predicate_r518(rt, ctx, self, frame.at(0u), key, best + 0x10u) == 0u) found = best;
+    give(ctx, found);
+}
+
+// Calls the getter at self+0x14 on the member of *a2, then tail calls the setter at self+0x1C on its result with a1, a3 and a4.
+// Offsets at self+0x18 / self+0x20: bit 0 = virtual, the rest is the this adjustment.
+void func_08C2CBC4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0), first = argument(ctx, 1), slot = argument(ctx, 2);
+    const u32 second = argument(ctx, 3), third = argument(ctx, 4);
+    u32 object, setter;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        const s32 delta = s32_at(rt, self + 0x18u);
+        const u32 base = word(rt, slot);
+        const u32 getter = word(rt, self + 0x14u);
+        const u32 target_object = base + static_cast<u32>(delta >> 1);
+        u32 target = getter;
+        if ((delta & 1) != 0) target = word(rt, word(rt, target_object) + getter);
+        const u32 got = call_pointer(rt, ctx, target, {target_object, getter, base, second, third});
+        const s32 setter_delta = s32_at(rt, self + 0x20u);
+        object = got + static_cast<u32>(setter_delta >> 1);
+        if ((setter_delta & 1) != 0) {
+            const u32 offset = word(rt, self + 0x1Cu);
+            const u32 entry = word(rt, object) + offset;
+            setter = word(rt, entry);
+            give(ctx, entry);
+        } else {
+            setter = word(rt, self + 0x1Cu);
+            give(ctx, 0u);
+        }
+    }
+    tail_call(ctx, setter, {object, first, second, third});
+}
+
+} // namespace st_08C1530C
+} // namespace gt::game
+
+GT_DECOMP(0x08C1530Cu, gt::game::st_08C1530C::func_08C1530C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C1D8C4u, gt::game::st_08C1530C::func_08C1D8C4, gt::ReturnKind::Word);
+GT_DECOMP(0x08C29370u, gt::game::st_08C1530C::func_08C29370, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2CBC4u, gt::game::st_08C1530C::func_08C2CBC4, gt::ReturnKind::Word);

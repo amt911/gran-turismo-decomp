@@ -293,5 +293,5 @@ void func_08AF3300(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace big_08AF3300
 } // namespace gt::game
-
 GT_DECOMP(0x08AF3300u, gt::game::big_08AF3300::func_08AF3300, gt::ReturnKind::Word);
+

@@ -110,50 +110,6 @@ void func_08A124FC(Runtime &rt, AllegrexContext &ctx) {
 void func_089FD9B0(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CB8D28u, 0x18u, 0x14u); }
 void func_08A31848(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CD14C0u, 0x18u, 0x14u); }
 
-// 0x089FAF9C: base(a1) — the `addu a0, a1, zero` sits in the call's delay slot, so the callee sees a0 = a1 and a1
-// unchanged — then (this, base's v0), and v0 = this.
-void func_089FAF9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 built = call(rt, ctx, 0x089FAEC0u, {argument});
-    call(rt, ctx, 0x089F9ED4u, {self, built});
-    ctx.gpr[2] = self;
-}
-
-// 0x08A17C10: base(this), then five words zeroed (+0x14 first); v0 stays the base call's result.
-void func_08A17C10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 result = call(rt, ctx, 0x08A17B28u, {self});
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x04u, 0u);
-    put(rt, self + 0x08u, 0u);
-    put(rt, self + 0x0Cu, 0u);
-    put(rt, self + 0x10u, 0u);
-    ctx.gpr[2] = result;
-}
-
-// 0x08A26D30: base(this), then +0x34 and +0x28 zeroed as words, +0x2C / +0x2D as bytes and +0x30 as a word; v0 is
-// the base call's result.
-void func_08A26D30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 result = call(rt, ctx, 0x08B28DCCu, {self});
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x28u, 0u);
-    rt.memory().store8(self + 0x2Cu, 0u);
-    rt.memory().store8(self + 0x2Du, 0u);
-    put(rt, self + 0x30u, 0u);
-    ctx.gpr[2] = result;
-}
-
 // 0x0880BF34: three member destructors (+0x208, +0x30, +0x28 of this), then the frame is dropped and the object
 // destructor at 0x08B28DC4 runs as a tail call.
 
@@ -169,71 +125,6 @@ void func_0888FEB4(Runtime &rt, AllegrexContext &ctx) {
     }();
     const u32 table = __builtin_bswap32(word(rt, base + 0xDCu));
     ctx.gpr[2] = __builtin_bswap32(word(rt, table + (index << 5)));
-}
-
-// 0x08892B68: memset-shaped base(this, 0, 0x26D0), then two -1 sentinels at +0x22A8 / +0x22AC; v0 is the base's.
-void func_08892B68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 result = call(rt, ctx, 0x08B36018u, {self, 0u, 0x26D0u});
-    put(rt, self + 0x22A8u, 0xFFFFFFFFu);
-    put(rt, self + 0x22ACu, 0xFFFFFFFFu);
-    ctx.gpr[2] = result;
-}
-
-// 0x0890B0B8: s0 = word(a0) is the object whose bit `call(a1)` names is tested; v0 = (bit != 0), one or zero.
-void func_0890B0B8(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[16] = object;
-    const u32 bit = call(rt, ctx, 0x0890B06Cu, {ctx.gpr[5]});
-    const u32 bits = word(rt, object);
-    const u32 mask = 1u << (bit & 31u);
-    ctx.gpr[2] = (bits & mask) != 0u ? 1u : 0u;
-}
-
-// 0x0892A614 / 0x0892A650 (same body): base(this + 4), then the tail call gets (this, a1) again.
-void func_0892A614(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        call(rt, ctx, 0x0892A604u, {self + 0x04u});
-    }
-    tail_call(ctx, 0x0892A58Cu, {self, argument});
-}
-
-void func_0892A650(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        call(rt, ctx, 0x0892A604u, {self + 0x04u});
-    }
-    tail_call(ctx, 0x0892A58Cu, {self, argument});
-}
-
-// 0x089326F4: the object (+0x40, +0x44) is turned into an index by 0x089363FC, then 0x08936584 fills the stack
-// record at sp from (that index, the a1 the callee left, the two members) and the byte at +0x24 of the record is
-// the answer. a1 has to come from the first callee — the original never reloads it between the two calls.
-void func_089326F4(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = ctx.gpr[4];
-    const GuestResult keyed = call_guest(rt, ctx, 0x089363FCu, {ctx.gpr[4]}, {});
-    const u32 first = word(rt, ctx.gpr[16] + 0x40u);
-    const u32 second = word(rt, ctx.gpr[16] + 0x44u);
-    call_guest(rt, ctx, 0x08936584u, {keyed.v0, keyed.a1, first, second, frame.at(0u)}, {});
-    ctx.gpr[2] = rt.memory().load8(frame.at(0x24u));
 }
 
 } // namespace
@@ -260,14 +151,6 @@ NEW888(0x0887E8B8u, func_0887E8B8, Word);
 NEW888(0x0891C5DCu, func_0891C5DC, Word);
 NEW888(0x08991634u, func_08991634, Word);
 NEW888(0x08A124FCu, func_08A124FC, Word);
-NEW888(0x089FAF9Cu, func_089FAF9C, Word);
 NEW888(0x089FD9B0u, func_089FD9B0, Word);
-NEW888(0x08A17C10u, func_08A17C10, Word);
-NEW888(0x08A26D30u, func_08A26D30, Word);
 NEW888(0x08A31848u, func_08A31848, Word);
 NEW888(0x0888FEB4u, func_0888FEB4, Word);
-NEW888(0x08892B68u, func_08892B68, Word);
-NEW888(0x0890B0B8u, func_0890B0B8, Word);
-NEW888(0x0892A614u, func_0892A614, Word);
-NEW888(0x0892A650u, func_0892A650, Word);
-NEW888(0x089326F4u, func_089326F4, Word);

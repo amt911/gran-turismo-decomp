@@ -107,6 +107,28 @@ void func_08AB62EC(Runtime &rt, AllegrexContext &ctx) {
     allocate_construct_sink(rt, ctx, 0x28u, 0x08AB5EC8u, ctx.gpr[5], 0x08A70EC8u);
 }
 
+// 0x088DCEF4 (a0 = this, a1 = index): s0 = word(this+0xC0) + 760*a1; s1 = word(this+0x618); r = 0x088FE518(word(this+0x14), a1);
+// tail call 0x088E9054(s0, s1, r, 0) with f12 = 0.0f.
+
+// 0x08C7A688 (a0 = this, a1 = source): this->vtable = word(source); this->[word(vtable-0xC)] = word(source+0x20);
+// this+8 = word(source+0x24); call 0x08C786B4(this+0xC, word(source+0x20), a2) and 0x08C553B0(this, source+4).
+
+// 0x08A7C8A4 (a0 = out, a1, a2): local = 0x08A69654(sp, a1) builds the first object, obj1 = sp+4 from 0x08A74F00(obj1, sp, a2);
+// then 0x08A7C5C8(out, obj1), 0x08A5B9EC(obj1), 0x08A69D68(sp).
+
+// 0x08A7C910: as 0x08A7C8A4 with the build 0x08A74A4C.
+
+// 0x08A7C97C: as 0x08A7C8A4 with the init 0x08A69B3C.
+
+// 0x08A7C9E8: as 0x08A7C8A4 with the init 0x08A69B3C and the build 0x08A74A4C.
+
+// 0x08C7A730 (a0 = this, a1): vtable 0x08CDC454, +8 = 0x08CDC468, +0xB0 = 0x08CDC47C; call 0x08C786B4(this+0xC, a1);
+// call 0x08C553B0(this, 0x08CDC424); +0xB0 = 0x08CDB088; tail call 0x08B6543C(this+0xB0), with v0 = 0x08CDB088.
+
+// 0x08A989B4 (a0 = this): vtable 0x08CB7108; call 0x08B856B0(word(this+0x14), word(this+0x18), sp); begin = word(this+0x14),
+// bytes = ((word(this+0x18) - begin) >> 2) << 2 (signed shift); if begin != 0 call 0x08A5BC54(begin, bytes, 4);
+// then call 0x08A780B0(this).
+
 // 0x089333A0 (a0 = this): when this+0xB0 == -1 and this+0xB4 == -1 the answer is -1 (a0); otherwise
 // 0x089363FC(-1) gives r, 0x08936584(r, a1, this+0xB0, this+0xB4) with t0 = &local, and v0 = the local's byte at +2.
 void func_089333A0(Runtime &rt, AllegrexContext &ctx) {
@@ -131,50 +153,6 @@ void func_089333A0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load8(frame.at(2u));
 }
 
-// 0x088DCEF4 (a0 = this, a1 = index): s0 = word(this+0xC0) + 760*a1; s1 = word(this+0x618); r = 0x088FE518(word(this+0x14), a1);
-// tail call 0x088E9054(s0, s1, r, 0) with f12 = 0.0f.
-
-// 0x08C7A688 (a0 = this, a1 = source): this->vtable = word(source); this->[word(vtable-0xC)] = word(source+0x20);
-// this+8 = word(source+0x24); call 0x08C786B4(this+0xC, word(source+0x20), a2) and 0x08C553B0(this, source+4).
-
-// 0x08A7C8A4 (a0 = out, a1, a2): local = 0x08A69654(sp, a1) builds the first object, obj1 = sp+4 from 0x08A74F00(obj1, sp, a2);
-// then 0x08A7C5C8(out, obj1), 0x08A5B9EC(obj1), 0x08A69D68(sp).
-
-// 0x08A7C910: as 0x08A7C8A4 with the build 0x08A74A4C.
-
-// 0x08A7C97C: as 0x08A7C8A4 with the init 0x08A69B3C.
-
-// 0x08A7C9E8: as 0x08A7C8A4 with the init 0x08A69B3C and the build 0x08A74A4C.
-
-// 0x08A2DE64 (a0 = this): call 0x08A76ACC(this); vtable 0x08CBE590; the singleton at 0x08CF6648 is created once
-// (0x08B62344(8) then 0x08B0ACDC(instance), flag byte 0x08CF664C = 1); v0 = the singleton's word, or 0x08CF0000 when created.
-void func_08A2DE64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CBE590u);
-    const u32 existing = word(rt, 0x08CF6648u);
-    if (existing == 0u) {
-        const u32 instance = call(rt, ctx, 0x08B62344u, {8u});
-        ctx.gpr[16] = instance;
-        call(rt, ctx, 0x08B0ACDCu, {instance});
-        put(rt, 0x08CF6648u, instance);
-        rt.memory().store8(0x08CF664Cu, 1u);
-        ctx.gpr[2] = 0x08CF0000u;
-    } else {
-        ctx.gpr[2] = existing;
-    }
-}
-
-// 0x08C7A730 (a0 = this, a1): vtable 0x08CDC454, +8 = 0x08CDC468, +0xB0 = 0x08CDC47C; call 0x08C786B4(this+0xC, a1);
-// call 0x08C553B0(this, 0x08CDC424); +0xB0 = 0x08CDB088; tail call 0x08B6543C(this+0xB0), with v0 = 0x08CDB088.
-
-// 0x08A989B4 (a0 = this): vtable 0x08CB7108; call 0x08B856B0(word(this+0x14), word(this+0x18), sp); begin = word(this+0x14),
-// bytes = ((word(this+0x18) - begin) >> 2) << 2 (signed shift); if begin != 0 call 0x08A5BC54(begin, bytes, 4);
-// then call 0x08A780B0(this).
-
 }  // namespace new_batch_main_2080
 }  // namespace gt::game
 
@@ -182,4 +160,3 @@ void func_08A2DE64(Runtime &rt, AllegrexContext &ctx) {
 NEW2080(0x08AB59A8u, func_08AB59A8, Word);
 NEW2080(0x08AB62ECu, func_08AB62EC, Word);
 NEW2080(0x089333A0u, func_089333A0, Word);
-NEW2080(0x08A2DE64u, func_08A2DE64, Word);

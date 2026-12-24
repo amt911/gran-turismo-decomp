@@ -1304,7 +1304,6 @@ u32 call_through(Runtime &rt, AllegrexContext &ctx, u32 v0_before, u32 target, s
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
 // The release of a string cell `data` (data - 0xC is the cell, the shared empty one being 0x08D74FD0): the count at
@@ -1429,100 +1428,6 @@ void func_08A24E54(Runtime &rt, AllegrexContext &ctx) {
 // and builds another. v0 is the last tag's leftover.
 
 // --- 0x08C1CA2C ---
-// a1 = the output bytes, a2 = the Base64 text, a3 = its length; a0 is not read. Decodes the leading quads while at
-// least five characters remain, then the last quad with its '=' padding (only a length of exactly four reaches it).
-// The 6-bit value of a character is the signed byte at 0x08CE129C + c (-1 when the character is not in the
-// alphabet). v0 = the number of bytes written, or -1.
-void func_08C1CA2C(Runtime &rt, AllegrexContext &ctx) {
-    u32 output = ctx.gpr[5];
-    u32 input = ctx.gpr[6];
-    u32 remaining = ctx.gpr[7];
-    u32 written = 0u;
-    const auto value_of = [&rt](s32 c) { return static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(0x08CE129Cu + static_cast<u32>(c)))); };
-    if (remaining >= 5u) {
-        for (;;) {
-            const s32 first = value_of(signed_byte(rt, input));
-            if (first == -1) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            const s32 second = value_of(signed_byte(rt, input + 1u));
-            if (second == -1) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            u32 bits = (static_cast<u32>(first) << 18) | (static_cast<u32>(second) << 12);
-            const s32 third = value_of(signed_byte(rt, input + 2u));
-            if (third == -1) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            bits |= static_cast<u32>(third) << 6;
-            const s32 fourth = value_of(signed_byte(rt, input + 3u));
-            if (fourth == -1) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            bits |= static_cast<u32>(fourth);
-            rt.memory().store8(output, static_cast<std::uint8_t>(bits >> 16));
-            rt.memory().store8(output + 1u, static_cast<std::uint8_t>(bits >> 8));
-            rt.memory().store8(output + 2u, static_cast<std::uint8_t>(bits));
-            remaining -= 4u;
-            input += 4u;
-            written += 3u;
-            output += 3u;  // the asm's `t1 += 3` in the beqz's delay slot
-            if (remaining < 5u) break;
-        }
-    }
-    if (remaining != 4u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const s32 first = value_of(signed_byte(rt, input));
-    if (first == -1) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const s32 second = value_of(signed_byte(rt, input + 1u));
-    if (second == -1) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    u32 bits = (static_cast<u32>(first) << 18) | (static_cast<u32>(second) << 12);
-    const s32 third_raw = signed_byte(rt, input + 2u);
-    if (third_raw == 0x3D) {
-        if (signed_byte(rt, input + 3u) != 0x3D) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        rt.memory().store8(output, static_cast<std::uint8_t>(bits >> 16));
-        ctx.gpr[2] = written + 1u;
-        return;
-    }
-    const s32 third = value_of(third_raw);
-    if (third == -1) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    bits |= static_cast<u32>(third) << 6;
-    const s32 fourth_raw = signed_byte(rt, input + 3u);
-    if (fourth_raw == 0x3D) {
-        rt.memory().store8(output, static_cast<std::uint8_t>(bits >> 16));
-        ctx.gpr[2] = written + 2u;
-        return;
-    }
-    const s32 fourth = value_of(fourth_raw);
-    if (fourth == -1) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    bits |= static_cast<u32>(fourth);
-    rt.memory().store8(output, static_cast<std::uint8_t>(bits >> 16));
-    rt.memory().store8(output + 1u, static_cast<std::uint8_t>(bits >> 8));
-    rt.memory().store8(output + 2u, static_cast<std::uint8_t>(bits));
-    ctx.gpr[2] = written + 3u;
-}
-
 // --- 0x08BDF848 ---
 
 // --- 0x08A3C930 ---
@@ -1591,7 +1496,6 @@ void func_089CA474(Runtime &rt, AllegrexContext &ctx) {
 MAIN203(0x08947F70u, func_08947F70, Float);
 MAIN203(0x089CA474u, func_089CA474, Word);
 MAIN203(0x08A24E54u, func_08A24E54, Word);
-MAIN203(0x08C1CA2Cu, func_08C1CA2C, Word);
 
 // ---- from main-session batch 204 (draft be0b6b6add57fdc351f5367ee5d196ede331a4d7) ----
 // New batch 204 (main session): emitted functions no src/ file defines or registers, written by hand
@@ -1637,7 +1541,6 @@ GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initi
     ctx.fpr[0] = result.f0;
     return result;
 }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
 // ---------------------------------------------------------------------------------------------------
 // 0x089F3D20 (a0 = object): stores the two vtables (at +0 and +0x38), destroys the eight temporaries at
@@ -1646,92 +1549,6 @@ void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address,
 // rest go to 0x08B8542C with a scratch byte of the frame (sp+7 down to sp+0). v0 = 0x089E2430's result.
 
 // ---------------------------------------------------------------------------------------------------
-// The red-black tree of 0x08C34ABC. A node holds the children at +8 (left) and +0xC (right), the string
-// at +0x10 and the secondary key (an unsigned word) at +0x14; the string's length sits at -0xC of the
-// string pointer, as the stdio/container code of this binary keeps it. The tree object holds the root
-// at +8 and the leftmost node at +0xC.
-//
-// The string comparison only runs when the secondary keys are equal, and compares the shorter of the two
-// strings through 0x08B36170; when that answers 0 the length difference decides. Both lengths travel
-// through sp+0 and sp+4 exactly as the asm selects between them (movn in the first test, movz in the
-// second), so the two slots are written and read back.
-bool key_string_less(Runtime &rt, AllegrexContext &ctx, u32 frame_base, u32 key, u32 node) {
-    const u32 key_string = word(rt, key);
-    const u32 key_length = word(rt, key_string - 0xCu);
-    put(rt, frame_base + 4u, key_length);
-    const u32 node_string = word(rt, node + 0x10u);
-    const u32 node_length = word(rt, node_string - 0xCu);
-    put(rt, frame_base, node_length);
-    const u32 shortest = node_length < key_length ? word(rt, frame_base) : word(rt, frame_base + 4u);
-    const s32 compared = static_cast<s32>(call(rt, ctx, 0x08B36170u, {key_string, node_string, shortest}));
-    const s32 difference = compared != 0 ? compared : static_cast<s32>(key_length - node_length);
-    return difference < 0;
-}
-// The second test, after the descent: node < key, the string compared the other way round.
-bool node_below_key(Runtime &rt, AllegrexContext &ctx, u32 frame_base, u32 node, u32 key, u32 key_secondary) {
-    const u32 node_secondary = word(rt, node + 0x14u);
-    if (node_secondary < key_secondary) return true;
-    if (key_secondary < node_secondary) return false;
-    const u32 node_string = word(rt, node + 0x10u);
-    const u32 node_length = word(rt, node_string - 0xCu);
-    put(rt, frame_base, node_length);
-    const u32 key_string = word(rt, key);
-    const u32 key_length = word(rt, key_string - 0xCu);
-    put(rt, frame_base + 4u, key_length);
-    const u32 shortest = key_length < node_length ? word(rt, frame_base + 4u) : word(rt, frame_base);
-    const s32 compared = static_cast<s32>(call(rt, ctx, 0x08B36170u, {node_string, key_string, shortest}));
-    const s32 difference = compared != 0 ? compared : static_cast<s32>(node_length - key_length);
-    return difference < 0;
-}
-
-// 0x08C34ABC (a0 = tree, a1 = key record: string pointer at +0, secondary key at +4): the insert-unique
-// position search followed by the insert. v0 = the node (the found one, or the new one), v1 = the word
-// the asm reads back from the byte it stores at sp+0xC (1 inserted, 0 not).
-// When the tree is empty the asm reads s0 without ever setting it: that flag is the caller's s0.
-// The descent ends where the walk found a null child (incoming s0 on the empty tree, otherwise key <
-// node for the left child and node <= key for the right one); a "less" position first steps back to the
-// node's predecessor (0x08B5F174) unless the node is the leftmost, which inserts directly.
-void func_08C34ABC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 frame_base = frame.at(0);
-    const u32 tree = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 key_secondary = word(rt, key + 4u);
-    u32 node = word(rt, tree + 8u);
-    bool less = ctx.gpr[16] != 0u;
-    u32 last = tree + 4u;
-    while (node != 0u) {
-        const u32 node_secondary = word(rt, node + 0x14u);
-        if (key_secondary < node_secondary) less = true;
-        else if (node_secondary < key_secondary) less = false;
-        else less = key_string_less(rt, ctx, frame_base, key, node);
-        const u32 child = word(rt, node + (less ? 8u : 0xCu));
-        if (child == 0u) {
-            last = node;
-            break;
-        }
-        node = child;
-    }
-    u32 current = last;
-    bool insert;
-    if (!less) {
-        insert = node_below_key(rt, ctx, frame_base, last, key, key_secondary);
-    } else if (last == word(rt, tree + 0xCu)) {
-        insert = true;
-    } else {
-        current = call(rt, ctx, 0x08B5F174u, {last});
-        insert = node_below_key(rt, ctx, frame_base, current, key, key_secondary);
-    }
-    u32 result = current;
-    if (insert) {
-        result = call(rt, ctx, 0x08C34990u, {tree, 0u, last, key});
-        put_byte(rt, frame.at(0xCu), 1u);
-    } else {
-        put_byte(rt, frame.at(0xCu), 0u);
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = word(rt, frame.at(0xCu));
-}
 
 // ---------------------------------------------------------------------------------------------------
 // 0x088AC6DC (a0 = self, a1 = other, f0 ignored): 1 when the segment from self to other crosses the ring
@@ -1967,5 +1784,4 @@ void func_08B7B3C0(Runtime &rt, AllegrexContext &ctx) {
 #define NEW204(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_204::name, gt::ReturnKind::kind)
 NEW204(0x08B7B3C0u, func_08B7B3C0, Word);
 NEW204(0x088AC6DCu, func_088AC6DC, Word);
-NEW204(0x08C34ABCu, func_08C34ABC, DoubleWord);
 

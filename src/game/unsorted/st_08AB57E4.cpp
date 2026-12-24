@@ -40,38 +40,6 @@ void func_08AB57E4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
 }
 
-// (destination, -, mode, object): the twin of 0x08AB57E4 for the 0x24 field: mode 0 copies the text from the holder's
-// +0x24, mode 1 stores the object's virtual +0x3C into +0x24; any other mode returns 1.
-void func_08AB6414(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 mode = argument(ctx, 2);
-    const u32 object = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    if (mode == 0u) {
-        const u32 source = frame.at(4u);
-        const u32 text = frame.at(8u);
-        call(rt, ctx, 0x08AB61DCu, {source, argument(ctx, 1)});
-        const u32 held = word(rt, source);
-        if (held == 0u) call(rt, ctx, guest::null_object_check, {0x08CB4034u});
-        const u32 value = word(rt, held + 0x24u);
-        call(rt, ctx, guest::new_integer_object, {text, value});
-        if (destination != text) call(rt, ctx, guest::holder_reset, {destination, word(rt, text)});
-        call(rt, ctx, guest::holder_destroy, {text});
-        call(rt, ctx, guest::holder_destroy, {source});
-        return;
-    }
-    give(ctx, 1u);
-    if (mode != 1u) return;
-    call(rt, ctx, 0x08AB61DCu, {frame.at(0u), argument(ctx, 1)});
-    const u32 held = word(rt, frame.at(0u));
-    if (held == 0u) call(rt, ctx, guest::null_object_check, {0x08CB4034u});
-    const u32 inner = word(rt, object);
-    if (inner == 0u) call(rt, ctx, guest::null_object_check, {0x08CB3FF8u});
-    const u32 result = call_virtual(rt, ctx, inner, 0x3Cu, {inner});
-    put(rt, held + 0x24u, result);
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // (output): looks up the text 0x08AB61DC, builds a one-byte record from its character (0x08AB5EFC) and formats it into
 // `output` (0x08A6D2D4, copied via 0x08A5BAD8); the record's text is released at the end (v0 = that release's answer).
 void func_08AB6564(Runtime &rt, AllegrexContext &ctx) {
@@ -192,7 +160,6 @@ void func_08ABAFCC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AB57E4u, gt::game::st_08AB57E4::func_08AB57E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB6414u, gt::game::st_08AB57E4::func_08AB6414, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB6564u, gt::game::st_08AB57E4::func_08AB6564, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB85F0u, gt::game::st_08AB57E4::func_08AB85F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABA410u, gt::game::st_08AB57E4::func_08ABA410, gt::ReturnKind::Word);

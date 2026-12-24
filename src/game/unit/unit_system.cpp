@@ -168,27 +168,6 @@ void get_course_height_for_display(psprecomp::Runtime &rt, psprecomp::AllegrexCo
     return_value(ctx, value);
 }
 
-// MUnit::GetCourseLengthString (0x08A26940): (units, length, from) -> the length in the shown unit, rounded
-// (+0.5, truncated). `from` is the unit the length is given in (0 = km, 1 = mile): the shown unit is km when
-// the velocity unit is 0, miles otherwise; a length already in the shown unit is returned as it is.
-void get_course_length_for_display(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t length = ctx.gpr[5];
-    const std::uint32_t from = ctx.gpr[6];
-    const bool shown_in_km = units_of(rt, ctx).velocity() == 0u;
-    const auto as_float = static_cast<float>(static_cast<std::int32_t>(length));
-    float scaled;
-    if (shown_in_km) {
-        if (from == 0u) { ctx.gpr[2] = length; return; }
-        scaled = psp_mul(as_float, kKmPerMile);
-    } else {
-        if (from == 1u) { ctx.gpr[2] = length; return; }
-        scaled = psp_mul(as_float, kMphPerKmh);
-    }
-    scaled = scaled + kHalf;
-    ctx.gpr[5] = ctx.fpu_float_to_word(scaled, 1u);  // trunc.w.s
-    ctx.gpr[2] = ctx.gpr[5];
-}
-
 // --- Choosing units --------------------------------------------------------------------------------
 
 // set_unit_system(units, system): the set of units for a system number 0..13 (others behave as 0). The
@@ -340,7 +319,6 @@ UNIT_SYSTEM(0x08B48C30u, get_unit_of_power, Word);
 UNIT_SYSTEM(0x08B48F04u, get_power_for_display, Float);
 UNIT_SYSTEM(0x08B48F54u, get_torque_for_display, Float);
 UNIT_SYSTEM(0x08B491A8u, get_course_height_for_display, Float);
-UNIT_SYSTEM(0x08B491D0u, get_course_length_for_display, Word);
 // Verified for system 1 only: the routes never select another, so rows 0 and 2..13, the default and the >= 14 branch were
 // never run by the gate (rows were extracted from the original's jump-table stores, not compared).
 UNIT_SYSTEM(0x08B49238u, set_unit_system, Void);

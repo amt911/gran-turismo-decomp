@@ -6,17 +6,13 @@
 08AB7754	sceImposeSetLanguageMode answered by the gate
 08ACDEF0	movie open: file read over a fake mount list, every sceMpeg / scePsmf call answered by the gate (17 a case)
 08AEAD38	sound start-up: sceAudio, semaphore and thread calls answered by the gate
-08AEC8C0	decoder records: sceAtracReinit and refused thread starts answered by the gate
 08AED0AC	decoder thread loop: sceAtrac3plus calls answered; the cases end it by a copy that lands on its own running flag
 08AEE144	event queue start-up: the refused thread start answered by the gate
 08B122C4	directory walk: sceIoDopen / Dread / Dclose answered by the gate, so the walk sees an empty directory
 08B13388	file reads answered by the gate
-08B14188	scesupPreAcc and file calls answered by the gate; argument counts read from its own asm
 08B14A18	file read answered by the gate
 08B2E620	thread entry, attached threads only: the detached exit never returns and is not compared
 08B33D3C	sceIoRead answered by the gate
-08B4665C	sceNetAdhocPtpRecv answered by the gate
-08A2BDF0	module loads answered by the gate
 088E2F80	scene destructor: the sceKernelDelayThread while the job queue drains answered by the gate
 088E379C	deleting destructor of the same scene: as 088E2F80
 089ABDCC	sceKernelSleepThread (NID 0x9ACE131E) answered by the gate in every compared case
@@ -26,7 +22,6 @@
 08813284	scene load: sceKernelSleepThread (the wait for its worker) answered by the gate in every compared case
 088D81C4	sceKernelSleepThread answered by the gate in every compared case
 089B14F0	sceKernelSleepThread and sceKernelDelayThread answered by the gate in every compared case
-08C773A4	stream write: sceIoWrite answered by the gate in every compared case
 08AEEB08	computed inputs; a blocking import answered by the gate
 08B90E48	computed inputs; a blocking import answered by the gate
 08B91AE8	computed inputs; a blocking import answered by the gate

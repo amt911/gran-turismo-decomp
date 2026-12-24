@@ -30,22 +30,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same, keeping the callee's v0 / v1 / f0 in the context (a 64-bit result pair, a float result, or a caller-saved v1
-// a following call reads).
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {},
-                        std::initializer_list<float> floats = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// `lw v1, 0(object); lw v0, offset(v1); jalr v0`: v1 holds the table and v0 the slot's address when the callee starts.
-GuestResult call_slot(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    return call_result(rt, ctx, word(rt, table + offset), arguments, {});
-}
 u32 load16(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
@@ -105,43 +89,6 @@ void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, s
 // f13 = floats): the element is a3 - (int)trunc(float(head+8)) + 1, then two scaled float pairs of it are forwarded to
 // 0x089DAEA0 after the first four floats go to 0x089DB078. v0 = the head pointer; f0 = element[8] * head[0].
 
-// 0x08B62934 (a0..a3, t0..t3 = eight values): when a0[4] equals a3[4], t0 goes to t3[0], a2 to t3[4], and t3[0xC] takes 6 when
-// t2 == t0 + a1, else 1 (an a1 of -2 stores 1 as well); a1 < 0 stores nothing else. When they differ and t0 equals t2, t1[4] is
-// compared with a0[4] and, equal, a2 goes to t3[8]. Anything else calls the virtual at +0x1C of the object in a0[8]. v0 = 0 or
-// that virtual's result.
-void func_08B62934(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    const u32 sixth = ctx.gpr[10];
-    const u32 record = ctx.gpr[11];
-    if (word(rt, self + 4u) == word(rt, third + 4u)) {
-        const u32 category = sixth == fourth + first ? 6u : 1u;
-        put(rt, record + 4u, second);
-        put(rt, record + 0u, fourth);
-        if (static_cast<s32>(first) >= 0) {
-            put(rt, record + 0xCu, category);
-        } else if (first == 0xFFFFFFFEu) {
-            put(rt, record + 0xCu, 1u);
-        }
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (fourth == sixth) {
-        if (word(rt, fifth + 4u) == word(rt, self + 4u)) {
-            put(rt, record + 8u, second);
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    const u32 holder = word(rt, self + 8u);
-    ctx.gpr[2] = call_slot(rt, ctx, holder, 0x1Cu, {holder}).v0;
-}
-
 // 0x0883B600 (a0 unused, a1 = a count, a2 = a pointer to an object pointer): with a positive count and a non-null object, the
 // object's virtual at +0xC fills sp+4, 0x08B855E0(sp+8, sp+4) coerces it, and the 0x08D74FD0 sentinel at sp+8 decides whether
 // 0x08B60804 / 0x08B8542C release it. Either way 0x0892EE54(sentinel or 0) runs; the tail of the function releases sp+8 the
@@ -198,5 +145,4 @@ void func_0886A464(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW951(address, name) GT_DECOMP(address, gt::game::new_batch_main_951::name, gt::ReturnKind::Word)
-NEW951(0x08B62934u, func_08B62934);
 NEW951(0x0886A464u, func_0886A464);

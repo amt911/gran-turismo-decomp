@@ -26,6 +26,32 @@ static void init_static_holder_301(Runtime &rt, AllegrexContext &ctx, u32 guard,
 
 } // namespace
 
+// Under the lock of `self`: passes `value` to 0x0886978C for the member at +0x30.
+void func_0880BA98(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 value = argument(ctx, 1);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, guest::heap_lock, {self});
+        call(rt, ctx, 0x0886978Cu, {self + 0x30u, value});
+    }
+    tail_call(ctx, guest::heap_unlock, {self});
+}
+
+// Under the lock of `self`: calls 0x08869B28 on the member at +0x30 with the words at the two slots and the float angle.
+void func_0880BB94(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 first_slot = argument(ctx, 1);
+    const u32 second_slot = argument(ctx, 2);
+    const float angle = float_argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x20u);
+        call(rt, ctx, guest::heap_lock, {self});
+        call(rt, ctx, 0x08869B28u, {self + 0x30u, word(rt, first_slot), word(rt, second_slot)}, {angle});
+    }
+    tail_call(ctx, guest::heap_unlock, {self});
+}
+
 // Looks up `text` (a leading '/' skipped) from the object at self+4, copies the found data to `out`, at most `limit`
 // bytes when `limit` is not negative, and returns the number of bytes copied.
 void func_0880D054(Runtime &rt, AllegrexContext &ctx) {
@@ -192,6 +218,8 @@ void func_0881829C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0880BA98
 } // namespace gt::game
 
+GT_DECOMP(0x0880BA98u, gt::game::st_0880BA98::func_0880BA98, gt::ReturnKind::Word);
+GT_DECOMP(0x0880BB94u, gt::game::st_0880BA98::func_0880BB94, gt::ReturnKind::Word);
 GT_DECOMP(0x0880D054u, gt::game::st_0880BA98::func_0880D054, gt::ReturnKind::Word);
 GT_DECOMP(0x0880F1F4u, gt::game::st_0880BA98::func_0880F1F4, gt::ReturnKind::Word);
 GT_DECOMP(0x0880F5C8u, gt::game::st_0880BA98::func_0880F5C8, gt::ReturnKind::Word);

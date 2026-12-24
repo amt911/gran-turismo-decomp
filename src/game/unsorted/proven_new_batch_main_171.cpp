@@ -76,6 +76,8 @@ void func_08892084(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_set(rt, ctx, 0x08891F04u, {word(rt, ctx.gpr[4])});
 }
+// --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
+
 // 0x08ACBBF4 (a0 = pointer to the object): 0x08ACBBA8(*a0); v0 = its result.
 // 0x08ACC624 (a0 = pointer to the object): 0x08ACC5DC(*a0); v0 = its result.
 // 0x08860FD8 (a0 = pointer to the object, a1 = index): 0x08860C80(*a0, a1, a2, -1); v0 = its result.
@@ -84,8 +86,6 @@ void func_08860FD8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[7] = 0xFFFFFFFFu;  // a3 = -1, set before the jal
     call_set(rt, ctx, 0x08860C80u, {word(rt, ctx.gpr[4]), ctx.gpr[5], ctx.gpr[6], 0xFFFFFFFFu});
 }
-
-// --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
 
 // 0x08B14708: 0x08B144F0(a0) with the caller's own a0; v0 = its result.
 // 0x08930844: 0x089306DC(1, 0); v0 = its result.

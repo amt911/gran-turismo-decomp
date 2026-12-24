@@ -177,48 +177,6 @@ void func_08C48120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 
-// func_08BD3F30(this, a1, a2, -, t0 (five words), t1): this[0] = 0x08CC54E0, this[4] = a1, bytes this[0x24] = a2 and this[0x25] = 0, then the five words of *t0 go to +0xC..+0x1C, t1 to +0x20, the
-// word at +0x24 (with the bytes just stored) gets bit 16 set and bit 17 cleared, +0x28 = 0. v0 = 0x10000.
-// Branches the routes do not take: none (a straight line).
-void func_08BD3F30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], flag = ctx.gpr[6], source = ctx.gpr[8], extra = ctx.gpr[9];
-    put(rt, self, 0x08CC54E0u);
-    put(rt, self + 4u, a1);
-    const std::uint32_t w4 = word(rt, source + 0x10u), w0 = word(rt, source), w1 = word(rt, source + 4u), w2 = word(rt, source + 8u), w3 = word(rt, source + 0xCu);
-    rt.memory().store8(self + 0x24u, static_cast<std::uint8_t>(flag));
-    rt.memory().store8(self + 0x25u, 0u);
-    std::uint32_t bits = word(rt, self + 0x24u);
-    put(rt, self + 0xCu, w0);
-    bits = (bits | 0x10000u) & ~0x20000u;
-    put(rt, self + 0x10u, w1);
-    put(rt, self + 0x14u, w2);
-    put(rt, self + 0x18u, w3);
-    put(rt, self + 0x1Cu, w4);
-    put(rt, self + 0x20u, extra);
-    put(rt, self + 0x24u, bits);
-    put(rt, self + 0x28u, 0u);
-    ctx.gpr[2] = 0x10000u;
-}
-
-// func_08BD3650(this, a1, a2, -, t0, t1): the same shape with two words: this[0] = 0x08CC54A8, bytes this[0x14] = a2 and this[0x15] = 0, the word +0x14 gets bit 16 set and bit 17 cleared, this[4] = a1,
-// +0xC = t0, +0x10 = t1, +0x18 = 0. v0 = 0x08CC54A8.
-// Branches the routes do not take: none (a straight line).
-void func_08BD3650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], flag = ctx.gpr[6], first = ctx.gpr[8], second = ctx.gpr[9];
-    rt.memory().store8(self + 0x14u, static_cast<std::uint8_t>(flag));
-    rt.memory().store8(self + 0x15u, 0u);
-    std::uint32_t bits = word(rt, self + 0x14u);
-    put(rt, self, 0x08CC54A8u);
-    bits = (bits | 0x10000u) & ~0x20000u;
-    put(rt, self + 4u, a1);
-    put(rt, self + 0xCu, first);
-    put(rt, self + 0x10u, second);
-    put(rt, self + 0x14u, bits);
-    put(rt, self + 0x18u, 0u);
-    ctx.gpr[2] = 0x08CC54A8u;
-    ctx.gpr[6] = bits;
-}
-
 // func_08B9B6E0(out, source): the three words that *source points at are copied to out[0], out[4], out[8] (the pointer is read again before each word). v0 = *source.
 // Branches the routes do not take: none (a straight line).
 void func_08B9B6E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -234,50 +192,6 @@ void func_08B9B6E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = fbits(last);
 }
 
-// func_08B3A410(out, range, step): a range {start = range[0], length = range[4]} is aligned to multiples of step: a step below 2 copies it; otherwise out[0] = start rounded up to a multiple of step and out[4]
-// = what is left of the length after the rounding (0 when the rounding passes the end), rounded down to a multiple of step. v0 = out.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a step below 2 (the copy of the range) and a length shorter than the rounding (`movn`: left = 0); the compared ranges all have a step of 2 or more and room after the rounding.
-void func_08B3A410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], range = ctx.gpr[5], step = ctx.gpr[6];
-    if (step < 2u) {
-        const std::uint32_t length = word(rt, range + 4u), start = word(rt, range);
-        ctx.gpr[2] = length;
-        ctx.gpr[3] = start;
-        put(rt, out + 4u, length);
-        put(rt, out, start);
-    } else {
-        const std::uint32_t start = word(rt, range), length = word(rt, range + 4u);
-        const std::uint32_t aligned = step * ((step + start - 1u) / step);
-        const std::uint32_t skipped = aligned - start;
-        std::uint32_t left = length - skipped;
-        if (length < skipped) left = 0u;
-        put(rt, out, aligned);
-        left = step * (left / step);
-        put(rt, out + 4u, left);
-        ctx.gpr[2] = left;
-        ctx.gpr[3] = aligned;
-    }
-    ctx.gpr[7] = out;
-    ctx.gpr[2] = out;
-}
-
-// func_08BD2CB8(this, delta): v0 = *this; a non-zero value gets delta added and stored back and func_088FBACC(the new value) runs as a tail call; zero leaves with v0 = 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): *this == 0 (the `beqz` to 08BD2CD4: v0 = 0, no store, no tail call).
-void func_08BD2CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t value = word(rt, self);
-    const std::uint32_t updated = value + ctx.gpr[5];
-    ctx.gpr[2] = value;
-    ctx.gpr[3] = updated;
-    ctx.gpr[6] = self;
-    if (value == 0u) {
-        ctx.gpr[4] = updated;
-        return;
-    }
-    put(rt, self, updated);
-    tail_call(ctx, 0x088FBACCu, {updated});
-}
-
 // func_08B52D70(a0, a1, a2): a tail call of func_08B54F24(0x08D695C8, a0, a1, a2); v0 / v1 stay a0 / a1.
 // Branches the routes do not take: none (a straight line).
 void func_08B52D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -288,72 +202,7 @@ void func_08B52D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B54F24u, {0x08D695C8u, a0, a1, a2});
 }
 
-// func_08936268(this): v0 = 0; when the signed byte this[0x10] is not -1, a tail call of func_08936238(this, that byte). (Sibling of func_08935F64, batch 64: here a2 holds the byte as well.)
-// Branches the routes do not take: the byte -1 (v0 = 0, no tail call).
-void func_08936268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t value = static_cast<std::uint32_t>(static_cast<std::int32_t>(byte_at(rt, self + 0x10u)));
-    ctx.gpr[6] = value;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[2] = 0u;
-    if (value == 0xFFFFFFFFu) return;
-    tail_call(ctx, 0x08936238u, {self, value});
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-
-// func_08C40554(this, source, count): func_08C402FC(this, source, count) first; then, when source[0] (the element array) is not 0 and count is not 0, count elements of 32 bytes are built in place: func_08AF7684(array +
-// i * 32, this) for i in 0..count-1 (the array pointer is read again each round). v0 = source[0] (a null array or an empty count) or the last element call's v0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): source[0] == 0 (the `j` to 08C405C0 with v0 = 0), count == 0 (leaves with v0 = source[0]) and more than one element: every compared call has count 1, so the loop runs one round and the `bnel` back to 08C40590 (with the array pointer read again) never loops.
-void func_08C40554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[5], count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_keep(rt, ctx, 0x08C402FCu, {self, source, count});
-    ctx.gpr[2] = word(rt, source);
-    if (ctx.gpr[2] == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (count == 0u) return;
-    std::uint32_t index = 0u;
-    do {
-        ctx.gpr[4] = ctx.gpr[2] + (index << 5);
-        ++index;
-        ctx.gpr[5] = self;
-        (void)call_keep(rt, ctx, 0x08AF7684u, {ctx.gpr[4], self});
-        if (count == index) break;
-        ctx.gpr[2] = word(rt, source);
-    } while (true);
-}
-
-// func_08BF933C(this, begin, end): this[0] = (end - begin) >> 3 (the number of 8-byte items), this[4] = 0, this[8] = 0; func_08BF9270(count, 0) answers a pair (v0, v1) that is stored as this[4] and this[8]
-// (v0 = this[8], v1 = this[4]); when v1 > 0 the tail call func_08BF930C(v0, v1, begin, this) copies the items; otherwise it leaves with v0 / v1 of the first call.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): v1 <= 0 (the `blez` to 08BF93B4: returns v0 / v1 of func_08BF9270 without the tail call); every compared call has v1 > 0.
-void func_08BF933C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], begin = ctx.gpr[5];
-    const std::uint32_t count = static_cast<std::uint32_t>(signed_of(ctx.gpr[6] - begin) >> 3);
-    std::uint32_t first, second;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        ctx.gpr[6] = count;
-        ctx.gpr[4] = count;
-        ctx.gpr[5] = 0u;
-        put(rt, self, count);
-        put(rt, self + 4u, 0u);
-        put(rt, self + 8u, 0u);
-        const GuestResult result = call_keep(rt, ctx, 0x08BF9270u, {count, 0u}, {});
-        first = result.v0;
-        second = result.v1;
-        put(rt, self + 4u, second);
-        put(rt, self + 8u, first);
-        ctx.gpr[4] = first;
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = begin;
-        ctx.gpr[7] = self;
-        if (signed_of(second) <= 0) return;
-    }
-    tail_call(ctx, 0x08BF930Cu, {first, second, begin, self});
-}
 
 // func_088744FC(this) and func_08884420(this): the same shape: func_0887E1E0(this), this[0] = the vtable; a block (func_08B62344(SIZE)) is initialised by func_08874338 / func_08884314 and stored at this[0xC]; a
 // function-local static (guard byte, object) is built on first use: when the guard byte is 0 and func_08B6441C(guard) lets this caller build it, the static gets its vtable and func_08B64494(guard) releases
@@ -405,21 +254,6 @@ void func_08884420(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088824F8u, {self, 0u});
 }
 
-// func_08AD07B8(this): func_08B0CC04(this + 0x248), this[0x360] = 0, this[0x364] = 0, then a tail call of func_08B1A5B4(this + 0x368).
-// Branches the routes do not take: none (a straight line).
-void func_08AD07B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = self + 0x248u;
-        (void)call_keep(rt, ctx, 0x08B0CC04u, {self + 0x248u});
-        ctx.gpr[4] = self + 0x368u;
-        put(rt, self + 0x360u, 0u);
-        put(rt, self + 0x364u, 0u);
-    }
-    tail_call(ctx, 0x08B1A5B4u, {self + 0x368u});
-}
-
 // func_0886FC04(this): func_0887E1E0(this), this[0] = 0x08CBF868, this[0x10] = 0, this[0xC] = 0. v0 = 0x08CBF868.
 // Branches the routes do not take: none (a straight line).
 void func_0886FC04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -430,22 +264,6 @@ void func_0886FC04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x10u, 0u);
     put(rt, self + 0xCu, 0u);
     ctx.gpr[2] = 0x08CBF868u;
-}
-
-// func_088A3FF0(this): this[0x2FC] = func_088A6164(this + 8); func_088A60E8(this + 8, this + 0x1E8, 0x80) fills the buffer; this[0x30] = this + 8. v0 = the second call's.
-// Branches the routes do not take: none (a straight line).
-void func_088A3FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t inner = self + 8u;
-    ctx.gpr[4] = inner;
-    const std::uint32_t handle = call_keep(rt, ctx, 0x088A6164u, {inner});
-    ctx.gpr[4] = inner;
-    put(rt, self + 0x2FCu, handle);
-    ctx.gpr[5] = self + 0x1E8u;
-    ctx.gpr[6] = 0x80u;
-    (void)call_keep(rt, ctx, 0x088A60E8u, {inner, self + 0x1E8u, 0x80u});
-    put(rt, self + 0x30u, inner);
 }
 
 // func_08B7E518(a0, a1, a2): a tail call of func_08B7E564(func_08B796C4(a0, a1, a2), a0, a1, a2).
@@ -480,27 +298,6 @@ void func_08BD96E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08BBEA18u, {target, self});
 }
 
-// func_08C46DDC(this, at): the 16-bit item at `at` is removed from the array whose end is this[4]: the items after it (this[4] - (at + 2) bytes) are moved down by func_08B79BAC(at, at + 2, bytes) unless
-// `at + 2` is the end; this[4] -= 2. v0 = at.
-// Branches the routes do not take: none that the compared cases skip (the `beq` took both ways).
-void func_08C46DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], at = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t next = at + 2u;
-    std::uint32_t end = word(rt, self + 4u);
-    ctx.gpr[2] = next;
-    ctx.gpr[3] = end;
-    ctx.gpr[4] = at;
-    ctx.gpr[5] = next;
-    ctx.gpr[6] = end - next;
-    if (next != end) {
-        (void)call_keep(rt, ctx, 0x08B79BACu, {at, next, end - next});
-        end = word(rt, self + 4u);
-    }
-    put(rt, self + 4u, end - 2u);
-    ctx.gpr[2] = at;
-}
-
 // func_08C40C90(tree, index, key) and func_08C40B9C(tree, index, key): the key is kept on the stack; end = tree + index * 8; for a non-null tree, found = LOOKUP(tree, end, &key) (func_08C40C04 / func_08C40B10);
 // a result other than `end` whose first word passes func_08B35FD8(found[0], key) == 0 is the answer, else 0 (a null tree answers 0 too).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null tree (the `beqz` to 08C40CDC / 08C40BE8), a lookup that answers `end` (the `beq`) and func_08B35FD8 answering non-zero (the final `beqz`): every compared call finds the entry (answer = the entry).
@@ -528,156 +325,6 @@ void func_08C40C90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lo
 void func_08C40B9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lookup_in_tree(rt, ctx, 0x08C40B10u); }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-
-// func_08C4C9DC(this): func_08B2B6A4(this), this[0] = 0x08CD7EB0 and a tail call of func_08C4C964(this). (The code after its `j` belongs to other functions.)
-// Branches the routes do not take: none (a straight line).
-void func_08C4C9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_keep(rt, ctx, 0x08B2B6A4u, {self});
-        ctx.gpr[2] = 0x08CD7EB0u;
-        put(rt, self, 0x08CD7EB0u);
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08C4C964u, {self});
-}
-
-// func_08B2A594(this, limit, source, length, extra): answers 0 at once when limit < length + 8 (unsigned); otherwise func_08B79A88(this + 8, source, length) runs and then func_08B2A438(this, length, extra, 0)
-// with f12 = 0x3EA770CA and f13 = 0x3F5BC524; v0 = 1.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): limit < length + 8 (the `bnez` to 08B2A608: v0 = 0 without any call); every compared call takes the copy.
-void func_08B2A594(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], limit = ctx.gpr[5], source = ctx.gpr[6], length = ctx.gpr[7], extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    const bool too_small = limit < length + 8u;
-    ctx.gpr[2] = too_small ? 1u : 0u;
-    ctx.gpr[5] = source;
-    ctx.gpr[6] = length;
-    ctx.gpr[4] = self + 8u;
-    ctx.gpr[3] = 0u;
-    if (too_small) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    (void)call_keep(rt, ctx, 0x08B79A88u, {self + 8u, source, length});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = length;
-    ctx.gpr[6] = extra;
-    ctx.fpr[12] = fbits(0x3EA770CAu);
-    ctx.fpr[13] = fbits(0x3F5BC524u);
-    ctx.gpr[7] = 0u;
-    (void)call_keep(rt, ctx, 0x08B2A438u, {self, length, extra, 0u}, {fbits(0x3EA770CAu), fbits(0x3F5BC524u)});
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
-// func_08B93F38(this, force_left, parent, key): a tree node insertion: a 24-byte node (func_08B35DA0) takes the key (+0x10 = *key, byte +0x14 = key byte 4) and func_08B5F2B8(left, node, parent, this + 4)
-// links it; this[0x14] counts one more. `left` is 1 when force_left is non-zero, the parent is the header (this + 4), or *key < parent[0x10] (signed), else 0. v0 = the node.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): force_left != 0 (the `bnez` to 08B93F8C), the comparison `*key < parent[0x10]` (the parent is always the header, so `beq a2, s1` takes the left flag), and a failed allocation (slot == 0 is impossible here: node + 0x10).
-void func_08B93F38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], force_left = ctx.gpr[5], parent = ctx.gpr[6], key = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t header = self + 4u;
-    std::uint32_t left;
-    ctx.gpr[4] = 0x18u;
-    if (force_left != 0u) {
-        left = 1u;
-    } else if (parent == header) {
-        left = 1u;
-    } else {
-        const std::uint32_t mine = word(rt, key), theirs = word(rt, parent + 0x10u);
-        ctx.gpr[2] = signed_of(mine) < signed_of(theirs) ? 1u : 0u;
-        ctx.gpr[3] = theirs;
-        left = ctx.gpr[2] != 0u ? 1u : 0u;
-    }
-    const std::uint32_t node = call_keep(rt, ctx, 0x08B35DA0u, {0x18u});
-    const std::uint32_t slot = node + 0x10u;
-    ctx.gpr[8] = slot;
-    if (slot != 0u) {
-        const std::uint32_t tag = byte_u(rt, key + 4u);
-        const std::uint32_t value = word(rt, key);
-        ctx.gpr[3] = tag;
-        ctx.gpr[2] = value;
-        put(rt, node + 0x10u, value);
-        rt.memory().store8(slot + 4u, static_cast<std::uint8_t>(tag));
-    }
-    ctx.gpr[4] = left;
-    ctx.gpr[5] = node;
-    ctx.gpr[6] = parent;
-    ctx.gpr[7] = header;
-    (void)call_keep(rt, ctx, 0x08B5F2B8u, {left, node, parent, header});
-    const std::uint32_t count = word(rt, self + 0x14u);
-    ctx.gpr[3] = count + 1u;
-    ctx.gpr[2] = node;
-    put(rt, self + 0x14u, count + 1u);
-}
-
-// func_08AD97D8(index): the object at 0x08D405D0 has a current index at +0x14: for index < 3, v0 = the old one, and a different index is stored (before func_08AE2160(index) runs, as the delay slot of the call
-// does); for larger indexes an error is logged by func_08AD83B8(the word at 0x08CDFB40, 0x08C9085C, 0x43C, 0x08C90A18, index) when bit 0 of the word at 0x08CDFB3C is set. v0 = -1 in that case.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an index of 3 or more (the `beqz v1` to 08AD981C: the error log by func_08AD83B8 when bit 0 of the word at 0x08CDFB3C is set, else v0 = -1); every compared call has an index below 3.
-void func_08AD97D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t state = 0x08D405D0u;
-    const std::uint32_t index = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[5] = state;
-    const std::uint32_t previous = word(rt, state + 0x14u);
-    if (index < 3u) {
-        ctx.gpr[3] = 1u;
-        if (previous != index) {
-            put(rt, state + 0x14u, index);
-            (void)call_keep(rt, ctx, 0x08AE2160u, {index, state});
-        }
-        ctx.gpr[2] = previous;
-        return;
-    }
-    const std::uint32_t flags = word(rt, 0x08CDFB3Cu);
-    ctx.gpr[3] = flags & 1u;
-    ctx.gpr[5] = 0x08C9085Cu;
-    ctx.gpr[7] = 0x08C90A18u;
-    ctx.gpr[8] = index;
-    ctx.gpr[6] = 0x43Cu;
-    if ((flags & 1u) != 0u) {
-        ctx.gpr[2] = 0x08CE0000u;
-        (void)call_keep(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C9085Cu, 0x43Cu, 0x08C90A18u, index});
-    }
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
-// func_08BB3AE4(this, at, value): this = {begin +0, end +4, capacity +8} of 4-byte items. When the array is full (end == capacity) or `at` is not the end, func_08BB35FC(this, at, value) inserts; otherwise the
-// word *value is stored at the end (when the end is not null) and the end moves on by 4. v0 = begin (re-read after the call) + ((at - begin) >> 2) * 4.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the append in place (`end != capacity` and `end == at`: 08BB3B28 stores *value at the end, with the null-end case): the array is full in every compared call, so func_08BB35FC always runs.
-void func_08BB3AE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], at = ctx.gpr[5], value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    std::uint32_t begin = word(rt, self);
-    std::uint32_t end = word(rt, self + 4u);
-    const std::uint32_t capacity = word(rt, self + 8u);
-    const std::uint32_t index = static_cast<std::uint32_t>(signed_of(at - begin) >> 2);
-    ctx.gpr[7] = end;
-    ctx.gpr[3] = capacity;
-    ctx.gpr[9] = begin;
-    if (end == capacity || end != at) {
-        (void)call_keep(rt, ctx, 0x08BB35FCu, {self, at, value, end});
-        begin = word(rt, self);
-        ctx.gpr[9] = begin;
-    } else {
-        std::uint32_t next = end + 4u;
-        ctx.gpr[2] = next;
-        if (end != 0u) {
-            const std::uint32_t item = word(rt, value);
-            ctx.gpr[2] = item;
-            put(rt, end, item);
-            end = word(rt, self + 4u);
-            begin = word(rt, self);
-            ctx.gpr[7] = end;
-            ctx.gpr[9] = begin;
-            next = end + 4u;
-            ctx.gpr[2] = next;
-        }
-        put(rt, self + 4u, next);
-    }
-    ctx.gpr[2] = begin + (index << 2);
-}
 
 // func_08A03B64(this): func_08A76ACC(this), this[0] = 0x08CBBE10, the floats this[0x20], this[0x24], this[0x28], this[0x2C] = 1.0f and this[0x30] = -1. v0 = -1.
 // Branches the routes do not take: none (a straight line).
@@ -733,80 +380,7 @@ void lookup_then_apply(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 void func_088A6508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lookup_then_apply(rt, ctx, 0x1Au); }
 void func_088A6494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lookup_then_apply(rt, ctx, 0x19u); }
 
-// func_088D88A8(a0, a1, a2, a3, t0, -, t2): func_088D876C(a0, a1, a2, a3), func_088D8074(a0, t2, a2, a3), then a tail call of func_088D80C0(a0, t0).
-// Branches the routes do not take: none (a straight line).
-void func_088D88A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a0 = ctx.gpr[4], a2 = ctx.gpr[6], a3 = ctx.gpr[7], t0 = ctx.gpr[8], t2 = ctx.gpr[10];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        (void)call_keep(rt, ctx, 0x088D876Cu, {a0});
-        ctx.gpr[4] = a0;
-        ctx.gpr[5] = t2;
-        ctx.gpr[6] = a2;
-        ctx.gpr[7] = a3;
-        (void)call_keep(rt, ctx, 0x088D8074u, {a0, t2, a2, a3});
-        ctx.gpr[4] = a0;
-        ctx.gpr[5] = t0;
-    }
-    tail_call(ctx, 0x088D80C0u, {a0, t0});
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-
-// func_08B8A9E0(begin, end): for each 24-byte record from begin to end: func_08B8A644(record[8], record[0xC], &frame) runs, then the buffer record[8] (when it is not null) is freed by func_08A5BC54(record[8], size
-// rounded down to an even number, 4), size being record[0x10] - record[8]. v0 = the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a record whose buffer (record[8]) is null (the `beqz v0` back to 08B8A9FC without the free call).
-void func_08B8A9E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t record = ctx.gpr[4];
-    const std::uint32_t end = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    while (record != end) {
-        const std::uint32_t buffer = word(rt, record + 8u), second = word(rt, record + 0xCu);
-        ctx.gpr[4] = buffer;
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = frame.at(0u);
-        (void)call_keep(rt, ctx, 0x08B8A644u, {buffer, second, frame.at(0u)});
-        const std::uint32_t again = word(rt, record + 8u);
-        std::uint32_t size = word(rt, record + 0x10u);
-        record += 0x18u;
-        ctx.gpr[6] = 4u;
-        size = static_cast<std::uint32_t>(signed_of(size - again) >> 1);
-        ctx.gpr[4] = again;
-        ctx.gpr[2] = again;
-        ctx.gpr[5] = size << 1;
-        if (again == 0u) continue;
-        (void)call_keep(rt, ctx, 0x08A5BC54u, {again, size << 1, 4u});
-    }
-}
-
-// func_08C203C8(this, a1, a2): three temporaries on the stack: func_08A76ABC(tmp0, a2), func_08BF7C60(tmp1, tmp0), func_08A758BC(tmp2, a1, this, tmp1), func_08A7C5C8(this, tmp2), and the destructors
-// func_08A5B9EC(tmp2), func_08A5B9EC(tmp1), func_08A5B9EC(tmp0). v0 = the last call's.
-// Branches the routes do not take: none (a straight line).
-void func_08C203C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t tmp0 = frame.at(0u), tmp1 = frame.at(4u), tmp2 = frame.at(8u);
-    ctx.gpr[4] = tmp0;
-    ctx.gpr[5] = a2;
-    (void)call_keep(rt, ctx, 0x08A76ABCu, {tmp0, a2});
-    ctx.gpr[4] = tmp1;
-    ctx.gpr[5] = tmp0;
-    (void)call_keep(rt, ctx, 0x08BF7C60u, {tmp1, tmp0});
-    ctx.gpr[6] = self;
-    ctx.gpr[7] = tmp1;
-    ctx.gpr[5] = a1;
-    ctx.gpr[4] = tmp2;
-    (void)call_keep(rt, ctx, 0x08A758BCu, {tmp2, a1, self, tmp1});
-    ctx.gpr[5] = tmp2;
-    ctx.gpr[4] = self;
-    (void)call_keep(rt, ctx, 0x08A7C5C8u, {self, tmp2});
-    ctx.gpr[4] = tmp2;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {tmp2});
-    ctx.gpr[4] = tmp1;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {tmp1});
-    ctx.gpr[4] = tmp0;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {tmp0});
-}
 
 // func_08B7DCA4(a0, a1): a tail call of func_08B7DCE4(a0, a1, func_08B796C4() + 0x5C, 1). (The code after its `j` is another entry point of the same blob.)
 // Branches the routes do not take: none (a straight line).
@@ -818,105 +392,6 @@ void func_08B7DCA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         reentrant = call_keep(rt, ctx, 0x08B796C4u, {a0, a1});
     }
     tail_call(ctx, 0x08B7DCE4u, {a0, a1, reentrant + 0x5Cu, 1u});
-}
-
-// func_08A62D08(this, value): a 12-byte node (func_08A5BC20(0xC, 4)) = { +0 = 0x08CD3660, +4 = value, +8 = this[0x3C][0x1C] } is appended to the pointer array at this + 0x24 {begin +0, end +4, capacity
-// +8}: a full array grows through func_08C22ED8(array, end, &node), otherwise the node pointer is stored at the end (when it is not null) and the end moves on by 4; then func_08A615D4(this, 3).
-// v0 = the number of entries before the append.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a full array (the `beq a3, v1` to 08A62D98: func_08C22ED8 grows it) and a null end pointer (`beql a3, zero`); every compared call stores at a non-null end below the capacity.
-void func_08A62D08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t owner = word(rt, self + 0x3Cu);
-    ctx.gpr[2] = owner;
-    ctx.gpr[5] = 4u;
-    ctx.gpr[4] = 0xCu;
-    const std::uint32_t shared = word(rt, owner + 0x1Cu);
-    const std::uint32_t node = call_keep(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
-    put(rt, node + 4u, value);
-    const std::uint32_t array = self + 0x24u;
-    put(rt, node, 0x08CD3660u);
-    put(rt, node + 8u, shared);
-    std::uint32_t end = word(rt, array + 4u);
-    const std::uint32_t begin = word(rt, self + 0x24u), capacity = word(rt, array + 8u);
-    const std::uint32_t count = static_cast<std::uint32_t>(signed_of(end - begin) >> 2);
-    put(rt, frame.at(0u), node);
-    ctx.gpr[4] = array;
-    ctx.gpr[5] = end;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = end;
-    ctx.gpr[8] = array;
-    ctx.gpr[9] = node;
-    if (end == capacity) {
-        (void)call_keep(rt, ctx, 0x08C22ED8u, {array, end, frame.at(0u)});
-    } else {
-        if (end != 0u) {
-            put(rt, end, node);
-            end = word(rt, array + 4u);
-        }
-        put(rt, array + 4u, end + 4u);
-    }
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 3u;
-    (void)call_keep(rt, ctx, 0x08A615D4u, {self, 3u});
-    ctx.gpr[2] = count;
-}
-
-// func_08ADDE30(this): sets up a pool at 0x08D40674: memset(pool, 0, 0x2BC); func_08AD8960(this, 0x08C9100C, &count, 0x20) answers the number of blocks; pool[0x2C] = pool[0x30] = 0x1000 and 32 slots
-// (+0x34, +0x38 = 0x1000, +0x134 = 0, +0x138 = count - 1, 8 bytes apart); pool[0x28] = count; a buffer func_08AD84B4(count << 8, 1) goes to pool[0x24]; without one the answer is 0; otherwise two list heads
-// (pool + 4 and pool + 0x14) are made empty and func_08AD8C18(pool + 0x14, buffer, count, 0x100) fills the free list, pool[0] = 1 and the answer is 1.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08AD84B4 answering 0 (the `beqz` to 08ADDF20: v0 = 0 before the two list heads and func_08AD8C18); every compared call gets a buffer.
-void func_08ADDE30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t pool = 0x08D40674u;
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0x2BCu;
-    (void)call_keep(rt, ctx, 0x08B36018u, {pool, 0u, 0x2BCu});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0x08C9100Cu;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = 0x20u;
-    (void)call_keep(rt, ctx, 0x08AD8960u, {self, 0x08C9100Cu, frame.at(0u), 0x20u});
-    const std::uint32_t count = word(rt, frame.at(0u));
-    put(rt, pool + 0x30u, 0x1000u);
-    put(rt, pool + 0x2Cu, 0x1000u);
-    for (std::uint32_t slot = 0; slot < 32u; ++slot) {
-        put(rt, pool + slot * 8u + 0x34u, 0x1000u);
-        put(rt, pool + slot * 8u + 0x38u, 0x1000u);
-        put(rt, pool + slot * 8u + 0x134u, 0u);
-        put(rt, pool + slot * 8u + 0x138u, count - 1u);
-    }
-    put(rt, pool + 0x28u, count);
-    ctx.gpr[4] = count << 8;
-    ctx.gpr[5] = 1u;
-    const std::uint32_t buffer = call_keep(rt, ctx, 0x08AD84B4u, {count << 8, 1u});
-    put(rt, pool + 0x24u, buffer);
-    ctx.gpr[3] = 0u;
-    if (buffer == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t head_a = pool + 4u, head_b = pool + 0x14u;
-    ctx.gpr[8] = 0xFFFFFFFFu;
-    ctx.gpr[5] = buffer;
-    const std::uint32_t pool_count = word(rt, pool + 0x28u);
-    put(rt, pool + 4u, head_a);
-    ctx.gpr[4] = head_b;
-    ctx.gpr[6] = pool_count;
-    ctx.gpr[7] = 0x100u;
-    put(rt, head_a + 0xCu, 0u);
-    put(rt, head_b + 8u, 0xFFFFFFFFu);
-    put(rt, head_a + 4u, head_a);
-    put(rt, head_a + 8u, 0xFFFFFFFFu);
-    put(rt, pool + 0x14u, head_b);
-    put(rt, head_b + 4u, head_b);
-    ctx.gpr[3] = head_b;
-    put(rt, head_b + 0xCu, 0u);
-    (void)call_keep(rt, ctx, 0x08AD8C18u, {head_b, buffer, pool_count, 0x100u});
-    put(rt, pool, 1u);
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
 }
 
 }  // namespace
@@ -932,48 +407,30 @@ HOT85(0x08958354u, func_08958354, Word);
 HOT85(0x08954F2Cu, func_08954F2C, Word);
 HOT85(0x0894F438u, func_0894F438, Word);
 HOT85(0x08C48120u, func_08C48120, Word);
-HOT85(0x08BD3F30u, func_08BD3F30, Word);
-HOT85(0x08BD3650u, func_08BD3650, Word);
 HOT85(0x08B9B6E0u, func_08B9B6E0, Word);
-HOT85(0x08B3A410u, func_08B3A410, Word);
-HOT85(0x08BD2CB8u, func_08BD2CB8, Word);
 HOT85(0x08B52D70u, func_08B52D70, Word);
-HOT85(0x08936268u, func_08936268, Word);
 // Not registered: every compared case swaps two empty trees (no memory changed).
 // HOT85(0x08C1CE44u, func_08C1CE44, Word);
-HOT85(0x08C40554u, func_08C40554, Word);
-HOT85(0x08BF933Cu, func_08BF933C, DoubleWord);
 HOT85(0x088744FCu, func_088744FC, Word);
 HOT85(0x08884420u, func_08884420, Word);
-HOT85(0x08AD07B8u, func_08AD07B8, Word);
 HOT85(0x0886FC04u, func_0886FC04, Word);
-HOT85(0x088A3FF0u, func_088A3FF0, Word);
 HOT85(0x08B7E518u, func_08B7E518, Word);
 HOT85(0x08BD96E0u, func_08BD96E0, Word);
-HOT85(0x08C46DDCu, func_08C46DDC, Word);
 HOT85(0x08C40C90u, func_08C40C90, Word);
 HOT85(0x08C40B9Cu, func_08C40B9C, Word);
-HOT85(0x08C4C9DCu, func_08C4C9DC, Word);
-HOT85(0x08B2A594u, func_08B2A594, Word);
-HOT85(0x08B93F38u, func_08B93F38, Word);
 // Not registered: every compared range was shorter than 0x88 bytes (only the tail call to func_08BDA574 ran; the insertion loop never did).
 // HOT85(0x08BDA64Cu, func_08BDA64C, Word);
-HOT85(0x08AD97D8u, func_08AD97D8, Word);
 // Not registered: the compared cases erase at the end of the array (nothing moves, no memory changed).
 // HOT85(0x08BBB6F8u, func_08BBB6F8, Word);
 // Not registered: the compared cases erase at the end of the array (nothing moves, no memory changed).
 // HOT85(0x08C49B00u, func_08C49B00, Word);
-HOT85(0x08BB3AE4u, func_08BB3AE4, Word);
 HOT85(0x08A03B64u, func_08A03B64, Word);
 // Not registered: every compared object has a kind other than 7 (the formula after func_089475F0 never ran).
 // HOT85(0x08947A30u, func_08947A30, Float);
 HOT85(0x088A6508u, func_088A6508, Word);
 HOT85(0x088A6494u, func_088A6494, Word);
-HOT85(0x088D88A8u, func_088D88A8, Word);
 // Not registered: every compared call had an empty list (the loop that tests, unlinks and frees nodes never ran).
 // HOT85(0x08BEE82Cu, func_08BEE82C, Word);
-HOT85(0x08B8A9E0u, func_08B8A9E0, Word);
-HOT85(0x08C203C8u, func_08C203C8, Word);
 HOT85(0x08B7DCA4u, func_08B7DCA4, Word);
 // Not registered: its one call per route is not comparable (import stub 0x08C7A900, ModuleMgrForUser).
 // HOT85(0x08A4D508u, func_08A4D508, Word);
@@ -981,5 +438,3 @@ HOT85(0x08B7DCA4u, func_08B7DCA4, Word);
 // HOT85(0x08AD5460u, func_08AD5460, Word);
 // Not registered: its one call per route is not comparable (import stub 0x08C7B168, sceUtility).
 // HOT85(0x08B32228u, func_08B32228, Word);
-HOT85(0x08A62D08u, func_08A62D08, Word);
-HOT85(0x08ADDE30u, func_08ADDE30, Word);

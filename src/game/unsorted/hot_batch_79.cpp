@@ -578,8 +578,6 @@ void shared_callback(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 } // namespace
 
-// func_XXXXXXXX (ptmf chain fill): see ptmf_chain_fill.
-void func_08BF833C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF7C30u); }
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
 void func_08B8CA4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08BEE5E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
@@ -593,14 +591,11 @@ void func_08BFD9C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 void func_08BFE104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08BFF174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08BFF2CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
-void func_08C00298(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08C055B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BE9040u); }
-void func_08C13EC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BE9040u); }
 void func_08C1D7F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08C1E78C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08C2671C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08B8C564u); }
 void func_08C26AC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF3BD0u); }
-void func_08C37078(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF3BD0u); }
 void func_08C39F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08C31598u); }
 void func_08C3A410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08BF3BD0u); }
 void func_08C3A4DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_fill(rt, ctx, 0x08C31490u); }
@@ -616,8 +611,6 @@ void func_08C155C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 
 // func_XXXXXXXX (ptmf chain returned): see ptmf_chain_returned.
 void func_08C26644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08BF7C60u); }
-// func_08C26644 with other constants:
-void func_08BF8780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08BF7CA0u); }
 void func_08C154EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08BF7C60u); }
 void func_08C2E300(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08C2C9C0u); }
 
@@ -691,8 +684,6 @@ void func_08BB10B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // func_XXXXXXXX (shared callback): see shared_callback.
 void func_08BCFDEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 // func_08BCFDEC with other constants:
-void func_08BBFF84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
-// func_08BCFDEC with other constants:
 void func_08BD3718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 void func_08BE08B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 void func_08BE0EB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
@@ -701,7 +692,6 @@ void func_08BE0EB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sh
 } // namespace gt::game
 
 #define HOT79(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_79::name, gt::ReturnKind::kind)
-HOT79(0x08BF833Cu, func_08BF833C, Word);
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
 HOT79(0x08B8CA4Cu, func_08B8CA4C, Word);
 // HOT79(0x08BEE5E0u, func_08BEE5E0, Word);  // no comparable synthetic case yet
@@ -715,14 +705,11 @@ HOT79(0x08BFD9C0u, func_08BFD9C0, Word);
 HOT79(0x08BFE104u, func_08BFE104, Word);
 HOT79(0x08BFF174u, func_08BFF174, Word);
 // HOT79(0x08BFF2CCu, func_08BFF2CC, Word);  // no comparable synthetic case yet
-HOT79(0x08C00298u, func_08C00298, Word);
 // HOT79(0x08C055B0u, func_08C055B0, Word);  // no comparable synthetic case yet
-HOT79(0x08C13EC0u, func_08C13EC0, Word);
 HOT79(0x08C1D7F8u, func_08C1D7F8, Word);
 // HOT79(0x08C1E78Cu, func_08C1E78C, Word);  // no comparable synthetic case yet
 HOT79(0x08C2671Cu, func_08C2671C, Word);
 // HOT79(0x08C26AC0u, func_08C26AC0, Word);  // no comparable synthetic case yet
-HOT79(0x08C37078u, func_08C37078, Word);
 // HOT79(0x08C39F94u, func_08C39F94, Word);  // no comparable synthetic case yet
 HOT79(0x08C3A410u, func_08C3A410, Word);
 HOT79(0x08C3A4DCu, func_08C3A4DC, Word);
@@ -734,7 +721,6 @@ HOT79(0x08C1E150u, func_08C1E150, Word);
 HOT79(0x08BF8574u, func_08BF8574, Word);
 HOT79(0x08C155C4u, func_08C155C4, Word);
 HOT79(0x08C26644u, func_08C26644, Word);
-HOT79(0x08BF8780u, func_08BF8780, Word);
 HOT79(0x08C154ECu, func_08C154EC, Word);
 HOT79(0x08C2E300u, func_08C2E300, Word);
 // HOT79(0x08BBEBE4u, func_08BBEBE4, Word); // the routes never call this member (compared 0 in the fast gate: its sibling func_08C2FBF8 is the one they reach)
@@ -773,7 +759,6 @@ HOT79(0x08BB0F28u, func_08BB0F28, Word);
 HOT79(0x08BB0FF0u, func_08BB0FF0, Word);
 HOT79(0x08BB10B8u, func_08BB10B8, Word);
 HOT79(0x08BCFDECu, func_08BCFDEC, Word);
-HOT79(0x08BBFF84u, func_08BBFF84, Word);
 HOT79(0x08BD3718u, func_08BD3718, Word);
 HOT79(0x08BE08B4u, func_08BE08B4, Word);
 HOT79(0x08BE0EB8u, func_08BE0EB8, Word);

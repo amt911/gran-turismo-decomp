@@ -32,33 +32,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // Once func_089A8EA8 agrees: with no current element (index < 0) the virtual +0x140 runs; with an element whose two
 // floats +8 and +0xC are both positive, virtual +0x13C runs and then virtual +0x144 with the element.
 
-// The 64-bit time left until the deadline at self[0x130][0x38], capped at 60000; 0 once reached or when
-// func_088DAA84 answers non-zero; 60000 with no deadline.
-void func_088DAC34(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    ctx.gpr[16] = self;
-    u32 left = 0u;
-    if (call(rt, ctx, 0x088DAA84u, {self}) == 0u) {
-        const GuestResult now = call_full(rt, ctx, 0x088D9C70u, {self});
-        const u32 record = word(rt, self + 0x130u);
-        const u32 low = word(rt, record + 0x38u);
-        const u32 high = word(rt, record + 0x3Cu);
-        if ((low | high) == 0u) {
-            left = 60000u;
-        } else if (now.v1 < high || (now.v1 == high && now.v0 < low)) {
-            const u32 difference = low - now.v0;
-            const u32 borrow = low < difference ? 1u : 0u;
-            const u32 difference_high = high - now.v1 - borrow;
-            left = (difference_high != 0u || 60000u < difference) ? 60000u : difference;
-        }
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[2] = left;
-    ctx.gpr[3] = 0u;
-}
-
 // out = a * (1 - t) + b * t, over three floats.
 
 // Copies the 16 bytes at self to the third argument, then writes to the second the difference between the vector at
@@ -115,5 +88,4 @@ void func_089343A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3568_p3::name, gt::ReturnKind::kind)
-NEWM(0x088DAC34u, func_088DAC34, DoubleWord);
 NEWM(0x089343A8u, func_089343A8, Word);

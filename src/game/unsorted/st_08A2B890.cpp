@@ -93,28 +93,6 @@ void func_08A2D610(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B878E8u, {object, 0x08CAC2FCu, 0x08A2D840u, 0x08A2D764u});
 }
 
-// With at least 4 arguments (a2 = count, a3 = array of objects), passes the values of the first four to 0x08B0997C with
-// their indices 0-3.
-void func_08A2E128(Runtime &rt, AllegrexContext &ctx) {
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 arguments = argument(ctx, 3);
-    if (count < 4) return;
-    u32 target = 0u, last_value = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        for (u32 index = 0u; index < 3u; ++index) {
-            const u32 object = word(rt, arguments + index * 4u);
-            const u32 receiver = word(rt, 0x08CF6648u);
-            const u32 value = value_of_361(rt, ctx, object);
-            call(rt, ctx, 0x08B0997Cu, {receiver, index, value});
-        }
-        const u32 object = word(rt, arguments + 0xCu);
-        target = word(rt, 0x08CF6648u);
-        last_value = value_of_361(rt, ctx, object);
-    }
-    tail_call(ctx, 0x08B0997Cu, {target, 3u, last_value});
-}
-
 // With at least 2 arguments (a2 = count, a3 = array of objects), passes the values of the first two to 0x08B0997C.
 void func_08A2E264(Runtime &rt, AllegrexContext &ctx) {
     const s32 count = signed_of(argument(ctx, 2));
@@ -218,7 +196,6 @@ GT_DECOMP(0x08A2B890u, gt::game::st_08A2B890::func_08A2B890, gt::ReturnKind::Wor
 GT_DECOMP(0x08A2D068u, gt::game::st_08A2B890::func_08A2D068, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2D5A0u, gt::game::st_08A2B890::func_08A2D5A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2D610u, gt::game::st_08A2B890::func_08A2D610, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2E128u, gt::game::st_08A2B890::func_08A2E128, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E264u, gt::game::st_08A2B890::func_08A2E264, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E328u, gt::game::st_08A2B890::func_08A2E328, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E39Cu, gt::game::st_08A2B890::func_08A2E39C, gt::ReturnKind::Word);

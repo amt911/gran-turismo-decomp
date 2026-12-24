@@ -32,9 +32,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // The callee-saved registers s0-s7: the original saves and restores them, so the body may set them (a callee reads them
 // through the context) and they come back as they were.
@@ -54,14 +51,12 @@ private:
     u32 saved_[8];
 };
 
-// `div` followed by `mfhi`: the remainder, toward zero; INT_MIN / -1 leaves 0. The caller handles a zero divisor (the
-// original's `break 7`).
-u32 signed_remainder(u32 dividend, u32 divisor) {
-    if (divisor == 0xFFFFFFFFu) return 0u;
-    return static_cast<u32>(static_cast<s32>(dividend) % static_cast<s32>(divisor));
-}
-// The original's trap on a zero divisor (`break 7`); the recompiler stops the runtime there.
-void divide_by_zero(Runtime &rt, u32 pc) { rt.unsupported(pc, 0x000001CDu, "special? not lowered yet"); }
+
+// Nodes of 84 bytes in an array whose base is the container's word +0x60; a node's next link is the signed halfword at +0x52
+// (an index, negative at the end of the list) and the list starts at the halfword at +4 of the holder.
+constexpr u32 kNodeTable = 0x60u;
+constexpr u32 kNodeSize = 84u;
+constexpr u32 kNodeNext = 0x52u;
 
 // 0x08B33AF4: polls 0x08B2DE00 (a0 as passed the first time, 100000 afterwards) and calls 0x08B2E2B8 while it answers non-zero.
 void func_08B33AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -74,129 +69,6 @@ void func_08B33AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call(rt, ctx, 0x08B2E2B8u);
         busy = call(rt, ctx, 0x08B2DE00u);
     }
-}
-
-// 0x08ADAA34: with the object 0x08AD9E74 finds for (a0, 0x08C90CA0): its field +0x28 plus (field +0x3C + a1) modulo its
-// size (+0x2C); 0 when there is none.
-void func_08ADAA34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 offset = ctx.gpr[5];
-    ctx.gpr[16] = offset;
-    const u32 object = call(rt, ctx, 0x08AD9E74u, {ctx.gpr[4], 0x08C90CA0u});
-    ctx.gpr[6] = object;
-    ctx.gpr[2] = 0u;
-    if (object == 0u) return;
-    const u32 position = word(rt, object + 0x3Cu) + offset;
-    const u32 size = word(rt, object + 0x2Cu);
-    ctx.gpr[2] = position;
-    if (size == 0u) {
-        divide_by_zero(rt, 0x08ADAA70u);
-        return;
-    }
-    ctx.gpr[2] = word(rt, object + 0x28u) + signed_remainder(position, size);
-}
-
-
-// 0x08ADAB7C: the same lookup (0x08C90CCC), answering the smaller of (size - position modulo size) and (field +0x40 - a1).
-void func_08ADAB7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 offset = ctx.gpr[5];
-    ctx.gpr[16] = offset;
-    const u32 object = call(rt, ctx, 0x08AD9E74u, {ctx.gpr[4], 0x08C90CCCu});
-    ctx.gpr[6] = object;
-    ctx.gpr[2] = 0u;
-    if (object == 0u) return;
-    const u32 position = word(rt, object + 0x3Cu) + offset;
-    const u32 size = word(rt, object + 0x2Cu);
-    ctx.gpr[2] = position;
-    if (size == 0u) {
-        divide_by_zero(rt, 0x08ADABB4u);
-        return;
-    }
-    const s32 until = static_cast<s32>(word(rt, object + 0x40u) - offset);
-    const s32 room = static_cast<s32>(size - signed_remainder(position, size));
-    ctx.gpr[2] = static_cast<u32>(std::min(room, until));
-}
-
-// 0x089AB5D8: when a2 is zero: 0x089AB370 fills a handle in the frame, a null handle reports through 0x08A5BB7C, 0x0897BB68
-// takes its field +0x14 and 0x08A5B9EC releases the frame's handle. v0 is untouched when a2 is non-zero.
-void func_089AB5D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 mode = ctx.gpr[6];
-    ctx.gpr[4] = frame.at(0u);
-    if (mode != 0u) return;
-    call(rt, ctx, 0x089AB370u, {frame.at(0u), ctx.gpr[5], mode});
-    const u32 handle = word(rt, frame.at(0u));
-    ctx.gpr[16] = handle;
-    ctx.gpr[4] = 0x08CA50C4u;
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50C4u});
-    call(rt, ctx, 0x0897BB68u, {word(rt, handle + 0x14u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// 0x089AFE00: when a2 is 1: 0x089A354C fills a handle at frame + 4 from a3, 0x089AB370 one at frame + 0 from a1; a null
-// handle reports through 0x08A5BB7C, 0x089AFC78 takes both and both are released with 0x08A5B9EC. v0 is 1 otherwise.
-void func_089AFE00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 source = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    const u32 second = frame.at(4u);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[17] = second;
-    ctx.gpr[16] = source;
-    ctx.gpr[4] = second;
-    ctx.gpr[5] = argument;
-    if (mode != 1u) return;
-    call(rt, ctx, 0x089A354Cu, {second, argument});
-    call(rt, ctx, 0x089AB370u, {frame.at(0u), source});
-    const u32 handle = word(rt, frame.at(0u));
-    ctx.gpr[16] = handle;
-    ctx.gpr[4] = 0x08CA50C4u;
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50C4u});
-    call(rt, ctx, 0x089AFC78u, {handle, word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {second});
-}
-
-// Nodes of 84 bytes in an array whose base is the container's word +0x60; a node's next link is the signed halfword at +0x52
-// (an index, negative at the end of the list) and the list starts at the halfword at +4 of the holder.
-constexpr u32 kNodeTable = 0x60u;
-constexpr u32 kNodeSize = 84u;
-constexpr u32 kNodeNext = 0x52u;
-u32 node_at(Runtime &rt, u32 container, s32 index) { return word(rt, container + kNodeTable) + kNodeSize * static_cast<u32>(index); }
-
-// 0x08B011F0: the first node of the list whose bytes +0x50 / +0x4C / +0x4D / +0x4E / +0x4F equal a2 (unsigned) / a3 (signed) /
-// t0 (unsigned) / t1 (signed) / t2 (unsigned); 0 when none.
-void func_08B011F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = ctx.gpr[4];
-    const u32 container = ctx.gpr[5];
-    const u32 key0 = ctx.gpr[6];
-    const u32 key1 = ctx.gpr[7];
-    const u32 key2 = ctx.gpr[8];
-    const u32 key3 = ctx.gpr[9];
-    const u32 key4 = ctx.gpr[10];
-    const s32 first = signed_half_at(rt, holder + 4u);
-    ctx.gpr[2] = 0u;
-    if (first < 0) return;
-    u32 node = node_at(rt, container, first);
-    while (node != 0u) {
-        if (byte_at(rt, node + 0x50u) == key0 && static_cast<u32>(signed_byte_at(rt, node + 0x4Cu)) == key1 &&
-            byte_at(rt, node + 0x4Du) == key2 && static_cast<u32>(signed_byte_at(rt, node + 0x4Eu)) == key3 &&
-            byte_at(rt, node + 0x4Fu) == key4) {
-            ctx.gpr[2] = node;
-            return;
-        }
-        const s32 next_index = signed_half_at(rt, node + kNodeNext);
-        if (next_index < 0) break;
-        node = node_at(rt, container, next_index);
-    }
-    ctx.gpr[2] = 0u;
 }
 
 // 0x08C47208 / 0x08C47338: the search over an array of words that unrolls by four: the first element in [a0, a1) equal to the
@@ -384,11 +256,6 @@ void func_089F63BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT342(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_342::name, gt::ReturnKind::kind)
 HOT342(0x08B33AF4u, func_08B33AF4, Word);
-HOT342(0x08ADAA34u, func_08ADAA34, Word);
-HOT342(0x08ADAB7Cu, func_08ADAB7C, Word);
-HOT342(0x089AB5D8u, func_089AB5D8, Word);
-HOT342(0x089AFE00u, func_089AFE00, Word);
-HOT342(0x08B011F0u, func_08B011F0, Word);
 HOT342(0x08C47208u, func_08C47208, Word);
 HOT342(0x08C47338u, func_08C47338, Word);
 HOT342(0x08B94A58u, func_08B94A58, Word);

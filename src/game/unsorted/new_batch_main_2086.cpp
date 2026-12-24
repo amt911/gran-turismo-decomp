@@ -72,45 +72,10 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
 u32 call_set_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
     return call_set(rt, ctx, target, arguments).v0;
 }
-// A call that only needs v0 back (the arguments are the ones listed).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, target, arguments).v0;
-}
-// A virtual call as the compiler issues it: v1 = the vtable, v0 = the slot's function, then `jalr v0`.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
-// `lw v1, 0(object); lw v0, offset(v1); jalr v0` with a null check site that asserts first.
-GuestResult call_virtual_checked(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, u32 site,
-                                 std::initializer_list<u32> arguments) {
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {site});
-    return call_virtual(rt, ctx, object, offset, arguments);
-}
 
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 bool signed_less(u32 left, u32 right) { return static_cast<s32>(left) < static_cast<s32>(right); }
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
-
-// The reference-count release the string helpers use: a temporary that is not the shared empty 0x08D74FD0 is passed to
-// 0x08B60804(&temporary - 4, -1) and, when that answers not-positive, to 0x08B8542C(&temporary - 0xC, scratch).
-void release_temporary(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    const u32 object = text - 0xCu;
-    ctx.gpr[2] = kEmpty;
-    if (object == kEmpty) return;
-    if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call_set(rt, ctx, 0x08B8542Cu, {object, scratch});
-    }
-}
 
 // --- holder constructors (3 functions) ------------------------------------------------------------------------------------
 // a0 = self, a1 = text, a2 = a pair of words, a3 / t0 = two more pairs. 0x08A5BC20(0x2C, 4) allocates the holder,
@@ -165,264 +130,10 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 }
 
 // --- 0x08B945C4 -------------------------------------------------------------------------------------------------------------
-// 0x08B945C4 (a0 = a string holder, a1 = a source begin, a2 = a count): assigns the count bytes at `begin` to the
-// string. The count above 0x3FFFFFFC asserts (0x08B5ADDC). When the source is outside the string's own buffer or the
-// buffer reports spare room at word(data - 4) (a signed test), 0x08B94540(self, 0, word(data - 0xC), begin, count) takes
-// over (tail call). Otherwise the bytes are copied (0x08B79A88, or 0x08B79BAC when the source overlaps and the count is
-// above one, or one byte inline), word(data - 4) = 0, word(data - 0xC) = count, byte(data + count) = the global terminator
-// at 0x08CBF760, and v0 = self.
-void func_08B945C4(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kLimit = 0x3FFFFFFCu;
-    constexpr u32 kTerminator = 0x08CBF760u;
-    const u32 self = ctx.gpr[4];
-    const u32 begin = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u});
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = count;
-    const u32 data = word(rt, self);
-    const u32 length = word(rt, data - 0xCu);
-    if (count > kLimit) call_set(rt, ctx, 0x08B5ADDCu, {0x08C9F6DCu});
-    if (begin < data || data + length < begin || static_cast<s32>(word(rt, data - 4u)) > 0) {
-        tail_call(ctx, 0x08B94540u, {self, 0u, length, begin, count});
-        return;
-    }
-    const u32 offset = begin - data;
-    if (offset >= count) {
-        if (count == 1u) {
-            put8(rt, data, byte_u(rt, begin));
-        } else {
-            call_set(rt, ctx, 0x08B79A88u, {data, begin, count});
-        }
-    } else if (offset != 0u) {
-        if (count == 1u) {
-            put8(rt, data, byte_u(rt, begin));
-        } else {
-            call_set(rt, ctx, 0x08B79BACu, {data, begin, count});
-        }
-    }
-    put(rt, data - 4u, 0u);
-    const u32 end = data + count;
-    put(rt, data - 0xCu, count);
-    const u32 terminator = byte_u(rt, kTerminator);
-    put8(rt, end, terminator);
-    ctx.gpr[2] = self;
-    ctx.gpr[3] = end;
-    ctx.gpr[4] = 0x08CC0000u;
-    ctx.gpr[5] = terminator;
-}
-
 // --- 0x08B5xxxx / 0x08A3B9E8 ------------------------------------------------------------------------------------------------
-// 0x08A3B9E8 (a1 = passed on, a2 = a count, a3 = a pair of holders): a count of zero or less returns with v0 untouched.
-// The float argument starts at 3.0f and with two or more units becomes the +0x54 float of word(a3 + 4). word(a3)'s +0xC
-// virtual fills a stack temporary, 0x08A3A9D0(&holder, a1) answers an object that 0x08A3A3E4 receives with the temporary's
-// word and the float, and both temporaries are released.
-void func_08A3B9E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 holders = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = argument;
-    ctx.gpr[17] = holders;
-    if (!signed_less(0u, count)) return;
-    float value = 3.0f;
-    if (!signed_less(count, 2u)) {
-        const u32 upper = word(rt, holders + 4u);
-        value = call_virtual_checked(rt, ctx, upper, 0x54u, 0x08CAD518u, {upper}).f0;
-    }
-    const u32 object = word(rt, holders);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
-    call_virtual(rt, ctx, object, 0xCu, {frame.at(0x8u), object});
-    call_set(rt, ctx, 0x08A3A9D0u, {frame.at(0x4u), argument});
-    const u32 holder = word(rt, frame.at(0x4u));
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
-    ctx.fpr[12] = value;
-    call_set(rt, ctx, 0x08A3A3E4u, {holder, word(rt, frame.at(0x8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-    release_temporary(rt, ctx, word(rt, frame.at(0x8u)), frame.at(0u));
-}
-// func_08A3B9E8 with other constants:
-void func_08A3B8C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 holders = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = argument;
-    ctx.gpr[17] = holders;
-    if (!signed_less(0u, count)) return;
-    float value = 3.0f;
-    if (!signed_less(count, 2u)) {
-        const u32 upper = word(rt, holders + 4u);
-        value = call_virtual_checked(rt, ctx, upper, 0x54u, 0x08CAD518u, {upper}).f0;
-    }
-    const u32 object = word(rt, holders);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
-    call_virtual(rt, ctx, object, 0xCu, {frame.at(0x8u), object});
-    call_set(rt, ctx, 0x08A3A9D0u, {frame.at(0x4u), argument});
-    const u32 holder = word(rt, frame.at(0x4u));
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
-    ctx.fpr[12] = value;
-    call_set(rt, ctx, 0x08A3A434u, {holder, word(rt, frame.at(0x8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-    release_temporary(rt, ctx, word(rt, frame.at(0x8u)), frame.at(0u));
-}
-
 // --- 0x08B2EEB8 -------------------------------------------------------------------------------------------------------------
-// 0x08B2EEB8 (a0 = a state object): three states. Word 0 is 1: word(this + 8) is turned into a path in a 0x100-byte stack
-// buffer (0x08B23928 with 0x08CB5488, 0x08B23A70 with word(this + 8), 0x08B1CD8C with 0x08C93A74, then 0x08B0EB48 copies
-// it to sp), the path is opened by 0x08C7A900(sp, 0, 0) - failures retry after 0x08B2E064(failure) - the handle goes to
-// this + 0x10 (0x08C7A8E8 with zeros), byte(this + 4) = 1 and v0 = that call's answer; word(this + 8) == 0 returns 0.
-// Word 0 is 2: 0x08C7B168(word(this + 0xC)) answers a code - 0x80111102 returns 0x80020000, 0x80020139 returns itself, a
-// non-negative code sets byte(this + 4) = 1 and returns 0x80020139. Any other state returns 2.
-void func_08B2EEB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u});
-    GuestFrame frame(ctx, 0x220u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = 1u;
-    const u32 state = word(rt, self);
-    if (state == 2u) {
-        const u32 code = call_set_value(rt, ctx, 0x08C7B168u, {word(rt, self + 0xCu)});
-        if (code == 0x80111102u) {
-            ctx.gpr[2] = 0x80020000u;
-            return;
-        }
-        ctx.gpr[2] = 0x80020139u;
-        if (code == 0x80020139u) return;
-        if (static_cast<s32>(code) >= 0) put8(rt, self + 4u, 1u);
-        return;
-    }
-    if (state != 1u) {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    if (word(rt, self + 8u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 builder = frame.at(0x100u);
-    put(rt, builder + 4u, 0x100u);
-    put(rt, builder, frame.at(0x10Cu));
-    put(rt, builder + 8u, 0u);
-    put8(rt, frame.at(0x10Cu), 0u);
-    call_set(rt, ctx, 0x08B23928u, {builder, 0x08CB5488u});
-    call_set(rt, ctx, 0x08B23A70u, {builder, word(rt, self + 8u)});
-    call_set(rt, ctx, 0x08B1CD8Cu, {builder, 0x08C93A74u});
-    call_set(rt, ctx, 0x08B0EB48u, {word(rt, builder), frame.at(0u), 0x100u});
-    u32 handle;
-    for (;;) {
-        const u32 opened = call_set_value(rt, ctx, 0x08C7A900u, {frame.at(0u), 0u, 0u});
-        if (signed_less(0u, opened)) {
-            handle = opened;
-            break;
-        }
-        call_set(rt, ctx, 0x08B2E064u, {opened});
-    }
-    put(rt, self + 0x10u, handle);
-    call_set(rt, ctx, 0x08C7A8E8u, {handle, 0u, 0u, 0u, 0u});
-    put8(rt, self + 4u, 1u);
-}
-
 // --- 0x08C7240C -------------------------------------------------------------------------------------------------------------
-// 0x08C7240C (a0 = this, a1 = passed to the virtual, a2 = a key): 0x08C70314(&probe, this, key) settles whether a lookup
-// happened. With byte(probe) set, the object at word(base + 0x78) (base = this + word(word(this) - 0xC), the
-// this-adjustment) is asked through its +0x30 virtual (a1, key); when the answer differs from key the adjustment's word
-// +0x14 with bit 0 set goes to 0x08C54CFC. The rest asks word(probe + 4): unless its +0xC word has bit 0x2000 the function
-// returns; otherwise 0x08B62318 must answer zero, word(base + 0x78) is asked through +0x18 and a -1 answer makes
-// 0x08C54CFC set the adjustment's +0x14 bit 0. v0 = this on every path.
-void func_08C7240C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = argument;
-    ctx.gpr[18] = key;
-    call_set(rt, ctx, 0x08C70314u, {frame.at(0u), self, key});
-    if (byte_u(rt, frame.at(0u)) != 0u) {
-        const u32 holder = word(rt, self);
-        const u32 base = self + word(rt, holder - 0xCu);
-        const u32 target = word(rt, base + 0x78u);
-        const u32 answer = call_virtual(rt, ctx, target, 0x30u, {target, argument, key}).v0;
-        if (answer != key) {
-            const u32 holder2 = word(rt, self);
-            const u32 base2 = self + word(rt, holder2 - 0xCu);
-            call_set(rt, ctx, 0x08C54CFCu, {base2, word(rt, base2 + 0x14u) | 1u});
-        }
-    }
-    const u32 probe = word(rt, frame.at(0x4u));
-    const u32 probe_base = probe + word(rt, word(rt, probe) - 0xCu);
-    if ((word(rt, probe_base + 0xCu) & 0x2000u) != 0u && call_set_value(rt, ctx, 0x08B62318u, {}) == 0u) {
-        const u32 again = word(rt, frame.at(0x4u));
-        const u32 again_base = again + word(rt, word(rt, again) - 0xCu);
-        const u32 target = word(rt, again_base + 0x78u);
-        if (target != 0u && call_virtual(rt, ctx, target, 0x18u, {target}).v0 == 0xFFFFFFFFu) {
-            const u32 last = word(rt, frame.at(0x4u));
-            const u32 last_base = last + word(rt, word(rt, last) - 0xCu);
-            call_set(rt, ctx, 0x08C54CFCu, {last_base, word(rt, last_base + 0x14u) | 1u});
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- 0x089A5DD0 -------------------------------------------------------------------------------------------------------------
-// 0x089A5DD0 (a0 = this): 0x089A2528(this) first; the vtables 0x08CBAD20 (word 0) and 0x08CBAF78 (+0x38) are stored; the
-// name 0x08CA4F10 is built into this + 0x128 (0x08B85EB8 with a stack word); the flag word at +0x138 gets bits 4 and 8
-// set and bits 0..3, 5, 6 and 9 cleared, with bit 7 taken from byte 0x08CF38F0; this + 0x12C / +0x130 point at the empty
-// string 0x08D74FDC; 0x089F09DC(this + 0x150, 0x08CF6ED8, that byte, this + 0x13C) runs; two small lists are linked at
-// +0x154 and +0x16C; word(this + 0x110) gets bit 0 and 0x0896A824(this, 0) runs; word(this + 0x60) gets bit 3 and is the
-// answer.
-void func_089A5DD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x089A2528u, {self});
-    put(rt, self, 0x08CBAD20u);
-    put(rt, self + 0x38u, 0x08CBAF78u);
-    put(rt, self + 0x120u, 0u);
-    put(rt, self + 0x124u, 0u);
-    call_set(rt, ctx, 0x08B85EB8u, {self + 0x128u, 0x08CA4F10u, frame.at(0u)});
-    const u32 mode = ((word(rt, self + 0x138u) & ~0xFu) | 0x10u) & ~0x60u;
-    put(rt, self + 0x138u, mode);
-    const u32 empty = 0x08D74FDCu;
-    put(rt, self + 0x130u, empty);
-    put(rt, self + 0x12Cu, empty);
-    const u32 flag = byte_u(rt, 0x08CF38F0u);
-    const u32 block = self + 0x13Cu;
-    put(rt, self + 0x134u, 0u);
-    put(rt, self + 0x13Cu, block);
-    put(rt, self + 0x138u, (insert_bits(mode, flag, 7u, 1u) | 0x100u) & ~0x200u);
-    put(rt, self + 0x140u, block);
-    put(rt, self + 0x144u, 0u);
-    put(rt, self + 0x148u, 0u);
-    put(rt, self + 0x14Cu, 0u);
-    call_set(rt, ctx, 0x089F09DCu, {self + 0x150u, 0x08CF6ED8u, flag, block});
-    const u32 list = self + 0x154u;
-    const u32 list_end = self + 0x158u;
-    const u32 other = self + 0x16Cu;
-    const u32 other_end = self + 0x170u;
-    put(rt, list + 0x14u, 0u);
-    put(rt, list + 0x10u, list_end);
-    put(rt, list + 0x4u, 0u);
-    put(rt, list + 0x8u, 0u);
-    put(rt, list + 0xCu, list_end);
-    put(rt, other + 0x10u, other_end);
-    put(rt, other + 0x4u, 0u);
-    put(rt, other + 0x14u, 0u);
-    put(rt, other + 0x8u, 0u);
-    put(rt, other + 0xCu, other_end);
-    put(rt, self + 0x110u, word(rt, self + 0x110u) | 1u);
-    call_set(rt, ctx, 0x0896A824u, {self, 0u});
-    const u32 result = word(rt, self + 0x60u) | 8u;
-    put(rt, self + 0x60u, result);
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08AEEFD4 -------------------------------------------------------------------------------------------------------------
 // --- 0x08A510B4 -------------------------------------------------------------------------------------------------------------
 // --- 0x08C2EA68 -------------------------------------------------------------------------------------------------------------
@@ -477,6 +188,54 @@ GuestResult reduce_quadrant(Runtime &rt, AllegrexContext &ctx, bool swapped) {
     ctx.gpr[3] = result.v1;
     return result;
 }
+// 0x08B945C4 (a0 = a string holder, a1 = a source begin, a2 = a count): assigns the count bytes at `begin` to the
+// string. The count above 0x3FFFFFFC asserts (0x08B5ADDC). When the source is outside the string's own buffer or the
+// buffer reports spare room at word(data - 4) (a signed test), 0x08B94540(self, 0, word(data - 0xC), begin, count) takes
+// over (tail call). Otherwise the bytes are copied (0x08B79A88, or 0x08B79BAC when the source overlaps and the count is
+// above one, or one byte inline), word(data - 4) = 0, word(data - 0xC) = count, byte(data + count) = the global terminator
+// at 0x08CBF760, and v0 = self.
+void func_08B945C4(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kLimit = 0x3FFFFFFCu;
+    constexpr u32 kTerminator = 0x08CBF760u;
+    const u32 self = ctx.gpr[4];
+    const u32 begin = ctx.gpr[5];
+    const u32 count = ctx.gpr[6];
+    SavedRegisters saved(ctx, {16u, 17u});
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[17] = self;
+    ctx.gpr[16] = count;
+    const u32 data = word(rt, self);
+    const u32 length = word(rt, data - 0xCu);
+    if (count > kLimit) call_set(rt, ctx, 0x08B5ADDCu, {0x08C9F6DCu});
+    if (begin < data || data + length < begin || static_cast<s32>(word(rt, data - 4u)) > 0) {
+        tail_call(ctx, 0x08B94540u, {self, 0u, length, begin, count});
+        return;
+    }
+    const u32 offset = begin - data;
+    if (offset >= count) {
+        if (count == 1u) {
+            put8(rt, data, byte_u(rt, begin));
+        } else {
+            call_set(rt, ctx, 0x08B79A88u, {data, begin, count});
+        }
+    } else if (offset != 0u) {
+        if (count == 1u) {
+            put8(rt, data, byte_u(rt, begin));
+        } else {
+            call_set(rt, ctx, 0x08B79BACu, {data, begin, count});
+        }
+    }
+    put(rt, data - 4u, 0u);
+    const u32 end = data + count;
+    put(rt, data - 0xCu, count);
+    const u32 terminator = byte_u(rt, kTerminator);
+    put8(rt, end, terminator);
+    ctx.gpr[2] = self;
+    ctx.gpr[3] = end;
+    ctx.gpr[4] = 0x08CC0000u;
+    ctx.gpr[5] = terminator;
+}
+
 void func_08B65CB4(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx, false); }
 void func_08B65DE0(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx, true); }
 
@@ -495,43 +254,6 @@ void func_08B65DE0(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx,
 
 // --- 0x08AD31E0 -------------------------------------------------------------------------------------------------------------
 // --- 0x08A74B34 -------------------------------------------------------------------------------------------------------------
-// 0x08A74B34 (a0 = an object, a1 = a formatter state): builds the string at sp + 4 with 0x08AAB5DC(sp + 4, a1) and
-// 0x08AABA8C(sp + 4, 0x08CB0C94). The word at a1 + 0x14 is resolved (a zero one is reported through
-// 0x08A5BB7C(0x08CB0CA4) first) to its word + 0x14, which 0x08A7BDB0 turns into text; the pieces are appended with
-// 0x08AABA8C, 0x08A5D454(a1) and 0x08AABA8C, and 0x08B88F44(a0, 0x08AAB540(sp + 4)) finishes. The word at sp + 4, unless
-// it is the empty-string marker 0x08D74FD0, is released with 0x08B60804(word - 4, -1) and, when that answers <= 0,
-// 0x08B8542C(word - 0xC, sp). Answers a0.
-void func_08A74B34(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    ctx.gpr[20] = self;
-    ctx.gpr[18] = state;
-    const u32 buffer = frame.at(4u);
-    ctx.gpr[19] = buffer;
-    call(rt, ctx, 0x08AAB5DCu, {buffer, state});
-    const u32 text = call(rt, ctx, 0x08AABA8Cu, {buffer, 0x08CB0C94u});
-    const u32 held = word(rt, state + 0x14u);
-    if (held == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0CA4u});
-    u32 object = word(rt, held + 0x14u);
-    if (object != 0u && word(rt, object + 4u) == 0u) object = 0u;
-    const u32 first = call(rt, ctx, 0x08A7BDB0u, {object});
-    const u32 second = call(rt, ctx, 0x08AABA8Cu, {text, first});
-    const u32 third = call(rt, ctx, 0x08AABA8Cu, {second, 0x08CB0CACu});
-    const u32 fourth = call(rt, ctx, 0x08A5D454u, {state});
-    const u32 fifth = call(rt, ctx, 0x08AABA8Cu, {third, fourth});
-    call(rt, ctx, 0x08AABA8Cu, {fifth, 0x08CB0CB0u});
-    const u32 seventh = call(rt, ctx, 0x08AAB540u, {buffer});
-    call(rt, ctx, 0x08B88F44u, {self, seventh});
-    const u32 head = word(rt, frame.at(4u));
-    if (head - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(0u)});
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- 0x089396F8 -------------------------------------------------------------------------------------------------------------
 // 0x089396F8 (a0 = a reader, a1 = a packed bit source, a2 = the byte destination): the top two bits of the byte at a1
 // pick the path. Kind 1 ends in a jump to 0x08B79A88(destination, a1 + 1, word(reader's + 4's + 0x18)); kinds 0 and 2
@@ -549,11 +271,5 @@ void func_08BFEFAC(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x0
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2086::name, gt::ReturnKind::kind)
 NEWM(0x08B945C4u, func_08B945C4, Word);
 NEWM(0x08BFEFACu, func_08BFEFAC, Word);
-NEWM(0x08A3B9E8u, func_08A3B9E8, Word);
-NEWM(0x08A3B8C4u, func_08A3B8C4, Word);
-NEWM(0x08C7240Cu, func_08C7240C, Word);
-NEWM(0x089A5DD0u, func_089A5DD0, Word);
-NEWM(0x08B2EEB8u, func_08B2EEB8, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);
-NEWM(0x08A74B34u, func_08A74B34, Word);

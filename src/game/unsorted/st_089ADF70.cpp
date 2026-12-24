@@ -110,41 +110,6 @@ void func_089AEBE4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {owner_holder});
 }
 
-// Under the lock at 0x08CF4A04 (nothing if it is not taken): takes the two handles of the owner (argument 0). A handle is
-// live when its +4 is set; if the live ones differ, the first is reported, 0x089B0044 gets the second, and it is reported.
-void func_089B00BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    if (call(rt, ctx, 0x08B3453Cu, {0x08CF4A04u}) == 0u) return;
-    const u32 first = call(rt, ctx, 0x089AA48Cu, {owner});
-    if (first != 0u) call(rt, ctx, guest::object_retain_weak, {first});
-    const u32 second = call(rt, ctx, 0x089AB068u, {owner});
-    if (second != 0u) call(rt, ctx, guest::object_retain_weak, {second});
-
-    const u32 live_first = first != 0u && word(rt, first + 4u) != 0u ? first : 0u;
-    const u32 live_second = second != 0u && word(rt, second + 4u) != 0u ? second : 0u;
-    if (live_first != live_second) {
-        if (first != 0u && word(rt, first + 4u) != 0u) {
-            const u32 listener = word(rt, owner + 0x14u);
-            const u32 event = frame.at(4u);
-            call(rt, ctx, 0x089F5948u, {event, owner, first});
-            call(rt, ctx, 0x0897783Cu, {listener, event});
-            call(rt, ctx, guest::holder_destroy, {event});
-        }
-        call(rt, ctx, 0x089B0044u, {owner, second != 0u && word(rt, second + 4u) != 0u ? second : 0u});
-        if (second != 0u && word(rt, second + 4u) != 0u) {
-            const u32 listener = word(rt, owner + 0x14u);
-            const u32 event = frame.at(0u);
-            call(rt, ctx, 0x089F5F9Cu, {event, owner, second});
-            call(rt, ctx, 0x0897783Cu, {listener, event});
-            call(rt, ctx, guest::holder_destroy, {event});
-        }
-    }
-    if (second != 0u) call(rt, ctx, guest::object_release_weak, {second});
-    if (first != 0u) call(rt, ctx, guest::object_release_weak, {first});
-    call(rt, ctx, guest::heap_unlock, {0x08CF4A04u});
-}
-
 // With argument 2 (count) of 2 or more: collects values of the source (argument 3) into a temporary vector (its own items
 // if virtual +0x78 says so, else the count - 1 words from +4) and passes it to 0x089B1CC8 on the object of argument 1.
 void func_089B1D10(Runtime &rt, AllegrexContext &ctx) {
@@ -335,7 +300,6 @@ void func_089B3DC0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x089ADF70u, gt::game::st_089ADF70::func_089ADF70, gt::ReturnKind::Word);
 GT_DECOMP(0x089AEB0Cu, gt::game::st_089ADF70::func_089AEB0C, gt::ReturnKind::Word);
 GT_DECOMP(0x089AEBE4u, gt::game::st_089ADF70::func_089AEBE4, gt::ReturnKind::Word);
-GT_DECOMP(0x089B00BCu, gt::game::st_089ADF70::func_089B00BC, gt::ReturnKind::Word);
 GT_DECOMP(0x089B1D10u, gt::game::st_089ADF70::func_089B1D10, gt::ReturnKind::Word);
 GT_DECOMP(0x089B35BCu, gt::game::st_089ADF70::func_089B35BC, gt::ReturnKind::Word);
 GT_DECOMP(0x089B3880u, gt::game::st_089ADF70::func_089B3880, gt::ReturnKind::Word);

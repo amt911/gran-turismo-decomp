@@ -46,33 +46,6 @@ u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 u32 signed_byte(u32 value) { return static_cast<u32>(static_cast<std::int8_t>(value)); }
-u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-
-// A 32-bit load as `lwl`/`lwr` do it: any alignment, little endian.
-u32 load_any(Runtime &rt, u32 address) {
-    return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) | (byte_at(rt, address + 3u) << 24);
-}
-void store_any(Runtime &rt, u32 address, u32 value) {
-    for (u32 i = 0; i < 4u; ++i) put_byte(rt, address + i, value >> (8u * i));
-}
-// The compiler's inline copy: 16 bytes per round (four words loaded, then four stored), `bytes` a multiple of 16.
-void copy_rounds(Runtime &rt, u32 to, u32 from, u32 bytes) {
-    for (u32 done = 0; done < bytes; done += 16u) {
-        u32 w[4];
-        for (u32 i = 0; i < 4u; ++i) w[i] = load_any(rt, from + done + 4u * i);
-        for (u32 i = 0; i < 4u; ++i) store_any(rt, to + done + 4u * i, w[i]);
-    }
-}
-
-// Drops one reference of the string whose data pointer is at `slot_address`; the last one frees the block (free_argument is the original's second argument).
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot_address, u32 free_argument) {
-    const u32 data = word(rt, slot_address);
-    const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
-    const u32 refs = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (!(static_cast<s32>(refs) > 0)) call(rt, ctx, 0x08B8542Cu, {header, free_argument});
-}
 
 // --- 0x088B1F60 (frame 0xC0): a0 = this, a1 = s3, a2 = source block.
 
@@ -299,73 +272,6 @@ void func_08A3449C(Runtime &rt, AllegrexContext &ctx) {
 
 
 // --- 0x0888BD14 (frame 0xE0): a0 = this, a1 = key, a2 = array of u16 ids, a3 = count, t0 / t1 = flags (low byte). Three passes over the ids: toggle the
-// objects found for them (only when 0x088D4C50 says no), then register those the key matches, then post a message record for each.
-void func_0888BD14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 ids = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    const u32 flag_a = ctx.gpr[8] & 0xFFu;
-    const u32 flag_b = ctx.gpr[9] & 0xFFu;
-    GuestFrame frame(ctx, 0xE0u);
-    const u32 found = call(rt, ctx, 0x088D4C50u, {word(rt, self + 4u) + 4u});
-    if (found == 0u) {
-        if (!(static_cast<s32>(count) > 0)) return;
-        for (u32 i = 0; i != count; ++i) {
-            const u32 object = call(rt, ctx, 0x088DA588u, {word(rt, self + 4u), half_at(rt, ids + 2u * i)});
-            if (object == 0u) continue;
-            if (flag_b != 0u) {
-                call_virtual(rt, ctx, object, 0x1Cu, {object, 1u});
-                call_virtual(rt, ctx, object, 0x18u, {object, 1u, 0x50u});
-            } else {
-                call_virtual(rt, ctx, object, 0x1Cu, {object, 1u});
-                call_virtual(rt, ctx, object, 0x14u, {object, 0u});
-            }
-        }
-    } else {
-        ctx.gpr[2] = flag_a ^ 1u;
-        if (!(static_cast<s32>(count) > 0)) return;
-    }
-    const u32 posted_flag = flag_a ^ 1u;
-    ctx.gpr[2] = posted_flag;
-    u32 matched = 0u;
-    u32 visited = 0u;
-    u32 cursor = ids;
-    do {
-        const u32 id = half_at(rt, cursor);
-        const u32 slot = call(rt, ctx, 0x088DA788u, {word(rt, self + 4u), id});
-        call(rt, ctx, 0x088D0918u, {slot});
-        const u32 kind = call(rt, ctx, 0x088D6204u, {key});
-        if (kind == 0u) {
-            if (call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), id}) != 0u) {
-                call(rt, ctx, 0x08917AB0u, {word(rt, self + 8u)});
-                matched = 1u;
-                const u32 value = call(rt, ctx, 0x088D5938u, {key});
-                call(rt, ctx, 0x088D6FD4u, {word(rt, self + 4u), value, posted_flag & 0xFFu, 0x22u});
-            }
-        } else if (kind == 1u) {
-            call(rt, ctx, 0x08917AB0u, {word(rt, self + 8u)});
-            matched = 1u;
-            const u32 value = call(rt, ctx, 0x088D5938u, {key});
-            call(rt, ctx, 0x088D6FD4u, {word(rt, self + 4u), value, posted_flag & 0xFFu, 0x22u});
-        }
-        ++visited;
-        cursor += 2u;
-    } while (visited != count && matched == 0u);
-    cursor = ids;
-    for (u32 i = 0; i != count; ++i) {
-        const u32 id = half_at(rt, cursor);
-        put(rt, frame.at(0x0), 0x25u);
-        put(rt, frame.at(0x8), id);
-        cursor += 2u;
-        put(rt, frame.at(0xC), 0x22u);
-        put_byte(rt, frame.at(0x10), flag_a);
-        const u32 result = call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), id});
-        put_byte(rt, frame.at(0x11), result);
-        call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0)});
-    }
-}
-
 
 // --- 0x08A30F24 (frame 0x70): a0 = a scope object (compared with the frame slot 0x2C). Looks a name up in a table (0x08B31D40); the three members of the
 // record at +0x14 of the object built at sp + 0x2C get a flag/string pair (found) or empty values (not found), each assigned through a frame temporary.
@@ -437,6 +343,8 @@ void func_08A30F24(Runtime &rt, AllegrexContext &ctx) {
 
 
 // --- 0x08BFA3E0 (frame 0x40): a merge step over 8-byte elements (first a0, middle a1, last a2, lengths a3 / t0, scratch buffer t1 with room for t2 elements, t3 a pass-through).
+
+// --- 0x08B931BC (frame 0x50): a vector of 8-byte elements (start +0, finish +4, end of storage +8) fill-insert: a0 = the vector, a1 = the position,
 // When one half fits the buffer it is copied there and the forward / backward merge (0x08BF9DBC / 0x08BF9C34) takes over as a tail call; otherwise the
 // ranges are cut around their midpoints, the middle part rotated (0x08BFA134) and both sides merged by this function again (once as a call, once as a tail call).
 void func_08BFA3E0(Runtime &rt, AllegrexContext &ctx) {
@@ -498,8 +406,6 @@ void func_08BFA3E0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08BFA3E0u, {new_middle, second_cut, last, rest1, rest2, buffer, buffer_size, new_middle});
 }
 
-
-// --- 0x08B931BC (frame 0x50): a vector of 8-byte elements (start +0, finish +4, end of storage +8) fill-insert: a0 = the vector, a1 = the position,
 // a2 = how many, a3 = pointer to the value. In place when the spare room is enough (shifting the tail up, or filling past the old end), else a new
 // block is allocated (0x08B35DA0), the parts copied across and the old block freed. v0 = the new end of storage after a reallocation, the last fill
 // call's v0 in place, untouched for a zero count.
@@ -578,7 +484,6 @@ void func_08B931BC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, vector, block);
 }
 
-// FUNCS-END
 } // namespace
 } // namespace new_batch_main_62
 } // namespace gt::game
@@ -588,7 +493,6 @@ NEW62(0x088DBC40u, func_088DBC40, Word);
 NEW62(0x088D4988u, func_088D4988, Word);
 NEW62(0x08A6FDF0u, func_08A6FDF0, Word);
 NEW62(0x08A3449Cu, func_08A3449C, Word);
-NEW62(0x0888BD14u, func_0888BD14, Word);
 NEW62(0x08A30F24u, func_08A30F24, Word);
 NEW62(0x08BFA3E0u, func_08BFA3E0, Word);
 NEW62(0x08B931BCu, func_08B931BC, Word);

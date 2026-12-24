@@ -66,42 +66,6 @@ private:
 // nothing else happens and v0 = 0. Otherwise a 0x18-byte block from 0x08B2B5E0 gets the six words from +0x300 and is
 // registered in the global list 0x08CE2CF0 with 0x08A52AB8; v0 = the count at 0x08CE2CEC plus one, stored back.
 
-// 0x089D04F4 (a0 = this): vtable words 0x08CC9D60 (at +0) and 0x08CC9FB8 (at +0x38) are stored; the members at
-// +0x188, +0x184, +0x180, +0x17C and +0x154 are released; the two 12-byte records at +0x16C and +0x160 go through
-// 0x08C02614 and their allocation (0x08A5BC54, byte count from words +8 and +0); the word +0x150's header is
-// released (0x08B60804 / 0x08B8542C) and 0x08995714(this) finishes. v0 = its answer.
-void func_089D04F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = self + 0x160u;
-    put(rt, self, 0x08CC9D60u);
-    ctx.gpr[2] = 0x08CC9D60u;
-    put(rt, self + 0x38u, 0x08CC9FB8u);
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x188u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x184u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x180u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x17Cu});
-    if (self + 0x160u != 0u && self + 0x160u != self + 0x178u) {
-        for (u32 record = self + 0x178u - 0xCu;; record -= 0xCu) {
-            call(rt, ctx, 0x08C02614u, {word(rt, record), word(rt, record + 4u), frame.at(1u)});
-            const u32 begin = word(rt, record);
-            const u32 bytes = static_cast<u32>(static_cast<s32>(word(rt, record + 8u) - begin) >> 2) << 2;
-            if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, bytes, 4u});
-            if (record == self + 0x160u) break;
-        }
-    }
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x154u});
-    const u32 header = word(rt, self + 0x150u);
-    const u32 object = header - 0xCu;
-    if (object != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B8542Cu, {object, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08995714u, {self});
-}
-
 // 0x08A6DB54 (a0 = this, a1 = a pair, a3 = pointer to a member): the member's virtual +0xC fills the local at
 // sp+4; the two 12-byte headers below this[+0x14] and below that answer are compared by 0x08B36170 (a nonzero answer
 // replaces their difference, the smaller header passed as the fourth argument), the complement's sign bit becomes
@@ -158,53 +122,6 @@ void func_08B33790(Runtime &rt, AllegrexContext &ctx) {
 // record's first word and the lookup. The five words are then copied into the destination. v0 = the destination,
 // v1 = the record's first word.
 
-// 0x08BDD558 (a0 = this): vtable word 0x08CC5FC0 stored; the three objects at +0x2BC, +0x290, +0x264 and the three
-// at +0x238, +0x20C, +0x1E0 are released through their vtable's first entry; the vtable word 0x08CC6130 is stored at
-// ten offsets, 0x08925F98(this) runs and 0x08B64654(this) is the tail.
-void func_08BDD558(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[20] = self + 0x264u;
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CC5FC0u);
-        ctx.gpr[2] = 0x08CC5FC0u;
-        ctx.gpr[17] = self + 0x2E8u;
-        if (self + 0x264u != 0u && self + 0x264u != self + 0x2E8u) {
-            u32 object = self + 0x2BCu;
-            for (unsigned index = 0u; index != 3u; ++index) {
-                const u32 vtable = word(rt, object);
-                ctx.gpr[2] = vtable;
-                call(rt, ctx, word(rt, vtable), {object});
-                object -= 0x2Cu;
-            }
-        }
-        if (self + 0x1E0u != 0u && self + 0x1E0u != self + 0x264u) {
-            u32 object = self + 0x238u;
-            for (unsigned index = 0u; index != 3u; ++index) {
-                const u32 vtable = word(rt, object);
-                ctx.gpr[2] = vtable;
-                call(rt, ctx, word(rt, vtable), {object});
-                object -= 0x2Cu;
-            }
-        }
-        const u32 vtable = 0x08CC6130u;
-        put(rt, self + 0x10u, vtable);
-        put(rt, self + 0x1A0u, vtable);
-        put(rt, self + 0x174u, vtable);
-        put(rt, self + 0x144u, vtable);
-        put(rt, self + 0x118u, vtable);
-        put(rt, self + 0xECu, vtable);
-        put(rt, self + 0xC0u, vtable);
-        put(rt, self + 0x94u, vtable);
-        put(rt, self + 0x68u, vtable);
-        put(rt, self + 0x3Cu, vtable);
-        call(rt, ctx, 0x08925F98u, {self});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x08BE5CB8 (a0 = state, a1 = destination records, a2 = source records): (a0[1] - a2) / 0x40 records are copied
 // (word +4, +8, five floats +0xC..+0x1C, then the two 16-byte blocks at +0x20 / +0x30 through 0x089FB570);
 // 0x08BE5988 then finishes with a0[1] and sp, a0[1] drops by (a2 - a1) & ~0x3F and v0 = the destination.
@@ -240,9 +157,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, u32 source, u32 const
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
 
-void func_08C0C0E4(Runtime &rt, AllegrexContext &ctx) {
-    make_paired_object(rt, ctx, ctx.gpr[8], 0x08A98220u, 0x08CCFC48u);
-}
 void func_08C27344(Runtime &rt, AllegrexContext &ctx) {
     make_paired_object(rt, ctx, ctx.gpr[7], 0x08A80214u, 0x08CD3F18u);
 }
@@ -261,9 +175,6 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
-NEW962(0x089D04F4u, func_089D04F4, Word);
 NEW962(0x08B33790u, func_08B33790, Word);
-NEW962(0x08BDD558u, func_08BDD558, Word);
-NEW962(0x08C0C0E4u, func_08C0C0E4, Word);
 NEW962(0x08C27344u, func_08C27344, Word);
 NEW962(0x08C27B50u, func_08C27B50, Word);

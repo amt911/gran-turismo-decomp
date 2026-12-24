@@ -25,10 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// What the loader leaves in a register whose `lui` was relocated to the high half of `address` (the pair it patches into
-// `lui` / `lw`: the high 16 bits, with the carry of a low half at or above 0x8000 folded in).
-u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
 // Callee-saved registers the originals set (and restore from their frame): restore them on the way out, since the
 // harness compares s0-s7, so the caller's values must come back.
 struct Saved {
@@ -41,20 +37,6 @@ struct Saved {
         ctx.gpr[18] = s2;
     }
 };
-
-// func_XXXXXXXX(this, a1): func_INIT(this, 0x08CF6ED8), frame popped, then func_TAIL(this, a1) as a tail call.
-void init_then_tail(Runtime &rt, AllegrexContext &ctx, u32 init, u32 tail) {
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self;
-        ctx.gpr[16] = argument;
-        (void)call(rt, ctx, init, {self, 0x08CF6ED8u});
-    }
-    tail_call(ctx, tail, {self, argument});
-}
 
 
 // 0x08B03408(dst, a1, source): copies a float3 into the stack's first three slots, appends 1.0f and calls func_08B03170.
@@ -98,29 +80,9 @@ void func_08B03408(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A67074(this): vtable 0x08CD2E80 at +0, the byte 0x26 at +4 widened back to a word, func_08A75D04(this + 8), and +0x14
 // cleared.
 
-// 0x08A5D888(this, other): func_08A781D4(this, other) and the two words at +0x18 / +0x1C copied over, unless this is
-// other; v0 = this either way.
-void func_08A5D888(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = other;
-        if (self != other) {
-            (void)call(rt, ctx, 0x08A781D4u, {self, other});
-            put(rt, self + 0x18u, word(rt, other + 0x18u));
-            put(rt, self + 0x1Cu, word(rt, other + 0x1Cu));
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 } // namespace
 } // namespace new_batch_main_2078
 } // namespace gt::game
 
 #define NEW2078(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2078::name, gt::ReturnKind::kind)
 NEW2078(0x08B03408u, func_08B03408, Word);
-NEW2078(0x08A5D888u, func_08A5D888, Word);

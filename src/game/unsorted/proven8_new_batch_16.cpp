@@ -491,8 +491,6 @@ void func_08B0A13C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p8::name, gt::ReturnKind::kind)
 NEW16(0x08C7A730u, func_08C7A730, Word);
-NEW16(0x08882928u, func_08882928, Word);
-NEW16(0x08A9BED4u, func_08A9BED4, Word);
 NEW16(0x08AC7F94u, func_08AC7F94, Word);
 NEW16(0x08B0A13Cu, func_08B0A13C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /

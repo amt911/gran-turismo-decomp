@@ -68,29 +68,6 @@ void func_08B247E4(Runtime &rt, AllegrexContext &ctx) { call_store_then_tail(rt,
 void func_08B24818(Runtime &rt, AllegrexContext &ctx) { call_store_then_tail(rt, ctx, 0x08B24954u, 0x08CD9610u, 0x08B28DCCu, 0x1Cu); }
 void func_08B32EF8(Runtime &rt, AllegrexContext &ctx) { call_store_then_tail(rt, ctx, 0x08B219B0u, 0x08CDA840u, 0x08B34DA8u, 0x04u); }
 
-void func_08B27F74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B27250u, {self});
-    put(rt, self, 0x08CD9678u);
-    put(rt, self + 0xA4u, 0u);
-    ctx.gpr[2] = 0x08CD9678u;
-}
-
-void func_08B331E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B34DA8u, {self});
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x08u, 0u);
-    rt.memory().store8(self + 0x0Cu, static_cast<std::uint8_t>(0u));
-    put(rt, self + 0x10u, 0u);
-}
-
 void func_08B4AB98(Runtime &rt, AllegrexContext &ctx) {
     const u32 a0 = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
@@ -125,27 +102,6 @@ void func_08B4CA60(Runtime &rt, AllegrexContext &ctx) { local_pair(rt, ctx, 0x08
 void func_08B4CBA8(Runtime &rt, AllegrexContext &ctx) { local_pair(rt, ctx, 0x08B4CA94u, 0x08B4B864u); }
 void func_08B4CCF0(Runtime &rt, AllegrexContext &ctx) { local_pair(rt, ctx, 0x08B4CBDCu, 0x08B4B864u); }
 
-// *out = 08BEEC3C(a1, a2, a3); v0 = the result.
-void func_08BEECE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = out;
-    const u32 result = call(rt, ctx, 0x08BEEC3Cu, {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    put(rt, out, result);
-}
-
-void func_08A64668(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08A644FCu, {self, 0x1Cu, second});
-    put(rt, self, 0x08CD2CF0u);
-    ctx.gpr[2] = 0x08CD2CF0u;
-}
-
 } // namespace
 } // namespace new_batch_main_1113
 } // namespace gt::game
@@ -155,9 +111,7 @@ NEW1113(0x08B247B0u, func_08B247B0, Word);
 NEW1113(0x089F09F4u, func_089F09F4, Word);
 NEW1113(0x08B247E4u, func_08B247E4, Word);
 NEW1113(0x08B24818u, func_08B24818, Word);
-NEW1113(0x08B27F74u, func_08B27F74, Word);
 NEW1113(0x08B32EF8u, func_08B32EF8, Word);
-NEW1113(0x08B331E4u, func_08B331E4, Word);
 NEW1113(0x08B4AB98u, func_08B4AB98, Word);
 NEW1113(0x08B4BC24u, func_08B4BC24, Word);
 NEW1113(0x08B4BC58u, func_08B4BC58, Word);
@@ -180,5 +134,3 @@ NEW1113(0x08B4C918u, func_08B4C918, Word);
 NEW1113(0x08B4CA60u, func_08B4CA60, Word);
 NEW1113(0x08B4CBA8u, func_08B4CBA8, Word);
 NEW1113(0x08B4CCF0u, func_08B4CCF0, Word);
-NEW1113(0x08BEECE8u, func_08BEECE8, Word);
-NEW1113(0x08A64668u, func_08A64668, Word);

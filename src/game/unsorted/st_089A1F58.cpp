@@ -8,45 +8,6 @@ namespace st_089A1F58 {
 
 using namespace gt::game::structured;
 
-// List owner (argument 0), index (argument 1): an index below the count (virtual +0x1C8) erases that 40-byte element of the list at
-// +0xA8. Any other index appends a new item built on the stack at the list's end.
-void func_089A1F58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 list = self + 0xA8u;
-    if (signed_of(index) >= 0) {
-        const u32 count = call_virtual(rt, ctx, self, 0x1C8u, {self, index});
-        if (signed_of(index) < signed_of(count)) {
-            const u32 element = word(rt, list) + index * 40u;
-            give(ctx, index * 40u);
-            call(rt, ctx, 0x08BF5450u, {list, element, element});
-            return;
-        }
-    }
-    const u32 item = frame.at(0u);
-    call(rt, ctx, 0x089D76A8u, {item});
-    const u32 end = word(rt, list + 4u);
-    const u32 capacity = word(rt, list + 8u);
-    put(rt, item, 0x08CCE6E0u);
-    put(rt, item + 0x20u, 0u);
-    put(rt, item + 0x24u, 0u);
-    if (end == capacity) {
-        call(rt, ctx, 0x08BF5120u, {list, end, item});
-    } else {
-        if (end != 0u) {
-            for (const u32 offset : {0xCu, 0x10u, 0x14u, 4u, 8u, 0x18u, 0x1Cu}) put(rt, end + offset, word(rt, item + offset));
-            put(rt, end, 0x08CCE6E0u);
-            put(rt, end + 0x24u, word(rt, item + 0x24u));
-            put(rt, end + 0x20u, word(rt, item + 0x20u));
-        }
-        put(rt, list + 4u, end + 40u);
-    }
-    give(ctx, 0x08CCE6E0u);
-    put(rt, item, 0x08CCE6E0u);
-    call(rt, ctx, 0x089D6684u, {item});
-}
-
 // Object (argument 0), pointer to a name word (argument 1): answers 1 when the object at +0x150 accepts the name. Otherwise a holder is
 // looked up through 0x089C9C34 and 0x089C677C answers for it.
 void func_089A32C4(Runtime &rt, AllegrexContext &ctx) {
@@ -230,7 +191,6 @@ void func_089AC020(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089A1F58
 } // namespace gt::game
 
-GT_DECOMP(0x089A1F58u, gt::game::st_089A1F58::func_089A1F58, gt::ReturnKind::Word);
 GT_DECOMP(0x089A32C4u, gt::game::st_089A1F58::func_089A32C4, gt::ReturnKind::Word);
 GT_DECOMP(0x089A361Cu, gt::game::st_089A1F58::func_089A361C, gt::ReturnKind::Word);
 GT_DECOMP(0x089A41A8u, gt::game::st_089A1F58::func_089A41A8, gt::ReturnKind::Word);

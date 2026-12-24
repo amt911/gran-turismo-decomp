@@ -42,10 +42,6 @@ u32 member_call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_
     return call(rt, ctx, target, arguments).v0;
 }
 
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put_half(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 u32 signed_byte_at(Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
@@ -96,52 +92,6 @@ private:
 // --- 0x08A6DA50 and 0x08A6DD60 ---
 
 
-// 0x08AF8AB0 (a0 = this): 0x08AF7FEC decides (a zero answer returns 0). The members at +0x48 and +0x4C are released
-// (0x08AF75A0 / 0x08AFCA04), the records at +0x38 (0x30 bytes each, the count from the halfword +0x14) go through
-// 0x08AF8A50 and the table at +0xA8 (0x20 bytes each) through 0x08B537BC; the halfword +0xE loses its top bit.
-// v0 = the masked halfword.
-void func_08AF8AB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    if (call(rt, ctx, 0x08AF7FECu, {self}).v0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 first = word(rt, self + 0x48u);
-    if (first != 0u) call(rt, ctx, 0x08AF75A0u, {first});
-    const u32 second = word(rt, self + 0x4Cu);
-    if (second != 0u) call(rt, ctx, 0x08AFCA04u, {second});
-    const u32 records = word(rt, self + 0x38u);
-    if (records != 0u && static_cast<s32>(half_u(rt, self + 0x14u)) > 0) {
-        u32 counter = 0u;
-        u32 offset = 0u;
-        for (;;) {
-            call(rt, ctx, 0x08AF8A50u, {word(rt, self + 0x38u) + offset});
-            const u32 length = half_u(rt, self + 0x14u);
-            ++counter;
-            offset += 0x30u;
-            if (static_cast<s32>(counter) < static_cast<s32>(length)) continue;
-            break;
-        }
-    }
-    const u32 table = word(rt, self + 0xA8u);
-    if (table != 0u && static_cast<s32>(half_u(rt, self + 0x14u)) > 0) {
-        u32 index = 0u;
-        for (;;) {
-            call(rt, ctx, 0x08B537BCu, {word(rt, self + 0xA8u) + (index << 5)});
-            const u32 length = half_u(rt, self + 0x14u);
-            ++index;
-            if (static_cast<s32>(index) < static_cast<s32>(length)) continue;
-            break;
-        }
-    }
-    const u32 value = half_u(rt, self + 0xEu) & 0x7FFFu;
-    put_half(rt, self + 0xEu, value);
-    ctx.gpr[2] = value;
-}
-
 // --- 0x08BF7448 and 0x08C016FC ---
 // (a0 = this, a1 = a flag, a2 = an end pointer, a3 = a pointer to a member) When the flag is clear and the end is not
 // `this + 4`, the 12-byte headers of the member and of the word at `end + 0x10` are compared with 0x08B36170 (the
@@ -190,6 +140,21 @@ void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
 void func_08BF7448(Runtime &rt, AllegrexContext &ctx) { insert_pair(rt, ctx, 0x089FE2F0u); }
 void func_08C016FC(Runtime &rt, AllegrexContext &ctx) { insert_pair(rt, ctx, 0x089F09ECu); }
 
+// 0x08C79B94 (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): the record's four words are copied into
+// this (its third word through the vtable-adjust at -0xC of its first), 0x08C771D4 readies this + 4, 0x08C54A7C
+// moves the record into it and 0x08C7835C inserts this + 4 with a2 | 0x10. Whether the insert worked selects
+// 0x08C54CFC with either 0 or the flags in this + 0x14 | 4. v0 = the last call's result.
+
+// 0x08C0C414 (a0 = this, a1 = a tag, a2 = a pointer to an object holder, t0 = an argument): 0x08AA2A30(t0) answers a
+// value; two pointer-to-member calls run on the holder's object (the members at this + 0x18 / + 0x14 and
+// this + 0x20 / + 0x1C), the second one with the first answer as its second argument. The answer goes through
+// 0x089FA280, then 0x08C0C384 assigns the text over a0, and 0x089F9B74 releases the local. v0 = its result.
+
+// 0x0881F9E4 (a0, a1 = a tag, a2 = a count, a3 = a pointer to the members): with a count above zero the first
+// member's virtual +0x30 answers a value; with a count of 2 or more the second member's virtual +0x30 answers another
+// (0 otherwise); a local at the frame is built by 0x0881BD98 and 0x0881B068, released, and 0x0881F5CC gets the
+// object with a0, the first value and the second. v0 = its result.
+
 // 0x08C5477C (a0 = this, a1 = a byte): the object at +0x7C holds a 256-byte table at +0x1D built once (the flag at
 // +0x1C: 0 empty, 1 built, 2 mismatch). An empty table is built through the virtual +0x1C, compared with
 // 0x08B36170, and the virtual +0x18 is called with the byte; a built one reads the table entry. v0 = the
@@ -225,28 +190,12 @@ void func_08C5477C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = sign_extend_byte(ctx.gpr[2]);
 }
 
-// 0x08C79B94 (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): the record's four words are copied into
-// this (its third word through the vtable-adjust at -0xC of its first), 0x08C771D4 readies this + 4, 0x08C54A7C
-// moves the record into it and 0x08C7835C inserts this + 4 with a2 | 0x10. Whether the insert worked selects
-// 0x08C54CFC with either 0 or the flags in this + 0x14 | 4. v0 = the last call's result.
-
-// 0x08C0C414 (a0 = this, a1 = a tag, a2 = a pointer to an object holder, t0 = an argument): 0x08AA2A30(t0) answers a
-// value; two pointer-to-member calls run on the holder's object (the members at this + 0x18 / + 0x14 and
-// this + 0x20 / + 0x1C), the second one with the first answer as its second argument. The answer goes through
-// 0x089FA280, then 0x08C0C384 assigns the text over a0, and 0x089F9B74 releases the local. v0 = its result.
-
-// 0x0881F9E4 (a0, a1 = a tag, a2 = a count, a3 = a pointer to the members): with a count above zero the first
-// member's virtual +0x30 answers a value; with a count of 2 or more the second member's virtual +0x30 answers another
-// (0 otherwise); a local at the frame is built by 0x0881BD98 and 0x0881B068, released, and 0x0881F5CC gets the
-// object with a0, the first value and the second. v0 = its result.
-
 } // namespace
 } // namespace new_batch_main_961
 } // namespace gt::game
 
 #define NEW961(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_961::name, gt::ReturnKind::kind)
-NEW961(0x08AF8AB0u, func_08AF8AB0, Word);
 NEW961(0x08BF7448u, func_08BF7448, Word);
 NEW961(0x08C016FCu, func_08C016FC, Word);
 NEW961(0x08C5477Cu, func_08C5477C, Word);

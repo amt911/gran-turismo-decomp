@@ -150,69 +150,6 @@ void func_08AA575C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (ctx.gpr[5] != 2u) return;
     pair_visit(rt, ctx, frame, ctx.gpr[4], ctx.gpr[6], 0x08AA553Cu);
 }
-// 0x0888D088 (a0 = the object, a1 = an index, a2 = a key, a3 = a limit, t0 = a byte): 0x0889410C(the word at +0xC) gives an entry whose kind
-// word picks the test: kind 1 takes the first non-zero of its +0xC / +0x8 / +0x4 words below the limit (unsigned); kind 2 first calls
-// 0x088DA1C8(the word at +4, key) and tests that count + 1 against the same words (signed); kind 4 calls 0x088CEF68 on the word at +4 +0x628
-// when it is not zero and tests it against the words (signed). The chosen method is the object's virtual +0x70 (with t1 = 0) or +0x6C (with
-// t1 = the byte) on the object at +0, called with the index and the key cell sp+0.
-void func_0888D088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x28u}});
-    const u32 wanted = ctx.gpr[8] & 0xFFu;
-    const u32 limit = ctx.gpr[7];
-    const u32 index = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[4] = word(rt, self + 0xCu);
-    call_here(rt, ctx, 0x0889410Cu);
-    store16(frame.at(0u), key);
-    const u32 entry = ctx.gpr[2];
-    const u32 kind = word(rt, entry);
-
-    bool use70 = false;
-    if (kind == 1u) {
-        u32 n = word(rt, entry + 0xCu);
-        if (n == 0u) n = word(rt, entry + 0x8u);
-        if (n == 0u) n = word(rt, entry + 0x4u);
-        use70 = n != 0u && n < limit;
-    } else if (kind == 2u) {
-        ctx.gpr[4] = word(rt, self + 0x4u);
-        ctx.gpr[5] = key;
-        call_here(rt, ctx, 0x088DA1C8u);
-        const u32 count_plus_one = ctx.gpr[2] + 1u;
-        u32 n = word(rt, entry + 0xCu);
-        if (n == 0u) {
-            n = word(rt, entry + 0x8u);
-            if (n == 0u) n = word(rt, entry + 0x4u);
-        }
-        if (static_cast<s32>(n) > 0) use70 = static_cast<s32>(n) < static_cast<s32>(count_plus_one);
-    } else if (kind == 4u) {
-        const u32 inner = word(rt, word(rt, self + 0x4u) + 0x628u);
-        u32 q = 0u;
-        if (inner != 0u) {
-            ctx.gpr[4] = inner;
-            call_here(rt, ctx, 0x088CEF68u);
-            q = ctx.gpr[2];
-        }
-        u32 n = word(rt, entry + 0xCu);
-        if (n == 0u) {
-            n = word(rt, entry + 0x8u);
-            if (n == 0u) n = word(rt, entry + 0x4u);
-        }
-        if (static_cast<s32>(n) > 0) use70 = static_cast<s32>(q) < static_cast<s32>(n);
-    }
-
-    const u32 object = word(rt, self);
-    const u32 method = word(rt, object + (use70 ? 0x70u : 0x6Cu));
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = index;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = 1u;
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = use70 ? 0u : wanted;
-    call_here(rt, ctx, method);
-}
 // The body shared by 0x08A6ED00 and 0x08A6EE88 (their asm is the same). For a count above 0 (signed): the word at `pointer` (non-null, 0x08CB06B8
 // asserts) is an object whose virtual +0xC fills sp+8; the word at `second_pointer` (also non-null) is one whose +0xC fills sp+0xC. For a count of at least 2
 // the word at second_pointer +4 gives a value through its virtual +0x3C. 0x08B8D750(sp+8, the sp+0xC word, the value, the word before that word) gives
@@ -299,6 +236,5 @@ void func_08A6EE88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT309(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_309::name, gt::ReturnKind::kind)
 HOT309(0x08AA53C4u, func_08AA53C4, Word);
 HOT309(0x08AA575Cu, func_08AA575C, Word);
-HOT309(0x0888D088u, func_0888D088, Word);
 HOT309(0x08A6ED00u, func_08A6ED00, Word);
 HOT309(0x08A6EE88u, func_08A6EE88, Word);

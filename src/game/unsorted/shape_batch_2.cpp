@@ -193,11 +193,6 @@ void func_0889DD7C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = content != 0u ? member : 0u;
 }
 
-// Forwards to 0889DC3C on the member at a0+4, with the last two arguments cut to bytes.
-void func_0889DDA4(Runtime &rt, AllegrexContext &ctx) {
-    gt::tail_call(ctx, 0x0889DC3Cu, {ctx.gpr[4] + 0x4u, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7] & 0xFFu, ctx.gpr[8] & 0xFFu});
-}
-
 // Bit field of a word in the object at a0+0x8.
 void func_0889FD38(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0x8u);
@@ -962,7 +957,6 @@ SHAPE2(0x088627E4u, func_088627E4, Word);
 SHAPE2(0x08895F44u, func_08895F44, Word);
 SHAPE2(0x08AD406Cu, func_08AD406C, Word);
 SHAPE2(0x0889DD7Cu, func_0889DD7C, Word);
-SHAPE2(0x0889DDA4u, func_0889DDA4, Word);
 SHAPE2(0x0889FD38u, func_0889FD38, Word);
 SHAPE2(0x088A03B0u, func_088A03B0, Word);
 SHAPE2(0x0889FD48u, func_0889FD48, Word);

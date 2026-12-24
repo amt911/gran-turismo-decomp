@@ -106,86 +106,6 @@ void func_08C26328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // function then tail-jumps to the slot's second target with a0 = that value, a1/a2/a3 = the three results. The frame
 // is released before the jump, as the original's `jr` does.
 void func_08C07510(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(8u), G[18]); G[18] = G[4]; G[4] = G[8]; put(rt, frame.at(0u), G[16]); G[16] = G[8]; put(rt, frame.at(0x14u), G[31]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(4u), G[17]); G[17] = G[6]; call_here(rt, ctx, 0x08AA2AFCu); G[4] = G[16] + 4u; G[20] = G[2]; call_here(rt, ctx, 0x08AA2AFCu); G[4] = G[16] + 8u; G[19] = G[2]; call_here(rt, ctx, 0x08AA2AFCu); G[16] = G[2]; G[5] = word(rt, G[18] + 0x18u); G[17] = word(rt, G[17]); G[6] = word(rt, G[18] + 0x14u); G[4] = sra(G[5], 1); G[3] = G[5] & 1u; G[7] = G[6]; G[4] = G[17] + G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); G[2] += G[6]; G[7] = word(rt, G[2]); } else { G[4] = sra(G[5], 1); G[4] = G[17] + G[4]; } call_here(rt, ctx, G[7]); G[5] = G[2]; G[2] = word(rt, G[18] + 0x20u); G[3] = sra(G[2], 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[18] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[25] = word(rt, G[2]); } else { G[25] = word(rt, G[18] + 0x1Cu); G[4] = G[3] + G[5]; } G[5] = G[20]; G[6] = G[19]; G[7] = G[16]; G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } jump(ctx, G[25]); } }
-// Stream read into a buffer: while the count is not reached, copies the readable part of the stream's window (fill pointer
-// at +0x14, end at +0x18) through 0x08B79A88, then reads one byte through the stream's vtable (slot +0x34); a result of -1
-// ends it. Returns the number of bytes delivered.
-void func_08C73160(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16, 0x10u}, {17, 0x14u}, {18, 0x18u}, {19, 0x1Cu}, {20, 0x20u}, {21, 0x24u}, {31, 0x28u}});
-    const u32 stream = ctx.gpr[4];
-    u32 buffer = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    u32 total = 0u;
-    if (static_cast<s32>(count) > 0) {
-        for (;;) {
-            const u32 position = word(rt, stream + 0x14u);
-            const u32 avail = word(rt, stream + 0x18u) - position;
-            const u32 remaining = count - total;
-            const u32 slot = remaining < avail ? frame.at(4u) : frame.at(0u);
-            put(rt, frame.at(0u), avail);
-            u32 chunk = 0u;
-            if (avail != 0u) {
-                put(rt, frame.at(4u), remaining);
-                chunk = word(rt, slot);
-                call_set(rt, ctx, 0x08B79A88u, {position, buffer, chunk, remaining});
-                total += chunk;
-                put(rt, stream + 0x14u, word(rt, stream + 0x14u) + chunk);
-                buffer += chunk;
-                if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
-            }
-            ctx.gpr[6] = chunk;
-            ctx.gpr[7] = remaining;
-            const u32 byte = load8(buffer);
-            const u32 method = word(rt, word(rt, stream) + 0x34u);
-            buffer += 1u;
-            const u32 result = call_set(rt, ctx, method, {stream, byte});
-            if (result == 0xFFFFFFFFu) break;
-            total += 1u;
-            if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
-        }
-    }
-    ctx.gpr[2] = total;
-}
-// Stream write from a buffer: the mirror of 08C73160. While the count is not reached, copies the writable part of the
-// buffer into the stream's window (fill pointer at +0x08, end at +0x0C) through 0x08B79A88, then writes one byte, the
-// vtable's slot +0x28 gives the byte's value; a result of -1 ends it. Returns the number of bytes written.
-void func_08C7327C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16, 0x10u}, {17, 0x14u}, {18, 0x18u}, {19, 0x1Cu}, {20, 0x20u}, {21, 0x24u}, {31, 0x28u}});
-    const u32 stream = ctx.gpr[4];
-    u32 buffer = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    u32 total = 0u;
-    if (static_cast<s32>(count) > 0) {
-        for (;;) {
-            const u32 position = word(rt, stream + 0x08u);
-            const u32 avail = word(rt, stream + 0x0Cu) - position;
-            const u32 remaining = count - total;
-            const u32 slot = remaining < avail ? frame.at(4u) : frame.at(0u);
-            put(rt, frame.at(0u), avail);
-            u32 chunk = 0u;
-            if (avail != 0u) {
-                put(rt, frame.at(4u), remaining);
-                chunk = word(rt, slot);
-                call_set(rt, ctx, 0x08B79A88u, {buffer, position, chunk, remaining});
-                total += chunk;
-                put(rt, stream + 0x08u, word(rt, stream + 0x08u) + chunk);
-                buffer += chunk;
-                if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
-            }
-            ctx.gpr[6] = chunk;
-            ctx.gpr[7] = remaining;
-            const u32 method = word(rt, word(rt, stream) + 0x28u);
-            const u32 result = call_set(rt, ctx, method, {stream, position});
-            if (result == 0xFFFFFFFFu) break;
-            store8(buffer, result);
-            total += 1u;
-            buffer += 1u;
-            if (static_cast<s32>(total) >= static_cast<s32>(count)) break;
-        }
-    }
-    ctx.gpr[2] = total;
-}
 // When count > 0: fetches a handle (0x088297A8 into a stack slot, 0x088294D0 on it, 0x08A5B9EC, 0x0885EDF8), gets an
 // object from the slot the caller passed (a method at +0x3C, and at +0x30 for a second slot when count >= 2, the second
 // result defaulting to 1), then 0x088D6928 with the handle's value. Calls 0x08A5BB7C with a message when a pointer is null.
@@ -270,8 +190,6 @@ void func_089C0270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT240(0x08B4485Cu, func_08B4485C, Word);  // no comparable synthetic case yet
 // HOT240(0x08C26328u, func_08C26328, Word);  // no comparable synthetic case yet
 // HOT240(0x08C07510u, func_08C07510, Word);  // no comparable synthetic case yet
-HOT240(0x08C73160u, func_08C73160, Word);
-HOT240(0x08C7327Cu, func_08C7327C, Word);
 HOT240(0x0882C07Cu, func_0882C07C, Word);
 // HOT240(0x088314BCu, func_088314BC, Word);  // no comparable synthetic case yet
 // HOT240(0x0884DEA0u, func_0884DEA0, Word);  // no comparable synthetic case yet

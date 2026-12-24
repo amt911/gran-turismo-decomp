@@ -107,21 +107,6 @@ void func_08935044(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0893388Cu, {first, second, table});
 }
 
-// 0x088E494C (a0 = object): v0 = 1 when the virtual at +0x34 answers nonzero and the byte at +0x525 of the word at object is nonzero;
-// otherwise 0.
-void func_088E494C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = word(rt, self);
-        const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x34u), {object});
-        if (answer != 0u && rt.memory().load8(word(rt, self) + 0x525u) != 0u) result = 1u;
-    }
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x089BFD4C (a0 = object): *object = 0x08CCA568, +0x38 = 0x08CCA7A8; calls 0x08B28DC4(object + 0x2B0), 0x08A5B9EC(object + 0x264),
 // 0x08A19DD4(object + 0x22C); tail call 0x089E2430(object).
 
@@ -146,4 +131,3 @@ NEWM(0x08A66D6Cu, func_08A66D6C, Word);
 NEWM(0x08938260u, func_08938260, Word);
 NEWM(0x08B10C24u, func_08B10C24, Word);
 NEWM(0x08935044u, func_08935044, Word);
-NEWM(0x088E494Cu, func_088E494C, Word);

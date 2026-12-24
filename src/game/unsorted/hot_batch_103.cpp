@@ -41,15 +41,9 @@ inline GuestResult call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
 inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
-// The value `lui` leaves for an address built by a relocated lui/addiu (or lui/load/store) pair: the high half, rounded up when the low half is negative.
-inline constexpr std::uint32_t lui_of(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
 inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     unsigned reg = 4u;
@@ -83,10 +77,6 @@ inline GuestResult call_virtual_full(psprecomp::Runtime &rt, psprecomp::Allegrex
         if (reg <= 11u) ctx.gpr[reg++] = argument;
     }
     return call_keep(rt, ctx, function, arguments, {});
-}
-inline std::uint32_t call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                  std::initializer_list<std::uint32_t> arguments) {
-    return call_virtual_full(rt, ctx, object, offset, arguments).v0;
 }
 
 
@@ -151,125 +141,6 @@ void func_08869220(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x0886A464u, {ctx.gpr[4] + 0x1B0u, ctx.gpr[5], 1u, 0u});
 }
 
-// func_0894CE2C(this = a0): this[2] = 0; with an array at this[1] (the element count at array[-1], elements of 0x2100 bytes whose first word is a vtable) the virtual destructor (slot 0) of each element runs from the last one to the first, until the array pointer this[1] equals the element just destroyed (it is re-read after every call); then func_08B61FC0(the last element address - 8) frees the block and this[1] = 0. v0 = the free call's. An empty array (this[1] == 0) only stores this[2] = 0 and returns with v0 untouched.
-// Branches the routes do not take (checked against the asm by hand): an empty array (this[1] == 0), count == 0 (the loop skipped, the free call gets array - 8) and arrays of more than one element (the destructor loop ran once in every compared case: the array pointer equals the element just destroyed at once).
-void func_0894CE2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t array = word(rt, self + 4u);
-    ctx.gpr[4] = array;
-    put(rt, self + 8u, 0u);
-    if (array == 0u) return;
-    const std::uint32_t count = word(rt, array - 4u);
-    std::uint32_t last = array + (count << 13) + (count << 8);
-    if (last != array) {
-        std::uint32_t element = last - 0x2100u;
-        for (;;) {
-            const std::uint32_t vtable = word(rt, element);
-            const std::uint32_t function = word(rt, vtable);
-            ctx.gpr[2] = vtable;
-            ctx.gpr[3] = function;
-            last = element;
-            (void)call_set(rt, ctx, function, {element});
-            ctx.gpr[2] = word(rt, self + 4u);
-            if (ctx.gpr[2] == last) break;
-            element = last - 0x2100u;
-        }
-    }
-    (void)call_set(rt, ctx, 0x08B61FC0u, {last - 8u});
-    put(rt, self + 4u, 0u);
-}
-
-// func_08A17A28(key = a0): under the lock D_08CF6250 (func_08B344E0 / the tail jump func_08B3457C with a0 = the lock): when the registered key D_08CF6248 equals `key`, the object D_08CF6240 (when not null) gets its virtual slot 0xC with (object, 1); otherwise the list func_08A17698() answers is walked (an empty list, node[0] == the list itself, ends it) for the first node whose word +0xC equals `key`, and func_08C18DDC(func_08A17698(), node) is called for it.
-// Branches the routes do not take (checked against the asm by hand): the key-equal arm (D_08CF6248 == key: the virtual slot 0xC call and the null-object skip) and the whole list walk (the list is empty in every compared case, func_08A17698 answers a list whose first node is itself), so the node loop, its end-of-list exit and the found arm (func_08C18DDC) never ran.
-void func_08A17A28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t key = ctx.gpr[4];
-    constexpr std::uint32_t lock = 0x08CF6250u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_set(rt, ctx, 0x08B344E0u, {lock});
-        if (word(rt, 0x08CF6248u) == key) {
-            const std::uint32_t object = word(rt, 0x08CF6240u);
-            ctx.gpr[4] = lock;  // the delay slot of the beql
-            if (object != 0u) (void)call_virtual_full(rt, ctx, object, 0xCu, {object, 1u});
-        } else {
-            std::uint32_t list = call_set(rt, ctx, 0x08A17698u, {});
-            ctx.gpr[3] = word(rt, list);
-            if (ctx.gpr[3] != list) {
-                (void)call_set(rt, ctx, 0x08A17698u, {});
-                const std::uint32_t second = ctx.gpr[2];
-                std::uint32_t node = word(rt, second);
-                const std::uint32_t head = call_set(rt, ctx, 0x08A17698u, {});
-                ctx.gpr[3] = head;
-                if (node != head) {
-                    for (;;) {
-                        if (word(rt, node + 0xCu) == key) {
-                            const std::uint32_t holder = call_set(rt, ctx, 0x08A17698u, {});
-                            (void)call_set(rt, ctx, 0x08C18DDCu, {holder, node});
-                            break;
-                        }
-                        node = word(rt, node);
-                        if (node == head) break;
-                    }
-                }
-            }
-        }
-        ctx.gpr[4] = lock;
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
-// func_08BF738C(tree = a0, node = a1): frees a binary tree post-order, right subtree first (func_08BF738C(tree, node[3])), then for each node on the left spine: the holder node[5] (when not null) gets func_08A5B930, the string node[4] is released (release_cell), and the node block (0x18 bytes, align 4) is freed with func_08A5BC54; the loop continues with node[2]. v0 = the last free's answer; a null node returns with v0 untouched.
-// Branches the routes do not take (checked against the asm by hand): a null holder at node[5] (the func_08A5B930 call skipped) and the string cell arms release_cell lists (the shared empty cell, and a reference count that drops to zero: func_08B8542C never ran).
-void func_08BF738C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t tree = ctx.gpr[4];
-    std::uint32_t node = ctx.gpr[5];
-    if (node == 0u) return;
-    for (;;) {
-        (void)call_set(rt, ctx, 0x08BF738Cu, {tree, word(rt, node + 0xCu)});
-        const std::uint32_t holder = word(rt, node + 0x14u);
-        const std::uint32_t next = word(rt, node + 8u);
-        ctx.gpr[4] = holder;
-        if (holder != 0u) (void)call_set(rt, ctx, 0x08A5B930u, {holder});
-        release_cell(rt, ctx, word(rt, node + 0x10u), frame.at(0u));
-        (void)call_set(rt, ctx, 0x08A5BC54u, {node, 0x18u, 4u});
-        node = next;
-        if (next == 0u) break;
-    }
-}
-
-// func_088B0520(this = a0): under the lock this + 0x20 (func_08B34888 / func_08B34B24): while func_088AFB3C(this) answers a node other than the end marker this + 0xC: the entry func_08B5F444(node, marker); its shared object entry[6] (when not null) loses one reference (the `ll/sc` decrement of the word +8, single-threaded here) and, when that was the last, gets the virtual slot 0xC; the string entry[4] is released (the empty cell is D_08D75298 and the free func_08B93554 here); func_08B35254(entry) frees the entry and the count this[7] goes down by one. v0 = the unlock's.
-// Branches the routes do not take (checked against the asm by hand): the whole body of the loop (func_088AFB3C answers the end marker at once in every compared case: only the lock and unlock calls ran) -- which is why it is not registered.
-void func_088B0520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t lock = self + 0x20u, marker = self + 0xCu;
-    (void)call_set(rt, ctx, 0x08B34888u, {lock});
-    for (;;) {
-        const std::uint32_t node = call_set(rt, ctx, 0x088AFB3Cu, {self});
-        ctx.gpr[4] = node;
-        if (node == marker) break;
-        const std::uint32_t entry = call_set(rt, ctx, 0x08B5F444u, {node, marker});
-        const std::uint32_t shared = word(rt, entry + 0x18u);
-        ctx.gpr[4] = shared;
-        if (shared != 0u) {
-            const std::uint32_t counter = shared + 8u;
-            const std::uint32_t old = word(rt, counter);
-            ctx.gpr[3] = counter;
-            ctx.gpr[5] = old;
-            ctx.gpr[2] = 1u;
-            put(rt, counter, old - 1u);
-            if (old == 1u) (void)call_virtual_full(rt, ctx, shared, 0xCu, {shared});
-        }
-        release_cell(rt, ctx, word(rt, entry + 0x10u), frame.at(0u), 0x08D75298u, 0x08B93554u);
-        (void)call_set(rt, ctx, 0x08B35254u, {entry});
-        ctx.gpr[2] = word(rt, self + 0x1Cu) - 1u;
-        put(rt, self + 0x1Cu, ctx.gpr[2]);
-    }
-    (void)call_set(rt, ctx, 0x08B34B24u, {lock});
-}
-
 
 // The reference-count steps of the shared-object holder: `ll/sc` on a word of guest memory (single-threaded here, the host never preempts inside one). The decrement leaves a0 = the old value, v1 = the word's address and v0 = 1 (the successful `sc`); true when the old value was 1 (the count reached zero).
 inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
@@ -303,98 +174,6 @@ void func_08B8FE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (first != 0u) release_shared(rt, ctx, first);
         cursor += 0x10u;
     } while (cursor != last);
-}
-
-// func_08B34B2C(lock = a0): the recursive-lock entry: thread = func_08B2E6DC(lock), then with the interrupts masked (sceKernelCpuSuspendIntr, 0x08C7A888, and the resume 0x08C7A8A8 with the saved mask) the queue head lock[8] is looked at: with lock[0x20] == 0 or an owner lock[6] other than the thread, the answer is "not ours" (s1 = 1) and nothing changes; when the caller owns it, a wait node on the stack {0, thread, lock[7], lock[0x20], lock[9]} is pushed (lock[0xC] or lock[8] points at it, lock[0x20] = 1, lock[0xC] = sp, lock[0x24] = lock[7] = -1) and, after the resume, func_08B349C4(lock, 0) (a non-zero answer puts the thread to sleep, 0x08C7AA98), func_08B34748(lock, 0), and lock[0x20], lock[7], lock[9] get their saved values back.
-// Branches the compared cases do not take (checked against the asm by hand): the whole owner arm (the wait node, the sleep import and the restore of the three words) when no case has the caller as owner of a held lock.
-void func_08B34B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t lock = ctx.gpr[4];
-    const std::uint32_t thread = call_set(rt, ctx, 0x08B2E6DCu, {lock});
-    const std::uint32_t mask = call_set(rt, ctx, 0x08C7A888u, {});
-    ctx.gpr[4] = mask;
-    const std::uint32_t pending = word(rt, lock + 0x20u);
-    ctx.gpr[5] = pending;
-    std::uint32_t not_ours = 1u;
-    if (pending != 0u && thread == word(rt, lock + 0x18u)) {
-        const std::uint32_t saved_a = word(rt, lock + 0x1Cu);
-        const std::uint32_t saved_b = word(rt, lock + 0x24u);
-        const std::uint32_t tail = word(rt, lock + 0xCu);
-        put(rt, frame.at(4u), thread);
-        put(rt, frame.at(8u), saved_a);
-        put(rt, frame.at(0xCu), pending);
-        put(rt, frame.at(0x10u), saved_b);
-        put(rt, frame.at(0u), 0u);
-        if (tail != 0u) {
-            put(rt, tail, frame.at(0u));
-        } else {
-            put(rt, lock + 8u, frame.at(0u));
-        }
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        ctx.gpr[2] = 1u;
-        not_ours = 0u;
-        put(rt, lock + 0x20u, 1u);
-        put(rt, lock + 0xCu, frame.at(0u));
-        put(rt, lock + 0x24u, 0xFFFFFFFFu);
-        put(rt, lock + 0x1Cu, 0xFFFFFFFFu);
-    }
-    (void)call_set(rt, ctx, 0x08C7A8A8u, {mask});
-    if (not_ours != 0u) return;
-    if (call_set(rt, ctx, 0x08B349C4u, {lock, 0u}) != 0u) (void)call_set(rt, ctx, 0x08C7AA98u, {lock});
-    (void)call_set(rt, ctx, 0x08B34748u, {lock, 0u});
-    ctx.gpr[4] = word(rt, frame.at(0xCu));
-    ctx.gpr[3] = word(rt, frame.at(0x10u));
-    ctx.gpr[2] = word(rt, frame.at(8u));
-    put(rt, lock + 0x20u, ctx.gpr[4]);
-    put(rt, lock + 0x1Cu, ctx.gpr[2]);
-    put(rt, lock + 0x24u, ctx.gpr[3]);
-}
-
-// func_08B33B30(fd = a0, -, offset low = a2, offset high = a3, whence = t0): a seek that retries when it was interrupted. Each round: func_08B33AF4(), func_08B33ACC(fd), the import sceIoLseek (0x08C7A880, a 64-bit answer in v0:v1 = s0:s1), func_08B33A7C(fd) (non-zero = retry later: s3); with no retry pending and func_08B2DE00() non-zero the answer becomes 0x80020321:0. A negative high word with a retry pending starts another round; otherwise the answer is returned (v0:v1 = s0:s1).
-// Branches the routes do not take (checked against the asm by hand): a retry pending with func_08B33A7C == 0 and func_08B2DE00() non-zero (the answer 0x80020321:0), and a negative high word with a retry pending (another round): every compared case answers at once with a retry flag set and a non-negative high word.
-void func_08B33B30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t fd = ctx.gpr[4], offset_low = ctx.gpr[6], offset_high = ctx.gpr[7], whence = ctx.gpr[8];
-    std::uint32_t low = 0u, high = 0u;
-    for (;;) {
-        (void)call_set(rt, ctx, 0x08B33AF4u, {});
-        (void)call_set(rt, ctx, 0x08B33ACCu, {fd});
-        const GuestResult seek = call_setf(rt, ctx, 0x08C7A880u, {fd, ctx.gpr[5], offset_low, offset_high, whence}, {});
-        low = seek.v0;
-        high = seek.v1;
-        const bool retry = call_set(rt, ctx, 0x08B33A7Cu, {fd}) != 0u;
-        if (!retry && call_set(rt, ctx, 0x08B2DE00u, {}) != 0u) {
-            low = 0x80020321u;
-            high = 0u;
-            break;
-        }
-        if (signed_of(high) < 0 && retry) {
-            ctx.gpr[2] = low;
-            continue;
-        }
-        break;
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
-// func_08B31C14(-, out = a1, length = a2): the console's MAC address: with length >= 6 sceWlanGetEtherAddr (0x08C7B1F0) fills a 6-byte buffer on the stack and, when it answers 0, the six bytes are copied to out; v0 = 1 then, else 0.
-// Branches the routes do not take (checked against the asm by hand): length < 6 (v0 = 0 with no import call) and sceWlanGetEtherAddr answering non-zero (v0 = 0, nothing copied).
-void func_08B31C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t out = ctx.gpr[5];
-    std::uint32_t answer = 0u;
-    ctx.gpr[4] = frame.at(0u);
-    if (ctx.gpr[6] >= 6u) {
-        const std::uint32_t status = call_set(rt, ctx, 0x08C7B1F0u, {frame.at(0u)});
-        ctx.gpr[5] = 1u;
-        if (status == 0u) {
-            for (std::uint32_t i = 0u; i < 6u; ++i) put8(rt, out + i, byte_u(rt, frame.at(i)));
-            ctx.gpr[3] = byte_u(rt, frame.at(5u));
-            answer = 1u;
-        }
-    }
-    ctx.gpr[2] = answer;
 }
 
 // func_08B84B5C(sub = a0, handler = a1, argument = a2): the sub-interrupt 0x1E hook: with a handler, sceKernelRegisterSubIntrHandler(0x1E, sub, handler, argument) (0x08C7A7F8) and, when that did not fail (v0 >= 0), sceKernelEnableSubIntr(0x1E, sub) (0x08C7A808); without one sceKernelReleaseSubIntrHandler(0x1E, sub) (0x08C7A800). v0 is the last import's.
@@ -437,37 +216,20 @@ void func_0899B04C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 void func_089D8F3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08C0457Cu); }
 void func_089DBFC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0896BF44u, 0x08C06438u); }
 void func_089E2DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A093ECu, 0x08C07FE8u); }
-// Batch 140 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
-void func_08974F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08BEC8A8u); }
-void func_08975088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D7BE0u, 0x08BEC8E8u); }
-void func_0897FB14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0896BF44u, 0x08BEEA3Cu); }
 void func_08984358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0897D578u, 0x08BEF030u); }
 void func_0898A958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0896BF44u, 0x08BEFCDCu); }
 void func_089908D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089958A0u, 0x08BF087Cu); }
 void func_089940BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BF0960u); }
-void func_08997794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A02C2Cu, 0x08BF0BB0u); }
-void func_0899A660(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BF3334u); }
 void func_0899E074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BF409Cu); }
 void func_089A131C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08BF4688u); }
 void func_089A1440(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D7BE0u, 0x08BF46C8u); }
-void func_089A4AE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BF5A9Cu); }
 void func_089B4258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A02C2Cu, 0x08BFD1E4u); }
-void func_089B8580(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08BFDEDCu); }
-void func_089B9B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089BCCDCu, 0x08BFE5A4u); }
-void func_089C0F84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089E2DB0u, 0x08BFFAD0u); }
-void func_089C2FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08BFFDC0u); }
-void func_089CAF8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08C01D9Cu); }
-void func_089D0A5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089958A0u, 0x08C02400u); }
-void func_089E6624(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0899B04Cu, 0x08C09670u); }
 void func_089EFD70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089E2DB0u, 0x08C0AAA0u); }
 void func_089F450C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089E2DB0u, 0x08C0B428u); }
 void func_089F6F74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08C0B560u); }
 void func_089F877C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08C0C30Cu); }
-void func_089F88A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D7BE0u, 0x08C0C34Cu); }
 void func_089FD2C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089BCCDCu, 0x08C0ECACu); }
 void func_089FEAE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A0DF1Cu, 0x08C0EE58u); }
-void func_089FFE38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x08A10020u, 0x08C0EF40u); }
-void func_08A0598C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D8F3Cu, 0x08C10974u); }
 void func_08A05AB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x089D7BE0u, 0x08C109B4u); }
 void func_08A19F68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_names(rt, ctx, 0x0897D578u, 0x08C18E94u); }
 
@@ -537,60 +299,6 @@ void func_08BFEBAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tr
 void func_08C1EEEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_insert_hint_signed(rt, ctx, 0x08C1EE14u, 0x08C1ED4Cu); }
 void func_08B940D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tree_insert_hint_signed(rt, ctx, 0x08B94000u, 0x08B93F38u); }
 
-
-// func_08B2BFDC(heap = a0, size = a1): the heap's allocate under its lock (func_08B344E0 / func_08B3457C with a0 = heap). The request is rounded up to a multiple of 4 and 0xC bytes of header are added (need); when the free-byte count heap[0xD] is below need nothing happens (v0 = 0). Otherwise the count drops by need and func_08B2BA24(heap) is asked: below 8 it makes room (func_08B2BC5C) and asks again, still below 8 gives the bytes back (the count is raised by need again, v0 = 0). With 8 or more (or after the retry) func_08B2BA7C(heap) names a block whose first word is the answer (s4) and func_08B2BE68(heap, size) tries to place the request: a non-zero answer is stored at block[1]; zero makes func_08B2BC5C run, takes the table entry heap[0x11] + 8 * func_08B2B9BC(heap, s4) as the block and tries func_08B2BE68 again: a non-zero answer is stored at block[1], zero hands the entry back (func_08B2BA34(heap, entry), the count raised by need, v0 = 0). v0 = s4 when a block was placed.
-// Branches the routes do not take (checked against the asm by hand): the not-enough-free-bytes return, the "level below 8" arm (func_08B2BC5C and the second check, the bytes given back) and the fallback when func_08B2BE68 places nothing (the table-entry arm, func_08B2BA34 and the bytes given back): every compared case places the request at once.
-void func_08B2BFDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t heap = ctx.gpr[4], request = ctx.gpr[5];
-    std::uint32_t result = 0u;  // s4
-    const std::uint32_t rounded = (request + 3u) & ~3u;
-    (void)call_set(rt, ctx, 0x08B344E0u, {heap});
-    const std::uint32_t need = rounded + 0xCu;
-    const std::uint32_t free_bytes = word(rt, heap + 0x34u);
-    ctx.gpr[3] = free_bytes - need;
-    const auto unlock = [&]() { (void)call_set(rt, ctx, 0x08B3457Cu, {heap}); };
-    if (free_bytes < need) {
-        unlock();
-        ctx.gpr[2] = result;
-        return;
-    }
-    put(rt, heap + 0x34u, free_bytes - need);
-    std::uint32_t level = call_set(rt, ctx, 0x08B2BA24u, {heap});
-    if (signed_of(level) < 8) {
-        (void)call_set(rt, ctx, 0x08B2BC5Cu, {heap});
-        level = call_set(rt, ctx, 0x08B2BA24u, {heap});
-        if (signed_of(level) < 8) {
-            put(rt, heap + 0x34u, word(rt, heap + 0x34u) + need);
-            unlock();
-            ctx.gpr[2] = result;
-            return;
-        }
-    }
-    const std::uint32_t block = call_set(rt, ctx, 0x08B2BA7Cu, {heap});
-    std::uint32_t entry = block;  // s0
-    result = word(rt, block);
-    std::uint32_t placed = call_set(rt, ctx, 0x08B2BE68u, {heap, rounded});
-    if (placed == 0u) {
-        (void)call_set(rt, ctx, 0x08B2BC5Cu, {heap});
-        entry = word(rt, heap + 0x44u);
-        const std::uint32_t index = call_set(rt, ctx, 0x08B2B9BCu, {heap, result});
-        entry += index << 3;
-        placed = call_set(rt, ctx, 0x08B2BE68u, {heap, rounded});
-        ctx.gpr[5] = entry;
-        if (placed == 0u) {
-            (void)call_set(rt, ctx, 0x08B2BA34u, {heap, entry});
-            result = 0u;
-            put(rt, heap + 0x34u, word(rt, heap + 0x34u) + need);
-            unlock();
-            ctx.gpr[2] = result;
-            return;
-        }
-    }
-    put(rt, entry + 4u, placed);
-    unlock();
-    ctx.gpr[2] = result;
-}
 
 // func_08B33C0C(path = a0, flags = a1, mode = a2): sceIoOpen (0x08C7A870) with bookkeeping. `tracked` = func_08B7C6BC(path, D_08CB54E8, 6) == 0 (the path starts with that 6-byte prefix). Each round: func_08B33AF4(), func_08B33948() when tracked, the open. Untracked: a non-zero func_08B2DE00() turns the answer into 0x80020321 and ends; otherwise the answer is returned as it is. Tracked: a negative answer other than 0x8002012F starts another round, 0x8002012F ends; a non-negative one is appended, under the lock D_08D69214 (func_08B34D40 / func_08B34D80), to the table D_08D6921C (count D_08D6925C) and returned.
 // Branches the routes do not take (checked against the asm by hand): an untracked path (func_08B2DE00 and the answer 0x80020321), a negative handle (the retry round, and the end on 0x8002012F): every compared case is a tracked open that succeeds and is appended to the table.
@@ -698,27 +406,6 @@ void func_08962A20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (!count_down(rt, ctx, object + 8u)) return;
     }
     tail_virtual_slot_c(rt, ctx, object);
-}
-
-// Branches the routes do not take (checked against the asm by hand): a non-null this[1] (the use-count, slot 8 and tail-jump part): every compared case has it null, so only the this[2] call and the this[3] release can run.
-// func_08909D98(this = a0): this[2] (when not null) gets func_08AF8AB0(it, 0); the shared object this[3] (when not null) is released (use count down; at zero slot 8, weak count down, at zero slot 0xC as a call); then the shared object this[1] the same way, ending with the tail jump to slot 0xC.
-void func_08909D98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t last;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t self = ctx.gpr[4];
-        const std::uint32_t first = word(rt, self + 8u);
-        ctx.gpr[4] = first;
-        if (first != 0u) (void)call_set(rt, ctx, 0x08AF8AB0u, {first, 0u});
-        const std::uint32_t weak = word(rt, self + 0xCu);
-        if (weak != 0u) release_shared(rt, ctx, weak);
-        last = word(rt, self + 4u);
-        if (last == 0u) return;
-        if (!count_down(rt, ctx, last + 4u)) return;
-        (void)call_virtual_full(rt, ctx, last, 8u, {last});
-        if (!count_down(rt, ctx, last + 8u)) return;
-    }
-    tail_virtual_slot_c(rt, ctx, last);
 }
 
 // func_08AE2160(): func_08AEB808(), then a list of D_08D4069C words on the stack (the frame grows by (4 * n + 15) & ~15 bytes) is filled by func_08ADE268(list), which answers the count c of entries (kept in s0 by the delay slot of the next jal); func_08AEB82C() is called, and each of the first c entries gets func_08AD8D54(entry + 0x3C, 4). v0 is the last call's answer.
@@ -847,14 +534,9 @@ HOT103(0x08B845E8u, func_08B845E8, Word);
 HOT103(0x08B84564u, func_08B84564, Word);
 HOT103(0x08B2E28Cu, func_08B2E28C, Word);
 HOT103(0x08869220u, func_08869220, Word);
-HOT103(0x0894CE2Cu, func_0894CE2C, Word);
-HOT103(0x08A17A28u, func_08A17A28, Word);
-HOT103(0x08BF738Cu, func_08BF738C, Word);
 // HOT103(0x088B0520u, func_088B0520, Word);  // HOT103: writes memory but no compared case changed it (77 sampled cases and a dense dealer run of 3,000 cases, all equal: the list func_088AFB3C walks is empty at every call, only the lock is taken and released)
 HOT103(0x08B8FE44u, func_08B8FE44, Word);
 // HOT103(0x08B34B2Cu, func_08B34B2C, Word);  // HOT103: compared 0 in every run: all 101 sampled cases are not comparable (the caller owns the lock in every case and the thread sleeps: kernel isolation, sleep would block; 15,000-55,000 calls per route)
-HOT103(0x08B33B30u, func_08B33B30, Word);
-HOT103(0x08B31C14u, func_08B31C14, Word);
 HOT103(0x08B84B5Cu, func_08B84B5C, Word);
 HOT103(0x0896BF44u, func_0896BF44, Word);
 HOT103(0x089958A0u, func_089958A0, Word);
@@ -865,11 +547,9 @@ HOT103(0x089E2DB0u, func_089E2DB0, Word);
 HOT103(0x08BFEBACu, func_08BFEBAC, Word);
 HOT103(0x08C1EEECu, func_08C1EEEC, Word);
 HOT103(0x08B940D8u, func_08B940D8, Word);
-HOT103(0x08B2BFDCu, func_08B2BFDC, Word);
 HOT103(0x08B33C0Cu, func_08B33C0C, Word);
 HOT103(0x08B2CE7Cu, func_08B2CE7C, Word);
 HOT103(0x08962A20u, func_08962A20, Word);
-HOT103(0x08909D98u, func_08909D98, Word);
 HOT103(0x08AE2160u, func_08AE2160, Word);
 HOT103(0x08AEFB40u, func_08AEFB40, Word);
 HOT103(0x088D8B20u, func_088D8B20, Word);

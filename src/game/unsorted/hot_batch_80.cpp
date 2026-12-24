@@ -98,21 +98,6 @@ void fields_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::u
     tail_call(ctx, target, {second, first});
 }
 
-// Three float stores through a sub-object (7 instructions): p = this[3] is reloaded before every store; (p + 0x30) = f12, (p + 0x34) = f13, (p + 0x38) = f14
-// (the bits of the float arguments). v0 = the third reload, v1 = the second.
-// Branches: none, the function is straight-line.
-void float_setter3(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t first = word(rt, self + 0xCu);
-    put(rt, first + 0x30u, std::bit_cast<std::uint32_t>(ctx.fpr[12]));
-    const std::uint32_t second = word(rt, self + 0xCu);
-    put(rt, second + 0x34u, std::bit_cast<std::uint32_t>(ctx.fpr[13]));
-    const std::uint32_t third = word(rt, self + 0xCu);
-    put(rt, third + 0x38u, std::bit_cast<std::uint32_t>(ctx.fpr[14]));
-    ctx.gpr[2] = third;
-    ctx.gpr[3] = second;
-}
-
 // Float store through a sub-object (3 instructions): p = this[3]; p[offset] = f12 (the bits of the float argument). v0 = p.
 // Branches: none, the function is straight-line.
 void float_setter1(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t offset) {
@@ -132,25 +117,6 @@ void func_08A101D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     take(ctx, result);
     tail_call(ctx, 0x08A10020u, {result.v0});
-}
-
-// Add an offset to a field and tail call (9 instructions): v = this[0]; if v == 0 nothing happens (v0 = 0, v1 = a1: the delay slot still computes v + a1);
-// otherwise this[0] = v + a1 (stored in the delay slot of the jump) and tail_call(target)(v + a1, a1, this) with v0 = v.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the non-null field (the `beqz` falls into the delay slot of the jump, which stores
-// this[0] = v + a1; v0 = v, v1 = v + a1, a2 = this and the jump to 0x08908F54 with a0 = v + a1 from the first delay slot). The compared cases all see a null field.
-void func_08BD2D24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], offset = ctx.gpr[5];
-    const std::uint32_t old = word(rt, self);
-    const std::uint32_t moved = old + offset;
-    if (old == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = moved;
-        return;
-    }
-    put(rt, self, moved);
-    ctx.gpr[2] = old;
-    ctx.gpr[3] = moved;
-    tail_call(ctx, 0x08908F54u, {moved, offset, self});
 }
 
 // Call, then tail call with a constant (11 instructions): callee(this); then tail_call(target)(this, constant). v0 / v1 / f0 are the callee's.
@@ -875,32 +841,6 @@ void func_08B00220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08AFFCF4u, {self});
 }
 
-// func_08C2B76C(first, last, out): copy-constructs the 12-byte elements [first, last) to `out` (a null out skips the construction but still advances): for
-// each, func_08A6972C(out, element), out[1] = element[1], func_08A76ABC(out + 8, element + 8). v0 = the end of the output.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-empty range (the `beq` falls through into the loop; each round bumps s1 and
-// stores the second word in the delay slot of the second call; a null `out` skips both calls through the `beqz`, whose delay slot already bumped s1; the `bne` jumps back after the
-// delay slot that advances `out`). The compared cases all have an empty range, so v0 = `out`.
-void func_08C2B76C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t element = ctx.gpr[4];
-    const std::uint32_t last = ctx.gpr[5];
-    std::uint32_t out = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    if (element != last) {
-        std::uint32_t next = element;
-        do {
-            next += 0xCu;
-            if (out != 0u) {
-                (void)call_keep(rt, ctx, 0x08A6972Cu, {out, element});
-                put(rt, out + 4u, word(rt, element + 4u));
-                (void)call_keep(rt, ctx, 0x08A76ABCu, {out + 8u, element + 8u});
-            }
-            element = next;
-            out += 0xCu;
-        } while (last != next);
-    }
-    ctx.gpr[2] = out;
-}
-
 // func_08B4E9E0(dst, src): a null src does nothing; otherwise the sixteen words of src are copied to dst (all loaded first, stored in the order of the
 // original: word 0, 15, 4, 8, 12, 1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11).
 // Branches: none that matter, both outcomes of the null test are taken or are a plain return.
@@ -1337,9 +1277,6 @@ void func_08AB4E0C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { cons
 // func_XXXXXXXX (fields_tail): see fields_tail (offset of a1, target, offset of a0).
 void func_08BAED0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fields_tail(rt, ctx, 0x0000000Cu, 0x0896264Cu, 0x00000010u); }
 
-// func_XXXXXXXX (float_setter3): see float_setter3.
-void func_08870448(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter3(rt, ctx); }
-
 // func_XXXXXXXX (float_setter1): see float_setter1 (offset).
 void func_08881A5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter1(rt, ctx, 0x000016E8u); }
 
@@ -1629,8 +1566,6 @@ void func_08C307DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ne
 // func_08B8705C (new_holder_temp_a3): the same body with the extra argument taken from a3, a shape of its own (the word that moves the argument differs).
 void func_08B8705C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { new_holder_temp_a3(rt, ctx, 0x08A80214u, 0x08CD45C8u); }
 
-// func_XXXXXXXX (erase_release): see erase_release (its own address, holder offset, node size).
-void func_08BF7980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { erase_release(rt, ctx, 0x08BF7980u, 20u, 24u); }
 void func_08C012FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { erase_release(rt, ctx, 0x08C012FCu, 24u, 28u); }
 
 // func_XXXXXXXX (member_virtual_tail): see member_virtual_tail (member offset, vtable offset, slot).

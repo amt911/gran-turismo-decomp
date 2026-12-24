@@ -1,0 +1,46 @@
+// Structured rewrites of functions from 08AEC8C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08AEC8C0 {
+
+using namespace gt::game::structured;
+
+// Shifts the argument registers down (a2 = a1, a3 = a2, t0 = a3, t2 = t0, t3 = t1), zeroes a1 and t1, puts -1 on the
+// stack, and calls 0x08AED688 with all eight argument registers set.
+void func_08AED98C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 arg0 = argument(ctx, 0);
+    const u32 arg1 = argument(ctx, 1);
+    const u32 arg2 = argument(ctx, 2);
+    const u32 arg3 = argument(ctx, 3);
+    const u32 arg4 = argument(ctx, 4);
+    const u32 arg5 = argument(ctx, 5);
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0u), 0xFFFFFFFFu);
+    call(rt, ctx, 0x08AED688u, {arg0, 0u, arg1, arg2, arg3, 0u, arg4, arg5});
+}
+
+// Polls the word at a0 up to ten times, calling 0x08C7A988(100000) between polls; returns the word when it turns non-zero,
+// else the last wait's answer.
+void func_08AEE6E0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 pointer = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    for (u32 tries = 0u;;) {
+        const u32 value = word(rt, pointer);
+        ++tries;
+        if (value != 0u) {
+            give(ctx, value);
+            return;
+        }
+        call(rt, ctx, 0x08C7A988u, {100000u});
+        if (tries >= 10u) return;
+    }
+}
+
+} // namespace st_08AEC8C0
+} // namespace gt::game
+
+GT_DECOMP(0x08AED98Cu, gt::game::st_08AEC8C0::func_08AED98C, gt::ReturnKind::Word);
+GT_DECOMP(0x08AEE6E0u, gt::game::st_08AEC8C0::func_08AEE6E0, gt::ReturnKind::Word);

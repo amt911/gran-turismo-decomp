@@ -411,22 +411,6 @@ void func_088F6A0C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Finds an entry and applies the operation to it, -1 when absent.
-void func_08ADD0AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 third = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult found = call_guest(rt, ctx, 0x08ADBE98u, {self, name, 0u}, {});
-    ctx.gpr[2] = found.v0;
-    ctx.gpr[3] = found.v1;
-    u32 result = 0xFFFFFFFFu;
-    if (found.v0 != 0u) result = call(rt, ctx, 0x08ADCF48u, {found.v0, found.a1, first, second, third});
-    ctx.gpr[2] = result;
-}
-
 // Index of the active entry with the given id.
 void func_08AEFAD8(Runtime &rt, AllegrexContext &ctx) {
     const u32 id = ctx.gpr[4];
@@ -456,25 +440,6 @@ void func_08B19DC8(Runtime &rt, AllegrexContext &ctx) {
         if (again == call(rt, ctx, 0x08C4D18Cu) && word(rt, self + 0x4u) != 0u) result = 1u;
     }
     ctx.gpr[2] = result;
-}
-
-// Destructor: releases the held object through its vtable.
-void func_08B5168C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 held = word(rt, self + 0xC20u);
-    put(rt, self, 0x08CDAC58u);
-    ctx.gpr[3] = self;
-    ctx.gpr[5] = held;
-    if (held == 0u) {
-        ctx.gpr[2] = 0x08CDAC58u;
-        ctx.gpr[4] = 0u;
-        return;
-    }
-    const u32 vtable = word(rt, held);
-    const u32 target = word(rt, vtable + 0x4u);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {held});
 }
 
 // Clears the graphics library's pending bits and re-sends three commands.
@@ -634,21 +599,6 @@ void func_08B4D54C(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, third, float_at(rt, third) + z);
 }
 
-// Forwards to the import when the module is up.
-void func_08B840F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x10u);
-    u32 status = 0x80420100u;
-    if (word(rt, 0x08D740F8u) != 0u) {
-        status = call(rt, ctx, 0x08C7B020u, {0x08D74100u, a0, a1, a2, a3, t0, t1, ctx.gpr[10]});
-    }
-    ctx.gpr[2] = status;
-}
 // func_08B840F8 with other constants:
 void func_08B84164(Runtime &rt, AllegrexContext &ctx) {
     const u32 a0 = ctx.gpr[4];
@@ -766,65 +716,6 @@ void func_08AF6F6C(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     ctx.gpr[2] = static_cast<u32>(lowest);
-}
-
-// Records where each zero-terminated group of 8-byte records starts.
-void func_08B22B80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    u32 out = ctx.gpr[7];
-    const u32 records = ctx.gpr[8];
-    put(rt, self + 0x10u, ctx.gpr[9]);
-    put(rt, self, a1);
-    put(rt, self + 0x4u, a2);
-    put(rt, self + 0x8u, out);
-    put(rt, self + 0xCu, records);
-    u32 start = 0u;
-    for (;;) {
-        u32 record = records + (start << 3);
-        u32 next = start;
-        u32 used;
-        do {
-            used = rt.memory().load16(record) | rt.memory().load16(record + 0x2u) | rt.memory().load16(record + 0x4u) |
-                   rt.memory().load16(record + 0x6u);
-            ++next;
-            record += 0x8u;
-        } while (used != 0u);
-        if (start + 1u == next) break;
-        rt.memory().store16(out + 0x2u, static_cast<std::uint16_t>(start));
-        out += 0x4u;
-        start = next;
-    }
-}
-// func_08B22B80 with other constants:
-void func_08B22E20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    u32 out = ctx.gpr[7];
-    const u32 records = ctx.gpr[8];
-    put(rt, self + 0x10u, ctx.gpr[9]);
-    put(rt, self, a1);
-    put(rt, self + 0x4u, a2);
-    put(rt, self + 0x8u, out);
-    put(rt, self + 0xCu, records);
-    u32 start = 0u;
-    for (;;) {
-        u32 record = records + (start << 3);
-        u32 next = start;
-        u32 used;
-        do {
-            used = rt.memory().load16(record) | rt.memory().load16(record + 0x2u) | rt.memory().load16(record + 0x4u) |
-                   rt.memory().load16(record + 0x6u);
-            ++next;
-            record += 0x8u;
-        } while (used != 0u);
-        if (start + 1u == next) break;
-        rt.memory().store16(out + 0x2u, static_cast<std::uint16_t>(start));
-        out += 0x4u;
-        start = next;
-    }
 }
 
 // Returns a 0x28-byte structure built by the callee.
@@ -1212,10 +1103,8 @@ SHAPE40(0x08BBC7A0u, func_08BBC7A0, Word);
 SHAPE40(0x08BBD9D4u, func_08BBD9D4, Word);
 SHAPE40(0x088F6758u, func_088F6758, Void);
 SHAPE40(0x088F6A0Cu, func_088F6A0C, Void);
-SHAPE40(0x08ADD0ACu, func_08ADD0AC, Word);
 SHAPE40(0x08AEFAD8u, func_08AEFAD8, Word);
 SHAPE40(0x08B19DC8u, func_08B19DC8, Word);
-SHAPE40(0x08B5168Cu, func_08B5168C, Word);
 SHAPE40(0x08B594A0u, func_08B594A0, Word);
 SHAPE40(0x08C59FCCu, func_08C59FCC, Void);
 SHAPE40(0x0893C798u, func_0893C798, Float);
@@ -1225,15 +1114,12 @@ SHAPE40(0x08B1A0BCu, func_08B1A0BC, Word);
 SHAPE40(0x08B49B60u, func_08B49B60, Float);
 SHAPE40(0x08B49BCCu, func_08B49BCC, Float);
 SHAPE40(0x08B4D54Cu, func_08B4D54C, Void);
-SHAPE40(0x08B840F8u, func_08B840F8, Word);
 SHAPE40(0x08B84164u, func_08B84164, Word);
 SHAPE40(0x08AF2B9Cu, func_08AF2B9C, Word);
 SHAPE40(0x08AF8BE4u, func_08AF8BE4, Word);
 SHAPE40(0x08AB4E18u, func_08AB4E18, Void);
 SHAPE40(0x08ADC868u, func_08ADC868, Word);
 SHAPE40(0x08AF6F6Cu, func_08AF6F6C, Word);
-SHAPE40(0x08B22B80u, func_08B22B80, Void);
-SHAPE40(0x08B22E20u, func_08B22E20, Void);
 SHAPE40(0x08B354ACu, func_08B354AC, Word);
 SHAPE40(0x08B49944u, func_08B49944, Float);
 SHAPE40(0x08B8E510u, func_08B8E510, Word);

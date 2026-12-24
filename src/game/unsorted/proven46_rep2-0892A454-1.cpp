@@ -24,47 +24,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards `v0` holds its result, as after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-// The same, with `v1` and `f0` too (a callee that never writes `v1` leaves it, and a float callee answers in `f0`).
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// A call whose arguments are floats ($f12, ...) and whose answer may be in $f0.
-GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-// The bytes at `address` in memory order as a big-endian word (the original's `lwl rt, 3(a)` / `lwr rt, 0(a)` pair).
-u32 unaligned_word(Runtime &rt, u32 address) {
-    return (static_cast<u32>(rt.memory().load8(address)) << 24) |
-           (static_cast<u32>(rt.memory().load8(address + 1u)) << 16) |
-           (static_cast<u32>(rt.memory().load8(address + 2u)) << 8) | rt.memory().load8(address + 3u);
-}
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-// `div.s` of two zeroes is the PSP's default NaN 0x7FC00000, not the host's 0xFFC00000.
-float psp_div(float a, float b) {
-    if (a == 0.0f && b == 0.0f) return std::bit_cast<float>(0x7FC00000u);
-    return a / b;
-}
-
 // s0-s7 and fp are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
 public:
@@ -102,80 +61,8 @@ private:
 };
 
 // --- 0x08B636A0, 0x08B72830, 0x08B75DA0: one value of a serialized stream -------------------------------------------
-// a0's low byte picks the encoding through the function's own jump table (0x08C95EF8 / 0x08C967C8 / 0x08C96B60, whose
-// entries are the blocks below): kinds 0, 3 and 11 read a big-endian word and advance the cursor by 4, kinds 4 and 12 the
-// same word and advance by 8, kind 1 a varint through `read_short`, kind 9 one through `read_long`, kind 2 an unsigned
-// half and kind 10 a sign-extended one (each advancing by 2). A kind above 12 calls 0x08B77B04 first. A nonzero value is
-// offset by `base` — by the incoming cursor when (a0 & 0x70) == 0x10 — and, when the low byte as a signed char is negative
-// (the 0x80 flag), read once through that pointer; the answer goes to *destination and v0 is the new cursor.
-u32 read_stream_value(Runtime &rt, AllegrexContext &ctx, u32 opcode, u32 base, u32 cursor, u32 destination,
-                      u32 scratch, u32 read_short, u32 read_long) {
-    const u32 selector = opcode & 0xFFu;
-    const u32 kind = selector & 0xFu;
-    u32 value = 0u;
-    u32 next = cursor;
-    if (kind >= 0xDu) call(rt, ctx, 0x08B77B04u, {opcode});
-    switch (kind) {
-    case 0u:
-    case 3u:
-    case 11u:
-        value = unaligned_word(rt, cursor);
-        next = cursor + 4u;
-        break;
-    case 4u:
-    case 12u:
-        value = unaligned_word(rt, cursor);
-        next = cursor + 8u;
-        break;
-    case 1u:
-    case 9u:
-        call(rt, ctx, kind == 1u ? read_short : read_long, {cursor, scratch});
-        value = word(rt, scratch);
-        next = ctx.gpr[2];
-        break;
-    case 2u:
-        value = (static_cast<u32>(rt.memory().load8(cursor + 1u)) << 8) | rt.memory().load8(cursor);
-        next = cursor + 2u;
-        break;
-    case 10u: {
-        const u32 raw = (static_cast<u32>(rt.memory().load8(cursor + 1u)) << 8) | rt.memory().load8(cursor);
-        value = static_cast<u32>(static_cast<std::int16_t>(raw));
-        next = cursor + 2u;
-        break;
-    }
-    default:
-        // Kinds 5..8 reach the same 0x08B77B04 call through their table entries and kinds 13..15 have no entry (the
-        // original jumps past its table): no route reaches either, and the value stays 0.
-        if (kind < 0xDu) call(rt, ctx, 0x08B77B04u, {opcode});
-        break;
-    }
-    if (value != 0u) {
-        const u32 chosen = (selector & 0x70u) == 0x10u ? cursor : base;
-        ctx.gpr[18] = chosen;
-        const u32 at = value + chosen;
-        if (static_cast<s32>(static_cast<std::int8_t>(selector)) < 0) value = word(rt, at);
-        else value = at;
-    }
-    ctx.gpr[4] = value;  // the delay slot of the store: a0 ends as the answer
-    put(rt, destination, value);
-    return next;
-}
 
 // --- 0x089CB3F4: one released range of a container triple ----------------------------------------------------------
-// The words at base + 0, + 4 and + 8 are the begin, end and capacity pointers: `walk` runs over the elements
-// (0x08C01F00 or 0x08BEEA84 with begin, end - begin and a flag in the frame), and a non-null begin is released with
-// 0x08A5BC54(begin, bytes, 4) — the byte count of the 4-byte-element triples comes back from (end - begin) / 4 * 4.
-void release_range(Runtime &rt, AllegrexContext &ctx, u32 base, u32 walk, u32 flag, bool word_elements) {
-    const u32 begin = word(rt, base);
-    const u32 end = word(rt, base + 4u);
-    const u32 capacity = word(rt, base + 8u);
-    call(rt, ctx, walk, {begin, end - begin, flag});
-    if (begin != 0u) {
-        u32 bytes = capacity - begin;
-        if (word_elements) bytes = static_cast<u32>(static_cast<s32>(bytes) >> 2) << 2;
-        call(rt, ctx, 0x08A5BC54u, {begin, bytes, 4u});
-    }
-}
 
 // 0x08BE427C (a0 = a list head): every node of the circular list that word(a0) starts is released. A node's children
 // (word(node + 0x18), the next one at child + 4) are each announced to 0x08BBD1B8(node + 0x18, sp + 4) — the answer's
@@ -204,6 +91,21 @@ void release_range(Runtime &rt, AllegrexContext &ctx, u32 base, u32 walk, u32 fl
 // +0x4C, 0x08BD2C94 for +0x64 and +0x68, 0x08BD2CB8 for +0x58, 0x08BD2C08 for +0x40, 0x08BD2CDC for +0x28..+0x3C,
 // 0x08BD2D00 for +0x74, 0x08BD2C20 for +0x7C, 0x08BD2D24 for +0x80); 0x08BD2C38(this + 0x84, distance) finishes by a jump.
 
+// 0x0898B0E0 (a0 = an output string, a1 = a holder): 0x089896CC(sp + 0xC, a1) answers the record at sp + 0xC
+// (0x08CA39F0 reports a missing one) whose floats +0x1EC (f20) and +0x1F0 (f21) are kept. 0x08A98C1C(sp + 8, 2) formats
+// f20 into sp + 8, the output is assigned it (0x08A5BAD8 unless it is sp + 8) and sp + 8 is released. Then word(a0) —
+// the holder object, 0x08CA39E8 reported when null — is asked for the virtual at +0x88 of its vtable: 0x08A87EEC(sp + 4,
+// f20) and that virtual(holder, 0, sp + 4), sp + 4 released; the same with f21 into sp and the virtual(holder, 1, sp),
+// then sp, sp + 8 and sp + 0xC released.
+
+// 0x0899000C (a0 = this): bit 14 of word(this + 0xE0) is taken out and kept (fp), the words +0x220 and +0x224 cleared,
+// the block +0x4A8..+0x4BC zeroed (the word +0x4B4 is 1), the byte +0x4C0 cleared, the bytes +0x1F4 and +0x166 set to 1,
+// the byte +0x168 and the word +0x16C cleared, the word +0x120 set to 1 and 0x40000 ORed into +0xE0. Then each of the
+// 0x80 slots from this + 0x228 gets 0x08D74FDC in sp + 4, 0x08B855E0(slot, sp + 4) and its text released (the empty
+// marker 0x08D74FD0 skipped; 0x08B60804(text - 4, -1) and, when that answers <= 0, 0x08B8542C(text - 0xC, sp)). Bit 14
+// comes back at the end, and v0 is the word stored at +0xE0.
+
+// --- 0x089EC820: a printf-like formatter on a record --------------------------------------------------------------
 // 0x0892A454 (a0 = a vector of 28-byte elements, a1 = a record, a2 and a3 unused): 0x0892A424(sp + 4, a1) prepares the
 // visitor, then the record's index word(a1) is compared (unsigned) with (word(a0 + 4) - word(a0)) / 28: below it
 // 0x08BDEE7C(a0, word(a0) + index * 28, word(a0 + 4)) runs, otherwise 0x08BDF434(a0, index - count, sp + 4). Both
@@ -267,61 +169,6 @@ void func_0892A454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     ctx.gpr[2] = 0u;
 }
 
-// 0x0898B0E0 (a0 = an output string, a1 = a holder): 0x089896CC(sp + 0xC, a1) answers the record at sp + 0xC
-// (0x08CA39F0 reports a missing one) whose floats +0x1EC (f20) and +0x1F0 (f21) are kept. 0x08A98C1C(sp + 8, 2) formats
-// f20 into sp + 8, the output is assigned it (0x08A5BAD8 unless it is sp + 8) and sp + 8 is released. Then word(a0) —
-// the holder object, 0x08CA39E8 reported when null — is asked for the virtual at +0x88 of its vtable: 0x08A87EEC(sp + 4,
-// f20) and that virtual(holder, 0, sp + 4), sp + 4 released; the same with f21 into sp and the virtual(holder, 1, sp),
-// then sp, sp + 8 and sp + 0xC released.
-
-// 0x0899000C (a0 = this): bit 14 of word(this + 0xE0) is taken out and kept (fp), the words +0x220 and +0x224 cleared,
-// the block +0x4A8..+0x4BC zeroed (the word +0x4B4 is 1), the byte +0x4C0 cleared, the bytes +0x1F4 and +0x166 set to 1,
-// the byte +0x168 and the word +0x16C cleared, the word +0x120 set to 1 and 0x40000 ORed into +0xE0. Then each of the
-// 0x80 slots from this + 0x228 gets 0x08D74FDC in sp + 4, 0x08B855E0(slot, sp + 4) and its text released (the empty
-// marker 0x08D74FD0 skipped; 0x08B60804(text - 4, -1) and, when that answers <= 0, 0x08B8542C(text - 0xC, sp)). Bit 14
-// comes back at the end, and v0 is the word stored at +0xE0.
-
-// --- 0x089EC820: a printf-like formatter on a record --------------------------------------------------------------
-// (a0 = the record, a1 = the format, a2..t3 = its arguments, spilled to sp + 0x238 as the va_list)
-void format_record(Runtime &rt, AllegrexContext &ctx, u32 frame_base) {
-    const u32 self = ctx.gpr[4];
-    const u32 format = ctx.gpr[5];
-    ctx.gpr[17] = self;
-    ctx.gpr[19] = format;
-    if (rt.memory().load8(self + 0x24u) != 0u) {
-        if (static_cast<s32>(word(rt, self + 0x20u)) > 0) {
-            u32 done = 0u;
-            do {
-                const u32 sink = word(rt, self + 0x10u);
-                ++done;
-                ctx.gpr[16] = sink;
-                ctx.gpr[18] = done;
-                if (sink == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA7CD0u});
-                call(rt, ctx, 0x08A71AB8u, {sink, 9u});
-                put(rt, self + 0x28u, word(rt, self + 0x28u) + 1u);
-            } while (static_cast<s32>(done) < static_cast<s32>(word(rt, self + 0x20u)));
-        }
-    }
-    const u32 args = frame_base + 0x238u;
-    const u32 buffer = frame_base + 4u;
-    ctx.gpr[20] = buffer;
-    put(rt, frame_base, args);
-    const u32 length = call(rt, ctx, 0x08B375C8u, {buffer, 0x200u, format, args});
-    ctx.gpr[18] = length;
-    const u32 sink = word(rt, self + 0x10u);
-    ctx.gpr[16] = sink;
-    if (sink == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA7CD0u});
-    call_indirect(rt, ctx, word(rt, word(rt, sink) + 0x10Cu), {sink, buffer, length});
-    put(rt, self + 0x28u, word(rt, self + 0x28u) + length);
-    const u32 format_length = call(rt, ctx, 0x08B35F60u, {format});
-    const u32 end = format + format_length;
-    const u32 last = static_cast<u32>(signed_byte_at(rt, end - 1u));
-    const u32 newline = (last ^ 0xAu) < 1u ? 1u : 0u;
-    ctx.gpr[3] = newline;
-    rt.memory().store8(self + 0x24u, static_cast<std::uint8_t>(newline));
-    ctx.gpr[2] = end;
-}
-
 // 0x08A39E64 (a0 = this, a1 = a byte buffer): 0x08B35F60(a1) answers the length. Up to 10 times: the room left is
 // 0x100 - word(this + 0x20); when the whole buffer fits it is copied into this + 0x14 under the lock at this + 0x124
 // (0x08C1B60C) and 0x08B2E2B8(0x4E20) finishes by a jump; otherwise 0x08B35DA0(room) takes that much room, 0x08B7C830
@@ -337,78 +184,8 @@ void format_record(Runtime &rt, AllegrexContext &ctx, u32 frame_base) {
 // word(this + 0x240) is cleared. v0 is 0x08C7AD70's answer.
 
 // --- 0x08B6C020: the library square root on single floats ----------------------------------------------------------
-// (f12 = x) |x| above 0x7F7FFFFF (infinity or a NaN) answers x + x * x; +-0 answers x; a negative x answers
-// (x - x) / (x - x), the PSP's default NaN. Otherwise the biased exponent (a denormal is shifted up first, counting the
-// shifts) and the 24-bit mantissa give 25 rounds of the restoring square root; a remainder left over rounds the result up
-// when its last bit is set; the result bits are (root >> 1) + 0x3F000000 + (half exponent << 23).
-void sqrt_bits(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    const float x = ctx.fpr[12];
-    const u32 bits = std::bit_cast<u32>(x);
-    const u32 magnitude = (bits << 1) >> 1;  // `ins v1, zero, 31, 1`: the sign cleared
-    if (magnitude > 0x7F7FFFFFu) {
-        const float square = psp_mul(x, x);
-        ctx.fpr[12] = x + square;
-        ctx.fpr[0] = ctx.fpr[12];
-        return;
-    }
-    if (magnitude == 0u) {
-        ctx.fpr[0] = x;
-        return;
-    }
-    if (static_cast<s32>(bits) < 0) {
-        const float zero = x - x;
-        ctx.fpr[12] = psp_div(zero, zero);
-        ctx.fpr[0] = ctx.fpr[12];
-        return;
-    }
-    s32 exponent = static_cast<s32>(bits) >> 23;
-    u32 mantissa = bits;
-    if (magnitude <= 0x7FFFFFu) {
-        u32 shifts = 0u;
-        if ((bits & 0x800000u) == 0u) {
-            do {
-                mantissa <<= 1;
-                ++shifts;
-            } while ((mantissa & 0x800000u) == 0u);
-        }
-        exponent = exponent - static_cast<s32>(shifts) + 1;
-    }
-    u32 scaled = (mantissa & 0x7FFFFFu) | 0x800000u;
-    const s32 unbiased = exponent - 0x7F;
-    if ((unbiased & 1) != 0) scaled <<= 1;
-    u32 remainder = scaled << 1;
-    const s32 half = unbiased >> 1;
-    u32 root = 0u;
-    u32 answer = 0u;
-    u32 step = 0x1000000u;
-    for (u32 rounds = 0x19u; rounds != 0u; --rounds) {
-        const u32 trial = root + step;
-        if (!(static_cast<s32>(remainder) < static_cast<s32>(trial))) {
-            remainder -= trial;
-            answer += step;
-            root = trial + step;
-        }
-        remainder <<= 1;
-        step >>= 1;
-    }
-    if (remainder != 0u) answer += answer & 1u;
-    const u32 result =
-        static_cast<u32>(static_cast<s32>(answer) >> 1) + 0x3F000000u + (static_cast<u32>(half) << 23);
-    ctx.fpr[12] = std::bit_cast<float>(result);
-    ctx.fpr[0] = ctx.fpr[12];
-}
 
 // --- 0x08B31D40: one block of a save channel -----------------------------------------------------------------------
-// The 0x80 bytes from `source` go to `destination` in 16-byte blocks (the original's aligned `lw`/`sw` pairs).
-void copy_block(Runtime &rt, u32 destination, u32 source) {
-    for (u32 offset = 0u; offset != 0x80u; offset += 0x10u) {
-        put(rt, destination + offset, word(rt, source + offset));
-        put(rt, destination + offset + 4u, word(rt, source + offset + 4u));
-        put(rt, destination + offset + 8u, word(rt, source + offset + 8u));
-        put(rt, destination + offset + 0xCu, word(rt, source + offset + 0xCu));
-    }
-}
 
 // 0x08B31D40 (a0 = an object, a1 = a byte for a flag, a2 = a block of 0x80 bytes, t0 = a word): the object's virtual
 // +0x64 must answer nonzero. Then channel 0xD reads a block into sp: its first word must be 1, which also goes to *a1 (a

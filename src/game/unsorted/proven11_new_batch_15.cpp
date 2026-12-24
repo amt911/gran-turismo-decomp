@@ -59,6 +59,16 @@ private:
 // --- 0x08B2E98C: creates a singleton once (`0x08D690F8` keeps the handle) -----------------------------------------------------
 
 // --- 0x08B32460: resets a handle field, drains a queued value -----------------------------------------------------------------
+// --- 0x08B3252C: shuts down three subsystems when the flag byte is set --------------------------------------------------------
+
+// --- 0x08B48CFC: a name string chosen by a state word -------------------------------------------------------------------------
+
+// --- 0x08BAC354 and 0x08C4B0D0: copies 0x70-byte blocks, the second in 16-byte chunks (same shape, different code) ------------
+
+
+// --- 0x08BAC354: the same copy, 0x20 bytes per step ---------------------------------------------------------------------------
+
+// --- 0x08BC1170 and 0x08BC1240: moves a reference from one slot to another through a virtual ---------------------------------
 void func_08B32460(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     SavedRegisters saved(ctx);
@@ -75,16 +85,6 @@ void func_08B32460(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08C7AE40u, {});
 }
 
-// --- 0x08B3252C: shuts down three subsystems when the flag byte is set --------------------------------------------------------
-
-// --- 0x08B48CFC: a name string chosen by a state word -------------------------------------------------------------------------
-
-// --- 0x08BAC354 and 0x08C4B0D0: copies 0x70-byte blocks, the second in 16-byte chunks (same shape, different code) ------------
-
-
-// --- 0x08BAC354: the same copy, 0x20 bytes per step ---------------------------------------------------------------------------
-
-// --- 0x08BC1170 and 0x08BC1240: moves a reference from one slot to another through a virtual ---------------------------------
 // (a0 = unused object, a1 = destination slot, a2 = holder of the source slot). The source is opened with the virtual at +0xC,
 // the value moved into the destination, and the held object the destination had is released through its virtual at +4.
 void move_reference(Runtime &rt, AllegrexContext &ctx) {
@@ -140,29 +140,6 @@ void func_08879FC8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08879E14u, {self, argument});
 }
 
-void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    u32 member;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[18] = first;
-        ctx.gpr[19] = second;
-        call_set(rt, ctx, 0x08B344E0u, {word(rt, self) + 0xECu});
-        const u32 object = word(rt, self);
-        const u32 found = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object, 0xFFFFFFFFu});
-        if (found != 0u) {
-            put(rt, found + 0x28u, first);
-            put(rt, found + 0x2Cu, second);
-        }
-        member = word(rt, self) + 0xECu;
-    }
-    tail_call(ctx, 0x08B3457Cu, {member});
-}
-
 // --- 0x088E6F94: the same lookup, returning the signed halfword at +0x1C of what it found (0 when nothing) ------------------
 
 // --- 0x088F1CC0: two vtable words around a released reference at +8 -----------------------------------------------------------
@@ -189,6 +166,29 @@ void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x089E63F0: three calls on a temporary, then two state words ----------------------------------------------------------
 
 // --- 0x08A39B70: locks a block, clears three members of the object the accessor answers --------------------------------------
+void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[6];
+    const u32 second = ctx.gpr[7];
+    u32 member;
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;
+        ctx.gpr[18] = first;
+        ctx.gpr[19] = second;
+        call_set(rt, ctx, 0x08B344E0u, {word(rt, self) + 0xECu});
+        const u32 object = word(rt, self);
+        const u32 found = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object, 0xFFFFFFFFu});
+        if (found != 0u) {
+            put(rt, found + 0x28u, first);
+            put(rt, found + 0x2Cu, second);
+        }
+        member = word(rt, self) + 0xECu;
+    }
+    tail_call(ctx, 0x08B3457Cu, {member});
+}
+
 void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 argument = ctx.gpr[5];
@@ -206,6 +206,54 @@ void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B3457Cu, {self + 0x2B0u});
 }
+
+// --- 0x08A5A28C and 0x08AAC738: stores a virtual's byte answer at the entry a property bag holds -------------------------------
+
+// --- 0x08AAD510: tears down 26 sub-objects of a block at +0x68 ----------------------------------------------------------------
+
+// --- 0x08AC0584: fills a cached id, and answers whether the cached id is nonnegative -----------------------------------------
+
+// --- 0x08AC38AC: releases the block at +0x18C, after a teardown the flag byte at +0x1B4 asks for -------------------------------
+
+// --- 0x08AC77B0: clears a flag when a float member is zero, then drops the held block at +0x56C --------------------------------
+// --- 0x08ACE96C: builds a rendering object and keeps it at +0xE4 ---------------------------------------------------------------
+
+// --- 0x08B0D510 and 0x08B0D790: sums (a virtual's 64-bit size >> 10) over a linked list --------------------------------------
+
+// --- 0x08B10CC4 and 0x08B11434: locks two blocks, copies one member pair across, then the same teardown (0x58 vs 0x4C) --------
+
+// --- 0x08B33688: creates a subsystem once (the handle sits at 0x08D69208) and starts it ---------------------------------------
+
+// --- 0x08B34060: the same for the state at 0x08D69274, plus a registration call -----------------------------------------------
+
+// --- 0x08B40080: three handler registrations on the object held at +0xB0, the last one as a tail call -------------------------
+// --- 0x08B56270: scales the three columns of a 3x4 matrix by three floats and sets its dirty words -----------------------------
+
+// --- 0x08C70078: when a virtual's answer differs from the expected one, retries through a flag -------------------------------
+
+// --- 0x08C73368: a setup call, a virtual and a member call, answering a0 ------------------------------------------------------
+
+// --- 0x08927278: calls the virtual at +0x10 of 13 objects in a row, then parks the counter at -1 -------------------------------
+// --- 0x089BFB70: tears down a member it may still hold, between two locks of the block at +0x2B0 ------------------------------
+
+// --- 0x089C12F4: hands an argument to the member at +0x230, then lets the held object see +0x22C -------------------------------
+
+// --- 0x089D8474: stores a float at +0x1C of the entry a virtual answers ------------------------------------------------------
+
+// --- 0x089DA370: whether the entry a virtual answers has a nonzero word at +8 (or, reversed, is empty) --------------------------
+// --- 0x08A2B5DC: drains a subsystem into a temporary and clears the flag byte the accessor reports ------------------------------
+
+// --- 0x08A4D508: creates the object kept at 0x08CF68E8 once, then finishes on it with a name -----------------------------------
+
+// --- 0x08A60E5C: resets a list head at +0x18 and links it to itself -----------------------------------------------------------
+// --- 0x08A6576C: builds an entry with a type byte of 0xB and two member blocks, the second one as a tail call --------------------
+
+// --- a family of wrappers around the property bag -----------------------------------------------------------------------------
+
+// --- 0x08ABAB9C: links a node into the list at +0x44/+0x48 once, then finishes on the lock at +0x14 ---------------------------
+// --- 0x08ACB484 and 0x08ACC640: waits out a flag byte, runs the object's virtual at +0x20, answers its word at +0x90 ---------
+
+// @@APPEND@@
 
 void func_08A39B70(Runtime &rt, AllegrexContext &ctx) {
     SavedRegisters saved(ctx);
@@ -225,15 +273,6 @@ void func_08A39B70(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// --- 0x08A5A28C and 0x08AAC738: stores a virtual's byte answer at the entry a property bag holds -------------------------------
-
-// --- 0x08AAD510: tears down 26 sub-objects of a block at +0x68 ----------------------------------------------------------------
-
-// --- 0x08AC0584: fills a cached id, and answers whether the cached id is nonnegative -----------------------------------------
-
-// --- 0x08AC38AC: releases the block at +0x18C, after a teardown the flag byte at +0x1B4 asks for -------------------------------
-
-// --- 0x08AC77B0: clears a flag when a float member is zero, then drops the held block at +0x56C --------------------------------
 void func_08AC77B0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     SavedRegisters saved(ctx);
@@ -250,17 +289,6 @@ void func_08AC77B0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x5A4u, 0u);
 }
 
-// --- 0x08ACE96C: builds a rendering object and keeps it at +0xE4 ---------------------------------------------------------------
-
-// --- 0x08B0D510 and 0x08B0D790: sums (a virtual's 64-bit size >> 10) over a linked list --------------------------------------
-
-// --- 0x08B10CC4 and 0x08B11434: locks two blocks, copies one member pair across, then the same teardown (0x58 vs 0x4C) --------
-
-// --- 0x08B33688: creates a subsystem once (the handle sits at 0x08D69208) and starts it ---------------------------------------
-
-// --- 0x08B34060: the same for the state at 0x08D69274, plus a registration call -----------------------------------------------
-
-// --- 0x08B40080: three handler registrations on the object held at +0xB0, the last one as a tail call -------------------------
 void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     u32 target;
@@ -281,25 +309,6 @@ void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target, {ctx.gpr[4], 0x08B45EB8u, self});
 }
 
-// --- 0x08B56270: scales the three columns of a 3x4 matrix by three floats and sets its dirty words -----------------------------
-
-// --- 0x08C70078: when a virtual's answer differs from the expected one, retries through a flag -------------------------------
-
-// --- 0x08C73368: a setup call, a virtual and a member call, answering a0 ------------------------------------------------------
-
-// --- 0x08927278: calls the virtual at +0x10 of 13 objects in a row, then parks the counter at -1 -------------------------------
-// --- 0x089BFB70: tears down a member it may still hold, between two locks of the block at +0x2B0 ------------------------------
-
-// --- 0x089C12F4: hands an argument to the member at +0x230, then lets the held object see +0x22C -------------------------------
-
-// --- 0x089D8474: stores a float at +0x1C of the entry a virtual answers ------------------------------------------------------
-
-// --- 0x089DA370: whether the entry a virtual answers has a nonzero word at +8 (or, reversed, is empty) --------------------------
-// --- 0x08A2B5DC: drains a subsystem into a temporary and clears the flag byte the accessor reports ------------------------------
-
-// --- 0x08A4D508: creates the object kept at 0x08CF68E8 once, then finishes on it with a name -----------------------------------
-
-// --- 0x08A60E5C: resets a list head at +0x18 and links it to itself -----------------------------------------------------------
 void func_08A60E5C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     SavedRegisters saved(ctx);
@@ -317,40 +326,6 @@ void func_08A60E5C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x1Cu, self + 0x18u);
 }
 
-// --- 0x08A6576C: builds an entry with a type byte of 0xB and two member blocks, the second one as a tail call --------------------
-
-// --- a family of wrappers around the property bag -----------------------------------------------------------------------------
-
-// --- 0x08ABAB9C: links a node into the list at +0x44/+0x48 once, then finishes on the lock at +0x14 ---------------------------
-void func_08ABAB9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 node = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = node;
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = self + 0x14u;
-        call_set(rt, ctx, 0x08B34888u, {self + 0x14u});
-        if (rt.memory().load8(node + 0x10u) == 0u) {
-            rt.memory().store8(node + 0x10u, 1u);
-            const u32 last = word(rt, self + 0x48u);
-            if (last == 0u) {
-                put(rt, self + 0x44u, node);
-            } else {
-                put(rt, last + 4u, node);
-            }
-            put(rt, self + 0x48u, node);
-            call_set(rt, ctx, 0x08B28BE8u, {self + 0x14u});
-        }
-    }
-    tail_call(ctx, 0x08B34B24u, {self + 0x14u});
-}
-
-// --- 0x08ACB484 and 0x08ACC640: waits out a flag byte, runs the object's virtual at +0x20, answers its word at +0x90 ---------
-
-// @@APPEND@@
-
 } // namespace
 } // namespace new_batch_15_p11
 } // namespace gt::game
@@ -365,4 +340,3 @@ NEW15(0x08A39B70u, func_08A39B70, Word);
 NEW15(0x08AC77B0u, func_08AC77B0, Word);
 NEW15(0x08B40080u, func_08B40080, Word);
 NEW15(0x08A60E5Cu, func_08A60E5C, Word);
-NEW15(0x08ABAB9Cu, func_08ABAB9C, Word);

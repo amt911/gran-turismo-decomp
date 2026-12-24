@@ -24,15 +24,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same for a callee that takes floats in $f12...; $f0 comes back and is kept, as the asm leaves it.
-GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 
 // A registry table at word(owner): {word +4 = entries, word +8 = count}. The entry at `index`, or 0 when out of range or empty.
 u32 table_entry(Runtime &rt, u32 owner, u32 index) {
@@ -88,6 +79,9 @@ void func_08C77004(Runtime &rt, AllegrexContext &ctx) { construct_with_lookup(rt
 void func_08C771D4(Runtime &rt, AllegrexContext &ctx) { construct_with_lookup(rt, ctx); }
 
 // --- reading the registry values of one object (a0 = this, a1 = the registry owner) ------------------------------------
+// --- the init/shutdown of the global object at 0x08D405D0 -------------------------------------------------------------
+// Flag word F = 0x08D405D0 (the first word), G = 0x08CDFB3C (flag bits), 0x08CDFB40 the object for the error call.
+
 // 0x08C548C4: the name 0x08D721D4 (found: 0x08B64C80 of the owner is kept at +0x7C; else 0), then 0x08D7747C at +0x80 and
 // 0x08D77480 at +0x84. A name with no entry stores 0; a name that is found but whose second lookup fails goes to 0x08B5A9FC.
 void func_08C548C4(Runtime &rt, AllegrexContext &ctx) {
@@ -133,9 +127,6 @@ void func_08C548C4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x84u, entry84);
     ctx.gpr[2] = entry84;
 }
-
-// --- the init/shutdown of the global object at 0x08D405D0 -------------------------------------------------------------
-// Flag word F = 0x08D405D0 (the first word), G = 0x08CDFB3C (flag bits), 0x08CDFB40 the object for the error call.
 
 } // namespace
 } // namespace new_batch_main_1625

@@ -60,6 +60,21 @@ void func_08B8A43C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
+// For each 24-byte record in [a0, a1): 0x08B8A644(begin of its buffer +8, end +0xC, a frame slot), then the buffer (when there is
+// one) is freed with 0x08A5BC54(buffer, capacity end +0x10 - buffer rounded down to even, 4).
+void func_08B8A9E0(Runtime &rt, AllegrexContext &ctx) {
+    u32 record = argument(ctx, 0);
+    const u32 end = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    for (; record != end; record += 0x18u) {
+        call(rt, ctx, 0x08B8A644u, {word(rt, record + 8u), word(rt, record + 0xCu), frame.at(0u)});
+        const u32 buffer = word(rt, record + 8u);
+        const u32 bytes = (word(rt, record + 0x10u) - buffer) & ~1u;
+        give(ctx, buffer);
+        if (buffer != 0u) call(rt, ctx, 0x08A5BC54u, {buffer, bytes, 4u});
+    }
+}
+
 // Makes a 0x18-byte object (vtable 0x08CBEB68, +0x14 = a3), wraps it in a smart pointer on the frame, hands that to
 // 0x08A7C5C8(a0, pointer) and destroys the pointer.
 void func_08B8D470(Runtime &rt, AllegrexContext &ctx) {
@@ -324,6 +339,7 @@ void func_08B92F48(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B8A338u, gt::game::st_08B8A338::func_08B8A338, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8A43Cu, gt::game::st_08B8A338::func_08B8A43C, gt::ReturnKind::Word);
+GT_DECOMP(0x08B8A9E0u, gt::game::st_08B8A338::func_08B8A9E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8D470u, gt::game::st_08B8A338::func_08B8D470, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8E0D8u, gt::game::st_08B8A338::func_08B8E0D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B90DB0u, gt::game::st_08B8A338::func_08B90DB0, gt::ReturnKind::Word);

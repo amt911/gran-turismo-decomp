@@ -64,36 +64,6 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 // vmmul.q's source register operand as the instruction encodes it: matrix 2, column 0, transposed (E200).
 constexpr u32 kTransposedMatrix2 = 0x28u;
 
-// 0x0886A704 (a0 = object): stores the vtable 0x08CBF680, the handle 0x08B62344(0x4244) at +4 and a string table at +8;
-// when the flag byte at 0x08D752D0 is clear it re-registers 0x08D752D8 first (0x08B6441C, 0x08B64494). A flag byte that
-// is set returns with v0 = v1 = the relocated `lui` 0x08D70000, not its raw 0xA0000.
-void func_0886A704(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 high = lui_of(0x08D752D8u);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = 0x08CBF680u;
-    put(rt, self, 0x08CBF680u);
-    const u32 handle = call_full(rt, ctx, 0x08B62344u, {0x4244u}).v0;
-    call_full(rt, ctx, 0x0886A5C8u, {handle});
-    put(rt, self + 4u, handle);
-    ctx.gpr[3] = high;
-    ctx.gpr[2] = high;
-    const u32 flag = static_cast<u32>(signed_byte(rt, 0x08D752D0u));
-    ctx.gpr[5] = flag;
-    ctx.gpr[4] = 0x08D752D0u;
-    if (flag != 0u) {
-        put(rt, self + 8u, 0x08D752D8u);
-        ctx.gpr[2] = high;
-        return;
-    }
-    if (call_full(rt, ctx, 0x08B6441Cu, {0x08D752D0u}).v0 != 0u) {
-        ctx.gpr[2] = 0x08CBF690u;
-        put(rt, 0x08D752D8u, 0x08CBF690u);
-        call_full(rt, ctx, 0x08B64494u, {0x08D752D0u});
-    }
-    put(rt, self + 8u, 0x08D752D8u);
-}
-
 // 0x0887336C (a0 = object): a destructor. It stamps 0x08CBFA2C at +0xC and 0x08CBFA00 at +0, releases the object at +0x60
 // through its vtable slot 0 (the string at +0x5C goes as a1; both words are cleared), re-stamps +0xC with 0x08CD7310 and
 // runs 0x08AF484C(+0xC), then leaves 0x08CBF428 in both +0 and v0.
@@ -224,7 +194,6 @@ void func_08C73A98(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN440(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_440::name, gt::ReturnKind::kind)
-MAIN440(0x0886A704u, func_0886A704, Word);
 MAIN440(0x0887336Cu, func_0887336C, Word);
 MAIN440(0x08B56D4Cu, func_08B56D4C, Word);
 MAIN440(0x08C73920u, func_08C73920, Word);
@@ -574,62 +543,6 @@ s32 sext16(u32 value) { return static_cast<std::int16_t>(value & 0xFFFFu); }
 
 // --- 0x089EC820 -----------------------------------------------------------------------------------------------------
 // --- 0x08B03CE4 -----------------------------------------------------------------------------------------------------
-// (a0 = the object (its table at +0x60, its base at +0), a1 = an index into a 240-byte stride, a2 = an argument passed
-// on, a3 = a record whose signed halfword at +4 is an index, t0 = an object with a vtable) A negative index ends the
-// function with v0 = that index. Otherwise the record at object[0x60] + 84 * index is walked: while it exists, when its
-// byte +0x50 is below 3 the virtual slot at vtable + 8 runs with (t0, object[0] + 240 * a1, a2, record + 0x18,
-// record + 0xC, record) and $f12/$f13/$f14 = its floats at +0x34 / +0x24 / +0x2C; then the signed halfword at +0x52 is
-// the next index, and a negative one ends the function with v0 = 12 * it.
-void func_08B03CE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 table_index = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    const u32 record = ctx.gpr[7];
-    const u32 source = ctx.gpr[8];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[19] = source;    // s3
-    ctx.gpr[20] = argument;  // s4
-    const s32 index = sext16(half_u(rt, record + 4u));
-    if (index < 0) {
-        ctx.gpr[2] = static_cast<u32>(index);
-        return;
-    }
-    const u32 base = word(rt, object);
-    const u32 secondary = base + ((table_index << 8) - (table_index << 4));
-    const u32 first = 84u * static_cast<u32>(index);
-    u32 current = word(rt, object + 0x60u) + first;
-    if (current == 0u) {
-        ctx.gpr[2] = first;
-        return;
-    }
-    for (;;) {
-        ctx.gpr[6] = argument;
-        s32 next;
-        if (byte_u(rt, current + 0x50u) < 3u) {
-            const u32 table = word(rt, source);
-            ctx.gpr[3] = table;
-            ctx.fpr[12] = float_at(rt, current + 0x34u);
-            ctx.fpr[13] = float_at(rt, current + 0x24u);
-            ctx.fpr[14] = float_at(rt, current + 0x2Cu);
-            (void)call_indirect(rt, ctx, word(rt, table + 8u),
-                                {source, secondary, argument, current + 0x18u, current + 0xCu, current});
-            next = sext16(half_u(rt, current + 0x52u));
-        } else {
-            next = sext16(half_u(rt, current + 0x52u));
-        }
-        if (next < 0) {
-            ctx.gpr[2] = static_cast<u32>(next) * 12u;
-            return;
-        }
-        current = word(rt, object + 0x60u) + static_cast<u32>(next) * 84u;
-        if (current == 0u) {
-            ctx.gpr[2] = static_cast<u32>(next) * 12u;
-            return;
-        }
-    }
-}
-
 // --- 0x08B34748 -----------------------------------------------------------------------------------------------------
 // --- 0x08B6C020 -----------------------------------------------------------------------------------------------------
 // (x = $f12) The library square root on single floats, bit by bit. |x| above 0x7F7FFFFF (infinity, NaN): f0 = f12 =
@@ -652,7 +565,6 @@ void func_08B03CE4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN442(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_442::name, gt::ReturnKind::kind)
-MAIN442(0x08B03CE4u, func_08B03CE4, Word);
 
 // ---- from main-session batch 443 (draft 34cc791a883329476de159d9355e29a929660fde) ----
 // Batch 443 (main session): functions an earlier gate run compared wrong, or that two drafts skipped, written again from
@@ -795,95 +707,11 @@ void func_08B2A0EC(Runtime &rt, AllegrexContext &ctx) {
 // 64-bit modulo of 0x08B6FBA4, and a positive count that lands inside the range moves it by that many range lengths.
 constexpr u32 kModulo64 = 0x08B6FBA4u;
 
-void func_08ADCF48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 value_lo = ctx.gpr[6];
-    const u32 value_hi = ctx.gpr[7];
-    const u32 flags = ctx.gpr[8];
-    const u32 ceiling = word(rt, record + 0x20u);
-    u32 base = word(rt, record + 0x24u);  // the asm's load order: +0x20, +0x24, then +0x28 in the branch's delay slot
-    u32 limit = word(rt, record + 0x28u);
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    if ((flags & 0x10u) != 0u) {
-        base = 0u;
-        limit = ceiling;
-    }
-    if ((flags & 0x20u) != 0u) {
-        base = 0xFFFFFFFFu;
-        limit = 0xFFFFFFFFu;
-    }
-    const s32 ceiling_high = static_cast<s32>(ceiling) >> 31;
-    const s32 value_high = static_cast<s32>(value_hi);
-    // The ceiling clamp (the shared tail of both range shapes): the accumulator, or the ceiling word when it is above it.
-    const auto capped = [&]() -> u32 {
-        if (value_high > ceiling_high) return ceiling;
-        if (value_high < ceiling_high) return value_lo;
-        return ceiling < value_lo ? ceiling : value_lo;
-    };
-    if (static_cast<s32>(~(limit | base)) >= 0) {  // either bound has bit 31 set: not a forward interval
-        ctx.gpr[2] = capped();
-        return;
-    }
-    if (!(static_cast<s32>(base) < static_cast<s32>(limit))) {
-        ctx.gpr[2] = capped();
-        return;
-    }
-    const s32 limit_high = static_cast<s32>(limit) >> 31;
-    const u32 length = limit - base;
-    if (value_high < limit_high) {
-        ctx.gpr[2] = value_lo;
-        return;
-    }
-    if (value_high == limit_high && value_lo < limit) {
-        ctx.gpr[2] = value_lo;
-        return;
-    }
-    const s32 base_high = static_cast<s32>(base) >> 31;
-    // The step count's modulo path: base + ((value - base) % length), the 64-bit signed remainder of 0x08B6FBA4.
-    const auto rebased = [&]() -> u32 {
-        const u32 difference_lo = value_lo - base;
-        const u32 borrow = value_lo < base ? 1u : 0u;
-        const u32 difference_hi = value_hi - static_cast<u32>(base_high) - borrow;
-        const u32 remainder = call(rt, ctx, kModulo64,
-                                   {difference_lo, difference_hi, length, static_cast<u32>(static_cast<s32>(length) >> 31)});
-        return base + remainder;
-    };
-    // The wrapped path: limit + low(value_lo - length * steps).
-    const auto unrolled = [&](s32 steps) -> u32 {
-        const s64 product = static_cast<s64>(static_cast<s32>(length)) * steps;
-        return limit + (value_lo - static_cast<u32>(product));
-    };
-    const s32 steps = static_cast<std::int8_t>(rt.memory().load8(record + 0xAu));
-    if (steps == 0) {
-        ctx.gpr[2] = rebased();
-        return;
-    }
-    if (steps < 0) {
-        ctx.gpr[2] = unrolled(steps + 1);
-        return;
-    }
-    const s64 product = static_cast<s64>(static_cast<s32>(length)) * steps;
-    const u32 sum_lo = limit + static_cast<u32>(product);
-    const u32 carry = sum_lo < static_cast<u32>(product) ? 1u : 0u;
-    const u32 sum_hi = static_cast<u32>(limit_high) + static_cast<u32>(static_cast<u64>(product) >> 32u) + carry;
-    if (value_high < static_cast<s32>(sum_hi)) {
-        ctx.gpr[2] = rebased();
-        return;
-    }
-    if (value_high != static_cast<s32>(sum_hi) || value_lo >= sum_lo) {
-        ctx.gpr[2] = unrolled(steps + 1);
-        return;
-    }
-    ctx.gpr[2] = rebased();
-}
-
 } // namespace
 } // namespace new_batch_main_443
 } // namespace gt::game
 
 #define NEW443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_443::name, gt::ReturnKind::kind)
-NEW443(0x08ADCF48u, func_08ADCF48, Word);
 NEW443(0x08B2A0ECu, func_08B2A0EC, Word);
 
 // ---- from main-session batch 444 (draft e497f4c2bd35f02220287fbf3cb1b965220ef271) ----

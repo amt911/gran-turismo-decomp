@@ -49,15 +49,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same for a callee with float arguments ($f12-); v0, v1 and f0 are the callee's afterwards.
-u32 call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments, std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 u32 byte_reversed(u32 value) { return __builtin_bswap32(value); }
 
 // --- 0x08824AD0..0x08824E38 and 0x08A3D8F0: the member getter through a checked temporary ---------------------------
@@ -163,43 +154,11 @@ void store_virtual_at_14(Runtime &rt, AllegrexContext &ctx, u32 name, u32 offset
 
 void func_08AB0178(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08CB3A78u, 0u, 0x48u, Store::Half); }
 
-// 0x08AB6F7C / 0x08AB7054 (a0 = this, a1 = a holder): the holder's word at +0xC must be non-null (0x08CB4250 names it)
-// and goes to the real call as its second argument, with this as the first. v0 = this.
-void member_two_argument_call(Runtime &rt, AllegrexContext &ctx, u32 name, u32 target) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 member = word(rt, ctx.gpr[5] + 0xCu);
-    if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {name});
-    call(rt, ctx, target, {self, member});
-    ctx.gpr[2] = self;
-}
-
 
 // --- the release / copy loops --------------------------------------------------------------------------------------
 
 // 0x08C2F9A4 (a0 = the head of a circular list whose last node points back at the head): every node but the head is
 // released (0x08A5BC54(node, 0xC, 4)); the next node is read before the call, so a released node is never read again.
-
-// The word-pair copy of 0x08BA7EE4 / 0x08BA8114 / 0x08BA8164 / 0x08BC099C (a0 = first pair, a1 = one past the last,
-// a2 = the target pair): each 8-byte pair is copied and the word at +4 of the source pair, when not null, has its
-// count at +4 raised by one (`ll`/`sc`, single-threaded here). A null target advances without writing, and the null
-// test is made again for every pair. v0 = the target after the last pair.
-void copy_counted_pairs(Runtime &rt, AllegrexContext &ctx) {
-    const u32 last = ctx.gpr[5];
-    u32 source = ctx.gpr[4];
-    u32 target = ctx.gpr[6];
-    while (source != last) {
-        if (target != 0u) {
-            put(rt, target, word(rt, source));
-            const u32 counted = word(rt, source + 4u);
-            put(rt, target + 4u, counted);
-            if (counted != 0u) put(rt, counted + 4u, word(rt, counted + 4u) + 1u);
-        }
-        source += 8u;
-        target += 8u;
-    }
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = target;
-}
 
 
 // 0x08C50744 (a0 = first slot, a1 = one past the last): every 0x10-byte slot whose first word is not null has that
@@ -213,16 +172,6 @@ void copy_counted_pairs(Runtime &rt, AllegrexContext &ctx) {
 // and the next node is its word at +0x54 (read before the call).
 
 // --- the two-step destructors (vtable word, member calls, a tail call into the base) --------------------------------
-
-// a0 = this: the vtable goes at +0 (its first store sits in the call's delay slot), `slot` of it is destroyed by
-// 0x08A5B930 when its word is not null, then the work goes on in a tail call.
-void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 slot, u32 tail) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, vtable);
-    const u32 member = word(rt, self + slot);
-    if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
-    tail_call(ctx, tail, {self});
-}
 
 
 // 0x08A612C0 (a0 = this): the vtable at +0, 0x08C1F510(this + 0x18), 0x08A5B9EC(this + 0x14), 0x08A780B0(this), then
@@ -334,34 +283,6 @@ void func_08938088(Runtime &rt, AllegrexContext &ctx) {
 // of the table at 0x08D72BB4 equal to 4, the slot at a0[index] takes the value and v0 = 4; anything else goes to
 // 0x08B77B04 and v0 is its result.
 
-// 0x08C6B8AC, 0x08C6C51C, 0x08C6D258, 0x08C6E03C (a0 = the this of the call, a1 and a2 = two 8-byte pairs): both pairs
-// are copied onto the stack and the call gets them as its second and third argument.
-void pairs_to_call(Runtime &rt, AllegrexContext &ctx, u32 target) { GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp + 0x10u, word(rt, first));
-    put(rt, sp + 0x14u, word(rt, first + 4u));
-    put(rt, sp + 8u, word(rt, second));
-    put(rt, sp + 0xCu, word(rt, second + 4u));
-    ctx.gpr[2] = call_guest(rt, ctx, target, {self, sp + 0x10u, sp + 8u});
-}
-
-
-// 0x08C751C8 (a0 = a buffer holder, a1 = the position, a2 = the end): the distance of the position from the buffer
-// start (the word at +0) moves the tail in 0x08C74B68(holder, offset, end - position, 0), the word before the start
-// becomes -1 and v0 = the position. 0x08C75218 is the same with a length of 1.
-void close_off_tail(Runtime &rt, AllegrexContext &ctx, u32 length) { GuestFrame frame(ctx, 0x10u);
-    const u32 holder = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 base = word(rt, holder);
-    const u32 offset = position - base;
-    call(rt, ctx, 0x08C74B68u, {holder, offset, length, 0u});
-    const u32 refreshed = word(rt, holder);
-    put(rt, refreshed - 4u, 0xFFFFFFFFu);
-    ctx.gpr[2] = refreshed + offset;
-}
 
 
 // 0x088056A4: eight initialisers in order, then the tail call 0x088057B0. None of them reads the argument registers
@@ -413,18 +334,6 @@ void func_0892B9DC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 // 0x08A6AD7C (a0 = object, a1 = an argument): the virtual at +0x11C of *a0 (a0 = the object) first, then
 // 0x08B855E0(this + 0x1C, a1) and the two words +0x18 = 1 and +0x14 = 0. v0 = v1 = 1.
 
-// 0x08A704C8 / 0x08A71F1C: a temporary on the stack (0x08A70338 / 0x08A71E70 fills it) whose word must be non-null
-// (0x08CB0928 / 0x08CB0A94 names it) takes the virtual at +0x10C / +0x120 of its vtable, then the temporary is
-// destroyed. v0 = the destroy's result.
-void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u32 slot) { GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, prepare, {sp});
-    const u32 object = word(rt, sp);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {name});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + slot), {object});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 
 // 0x08AC7820 (a0 = this): the vtable-free init 0x08AC76E8(this, 0.0f), 0x08AC77B0(this), the words at +0 and +4
 // zeroed, then 0x08AC718C(this + 0x5BC), 0x08C3CCD0(this + 0x578), 0x08B0C808(this + 0x438) and the tail call
@@ -443,25 +352,6 @@ void func_08B0DD88(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 
 // 0x08B35DDC (a0, a1 = two factors): the low 32 bits of the product (the `mult`'s lo) is the size
 // 0x08B35DA0(bytes) allocates; when the block is not null 0x08B36018(block, 0, size) clears it. v0 = the block.
-
-// 0x08BC4DDC (a0 = this, a1 = an argument, a2-a3/t0-t3 = further arguments): the further argument registers are
-// stored at sp + 0x18 and up (where the callee reads them) and 0x08BC4D2C(this, a1) answers; its v0, a1 and a zero
-// byte go to +0, +4 and +8 of this.
-void func_08BC4DDC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp + 0x18u, ctx.gpr[6]);
-    put(rt, sp + 0x1Cu, ctx.gpr[7]);
-    put(rt, sp + 0x20u, ctx.gpr[8]);
-    put(rt, sp + 0x24u, ctx.gpr[9]);
-    put(rt, sp + 0x28u, ctx.gpr[10]);
-    put(rt, sp + 0x2Cu, ctx.gpr[11]);
-    const u32 answer = call(rt, ctx, 0x08BC4D2Cu, {self, argument});
-    put(rt, self, answer);
-    put(rt, self + 4u, argument);
-    rt.memory().store8(self + 8u, 0u);
-}
 
 } // namespace
 } // namespace new_batch_main_5
@@ -490,4 +380,3 @@ NEW5(0x08862BF8u, func_08862BF8, Word);
 NEW5(0x0892B9DCu, func_0892B9DC, Word);
 NEW5(0x08AB0178u, func_08AB0178, Word);
 NEW5(0x08B0DD88u, func_08B0DD88, Word);
-NEW5(0x08BC4DDCu, func_08BC4DDC, Word);

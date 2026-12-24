@@ -400,42 +400,6 @@ enum class Dividend { UnsignedHalf, UnsignedByte };
 // -------------------------------------------------------------------------------------------------------------------------
 
 // -------------------------------------------------------------------------------------------------------------------------
-// 0x08AFB9A4 (a0 = the object, then a1, a2, a3, t0, t1 for the tail call): constructor-shaped. vtable 0x08CD7738 at +0,
-// 1.0f at +0x24 and 0x08CD777C at +0x28, words +4..+0x20 cleared, then 0x08B5284C(this + 0x2C) and a tail call of
-// 0x08AFACCC with this and the five original arguments, which is why they are saved before the call: the callee's own
-// registers would otherwise stand there.
-void func_08AFB9A4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    put(rt, self, 0x08CD7738u);
-    put(rt, self + 0x28u, 0x08CD777Cu);
-    put_float(rt, self + 0x24u, 1.0f);
-    for (u32 offset = 4u; offset <= 0x20u; offset += 4u) put(rt, self + offset, 0u);
-    call(rt, ctx, 0x08B5284Cu, {self + 0x2Cu});
-    tail_call(ctx, 0x08AFACCCu, {self, first, second, third, fourth, fifth});
-}
-// func_08AFB9A4 with other constants:
-void func_08AFB8E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    put(rt, self, 0x08CD7738u);
-    put(rt, self + 0x28u, 0x08CD777Cu);
-    put_float(rt, self + 0x24u, 1.0f);
-    for (u32 offset = 4u; offset <= 0x20u; offset += 4u) put(rt, self + offset, 0u);
-    call(rt, ctx, 0x08B5284Cu, {self + 0x2Cu});
-    tail_call(ctx, 0x08AFACCCu, {self, first, second, third, fourth, fifth});
-}
-
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x08AFC7C8 (a0 = the object, a1 = a byte, a2 = an optional name): walk the table at +0x1C (0x16 = its count as an
 // unsigned half, entries of 0xC bytes, the count re-read every pass). With a name, an entry whose first word 0x08B35FD8
@@ -514,8 +478,6 @@ void func_08AFC7C8(Runtime &rt, AllegrexContext &ctx) {
 #define NEW188(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_188::name, gt::ReturnKind::kind)
 NEW188(0x088777E4u, func_088777E4, Word);
 NEW188(0x088798D0u, func_088798D0, Word);
-NEW188(0x08AFB9A4u, func_08AFB9A4, Word);
-NEW188(0x08AFB8E4u, func_08AFB8E4, Word);
 NEW188(0x08AFC7C8u, func_08AFC7C8, Word);
 
 // ---- from main-session batch 189 (draft 1137927b0c481b21d347d33436d14b9218dbf3fa) ----
@@ -596,24 +558,6 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 // runs directly with the argument (a zero function answers nothing). Otherwise the frame keeps the two at sp+0x30 /
 // sp+0x34 and sp itself at 0x08D690C0 between 0x08B28D34() and the 0x08D690C4 dispatches 0x08B34888, 0x08B34B24,
 // 0x08B34888, 0x08B34C1C and 0x08B34B24, then 0x08B28C44(sp + 4) and 0x08B28BE0(sp + 4) run. v0 = the last result.
-
-// 0x200 (0x08C65E3C, a0, a1 = a two-word source, a2 = a flags byte, a3, t0, t1): copies word(a1) and the byte at a1+4
-// into the frame at sp+8 / sp+0xC and calls 0x08C6500C (flag byte set) or 0x08C65724 (clear) with
-// (a0, &copy, a3, sign-extended byte of t0, t1, t1, word(a1), flags). v0 = the callee's v0 and v1 = the byte of its v1.
-void func_08C65E3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[5];
-    const u32 flags = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(8u), word(rt, source));
-    put8(rt, frame.at(0xCu), rt.memory().load8(source + 4u));
-    const u32 signed_t0 = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[8])));
-    const GuestResult result = call_result(rt, ctx, (flags & 0xFFu) != 0u ? 0x08C6500Cu : 0x08C65724u,
-                                           {ctx.gpr[4], frame.at(8u), third, signed_t0, ctx.gpr[9], ctx.gpr[9],
-                                            word(rt, source), flags & 0xFFu});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1 & 0xFFu;
-}
 
 // 0x204 (0x089ECBAC, a0 = object, a1 = a source object): stores the vtable 0x08CCFA30 at +0, runs the source's virtual
 // +0x108 twice - on the word at word(a1) with this+4, then with this+8 (an assert 0x08A5BB7C(0x08CA7CD0) when it is
@@ -735,11 +679,6 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
     call(rt, ctx, 0x08B36018u, {self + 0x11Du, 0u, 0x100u});
     put8(rt, self + 0x21Du, 0u);
 }
-// 0x224 (0x08B6518C, a0 = object, a1, a2 = the pointer, a3 = a flag byte, t0 = a boolean): the pointer is a2 and the
-// flag a3's byte.
-void func_08B6518C(Runtime &rt, AllegrexContext &ctx) {
-    init_two_buffers(rt, ctx, ctx.gpr[8] != 0u, ctx.gpr[6], (ctx.gpr[7] & 0xFFu) != 0u, ctx.gpr[5]);
-}
 // 0x224 (0x08B6526C, a0 = object, a1 = the pointer, a2 = a flag byte, a3 = a boolean): a copy of 0x08B6518C whose
 // arguments are all one register lower.
 void func_08B6526C(Runtime &rt, AllegrexContext &ctx) {
@@ -802,9 +741,7 @@ void func_08B04C78(Runtime &rt, AllegrexContext &ctx) {
 NEW189(0x089ECBACu, func_089ECBAC, Word);
 NEW189(0x08A641F4u, func_08A641F4, Word);
 NEW189(0x08B04C78u, func_08B04C78, Word);
-NEW189(0x08B6518Cu, func_08B6518C, Word);
 NEW189(0x08B6526Cu, func_08B6526C, Word);
-NEW189(0x08C65E3Cu, func_08C65E3C, DoubleWord);
 
 // ---- from main-session batch 190 (draft 2c7a3618ad2347fca5cc630e70089b5794637133) ----
 // New batch, main session 190: functions nothing had taken (the recompiler's output, none decompiled before), written as
@@ -836,19 +773,6 @@ using psprecomp::AllegrexContext;
 using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
-
-// A guest call; afterwards v0/v1/f0/a1 hold what the callee left, as after the original's `jal` (a callee that never writes
-// one leaves the caller's value: call_guest starts from this context).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // The callee-saved registers a function keeps values in: stored into its frame where its prologue stores them (a callee can
 // read the stack below its caller's frame), given back when it returns.
@@ -885,59 +809,6 @@ private:
 // --- text-builder pairs, 4 sites ---
 
 
-// 0x08B05500 (a0 = the record): two indices (the signed halves at +0x1C and +0x1E) select 0xF0-byte elements of the table
-// the word at +0x24 points to; the second one walks the chain (each element's +0xE8 half indexes the next) calling
-// 0x08B05444 on every element. The function also lays out a 0x40-byte iterator on its stack (never read by anyone: the
-// callee's frame lies below it) and v0 ends as the last call's, the failing element's index, the table word, or the
-// stack word at +0 that the asm loads before the walk.
-void func_08B05500(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    Saved saved(rt, ctx, frame, {{31u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
-    const s32 first_index = signed_half(rt, self + 0x1Cu + 0x2u);  // the asm's `lh 0x2($a2)` with $a2 = a0 + 0x1C
-    u32 first = 0u;
-    if (first_index >= 0) {
-        const u32 table_holder = word(rt, self + 0x24u);
-        const u32 index = static_cast<u32>(first_index);
-        first = word(rt, table_holder) + ((index << 8) - (index << 4));
-    }
-    const s32 second_index = signed_half(rt, self + 0x1Cu);
-    const u32 table_holder = word(rt, self + 0x24u);
-    const u32 stale_high = word(rt, frame.at(0x10u));
-    put(rt, frame.at(0x2Cu), first);
-    put(rt, frame.at(0x20u), stale_high);
-    put(rt, frame.at(0x1Cu), first);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x14u), table_holder);
-    put(rt, frame.at(0x24u), table_holder);
-    put(rt, frame.at(0x28u), 0u);
-    u32 second = 0u;
-    if (second_index >= 0) {
-        const u32 index = static_cast<u32>(second_index);
-        second = word(rt, table_holder) + ((index << 8) - (index << 4));
-    }
-    const u32 stale_low = word(rt, frame.at(0u));
-    put(rt, frame.at(0x0Cu), 0u);
-    put(rt, frame.at(0x30u), stale_low);
-    put(rt, frame.at(0x08u), second);
-    put(rt, frame.at(0x04u), table_holder);
-    put(rt, frame.at(0x34u), table_holder);
-    put(rt, frame.at(0x38u), second);
-    put(rt, frame.at(0x3Cu), 0u);
-    ctx.gpr[2] = stale_low;
-    while (second != 0u) {
-        ctx.gpr[4] = second;
-        call(rt, ctx, 0x08B05444u, {second});
-        const s32 next_index = signed_half(rt, second + 0xE8u);
-        ctx.gpr[2] = static_cast<u32>(next_index);
-        if (next_index < 0) break;
-        const u32 base = word(rt, table_holder);
-        ctx.gpr[2] = base;
-        const u32 index = static_cast<u32>(next_index);
-        second = base + ((index << 8) - (index << 4));
-    }
-}
-
 // 0x08AB9B04 (no arguments): walks the global list at 0x08D7717C and inserts each node's record into the global table at
 // 0x08CFFA10 (before the first entry whose +8 value is not below the node's), then runs +0x10 on every entry and tail-calls
 // 0x08ABA264, which repeats the walk over the table at 0x08CFFA20.
@@ -969,7 +840,6 @@ void func_08B05500(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190::name, gt::ReturnKind::kind)
-NEW190(0x08B05500u, func_08B05500, Word);
 
 // ---- from main-session batch 191 (draft 971b69cb6591afb85c667795f63c1bacf408e80a) ----
 // New batch 191 (main session): two one-off functions no src/ file defines, plus the 21 members of the script-attribute
@@ -1005,52 +875,6 @@ using s32 = std::int32_t;
 
 // --- the attribute accessors (one per field) ---
 
-
-// 0x088BC21C (a0 = object): a countdown kept at +0xA3 of the state the object points at in +0x24. While the object's
-// +0x2C is flagged odd, the count grows by one up to 180 when the squared distance between its (+0x14, +0x1C) and the
-// (+0x10, +0x14) of the object at self + 8 reaches 10000, and shrinks by one below that; the other paths borrow from
-// the count, dropping it to zero below. Three early exits zero the count, and the function ends in 0x088BB5A0(state)
-// (a jump, so ra is the caller's) whenever the count was already zero or just reached it. The asm also leaves
-// v1 = self, a1 = the flagged object and a2 = self + 4 as the function returns; the tail callee reads only a0.
-void func_088BC21C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 state = word(rt, self + 0x24u);
-    const u32 object = word(rt, self + 0x2Cu);
-    ctx.gpr[3] = self;
-    ctx.gpr[5] = object;
-    ctx.gpr[6] = self + 4u;
-    if (rt.memory().load8(state + 0xFu) != 0u || rt.memory().load8(state + 0x6Du) != 0u ||
-        rt.memory().load8(state + 0x6Eu) >= 0x3Cu) {
-        rt.memory().store8(state + 0xA3u, 0u);
-        tail_call(ctx, 0x088BB5A0u, {state});
-        return;
-    }
-    if ((word(rt, object) & 1u) != 0u) {
-        const u32 other = word(rt, self + 8u);
-        const float along = float_at(rt, object + 0x1Cu) + float_at(rt, other + 0x14u);
-        const float across = float_at(rt, object + 0x14u) - float_at(rt, other + 0x10u);
-        const float along2 = along * along;
-        const float across2 = across * across;
-        const float reached = 10000.0f;
-        if (reached <= across2 + along2) {
-            const u32 count = rt.memory().load8(state + 0xA3u);
-            if (count >= 180u) {
-                ctx.gpr[2] = count;
-                return;
-            }
-            ctx.gpr[2] = count + 1u;
-            rt.memory().store8(state + 0xA3u, static_cast<std::uint8_t>(count + 1u));
-            return;
-        }
-    }
-    const u32 count = rt.memory().load8(state + 0xA3u);
-    ctx.gpr[2] = count != 0u ? count - 1u : 0u;
-    if (count != 0u) {
-        rt.memory().store8(state + 0xA3u, static_cast<std::uint8_t>(count - 1u));
-        if (count != 1u) return;
-    }
-    tail_call(ctx, 0x088BB5A0u, {state});
-}
 
 // 0x08AC30B4 (a0 = the queue object): a queue of 64 u16 values at +0xD2C with its head at +0xCA0 and its length at
 // +0xCA4, fed from the session value at +0xC9C. The length first drops to half the session value when that is smaller
@@ -1096,7 +920,6 @@ void func_08AC30B4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW191(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_191::name, gt::ReturnKind::kind)
-NEW191(0x088BC21Cu, func_088BC21C, Word);
 NEW191(0x08AC30B4u, func_08AC30B4, Word);
 
 // ---- from main-session batch 192 (draft 25e434f47d76911a1c500055a3433f47e980d5d6) ----

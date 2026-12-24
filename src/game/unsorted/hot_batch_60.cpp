@@ -289,12 +289,6 @@ void func_08AB856C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result != 0u ? result : 0x08C90518u;
 }
 
-// func_08B4BAF8(a, b): func_08B4BAB0(a, b, b) (tail call; the code that follows in memory at 0x08B4BB00 is another function).
-void func_08B4BAF8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[6] = ctx.gpr[5];
-    tail_call(ctx, 0x08B4BAB0u, {});
-}
-
 // func_088A988C(this) -> (g(1.0) - g(0.0)) * 60 with g(x) = func_08955CC8(this[2][3], this[1]) taking x in f12; 0.0 without the object this[2].
 // (The null object branch is not exercised by the routes; checked against the asm by hand: f0 = f12 = 0.0 is returned.)
 float span_of_object(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, bool &present) {
@@ -399,7 +393,6 @@ HOT60(0x088A922Cu, func_088A922C, Word);
 HOT60(0x08B64654u, func_08B64654, Word);
 HOT60(0x0887F144u, func_0887F144, Word);
 HOT60(0x08AB856Cu, func_08AB856C, Word);
-HOT60(0x08B4BAF8u, func_08B4BAF8, Void);
 HOT60(0x088A988Cu, func_088A988C, Float);
 HOT60(0x088A95C8u, func_088A95C8, Void);
 HOT60(0x08C21BA8u, func_08C21BA8, Word);

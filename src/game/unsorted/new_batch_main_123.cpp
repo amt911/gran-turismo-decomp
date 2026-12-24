@@ -349,6 +349,10 @@ void func_08B37E30(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(static_cast<s32>(new_end - new_begin) >> 4) - 1u;
 }
 
+// 0x08936A00 (a0 = object, a1 = text): finds the text among the nine strings of 0x08CDDE0C (index 0 when none), and when that differs
+// from the word at +8 stores it and rebuilds the 0x2C slot descriptions: for every slot the checker 0x08936498 accepts, composes a
+// message from the object's name tables and hands it to the slot's handler. v0 = the last handler's result (or the index when unchanged).
+
 // 0x08BA5470 (a0 = vector {begin, end, capacity end} of 4-byte items, a1 = position, a2 = count, a3 = pointer to the value): the
 // compiler's insert(position, count, value). With room it moves the tail and fills the gap; otherwise it allocates (max(size, count) more),
 // copies the parts around the gap and swaps the buffer in. v0 = the last call's result (unchanged when count is 0).
@@ -416,10 +420,6 @@ void func_08BA5470(Runtime &rt, AllegrexContext &ctx) {
     put(rt, vec + 4u, new_end);
     put(rt, vec, buffer);
 }
-
-// 0x08936A00 (a0 = object, a1 = text): finds the text among the nine strings of 0x08CDDE0C (index 0 when none), and when that differs
-// from the word at +8 stores it and rebuilds the 0x2C slot descriptions: for every slot the checker 0x08936498 accepts, composes a
-// message from the object's name tables and hands it to the slot's handler. v0 = the last handler's result (or the index when unchanged).
 
 // Copies the 0xED bytes of the 13-byte-tailed block the compiler moves with a mix of word and halfword loops.
 void copy_block(Runtime &rt, u32 to, u32 from) {

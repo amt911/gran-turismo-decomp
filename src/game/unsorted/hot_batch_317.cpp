@@ -138,6 +138,7 @@ void func_08BDAA80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call_set(rt, ctx, 0x08BDA9C8u, {begin, middle, cursor});
 }
+
 // 0x0883E3E0 (a0 = an object; v0 = the last call's): 0x08931098(object) gives a count and 0x08A98C1C(handle +0xC, count)
 // fills that handle with the count. For each index below it, 0x089311B4(index, buffer +0x10, 0x40) reads an entry (a
 // negative result skips it); otherwise the handle's target (a null one calls the assert 0x08A5BB7C(0x08C9C42C)) gives the
@@ -173,53 +174,6 @@ void func_0883E3E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (object != handle) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, handle)});
     call_set(rt, ctx, 0x08A5B9ECu, {handle});
 }
-// 0x08AC1934 (a1 = out, a2 = a block; v0 = the last call's): out's two words are cleared, then for each of the block's
-// count (half +2) records, starting at the block plus its first half and stepping by its byte +6: 0x08AC26A4(scratch,
-// record) and 0x08AC2690(scratch) read a tag; a "TRGT" tag (0x54524754) takes 0x08AC26D4(value, 0), 0x08AC2730(key,
-// scratch, 0), 0x08AC26DC(key) and, when 0x08AC2864(value) is not negative, stores 0x08AC2900(value) in out's first word;
-// then the same with key offset 1 for out's second word; 0x08AC26DC(value) closes. Each record ends with 0x08AC26B4(scratch).
-void func_08AC1934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[5];
-    const u32 block = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}});
-    const u32 tag = frame.at(0x8u), key = frame.at(0x4u), key_first = frame.at(0x0u), value = frame.at(0xCu);
-    put(rt, out, 0u);
-    put(rt, out + 0x4u, 0u);
-    const u32 first = load16(block + 0x0u);
-    const u32 count = load16(block + 0x2u);
-    ctx.gpr[2] = first;
-    ctx.gpr[3] = count;
-    if (static_cast<s32>(count) > 0) {
-        u32 cursor = block + first;
-        u32 index = 0u;
-        do {
-            const u32 record = cursor;
-            call_set(rt, ctx, 0x08AC26A4u, {tag, record});
-            const u32 kind = call_set(rt, ctx, 0x08AC2690u, {tag});
-            ++index;
-            if (kind == 0x54524754u) { // "TRGT"
-                call_set(rt, ctx, 0x08AC26D4u, {value, 0u});
-                call_set(rt, ctx, 0x08AC2730u, {key, tag, 0u});
-                put(rt, value, word(rt, key));
-                call_set(rt, ctx, 0x08AC26DCu, {key});
-                if (static_cast<s32>(call_set(rt, ctx, 0x08AC2864u, {value})) >= 0)
-                    put(rt, out, call_set(rt, ctx, 0x08AC2900u, {value}));
-                call_set(rt, ctx, 0x08AC2730u, {key_first, tag, 1u});
-                put(rt, value, word(rt, key_first));
-                call_set(rt, ctx, 0x08AC26DCu, {key_first});
-                if (static_cast<s32>(call_set(rt, ctx, 0x08AC2864u, {value})) >= 0)
-                    put(rt, out + 0x4u, call_set(rt, ctx, 0x08AC2900u, {value}));
-                call_set(rt, ctx, 0x08AC26DCu, {value});
-            }
-            const u32 stride = load8(record + 0x6u);
-            call_set(rt, ctx, 0x08AC26B4u, {tag});
-            cursor = record + stride;
-            ctx.gpr[5] = cursor;
-        } while (static_cast<s32>(index) < static_cast<s32>(load16(block + 0x2u)));
-        ctx.gpr[2] = 0u;
-    }
-}
 // One 0x1C-byte record of the table walks below (0x08BDE2F0, 0x08BDE18C ...): `record` takes the source's first word, then two spans.
 // Each span is half the difference of two source words (arithmetic shift), allocated by 0x08B35DA0 when non-zero (0 otherwise) and
 // filled by 0x08BDD8D8 (first) or 0x08BDD910 (second); the scratch words sp+1 / sp+0 are the calls' last argument.
@@ -249,6 +203,8 @@ void fill_record(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestF
 // 0x08BDE70C (a0 = the source records, a1 = their end, a2 = the destination records; v0 = the destination after the walk): same walk as
 // 0x08BDE18C with a 0x40-byte frame (source a0 to a1 in steps of 0x1C, destinations filled by fill_record). Equal bounds return a2 at once.
 void func_08BDE70C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x30u), G[30]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x34u), G[31]); put(rt, frame.at(0x2Cu), G[23]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x10u), G[16]); G[30] = G[5]; G[18] = G[4]; G[17] = G[6]; { const bool tk = G[4] == G[5]; if (!tk) { while (true) { G[19] = G[18] + 0x4u; G[21] = G[18] + 0x10u; G[16] = G[17] + 0x4u; { const bool tk = G[17] == 0u; G[20] = G[17] + 0x10u; if (!tk) { G[2] = word(rt, G[18] + 0x0u); G[4] = 0u; G[22] = 0u; put(rt, G[17] + 0x0u, G[2]); G[23] = 0u; G[3] = word(rt, G[18] + 0x4u); G[2] = word(rt, G[19] + 0x4u); put(rt, G[17] + 0x4u, 0u); G[2] = G[2] - G[3]; G[2] = sra(G[2], 1); put(rt, G[16] + 0x4u, 0u); { const bool tk = G[2] == 0u; put(rt, G[16] + 0x8u, 0u); if (!tk) { G[22] = G[2] << 1; G[4] = G[22]; call_here(rt, ctx, 0x08B35DA0u); G[4] = G[2]; } } put(rt, G[16] + 0x4u, G[4]); G[2] = G[4] + G[22]; G[6] = G[4]; put(rt, G[16] + 0x0u, G[4]); G[7] = frame.at(0x1u); G[4] = word(rt, G[19] + 0x0u); G[5] = word(rt, G[19] + 0x4u); put(rt, G[16] + 0x8u, G[2]); call_here(rt, ctx, 0x08BDD8D8u); put(rt, G[16] + 0x4u, G[2]); G[4] = 0u; G[3] = word(rt, G[18] + 0x10u); G[2] = word(rt, G[21] + 0x4u); put(rt, G[17] + 0x10u, 0u); G[2] = G[2] - G[3]; G[2] = sra(G[2], 1); put(rt, G[20] + 0x4u, 0u); { const bool tk = G[2] == 0u; put(rt, G[20] + 0x8u, 0u); if (!tk) { G[23] = G[2] << 1; G[4] = G[23]; call_here(rt, ctx, 0x08B35DA0u); G[4] = G[2]; } } put(rt, G[20] + 0x4u, G[4]); G[2] = G[4] + G[23]; G[6] = G[4]; put(rt, G[20] + 0x0u, G[4]); G[7] = frame.at(0u); G[5] = word(rt, G[21] + 0x4u); G[4] = word(rt, G[21] + 0x0u); put(rt, G[20] + 0x8u, G[2]); call_here(rt, ctx, 0x08BDD910u); put(rt, G[20] + 0x4u, G[2]); } } G[18] = G[18] + 0x1Cu; { const bool tk = G[30] != G[18]; G[17] = G[17] + 0x1Cu; if (!tk) break; } } } } G[2] = G[17];  G[30] = word(rt, frame.at(0x30u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[23] = word(rt, frame.at(0x2Cu)); G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[16] = word(rt, frame.at(0x10u)); }  } }
+namespace {
+} // namespace
 void func_08BDE2F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x50u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
@@ -267,6 +223,7 @@ void func_08BDE2F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (word(rt, frame.at(0x10u)) != step);
     ctx.gpr[2] = count;
 }
+
 void func_08BDE5B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x50u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
@@ -285,8 +242,7 @@ void func_08BDE5B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (word(rt, frame.at(0x10u)) != step);
     ctx.gpr[2] = count;
 }
-namespace {
-} // namespace
+
 // 0x08BDE18C (a0 = the source records, a1 = their end, a2 = the destination records; v0 = the destination after the walk): walks the
 // source from a0 to a1 in steps of 0x1C and fills the destination record of each step (fill_record; null destinations skipped). Equal
 // bounds return a2 at once.
@@ -427,13 +383,12 @@ void func_088E4168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT317(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_317::name, gt::ReturnKind::kind)
 HOT317(0x08BDAA80u, func_08BDAA80, Word);
 HOT317(0x0883E3E0u, func_0883E3E0, Word);
-HOT317(0x08AC1934u, func_08AC1934, Word);
 // HOT317(0x08BDE70Cu, func_08BDE70C, Word);  // no comparable synthetic case yet
-HOT317(0x08BDE2F0u, func_08BDE2F0, Word);
-HOT317(0x08BDE5B0u, func_08BDE5B0, Word);
 // HOT317(0x08BDE18Cu, func_08BDE18C, Word);  // no comparable synthetic case yet
 // HOT317(0x08BDE44Cu, func_08BDE44C, Word);  // no comparable synthetic case yet
 // HOT317(0x08BDEAD8u, func_08BDEAD8, Word);  // no comparable synthetic case yet
+HOT317(0x08BDE2F0u, func_08BDE2F0, Word);
+HOT317(0x08BDE5B0u, func_08BDE5B0, Word);
 HOT317(0x08C295D0u, func_08C295D0, Word);
 // HOT317(0x08860FF8u, func_08860FF8, Word);  // no comparable synthetic case yet
 // HOT317(0x08A50400u, func_08A50400, Word);  // no comparable synthetic case yet

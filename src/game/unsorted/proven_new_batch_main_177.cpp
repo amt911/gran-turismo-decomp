@@ -110,28 +110,6 @@ enum class Reported { Word, Float };
 // 0x133 and the byte table 0x08D72BB4 selects kind 4, picks an entry of the table (a0 + index * 4) whose low bit is
 // cleared and stored both in it and at table + 0x4D0; every other index goes on in 0x08B77B04, which does not return.
 
-// 0x08805C70: the start-up sequence 0x08B2DBF0(0x14D), FPU control 31 cleared, then 0x08AD0974, 0x08AD0900,
-// 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0 and 0x08AB9B04;
-// 0x08B1F178 finishes (a tail call). The calls after the first do not set a0, so they keep the value 0x14D the caller
-// put there.
-void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08B2DBF0u, {0x14Du});
-    ctx.fcr31 = 0u;  // ctc1 $v1, $31 with $v1 = 0
-    call_set(rt, ctx, 0x08AD0974u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD0900u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B33218u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD08A4u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD0820u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B2DD2Cu, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B33688u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B34060u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD083Cu, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B0EBF0u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AB9B04u, {ctx.gpr[4]});
-    tail_call(ctx, 0x08B1F178u, {ctx.gpr[4]});
-}
-
 // 0x08AA3568 (a0 = out, a2 = a holder): slot 0x54 of the holder's object answers a float, 0x08B66524 transforms it
 // ($f12), 0x08A87EEC reports the answer into a stack temporary, 0x08A5BAD8 copies it to out (unless out is the
 // temporary) and 0x08A5B9EC releases it; v0 is the last call's answer.
@@ -159,6 +137,37 @@ void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
 // +0x28 of the object a0 points at — the count at +0x30 is re-read after each call and the array base too — then
 // 0x08B3457C on it (a tail call).
 
+// 0x0896DCD4 (a0 = the caller's holder): 0x08969244 builds the object at sp + 4, its word at +0x8C is reported as a
+// word, the value is moved to the holder unless it is the temporary, and both temporaries are released.
+
+// 0x089740A4: the same shape as 0x0896DCD4 with 0x08973EF8, 0x08CA2BF0 and the word at +0x18.
+
+// 0x08991E44 (a0 = object): releases the chain the object's word at +0x84 heads (each node through the virtual at
+// +0x19C of its own vtable, the next one at its +0x54), then asks the object's virtual at +0x1A4 and stores the word at
+// +0x10 of the object's +0x78 area when it answered non-zero, the word at (+0x78)+0xC otherwise, into +0x9C.
+
+// 0x08805C70: the start-up sequence 0x08B2DBF0(0x14D), FPU control 31 cleared, then 0x08AD0974, 0x08AD0900,
+// 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0 and 0x08AB9B04;
+// 0x08B1F178 finishes (a tail call). The calls after the first do not set a0, so they keep the value 0x14D the caller
+// put there.
+void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call_set(rt, ctx, 0x08B2DBF0u, {0x14Du});
+    ctx.fcr31 = 0u;  // ctc1 $v1, $31 with $v1 = 0
+    call_set(rt, ctx, 0x08AD0974u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AD0900u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B33218u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AD08A4u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AD0820u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B2DD2Cu, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B33688u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B34060u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AD083Cu, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B0EBF0u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AB9B04u, {ctx.gpr[4]});
+    tail_call(ctx, 0x08B1F178u, {ctx.gpr[4]});
+}
+
 // 0x08918068 (a0 = array of 4-byte entries, a1 = index): the entry at a0 + a1 * 4 + 8 is looked up twice through
 // 0x089277BC (a1 = the entry's address the first time, 0 after). When the first lookup answers 0 and the object
 // 0x08918040(array, 0) returns has a null word at +0x9C the answer is 1; otherwise the answer is 1 only when the second
@@ -184,15 +193,6 @@ void func_08918068(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-
-// 0x0896DCD4 (a0 = the caller's holder): 0x08969244 builds the object at sp + 4, its word at +0x8C is reported as a
-// word, the value is moved to the holder unless it is the temporary, and both temporaries are released.
-
-// 0x089740A4: the same shape as 0x0896DCD4 with 0x08973EF8, 0x08CA2BF0 and the word at +0x18.
-
-// 0x08991E44 (a0 = object): releases the chain the object's word at +0x84 heads (each node through the virtual at
-// +0x19C of its own vtable, the next one at its +0x54), then asks the object's virtual at +0x1A4 and stores the word at
-// +0x10 of the object's +0x78 area when it answered non-zero, the word at (+0x78)+0xC otherwise, into +0x9C.
 
 // 0x089B22A4 (a0 = object, a1 = value): 0x089AB800 on the object, then three calls on the pair (+0x30, +0x18) — the
 // value goes into the second one as a3 with a2 = 0 — then 0x089AB8A8 on the object (a tail call).

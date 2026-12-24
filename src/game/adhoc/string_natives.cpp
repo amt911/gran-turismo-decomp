@@ -57,20 +57,6 @@ void convert(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, NoBase no_
 
 } // namespace
 
-// String.toInt([base]) -> integer.
-void toInt(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    convert(rt, ctx,
-        [&](std::uint32_t self) {
-            GuestFrame frame(ctx, 0x10u);
-            return_integer(rt, ctx, result, frame.at(0u), static_cast<std::uint32_t>(to_int(rt, ctx, self)));
-        },
-        [&](std::uint32_t string, std::uint32_t base) {
-            GuestFrame frame(ctx, 0x10u);
-            return_integer(rt, ctx, result, frame.at(0u), call_guest(rt, ctx, kStringToIntBase, {string, base}));
-        });
-}
-
 // String.toLong([base]) / toULong([base]) -> 64-bit integer.
 void toLong(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t result = ctx.gpr[4];
@@ -152,7 +138,6 @@ void AsciiStringHash(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 } // namespace gt::adhoc::string
 
-GT_DECOMP(0x08A6CB30u, gt::adhoc::string::toInt, gt::ReturnKind::Void);
 GT_DECOMP(0x08A6CD70u, gt::adhoc::string::toLong, gt::ReturnKind::Void);
 GT_DECOMP(0x08A6CE98u, gt::adhoc::string::toULong, gt::ReturnKind::Void);
 GT_DECOMP(0x08A6F9ECu, gt::adhoc::string::upcase, gt::ReturnKind::Void);

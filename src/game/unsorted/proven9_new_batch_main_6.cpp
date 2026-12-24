@@ -294,23 +294,6 @@ void func_08C750C0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = pointer + count;
 }
 
-// 0x088183D4 (a0 = an object, a1..t3 = a description of a call, the caller's seventh argument a pointer to a source):
-// builds a block on the frame out of the argument registers, 0x08B7C830(block + 0x14, *source, 0x80), then
-// 0x08818168(object, block).
-void func_088183D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 source = word(rt, frame.at(0xB0));
-    put(rt, frame.at(0x00), ctx.gpr[5]);
-    put_byte(rt, frame.at(0x05), ctx.gpr[6]);
-    put(rt, frame.at(0x08), ctx.gpr[8]);
-    put_byte(rt, frame.at(0x0C), ctx.gpr[10]);
-    put(rt, frame.at(0x10), ctx.gpr[11]);
-    put_byte(rt, frame.at(0x04), 1u);
-    call(rt, ctx, 0x08B7C830u, {frame.at(0x14), word(rt, source), 0x80u});
-    call(rt, ctx, 0x08818168u, {self, frame.at(0)});
-}
-
 // 0x0885EC98 (a0 = a holder, a1 = an argument): 0x088DA0BC(object at *a0's +0x5AC), 0x088DE700(that, a1) and, when it
 // answers non-zero, 0x088A40B0(answer); the function ends in a tail call 0x088DA57C(object, a1).
 void func_0885EC98(Runtime &rt, AllegrexContext &ctx) {
@@ -468,7 +451,6 @@ NEW_MAIN6(0x08B0E560u, func_08B0E560, Word);
 NEW_MAIN6(0x08C1FF18u, func_08C1FF18, Word);
 NEW_MAIN6(0x08A8AD68u, func_08A8AD68, Word);
 NEW_MAIN6(0x08C750C0u, func_08C750C0, Word);
-NEW_MAIN6(0x088183D4u, func_088183D4, Word);
 NEW_MAIN6(0x0885EC98u, func_0885EC98, Word);
 NEW_MAIN6(0x088FE308u, func_088FE308, Word);
 NEW_MAIN6(0x08A35894u, func_08A35894, Word);

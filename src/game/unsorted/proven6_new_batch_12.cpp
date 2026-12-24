@@ -247,21 +247,6 @@ void func_08B10474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // 0x08B5C018 (a0 = first, a1 = other, a2 = last): splices the (a0, a2) chain into the list next to a1 (the +0/+4 links),
 // doing nothing when the chain is empty. v0 = the other node's next link on the splice path.
 
-// 0x08B617A8 (a0-a2): 0x08B61664(a0, a1, a2), then 0x08B61484(its result, a1, a2) finishing.
-void func_08B617A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    u32 found;
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[17] = third;
-        ctx.gpr[16] = second;
-        found = call_set(rt, ctx, 0x08B61664u, {first, second, third});
-    }
-    tail_call(ctx, 0x08B61484u, {found, second, third});
-}
-
 // --- 64 bytes ---
 
 // The Adhoc "as class" forwarder (a0 = the output holder, a1 = the source holder): the copy `holder_copy` resets the output
@@ -348,4 +333,3 @@ void func_08B617A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 NEW12(0x08AC4658u, func_08AC4658, Word);
 NEW12(0x08A7CB20u, func_08A7CB20, Word);
 NEW12(0x08B10474u, func_08B10474, Word);
-NEW12(0x08B617A8u, func_08B617A8, Word);

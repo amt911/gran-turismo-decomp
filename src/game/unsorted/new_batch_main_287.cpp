@@ -29,17 +29,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards v0 holds its result (the batch files' convention).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-// The `seb` pseudo-instruction: the low byte of `value`, sign-extended.
-s32 sign8(u32 value) { return static_cast<std::int8_t>(value & 0xFFu); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // The callee-saved registers s0-s7 / fp as they were at entry (the original saves and restores them).
 class SavedRegs {
 public:
@@ -59,32 +48,6 @@ private:
     u32 saved_[8];
     u32 saved_fp_;
 };
-
-// The ll / sc increment of a reference count (single-threaded here): v1 = the address, v0 = 1 (the successful `sc`).
-void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
-}
-// The decrement: leaves a0 = the old value, v1 = the address and v0 = 1 (the `sc`); true when the old value was 1.
-bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-// Releases one use of a counted object: the strong count (+4) goes down; when that was the last use the vtable word at +8 runs
-// with the object, then the weak count (+8) goes down and when that was the last one the word at +0xC runs. A null one does
-// nothing.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    if (!count_down(rt, ctx, object + 4u)) return;
-    (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-    if (!count_down(rt, ctx, object + 8u)) return;
-    (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-}
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x08C21D48 (a0 = self, a1 = argument): splices two counted-pointer sequences. 0x08A6158C(argument) answers the source holder
@@ -110,94 +73,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
 // vtable of the former. With no such pair the function returns with the unlock's v0.
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x08C5F3E4 (a0 = object, a1 = fill byte, a2 = destination, a3 = source, t0 = fill end, t1 = copy length, t2 = selector):
-// a range transcoder. The object's word +0xC, masked with 0xB0, picks the shape: 0x20 copies `t1` bytes first and fills the
-// other (t0 - t1) after them; 0x10 with a non-zero t2 goes through the decoder state 0x08B64C80(object + 0x6C) answers (its byte
-// +0x1C says whether the table is already up: 0 builds it, virtual slot 0x1C over a 256-byte identity table, sets the flag to 1
-// (2 when the table differs from the identity one) and virtual slot 0x18 answers the mapped value of a selector; the bytes at
-// +0x4A / +0x48 / +0x4D / +0x95 / +0x75 are the mapped values once the table is up). The source's first byte is tried against
-// them in that order and, with at least two source bytes, the second one too; a matched leading byte (or two) is written to the
-// destination. Everything after that is the plain shape: fill (t0 - t1) bytes with a1, then copy t1 (minus the bytes already
-// taken) from the source.
-void func_08C5F3E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 filler = static_cast<std::int8_t>(ctx.gpr[5]);  // seb: the memset value
-    const u32 dest_in = ctx.gpr[6];                           // s2
-    const u32 source = ctx.gpr[7];                            // s3
-    const u32 fill_end = ctx.gpr[8];                          // t0
-    const u32 copy_bytes = ctx.gpr[9];                        // t1 / s4
-    const u32 selector = ctx.gpr[10] & 0xFFu;                 // t2
-    const u32 length = fill_end - copy_bytes;                 // s5
-    u32 matched = ctx.gpr[23];  // s7: read before any of its writes on the "table already up" path
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x130u);
-    const u32 shape = word(rt, self + 0xCu) & 0xB0u;
-    if (shape == 0x20u) {
-        (void)call(rt, ctx, 0x08B79A88u, {dest_in, source, copy_bytes});
-        (void)call(rt, ctx, 0x08B36018u, {dest_in + copy_bytes, static_cast<u32>(filler), length});
-        return;
-    }
-    u32 dest = dest_in;
-    u32 skipped = 0u;  // s1: source bytes the copy does not repeat
-    u32 copied = 0u;   // s0: source offset the copy starts at
-    if (shape == 0x10u && selector != 0u) {
-        const u32 state = call(rt, ctx, 0x08B64C80u, {self + 0x6Cu});
-        // The state's table, built once: identity table, virtual slot 0x1C over it, the flag, then virtual slot 0x18 with
-        // `code`; the answer is the mapped value sign-extended (seb).
-        const auto select_code = [&](u32 code) -> s32 {
-            for (u32 index = 0u; index != 0x100u; ++index) put8(rt, frame.at(index), index);
-            const u32 table = state + 0x1Du;
-            (void)call_indirect(rt, ctx, word(rt, word(rt, state) + 0x1Cu),
-                                {state, frame.at(0u), frame.at(0x100u), table});
-            put8(rt, state + 0x1Cu, 1u);
-            if (call(rt, ctx, 0x08B36170u, {frame.at(0u), table, 0x100u}) != 0u) put8(rt, state + 0x1Cu, 2u);
-            return sign8(call_indirect(rt, ctx, word(rt, word(rt, state) + 0x18u), {state, code}));
-        };
-        const s32 first = sign8(byte_u(rt, source));
-        const s32 mapped = byte_u(rt, state + 0x1Cu) != 0u ? signed_byte(rt, state + 0x4Au) : select_code(0x2Du);
-        if (mapped == first) {
-            matched = 1u;
-        } else if (byte_u(rt, state + 0x1Cu) != 0u) {
-            if (signed_byte(rt, state + 0x48u) == first) matched = 1u;
-        } else if (select_code(0x2Bu) == first) {
-            matched = 1u;
-        }
-        bool wide = false;  // the destination takes the source's first two bytes
-        const bool pair = byte_u(rt, state + 0x1Cu) == 0u ? select_code(0x30u) == first
-                                                          : signed_byte(rt, state + 0x4Du) == first;
-        if (pair && static_cast<s32>(copy_bytes) >= 2) {
-            const s32 second = signed_byte(rt, source + 1u);
-            if (byte_u(rt, state + 0x1Cu) != 0u) {
-                wide = signed_byte(rt, state + 0x95u) == second;
-            } else {
-                wide = select_code(0x78u) == second;
-            }
-            if (!wide) {
-                if (byte_u(rt, state + 0x1Cu) != 0u) {
-                    wide = signed_byte(rt, state + 0x75u) == second;
-                } else {
-                    wide = select_code(0x58u) == second;
-                }
-            }
-            if (wide) {
-                put8(rt, dest, byte_u(rt, source));
-                put8(rt, dest + 1u, byte_u(rt, source + 1u));
-                dest += 2u;
-                skipped = 2u;
-                copied = 2u;
-            }
-        }
-        if (!wide && matched != 0u) {
-            put8(rt, dest, byte_u(rt, source));
-            dest += 1u;
-            skipped = 1u;
-            copied = 1u;
-        }
-    }
-    (void)call(rt, ctx, 0x08B36018u, {dest, static_cast<u32>(filler), length});
-    (void)call(rt, ctx, 0x08B79A88u, {dest + length, source + copied, copy_bytes - skipped});
-}
-
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x0890F1C0 (a0 = out, a1 = owner, a2 = key) -> 0 or 1: 0x08B0EC60(frame +0x60, owner) fills a 0x3C-byte record that is copied
 // to frame +0x18; a non-zero first word returns 0. 0x089624EC(key) answers its argument, a pair {object +0, counted block +4} (an
@@ -226,7 +101,6 @@ void func_08C5F3E4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW253(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_253::name, gt::ReturnKind::kind)
-NEW253(0x08C5F3E4u, func_08C5F3E4, Word);
 
 // ---- from main-session batch 254 (draft b1de6376269b6fdb9404042db669f21a9df9cbda) ----
 // New batch main 254: four large functions (956-1204 bytes) the recompiler emits and no src/ file defines or
@@ -257,41 +131,8 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order):
-// what the callee does not take stays as the caller had it.
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call(rt, ctx, target, arguments);
-}
-// The same with the float arguments in f12-f15 as well.
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// A virtual call `object->slot(...)`: v1 = object[0], v0 = vtable[slot], the call, a0 = the object.
-u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // The compiler's division of a byte distance by an element size: (asm `lui 0xCCCC` / `ori 0xCCCD`) a distance >> 2 is a
@@ -303,59 +144,6 @@ constexpr u32 kDivideByThree = 0xAAAAAAABu;
 constexpr u32 kEmptyStringRep = 0x08D75298u;
 // The source location 0x08A5BB7C is called with when an entry's node pointer (entry + 4) is null.
 constexpr u32 kEntryAssert = 0x08CB39CCu;
-
-// The `ll/sc` reference-count steps of shared objects (single-threaded here, the host never preempts inside one):
-// the decrement leaves a0 = the old value, v1 = the word's address and v0 = 1 (the successful sc); true when the
-// old value was 1.
-bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-// Releases one use of a shared object: its use count (+4) goes down; when that was the last use the virtual slot
-// 8 runs, then the weak count (+8) goes down and when that was the last one slot 0xC runs (a0 = the object for
-// both). An empty object (a null control block) is not released.
-void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (!count_down(rt, ctx, object + 4u)) return;
-    call_virtual_at(rt, ctx, object, 8u, {object});
-    if (count_down(rt, ctx, object + 8u)) call_virtual_at(rt, ctx, object, 0xCu, {object});
-}
-// What follows 0x08B34888(owner) when one use is dropped: a count of 0 first unlocks, tells the weak holder (+0x34 /
-// +0x38, virtual slot 0) and runs 0x08B28BE0 / 0x08B64654; otherwise the count steps down and, when it reaches 0, the
-// weak state is taken out (slots 8 and 0 run after the unlock, 0x08B34C1C first when the byte at +0x30 is set).
-void lock_drop_use(Runtime &rt, AllegrexContext &ctx, u32 owner) {
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        call(rt, ctx, 0x08B34B24u, {owner});
-        const u32 holder = word(rt, owner + 0x38u);
-        if (holder != 0u) {
-            call_virtual_at(rt, ctx, holder, 0u, {holder, word(rt, owner + 0x34u)});
-            put(rt, owner + 0x38u, 0u);
-            put(rt, owner + 0x34u, 0u);
-        }
-        call(rt, ctx, 0x08B28BE0u, {owner});
-        call(rt, ctx, 0x08B64654u, {owner});
-        return;
-    }
-    put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) - 1u);
-    u32 dropped_second = 0u;
-    u32 dropped_first = 0u;
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        const u32 weak = word(rt, owner + 0x34u);
-        if (weak != 0u) {
-            dropped_second = word(rt, owner + 0x38u);
-            dropped_first = weak;
-            put(rt, owner + 0x34u, 0u);
-            put(rt, owner + 0x38u, 0u);
-        }
-        if (byte_u(rt, owner + 0x30u) != 0u) call(rt, ctx, 0x08B34C1Cu, {owner});
-    }
-    call(rt, ctx, 0x08B34B24u, {owner});
-    if (dropped_first != 0u) call_virtual_at(rt, ctx, dropped_first, 8u, {dropped_first});
-    if (dropped_second != 0u) call_virtual_at(rt, ctx, dropped_second, 0u, {dropped_second, dropped_first});
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08BBFAAC(vector, position, count, value): the libstdc++ vector<20-byte element>::insert(position, count, value)
@@ -842,216 +630,12 @@ void func_08A076B4(Runtime &rt, AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, draw, {x, word(rt, 0x08C8CC14u), 0x4Au, out_base, 0u, mat_base});
 }
 
-// 0x08B789A4 (a0 = the reent whose first word is errno, a1 = FILE, a2 = offset, a3 = whence): fseeko of the
-// C library statically linked into GT. The stream's layout is newlib's: the initializer of func_08B7865C
-// (0x08B7865C, hot_batch_272) stores the four function pointers +0x20 read, +0x24 write, +0x28 seek,
-// +0x2C close at the object it then passes here, and +0x28 is called with (_cookie, position, whence), which
-// the ESPIPE / regular-file paths prove: +0 _p, +4 _r, +8 _w, +0xC _flags (u16), +0xE _file (s16),
-// +0x10 _bf._base, +0x1C _cookie, +0x28 _seek, +0x30 _ub._base,
-// +0x38 _ubuf, +0x3C _nbuf, +0x4C the block size an optimized seek aligns to, +0x50 the cached absolute
-// position. 0x08B7B804, the default seek, is the one the regular-file probe recognizes. Flags used:
-// 8 writing, 0x100 append, 2 unbuffered, 4 reading, 0x10, 0x20 end-of-file, 0x400
-// seek optimized, 0x800 no seek optimization, 0x1000 the cached position is valid, 0x2000 never adjust.
-//
-// Paths: SEEK_CUR first turns into an absolute position (the buffer's window gives the difference). An
-// absolute target either lands inside the read buffer (move _p, lower _r — the fast path) or is sought to
-// the block boundary, the rest skipped by filling the buffer. Streams without optimization, or with
-// writes/unbuffered state pending, flush and seek straight away. errno: 0x16 EINVAL for a bad whence,
-// 0x1D ESPIPE without a seek.
-void func_08B789A4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x70u);
-    const u32 reent = ctx.gpr[4];
-    const u32 file = ctx.gpr[5];
-    u32 offset = ctx.gpr[6];
-    u32 whence = ctx.gpr[7];
-    bool havepos = false;
-    u32 curoff = 0u;
-    // The buffer base the "no buffer yet" test at 0x08A34 reads, loaded where the original loads it (after
-    // the calls that can still make one).
-    u32 buffer = 0u;
-
-    // CHECK_INIT: the reent's stdio table at +0x38 is built on first use (0x08B796C4 is the reent lookup).
-    if (word(rt, call(rt, ctx, 0x08B796C4u, {reent}) + 0x38u) == 0u) {
-        (void)call(rt, ctx, 0x08B78430u, {call(rt, ctx, 0x08B796C4u, {reent})});
-    }
-    u32 flags = rt.memory().load16(file + 0xCu);
-    if ((flags & 0x100u) != 0u && (flags & 8u) != 0u) (void)call(rt, ctx, 0x08B7807Cu, {file});  // append flush
-    const u32 seek = word(rt, file + 0x28u);
-    if (seek == 0u) {  // 0x08E48
-        put(rt, reent, 0x1Du);
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-
-    // The ungetc buffer's release both ends share: the stream's own buffer is only forgotten, another one
-    // goes back through 0x08B354A4.
-    const auto release_ungetc = [&]() {
-        const u32 base = word(rt, file + 0x30u);
-        if (base == 0u) return;
-        if (base == file + 0x40u) {
-            put(rt, file + 0x30u, 0u);
-            return;
-        }
-        (void)call(rt, ctx, 0x08B354A4u, {call(rt, ctx, 0x08B796C4u, {}), base});
-        put(rt, file + 0x30u, 0u);
-    };
-    // 0x08DC0: flush, seek to the offset, drop the ungetc buffer and empty the read buffer.
-    const auto flush_and_seek = [&]() -> u32 {
-        if (call(rt, ctx, 0x08B7807Cu, {file}) != 0u) return 0xFFFFFFFFu;
-        if (call(rt, ctx, seek, {word(rt, file + 0x1Cu), offset, whence}) == 0xFFFFFFFFu) return 0xFFFFFFFFu;
-        release_ungetc();
-        rt.memory().store16(file + 0xCu, static_cast<std::uint16_t>(rt.memory().load16(file + 0xCu) & ~kEndOfFile));
-        put(rt, file, word(rt, file + 0x10u));
-        put(rt, file + 4u, 0u);
-        return 0u;
-    };
-    // 0x08BA8: seek to the block the target falls in, then skip the rest by filling the buffer.
-    const auto seek_aligned = [&](u32 target) -> u32 {
-        const u32 aligned = target & (0u - word(rt, file + 0x4Cu));
-        if (call(rt, ctx, seek, {word(rt, file + 0x1Cu), aligned, 0u}) == 0xFFFFFFFFu) return flush_and_seek();
-        put(rt, file + 4u, 0u);
-        put(rt, file, word(rt, file + 0x10u));
-        release_ungetc();
-        rt.memory().store16(file + 0xCu, static_cast<std::uint16_t>(rt.memory().load16(file + 0xCu) & ~kEndOfFile));
-        const u32 remaining = target - aligned;
-        if (remaining == 0u) return 0u;
-        if (call(rt, ctx, 0x08B7B0CCu, {file}) != 0u) return flush_and_seek();
-        const u32 read = word(rt, file + 4u);
-        if (read < remaining) return flush_and_seek();
-        put(rt, file + 4u, read - remaining);
-        put(rt, file, word(rt, file) + remaining);
-        return 0u;
-    };
-    // 0x08B34: where the target sits inside the buffer's window (v1) and how wide the window is (a2), then
-    // the fast path — move _p and the unread count — or a real seek.
-    const auto align = [&](u32 target) -> u32 {
-        u32 unread = 0u;   // v1: the unread count
-        u32 start = 0u;    // v1 (later): the window's first byte
-        if (havepos) {     // the SEEK_CUR block already knows the position
-            unread = word(rt, file + 4u);
-            start = curoff;
-        } else if ((flags & 0x1000u) == 0u) {  // no cached position: ask the seek function
-            const u32 here = call(rt, ctx, seek, {word(rt, file + 0x1Cu), 0u, 1u});
-            if (here == 0xFFFFFFFFu) return flush_and_seek();
-            flags = rt.memory().load16(file + 0xCu);
-            unread = word(rt, file + 4u);
-            start = here - unread;
-        } else {
-            unread = word(rt, file + 4u);
-            start = word(rt, file + 0x50u) - unread;
-        }
-        u32 ahead = unread;    // v1
-        u32 extent = 0u;       // a2
-        if (word(rt, file + 0x30u) == 0u) {  // no ungetc buffer: the read buffer alone
-            const u32 beyond = word(rt, file) - word(rt, file + 0x10u);
-            extent = beyond + unread;
-            ahead = start - beyond;
-        } else {
-            const u32 span = word(rt, file + 0x38u) - word(rt, file + 0x10u);
-            if (!havepos) start -= word(rt, file + 0x3Cu);
-            extent = span + word(rt, file + 0x3Cu);
-            ahead = unread + start - span;
-        }
-        // 0x08B88 compares signed, 0x08B98 unsigned, as the original does (slt then sltu).
-        if ((flags & 0x2000u) != 0u || static_cast<s32>(target) < static_cast<s32>(ahead) ||
-            !(target < extent + ahead)) {
-            return seek_aligned(target);
-        }
-        const u32 beyond = target - ahead;
-        put(rt, file, word(rt, file + 0x10u) + beyond);  // _p
-        put(rt, file + 4u, extent - beyond);             // _r
-        release_ungetc();
-        rt.memory().store16(file + 0xCu, static_cast<std::uint16_t>(flags & ~kEndOfFile));
-        return 0u;
-    };
-
-    // 0x08A14: whence. SEEK_CUR becomes an absolute position; anything above SEEK_END is EINVAL.
-    if (whence == 1u) {
-        (void)call(rt, ctx, 0x08B7807Cu, {file});
-        flags = rt.memory().load16(file + 0xCu);
-        if ((flags & 0x1000u) == 0u) {
-            curoff = call(rt, ctx, seek, {word(rt, file + 0x1Cu), 0u, 1u});
-            if (curoff == 0xFFFFFFFFu) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            flags = rt.memory().load16(file + 0xCu);
-        } else {
-            curoff = word(rt, file + 0x50u);
-        }
-        if ((flags & 4u) != 0u) {
-            curoff -= word(rt, file + 4u);
-            if (word(rt, file + 0x30u) != 0u) curoff -= word(rt, file + 0x3Cu);
-        } else if ((flags & 8u) != 0u && word(rt, file) != 0u) {
-            curoff += word(rt, file) - word(rt, file + 0x10u);
-        }
-        // Every path loads the buffer base here, after the calls that may have made one (0x08CF8 / 0x8D10 /
-        // 0x8C9C's delay slot, which runs whether or not the branch is taken).
-        buffer = word(rt, file + 0x10u);
-        offset += curoff;
-        whence = 0u;
-        havepos = true;
-    } else if (whence == 2u) {
-        buffer = word(rt, file + 0x10u);
-    } else if (whence != 0u) {
-        put(rt, reent, 0x16u);
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    } else {
-        buffer = word(rt, file + 0x10u);
-    }
-
-    // 0x08A34: a stream without a buffer gets one before any of this is looked at.
-    if (buffer == 0u) (void)call(rt, ctx, 0x08B797F0u, {file});
-    flags = rt.memory().load16(file + 0xCu);
-
-    // 0x08A40: pending writes, no buffering or no optimization flush and seek; a regular file behind the
-    // default seek function is marked optimized and aligned instead.
-    if ((flags & 0x81Au) != 0u) {
-        ctx.gpr[2] = flush_and_seek();
-        return;
-    }
-    if ((flags & 0x400u) == 0u) {
-        bool optimized = false;
-        if (seek == 0x08B7B804u) {
-            const s32 handle = static_cast<std::int16_t>(rt.memory().load16(file + 0xEu));
-            if (handle >= 0 && call(rt, ctx, 0x08B78EC8u, {reent, static_cast<u32>(handle), frame.at(0u)}) == 0u &&
-                (word(rt, frame.at(4u)) & 0xF000u) == 0x8000u) {
-                put(rt, file + 0x4Cu, 0x400u);
-                flags |= 0x400u;
-                rt.memory().store16(file + 0xCu, static_cast<std::uint16_t>(flags));
-                optimized = true;
-            }
-        }
-        if (!optimized) {
-            flags |= 0x800u;
-            rt.memory().store16(file + 0xCu, static_cast<std::uint16_t>(flags));
-            ctx.gpr[2] = flush_and_seek();
-            return;
-        }
-    }
-
-    // 0x08B2C: SEEK_END adds the file's size to the offset first.
-    u32 target = offset;
-    if (whence != 0u) {
-        const s32 handle = static_cast<std::int16_t>(rt.memory().load16(file + 0xEu));
-        if (call(rt, ctx, 0x08B78EC8u, {reent, static_cast<u32>(handle), frame.at(0u)}) != 0u) {
-            ctx.gpr[2] = flush_and_seek();
-            return;
-        }
-        target = offset + word(rt, frame.at(0x10u));
-        flags = rt.memory().load16(file + 0xCu);
-    }
-    ctx.gpr[2] = align(target);
-}
-
 } // namespace
 } // namespace new_batch_main_255
 } // namespace gt::game
 
 #define NEW255(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_255::name, gt::ReturnKind::kind)
 NEW255(0x08A076B4u, func_08A076B4, Word);
-NEW255(0x08B789A4u, func_08B789A4, Word);
 
 // ---- from main-session batch 257 (draft 802eb2fda7ae3d79dce3fe35a61ad9b96c8c31d3) ----
 // New batch, main session 257: long functions the recompiler emitted that no earlier batch took, written by hand as
@@ -1216,20 +800,6 @@ void func_0881FEF4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0x20u)});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0x1Cu)});
     release_slot(rt, ctx, frame.at(0x18u), frame.at(0u));
-}
-// The three level slots reset to zero (0x0880FAC takes the slot, the value and a level index 2 / 1 / 0).
-void reset_slots(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    call(rt, ctx, 0x08810FACu, {self, word(rt, self + 0x6Cu), 0u, 0u, 0u, 2u});
-    call(rt, ctx, 0x08810FACu, {self, word(rt, self + 0x68u), 0u, 0u, 0u, 1u});
-    call(rt, ctx, 0x08810FACu, {self, word(rt, self + 0x64u), 0u, 0u, 0u, 0u});
-}
-// The tail both non-early exits share: the shown mode byte (+0xC) becomes the state's mode word's low byte, the shown flag
-// byte (+0xD) the state's flag byte; v0 is the mode word.
-u32 finish(Runtime &rt, u32 self, u32 state) {
-    const u32 mode = word(rt, state + 0x110u);
-    rt.memory().store8(self + 0xCu, static_cast<std::uint8_t>(mode));
-    rt.memory().store8(self + 0xDu, static_cast<std::uint8_t>(rt.memory().load8(state + 0x108u)));
-    return mode;
 }
 
 // --- 0x08815DBC: a0 = the object (its byte at +0xC is the shown mode, +0xD the shown flag, +0x23C / +0x5C / +0x60 / +0x64 /
@@ -1494,28 +1064,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 }
 
 // --- 0x08962AC0: the reference counting of the shared-pointer control blocks --------------------------------
-// libstdc++'s counted base: the counter at +4 is the use count, the one at +8 the weak count, and the block's vtable
-// holds the dispose routine at +8 and the destroy routine at +0xC. The asm's ll/sc pair is one increment or one
-// decrement here; both leave v0 = 1 (the successful `sc` answer, the `addiu v0, zero, 1` of the retry loop), which the
-// exit paths below hand back untouched, so both helpers keep ctx.gpr[2] current.
-void add_reference(Runtime &rt, AllegrexContext &ctx, u32 control) {
-    put(rt, control + 4u, word(rt, control + 4u) + 1u);
-    ctx.gpr[2] = 1u;
-}
-// One decrement; when the use count falls from 1 the block's dispose slot runs and the weak count is decremented too,
-// and a weak count falling from 1 runs the destroy slot.
-void release_reference(Runtime &rt, AllegrexContext &ctx, u32 control) {
-    if (control == 0u) return;
-    const u32 uses = word(rt, control + 4u);
-    put(rt, control + 4u, uses - 1u);
-    ctx.gpr[2] = 1u;
-    if (uses != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, control) + 8u), {control});
-    const u32 weaks = word(rt, control + 8u);
-    put(rt, control + 8u, weaks - 1u);
-    ctx.gpr[2] = 1u;
-    if (weaks == 1u) call_indirect(rt, ctx, word(rt, word(rt, control) + 0xCu), {control});
-}
 
 // 0x08962AC0 (out = a0, self = a1, source = a2): assigns the two shared pointers the source pair names to `out`, the
 // pair's first word through func_08BE476C(out + 0x10, self, source[0], 0x80) and the second through the member at
@@ -1706,40 +1254,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call with the argument registers set the way the original's `jal` finds them: afterwards v0 / v1 /
-// f0 are the callee's (a callee that never writes v0 hands the previous one back).
-GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void copy3(Runtime &rt, u32 destination, u32 source) {
-    for (u32 at = 0u; at < 0xCu; at += 4u) put(rt, destination + at, word(rt, source + at));
-}
-
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.
 class SavedRegisters {
@@ -1780,29 +1294,6 @@ private:
     AllegrexContext &ctx_;
     float saved_[12];
 };
-
-// The reference-count word at object + 4 (an `ll`/`sc` pair in the original, one retry loop each; the case runs
-// single-threaded, so one read-modify-write is the same sequence).
-void add_ref(Runtime &rt, u32 object) {
-    const u32 count = word(rt, object + 4u);
-    put(rt, object + 4u, count + 1u);
-}
-// Returns the count as it was before the decrement (the original compares the value the `ll` returned).
-u32 release_ref(Runtime &rt, u32 where) {
-    const u32 count = word(rt, where);
-    put(rt, where, count - 1u);
-    return count;
-}
-// The shared-owner release the original inlines everywhere: the first count reaching zero runs vtable slot +8 with
-// the object, the second one slot +0xC; the table is re-read for the second call.
-void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (release_ref(rt, object + 4u) != 1u) return;
-    u32 table = word(rt, object);
-    call_indirect(rt, ctx, word(rt, table + 8u), {object});
-    if (release_ref(rt, object + 8u) != 1u) return;
-    table = word(rt, object);
-    call_indirect(rt, ctx, word(rt, table + 0xCu), {object});
-}
 
 // 0x088D81C4 (a0 = object): resource-load loop. 0x08B28C44(object + 0x6CC) runs first every round; a nonzero word at
 // object + 0x14 opens the body, and the byte at object + 0x6F8 ends the loop (its value is v0). The body builds the

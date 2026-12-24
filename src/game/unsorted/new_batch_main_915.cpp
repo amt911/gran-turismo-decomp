@@ -37,27 +37,12 @@ u32 indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = target;
     return invoke(rt, ctx, target, arguments).v0;
 }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
 // The `ll / sc` retry loop around a decrement: answers the word the way the loop's `a0` sees it (before it).
 u32 release(Runtime &rt, u32 address) {
     const u32 old = word(rt, address);
     put(rt, address, old - 1u);
     return old;
-}
-
-// `trunc.w.s` saturates to the 32-bit range (NaN -> the largest), as the PSP's FPU does; a host cast is undefined there.
-s32 trunc_word(float value) {
-    if (std::isnan(value)) return 0x7FFFFFFF;
-    if (value >= 2147483648.0f) return 0x7FFFFFFF;
-    if (value < -2147483648.0f) return -2147483647 - 1;
-    return static_cast<s32>(value);
-}
-// The GCC idiom for `(float)an_unsigned_int`: halves first when the sign bit is set.
-float unsigned_to_float(u32 value) {
-    if (static_cast<s32>(value) >= 0) return static_cast<float>(static_cast<s32>(value));
-    const float half = static_cast<float>(static_cast<s32>((value >> 1) | (value & 1u)));
-    return half + half;
 }
 
 // 0x08BA61DC (a0 = object, a1 = output): fills a 4-float block on the stack — from the records at +0xC / +0x10
@@ -123,40 +108,6 @@ void member_call_pair(Runtime &rt, AllegrexContext &ctx, u32 finish) {
 
 void func_08BEE6AC(Runtime &rt, AllegrexContext &ctx) { member_call_pair(rt, ctx, 0x08BE9040u); }
 void func_08BFF2CC(Runtime &rt, AllegrexContext &ctx) { member_call_pair(rt, ctx, 0x08B8C564u); }
-
-// 0x08C6D18C (a0, a1 / a2 = two 8-byte records, a3 = a state block whose +0xC is the flag word, t0 = the block
-// whose word's bit 2 decides, t1 = the output word): raises bits 3 of the flags, copies both records to the stack,
-// calls 0x08C6C56C(a0, sp+0x14, sp+0xC), restores the flags and stores the answer's word pair twice more; with bit
-// 2 clear the answer's first word also lands at *t1. v0 / v1 = the call's.
-void func_08C6D18C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record_a = ctx.gpr[5];
-    const u32 record_b = ctx.gpr[6];
-    const u32 state = ctx.gpr[7];
-    const u32 watcher = ctx.gpr[8];
-    const u32 out = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 sp = ctx.gpr[29];
-    const u32 flags = word(rt, state + 0xCu);
-    const u32 first = word(rt, record_a);
-    const u32 first_high = word(rt, record_a + 4u);
-    const u32 second = word(rt, record_b);
-    const u32 second_high = word(rt, record_b + 4u);
-    put(rt, state + 0xCu, (flags & 0xFFFFFFB5u) | 8u);
-    put(rt, sp + 0xCu, second);
-    put(rt, sp + 0x10u, second_high);
-    put(rt, sp + 0x14u, first);
-    put(rt, sp + 0x18u, first_high);
-    const GuestResult answer = invoke(rt, ctx, 0x08C6C56Cu, {self, sp + 0x14u, sp + 0xCu});
-    put(rt, state + 0xCu, flags);
-    put(rt, sp + 0x14u, answer.v0);
-    put(rt, sp + 0x18u, answer.v1);
-    put(rt, sp + 0x20u, answer.v0);
-    put(rt, sp + 0x24u, answer.v1);
-    if ((word(rt, watcher) & 4u) == 0u) put(rt, out, word(rt, sp));
-    ctx.gpr[2] = answer.v0;
-    ctx.gpr[3] = answer.v1;
-}
 
 // 0x0885C8A8 (a0 = object): takes the guard at +0x8, walks the container at +0 (base at +0, count at +4) in
 // 0x188-byte entries; every entry whose +0x1C is not -1 goes through 0x088A79AC(sp, 0), 0x08861C2C(word(+0x4),
@@ -288,4 +239,3 @@ NEW915(0x08AB7190u, func_08AB7190, Word);
 NEW915(0x08BA8AA8u, func_08BA8AA8, Word);
 NEW915(0x08BEE6ACu, func_08BEE6AC, Word);
 NEW915(0x08BFF2CCu, func_08BFF2CC, Word);
-NEW915(0x08C6D18Cu, func_08C6D18C, Word);

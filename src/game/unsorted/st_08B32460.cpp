@@ -1,0 +1,105 @@
+// Structured rewrites of functions from 08B32460 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08B32460 {
+
+using namespace gt::game::structured;
+
+// Constructor for the object at self: installs the vtable 0x08CDA730, clears self+4 and self+8, allocates
+// 0x2C00 bytes with 0x08B318E4 into self+0x18, and clears the nine bytes at self+0xC..self+0x14.
+void func_08B328E8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    give(ctx, 0x08CDA730u);
+    put(rt, self, 0x08CDA730u);
+    put(rt, self + 4u, 0u);
+    put(rt, self + 8u, 0u);
+    call(rt, ctx, 0x08B318E4u, {0x2C00u});
+    put(rt, self + 0x18u, given(ctx));
+    for (u32 offset = 0u; offset < 9u; ++offset) put8(rt, self + 0xCu + offset, 0u);
+}
+
+// Constructs the object at self by calling 0x08B22C74(self, second, 0x08C93B34), then installs the vtable
+// 0x08CDA820 at self+0 (v0 = that vtable).
+void func_08B32AD0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 second = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08B22C74u, {self, second, 0x08C93B34u});
+    put(rt, self, 0x08CDA820u);
+    give(ctx, 0x08CDA820u);
+}
+
+// Calls 0x08B34DA8(self), then clears self+0x14, self+8, the byte at self+0xC and self+0x10.
+void func_08B331E4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08B34DA8u, {self});
+    put(rt, self + 0x14u, 0u);
+    put(rt, self + 8u, 0u);
+    put8(rt, self + 0xCu, 0u);
+    put(rt, self + 0x10u, 0u);
+}
+
+// Seeks the file fd (0x08B33AF4, 0x08B33ACC, then sceIoLseek 0x08C7A880 with fd, a1, offset_low = a2,
+// offset_high = a3, whence = t0). If the seek did not schedule a retry (0x08B33A7C == 0) and
+// 0x08B2DE00 is non-zero, the answer becomes 0x80020321:0. A negative high word with a retry pending
+// starts another round; otherwise the 64-bit answer (v0:v1) is returned.
+void func_08B33B30(Runtime &rt, AllegrexContext &ctx) {
+    const u32 fd = argument(ctx, 0);
+    const u32 offset_low = argument(ctx, 2);
+    const u32 offset_high = argument(ctx, 3);
+    const u32 whence = argument(ctx, 4);
+    GuestFrame frame(ctx, 0x20u);
+    u32 low = 0u, high = 0u;
+    for (;;) {
+        call(rt, ctx, 0x08B33AF4u, {});
+        call(rt, ctx, 0x08B33ACCu, {fd});
+        const u64 seek = call_wide(rt, ctx, 0x08C7A880u, {fd, argument(ctx, 1), offset_low, offset_high, whence});
+        low = static_cast<u32>(seek);
+        high = static_cast<u32>(seek >> 32);
+        const bool retry = call(rt, ctx, 0x08B33A7Cu, {fd}) != 0u;
+        if (!retry && call(rt, ctx, 0x08B2DE00u, {}) != 0u) {
+            low = 0x80020321u;
+            high = 0u;
+            break;
+        }
+        if (static_cast<s32>(high) < 0 && retry) {
+            continue;
+        }
+        break;
+    }
+    give_pair(ctx, low, high);
+}
+
+// Destructor: installs the vtable 0x08CDA928 at self+0, destroys the members at self+0x1C and self+0x14 with
+// 0x08C50CCC, stores 0x08CDA8F8 at self+0xC, releases the shared object at self+0x10 (virtual slot 4 when
+// its count reaches zero), then installs the base vtable 0x08CD9428 at self+0 (v0 = that vtable).
+void func_08B38D70(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    put(rt, self, 0x08CDA928u);
+    call(rt, ctx, 0x08C50CCCu, {self + 0x1Cu});
+    call(rt, ctx, 0x08C50CCCu, {self + 0x14u});
+    const u32 counted = word(rt, self + 0x10u);
+    put(rt, self + 0xCu, 0x08CDA8F8u);
+    if (counted != 0u) {
+        const u32 references = word(rt, counted + 4u) - 1u;
+        put(rt, counted + 4u, references);
+        if (references == 0u) call_virtual(rt, ctx, counted, 4u, {counted});
+    }
+    give(ctx, 0x08CD9428u);
+    put(rt, self, 0x08CD9428u);
+}
+
+} // namespace st_08B32460
+} // namespace gt::game
+
+GT_DECOMP(0x08B328E8u, gt::game::st_08B32460::func_08B328E8, gt::ReturnKind::Word);
+GT_DECOMP(0x08B32AD0u, gt::game::st_08B32460::func_08B32AD0, gt::ReturnKind::Word);
+GT_DECOMP(0x08B331E4u, gt::game::st_08B32460::func_08B331E4, gt::ReturnKind::Word);
+GT_DECOMP(0x08B33B30u, gt::game::st_08B32460::func_08B33B30, gt::ReturnKind::Word);
+GT_DECOMP(0x08B38D70u, gt::game::st_08B32460::func_08B38D70, gt::ReturnKind::Word);

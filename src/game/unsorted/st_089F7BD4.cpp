@@ -129,6 +129,18 @@ void func_089FAEEC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, left_value == right_value ? 1u : 0u);
 }
 
+// Passes what 0x089F9F7C gives for the second argument on to 0x089FB25C for the object.
+void func_089FB344(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    u32 value;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        value = call(rt, ctx, 0x089F9F7Cu, {source});
+    }
+    tail_call(ctx, 0x089FB25Cu, {object, value});
+}
+
 // (index, source, end): erases table element `index` up to `end` (0x08C0E654), then converts the string made from `source`
 // with 0x08C0DEF8 and releases that string.
 void func_089FB48C(Runtime &rt, AllegrexContext &ctx) {
@@ -217,6 +229,7 @@ GT_DECOMP(0x089F9CA8u, gt::game::st_089F7BD4::func_089F9CA8, gt::ReturnKind::Wor
 GT_DECOMP(0x089F9D80u, gt::game::st_089F7BD4::func_089F9D80, gt::ReturnKind::Word);
 GT_DECOMP(0x089F9E54u, gt::game::st_089F7BD4::func_089F9E54, gt::ReturnKind::Word);
 GT_DECOMP(0x089FAEECu, gt::game::st_089F7BD4::func_089FAEEC, gt::ReturnKind::Word);
+GT_DECOMP(0x089FB344u, gt::game::st_089F7BD4::func_089FB344, gt::ReturnKind::Word);
 GT_DECOMP(0x089FB48Cu, gt::game::st_089F7BD4::func_089FB48C, gt::ReturnKind::Word);
 GT_DECOMP(0x089FBB78u, gt::game::st_089F7BD4::func_089FBB78, gt::ReturnKind::Word);
 GT_DECOMP(0x089FCD60u, gt::game::st_089F7BD4::func_089FCD60, gt::ReturnKind::Word);

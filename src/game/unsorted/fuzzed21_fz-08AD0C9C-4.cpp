@@ -26,9 +26,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return result.v0;
 }
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-u32 half(Runtime &rt, u32 a) { return rt.memory().load16(a); }
-void put_half(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
 
 // 0x08A09824 (a0 = self, f12 = position, clamped to [0, 1]): inserts the position into the knot vector at self+0xE8,
 // builds a temporary vector of rows * (knots + 1) 16-byte entries with the matching row duplicated, and assigns it to
@@ -54,6 +51,9 @@ void copy_record(Runtime &rt, u32 destination, u32 source, const u32 (&tail)[3])
     for (u32 i = 0u; i < 3u; ++i) values[i] = word(rt, source + 0x30u + tail[i]);
     for (u32 i = 0u; i < 3u; ++i) put(rt, destination + 0x30u + tail[i], values[i]);
 }
+
+// 0x08B3177C (a0 = self): while the field at +0xC is not negative, either restarts (state 8) when the stored 64-bit
+// time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
 
 // 0x08AD0C9C (a0 = self, a1 = array of 8 name pointers): sizes every named resource, loads them (through a temporary
 // area when memory allows) and creates one object per loaded name at self+0x74+4*i. Ends in the unlock tail call.
@@ -151,9 +151,6 @@ void func_08AD0C9C(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B34B24u, {lock});
 }
-
-// 0x08B3177C (a0 = self): while the field at +0xC is not negative, either restarts (state 8) when the stored 64-bit
-// time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
 
 } // namespace
 } // namespace new_batch_main_3585_f21

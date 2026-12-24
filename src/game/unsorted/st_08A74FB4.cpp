@@ -102,53 +102,6 @@ void func_08A777CC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, out);
 }
 
-// Text substring into the holder `out`. Mode 0 copies the whole text of the object in `source`; mode 1 drops as many
-// characters as virtual +0x3C of the object in `skip_source` says (empty text if that is all of them). Else returns 1.
-void func_08A797A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 mode = argument(ctx, 2);
-    const u32 skip_source = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    if (mode == 0u) {
-        u32 object = word(rt, source);
-        check_object_098(rt, ctx, object, 0x08CB0E38u);
-        const u32 characters = call_virtual(rt, ctx, object, 0xDCu, {object, 0u});
-        object = word(rt, source);
-        check_object_098(rt, ctx, object, 0x08CB0E38u);
-        const u32 length = call_virtual(rt, ctx, object, 0xD8u, {object});
-        const u32 temporary = frame.at(8u);
-        call(rt, ctx, 0x08A950D0u, {temporary, characters, length, 0x10u});
-        hand_over_098(rt, ctx, out, temporary);
-        return;
-    }
-    if (mode != 1u) {
-        give(ctx, 1u);
-        return;
-    }
-    u32 object = word(rt, skip_source);
-    check_object_098(rt, ctx, object, 0x08CB0E38u);
-    const u32 skip = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    object = word(rt, source);
-    check_object_098(rt, ctx, object, 0x08CB0E38u);
-    if (skip < call_virtual(rt, ctx, object, 0xD8u, {object})) {
-        object = word(rt, source);
-        check_object_098(rt, ctx, object, 0x08CB0E38u);
-        const u32 characters = call_virtual(rt, ctx, object, 0xDCu, {object, skip});
-        object = word(rt, source);
-        check_object_098(rt, ctx, object, 0x08CB0E38u);
-        const u32 length = call_virtual(rt, ctx, object, 0xD8u, {object});
-        const u32 temporary = frame.at(4u);
-        call(rt, ctx, 0x08A950D0u, {temporary, characters, length - skip, 0x10u});
-        hand_over_098(rt, ctx, out, temporary);
-    } else {
-        const u32 temporary = frame.at(0u);
-        give(ctx, 0u);  // the failed `skip < length` test
-        call(rt, ctx, 0x08A94CE8u, {temporary});
-        hand_over_098(rt, ctx, out, temporary);
-    }
-}
-
 // Looks `key` up in the object's cache (map at +0x10) and puts the cached value into the holder `result`. When there is
 // none, makes it from the object in `source` and stores it in the cache, creating the map and the entry as needed.
 void func_08A79DD4(Runtime &rt, AllegrexContext &ctx) {
@@ -340,7 +293,6 @@ void func_08A7CD30(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A74FB4u, gt::game::st_08A74FB4::func_08A74FB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A75DB8u, gt::game::st_08A74FB4::func_08A75DB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A777CCu, gt::game::st_08A74FB4::func_08A777CC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A797A0u, gt::game::st_08A74FB4::func_08A797A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A79DD4u, gt::game::st_08A74FB4::func_08A79DD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7B770u, gt::game::st_08A74FB4::func_08A7B770, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7C6D4u, gt::game::st_08A74FB4::func_08A7C6D4, gt::ReturnKind::Word);

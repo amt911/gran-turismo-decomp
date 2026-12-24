@@ -88,24 +88,6 @@ void func_089747C0(Runtime &rt, AllegrexContext &ctx) { probe_then_release(rt, c
 void func_089E0FEC(Runtime &rt, AllegrexContext &ctx) { probe_then_release(rt, ctx, 0x089DF9F0u, 0x08A76F20u, 0x08A5BAD8u); }
 void func_08A04FEC(Runtime &rt, AllegrexContext &ctx) { probe_then_release(rt, ctx, 0x08A04BDCu, 0x08A76F20u, 0x08A5BAD8u); }
 
-// 0x0889836C: this->vtable = 0x08CC20A8; the object at +0x38 gets its vcall(+4), then +0x38 = 0; the object at +0x30 gets
-// its vcall(+4), then +0x38 and +0x30 are 0; tail call 0x088F897C(this).
-void func_0889836C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 first = word(rt, self + 0x38u);
-        put(rt, self, 0x08CC20A8u);
-        if (first != 0u) vcall(rt, ctx, first, 4u);
-        const u32 second = word(rt, self + 0x30u);
-        put(rt, self + 0x38u, 0u);
-        if (second != 0u) vcall(rt, ctx, second, 4u);
-        put(rt, self + 0x30u, 0u);
-    }
-    ctx.gpr[4] = self;
-    tail_call(ctx, 0x088F897Cu, {self});
-}
-
 // 0x08AAD580: 0x08AACE40(this, 0); base = this + 0x68; 0x08B28DC4(this + 0x84); 0x08C345A8(base, word(base + 8)); unless this is 0
 // or base, 26 times: 0x08A69D68(slot) with slot walking down from base - 4 by 4.
 
@@ -209,7 +191,6 @@ NEWMAIN3456(0x08A84770u, func_08A84770, Word);
 NEWMAIN3456(0x089747C0u, func_089747C0, Word);
 NEWMAIN3456(0x089E0FECu, func_089E0FEC, Word);
 NEWMAIN3456(0x08A04FECu, func_08A04FEC, Word);
-NEWMAIN3456(0x0889836Cu, func_0889836C, Word);
 NEWMAIN3456(0x08911180u, func_08911180, Word);
 NEWMAIN3456(0x088A2198u, func_088A2198, Word);
 NEWMAIN3456(0x08985F70u, func_08985F70, Word);

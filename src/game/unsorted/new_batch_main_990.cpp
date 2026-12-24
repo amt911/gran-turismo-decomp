@@ -28,13 +28,6 @@ u32 call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, u32 *high, std::ini
     *high = result.v1;
     return result.v0;
 }
-// A call whose callee's $a1 the next call in the original reads (a1 is caller-saved but left live).
-u32 call_keep_a1(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
 // Allegrex `ext rd, rs, pos, size`: (rs >> pos) & ((1 << size) - 1).
 u32 extract(u32 value, u32 position, u32 size) { return (value >> position) & ((1u << size) - 1u); }
 
@@ -126,87 +119,9 @@ void func_08B6E290(Runtime &rt, AllegrexContext &ctx) {
 // guard names, builds a temporary list from a2 and copies the unflagged entries of the manager's list into it, then
 // releases the temporaries. v0 = the last release's result. Everything lives in the 0x70-byte frame.
 
-// One release step of an intrusive reference pair: the count at +4, then (once the first owner is gone) the count at +8
-// with a virtual destructor at vtable+8 / +0xC between them.
-void release_pair(Runtime &rt, AllegrexContext &ctx, u32 acquired) {
-    const u32 old_first = word(rt, acquired + 4u);
-    put(rt, acquired + 4u, old_first - 1u);
-    if (old_first != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, acquired) + 8u), {acquired});
-    const u32 old_second = word(rt, acquired + 8u);
-    put(rt, acquired + 8u, old_second - 1u);
-    if (old_second != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, acquired) + 0xCu), {acquired});
-}
-
-// 0x08875F1C (a0 = manager): drops the manager's last table entry — clears one flag on its object, releases the owning
-// reference of one of the object's two slots — then tail-calls the table's own erase step for the last entry.
-void func_08875F1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 entries = self + 0x82Cu;   // s3
-    const u32 count = word(rt, entries); // a1, live across the whole body
-    ctx.gpr[5] = count;
-
-    u32 result = 0u;        // v0 when a guard sends the original straight to the erase step
-    u32 remaining = count;  // a1 there
-    bool bridged = false;   // the original ran the 0x0886BAF8 step and reloaded a1 at 0x60D0
-
-    if (count == 5u) {
-        result = 5u;
-    } else {
-        const u32 slot = entries + (count << 3) + 4u;   // s1: &entry[count].second
-        const u32 object = word(rt, slot);
-        if ((rt.memory().load16(object + 0x26u) & 1u) != 0u) {
-            const u32 index = rt.memory().load8(object + 0x25u);
-            const u32 other = word(rt, object + 0x14u + ((1u - index) << 3));
-            if (other != 0u && (word(rt, other + 0x18u) & 1u) != 0u) {
-                put(rt, object + 0x24u, word(rt, object + 0x24u) & ~(1u << 16));
-                const u32 current = rt.memory().load8(object + 0x25u);
-                const u32 link = word(rt, object + 0x14u + ((1u - current) << 3));
-                if (link != 0u && ((word(rt, link + 0x18u) >> 1) & 1u) != 0u) {
-                    // The other slot owns the reference: release it and rebuild the table, without touching the count.
-                    const u32 base = object + 0x10u + ((1u - current) << 3);
-                    const u32 acquired = word(rt, base + 8u);
-                    put(rt, base + 4u, 0u);
-                    put(rt, base + 8u, 0u);
-                    if (acquired != 0u) release_pair(rt, ctx, acquired);
-                    call_keep_a1(rt, ctx, 0x0886BB1Cu, {word(rt, self)});
-                } else {
-                    // This slot owns the reference: release it, drop the object's own flag, then re-add the entry.
-                    const u32 base = object + 0x10u + (current << 3);
-                    const u32 acquired = word(rt, base + 8u);
-                    put(rt, base + 4u, 0u);
-                    put(rt, base + 8u, 0u);
-                    if (acquired != 0u) release_pair(rt, ctx, acquired);
-                    // Switch the object to its other slot (byte +0x25 is the current slot index).
-                    const u32 switched = word(rt, slot);
-                    rt.memory().store8(switched + 0x25u, static_cast<std::uint8_t>(1u - rt.memory().load8(switched + 0x25u)));
-                    call(rt, ctx, 0x088758C0u, {word(rt, slot)});
-                    const u32 live = word(rt, entries);
-                    ctx.gpr[5] = live + 1u;
-                    if (static_cast<s32>(live) < 5) put(rt, entries, live + 1u);
-                }
-                bridged = true;
-            }
-        }
-    }
-
-    if (bridged) {
-        result = call(rt, ctx, 0x0886BAF8u, {word(rt, self)});
-        remaining = word(rt, entries);
-    }
-    if (remaining == 0u) {
-        ctx.gpr[2] = result;
-        return;
-    }
-    tail_call(ctx, 0x08875DB0u, {self, entries + ((remaining - 1u) << 3) + 4u});
-}
-
 } // namespace
 } // namespace new_batch_main_990
 } // namespace gt::game
 
 #define NEW990(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_990::name, gt::ReturnKind::kind)
-NEW990(0x08875F1Cu, func_08875F1C, Word);
 NEW990(0x08B6E290u, func_08B6E290, DoubleWord);

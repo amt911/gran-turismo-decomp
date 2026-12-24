@@ -16,14 +16,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-// A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
-void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
-    const GuestResult result = call_guest(rt, ctx, target, {}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-}
-
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
@@ -70,51 +62,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08B60DB8 (a0 = the object): when the object's pointer at +8 is null, 0x08B62344(0x68) allocates a block, which gets the vtable 0x08CDBAD8,
-// zeroed fields and the flag bytes at +0x24, +0x25 and +0x64, and is stored at +8. Then the block at +8 gets its name bytes: 0x2E at +0x24,
-// 0x2C at +0x25, the word 0x08C95DFC at +8, zero at +0xC and +0x10, the 0x24 bytes of the table at 0x08CE0E10 at +0x26 and the 0x1A bytes of
-// the table at 0x08CE0E14 at +0x4A, and the words 0x08CB5980 (+0x14), 5 (+0x20), 4 (+0x18) and 0x08CB5988 (+0x1C). Returns 0x08CB5988.
-void func_08B60DB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    u32 object = word(rt, self + 0x8u);
-    if (object == 0u) {
-        ctx.gpr[4] = 0x68u;
-        call_here(rt, ctx, 0x08B62344u);
-        object = ctx.gpr[2];
-        store8(object + 0x24u, 0u);
-        store8(object + 0x25u, 0u);
-        put(rt, object, 0x08CDBAD8u);
-        put(rt, object + 0x4u, 0u);
-        put(rt, object + 0x8u, 0u);
-        put(rt, object + 0xCu, 0u);
-        store8(object + 0x10u, 0u);
-        put(rt, object + 0x14u, 0u);
-        put(rt, object + 0x18u, 0u);
-        put(rt, object + 0x1Cu, 0u);
-        put(rt, object + 0x20u, 0u);
-        store8(object + 0x64u, 0u);
-        put(rt, self + 0x8u, object);
-    }
-    store8(object + 0x24u, 0x2Eu);
-    put(rt, object + 0x8u, 0x08C95DFCu);
-    store8(object + 0x25u, 0x2Cu);
-    put(rt, object + 0xCu, 0u);
-    store8(object + 0x10u, 0u);
-
-    const u32 table_a = word(rt, 0x08CE0E10u);
-    for (u32 i = 0; i < 0x24u; ++i) store8(object + 0x26u + i, load8(table_a + i));
-    const u32 table_b = word(rt, 0x08CE0E14u);
-    for (u32 i = 0; i < 0x1Au; ++i) store8(object + 0x4Au + i, load8(table_b + i));
-
-    put(rt, object + 0x14u, 0x08CB5980u);
-    put(rt, object + 0x20u, 5u);
-    put(rt, object + 0x18u, 4u);
-    put(rt, object + 0x1Cu, 0x08CB5988u);
-    ctx.gpr[2] = 0x08CB5988u;
-    ctx.gpr[3] = 4u;
-}
 // 0x08B72440 (a0 = A, a1 = B: each points at a record whose word +0 is its kind; a leaf, no calls): returns -1, 0 or 1 comparing the
 // two records. A kind below 2 on either side gives 1. Kind 4 against kind 4 gives B's word +4 minus A's; kind 2 against kind 2 gives 0; a
 // kind 4 or 2 on one side alone decides by the other side's word +4 being zero. Otherwise words +4 decide when they differ (-1 when A's is
@@ -215,5 +162,4 @@ void func_08B72440(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT285(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_285::name, gt::ReturnKind::kind)
-HOT285(0x08B60DB8u, func_08B60DB8, Word);
 HOT285(0x08B72440u, func_08B72440, Word);

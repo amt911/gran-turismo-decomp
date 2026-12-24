@@ -66,6 +66,20 @@ void func_08A9AA30(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// Under the lock at self + 0x4C, calls 0x08A7CBA8 on the object at self + 0x38 with two values and unlocks; answers the unlock.
+void func_08A9BED4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 first = argument(ctx, 1);
+    const u32 second = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 lock = self + 0x4Cu;
+    call(rt, ctx, 0x08B344E0u, {lock});
+    const u32 object = word(rt, self + 0x38u);
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
+    call(rt, ctx, 0x08A7CBA8u, {object, first, second});
+    tail_call(ctx, 0x08B3457Cu, {lock});
+}
+
 // Locks the ring at self + 0x4C, builds a temporary from value (0x08A6D2D4) and appends it to the list at self + 0x74 (+0x14),
 // releases the temporary and unlocks; answers the unlock.
 void func_08A9C650(Runtime &rt, AllegrexContext &ctx) {
@@ -92,6 +106,21 @@ void func_08A9C650(Runtime &rt, AllegrexContext &ctx) {
     }
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     call(rt, ctx, 0x08B3457Cu, {ring});
+}
+
+// Under the lock at self + 0x4C, looks up key in the map at self + 0xC (0x08C2FA50) and answers the word at +0x14 of the entry
+// (0 when it is the sentinel at self + 0x10), then unlocks.
+void func_08A9C70C(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = argument(ctx, 0);
+    const u32 key = argument(ctx, 1);
+    const u32 member = self + 0x4Cu;
+    call(rt, ctx, 0x08B344E0u, {member});
+    const u32 found = call(rt, ctx, 0x08C2FA50u, {self + 0xCu, key});
+    u32 answer = 0u;
+    if (self + 0x10u != found) answer = word(rt, found + 0x14u);
+    call(rt, ctx, 0x08B3457Cu, {member});
+    give(ctx, answer);
 }
 
 // Looks up a method for key (a1) in the map at self (a0) through 0x08A9C70C and calls it with context (a2) when present;
@@ -125,6 +154,8 @@ void func_08A9E32C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A9A948u, gt::game::st_08A9A048::func_08A9A948, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9A994u, gt::game::st_08A9A048::func_08A9A994, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9AA30u, gt::game::st_08A9A048::func_08A9AA30, gt::ReturnKind::Word);
+GT_DECOMP(0x08A9BED4u, gt::game::st_08A9A048::func_08A9BED4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9C650u, gt::game::st_08A9A048::func_08A9C650, gt::ReturnKind::Word);
+GT_DECOMP(0x08A9C70Cu, gt::game::st_08A9A048::func_08A9C70C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9C778u, gt::game::st_08A9A048::func_08A9C778, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9E32Cu, gt::game::st_08A9A048::func_08A9E32C, gt::ReturnKind::Word);

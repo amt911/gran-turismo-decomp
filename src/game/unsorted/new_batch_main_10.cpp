@@ -260,6 +260,43 @@ void func_08ACDC00(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// 0x08B10D34 (a0 = the object): the word at +0x5C's first word through 0x08B0DD88 decides; when it answers zero
+// nothing else runs and v0 = 0. Otherwise the object's virtual at +0x6C, 0x08B10CC4(object, inner), 0x08B10A40(inner),
+// 0x08B0E31C(inner), and a tail call of inner's virtual at +0x24.
+
+// 0x08B11EA0 (a0 = the object, a2 = the destination, a3 = the limit): the object's virtual at +0x9C, 0x08B17A98 and
+// 0x08B35F60 turn into an amount; below the limit 0x08B7BB6C(destination, member) runs and v0 = 1, else 0;
+// 0x08B17AA8 releases the first result.
+
+// 0x08B87CAC (a0 = the object, a destructor): the vtable 0x08CB88A8 is stored at *this, the block at +0x44 (its -0xC
+// not being 0x08D74FD0) released through 0x08B60804(block - 4, -1) and, unless that answered positive,
+// 0x08B8542C(block - 0xC, sp); then 0x08B87B60(this + 0x2C, word +0x34), 0x08B87AB0(this + 0x14, word +0x1C) and
+// 0x08A780B0(this).
+
+// 0x08BDA64C (a0 = first, a1 = last): a range shorter than 0x88 elements is only handed to 0x08BDA574 in a tail call;
+// otherwise 0x08BDA574(first, first + 0x80) runs and every 8-byte element from first + 0x80 on goes through
+// 0x08BDA4F0(element, sp, element + 8) with the pair copied to sp first. v0 = the last call's result.
+
+// 0x08BEE82C (a0 = the list head, a1 = the key): walks the list from word(a0) while 0x089FD6E0(key, node's word at +8)
+// answers nonzero: 0x08B5C094(node), 0x08A5B9EC(node + 8) and 0x08A5BC54(node, 0xC, 4) free it. A head that is the
+// list itself returns it; otherwise v0 = the node that closed the walk.
+
+// 0x08C2C4E0 (a0 = first, a1 = last, a2 = source): every 0xC-byte element from first on (stopping at last) gets
+// 0x08A6A23C(element, source), the source's word at +4 at +4, and — unless the element is the source — the source's
+// word at +8 through 0x08A5BAD8(element + 8, that word).
+
+// 0x08869148 (a0 = the object): the members at +0x1BC and +0x1C0 each get their virtual at +0x30 (a1 = 0) and at +0x10;
+// the first also its virtual at +0; the last is a tail call of the +0x1C0 member's virtual at +0.
+
+// 0x08875CD0 (a0 = the owner): 0x08B796C4(owner)'s word at +4 formats into a 0x400-byte buffer with 0x08B78180, its
+// length comes from 0x08B35F60 and the trailing bytes below 0x21 are zeroed walking back from the end (while still
+// inside the buffer); 0x08875AD8(owner, buffer) then gets it. v0 = its result.
+
+// 0x088D3D10 (a0 = the object, a1 = the record): 0x088D2F9C(a0, a1), then the record's word at +0 through
+// 0x088DA4B0; a null answer returns the object. Otherwise 0x088FDD68(answer) fills the float at +0x18 and, with
+// 0x088D390C(answer's word at +0x61C, object, object + 0xC, 6, f12 = it, f13 = 0), 0x088FD9D0(answer) stores the word
+// at +0x1C and the byte 1 at +0x20. v0 = the object.
+
 // 0x08AF8500 (a0 = the object, a1 = the index, t0 = the mode): the table at 0x08D4725C / 0x08D47260 bounds the index
 // (below the count it returns the `lui`'s leftover 0x08D40000, above the last index 1); the entry is the object's
 // word at +0x38 plus 48 bytes per index. Mode 1 with bit 9 of the entry set returns 1, mode 2 without it returns 2;
@@ -293,81 +330,6 @@ void func_08AF8500(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = mode == 0u ? entry : (mode == 1u ? 1u : 2u);
     tail_call(ctx, 0x08AF84B0u, {entry, 0u, word(rt, self + 0x94u)});
 }
-
-// 0x08B10D34 (a0 = the object): the word at +0x5C's first word through 0x08B0DD88 decides; when it answers zero
-// nothing else runs and v0 = 0. Otherwise the object's virtual at +0x6C, 0x08B10CC4(object, inner), 0x08B10A40(inner),
-// 0x08B0E31C(inner), and a tail call of inner's virtual at +0x24.
-
-// 0x08B11EA0 (a0 = the object, a2 = the destination, a3 = the limit): the object's virtual at +0x9C, 0x08B17A98 and
-// 0x08B35F60 turn into an amount; below the limit 0x08B7BB6C(destination, member) runs and v0 = 1, else 0;
-// 0x08B17AA8 releases the first result.
-
-// 0x08B2EE2C (a0 = the object): the word at +0 holds a state. 1: 0x08C7A8D0(word +0x10, 0, 0, 0, 0) and then a tail
-// call of 0x08C7A8C8(word +0x10) keeping the call's v0 — the pointer null returns 0 instead. 2: the byte at +4, zeroed
-// after 0x08C7B1E0(word +0xC) ran only when it was set (v0 = that call's result, else 0). Any other state returns 2.
-void func_08B2EE2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 tail = 0u;
-    u32 tail_argument = 0u;
-    u32 tail_second = 0u;
-    {
-        SavedRegisters saved(ctx, {16});
-        GuestFrame frame(ctx, 0x10u);
-        const u32 state = word(rt, self);
-        ctx.gpr[2] = 1u;
-        if (state == 1u) {
-            const u32 pointer = word(rt, self + 0x10u);
-            ctx.gpr[2] = pointer;
-            ctx.gpr[4] = pointer;
-            if (pointer != 0u) {
-                const GuestResult released = call_guest(rt, ctx, 0x08C7A8D0u, {pointer, 0u, 0u, 0u, 0u}, {});
-                ctx.gpr[2] = released.v0;
-                ctx.gpr[3] = released.v1;
-                ctx.fpr[0] = released.f0;
-                tail_argument = word(rt, self + 0x10u);
-                tail_second = released.a1;  // the tail call gets a1 as the callee left it
-                tail = 0x08C7A8C8u;
-            }
-        } else if (state == 2u) {
-            const u32 flag = rt.memory().load8(self + 4u);
-            ctx.gpr[2] = flag;
-            if (flag != 0u) call_set(rt, ctx, 0x08C7B1E0u, {word(rt, self + 0xCu)});
-            put_byte(rt, self + 4u, 0u);
-        } else {
-            ctx.gpr[2] = 2u;
-        }
-    }
-    if (tail != 0u) tail_call(ctx, tail, {tail_argument, tail_second});
-}
-
-// 0x08B87CAC (a0 = the object, a destructor): the vtable 0x08CB88A8 is stored at *this, the block at +0x44 (its -0xC
-// not being 0x08D74FD0) released through 0x08B60804(block - 4, -1) and, unless that answered positive,
-// 0x08B8542C(block - 0xC, sp); then 0x08B87B60(this + 0x2C, word +0x34), 0x08B87AB0(this + 0x14, word +0x1C) and
-// 0x08A780B0(this).
-
-// 0x08BDA64C (a0 = first, a1 = last): a range shorter than 0x88 elements is only handed to 0x08BDA574 in a tail call;
-// otherwise 0x08BDA574(first, first + 0x80) runs and every 8-byte element from first + 0x80 on goes through
-// 0x08BDA4F0(element, sp, element + 8) with the pair copied to sp first. v0 = the last call's result.
-
-// 0x08BEE82C (a0 = the list head, a1 = the key): walks the list from word(a0) while 0x089FD6E0(key, node's word at +8)
-// answers nonzero: 0x08B5C094(node), 0x08A5B9EC(node + 8) and 0x08A5BC54(node, 0xC, 4) free it. A head that is the
-// list itself returns it; otherwise v0 = the node that closed the walk.
-
-// 0x08C2C4E0 (a0 = first, a1 = last, a2 = source): every 0xC-byte element from first on (stopping at last) gets
-// 0x08A6A23C(element, source), the source's word at +4 at +4, and — unless the element is the source — the source's
-// word at +8 through 0x08A5BAD8(element + 8, that word).
-
-// 0x08869148 (a0 = the object): the members at +0x1BC and +0x1C0 each get their virtual at +0x30 (a1 = 0) and at +0x10;
-// the first also its virtual at +0; the last is a tail call of the +0x1C0 member's virtual at +0.
-
-// 0x08875CD0 (a0 = the owner): 0x08B796C4(owner)'s word at +4 formats into a 0x400-byte buffer with 0x08B78180, its
-// length comes from 0x08B35F60 and the trailing bytes below 0x21 are zeroed walking back from the end (while still
-// inside the buffer); 0x08875AD8(owner, buffer) then gets it. v0 = its result.
-
-// 0x088D3D10 (a0 = the object, a1 = the record): 0x088D2F9C(a0, a1), then the record's word at +0 through
-// 0x088DA4B0; a null answer returns the object. Otherwise 0x088FDD68(answer) fills the float at +0x18 and, with
-// 0x088D390C(answer's word at +0x61C, object, object + 0xC, 6, f12 = it, f13 = 0), 0x088FD9D0(answer) stores the word
-// at +0x1C and the byte 1 at +0x20. v0 = the object.
 
 // 0x08B75EDC (a0 = a selector byte, a1 = the object): the low byte 0xFF returns 0; the four high bits pick: 0x20 the
 // word at +4, 0x30 the word at +8, 0x50 zero, 0x00/0x10 zero. 0x40, 0x60 and 0x70 run 0x08B77B04(selector, object)
@@ -613,7 +575,6 @@ MAIN10(0x089D02B8u, func_089D02B8, Word);
 MAIN10(0x08ABFFA0u, func_08ABFFA0, Word);
 MAIN10(0x08ACDC00u, func_08ACDC00, Word);
 MAIN10(0x08AF8500u, func_08AF8500, Word);
-MAIN10(0x08B2EE2Cu, func_08B2EE2C, Word);
 MAIN10(0x08B75EDCu, func_08B75EDC, Word);
 MAIN10(0x08BE642Cu, func_08BE642C, Word);
 MAIN10(0x08C2045Cu, func_08C2045C, Word);

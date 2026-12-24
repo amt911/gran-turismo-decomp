@@ -21,23 +21,13 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-u32 call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-           std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 void put8(Runtime &rt, u32 address, u32 value) {
     rt.memory().store8(address, static_cast<std::uint8_t>(value));
 }
 void put16(Runtime &rt, u32 address, u32 value) {
     rt.memory().store16(address, static_cast<std::uint16_t>(value));
 }
-s32 signed_max(s32 a, s32 b) { return a > b ? a : b; }
 
 // 0x08B0029C (self = a0, a1 = a record, a2 = three floats, a3 = four floats, t0 = three floats or 0, t1 = three floats or
 // 0, t2/t3 = flag bytes, three stack words at the caller's sp +0/+4/+8): stores a3's four floats at self, a2's three at
@@ -340,66 +330,6 @@ void func_08C4CD2C(Runtime &rt, AllegrexContext &ctx) {
 // at +8 while below +0xC, else virtual slot 0x24 to peek and 0x28 to consume) and tests bit 8 of each character through the
 // table at the record's +0x7C; the flags step then ends in the tail call 0x08C54CFC with the record's +0x14 word, or answers 1.
 
-// 0x08ACAA20 (path = a1, records = a2, limit = a3, count_out = t0): parses up to 0x80 lines of the file at a1 through
-// 0x08C7A858; a line that passes the field tests is copied (0x40 bytes plus the word at the record's +8) into the 0x44-byte
-// record at records + n and the count is stored through t0. v0 = 0, or 0x80001000 for a bad argument.
-void func_08ACAA20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 path = ctx.gpr[5];
-    const u32 records = ctx.gpr[6];
-    const u32 limit = ctx.gpr[7];
-    const u32 count_out = ctx.gpr[8];
-    const bool bounded = records != 0u;
-    GuestFrame frame(ctx, 0x190u);
-    if (path == 0u) {
-        ctx.gpr[2] = 0x80001000u;
-        return;
-    }
-    if ((bounded && limit == 0u) || count_out == 0u) {
-        ctx.gpr[2] = 0x80001000u;
-        return;
-    }
-    put(rt, count_out, 0u);
-    const u32 handle = call(rt, ctx, 0x08C7A850u, {path});
-    if (static_cast<s32>(handle) < 0) {
-        ctx.gpr[2] = call(rt, ctx, 0x08ACA144u, {handle});
-        return;
-    }
-    const u32 buffer = frame.at(0x58u);
-    u32 stored = 0u;
-    u32 lines = 0u;
-    for (;;) {
-        put(rt, frame.at(0x158u), 0u);
-        const u32 status = call(rt, ctx, 0x08C7A858u, {handle, frame.at(0u)});
-        if (static_cast<s32>(status) < 0) break;
-        if (status == 0u) {
-            put(rt, count_out, stored);
-            break;
-        }
-        bool keep = call(rt, ctx, 0x08B35FD8u, {buffer, 0x08CB49C0u}) != 0u;
-        if (keep) keep = call(rt, ctx, 0x08B35FD8u, {buffer, 0x08CB49C4u}) != 0u;
-        if (keep) keep = (word(rt, frame.at(0u)) & 0xF000u) == 0x2000u;
-        u32 value = 0u;
-        if (keep) {
-            value = call(rt, ctx, 0x08B35F60u, {buffer});
-            keep = value >= 8u;
-            if (keep) keep = call(rt, ctx, 0x08B7C598u, {buffer, 0x08CB49C8u, 3u}) == 0u;
-            if (keep) {
-                keep = call(rt, ctx, 0x08B7C598u, {frame.at(0u) + value + 0x53u, 0x08CB49CCu, 5u}) == 0u;
-            }
-        }
-        if (keep && (!bounded || stored < limit)) {
-            const u32 target = records + stored * 0x44u;
-            call(rt, ctx, 0x08B7C830u, {target, buffer, 0x40u});
-            put(rt, target + 0x40u, word(rt, frame.at(8u)));
-            ++stored;
-        }
-        ++lines;
-        if (lines >= 0x80u) break;
-    }
-    call(rt, ctx, 0x08C7A860u, {handle});
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08B5A018 (self = a0, count = a1): the first-fit block list of self +0x200 / +0x204; when the free bytes at +0x208 are
 // enough the found block is split out through 0x08B59BC0 / 0x08B59D6C, otherwise the largest free run is recomputed over the
 // list at +0x206 and a block taken from it. v0 = the block index (0xFF when none).
@@ -408,78 +338,6 @@ void func_08ACAA20(Runtime &rt, AllegrexContext &ctx) {
 // '\n' / NUL, copies each piece into a stack buffer, runs 0x08A4CFCC on it (twice when `second` is clear), keeps the running
 // maxima at +0x28 / +0x34 and the value at +0x28 selected by the flags at +0x58, then 0x08A4CF24. v0 = lines.
 
-// 0x08A1F5D4 (out = a0, which = a1, source = a2): which 1 takes the string at word(source), which 2 the pair at word(source) and
-// word(source + 4); a temporary string is built from each through its virtual slot 0xC plus 0x08A4D2D4 / 0x08A97A6C, assigned to
-// out, and the sources' data blocks are released (0x08B60804, else 0x08B8542C) unless they are the 0x08D74FD0 sentinel.
-// v0 = the last release's answer (2 for any other selector).
-void func_08A1F5D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 which = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 global = word(rt, 0x08CF68E8u);
-    const auto release = [&](u32 pointer, u32 scratch) {
-        const u32 block = pointer - 0xCu;
-        if (block == 0x08D74FD0u) return 0x08D74FD0u;
-        const u32 freed = call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(freed) > 0) return freed;
-        return call(rt, ctx, 0x08B8542Cu, {block, scratch});
-    };
-    if (which == 1u) {
-        const u32 object = word(rt, source);
-        if (object == 0u) {
-            call(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {frame.at(0xCu), object});
-        const u32 built = call(rt, ctx, 0x08A4D2D4u, {global, word(rt, frame.at(0xCu)), 0u});
-        call(rt, ctx, 0x08A97A6Cu, {frame.at(8u), built});
-        const u32 held = word(rt, frame.at(8u));
-        if (out != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {out, held});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        ctx.gpr[2] = release(word(rt, frame.at(0xCu)), frame.at(2u));
-        return;
-    }
-    if (which != 2u) {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    u32 object = word(rt, source);
-    if (object == 0u) {
-        call(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {frame.at(0xCu), object});
-    object = word(rt, source + 4u);
-    if (object == 0u) {
-        call(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {frame.at(0x10u), object});
-    const u32 built = call(rt, ctx, 0x08A4D2D4u, {global, word(rt, frame.at(0xCu)), word(rt, frame.at(0x10u))});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(4u), built});
-    const u32 held = word(rt, frame.at(4u));
-    if (out != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {out, held});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    u32 last = 0x08D74FD0u;
-    if (word(rt, frame.at(0x10u)) - 0xCu != 0x08D74FD0u) {
-        last = call(rt, ctx, 0x08B60804u, {word(rt, frame.at(0x10u)) - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(last) <= 0) last = call(rt, ctx, 0x08B8542Cu, {word(rt, frame.at(0x10u)) - 0xCu, frame.at(1u)});
-    }
-    if (word(rt, frame.at(0xCu)) - 0xCu == 0x08D74FD0u) {
-        ctx.gpr[2] = last;
-        return;
-    }
-    const u32 freed = call(rt, ctx, 0x08B60804u, {word(rt, frame.at(0xCu)) - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(freed) > 0) {
-        ctx.gpr[2] = freed;
-        return;
-    }
-    ctx.gpr[2] = call(rt, ctx, 0x08B8542Cu, {word(rt, frame.at(0xCu)) - 0xCu, frame.at(0u)});
-}
 } // namespace
 } // namespace new_batch_main_981
 } // namespace gt::game
@@ -489,6 +347,4 @@ NEW981(0x08854000u, func_08854000, Word);
 NEW981(0x088763E8u, func_088763E8, Word);
 NEW981(0x088855A0u, func_088855A0, Word);
 NEW981(0x088B6C1Cu, func_088B6C1C, Word);
-NEW981(0x08A1F5D4u, func_08A1F5D4, Word);
-NEW981(0x08ACAA20u, func_08ACAA20, Word);
 NEW981(0x08C4CD2Cu, func_08C4CD2C, Word);

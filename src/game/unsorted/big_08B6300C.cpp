@@ -23,6 +23,7 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
+
 // __vmi_class_type_info::__do_dyncast (libstdc++): the shape and the result record match GCC's tinfo.cc.
 // Result record: +0 dst_ptr, +4 whole2dst, +8 whole2src, +0xC dst2src, +0x10 whole_details.
 void func_08B6300C(Runtime &rt, AllegrexContext &ctx) {
@@ -218,7 +219,6 @@ void func_08B6300C(Runtime &rt, AllegrexContext &ctx) {
     }
     answer(ambiguous);
 }
-
 
 } // namespace
 } // namespace big_08B6300C

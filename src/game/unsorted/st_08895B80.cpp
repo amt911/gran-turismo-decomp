@@ -265,6 +265,37 @@ void func_0889947C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
+// Resets the four 0xD4-byte slots of the object (a0) from +0x78, loads them with 0x0889B1FC, then sets up and draws each of them
+// for the owner (a1).
+void func_0889B394(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 owner = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    for (u32 i = 0u; i < 4u; ++i) {
+        const u32 slot = object + 0x78u + i * 0xD4u;
+        put(rt, slot + 0xCCu, 0xFFFFFFFFu);
+        put8(rt, slot + 0xD0u, 0u);
+        put8(rt, slot + 0xD1u, 0u);
+    }
+    call(rt, ctx, 0x0889B1FCu, {object, owner});
+    const u32 source = word(rt, object + 0x58u);
+    const u32 handle = source != 0u ? word(rt, source + 0x10u) : 0u;
+    u32 slot = object + 0x70u;
+    for (u32 index = 0u; index < 4u; ++index, slot += 0xD4u) {
+        call(rt, ctx, 0x08B569A0u);
+        call(rt, ctx, 0x0889AB88u, {owner, index, handle});
+        call(rt, ctx, 0x08899D84u, {owner, index});
+        give(ctx, index & 1u);
+        if ((index & 1u) != 0u) call(rt, ctx, 0x08B5606Cu, {}, {180.0f});
+        call(rt, ctx, 0x08B567F4u, {slot + 0x14u});
+        const u32 tilted = u8_at(rt, slot + 0xDAu);
+        give(ctx, tilted);
+        if (tilted != 0u) call(rt, ctx, 0x08B562E0u, {}, {1.0f, 1.0f, -1.0f});
+        call(rt, ctx, 0x08B567F4u, {slot + 0x54u});
+        call(rt, ctx, 0x08B56940u);
+    }
+}
+
 } // namespace st_08895B80
 } // namespace gt::game
 
@@ -276,3 +307,4 @@ GT_DECOMP(0x08898918u, gt::game::st_08895B80::func_08898918, gt::ReturnKind::Wor
 GT_DECOMP(0x08898AB4u, gt::game::st_08895B80::func_08898AB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08898C10u, gt::game::st_08895B80::func_08898C10, gt::ReturnKind::Word);
 GT_DECOMP(0x0889947Cu, gt::game::st_08895B80::func_0889947C, gt::ReturnKind::Word);
+GT_DECOMP(0x0889B394u, gt::game::st_08895B80::func_0889B394, gt::ReturnKind::Word);

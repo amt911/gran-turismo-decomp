@@ -384,58 +384,6 @@ void func_089F6C34(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {holder});
 }
 
-// With a positive argument count, asks a factory object for a name and, if it builds one, assigns it to the result.
-void func_08A43F60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 arguments = ctx.gpr[6];
-    const GuestFrame frame(ctx, 0x40u);
-    if (count <= 0) return;
-    const u32 holder = frame.at(0x4u);
-    call(rt, ctx, 0x08A44CCCu, {holder});
-    const u32 factory = word(rt, frame.at(0x4u));
-    if (factory == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CADD64u});
-    const u32 factory_table = word(rt, factory);
-    u32 object = word(rt, arguments);
-    const u32 create = word(rt, factory_table + 0xE0u);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CADD5Cu});
-    u32 table = word(rt, object);
-    const u32 name = call(rt, ctx, word(rt, table + 0xDCu), {object, 0u});
-    object = word(rt, arguments);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CADD5Cu});
-    table = word(rt, object);
-    const u32 length = call(rt, ctx, word(rt, table + 0xD8u), {object});
-    call(rt, ctx, create, {factory, 0u, name, length});
-    u32 current = word(rt, frame.at(0x4u));
-    const u32 previous = current;
-    if (current == 0u) {
-        call(rt, ctx, 0x08A5BB7Cu, {0x08CADD64u});
-        current = word(rt, frame.at(0x4u));
-    }
-    const u32 data = word(rt, previous + 0x14u);
-    if (current == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CADD64u});
-    const u32 size = word(rt, current + 0x18u);
-    const u32 bound = call(rt, ctx, 0x08B2A3B0u, {size});
-    const u32 buffer = call(rt, ctx, 0x08B2B5E0u, {bound});
-    u32 level = 0x3039u;
-    if (count >= 2) {
-        const u32 second = word(rt, arguments + 0x4u);
-        if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CADD5Cu});
-        const u32 second_table = word(rt, second);
-        level = call(rt, ctx, word(rt, second_table + 0x3Cu), {second});
-    }
-    ctx.gpr[8] = level;
-    const u32 done = call(rt, ctx, 0x08B2A7ECu, {buffer, bound, data, size, level});
-    if (done != 0u) {
-        const u32 text = frame.at(0u);
-        call(rt, ctx, 0x08A44D9Cu, {text, buffer, bound, 1u});
-        const u32 built = word(rt, frame.at(0u));
-        if (result != text) call(rt, ctx, 0x08A5BAD8u, {result, built});
-        call(rt, ctx, 0x08A5B9ECu, {text});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
 // Runs a track's events until its time runs out: reads each delta, dispatches the event and advances the clock.
 void func_08AE5FF8(Runtime &rt, AllegrexContext &ctx) {
     const u32 player = ctx.gpr[4];
@@ -843,7 +791,6 @@ SHAPE22(0x089A07B0u, func_089A07B0, Void);
 SHAPE22(0x089F7944u, func_089F7944, Void);
 SHAPE22(0x08A04CB4u, func_08A04CB4, Void);
 SHAPE22(0x089F6C34u, func_089F6C34, Void);
-SHAPE22(0x08A43F60u, func_08A43F60, Void);
 SHAPE22(0x08AE5FF8u, func_08AE5FF8, Word);
 SHAPE22(0x0880FA20u, func_0880FA20, Void);
 SHAPE22(0x08B0C9B8u, func_08B0C9B8, Word);

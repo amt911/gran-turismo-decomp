@@ -399,23 +399,6 @@ void func_088B480C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = flag;
 }
 
-// Forwards to the listener at a2+0x134: one virtual for index -1, another otherwise.
-void func_088E97B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sender = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 owner = ctx.gpr[6];
-    if (owner == 0u) return;
-    const u32 listener = word(rt, owner + 0x134u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = listener;
-    if (listener == 0u) return;
-    const u32 table = word(rt, listener);
-    const u32 slot = index == 0xFFFFFFFFu ? 0x88u : 0x84u;
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = word(rt, table + slot);
-    gt::tail_call(ctx, ctx.gpr[25], {listener, sender, index, index});
-}
-
 // Copies the four floats at +0x5C of the object for slot a2 to a1.
 void func_08917FEC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1317,7 +1300,6 @@ SHAPE11(0x0888712Cu, func_0888712C, Word);
 SHAPE11(0x08888640u, func_08888640, Word);
 SHAPE11(0x0888B6C8u, func_0888B6C8, Word);
 SHAPE11(0x088B480Cu, func_088B480C, Word);
-SHAPE11(0x088E97B0u, func_088E97B0, Word);
 SHAPE11(0x08917FECu, func_08917FEC, Word);
 SHAPE11(0x08A5629Cu, func_08A5629C, Word);
 SHAPE11(0x08A939F4u, func_08A939F4, Word);

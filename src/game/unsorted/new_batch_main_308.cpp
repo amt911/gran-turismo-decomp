@@ -23,52 +23,10 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order):
-// what the callee does not take stays as the caller had it; v0 / v1 / f0 of the callee stay in the registers.
-GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// A signed byte load, sign-extended into a word, as `lb` leaves it.
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// A four-byte value dropped into the guest stack at an unaligned address (the `swl`/`swr` pair), low byte first.
-void store_unaligned_word(Runtime &rt, u32 address, u32 value) {
-    for (unsigned i = 0u; i < 4u; ++i) rt.memory().store8(address + i, static_cast<std::uint8_t>(value >> (8u * i)));
-}
-
 // The empty std::string representation the locale code compares against.
 constexpr u32 kEmptyString = 0x08D77498u;
 // The byte the string code writes after the last character (the value-initialized CharT).
 constexpr u32 kStringTerminator = 0x08CDBE28u;
-
-// The inlined std::string::push_back the locale formatter carries: grow through 0x08C75840 when the capacity is short
-// or the representation is shared, then write the character, the new length, a zeroed reference count and the
-// terminator byte. (0x08C65724 at 0x08C65928 and 0x08C65AA8.)
-void string_push_back(Runtime &rt, AllegrexContext &ctx, u32 object, u32 character) {
-    u32 data = word(rt, object);
-    const u32 length = word(rt, data - 0xCu);
-    const u32 new_length = length + 1u;
-    bool grow = word(rt, data - 8u) < new_length;
-    if (!grow) grow = static_cast<s32>(word(rt, data - 4u)) > 0;
-    if (grow) {
-        call_set(rt, ctx, 0x08C75840u, {object, new_length});
-        data = word(rt, object);
-    }
-    rt.memory().store8(data + word(rt, data - 0xCu), static_cast<std::uint8_t>(character));
-    const u32 base = word(rt, object);
-    put(rt, base - 4u, 0u);
-    put(rt, base - 0xCu, new_length);
-    rt.memory().store8(base + new_length, rt.memory().load8(kStringTerminator));
-}
 
 // 0x08C65724 (a1 = handle: word +0 an object, byte +4 a flag; a2 = ios_base; a3 = fill character, sign-extended;
 // t0 = pointer to the digit string): runs the locale facet 0x08D77494 over the digits into two temporary strings and
@@ -111,62 +69,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call whose v0 / v1 / f0 stay in the context like the original's (a callee that sets no v0 hands on the
-// previous one, which the asm's `jal` also leaves behind).
-GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> floats = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    return call_full(rt, ctx, target, arguments).v0;
-}
-
-constexpr float fbits(u32 bits) { return std::bit_cast<float>(bits); }
-float fabs_bits(float value) { return std::bit_cast<float>(std::bit_cast<u32>(value) & 0x7FFFFFFFu); }
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
-// One of the object's two segment checks (0x088B5AB0 / 0x088B5BD8 differ only in their arguments): the buffer at frame +0x10
-// is laid out by 0x088C50B8 for `mode`, 0x088C50D4 stores the answer for `mode` and the old half at out + quantized_slot back
-// into that half, the holder's virtual at vtable +8 is asked with the query at frame +0x18 and, when it answers, dy =
-// -word(frame +0x44) - out_z and dx = word(frame +0x40) - out_x are crossed with the sine and cosine of out's heading
-// (0x08B498AC writes them to sin_out and cos_out): dy*sin - cos*dx is accumulated as sqrt(dx*dx + dy*dy) into
-// out + accumulated_slot when it is above 0 (`positive`) or below 0. The last callee's v0 is what the caller then returns.
-void run_segment_check(Runtime &rt, AllegrexContext &ctx, u32 frame, u32 object, u32 holder, u32 out, u32 quantized_slot,
-                       u32 accumulated_slot, u32 mode, float travel, u32 sin_out, u32 cos_out, bool positive) {
-    call(rt, ctx, 0x088C50B8u, {frame + 0x10u, object, mode});
-    const s32 stored = signed_half(rt, out + quantized_slot);
-    const float period = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x14u), {object}, {}).f0;
-    const u32 answer =
-        call_full(rt, ctx, 0x088C50D4u, {frame + 0x10u, static_cast<u32>(stored)}, {travel, period}).v0;
-    put(rt, frame + 0x20u, mode);
-    put(rt, frame + 0x24u, static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(answer))));
-    put_half(rt, out + quantized_slot, answer);
-    if (call_indirect(rt, ctx, word(rt, word(rt, holder) + 8u), {holder, object, frame + 0x18u}) == 0u) return;
-    const float neg_y = -float_at(rt, frame + 0x44u);
-    const float origin_y = float_at(rt, frame + 0x40u);
-    const float hit_z = float_at(rt, out + 0xCu);
-    const float hit_x = float_at(rt, out + 4u);
-    const float heading = float_at(rt, out + 0x10u);
-    const float dy = neg_y - hit_z;
-    const float dx = origin_y - hit_x;
-    // The word at frame +0x48 sits in 0x08B498AC's delay slot.
-    put_float(rt, frame + 0x48u, neg_y);
-    call_full(rt, ctx, 0x08B498ACu, {sin_out, cos_out}, {heading});
-    const float sin_value = float_at(rt, sin_out);
-    const float cos_value = float_at(rt, cos_out);
-    const float cos_part = psp_mul(cos_value, dx);
-    const float difference = psp_mul(dy, sin_value) - cos_part;
-    if (positive ? (0.0f < difference) : (difference < 0.0f)) {
-        const float length = call_full(rt, ctx, 0x08B49D7Cu, {}, {psp_mul(dx, dx) + psp_mul(dy, dy)}).f0;
-        put_float(rt, out + accumulated_slot, float_at(rt, out + accumulated_slot) + length);
-    }
-}
-
 // 0x088B5670 (out = a0, object = a1, f12 = distance travelled): advances along the object's rail. It clears out's flags bit 0
 // (an `ins` of zero), gives up when the virtual at vtable +0x18 does not accept mode 6, fills the buffer at sp+8 with
 // 0x088C50B8 and picks an entry index with 0x088C50D4 (from the half at out+0x70 and the object's period at vtable +0x14,
@@ -179,183 +81,11 @@ void run_segment_check(Runtime &rt, AllegrexContext &ctx, u32 frame, u32 object,
 // checks (modes 9/2 into +0x20 and 8/1 into +0x24). v0 = 0 when the object or the holder answers 0, the old half when the
 // chosen index did not change, and the last callee's otherwise.
 
-// 0x0890835C (hit = a0, mesh = a1, segment = a2, indices = a3, count = t0, f12 = near limit, f13 = far limit): the closest
-// crossing of the segment segment[0..2] + t * segment[0xC..0x14] through one of `count` triangles: mesh +0x80 holds the
-// 16-byte vertices, mesh +0x88 the 20-byte records {vertex index, vertex index, vertex index, byte +0xC (masked with 0x1F),
-// byte +0xD, byte +0xE, byte +0xF}; indices[k] names a record. Per record the two edges from vertex 0 and the determinant are
-// built as in a Moller-Trumbore test, both facings (the determinant positive with u, v and u+v in [0, det], or negative with
-// the mirrored bounds), t = dot(edge, segment x edge) / det within [f12 - 1e-6, f13 + 1e-6] and below the best so far. The
-// crossing is clamped per axis to the bounding box of the three vertices, the bytes +0xE of the vertices are interpolated
-// with u and v and clamped into +0x14 (scale 1/255) and the bytes +0xF masked with 0x7F into +0x18 (scale 1/127), the Newell
-// normal is normalised into +0x1C..+0x24, its plane distance negated into +0x28, t into +0x2C and the record index into
-// +0x30. v0 = v1: 1 when a crossing was found, 0 otherwise.
-void func_0890835C(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const u32 hit = ctx.gpr[4];
-    const u32 mesh = ctx.gpr[5];
-    const u32 segment = ctx.gpr[6];
-    const u32 indices = ctx.gpr[7];
-    const s32 count = static_cast<s32>(ctx.gpr[8]);
-    const float epsilon = fbits(0x358637BDu);
-    const float near_limit = ctx.fpr[12] - epsilon;
-    const float far_limit = ctx.fpr[13] + epsilon;
-    u32 found = 0u;
-    if (count > 0) {
-        const u32 vertices = word(rt, mesh + 0x80u);
-        const u32 records = word(rt, mesh + 0x88u);
-        const float point_x = float_at(rt, segment);
-        const float point_y = float_at(rt, segment + 4u);
-        const float point_z = float_at(rt, segment + 8u);
-        const float direction_x = float_at(rt, segment + 0xCu);
-        const float direction_y = float_at(rt, segment + 0x10u);
-        const float direction_z = float_at(rt, segment + 0x14u);
-        float bary_u = 0.0f;
-        float bary_v = 0.0f;
-        float crossing_t = 0.0f;
-        float best = fbits(0x7F7FFFFFu);
-        s32 best_index = -1;
-        for (s32 k = 0; k != count; ++k) {
-            const u32 index = word(rt, indices + 4u * static_cast<u32>(k));
-            const u32 record = records + index * 20u;
-            const u32 at0 = vertices + word(rt, record) * 16u;
-            const u32 at1 = vertices + word(rt, record + 4u) * 16u;
-            const u32 at2 = vertices + word(rt, record + 8u) * 16u;
-            const float v0x = float_at(rt, at0), v0y = float_at(rt, at0 + 4u), v0z = float_at(rt, at0 + 8u);
-            const float v1x = float_at(rt, at1), v1y = float_at(rt, at1 + 4u), v1z = float_at(rt, at1 + 8u);
-            const float v2x = float_at(rt, at2), v2y = float_at(rt, at2 + 4u), v2z = float_at(rt, at2 + 8u);
-            // edge_a = vertex2 - vertex0, edge_b = vertex1 - vertex0.
-            const float edge_a_x = v2x - v0x, edge_a_y = v2y - v0y, edge_a_z = v2z - v0z;
-            const float edge_b_x = v1x - v0x, edge_b_y = v1y - v0y, edge_b_z = v1z - v0z;
-            // pvec = direction x edge_a.
-            const float pvec_x = psp_mul(edge_a_z, direction_y) - psp_mul(edge_a_y, direction_z);
-            const float pvec_y = psp_mul(edge_a_x, direction_z) - psp_mul(edge_a_z, direction_x);
-            const float pvec_z = psp_mul(edge_a_y, direction_x) - psp_mul(edge_a_x, direction_y);
-            const float det = (psp_mul(edge_b_x, pvec_x) + psp_mul(edge_b_y, pvec_y)) + psp_mul(edge_b_z, pvec_z);
-            const float inverse_det = 1.0f / det;
-            const float offset_x = point_x - v0x;
-            const float offset_y = point_y - v0y;
-            const float offset_z = point_z - v0z;
-            // qvec = offset x edge_b.
-            const float qvec_x = psp_mul(edge_b_z, offset_y) - psp_mul(edge_b_y, offset_z);
-            const float qvec_y = psp_mul(edge_b_x, offset_z) - psp_mul(edge_b_z, offset_x);
-            const float qvec_z = psp_mul(edge_b_y, offset_x) - psp_mul(edge_b_x, offset_y);
-            if (epsilon < det) {
-                bary_u = (psp_mul(pvec_x, offset_x) + psp_mul(pvec_y, offset_y)) + psp_mul(pvec_z, offset_z);
-                if (!(bary_u < 0.0f) && !(det < bary_u)) {
-                    bary_v =
-                        (psp_mul(direction_x, qvec_x) + psp_mul(direction_y, qvec_y)) + psp_mul(direction_z, qvec_z);
-                    if (!(bary_v < 0.0f) && !(det < bary_u + bary_v)) {
-                        const float t = inverse_det * ((psp_mul(edge_a_x, qvec_x) + psp_mul(edge_a_y, qvec_y)) +
-                                                       psp_mul(edge_a_z, qvec_z));
-                        const bool in_range = near_limit <= t;
-                        bary_u = psp_mul(bary_u, inverse_det);
-                        crossing_t = t;
-                        if (in_range && t <= far_limit && t < best) {
-                            best = t;
-                            best_index = static_cast<s32>(index);
-                        }
-                    }
-                }
-            } else if (det < -epsilon) {
-                bary_u = (psp_mul(pvec_x, offset_x) + psp_mul(pvec_y, offset_y)) + psp_mul(pvec_z, offset_z);
-                if (!(0.0f < bary_u) && !(bary_u < det)) {
-                    bary_v =
-                        (psp_mul(direction_x, qvec_x) + psp_mul(direction_y, qvec_y)) + psp_mul(direction_z, qvec_z);
-                    if (!(bary_v < 0.0f) && !(bary_u + bary_v < det)) {
-                        const float t = inverse_det * ((psp_mul(edge_a_x, qvec_x) + psp_mul(edge_a_y, qvec_y)) +
-                                                       psp_mul(edge_a_z, qvec_z));
-                        const bool in_range = near_limit <= t;
-                        bary_u = psp_mul(bary_u, inverse_det);
-                        crossing_t = t;
-                        if (in_range && t <= far_limit && t < best) {
-                            best = t;
-                            best_index = static_cast<s32>(index);
-                        }
-                    }
-                }
-            }
-        }
-        if (best_index >= 0) {
-            const u32 record = records + static_cast<u32>(best_index) * 20u;
-            const u32 at0 = vertices + word(rt, record) * 16u;
-            const u32 at1 = vertices + word(rt, record + 4u) * 16u;
-            const u32 at2 = vertices + word(rt, record + 8u) * 16u;
-            put(rt, hit + 0x30u, static_cast<u32>(best_index));
-            put_float(rt, hit, point_x + psp_mul(direction_x, crossing_t));
-            put_float(rt, hit + 4u, point_y + psp_mul(direction_y, crossing_t));
-            put_float(rt, hit + 8u, point_z + psp_mul(direction_z, crossing_t));
-            for (u32 axis = 0u; axis < 3u; ++axis) {
-                const float first = float_at(rt, at0 + axis * 4u);
-                const float second = float_at(rt, at1 + axis * 4u);
-                const float third = float_at(rt, at2 + axis * 4u);
-                float lowest, highest;
-                if (first < second) {
-                    lowest = first < third ? first : third;
-                    highest = second < third ? third : second;
-                } else {
-                    lowest = second < third ? second : third;
-                    highest = first < third ? third : first;
-                }
-                float bound = float_at(rt, hit + axis * 4u);
-                if (highest < bound) bound = highest;
-                if (!(lowest < bound)) bound = lowest;
-                put_float(rt, hit + axis * 4u, bound);
-            }
-            put(rt, hit + 0xCu, rt.memory().load8(record + 0xCu) & 0x1Fu);
-            put(rt, hit + 0x10u, rt.memory().load8(record + 0xDu));
-            const float scale_255 = fbits(0x3B808081u);
-            const float byte0 = psp_mul(static_cast<float>(rt.memory().load8(at0 + 0xEu)), scale_255);
-            const float byte1 = psp_mul(static_cast<float>(rt.memory().load8(at1 + 0xEu)), scale_255);
-            const float byte2 = psp_mul(static_cast<float>(rt.memory().load8(at2 + 0xEu)), scale_255);
-            float blended = (byte0 + psp_mul(byte1 - byte0, bary_u)) + psp_mul(byte2 - byte0, bary_v);
-            if (blended < 0.0f) {
-                blended = 0.0f;
-            } else if (!(blended < 1.0f)) {
-                blended = 1.0f;
-            }
-            put_float(rt, hit + 0x14u, blended);
-            const float scale_127 = fbits(0x3C010204u);
-            const float low0 = psp_mul(static_cast<float>(rt.memory().load8(at0 + 0xFu) & 0x7Fu), scale_127);
-            const float low1 = psp_mul(static_cast<float>(rt.memory().load8(at1 + 0xFu) & 0x7Fu), scale_127);
-            const float low2 = psp_mul(static_cast<float>(rt.memory().load8(at2 + 0xFu) & 0x7Fu), scale_127);
-            float blended_low = (low0 + psp_mul(low1 - low0, bary_u)) + psp_mul(low2 - low0, bary_v);
-            if (blended_low < 0.0f) {
-                blended_low = 0.0f;
-            } else if (!(blended_low < 1.0f)) {
-                blended_low = 1.0f;
-            }
-            put_float(rt, hit + 0x18u, blended_low);
-            const float p0x = float_at(rt, at0), p0y = float_at(rt, at0 + 4u), p0z = float_at(rt, at0 + 8u);
-            const float p1x = float_at(rt, at1), p1y = float_at(rt, at1 + 4u), p1z = float_at(rt, at1 + 8u);
-            const float p2x = float_at(rt, at2), p2y = float_at(rt, at2 + 4u), p2z = float_at(rt, at2 + 8u);
-            // The Newell normal of the three vertices, then normalised.
-            const float normal_x = (psp_mul(p0y - p1y, p0z + p1z) + psp_mul(p1y - p2y, p1z + p2z)) +
-                                   psp_mul(p2y - p0y, p0z + p2z);
-            const float normal_y = (psp_mul(p0z - p1z, p0x + p1x) + psp_mul(p1z - p2z, p1x + p2x)) +
-                                   psp_mul(p2z - p0z, p0x + p2x);
-            const float normal_z = (psp_mul(p0x - p1x, p0y + p1y) + psp_mul(p1x - p2x, p1y + p2y)) +
-                                   psp_mul(p2x - p0x, p0y + p2y);
-            const float length = std::sqrt((psp_mul(normal_x, normal_x) + psp_mul(normal_y, normal_y)) +
-                                           psp_mul(normal_z, normal_z));
-            put_float(rt, hit + 0x1Cu, normal_x / length);
-            put_float(rt, hit + 0x24u, normal_z / length);
-            put_float(rt, hit + 0x20u, normal_y / length);
-            put_float(rt, hit + 0x2Cu, crossing_t);
-            put_float(rt, hit + 0x28u,
-                      -(psp_mul(float_at(rt, hit + 0x1Cu), p0x) + psp_mul(normal_y / length, p0y) +
-                        psp_mul(normal_z / length, p0z)));
-            found = 1u;
-        }
-    }
-    ctx.gpr[3] = found;
-    ctx.gpr[2] = found;
-}
 } // namespace
 } // namespace new_batch_main_290
 } // namespace gt::game
 
 #define NEW290(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_290::name, gt::ReturnKind::kind)
-NEW290(0x0890835Cu, func_0890835C, Word);
 
 // ---- from main-session batch 291 (draft 51b1c851c3ff74129d18d3f604597eed54042b3d) ----
 // Main-session batch 291: three 1,720-byte functions, hand-written from `tools.disasm` (structured C, no register
@@ -524,6 +254,7 @@ void link_front(Runtime &rt, u32 sentinel, u32 node) {
     put(rt, node, first);
     put(rt, word(rt, node + 4u), node);
 }
+// --- 0x088ADD60 ------------------------------------------------------------------------------------------------
 // (kind, id, key, owner, flags, node). kind 3 or 4 keeps `node`, otherwise func_08ADC1CC decides whether the call is
 // valid at all (its zero answer is -2, or an assert and -2). A zero node is asked from func_08ADC348. func_08ADD8D8
 // fills the 0x20-byte record at sp from (id, node). flags bits: 16-23 pick the size range index, 0x20 sets/clears bit 6
@@ -699,7 +430,6 @@ void func_08ADEBA0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, found + 8u);
 }
 
-// --- 0x088ADD60 ------------------------------------------------------------------------------------------------
 // (receiver, other): contact test. Rejects on the +0x10 axis (|difference| > 4.0), on the two box gaps at
 // +0x4C/+0x50 against other's +0x54/+0x58 and their +0x5C/+0x60 half sizes, and on the distance between the
 // +0x2C/+0x30 points against the +0x3C4 radii. The +0x14/+0x28 angles of both objects then rotate the +8/+0xC and
@@ -913,22 +643,8 @@ using u16 = std::uint16_t;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-// A call with float arguments ($f12-$f19) and a float result ($f0); the caller's v0/v1/f0 end as the callee left them.
-float call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                  std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.f0;
-}
 // The s16 sprite extents scale by 0x3F22E8BA (0.6363636) before the object's +0x20 / +0x24 factors.
 constexpr float kTexelScale = 0.6363636f;
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // $f20-$f31 are callee-saved: saved at entry and put back on every return.
 struct SavedFloats {
@@ -943,51 +659,6 @@ struct SavedFloats {
     SavedFloats(const SavedFloats &) = delete;
     SavedFloats &operator=(const SavedFloats &) = delete;
 };
-
-// 0x08A50AB8(self, colour) is a forwarder that moves its a1 into a0: the graphics library's colour setter.
-void set_colour(Runtime &rt, AllegrexContext &ctx, u32 self, u32 colour) {
-    (void)call(rt, ctx, 0x08A50AB8u, {self, colour});
-}
-// 0x08A50CF4(self, x0, y0, x1, y1, u0, v0, u1, v1): a textured quad, the floats in $f12-$f19.
-void textured_quad(Runtime &rt, AllegrexContext &ctx, u32 self, float x0, float y0, float x1, float y1, const float uv[4]) {
-    (void)call_floats(rt, ctx, 0x08A50CF4u, {self}, {x0, y0, x1, y1, uv[0], uv[1], uv[2], uv[3]});
-}
-// 0x08A50EA8(self, x0, y0, x1, y1): the same quad without a texture (it forwards to 0x08A50CF4 with 0,0,1,1).
-void flat_quad(Runtime &rt, AllegrexContext &ctx, u32 self, float x0, float y0, float x1, float y1) {
-    (void)call_floats(rt, ctx, 0x08A50EA8u, {self}, {x0, y0, x1, y1});
-}
-
-// The four border quads of a sprite (at +-half_x / +-half_y around its box, in the object's colour at +0x44) and then the
-// sprite itself in the colour at +0x3C. `textured` picks the callee; `uv` is only read when it is set.
-void draw_outlined_sprite(Runtime &rt, AllegrexContext &ctx, u32 self, bool textured, float x0, float y0, float x1, float y1,
-                          float half_x, float half_y, const float uv[4]) {
-    const float left0 = x0 - half_x;
-    const float right0 = x1 - half_x;
-    const float right1 = x1 + half_x;
-    const float left1 = x0 + half_x;
-    const float top0 = y0 - half_y;
-    const float bottom0 = y1 - half_y;
-    const float bottom1 = y1 + half_y;
-    const float top1 = y0 + half_y;
-    set_colour(rt, ctx, self, word(rt, self + 0x44u));
-    if (textured) {
-        textured_quad(rt, ctx, self, left0, top0, right0, bottom0, uv);
-        textured_quad(rt, ctx, self, left1, top0, right1, bottom0, uv);
-        textured_quad(rt, ctx, self, left1, top1, right1, bottom1, uv);
-        textured_quad(rt, ctx, self, left0, top1, right0, bottom1, uv);
-    } else {
-        flat_quad(rt, ctx, self, left0, top0, right0, bottom0);
-        flat_quad(rt, ctx, self, left1, top0, right1, bottom0);
-        flat_quad(rt, ctx, self, left1, top1, right1, bottom1);
-        flat_quad(rt, ctx, self, left0, top1, right0, bottom1);
-    }
-    set_colour(rt, ctx, self, word(rt, self + 0x3Cu));
-    if (textured) {
-        textured_quad(rt, ctx, self, x0, y0, x1, y1, uv);
-    } else {
-        flat_quad(rt, ctx, self, x0, y0, x1, y1);
-    }
-}
 
 // 0x08A4E6F4 (a0 = sprite list object, a1 = a flag byte, a2 = a flag byte): updates a run of sprite entries, drawing the
 // ones that survive the scroll/box tests. Two entry kinds: type 2 is textured (through the object at +0xA4) and any other
@@ -1012,24 +683,6 @@ constexpr u32 kRecordTable = 0x08CDF80Cu;
 constexpr u32 kEmptyRep = 0x08D74FD0u;  // the shared empty string's rep, the one the string dtor test compares against
 constexpr u32 kConstantText = 0x08CB3374u;
 
-// The libstdc++ string release idiom of this binary: `data` points into a rep whose header sits at data-0xC; the shared
-// empty rep skips it, otherwise 0x08B60804(data-4, -1) drops the count and 0x08B8542C(data-0xC, scratch) frees the rep
-// when it reaches zero.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    if (data - 0xCu == kEmptyRep) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    (void)call(rt, ctx, 0x08B8542Cu, {data - 0xCu, scratch});
-}
-void string_from(Runtime &rt, AllegrexContext &ctx, u32 dest, u32 text, u32 scratch) {
-    (void)call(rt, ctx, 0x08B85EB8u, {dest, text, scratch});
-}
-void string_copy(Runtime &rt, AllegrexContext &ctx, u32 dest, u32 source) {
-    (void)call(rt, ctx, 0x08B88F44u, {dest, source});
-}
-// The hash of the string at `data` (its length is the rep word at data-0xC): 0x08B29E88(0, data, length).
-u32 string_hash(Runtime &rt, AllegrexContext &ctx, u32 data) {
-    return call(rt, ctx, 0x08B29E88u, {0u, data, word(rt, data - 0xCu)});
-}
 // An inlined std::map insertion: find `key` in the map ending at `end_marker` (0x08C34770), and when its hash (at
 // slots.hash) and the string compare say it is absent, copy the key into `slots.copy` with the hash and a zero and let
 // 0x08C34C58 make room; then store `value` at node+0x18. The compare's length scratch is slots.len_a/len_b.
@@ -1041,37 +694,6 @@ struct MapSlots {
     u32 len_a;
     u32 len_b;
 };
-void map_set(Runtime &rt, AllegrexContext &ctx, u32 map, u32 end_marker, const MapSlots &slots, u32 value) {
-    const u32 found = call(rt, ctx, 0x08C34770u, {map, slots.key});
-    bool insert = found == end_marker;
-    if (!insert) {
-        const u32 hash = word(rt, slots.hash);
-        const u32 node_hash = word(rt, found + 0x14u);
-        if (hash < node_hash) {
-            insert = true;
-        } else if (!(node_hash < hash)) {
-            const u32 key_data = word(rt, slots.key);
-            const u32 key_length = word(rt, key_data - 0xCu);
-            const u32 node_key = word(rt, found + 0x10u);
-            const u32 node_length = word(rt, node_key - 0xCu);
-            put(rt, slots.len_a, key_length);
-            put(rt, slots.len_b, node_length);
-            const u32 shortest = key_length <= node_length ? key_length : node_length;
-            const s32 compared = static_cast<s32>(call(rt, ctx, 0x08B36170u, {key_data, node_key, shortest}));
-            const u32 order = compared != 0 ? static_cast<u32>(compared) : key_length - node_length;
-            insert = static_cast<s32>(order) < 0;
-        }
-    }
-    u32 node = found;
-    if (insert) {
-        string_copy(rt, ctx, slots.copy, slots.key);
-        put(rt, slots.copy + 4u, word(rt, slots.hash));
-        put(rt, slots.copy + 8u, 0u);
-        node = call(rt, ctx, 0x08C34C58u, {map, found, slots.copy});
-        release_string(rt, ctx, word(rt, slots.copy), slots.release);
-    }
-    put(rt, node + 0x18u, value);
-}
 } // namespace
 
 } // namespace
@@ -1115,75 +737,10 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// v0 / v1 / f0 of a callee are what the instruction after its jal sees; a callee that sets no v0 hands the previous
-// one on, which call_guest reproduces by starting it with the caller's own registers.
-inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-inline u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, target, arguments, {}).v0;
-}
-// The same without float arguments, for the callers that read v1 too.
-inline GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, target, arguments, {});
-}
-
-inline s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline u32 add_state(Runtime &rt, u32 self) {
-    return static_cast<u32>(signed_byte(rt, self + 0x206u) + 1);
-}
-
 // 0x08CF68E8 holds the frame clock object; its +0x20 is the frame length the states 0 and 20 scale by 96.
 constexpr u32 kFrameClock = 0x08CF68E8u;
 // The empty smart-pointer singleton the release path compares the handle's object against.
 constexpr u32 kEmptyHandle = 0x08D74FD0u;
-
-// The handle func_0897F134 writes into the frame slot: the reference is dropped with 08B60804(handle - 4, -1) and,
-// when that answers "last reference" (<= 0), 08B8542C(handle - 0xC, scratch) destroys it; the empty handle is never
-// released. The scratch word is the frame byte 1 in state 0 and the frame word 0 in state 20, exactly as the asm.
-void release_handle(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 scratch) {
-    const u32 object = handle - 0xCu;
-    if (object == kEmptyHandle) return;
-    if (static_cast<s32>(call_keep(rt, ctx, 0x08B60804u, {handle - 4u, 0xFFFFFFFFu})) > 0) return;
-    call_keep(rt, ctx, 0x08B8542Cu, {object, scratch});
-}
-
-// 0x08982B44 (the tail every state reaches): the sub-timers at +0x21C / +0x228 take 0.1 / 0.3 of the way to the
-// values the state stored at +0x214 / +0x218; v0 is the second call's answer (08B29034 answers its `this`).
-void step_sub_timers(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    call_keep(rt, ctx, 0x08B29034u, {self + 0x21Cu}, {float_at(rt, self + 0x214u), 0.1f});
-    call_keep(rt, ctx, 0x08B29034u, {self + 0x228u}, {float_at(rt, self + 0x218u), 0.3f});
-}
-
-// 0x089825EC (also 0x089826A8, 0x08982790, 0x08982928 and, after its release, state 0): the timer at +0x23C less
-// func_089A8E8C(context), stored back; true when it has gone below zero. func_089A8E8C reads a0 and answers in f0.
-bool count_timer(Runtime &rt, AllegrexContext &ctx, u32 self, u32 context) {
-    float timer = float_at(rt, self + 0x23Cu);
-    timer -= call_keep(rt, ctx, 0x089A8E8Cu, {context}, {}).f0;
-    const bool finished = timer < 0.0f;
-    put_float(rt, self + 0x23Cu, timer);
-    return finished;
-}
-
-// States 4, 10 and 11 (0x08982718, 0x08982854, 0x089828C8): the leg value at +0x214 falls by 0x234 * 0x238 * delta
-// each frame and is stored back; the answer is whether it has passed -(0x208 [- 0x20C] + addend).
-bool leg_passed(Runtime &rt, AllegrexContext &ctx, u32 self, u32 context, bool subtract_width, float addend) {
-    const float before = float_at(rt, self + 0x214u);
-    float speed = float_at(rt, self + 0x234u) * float_at(rt, self + 0x238u);
-    speed *= call_keep(rt, ctx, 0x089A8E8Cu, {context}, {}).f0;
-    float limit = float_at(rt, self + 0x208u);
-    if (subtract_width) limit -= float_at(rt, self + 0x20Cu);
-    limit = -(limit + addend);
-    const float moved = before - speed;
-    put_float(rt, self + 0x214u, moved);
-    return moved < limit;
-}
 
 // Shape: reg:a0=struct:576 (the object runs to +0x23C; 0x1EC is the mode word the states compare with 2, 3, 4, 5).
 //
@@ -1205,48 +762,6 @@ struct Double {
     u32 high;
 };
 
-inline Double double_at(Runtime &rt, u32 address) { return {word(rt, address), word(rt, address + 4u)}; }
-inline void give(AllegrexContext &ctx, Double value) {
-    ctx.gpr[2] = value.low;
-    ctx.gpr[3] = value.high;
-}
-
-// 0x08B71328 add
-inline Double double_add(Runtime &rt, AllegrexContext &ctx, Double a, Double b) {
-    const GuestResult result = call_full(rt, ctx, 0x08B71328u, {a.low, a.high, b.low, b.high});
-    return {result.v0, result.v1};
-}
-// 0x08B712B0 subtract
-inline Double double_sub(Runtime &rt, AllegrexContext &ctx, Double a, Double b) {
-    const GuestResult result = call_full(rt, ctx, 0x08B712B0u, {a.low, a.high, b.low, b.high});
-    return {result.v0, result.v1};
-}
-// 0x08B71394 multiply
-inline Double double_mul(Runtime &rt, AllegrexContext &ctx, Double a, Double b) {
-    const GuestResult result = call_full(rt, ctx, 0x08B71394u, {a.low, a.high, b.low, b.high});
-    return {result.v0, result.v1};
-}
-// 0x08B71720 divide
-inline Double double_div(Runtime &rt, AllegrexContext &ctx, Double a, Double b) {
-    const GuestResult result = call_full(rt, ctx, 0x08B71720u, {a.low, a.high, b.low, b.high});
-    return {result.v0, result.v1};
-}
-// 0x08B71A90 compare: a negative, zero or positive v0 as in the asm's `bgtz` / `slt` on its answer.
-inline s32 double_compare(Runtime &rt, AllegrexContext &ctx, Double a, Double b) {
-    return static_cast<s32>(call_keep(rt, ctx, 0x08B71A90u, {a.low, a.high, b.low, b.high}));
-}
-// 0x08B6E268: the pair (a0, a1 with bit 31 cleared) — the absolute value (hot_batch_101).
-inline Double double_abs(Runtime &rt, AllegrexContext &ctx, Double a) {
-    const GuestResult result = call_full(rt, ctx, 0x08B6E268u, {a.low, a.high});
-    return {result.v0, result.v1};
-}
-// 0x08B69EBC (188 instructions, masks the exponent with 0x7FF0): the |x| >= 0.5 branch uses it where asin takes the
-// square root of its argument. The role is not proven, so it keeps its address.
-inline Double helper_08B69EBC(Runtime &rt, AllegrexContext &ctx, Double a) {
-    const GuestResult result = call_full(rt, ctx, 0x08B69EBCu, {a.low, a.high});
-    return {result.v0, result.v1};
-}
-
 // The ten coefficients both polynomials use (0x08CB6660 pS5, +8 pS4, +0x10 pS3, +0x18 pS2, +0x20 pS1, +0x28 pS0,
 // +0x30 qS4, +0x38 qS3, +0x40 qS2, +0x48 qS1; 0x08CB6658 the 1.0, 0x08CB66B0 the 0.5): the instructions after each
 // call are read below, including the `sub` for the coefficients whose table entry is positive and whose asin term is
@@ -1255,28 +770,6 @@ struct Quotient {
     Double p;
     Double q;
 };
-Quotient polynomial(Runtime &rt, AllegrexContext &ctx, Double t) {
-    Double step = double_mul(rt, ctx, t, double_at(rt, 0x08CB6660u));
-    step = double_add(rt, ctx, step, double_at(rt, 0x08CB6668u));
-    step = double_mul(rt, ctx, t, step);
-    step = double_sub(rt, ctx, step, double_at(rt, 0x08CB6670u));
-    step = double_mul(rt, ctx, t, step);
-    step = double_add(rt, ctx, step, double_at(rt, 0x08CB6678u));
-    step = double_mul(rt, ctx, t, step);
-    step = double_sub(rt, ctx, step, double_at(rt, 0x08CB6680u));
-    step = double_mul(rt, ctx, t, step);
-    step = double_add(rt, ctx, step, double_at(rt, 0x08CB6688u));
-    const Double p = double_mul(rt, ctx, t, step);
-    step = double_mul(rt, ctx, t, double_at(rt, 0x08CB6690u));
-    step = double_sub(rt, ctx, step, double_at(rt, 0x08CB6698u));
-    step = double_mul(rt, ctx, t, step);
-    step = double_add(rt, ctx, step, double_at(rt, 0x08CB66A0u));
-    step = double_mul(rt, ctx, t, step);
-    step = double_sub(rt, ctx, step, double_at(rt, 0x08CB66A8u));
-    step = double_mul(rt, ctx, t, step);
-    const Double q = double_add(rt, ctx, step, double_at(rt, 0x08CB6658u));
-    return {p, q};
-}
 
 // 0x08B67E04 (a0:a1 = a double, a1 its high word): double -> double, a soft-float routine shaped like the arc sine of
 // the C library: |x| == 1 answers x*pio2_hi + x*pio2_lo (0x08CB6640 / 0x08CB6648), |x| > 1 answers (x*x)/(x*x), the
@@ -1329,12 +822,6 @@ using psprecomp::AllegrexContext;
 using psprecomp::Runtime;
 using u32 = std::uint32_t;
 
-// A guest call with its argument registers set in a0-a3, t0-t3 order; v0 holds the result afterwards, as after the original's `jal`.
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
 // The callee-saved registers s0-s7 and fp: the original saves them in its 0x80-byte frame and restores them at the
 // end, so the decompiled body must leave the caller's values in them.
 struct SavedRegisters {
@@ -1349,71 +836,6 @@ struct SavedRegisters {
         ctx.gpr[30] = saved[8];
     }
 };
-
-// One strong reference on a counted object: the count at +4, v0 = 1 as the original's `sc` loop leaves it.
-void retain(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    put(rt, object + 4u, word(rt, object + 4u) + 1u);
-    ctx.gpr[2] = 1u;
-}
-
-// The release the original inlines for every member it lets go of: one strong reference off +4; the last one
-// disposes through vtable slot 2 (offset 8), then one weak reference off +8, and the last one deletes through slot 3
-// (offset 0xC). v0 keeps the loop's 1 on every path that makes no call, otherwise the call's result.
-void release(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    u32 before = word(rt, object + 4u);
-    put(rt, object + 4u, before - 1u);
-    ctx.gpr[2] = 1u;
-    if (before != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-    before = word(rt, object + 8u);
-    put(rt, object + 8u, before - 1u);
-    ctx.gpr[2] = 1u;
-    if (before != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-}
-
-// The destructor the original runs when the 0x10-byte holder allocation fails (0x0889C350..0x0889C6E0): the vtable
-// 0x08CC1730 into each of seven members, then their destructors, then the member objects are released, the array at
-// +0x38..+0x58 walked down with 0x08909D98, the members at +4..+0x24 released and the object freed by the caller.
-void destroy_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    const u32 table = 0x08CC1730u;
-    const u32 member = word(rt, object + 0x68u);
-    if (member != 0u) {
-        const u32 holder = word(rt, object + 0x20u);
-        if (holder != 0u) {
-            const u32 inner = word(rt, holder + 8u);
-            if (inner != 0u) {
-                const u32 theirs = word(rt, inner + 0x48u);
-                if (word(rt, member + 0x48u) == theirs) put(rt, member + 0x48u, 0u);
-            }
-        }
-    }
-    static constexpr u32 kMembers[7] = {0xB74u, 0xB68u, 0xB58u, 0xB4Cu, 0xB40u, 0xB30u, 0xB20u};
-    for (const u32 offset : kMembers) {
-        put(rt, object + offset, table);  // the store sits in the call's delay slot: before the callee runs
-        call_set(rt, ctx, 0x08AF20E8u, {object + offset});
-    }
-    put(rt, object + 0xB14u, 0x08CC22B0u);
-    call_set(rt, ctx, 0x08AF86DCu, {object + 0xB14u});
-    put(rt, object + 0xB0Cu, 0x08CC2288u);
-    call_set(rt, ctx, 0x08AF86DCu, {object + 0xB0Cu});
-    const u32 array_begin = word(rt, object + 0x8E0u);
-    call_set(rt, ctx, 0x08BAC238u, {array_begin, word(rt, object + 0x8E4u), ctx.gpr[29]});
-    const u32 freed = word(rt, object + 0x8E0u);  // read again, as the original does
-    if (freed != 0u) call_set(rt, ctx, 0x08B35254u, {freed});
-    call_set(rt, ctx, 0x08909D98u, {object + 0x60u});
-    if (word(rt, object + 0x5Cu) != 0u) release(rt, ctx, word(rt, object + 0x5Cu));
-    for (u32 element = object + 0x58u; element != object + 0x38u;) {
-        element -= 0x10u;
-        call_set(rt, ctx, 0x08909D98u, {element});
-    }
-    call_set(rt, ctx, 0x08909D98u, {object + 0x28u});
-    if (word(rt, object + 0x24u) != 0u) release(rt, ctx, word(rt, object + 0x24u));
-    if (word(rt, object + 0x1Cu) != 0u) release(rt, ctx, word(rt, object + 0x1Cu));
-    if (word(rt, object + 0x14u) != 0u) release(rt, ctx, word(rt, object + 0x14u));
-    if (word(rt, object + 0xCu) != 0u) release(rt, ctx, word(rt, object + 0xCu));
-    if (word(rt, object + 4u) != 0u) release(rt, ctx, word(rt, object + 4u));
-}
 
 // 0x0889C2C0 = 0x0889CA80: the builder. Frame 0x80, locals at sp+0x04..sp+0x44; s7 keeps the byte flag, s6 the owner,
 // s5 the manager, s4 a2's pair, fp a3's pair and s2 the object (later the manager's count).

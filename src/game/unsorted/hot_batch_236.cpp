@@ -92,31 +92,6 @@ private:
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_08879CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[16]); G[16] = frame.at(4u); put(rt, frame.at(0x24u), G[17]); G[17] = G[4]; put(rt, frame.at(0x28u), G[31]); G[4] = G[16]; call_here(rt, ctx, 0x08AB85F0u); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[4] = G[2]; call_here(rt, ctx, 0x08B77BFCu); G[16] = G[2]; G[2] = word(rt, frame.at(0xCu)); G[5] = 2u; if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = word(rt, G[17]); call_here(rt, ctx, 0x0886B4E8u); G[16] = G[2]; } G[4] = word(rt, G[17]); call_here(rt, ctx, 0x0886B080u); G[4] = G[2]; G[5] = G[16]; G[6] = 0u; G[7] = 0u; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 8u); call_here(rt, ctx, G[3]); } G[4] = G[17]; call_here(rt, ctx, 0x08875524u); G[4] = G[2]; G[5] = 0u; call_here(rt, ctx, 0x0887BEF4u); G[4] = word(rt, G[17]); call_here(rt, ctx, 0x0886BFC0u); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D75298u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u); } G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); } } }
-// 0x089192D8 (a0 = the object, a1 = ?, a3 = a value for a1 of 0x089261BC; v0 = whatever the copy leaves): 0x089261BC(object, a1, a3) decides
-// whether 0x089277A4(word(object + 0x1E0), 3) or (..., 0xC) supplies the data; the 0x1D0 bytes at its +0x10 are copied to the object's +0x10 and
-// the four floats at object's +0x50 to +0x1E4.
-void func_089192D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = object;
-    const u32 choice = call_set(rt, ctx, 0x089261BCu, {object, ctx.gpr[5], ctx.gpr[7], ctx.gpr[7]});
-    const u32 source = call_set(rt, ctx, 0x089277A4u, {word(rt, object + 0x1E0u), choice != 0u ? 0x3u : 0xCu});
-    for (u32 offset = 0x10u; offset != 0x1E0u; offset += 0x10u) {
-        const u32 first = word(rt, source + offset), second = word(rt, source + offset + 0x4u);
-        const u32 third = word(rt, source + offset + 0x8u), fourth = word(rt, source + offset + 0xCu);
-        put(rt, object + offset, first);
-        put(rt, object + offset + 0x4u, second);
-        put(rt, object + offset + 0x8u, third);
-        put(rt, object + offset + 0xCu, fourth);
-    }
-    const u32 floats = object + 0x50u, copy = object + 0x1E4u;
-    ctx.gpr[2] = floats;
-    put_float(rt, copy, float_at(rt, floats));
-    put_float(rt, copy + 0x4u, float_at(rt, floats + 0x4u));
-    put_float(rt, copy + 0x8u, float_at(rt, floats + 0x8u));
-    put_float(rt, copy + 0xCu, float_at(rt, floats + 0xCu));
-}
 // Scans a two-byte-wide table from the first pointer to the second: two presence queries (0x35 and 0x38) seed
 // a bit set (+8 when the second is present), then each entry whose low byte is 6 or 0xB answers another query
 // (0x36 sets +2, 0x39 sets +4) and the scan advances two bytes, reloading the end pointer after each query.
@@ -243,38 +218,6 @@ void func_08B16CC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     copy_record(frame.at(0x40u), frame.at(0u));
     copy_record(frame.at(0u), destination + 0xA8u);
 }
-void func_08B2F468(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[16] = object;
-    store8(object + 0x6u, 1u);
-    put(rt, object + 0x12A8u, 0xFFFFFFFFu);
-    put(rt, object + 0xCu, 0xFFFFFFFFu);
-    put(rt, object + 0xA0u, 0u);
-    put(rt, object + 0xA4u, 0u);
-    put(rt, object + 0xA8u, 0u);
-    put(rt, object + 0xACu, 0u);
-    put(rt, object + 0x12B0u, 0u);
-    put(rt, object + 0x12B4u, 0u);
-    store8(object + 0x5u, 0u);
-    store8(object + 0x7u, 0u);
-    store8(object + 0x8u, 0u);
-    put(rt, object + 0x10u, 0u);
-    put(rt, object + 0x8F8u, 0u);
-    call_set(rt, ctx, 0x08B36018u, {object + 0x1Cu, 0u, 0x80u});
-    call_set(rt, ctx, 0x08B36018u, {object + 0xB0u, 0u, 0x848u});
-    call_set(rt, ctx, 0x08B36018u, {object + 0x928u, 0u, 0x980u});
-    call_set(rt, ctx, 0x08B36018u, {object + 0x12B8u, 0u, 0x8300u});
-    call_set(rt, ctx, 0x08B36018u, {object + 0x95B8u, 0u, 0x80u});
-    call_set(rt, ctx, 0x08B2F44Cu, {object});
-    const u32 tail = object + 0x10000u;
-    ctx.gpr[3] = 0u;
-    ctx.gpr[2] = 0u;
-    store8(tail - 0x69B8u, 0u);
-    put(rt, tail - 0x69C0u, 0u);
-    put(rt, tail - 0x69BCu, 0u);
-}
 // Wipes and initialises a large object: a byte flag at +6 and one at +5/+7/+8 cleared, -1 into the +0xC and
 // +0x12A8 sentinels, eight words zeroed, six regions inside the object cleared through the block-fill
 // helper, its own constructor-helper called, and a last 3-field group at +0x9640 cleared off a +0x10000 base.
@@ -320,14 +263,12 @@ void func_08C20910(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT236(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_236::name, gt::ReturnKind::kind)
 // HOT236(0x08879CB8u, func_08879CB8, Word);  // no comparable synthetic case yet
-HOT236(0x089192D8u, func_089192D8, Word);
 HOT236(0x08938B0Cu, func_08938B0C, Word);
 // HOT236(0x08997A4Cu, func_08997A4C, Word);  // no comparable synthetic case yet
 // HOT236(0x08A4FB80u, func_08A4FB80, Word);  // no comparable synthetic case yet
 // HOT236(0x08AB4168u, func_08AB4168, Word);  // no comparable synthetic case yet
 HOT236(0x08AE2F08u, func_08AE2F08, Word);
 HOT236(0x08B16CC4u, func_08B16CC4, Word);
-HOT236(0x08B2F468u, func_08B2F468, Word);
 HOT236(0x08B496C0u, func_08B496C0, Word);
 // HOT236(0x08BECA44u, func_08BECA44, Word);  // no comparable synthetic case yet
 // HOT236(0x08BEDF34u, func_08BEDF34, Word);  // no comparable synthetic case yet

@@ -46,6 +46,7 @@ float float_call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
 }
 
 // ---- 0x08AF3870 ----
+
 // (a0 = output object, a1 = the node/camera object, a2 = a vertex count, a3 = the vertex array, t0 = a transform matrix):
 // fits the counted vertices into four passes. Each pass builds a view matrix (0x08B509EC) from the floating box the previous
 // pass shrank, projects every vertex through it (0x08B4ACE0) keeping the two extreme (x/-z, y/-z) vertices, turns those
@@ -252,7 +253,6 @@ void func_08AF3870(Runtime &rt, AllegrexContext &ctx) {
     build_view(self + 0x60u);
     call(rt, ctx, 0x08B4E734u, {self + 0x20u, frame.at(0xF0u)});
 }
-
 
 } // namespace
 } // namespace big_08AF3870

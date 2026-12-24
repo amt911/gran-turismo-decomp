@@ -77,24 +77,6 @@ void func_08B4B3F4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, out + 0x28u, one - xx - yy);
 }
 
-// Clamps two floats to [c1, c2], scales by c3 and calls 0x08AE22E8 with the truncated values.
-void func_08AE24B0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, frame.at(0x0u), ctx.gpr[31]);
-    const float highest = float_at(rt, 0x08CB6114u);
-    const float lowest = float_at(rt, 0x08CB6118u);
-    const float scale = float_at(rt, 0x08CB611Cu);
-    // A NaN fails the first comparison, so it becomes the highest value.
-    const auto clamped = [&](float value) {
-        if (!(value < highest)) return highest;
-        return value < lowest ? lowest : value;
-    };
-    const float second = psp_mul(clamped(ctx.fpr[13]), scale);
-    const float first = psp_mul(clamped(ctx.fpr[12]), scale);
-    call(rt, ctx, 0x08AE22E8u, {ctx.gpr[4], static_cast<u32>(trunc_w_s(first)), static_cast<u32>(trunc_w_s(second))});
-    ctx.gpr[31] = word(rt, frame.at(0x0u));
-}
-
 // Thunk that tail-calls 0x08BAE598 with a0 - 4.
 void func_08BAE590(Runtime &rt, AllegrexContext &ctx) {
     static_cast<void>(rt);
@@ -108,5 +90,4 @@ void func_08BAE590(Runtime &rt, AllegrexContext &ctx) {
 
 SHAPE56(0x08C5A034u, func_08C5A034, Void);
 SHAPE56(0x08B4B3F4u, func_08B4B3F4, Void);
-SHAPE56(0x08AE24B0u, func_08AE24B0, Void);
 SHAPE56(0x08BAE590u, func_08BAE590, Void);

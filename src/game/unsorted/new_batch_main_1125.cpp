@@ -255,44 +255,6 @@ void func_08AA2D90(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// func_08AF639C: a float vector at a2 is copied to the stack and passed to two calls with the record at a0.
-void func_08AF639C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 vector = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = ctx.gpr[29];
-    const u32 answer = sp + 0xCu;
-    call(rt, ctx, 0x08AF56D8u, {answer, a3, t0, t1});
-    put(rt, sp, word(rt, vector));
-    put(rt, sp + 4u, word(rt, vector + 4u));
-    put(rt, sp + 8u, word(rt, vector + 8u));
-    call(rt, ctx, 0x08B4BAA8u, {self, sp});
-    call(rt, ctx, 0x08B4AA34u, {a1, a1, sp});
-    call(rt, ctx, 0x08B4B858u, {self, answer});
-}
-
-// func_08AFB51C: a base call on a0, the vtable at *a0, a zero at a0+0xD4, then a tail call with seven arguments.
-void func_08AFB51C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const u32 t2 = ctx.gpr[10];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08AFB4E8u, {self});
-        put(rt, self, 0x08CD78A0u);
-        put(rt, self + 0xD4u, 0u);
-    }
-    tail_call(ctx, 0x08AFAF44u, {self, a1, a2, a3, t0, t1, t2});
-}
-
 // The fill of a block from a global count: the count (word at 0x08D4069C) gives a stack block of 4 bytes per word, aligned to 16.
 // fill gets (block, a0, 0); the block's result is the one `after` gets as its second argument, with a1 last.
 void vla_fill(Runtime &rt, AllegrexContext &ctx, u32 fill) {
@@ -348,5 +310,3 @@ NEW1125(0x08C6FDE4u, func_08C6FDE4, Word);
 NEW1125(0x08A7DB1Cu, func_08A7DB1C, Word);
 NEW1125(0x08B4F798u, func_08B4F798, Float);
 NEW1125(0x08AA2D90u, func_08AA2D90, Word);
-NEW1125(0x08AF639Cu, func_08AF639C, Word);
-NEW1125(0x08AFB51Cu, func_08AFB51C, Word);

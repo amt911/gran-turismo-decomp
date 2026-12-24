@@ -8,6 +8,44 @@ namespace st_088BF82C {
 
 using namespace gt::game::structured;
 
+// Picks the entry of the list built by 0x088C50B8 for `self` (a0): the first whose float at +0x14 exceeds the scale sets the
+// selection at owner+0x11, then the entry at (count + selection - 1) mod count is applied to the owner record.
+void func_088BF82C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x40u);
+    const u32 list = frame.at(0u);
+    const u32 owner = word(rt, self + 0x24u);
+    call(rt, ctx, 0x088C50B8u, {list, word(rt, self + 0x1Cu), u8_at(rt, owner + 0x10u)});
+    const u32 first_field = word(rt, self + 0xCu);
+    const u32 second_field = word(rt, self + 0x10u);
+    const s32 count = s32_at(rt, list);
+    const float scale = float_at(rt, call(rt, ctx, 0x088DF13Cu, {first_field, second_field}));
+    put8(rt, owner + 0x11u, static_cast<u32>(count));
+    if (count > 0) {
+        for (s32 index = 0; index != count; ++index) {
+            const u32 candidate = call(rt, ctx, 0x088C50C4u, {list, static_cast<u32>(index)});
+            if (scale < float_at(rt, candidate + 0x14u)) {
+                put8(rt, owner + 0x11u, static_cast<u32>(index));
+                break;
+            }
+        }
+    }
+    s32 position = signed_of(static_cast<u32>(count) + u8_at(rt, owner + 0x11u) - 1u);
+    while (position >= count) position = signed_of(static_cast<u32>(position) - static_cast<u32>(count));
+    const u32 entry = call(rt, ctx, 0x088C52A0u, {list, static_cast<u32>(position)});
+    const u32 item = call(rt, ctx, 0x088C50C4u, {list, entry});
+    const u32 kind = u8_at(rt, item);
+    put8(rt, owner + 0x13u, kind);
+    if (kind == 0u) {
+        const u32 holder = word(rt, self + 4u);
+        put_float(rt, owner + 0x1Cu, float_at(rt, holder + 0x1360u));
+        give(ctx, holder);
+    } else {
+        put_float(rt, owner + 0x1Cu, call_float(rt, ctx, 0x088BDEE0u, {self, entry}));
+    }
+    call(rt, ctx, 0x088BE160u, {self});
+}
+
 // For the argument pair (a0, a1) == (1, 0xFFFF): counts a call in the 64-bit counter at 0x08D75F48 and, on the first one, fills
 // the record at 0x08D75F5C under the guard byte at 0x08D75F50 and tail-calls 0x08B77B1C with 0x088C3548.
 void func_088C35F0(Runtime &rt, AllegrexContext &ctx) {
@@ -301,6 +339,7 @@ void func_088CFC48(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088BF82C
 } // namespace gt::game
 
+GT_DECOMP(0x088BF82Cu, gt::game::st_088BF82C::func_088BF82C, gt::ReturnKind::Word);
 GT_DECOMP(0x088C35F0u, gt::game::st_088BF82C::func_088C35F0, gt::ReturnKind::Word);
 GT_DECOMP(0x088C5834u, gt::game::st_088BF82C::func_088C5834, gt::ReturnKind::Float);
 GT_DECOMP(0x088C93C4u, gt::game::st_088BF82C::func_088C93C4, gt::ReturnKind::Word);

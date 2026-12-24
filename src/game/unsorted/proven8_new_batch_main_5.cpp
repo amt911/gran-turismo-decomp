@@ -49,81 +49,21 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same for a callee with float arguments ($f12-); v0, v1 and f0 are the callee's afterwards.
-u32 call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments, std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-u32 byte_reversed(u32 value) { return __builtin_bswap32(value); }
 
 // --- 0x08824AD0..0x08824E38 and 0x08A3D8F0: the member getter through a checked temporary ---------------------------
 
-// a0 = nothing of the caller's: `prepare` fills a temporary at sp (its word at +0 must be non-null, `name` is the
-// assert-shaped call that reports it otherwise), the member at +0x14 of that object is taken, the temporary is
-// destroyed and the member goes to the real call. v0 = that call's result.
-void member_through_temporary(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u32 target) { GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, prepare, {sp});
-    const u32 guard = word(rt, sp);
-    if (guard == 0u) call(rt, ctx, 0x08A5BB7Cu, {name});
-    const u32 member = word(rt, guard + 0x14u);
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-    ctx.gpr[2] = call_guest(rt, ctx, target, {member});
-}
-
 
 // --- the "build on the stack, copy into the caller's slot" family ---------------------------------------------------
-
-// a0 = the caller's hidden return slot. `prepare` fills sp + 4 from a null start, 0x08A85B1C(sp, that) builds the
-// result at sp, the slot takes a copy of it (0x08A5BAD8) unless it already is this frame, and the temporary is
-// destroyed. v0 = the destroy's result.
-void temporary_into_slot(Runtime &rt, AllegrexContext &ctx, u32 prepare) { GuestFrame frame(ctx, 0x20u);
-    const u32 slot = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp + 4u, 0u);
-    call(rt, ctx, prepare, {sp + 4u});
-    call(rt, ctx, 0x08A85B1Cu, {sp, word(rt, sp + 4u)});
-    if (slot != sp) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
 
 
 // a0 = the caller's hidden return slot: 0x08AC32A4 takes a0 itself (the slot), 0x08AC3324 turns its answer into the
 // value that 0x08A97A6C puts in the temporary on the stack; the slot copies it unless it is this frame, and the
 // temporary is destroyed.
 
-// a0 = the caller's hidden return slot: `getter` answers for the object at 0x08D69170, the answer goes through
-// 0x08A97A6C into a temporary on the stack, the slot copies it unless it is this frame, and the temporary is
-// destroyed.
-void getter_into_slot(Runtime &rt, AllegrexContext &ctx, u32 getter) { GuestFrame frame(ctx, 0x20u);
-    const u32 slot = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 value = call(rt, ctx, getter, {0x08D69170u});
-    call(rt, ctx, 0x08A97A6Cu, {sp, value});
-    if (slot != sp) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 
 // 0x08A2B650 (a0 = the caller's hidden return slot): the object state test inverted (`xori 1`) and reduced to
 // "not zero" (`sltiu 1`), which 0x08A97A6C puts in the temporary; the slot copies it unless it is this frame, and the
 // temporary is destroyed.
-
-// a0 = a temporary to fill, its word at +0 must be non-null (`name` reports it): 0x08843404 (0x08854678) unwraps it
-// into an inner object, the real call takes that, and the temporary is destroyed at the end.
-void unwrapped_call(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u32 unwrap, u32 target) { GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, prepare, {sp});
-    const u32 object = word(rt, sp);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {name});
-    const u32 inner = call(rt, ctx, unwrap, {object});
-    call(rt, ctx, target, {inner});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
 
 
 // 0x089897D0: a temporary on the stack (0x089896CC fills it), its word must be non-null (0x08CA39F0 names it), the
@@ -149,43 +89,11 @@ void store_virtual_at_14(Runtime &rt, AllegrexContext &ctx, u32 name, u32 offset
 
 void func_08B89EFC(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08C98D34u, 0u, 0x4Cu, Store::Word); }
 
-// 0x08AB6F7C / 0x08AB7054 (a0 = this, a1 = a holder): the holder's word at +0xC must be non-null (0x08CB4250 names it)
-// and goes to the real call as its second argument, with this as the first. v0 = this.
-void member_two_argument_call(Runtime &rt, AllegrexContext &ctx, u32 name, u32 target) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 member = word(rt, ctx.gpr[5] + 0xCu);
-    if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {name});
-    call(rt, ctx, target, {self, member});
-    ctx.gpr[2] = self;
-}
-
 
 // --- the release / copy loops --------------------------------------------------------------------------------------
 
 // 0x08C2F9A4 (a0 = the head of a circular list whose last node points back at the head): every node but the head is
 // released (0x08A5BC54(node, 0xC, 4)); the next node is read before the call, so a released node is never read again.
-
-// The word-pair copy of 0x08BA7EE4 / 0x08BA8114 / 0x08BA8164 / 0x08BC099C (a0 = first pair, a1 = one past the last,
-// a2 = the target pair): each 8-byte pair is copied and the word at +4 of the source pair, when not null, has its
-// count at +4 raised by one (`ll`/`sc`, single-threaded here). A null target advances without writing, and the null
-// test is made again for every pair. v0 = the target after the last pair.
-void copy_counted_pairs(Runtime &rt, AllegrexContext &ctx) {
-    const u32 last = ctx.gpr[5];
-    u32 source = ctx.gpr[4];
-    u32 target = ctx.gpr[6];
-    while (source != last) {
-        if (target != 0u) {
-            put(rt, target, word(rt, source));
-            const u32 counted = word(rt, source + 4u);
-            put(rt, target + 4u, counted);
-            if (counted != 0u) put(rt, counted + 4u, word(rt, counted + 4u) + 1u);
-        }
-        source += 8u;
-        target += 8u;
-    }
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = target;
-}
 
 
 // 0x08C50744 (a0 = first slot, a1 = one past the last): every 0x10-byte slot whose first word is not null has that
@@ -199,16 +107,6 @@ void copy_counted_pairs(Runtime &rt, AllegrexContext &ctx) {
 // and the next node is its word at +0x54 (read before the call).
 
 // --- the two-step destructors (vtable word, member calls, a tail call into the base) --------------------------------
-
-// a0 = this: the vtable goes at +0 (its first store sits in the call's delay slot), `slot` of it is destroyed by
-// 0x08A5B930 when its word is not null, then the work goes on in a tail call.
-void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 slot, u32 tail) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, vtable);
-    const u32 member = word(rt, self + slot);
-    if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
-    tail_call(ctx, tail, {self});
-}
 
 
 // 0x08A612C0 (a0 = this): the vtable at +0, 0x08C1F510(this + 0x18), 0x08A5B9EC(this + 0x14), 0x08A780B0(this), then
@@ -309,6 +207,11 @@ void func_08C6F4DC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 // 0x08B2235C (a0 = object, a1 = another object): under 0x08B344E0 / 0x08B3457C on the lock at +4, the words at
 // +0x2C of a0 and +0x34 of a1 go through 0x08B1FCD4.
 
+// 0x08B729C4 (a0 = a table of slots, a1 = a signed index, a2 = a value): with the index below 0x133 and the kind byte
+// of the table at 0x08D72BB4 equal to 4, the slot at a0[index] takes the value and v0 = 4; anything else goes to
+// 0x08B77B04 and v0 is its result.
+
+
 // 0x08B31A64 (a0 = object): with the state test 0x08B319FC(a0) equal to 3, the word at +0x18 is used as it is when it
 // is not null, else filled by 0x08B318E4(0x2C00); the answer is `slt $a0, $zero, $v0` (signed: above zero), and 1 when
 // the state is not 3. v0 = a0 = the answer.
@@ -327,25 +230,6 @@ void func_08B31A64(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
     ctx.gpr[4] = answer;
     ctx.gpr[2] = answer;
 }
-
-// 0x08B729C4 (a0 = a table of slots, a1 = a signed index, a2 = a value): with the index below 0x133 and the kind byte
-// of the table at 0x08D72BB4 equal to 4, the slot at a0[index] takes the value and v0 = 4; anything else goes to
-// 0x08B77B04 and v0 is its result.
-
-// 0x08C6B8AC, 0x08C6C51C, 0x08C6D258, 0x08C6E03C (a0 = the this of the call, a1 and a2 = two 8-byte pairs): both pairs
-// are copied onto the stack and the call gets them as its second and third argument.
-void pairs_to_call(Runtime &rt, AllegrexContext &ctx, u32 target) { GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp + 0x10u, word(rt, first));
-    put(rt, sp + 0x14u, word(rt, first + 4u));
-    put(rt, sp + 8u, word(rt, second));
-    put(rt, sp + 0xCu, word(rt, second + 4u));
-    ctx.gpr[2] = call_guest(rt, ctx, target, {self, sp + 0x10u, sp + 8u});
-}
-
 
 // 0x08C751C8 (a0 = a buffer holder, a1 = the position, a2 = the end): the distance of the position from the buffer
 // start (the word at +0) moves the tail in 0x08C74B68(holder, offset, end - position, 0), the word before the start
@@ -378,18 +262,6 @@ void func_08C751C8(Runtime &rt, AllegrexContext &ctx) { close_off_tail(rt, ctx, 
 
 // 0x08A6AD7C (a0 = object, a1 = an argument): the virtual at +0x11C of *a0 (a0 = the object) first, then
 // 0x08B855E0(this + 0x1C, a1) and the two words +0x18 = 1 and +0x14 = 0. v0 = v1 = 1.
-
-// 0x08A704C8 / 0x08A71F1C: a temporary on the stack (0x08A70338 / 0x08A71E70 fills it) whose word must be non-null
-// (0x08CB0928 / 0x08CB0A94 names it) takes the virtual at +0x10C / +0x120 of its vtable, then the temporary is
-// destroyed. v0 = the destroy's result.
-void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u32 slot) { GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, prepare, {sp});
-    const u32 object = word(rt, sp);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {name});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + slot), {object});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
 
 
 // 0x08AC7820 (a0 = this): the vtable-free init 0x08AC76E8(this, 0.0f), 0x08AC77B0(this), the words at +0 and +4

@@ -56,13 +56,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offs
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
 u32 load8u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void store8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void store16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// A byte copy, as the original's block copies leave it: `count` bytes from source to destination.
-void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 offset = 0u; offset != count; ++offset) store8(rt, destination + offset, load8u(rt, source + offset));
-}
 
 // ---------------------------------------------------------------------------------------------------
 // 0x088D2098 (a0 = destination record, a1 = source record): a partial copy of a 0x314-byte packed record. The
@@ -72,127 +65,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
 // +0x24C..+0x303 are never written. v0 is the source end (+0x1F5): the last block load leaves it there.
 
 // ---------------------------------------------------------------------------------------------------
-// 0x08C4D7D4 (descriptor = a0, unused = a1, low = a2, high = a3): a type-dispatched store. The word at descriptor
-// +0 is a type id and +4 the destination pointer; twelve lazily built ids (each getter takes no argument) are tried
-// in turn and, on a match with a non-null destination, (low, high) is converted with that type's helper and stored:
-// a float, a word pair, a byte, a byte, a halfword, a halfword, a word, a word, a word pair, a word pair, or a bool
-// (twice). v0 = 1 when something was stored, else 0.
-void func_08C4D7D4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 descriptor = ctx.gpr[4];
-    const u32 low = ctx.gpr[6];
-    const u32 high = ctx.gpr[7];
-    const auto destination = [&] { return word(rt, descriptor + 4u); };
-    // The id is read before the getter runs: the original's `lw s0, 0(s1)` sits in the call's delay slot.
-    const auto matches = [&](u32 getter) {
-        const u32 id = word(rt, descriptor);
-        return id == call(rt, ctx, getter);
-    };
-    if (matches(0x08B9DDB0u)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            put_float(rt, target, call_keep(rt, ctx, 0x08B71EC8u, {low, high}).f0);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08C4D18Cu)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            put(rt, target, low);
-            put(rt, target + 4u, high);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08BC473Cu)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            store8(rt, target, call(rt, ctx, 0x08B71DC8u, {low, high}));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08BC48B4u)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            store8(rt, target, call(rt, ctx, 0x08B6F110u, {low, high}));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08BC45C4u)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            store16(rt, target, call(rt, ctx, 0x08B71DC8u, {low, high}));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08BC444Cu)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            store16(rt, target, call(rt, ctx, 0x08B6F110u, {low, high}));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08BC42D4u)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            put(rt, target, call(rt, ctx, 0x08B71DC8u, {low, high}));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08B9E8D4u)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            put(rt, target, call(rt, ctx, 0x08B6F110u, {low, high}));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08BC415Cu)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            const GuestResult converted = call_keep(rt, ctx, 0x08B6F300u, {low, high});
-            put(rt, target, converted.v0);
-            put(rt, target + 4u, converted.v1);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08BC3FE4u)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            const GuestResult converted = call_keep(rt, ctx, 0x08B6F1B8u, {low, high});
-            put(rt, target, converted.v0);
-            put(rt, target + 4u, converted.v1);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    // The two bool ids share the conversion and the store; the first falls through when its destination is null.
-    if (matches(0x08B9CEBCu)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            store8(rt, target, call(rt, ctx, 0x08B71A08u, {low, high, 0u, 0u}) != 0u ? 1u : 0u);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (matches(0x08BC4A2Cu)) {
-        const u32 target = destination();
-        if (target != 0u) {
-            store8(rt, target, call(rt, ctx, 0x08B71A08u, {low, high, 0u, 0u}) != 0u ? 1u : 0u);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // ---------------------------------------------------------------------------------------------------
 // 0x08925D10 (a0 = scene object): refresh its state from its record. The record's index is word(+4) + word(+0xC) *
 // 0x268 (a zero index returns at once) and 0x0892BB10 turns an index into the record. The record's word +0x28 and
@@ -209,16 +81,6 @@ void func_08C4D7D4(Runtime &rt, AllegrexContext &ctx) {
 // with (out, state, source, c, t0, character, 0), or — for "%E<c>" / "%O<c>" — with the character behind the
 // letter in t1 and the letter in t2. v0 = the state word, v1 = the state byte.
 constexpr u32 kConversionCache = 0x11Du;  // the table object's 256-byte cache, per source byte
-
-s32 convert_character(Runtime &rt, AllegrexContext &ctx, u32 table, u32 raw) {
-    const u32 slot = table + (raw & 0xFFu);
-    const s32 cached = static_cast<std::int8_t>(rt.memory().load8(slot + kConversionCache));
-    if (cached != 0) return cached;
-    const s32 converted =
-        static_cast<std::int8_t>(call_virtual(rt, ctx, table, 0x20u, {table, raw, 0u}).v0);
-    if (converted != 0) store8(rt, slot + kConversionCache, static_cast<u32>(converted));
-    return converted;
-}
 
 
 // ---------------------------------------------------------------------------------------------------
@@ -292,19 +154,6 @@ void func_08B472AC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Shared pointers of the standard library: the reference count sits at control+8 (the original's ll/sc loops), and
-// a released count of one runs the object's virtual 0xC with the control block as a0. Wide strings use their own
-// empty cell (0x08D75298 / 0x08D74FD0) and _M_destroy (0x08B93554 / 0x08B8542C).
-void count_up(Runtime &rt, u32 address) { put(rt, address, word(rt, address) + 1u); }
-u32 count_down(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    return old;
-}
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 control) {
-    if (control == 0u) return;
-    if (count_down(rt, control + 8u) == 1u) (void)call_virtual(rt, ctx, control, 0x0Cu, {control});
-}
 void release_wide_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 empty_cell, u32 flag_slot, u32 destroy) {
     if (data - 0xCu == empty_cell) return;
     const u32 references = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
@@ -556,5 +405,4 @@ void func_088414AC(Runtime &rt, AllegrexContext &ctx) {
 NEW994(0x088414ACu, func_088414AC, Word);
 NEW994(0x08883010u, func_08883010, Word);
 NEW994(0x08B472ACu, func_08B472AC, Word);
-NEW994(0x08C4D7D4u, func_08C4D7D4, Word);
 NEW994(0x08C6FA80u, func_08C6FA80, Word);

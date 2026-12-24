@@ -988,25 +988,6 @@ void func_08B57EDC(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[3] = 0u;
 }
 
-// Answers 6 for the same owner; otherwise the inner object's vtable slot 0x20.
-void func_08B62804(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 kind = ctx.gpr[6];
-    const u32 other = ctx.gpr[7];
-    const u32 wanted = ctx.gpr[8];
-    if (wanted == kind) {
-        const u32 theirs = word(rt, other + 0x4u);
-        ctx.gpr[2] = 6u;
-        if (word(rt, self + 0x4u) == theirs) return;
-    }
-    const u32 inner = word(rt, self + 0x8u);
-    const u32 table = word(rt, inner);
-    const u32 method = word(rt, table + 0x20u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    gt::tail_call(ctx, method, {inner, ctx.gpr[5], kind, other, wanted, self});
-}
-
 // Thunk (this - 0xC): sets the three vtable pointers.
 void func_08BBD588(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4] - 0xCu;
@@ -2383,7 +2364,6 @@ SHAPE9(0x08B14F2Cu, func_08B14F2C, Word);
 SHAPE9(0x08B219F0u, func_08B219F0, Word);
 SHAPE9(0x08B32394u, func_08B32394, Word);
 SHAPE9(0x08B57EDCu, func_08B57EDC, Word);
-SHAPE9(0x08B62804u, func_08B62804, Word);
 SHAPE9(0x08BBD588u, func_08BBD588, Word);
 SHAPE9(0x08BBD5C0u, func_08BBD5C0, Word);
 SHAPE9(0x08804FA0u, func_08804FA0, Word);

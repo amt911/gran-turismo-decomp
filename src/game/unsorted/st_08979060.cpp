@@ -115,33 +115,30 @@ void func_0897999C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// When the flag at a0 + 0x198 is set, calls virtual +0xCC of each non-null pointer of the four at +0x19C with two
-// temporary holders, after filling one of them from the object's view.
-void func_08979C60(Runtime &rt, AllegrexContext &ctx) {
+// Resets the object a0: clears its flags and holders, updates its view, copies the pair at +0x74 to +0x7C, empties the
+// list at +0x18 under the lock at +0x20, and ends in 0x08A5BC6C.
+void func_08979A6C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 enabled = u8_at(rt, self + 0x198u);
-    give(ctx, enabled);
-    if (enabled == 0u) return;
-    const u32 view_slot = frame.at(0u), converted = frame.at(4u), name = frame.at(8u), value = frame.at(0xCu);
-    call(rt, ctx, 0x08A76AACu, {name, 0x08CF6ED8u});
-    call(rt, ctx, 0x08A76AA0u, {value});
-    put(rt, view_slot, call(rt, ctx, 0x08977260u, {self}));
-    call(rt, ctx, 0x089AB244u, {converted, view_slot});
-    const u32 contents = word(rt, converted);
-    if (value != converted) call(rt, ctx, guest::holder_reset, {value, contents});
-    call(rt, ctx, guest::holder_destroy, {converted});
-    u32 slot = self + 0x19Cu;
-    for (u32 i = 0u; i != 4u; ++i, slot += 4u) {
-        const u32 object = word(rt, slot);
-        give(ctx, object);
-        if (object == 0u) continue;
-        const u32 table = word(rt, object);
-        give(ctx, table);
-        call(rt, ctx, word(rt, table + 0xCCu), {object, name, 1u, value});
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 list = self + 0x18u, lock = self + 0x20u;
+        put(rt, self + 0x1ACu, 0u);
+        put8(rt, self + 0x198u, 0u);
+        call(rt, ctx, 0x0897999Cu, {self});
+        call(rt, ctx, 0x0897851Cu, {self});
+        const u32 view = call(rt, ctx, 0x08977260u, {self});
+        call_virtual(rt, ctx, view, 0x198u, {view});
+        const u32 first = word(rt, self + 0x74u), second = word(rt, self + 0x78u);
+        put(rt, self + 0x7Cu, first);
+        put(rt, self + 0x80u, second);
+        give(ctx, first);
+        call(rt, ctx, guest::heap_lock, {lock, second});
+        call(rt, ctx, 0x08BEDD64u, {list});
+        put(rt, self + 0x18u, list);
+        put(rt, list + 4u, list);
+        call(rt, ctx, guest::heap_unlock, {lock});
     }
-    call(rt, ctx, guest::holder_destroy, {value});
-    call(rt, ctx, guest::holder_destroy, {name});
+    tail_call(ctx, 0x08A5BC6Cu, {});
 }
 
 // Constructor from a 3x3 float matrix a1: base 0x08A76ACC, vtable 0x08CB8E48, then copies the matrix to +0x14, column by column.
@@ -261,7 +258,7 @@ GT_DECOMP(0x0897930Cu, gt::game::st_08979060::func_0897930C, gt::ReturnKind::Wor
 GT_DECOMP(0x08979410u, gt::game::st_08979060::func_08979410, gt::ReturnKind::Word);
 GT_DECOMP(0x08979910u, gt::game::st_08979060::func_08979910, gt::ReturnKind::Word);
 GT_DECOMP(0x0897999Cu, gt::game::st_08979060::func_0897999C, gt::ReturnKind::Word);
-GT_DECOMP(0x08979C60u, gt::game::st_08979060::func_08979C60, gt::ReturnKind::Word);
+GT_DECOMP(0x08979A6Cu, gt::game::st_08979060::func_08979A6C, gt::ReturnKind::Word);
 GT_DECOMP(0x0897D76Cu, gt::game::st_08979060::func_0897D76C, gt::ReturnKind::Word);
 GT_DECOMP(0x0897E0ACu, gt::game::st_08979060::func_0897E0AC, gt::ReturnKind::Word);
 GT_DECOMP(0x0897E404u, gt::game::st_08979060::func_0897E404, gt::ReturnKind::Word);

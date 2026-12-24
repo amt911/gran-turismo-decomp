@@ -254,77 +254,6 @@ void func_089377C4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x0892FDA0 ----
-void func_0892FDA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    const u32 kind = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    GuestFrame frame(ctx, 0xB0u);
-    const GuestResult pair = call_full(rt, ctx, 0x0892F95Cu, {source, kind, third});
-    const u32 low = pair.v0;
-    const u32 high = pair.v1;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    if ((low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) || kind >= 0x20u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    ctx.gpr[3] = 0x08C8B1DCu;
-    // Fills the record at sp + 0; false leaves v0 = -1.
-    const auto fill = [&]() {
-        const u32 manager = call(rt, ctx, 0x089363FCu, {});
-        if (call(rt, ctx, 0x08936584u, {manager, 0u, low, high, frame.at(0u)}) != 0u) return true;
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return false;
-    };
-    const auto half = [&](u32 offset) {
-        if (fill()) ctx.gpr[2] = rt.memory().load16(frame.at(offset));
-    };
-    switch (kind) {
-    case 3u:
-    case 10u:
-        half(0xCu);
-        break;
-    case 11u:
-        half(0x20u);
-        break;
-    case 13u:
-    case 14u:
-        if (fill()) ctx.gpr[2] = word(rt, frame.at(0u));
-        break;
-    case 1u:
-    case 2u:
-    case 4u:
-    case 5u:
-    case 21u:
-    case 22u:
-    case 23u:
-    case 24u:
-        half(0u);
-        break;
-    case 25u:
-        half(0x38u);
-        break;
-    case 8u:
-    case 27u:
-        half(2u);
-        break;
-    case 15u:
-    case 16u:
-    case 17u:
-    case 18u:
-    case 19u:
-    case 20u:
-    case 28u:
-        half(4u);
-        break;
-    case 31u:
-        ctx.gpr[2] = 0x7530u;
-        break;
-    default:
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        break;
-    }
-}
-
 // ---- 0x08990D6C ----
 s32 trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, clamped; NaN -> 0x7FFFFFFF
     if (value < -2147483648.0f) return INT32_MIN;
@@ -627,7 +556,6 @@ void func_089C9F24(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08906A44u, gt::game::walls_e4::start_task, gt::ReturnKind::Word);
 GT_DECOMP(0x0890703Cu, gt::game::walls_e4::start_task, gt::ReturnKind::Word);
 GT_DECOMP(0x089377C4u, gt::game::walls_e4::func_089377C4, gt::ReturnKind::Word);
-GT_DECOMP(0x0892FDA0u, gt::game::walls_e4::func_0892FDA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08990D6Cu, gt::game::walls_e4::func_08990D6C, gt::ReturnKind::Word);
 GT_DECOMP(0x089ABDCCu, gt::game::walls_e4::func_089ABDCC, gt::ReturnKind::Word);
 GT_DECOMP(0x089B14F0u, gt::game::walls_e4::func_089B14F0, gt::ReturnKind::Word);

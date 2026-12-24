@@ -133,69 +133,13 @@ void func_0880BDC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B2E314(3, -6) and 0x08B2E134 feed 0x08B2E7DC(record + 8, record, size), and its result is stored to the global
 // 0x08D4744C and handed to 0x08B2E214 (the store happens before that call). v0 = the last call's result.
 
-// 0x08B0C6B8 (a0 = a name, a1 = a value): the name is looked up (0x08B0C43C); with an object found, its second virtual
-// (vtable +0x80) finishes the work with (object, name, value) as a tail call, otherwise v0 = -1.
-void func_08B0C6B8(psprecomp::Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    u32 function = 0u;
-    u32 found = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = value;
-        found = call(rt, ctx, 0x08B0C43Cu, {self});
-        if (found == 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        function = word(rt, word(rt, found) + 0x80u);
-    }
-    tail_call(ctx, function, {found, self, value});
-}
-
 // 0x08B5A270 (a0 = a table, a1 = a value): the table's slot number comes from 0x08B5A018(a0); unless it is 0xFF the record
 // is prepared (0x08B59B38(table, table + 0x202, 2, slot)) and the word at table + slot * 16 + 8 is the answer. v0 = 0 for
 // slot 0xFF.
 
-// 0x08C3D0C8 (a0 = object, a1 = first, a2 = second): 0x08B79BAC(first, second, word(object + 4) - second) fills the tail
-// and the object's length word shrinks by the 4-byte rounded span (second - first). v0 = first.
-void func_08C3D0C8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = first;
-    ctx.gpr[16] = second;
-    call(rt, ctx, 0x08B79BACu, {first, second, word(rt, self + 4u) - second});
-    const u32 span = (second - first) & ~3u;
-    put(rt, self + 4u, word(rt, self + 4u) - span);
-    ctx.gpr[2] = first;
-}
-
 // 0x08C52288 (a0 = a circular list's head): every node's member at +0x14 is released (0x08B61FC0) when present and the node
 // itself is freed (0x08B35254), walking the ring until the next node is the head again. v0 ends as the last free's result
 // (or the head's first word when the ring is empty).
-
-// 0x08C76340 (a0 = object, a1 = first, a2 = second, a3 = a helper object): the helper is asked for the base word of the
-// object (0x08B35F60) and the work finishes in a tail call with (object, first - word(object), second - first, helper, the
-// helper's answer).
-void func_08C76340(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 helper = ctx.gpr[7];
-    const u32 base = word(rt, self);
-    ctx.gpr[19] = second - first;
-    ctx.gpr[18] = helper;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = first - base;
-    const u32 answer = call(rt, ctx, 0x08B35F60u, {helper, first, second, helper});
-    tail_call(ctx, 0x08C75FF8u, {self, first - base, second - first, helper, answer});
-}
 
 // 0x0885E430 (a0 = an object): four getters are chained (0x08916474, 0x08916194, 0x088C7F64, 0x088C78B4), the object's word
 // at +0x5AC is flipped to 1 (0x088D7214) and back to 0 (0x088DAFBC), and the member at word(word(object) + 0x3F50) + 0x7C
@@ -287,48 +231,6 @@ void func_08A563E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // looked up (0x08A60BF4) and, unless it is `self`, released (0x08A5BAD8(self, its word)); the temporary is released
 // (0x08A5B9EC(sp)). v0 = that last release's result.
 
-// 0x08AC0290 (a0 unused, a1 = holder): 0x08B0C880(holder) fails with v0 < 0; otherwise the table at word(holder + 8) has
-// its callback at +0x130 run with its context at +0x134 (or -1 without one), the holder is released (0x08B0C71C) and v0 is
-// the answer.
-void func_08AC0290(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 holder = ctx.gpr[5];
-    const u32 table = word(rt, holder + 8u);
-    ctx.gpr[17] = holder;
-    ctx.gpr[18] = table;
-    const u32 first = call(rt, ctx, 0x08B0C880u, {holder});
-    ctx.gpr[16] = first;
-    u32 result = first;
-    if (static_cast<s32>(first) >= 0) {
-        const u32 callback = word(rt, table + 0x130u);
-        result = 0xFFFFFFFFu;
-        if (callback != 0u) result = call_indirect(rt, ctx, callback, {word(rt, table + 0x134u)});
-        call(rt, ctx, 0x08B0C71Cu, {holder});
-    }
-    ctx.gpr[2] = result;
-}
-
-// 0x08AC03E0 (a0 = this, a1 = first, a2 = second, a3 = flag in its byte): with the flag the pair goes to 0x08B1554C(object,
-// first, second, flag), without it a two-word record {first, second} goes to 0x08B0C650(object, record), object being the word
-// at word(this + 8) + 0x54; the answer is kept at +0x1C and v0 = 1 when it is 0 or positive, else 0.
-void func_08AC03E0(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    ctx.gpr[16] = self;
-    const u32 object = word(rt, word(rt, self + 8u) + 0x54u);
-    if (flag != 0u) {
-        put(rt, self + 0x1Cu, call(rt, ctx, 0x08B1554Cu, {object, first, second, flag}));
-    } else {
-        put(rt, frame.at(0u), first);
-        put(rt, frame.at(4u), second);
-        put(rt, self + 0x1Cu, call(rt, ctx, 0x08B0C650u, {object, frame.at(0u)}));
-    }
-    ctx.gpr[2] = static_cast<s32>(word(rt, self + 0x1Cu)) >= 0 ? 1u : 0u;
-}
-
 // 0x08AEEE50 (a0 = this, a1 = a count, a2 = a value): 0x08AEEEF4(this, count, value) sets the scene, then the seven-argument
 // 0x08AEED10(this, 1, count, value, 0, 0, 0) and 0x08AEEFD4(this, 1) finish. v0 = the last call's result.
 
@@ -338,28 +240,6 @@ void func_08AC03E0(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // 0x08AF4294 (a0 = an object, a1 = holder): the holder's object (word at +4, else the word at +8) runs its virtual at
 // vtable + 8 with (self, object); without one, a record is built (0x08B4E648(sp)) and applied (0x08B4E734(self, record)).
 // v0 = self.
-
-// 0x08B0C650 (a0 = a name, a1 = a value): 0x08B0C43C(name) looks the object up; found, its third virtual (vtable + 0x84)
-// runs with (object, name, value, 1) as a tail call; otherwise v0 = -1.
-void func_08B0C650(psprecomp::Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    u32 found = 0u;
-    u32 function = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = value;
-        found = call(rt, ctx, 0x08B0C43Cu, {self});
-        if (found == 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        function = word(rt, word(rt, found) + 0x84u);
-    }
-    tail_call(ctx, function, {found, self, value, 1u});
-}
 
 // 0x08B174D4: the table 0x08D6112C is prepared (0x08B1728C) and the two globals 0x08D62B40 and 0x08D62B3C are released
 // (0x08B1B99C) and cleared when present. v0 ends as the last value loaded (0) or as the second release's result.
@@ -374,21 +254,6 @@ void func_08B0C650(psprecomp::Runtime &rt, AllegrexContext &ctx) {
 // 0x08B6594C (a0 = an answer, a1 = an object, a2 = a value): the member at object + 0x6C is set up (0x08B5C450(a0, member)),
 // takes the value (0x08B5D1E0(member, value)), the object is flagged (0x08B6534C(object, 1)). v0 = a0.
 
-
-// 0x08B85860 (a0 = this, a1 = holder): the holder's object (its word) must exist (0x08C97BA4); its virtual at vtable +0x5C
-// fills a record on the stack with (sp, object), the member at this + 0x14 takes it (0x08A6A23C) and the record is released
-// (0x08A69D68). v0 = that last release's result.
-void func_08B85860(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 member = ctx.gpr[4] + 0x14u;
-    ctx.gpr[17] = member;
-    const u32 object = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C97BA4u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x5Cu), {frame.at(0u), object});
-    call(rt, ctx, 0x08A6A23Cu, {member, frame.at(0u)});
-    call(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-}
 
 // --- functions that pass a five-byte record to one of two variants of a call ------------------------------------
 
@@ -405,47 +270,6 @@ void func_08B85860(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // 0x08890C5C (a0 = this): 0x08890AC0(this) and 0x0888F548(this) run, the word at answer + 4 (byte-reversed) selects: when it
 // is zero the word at answer + 8 (reversed) plus word(this) is the value, otherwise the word at answer + 8; the result comes
 // back byte-reversed again, in v0.
-
-// 0x088DC718 (a0 = this): 0x088E4AA8(word(this + 0x640)) decides: the halfword at word(this + 0x130) + 0x10 goes to its
-// +0xA, or its +0xA is cleared; then word(this + 0x640), when present, takes (0xB, 1, 0) as a tail call (0x088E4360).
-void func_088DC718(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    if (call(rt, ctx, 0x088E4AA8u, {word(rt, self + 0x640u)}) != 0u) {
-        const u32 object = word(rt, self + 0x130u);
-        rt.memory().store16(object + 0xAu, rt.memory().load16(object + 0x10u));
-    } else {
-        rt.memory().store16(word(rt, self + 0x130u) + 0xAu, 0u);
-    }
-    const u32 object = word(rt, self + 0x640u);
-    if (object == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    tail_call(ctx, 0x088E4360u, {object, 0xBu, 1u, 0u});
-}
-
-// 0x088E0B78 and 0x088E0BE4 (a0 = this, a1 = a value, a2 passed on): when the words at +0x5D0 and +0x5D4 are not both set,
-// the member at +0x5E8 is locked and released (0x08B344E0, 0x08B3457C) and the value re-read; then the word at +0x5D4 takes
-// the value through 0x088F9E38 (0x088E0B78) or 0x088F9C80 (0x088E0BE4) as a tail call.
-void func_088E0BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 member = self + 0x5E8u;
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = member;
-    ctx.gpr[16] = self;
-    u32 target = word(rt, self + 0x5D4u);
-    if (word(rt, self + 0x5D0u) == 0u || target == 0u) {
-        call(rt, ctx, 0x08B344E0u, {member});
-        call(rt, ctx, 0x08B3457Cu, {member});
-        target = word(rt, self + 0x5D4u);
-    }
-    tail_call(ctx, 0x088F9C80u, {target, value, ctx.gpr[6]});
-}
 
 // 0x088E66C0 (a0 = this): the object word(this) has its member at +0xEC locked (0x08B344E0), its virtual at vtable +0x50 runs
 // with -1 and a found entry gets the byte +7 set to 1, the member is released (0x08B3457C) and 0x088E511C(this) answers.
@@ -501,16 +325,9 @@ void func_08AA5E24(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14::name, gt::ReturnKind::kind)
-NEW14(0x08B0C6B8u, func_08B0C6B8, Word);
-NEW14(0x08C3D0C8u, func_08C3D0C8, Word);
-NEW14(0x08C76340u, func_08C76340, Word);
 NEW14(0x088EF470u, func_088EF470, Word);
 NEW14(0x089DA768u, func_089DA768, Float);
 NEW14(0x08A563E8u, func_08A563E8, Word);
-NEW14(0x08AC0290u, func_08AC0290, Word);
-NEW14(0x08AC03E0u, func_08AC03E0, Word);
-NEW14(0x08B0C650u, func_08B0C650, Word);
-NEW14(0x08B85860u, func_08B85860, Word);
 NEW14(0x08C4130Cu, func_08C4130C, Word);
 NEW14(0x08C41374u, func_08C41374, Word);
 NEW14(0x08C415A4u, func_08C415A4, Word);
@@ -520,6 +337,4 @@ NEW14(0x08C41934u, func_08C41934, Word);
 NEW14(0x08C41A04u, func_08C41A04, Word);
 NEW14(0x0880A048u, func_0880A048, Word);
 NEW14(0x0880BDC8u, func_0880BDC8, Word);
-NEW14(0x088DC718u, func_088DC718, Word);
-NEW14(0x088E0BE4u, func_088E0BE4, Word);
 NEW14(0x08AA5E24u, func_08AA5E24, Word);

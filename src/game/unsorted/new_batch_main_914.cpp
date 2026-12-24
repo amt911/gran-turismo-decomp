@@ -330,40 +330,6 @@ void func_0892D520(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x08A50AC0 ----
-// a0 = the state, a1 = a sub-object, a2 = a key. 0x08A50634(sub, key) writes two words into this frame (+0 and +4);
-// when either differs from the state's +0x84 / +0x88 they are cached there through 0x08B544B0(0x08CF6930, 0x08C8E8D0,
-// word, word). Then 0x08A50328(sub, key)'s answer is compared with the state's +0x8C: a new answer is stored and
-// announced through 0x08B54694(new, 0x08CF6930) and 0x08B55B90(). v0 = the old +0x8C when it matches, else 0x08B55B90's.
-void func_08A50AC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = ctx.gpr[4];
-    const u32 sub = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = frame.at(0u);
-    ctx.gpr[16] = state;  // s0
-    ctx.gpr[17] = sub;    // s1
-    ctx.gpr[18] = key;    // s2
-    call(rt, ctx, 0x08A50634u, {sub, key, sp, sp + 4u});
-    const u32 first = word(rt, sp);
-    const u32 second = word(rt, sp + 4u);
-    if (word(rt, state + 0x84u) != first || word(rt, state + 0x88u) != second) {
-        put(rt, state + 0x84u, first);
-        put(rt, state + 0x88u, second);
-        call(rt, ctx, 0x08B544B0u, {0x08CF6930u, 0x08C8E8D0u, first, second});
-    }
-    const u32 current = call(rt, ctx, 0x08A50328u, {sub, key});
-    if (current != word(rt, state + 0x8Cu)) {
-        put(rt, state + 0x8Cu, current);
-        call(rt, ctx, 0x08B54694u, {current, 0x08CF6930u});
-        call(rt, ctx, 0x08B55B90u, {});
-        return;
-    }
-    ctx.gpr[2] = word(rt, state + 0x8Cu);
-}
-
 // ---- 0x08A79354 ----
 // ---- 0x08A7D418 ----
 // a0 = the owner (returned in v0), a1 = the source object. A 0x2C-byte block gets vtable 0x08CD1F30, 0x08A76AA0 at
@@ -398,4 +364,3 @@ NEW914(0x089EF980u, func_089EF980, Word);
 NEW914(0x08C1CE44u, func_08C1CE44, Word);
 NEW914(0x08C3E628u, func_08C3E628, Word);
 NEW914(0x0892D520u, func_0892D520, Word);
-NEW914(0x08A50AC0u, func_08A50AC0, Word);

@@ -198,6 +198,22 @@ void scaled_value(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, Load
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
 
+// 0x08AC87E4: tears the global state down: stores 0 at 0x08CFFF99, releases 0x08CFFF9C, clears it, spins on
+// 0x08CFFF98 through func_08B2EFDC while it is zero, then runs the shutdown calls and tail-calls the last one with
+// 0x08CFFF58.
+
+// 0x08B3209C(destination, record): copies the record's 0x14 bytes around a func_08B7C830 call into the frame, stores
+// them into destination + 8 through func_08C7AEE0 and answers 1 when its result is non-negative (0x3A99-style
+// `srl v0, v0, 31; xori v0, v0, 1`).
+
+// 0x08C32210(hole, input, holder): func_08C31850 builds at frame +8 (a0 = the incoming a1, a1 = that address); the
+// float there then either wraps the temporary at frame +4 (holder's word 0, assigned to the holder) or is taken by
+// func_08B8C5AC and the holder's object's +0xF4 virtual runs with the frame; the frame object is destroyed.
+
+// 0x08C5B9A4(a0-a3, t0-t3): the byte a1 (sign-extended from a3) is stored through func_08C5942C and the tail after it
+// is copied with func_08B79A88. s1 = t0 - t2, or word(t3) when t0 is 0; s0 = t1; the new cursor (t1 + the bytes
+// written) goes back through t3 and v0 is the copy's answer (the insert's when t0 is 0).
+
 // Written out apart from scaled_value: s0 (the object), s1 (the target) and f20 (the number) stay in their registers
 // across the calls, saved in the frame and reloaded from it as the original does.
 void func_08A9661C(Runtime &rt, AllegrexContext &ctx) {
@@ -231,22 +247,6 @@ void func_08A9661C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[16] = word(rt, ctx.gpr[29] + 0x10u);
     ctx.fpr[20] = float_at(rt, ctx.gpr[29] + 0x20u);
 }
-
-// 0x08AC87E4: tears the global state down: stores 0 at 0x08CFFF99, releases 0x08CFFF9C, clears it, spins on
-// 0x08CFFF98 through func_08B2EFDC while it is zero, then runs the shutdown calls and tail-calls the last one with
-// 0x08CFFF58.
-
-// 0x08B3209C(destination, record): copies the record's 0x14 bytes around a func_08B7C830 call into the frame, stores
-// them into destination + 8 through func_08C7AEE0 and answers 1 when its result is non-negative (0x3A99-style
-// `srl v0, v0, 31; xori v0, v0, 1`).
-
-// 0x08C32210(hole, input, holder): func_08C31850 builds at frame +8 (a0 = the incoming a1, a1 = that address); the
-// float there then either wraps the temporary at frame +4 (holder's word 0, assigned to the holder) or is taken by
-// func_08B8C5AC and the holder's object's +0xF4 virtual runs with the frame; the frame object is destroyed.
-
-// 0x08C5B9A4(a0-a3, t0-t3): the byte a1 (sign-extended from a3) is stored through func_08C5942C and the tail after it
-// is copied with func_08B79A88. s1 = t0 - t2, or word(t3) when t0 is 0; s0 = t1; the new cursor (t1 + the bytes
-// written) goes back through t3 and v0 is the copy's answer (the insert's when t0 is 0).
 
 // 0x088288DC / 0x0882897C / 0x08828A1C(target, a1, guard): func_088248E4 builds the temporary at frame +4
 // (message 0x08C99B4C); its word's +0x14 is the handle and the temporary is destroyed right away; a positive guard

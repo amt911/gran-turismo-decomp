@@ -751,6 +751,7 @@ void func_08AFE0C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = word(rt, frame.at(0x1Cu)) != 0u ? 1u : 0u;
 }
+
 // func_08998838(self): func_08A02218(self); the object self->+0x154 (when set) is released (func_08A5B930) and cleared with
 // self->+0x130; func_08A76AA0(slot) / func_08A69B3C(name, 0x08CA4408) / func_08A7BFD0(self, slot, name) fill a frame value
 // and self->+0x130 takes the one func_08A01338 makes from it, its flag word +0xE0 getting bit 0x02000000. The two vector

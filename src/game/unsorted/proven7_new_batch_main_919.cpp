@@ -36,11 +36,6 @@ inline u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_
     return ctx.gpr[2];
 }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-// Allegrex `seb` / `wsbw`: the low byte, sign-extended to 32 bits.
-inline u32 sext8(u32 value) {
-    const u32 byte = value & 0xFFu;
-    return (byte & 0x80u) != 0u ? (byte | 0xFFFFFF00u) : byte;
-}
 // s0 is callee-saved and compared: bodies that use it set it like the original and the caller's value comes back.
 class SavedS0 {
 public:
@@ -66,55 +61,6 @@ void tagged_object_tail(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, 
 }
 
 // --- one call on this, then this itself as the result of the next call ------------------------------------------------
-
-// 0x08C0C3C4 / 0x08C31850 / 0x08C319D8 / 0x08C32AD4 / 0x08C33F1C: func_N(a0) runs under a 0x10 frame with s0 = a0, then
-// v0 = s0 (this body's own argument, still in s0 after the call).
-void call_then_self(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, target, {self});
-    }
-    ctx.gpr[2] = self;
-}
-// 0x08A5176C / 0x08B1B99C: func_N(this) runs, then the work goes on in a tail call with this as a0.
-void call_then_tail_self(Runtime &rt, AllegrexContext &ctx, u32 first, u32 tail) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, first, {self});
-    }
-    tail_call(ctx, tail, {self});
-}
-// 0x08B114A4: func_N(a0) runs with s0 = a1, then a1 (the second argument) goes to the tail call as a0.
-void call_then_tail_second(Runtime &rt, AllegrexContext &ctx, u32 first, u32 tail) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        call(rt, ctx, first, {self});
-    }
-    tail_call(ctx, tail, {second});
-}
-// 0x08A72600 / 0x08A98290: func_08A5D444(a0, a1) runs with s0 = a1, then the answer goes to the tail call as a1 and a1 to it as a0.
-void swap_into_tail(Runtime &rt, AllegrexContext &ctx, u32 tail) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    u32 answer;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        answer = call(rt, ctx, 0x08A5D444u, {first, second});
-    }
-    tail_call(ctx, tail, {second, answer});
-}
 
 // --- the bodies -----------------------------------------------------------------------------------------------------------
 
@@ -171,6 +117,10 @@ void func_08ACCD34(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B114A4: func_08B11434(a0) runs with s0 = a1, then func_08B10A40(a1) takes over.
 
+// 0x08B1B99C: func_08B2E224(this) then func_08B2E28C(this), both with this in a0.
+
+// 0x08B31960: v0 = 1 when func_08C7B1F8(a0) answered exactly 1 (`xori v0, v0, 1` then `sltiu v0, v0, 1`).
+
 // 0x08B120E0: func_08C7B200(this) runs under a 0x10 frame with s0 = this, then func_08B2EE2C(this + 0x4D8) takes over.
 void func_08B120E0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -182,10 +132,6 @@ void func_08B120E0(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B2EE2Cu, {self + 0x4D8u});
 }
-
-// 0x08B1B99C: func_08B2E224(this) then func_08B2E28C(this), both with this in a0.
-
-// 0x08B31960: v0 = 1 when func_08C7B1F8(a0) answered exactly 1 (`xori v0, v0, 1` then `sltiu v0, v0, 1`).
 
 // 0x08B322A0: func_08C7ADF0(a0) runs under a 0x10 frame, then the byte 0x08D6916C is cleared (`sb zero` in the return's delay).
 void func_08B322A0(Runtime &rt, AllegrexContext &ctx) {

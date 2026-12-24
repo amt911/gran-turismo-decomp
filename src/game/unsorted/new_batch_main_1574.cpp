@@ -218,25 +218,6 @@ void func_088D6DC0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x088DA288 (a0 = object): s0 = the word at +0xA8, s1 = the word at +0xAC; both zero gives 0. Otherwise answer = 0x088D9C70(object);
-// the result is 1 when s1 < v1 (v1 as the call left it), or s1 == v1 and s0 < answer; else 0.
-void func_088DA288(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 low = word(rt, self + 0xA8u);
-    const u32 high = word(rt, self + 0xACu);
-    ctx.gpr[3] = 0u;
-    u32 result = 0u;
-    if ((low | high) != 0u) {
-        const gt::GuestResult answer = call_guest(rt, ctx, 0x088D9C70u, {self}, {});  // 64-bit, in v1:v0
-        ctx.gpr[4] = answer.v0;
-        const bool take = high < answer.v1 || (high == answer.v1 && low < answer.v0);
-        result = take ? 1u : 0u;
-    }
-    ctx.gpr[3] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x0892FA50 (a0, a1): first = 0x0892F8A4(a0, a1); 0 gives 0; not 1 gives 1; else g = 0x0892F95C(a0, a1, 0); g != -1 gives g, -1 gives 0.
 void func_0892FA50(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -332,7 +313,6 @@ NEWM(0x08B21E00u, func_08B21E00, Word);
 NEWM(0x08B82F2Cu, func_08B82F2C, Word);
 NEWM(0x088913B8u, func_088913B8, Word);
 NEWM(0x088D6DC0u, func_088D6DC0, Word);
-NEWM(0x088DA288u, func_088DA288, Word);
 NEWM(0x0892FA50u, func_0892FA50, Word);
 NEWM(0x0892FC20u, func_0892FC20, Word);
 NEWM(0x08931D04u, func_08931D04, Word);

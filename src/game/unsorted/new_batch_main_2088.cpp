@@ -24,7 +24,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-void store8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void store16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 constexpr u32 kOneFloat = 0x3F800000u;  // 1.0f bit pattern
@@ -92,6 +91,10 @@ void func_089DE688(Runtime &rt, AllegrexContext &ctx) {
 // list nodes at +0x188 and +0x184, drops the reference at +0x6C (and, at zero, its slots 0x8 and 0xC), then points
 // the vtable at +0x50 and calls 0x08AF86DC. The reference drops are ll/sc in the original; no other thread runs here.
 
+// 0x088E939C: constructor-shaped. Writes the field defaults of a 0x2E8-byte object, calls 0x088D0578 on its +0x200
+// sub-object, takes a 0x3C block and wraps it (0x08B62344, then 0x08B28D34 whose answer is stored at +0x2B0), sets
+// the constants, and clears three words at +0x2A4..+0x2AC. The answer is -1.
+
 // 0x08B82764: stores an eight-entry record (index 0..7, 0x40 bytes each, table at 0x08D73CD4). Index out of range,
 // or a failing check, answers a status word 0x8044000x; a success writes the record and answers 0.
 void func_08B82764(Runtime &rt, AllegrexContext &ctx) {
@@ -141,10 +144,6 @@ void func_08B82764(Runtime &rt, AllegrexContext &ctx) {
     put(rt, record + 0x14u, 0u);
     ctx.gpr[2] = 0u;
 }
-
-// 0x088E939C: constructor-shaped. Writes the field defaults of a 0x2E8-byte object, calls 0x088D0578 on its +0x200
-// sub-object, takes a 0x3C block and wraps it (0x08B62344, then 0x08B28D34 whose answer is stored at +0x2B0), sets
-// the constants, and clears three words at +0x2A4..+0x2AC. The answer is -1.
 
 } // namespace
 } // namespace new_batch_main_2088

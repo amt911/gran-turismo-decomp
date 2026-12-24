@@ -339,41 +339,6 @@ void func_08AE4568(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Builds the message {0xC, a1, table[a2], index or table[a3], scaled time of t0, t1} and sends it to all voices of the
-// group (t2 != 0) or to voice a0 alone. Modes a2 whose table entry is negative do nothing.
-void func_08AE4688(Runtime &rt, AllegrexContext &ctx) {
-    const u32 voice = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 mode = argument(ctx, 2);
-    const u32 index = argument(ctx, 3);
-    const u32 time = argument(ctx, 4);
-    const u32 field_14 = argument(ctx, 5);
-    const u32 to_group = argument(ctx, 6);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 table = 0x08CDFCC4u;
-    const s32 selected = s32_at(rt, table + mode * 4u);
-    if (selected < 0) {
-        give(ctx, mode == 0x18u ? 1u : 0u);
-        return;
-    }
-    const float weight = float_at(rt, 0x08CB612Cu);
-    u32 other = index;
-    if (mode == 0x10u || mode == 0x18u || mode == 0x20u || mode == 0x28u) other = word(rt, table + index * 4u);
-    const u32 message = frame.at(0u);
-    put(rt, message, 0xCu);
-    put(rt, message + 4u, value);
-    put(rt, message + 8u, static_cast<u32>(selected));
-    put(rt, message + 0xCu, other);
-    const u32 scaled = call(rt, ctx, 0x08AE4120u, {voice, time}, {weight});
-    put(rt, message + 0x10u, scaled);
-    put(rt, message + 0x14u, field_14);
-    if (to_group != 0u) {
-        call(rt, ctx, 0x08AE4568u, {voice, message});
-    } else {
-        call(rt, ctx, 0x08AE85E8u, {static_cast<u32>(s16_at(rt, voice + 0x1Au)), message});
-    }
-}
-
 } // namespace st_08AE1280
 } // namespace gt::game
 
@@ -388,4 +353,3 @@ GT_DECOMP(0x08AE2D38u, gt::game::st_08AE1280::func_08AE2D38, gt::ReturnKind::Wor
 GT_DECOMP(0x08AE39C4u, gt::game::st_08AE1280::func_08AE39C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE430Cu, gt::game::st_08AE1280::func_08AE430C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE4568u, gt::game::st_08AE1280::func_08AE4568, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE4688u, gt::game::st_08AE1280::func_08AE4688, gt::ReturnKind::Word);

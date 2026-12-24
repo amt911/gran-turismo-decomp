@@ -54,23 +54,6 @@ struct SavedS1 {
     ~SavedS1() { ctx.gpr[17] = value; }
 };
 
-// The singleton accessor: getter(holder) fills the holder at sp; object = word(holder), asserted against `message`
-// when null; `action` runs on object + offset (or, with `through_pointer`, on the word at object + offset); the
-// holder is destroyed. v0 / v1 / f0 are the destructor's.
-void held_object_call(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 message, u32 action, u32 offset,
-                      bool through_pointer) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 holder = frame.at(0u);
-    call_set(rt, ctx, getter, {holder});
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    ctx.gpr[4] = message;  // `lui/addiu a0, message`, before the branch
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    call_set(rt, ctx, action, {through_pointer ? word(rt, object + offset) : object + offset});
-    call_set(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
 // A walk over the global intrusive list whose head is the word at `head`: for every node the object at
 // node + object_offset has the virtual at `slot` of its vtable called with the object; the next node is the word at
 // node + next_offset. v0 starts as the head load's `lui` half (what the original returns when the list is empty) and
@@ -149,6 +132,15 @@ void func_08ABE044(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08D
 // 0x08B2D78C (a0 = a handle): 0x08C7A828(handle, 0x03416102, {1}, 4, 0, 0); a negative answer sets 0x08D68CF8 to 7
 // (v0 stays the answer).
 
+// 0x08B5A4FC: resets the graphics library's state block 0x08D6CE00 — 0x08C7AA38(state), 0x08C7AC28(state[0x30]),
+// 0x08B84B5C(state[0x24], 0, 0) — and clears the byte at 0x08D6E0F0 in the jr's delay slot. v0 is the last call's.
+
+// 0x08C00980 (a0 = a circular list's sentinel): releases every node (0x08A5BC54(node, 0xC, 4)) until the sentinel.
+
+// 0x08C2AB00: the same loop.
+
+// 0x08C2AB4C: the same loop.
+
 // 0x08B2D7D8: the same with the block holding 2.
 void func_08B2D7D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 handle = ctx.gpr[4];
@@ -168,15 +160,6 @@ void func_08B2D7D8(Runtime &rt, AllegrexContext &ctx) {
         put(rt, 0x08D68CF8u, 7u);
     }
 }
-
-// 0x08B5A4FC: resets the graphics library's state block 0x08D6CE00 — 0x08C7AA38(state), 0x08C7AC28(state[0x30]),
-// 0x08B84B5C(state[0x24], 0, 0) — and clears the byte at 0x08D6E0F0 in the jr's delay slot. v0 is the last call's.
-
-// 0x08C00980 (a0 = a circular list's sentinel): releases every node (0x08A5BC54(node, 0xC, 4)) until the sentinel.
-
-// 0x08C2AB00: the same loop.
-
-// 0x08C2AB4C: the same loop.
 
 // 0x08C2AB98: the same loop.
 void func_08C2AB98(Runtime &rt, AllegrexContext &ctx) { clear_circular_list(rt, ctx); }

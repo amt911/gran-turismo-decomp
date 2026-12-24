@@ -293,11 +293,6 @@ void func_08B5A330(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = count;
 }
 
-// 1 when a2 differs from t0, else 6.
-void func_08B62778(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[2] = (ctx.gpr[8] ^ ctx.gpr[6]) != 0u ? 0x1u : 0x6u;
-}
-
 // Whether the words at +4 of both objects are equal.
 void func_08B6278C(Runtime &rt, AllegrexContext &ctx) {
     const u32 left = word(rt, ctx.gpr[4] + 0x4u);
@@ -389,14 +384,6 @@ void func_08BBA540(Runtime &, AllegrexContext &ctx) {
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
 void func_08BBA538(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08BBA540u, {ctx.gpr[4] - 0x4u});
-}
-
-// Thunk for the base at -4: clears the byte at +0x14 and the word at +8.
-void func_08BBA564(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    rt.memory().store8(self + 0x14u, 0u);
-    put(rt, self + 0x8u, 0u);
-    ctx.gpr[4] = self;
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
@@ -729,7 +716,6 @@ SHAPE4(0x08B10638u, func_08B10638, DoubleWord);
 SHAPE4(0x08B10808u, func_08B10808, Word);
 SHAPE4(0x08B507E8u, func_08B507E8, Float);
 SHAPE4(0x08B5A330u, func_08B5A330, Word);
-SHAPE4(0x08B62778u, func_08B62778, Word);
 SHAPE4(0x08B6278Cu, func_08B6278C, Word);
 SHAPE4(0x08C73730u, func_08C73730, Word);
 SHAPE4(0x08C73744u, func_08C73744, Word);
@@ -744,7 +730,6 @@ SHAPE4(0x08B8D5C4u, func_08B8D5C4, Word);
 SHAPE4(0x08BB8EE0u, func_08BB8EE0, Word);
 SHAPE4(0x08BBA540u, func_08BBA540, Word);
 SHAPE4(0x08BBA538u, func_08BBA538, Word);
-SHAPE4(0x08BBA564u, func_08BBA564, Void);
 SHAPE4(0x08BBA55Cu, func_08BBA55C, Void);
 SHAPE4(0x08BBB694u, func_08BBB694, Word);
 SHAPE4(0x08BBC11Cu, func_08BBC11C, DoubleWord);

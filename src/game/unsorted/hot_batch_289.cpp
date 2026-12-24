@@ -16,7 +16,6 @@ namespace {
 
 using namespace gt::game::hot;
 
-void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
@@ -141,61 +140,6 @@ void func_08B395AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 void func_08C1C304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x30u), G[31]); put(rt, frame.at(0x2Cu), G[23]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[21] = G[6]; G[19] = G[4]; G[2] = word(rt, G[4] + 0xCu); G[18] = G[5]; bool all = false; if (G[2] == G[5]) { G[22] = G[4] + 4u; all = G[6] == G[22]; } if (all) { G[5] = word(rt, G[4] + 8u); call_here(rt, ctx, 0x08B87AB0u); put(rt, G[19] + 0x10u, G[22]); put(rt, G[19] + 0x14u, 0u); put(rt, G[19] + 0xCu, G[22]); put(rt, G[19] + 8u, 0u); } else { G[2] = 0x08D70000u; if (G[21] != G[5]) { G[23] = 0x08D74FD0u; G[20] = G[5]; G[22] = G[19] + 4u; do { G[4] = G[18]; call_here(rt, ctx, 0x08B5F100u); G[4] = G[20]; G[5] = G[22]; G[18] = G[2]; call_here(rt, ctx, 0x08B5F444u); G[4] = G[2] + 0x14u; G[16] = G[2]; call_here(rt, ctx, 0x08A5B9ECu); G[2] = word(rt, G[16] + 0x10u); G[5] = 0xFFFFFFFFu; G[20] = G[18]; G[17] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[17] != G[23]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[16]; G[5] = 0x18u; G[6] = 4u; call_here(rt, ctx, 0x08A5BC54u); G[2] = word(rt, G[19] + 0x14u); G[2] -= 1u; put(rt, G[19] + 0x14u, G[2]); } while (G[21] != G[18]); } } G[21] = word(rt, frame.at(0x24u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[23] = word(rt, frame.at(0x2Cu)); G[22] = word(rt, frame.at(0x28u)); G[20] = word(rt, frame.at(0x20u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } }
-// Flags the object in table slot (index-based) with 0x4000 in its word at +0xE0. Unless its float at +0x90 is <= 0 (or the
-// vtable call 0x1A4 returns 0), calls vtable 0x1A8 on the object at slot 0 and then 0x08A0F0CC on the three following
-// slots' objects, the last one as a tail call.
-void func_0880DC94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}});
-        ctx.gpr[2] = static_cast<s32>(index) < 0xA ? 1u : 0u;
-        if (static_cast<s32>(index) < 0xA) {
-            u32 lane = 0u;
-            u32 pivot = 0x2Eu;
-            if (static_cast<s32>(index) >= 0) {
-                lane = index * 3u;
-                pivot = index + 0x2Eu;
-            }
-            const u32 flagged = word(rt, table + (pivot << 2) + 0x24u);
-            u32 slot = ((lane + 5u) << 2) + table;
-            const u32 flags = word(rt, flagged + 0xE0u) | 0x4000u;
-            ctx.fpr[0] = 0.0f;
-            put(rt, flagged + 0xE0u, flags);
-            ctx.gpr[2] = flags;
-
-            const u32 first = word(rt, slot + 0x180u);
-            ctx.gpr[2] = first;
-            bool go = float_at(rt, first + 0x90u) <= 0.0f;
-            if (!go) {
-                const u32 vtable = word(rt, first);
-                ctx.gpr[3] = vtable;
-                go = call_indirect(rt, ctx, word(rt, vtable + 0x1A4u), {first}) != 0u;
-            }
-            if (go) {
-                for (u32 step = 6u;; ++step) {
-                    const u32 object = word(rt, slot + 0x180u);
-                    const u32 vtable = word(rt, object);
-                    ctx.gpr[3] = vtable;
-                    ctx.gpr[5] = 0u;
-                    call_indirect(rt, ctx, word(rt, vtable + 0x1A8u), {object, 0u});
-                    const u32 next = word(rt, slot + 0x180u);
-                    if (step == 8u) {
-                        ctx.gpr[4] = next;
-                        tail = true;
-                        break;
-                    }
-                    slot = ((lane + step) << 2) + table;
-                    call_set(rt, ctx, 0x08A0F0CCu, {next});
-                }
-            }
-        }
-    }
-    if (tail) jump(ctx, 0x08A0F0CCu);
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -208,4 +152,3 @@ void func_0880DC94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT289(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_289::name, gt::ReturnKind::kind)
 HOT289(0x08B395ACu, func_08B395AC, Word);
 // HOT289(0x08C1C304u, func_08C1C304, Word);  // no comparable synthetic case yet
-HOT289(0x0880DC94u, func_0880DC94, Word);

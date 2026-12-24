@@ -357,32 +357,6 @@ constexpr u32 kShutdownList = 0x08D773DCu;
 constexpr u32 kFinalizer = 0x08D68A28u;
 constexpr u32 kShutdownHigh = 0x08D70000u;  // the relocated `lui` left in v0
 
-void func_08B1A9E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    rt.memory().store8(kShutdownFlag, 1u);
-    (void)call_full(rt, ctx, 0x08B344E0u, {kShutdownLock});
-    const u32 walked = rt.memory().load8(kWalkedFlag);
-    rt.memory().store8(kWalkedFlag, 1u);
-    (void)call_full(rt, ctx, 0x08B3457Cu, {kShutdownLock});
-    ctx.gpr[2] = kShutdownHigh;
-    if (walked != 0u) return;
-    for (u32 node = word(rt, kShutdownList); node != 0u; node = word(rt, node)) {
-        const u32 entry = word(rt, node + 4u);
-        const u32 callback = word(rt, entry + 8u);
-        ctx.gpr[2] = entry + 8u;
-        ctx.gpr[3] = callback;
-        if (callback != 0u) {
-            const u32 argument = word(rt, entry + 0xCu);
-            ctx.gpr[4] = argument;
-            const GuestResult result = call_guest(rt, ctx, callback, {argument}, {});
-            ctx.gpr[3] = result.v1;
-        }
-    }
-    ctx.gpr[2] = kShutdownHigh;
-    const u32 finalizer = word(rt, kFinalizer);
-    if (finalizer != 0u) tail_call(ctx, finalizer, {});
-}
-
 // ------------------------------------------------------------------------------------------------------ 08B75204
 
 constexpr u32 kKindTable = 0x08D72BB4u;
@@ -550,6 +524,5 @@ void func_088D351C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088E2F80u, gt::game::walls_d2::func_088E2F80, gt::ReturnKind::Word);
 GT_DECOMP(0x088E379Cu, gt::game::walls_d2::func_088E379C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A76330u, gt::game::walls_d2::func_08A76330, gt::ReturnKind::Word);
-GT_DECOMP(0x08B1A9E4u, gt::game::walls_d2::func_08B1A9E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B75204u, gt::game::walls_d2::func_08B75204, gt::ReturnKind::Word);
 GT_DECOMP(0x088D351Cu, gt::game::walls_d2::func_088D351C, gt::ReturnKind::Word);

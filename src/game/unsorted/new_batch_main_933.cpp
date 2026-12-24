@@ -42,20 +42,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments);
 }
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back. f20-f31 are callee-saved too; the versions that touch them use SavedFpr.
 class SavedRegisters {
@@ -114,74 +100,9 @@ private:
 // 0x08A41414 (a0 passed on, a1 / a3 = two values): 0x08A40E90(&local, a3) and 0x08A40CF8(&object, a1) prepare a pair,
 // an empty object is reported (0x08A5BB7C(0x08CADBCC)), 0x08A413B0(object, &local) runs and both locals are released.
 
-// 0x08A56F08 (a0 = this, a1 = a holder, a2 = a value): the helper at *holder (reported when null through
-// 0x08A5BB7C(0x08CAF778)) answers through slot 0x5C into a stack word; 0x08A565C0(this, &word, value) then
-// 0x08A69D68(&word) release it.
-void func_08A56F08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = self;
-    const u32 helper = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = helper;
-    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF778u});
-    const u32 table = word(rt, helper);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x5Cu);
-    call_keep(rt, ctx, word(rt, table + 0x5Cu), {frame.at(0u), helper});
-    call_set(rt, ctx, 0x08A565C0u, {self, frame.at(0u), value});
-    call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-}
-
 // 0x08A5DF58 (a0 = out, a1 = a decided value, a2 = a holder): the helper at *holder (reported when null through
 // 0x08A5BB7C(0x08CB0080)) answers through slot 0x50, 0x08A5DEE8(&word, table) builds a stack word,
 // 0x08A76ABC(out, &word) copies it and 0x08A5B9EC(&word) releases it. v0 = out.
-
-// 0x08A78F54 (a0 = this, a1 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0E38))
-// answers through slot 0x40, 0x08A83160(&word, answer, table) builds a stack word, and unless this is the stack
-// itself 0x08A5BAD8(this, word) copies it; 0x08A5B9EC(&word) releases it.
-void func_08A78F54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 helper = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = helper;
-    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
-    const u32 table = word(rt, helper);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x40u);
-    const u32 answer = call_keep(rt, ctx, word(rt, table + 0x40u), {helper});
-    call_set(rt, ctx, 0x08A83160u, {frame.at(0u), other, answer, ctx.gpr[3]});  // a3 = v1 as the callee left it
-    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// 0x08A8B108 (a0 = out, a1 = a decided value, a2 = a holder): the helper at *holder (reported when null through
-// 0x08A5BB7C(0x08CB1BE8)) answers through slot 0x58 (called through a1), 0x08A8B098(&word, answer, table) builds a
-// stack word, 0x08A76ABC(out, &word) copies it and 0x08A5B9EC(&word) releases it. v0 = out.
-void func_08A8B108(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = out;
-    const u32 helper = word(rt, ctx.gpr[6]);
-    ctx.gpr[16] = helper;
-    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1BE8u});
-    const u32 table = word(rt, helper);
-    const u32 function = word(rt, table + 0x58u);
-    ctx.gpr[2] = table;
-    ctx.gpr[5] = function;  // `jalr a1`
-    const u32 answer = call_keep(rt, ctx, function, {helper});
-    call_set(rt, ctx, 0x08A8B098u, {frame.at(0u), other, answer, ctx.gpr[3]});  // a3 = v1 as the callee left it
-    call_set(rt, ctx, 0x08A76ABCu, {out, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = out;
-}
 
 // 0x08A9BED4 (a0 = this, a1 / a2 = two values): under the lock at this + 0x4C, the object at *(this + 0x38)
 // (reported when null through 0x08A5BB7C(0x08CB2570)) runs 0x08A7CBA8(object, a1, a2); v0 = the unlock's answer.
@@ -222,29 +143,6 @@ void func_08A8B108(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0, 0x08AB9B04 and
 // 0x08B1F178 finishes.
 
-// 0x08860500 (a0 = this, a1 / a2 / a3 = three values): marks *this[0x3FDB] = 1, runs 0x08860080(*this, a3 & 0xFF),
-// then 0x088D7DFC(*(*this + 0x5AC), a1, a2 & 0xFF, *this + 0x3E7C) and clears the mark (v1 = *this at the end).
-void func_08860500(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6] & 0xFFu;
-    const u32 third = ctx.gpr[7] & 0xFFu;  // `andi a1, a3, 0xFF` before the 0x08860080 call
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = first;
-    ctx.gpr[18] = second;
-    ctx.gpr[17] = self;
-    const u32 block = word(rt, self);
-    put8(rt, block + 0x3FDBu, 1u);
-    const u32 inner = word(rt, block + 0x5ACu);
-    ctx.gpr[16] = inner;
-    call_set(rt, ctx, 0x08860080u, {block, third});
-    call_set(rt, ctx, 0x088D7DFCu, {inner, first, second, word(rt, self) + 0x3E7Cu});
-    const u32 final_block = word(rt, self);  // `lw v1, 0(s1)` after the call
-    put8(rt, final_block + 0x3FDBu, 0u);
-    ctx.gpr[3] = final_block;
-}
-
 // 0x0887B060 (a0 = object): 0x08B9AB4C(&pair) and 0x08B9A958(object + 0x10, &pair), 0x08B8ED98(&other), then
 // 0x08B8FE44(pair[0], pair[1], sp) and a nonzero pair[0] is released (0x08B35254); 0x0896275C(object) runs and the
 // words at +0x30 / +0x2C are cleared.
@@ -260,27 +158,6 @@ void func_08860500(Runtime &rt, AllegrexContext &ctx) {
 // 0x08927A0C (a0 = this, a1 = a value): 0x08927120(this) answers an object whose slot 0x24 answers a number, which
 // 0x08B4E734(value, number) receives; f12 becomes pi / 2 and, when the byte at this + 0x2107 is set, 0x08B4F47C(value)
 // finishes. Otherwise v0 = that byte.
-
-// 0x08986058 (a0 = object): stores vtable 0x08CCE1A8, releases the string at +0x30 unless it is the shared empty
-// representation 0x08D74FD0 (0x08B60804(data - 4, -1); at zero or below also 0x08B8542C(data - 0xC, sp)), then
-// 0x089ECC78(object) and 0x08B64654(object).
-void func_08986058(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    const u32 data = word(rt, self + 0x30u);
-    const u32 count = data - 0xCu;
-    ctx.gpr[17] = count;
-    put(rt, self, 0x08CCE1A8u);
-    ctx.gpr[3] = 0x08CCE1A8u;  // the asm keeps the vtable in v1 (the store's source)
-    if (count != 0x08D74FD0u) {
-        const s32 remaining = static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-        if (remaining <= 0) call_set(rt, ctx, 0x08B8542Cu, {count, frame.at(0u)});
-    }
-    call_set(rt, ctx, 0x089ECC78u, {self});
-    call_set(rt, ctx, 0x08B64654u, {self});
-}
 
 // 0x08A4D308 (a0 = object): the member at +0x98, when set, runs 0x08B61FC0; the member at +0x78 is released
 // (0x08A5058C, and 0x08C1CC2C(member + 0x14, member[0x1C]) then 0x08B64654(member)), cleared, and 0x08B2EE2C(
@@ -300,13 +177,30 @@ void func_08986058(Runtime &rt, AllegrexContext &ctx) {
 // halvings goes to 0x08C3EEE0(begin, end, twice), which 0x08C3E9B0(begin, end, twice) finishes. An empty range
 // returns v0 = 0 at once.
 
+// 0x08A78F54 (a0 = this, a1 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0E38))
+// answers through slot 0x40, 0x08A83160(&word, answer, table) builds a stack word, and unless this is the stack
+// itself 0x08A5BAD8(this, word) copies it; 0x08A5B9EC(&word) releases it.
+void func_08A78F54(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 other = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[17] = self;
+    const u32 helper = word(rt, ctx.gpr[5]);
+    ctx.gpr[16] = helper;
+    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
+    const u32 table = word(rt, helper);
+    ctx.gpr[3] = table;
+    ctx.gpr[2] = word(rt, table + 0x40u);
+    const u32 answer = call_keep(rt, ctx, word(rt, table + 0x40u), {helper});
+    call_set(rt, ctx, 0x08A83160u, {frame.at(0u), other, answer, ctx.gpr[3]});  // a3 = v1 as the callee left it
+    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
 } // namespace
 } // namespace new_batch_main_933
 } // namespace gt::game
 
 #define NEW933(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_933::name, gt::ReturnKind::kind)
-NEW933(0x08A56F08u, func_08A56F08, Word);
 NEW933(0x08A78F54u, func_08A78F54, Word);
-NEW933(0x08A8B108u, func_08A8B108, Word);
-NEW933(0x08860500u, func_08860500, Word);
-NEW933(0x08986058u, func_08986058, Word);

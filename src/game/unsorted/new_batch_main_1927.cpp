@@ -64,80 +64,6 @@ inline void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
     if (count_down(rt, ctx, object + 8u)) call_slot(rt, ctx, object, 0xCu);
 }
 
-// func_08AB8DFC(blocks = a0, count = a1, floats = a2, stride = a3, out_abs = t0, out_ratio = t1): for each of the
-// `count` pointers walks `floats >> 3` groups of eight floats (stride a3 * 32 between groups) and accumulates the
-// square of their sum into that row's total; the running maximum of the row totals is f16. Per group it also folds the pair min/max chains into f13 (max) and f14 (min);
-// then out_abs = max(|f13|, |f14|) and out_ratio = sqrt(f16 / (float)(floats * 8)) (0 when that argument is negative).
-void func_08AB8DFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 blocks = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 floats = ctx.gpr[6];
-    const u32 stride = ctx.gpr[7] << 5;
-    const u32 out_abs = ctx.gpr[8];
-    const u32 out_ratio = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x10u);
-
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    float f16 = 0.0f;
-    if (count > 0) {
-        const s32 groups = static_cast<s32>(floats) >> 3;
-        u32 row = blocks;
-        s32 r = 0;
-        do {
-            float f15 = 0.0f;  // cleared for every row (delay slot 0x08AB8E40)
-            const u32 block = word(rt, row);
-            if (groups > 0) {
-                u32 at = block;
-                s32 g = 0;
-                do {
-                    const float x0 = float_at(rt, at + 0x00u);
-                    const float x1 = float_at(rt, at + 0x04u);
-                    const float x2 = float_at(rt, at + 0x08u);
-                    const float x3 = float_at(rt, at + 0x0Cu);
-                    const float x4 = float_at(rt, at + 0x10u);
-                    const float x5 = float_at(rt, at + 0x14u);
-                    const float x6 = float_at(rt, at + 0x18u);
-                    const float x7 = float_at(rt, at + 0x1Cu);
-
-                    const float f5 = (x0 < x1) ? x1 : x0;  // max(x0, x1)
-                    const float f6 = (x0 < x1) ? x0 : x1;  // min(x0, x1)
-                    float f4 = (x2 < x3) ? x2 : x3;        // min(x2, x3)
-                    const float f8 = (f6 < f4) ? f6 : f4;  // min(x0..x3)
-                    const float f7 = (f5 < f4) ? f4 : f5;  // max(x0..x3) with min(x2, x3)
-                    const float e6 = (x4 < x5) ? x5 : x4;  // max(x4, x5)
-                    float f5b = (x4 < x5) ? x4 : x5;       // min(x4, x5)
-                    f4 = (x6 < x7) ? x6 : x7;              // min(x6, x7)
-                    f5b = (f5b < f4) ? f5b : f4;           // min(min45, min67)
-                    f4 = (e6 < f4) ? f4 : e6;              // max(max45, min67)
-                    f14 = (f14 < f8) ? f14 : f8;           // min(f14, f8)
-                    f13 = (f13 < f7) ? f7 : f13;           // max(f13, f7)
-                    f14 = (f14 < f5b) ? f14 : f5b;         // min(f14, min45/67)
-                    f13 = (f13 < f4) ? f4 : f13;           // max(f13, max45/67)
-
-                    const float sum = ((x0 + x1) + (x2 + x3)) + ((x4 + x5) + (x6 + x7));
-                    f15 += sum * sum;
-                    at += stride;
-                    g += 1;
-                } while (g != groups);
-            }
-            if (f16 < f15) f16 = f15;
-            row += 4u;
-            r += 1;
-        } while (r != count);
-    }
-    const float a = std::fabs(f13);
-    const float b = std::fabs(f14);
-    const float maxabs = (a < b) ? b : a;
-    put_float(rt, out_abs, maxabs);
-
-    const s32 scaled = static_cast<s32>(floats << 3);
-    const float divisor = static_cast<float>(scaled);
-    const GuestResult root = call_full(rt, ctx, 0x08B49D7Cu, {}, {f16 / divisor});
-    ctx.fpr[0] = root.f0;
-    put_float(rt, out_ratio, root.f0);
-}
-
 // func_08B00484(self = a0, owner = a1, position = a2, orientation = a3, extra = t0, source = t1, flags_lo = t2,
 // flags_hi = t3, arg8 = stack +0x60, arg9 = stack +0x64, arg10 = stack +0x68): fills the object's transform,
 // flags (a half at +0xE2 from the masked bytes), the -1 halves, and the three sub-objects at +0x80 / +0x8C; the
@@ -570,7 +496,6 @@ void func_08C45068(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1927(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1927::name, gt::ReturnKind::kind)
-NEW1927(0x08AB8DFCu, func_08AB8DFC, Float);
 NEW1927(0x08876664u, func_08876664, Word);
 NEW1927(0x08B905CCu, func_08B905CC, Void);
 NEW1927(0x088A09DCu, func_088A09DC, Word);

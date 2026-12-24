@@ -27,64 +27,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Clamps a span of a counted buffer to what it holds and hands it on.
-void func_08B47B7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 length = rt.memory().load16(self + 0x0u);
-    const u32 data = self + 0x18u;
-    const u32 wanted = ctx.gpr[6];
-    const u32 start = wanted < length ? wanted : length;
-    u32 count = ctx.gpr[7];
-    if (length < start + count) count = length - start;
-    ctx.gpr[2] = length < start + ctx.gpr[7] ? 1u : 0u;
-    ctx.gpr[3] = start;
-    ctx.gpr[8] = wanted < length ? 1u : 0u;
-    ctx.gpr[9] = data;
-    gt::tail_call(ctx, 0x08B79A88u, {ctx.gpr[5], data + start, count, count});
-}
-
-// Calls the worker and negates its float result when the two indices have an odd sum.
-void func_08B503EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 parity = (ctx.gpr[5] + ctx.gpr[6]) & 0x1u;
-    ctx.gpr[2] = parity;
-    if (parity == 0u) {
-        gt::tail_call(ctx, 0x08B503ACu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult result = call_guest(rt, ctx, 0x08B503ACu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = -result.f0;
-}
-// func_08B503EC with other constants:
-void func_08B50660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 parity = (ctx.gpr[5] + ctx.gpr[6]) & 0x1u;
-    ctx.gpr[2] = parity;
-    if (parity == 0u) {
-        gt::tail_call(ctx, 0x08B504F4u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult result = call_guest(rt, ctx, 0x08B504F4u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = -result.f0;
-}
-void func_08B50900(Runtime &rt, AllegrexContext &ctx) {
-    const u32 parity = (ctx.gpr[5] + ctx.gpr[6]) & 0x1u;
-    ctx.gpr[2] = parity;
-    if (parity == 0u) {
-        gt::tail_call(ctx, 0x08B507FCu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult result = call_guest(rt, ctx, 0x08B507FCu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = -result.f0;
-}
-
 // Records an owner and a cleared word on the object the getter returns.
 void func_08B7AD14(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = ctx.gpr[4];
@@ -688,19 +630,6 @@ void func_08949A68(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, 0x08CDE088u, static_cast<float>(first) / 100.0f);
 }
 
-// Pops the top 16-byte entry of a stack into four out words.
-void func_08AF2B20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stack = word(rt, ctx.gpr[4]);
-    const u32 count = word(rt, stack + 0xA4u) - 1u;
-    put(rt, stack + 0xA4u, count);
-    const u32 entry = stack + (count << 4) + 0x60u;
-    put(rt, ctx.gpr[5], word(rt, entry + 0x4u));
-    put(rt, ctx.gpr[6], word(rt, entry + 0x8u));
-    put(rt, ctx.gpr[7], word(rt, entry + 0xCu));
-    ctx.gpr[2] = word(rt, entry + 0x10u);
-    put(rt, ctx.gpr[8], ctx.gpr[2]);
-}
-
 // Reverses the bytes of each word of an array.
 void func_08AFC784(Runtime &rt, AllegrexContext &ctx) {
     u32 at = ctx.gpr[4];
@@ -873,10 +802,6 @@ void func_08B4D204(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE38(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_38::name, gt::ReturnKind::kind)
 
-SHAPE38(0x08B47B7Cu, func_08B47B7C, Word);
-SHAPE38(0x08B503ECu, func_08B503EC, Float);
-SHAPE38(0x08B50660u, func_08B50660, Float);
-SHAPE38(0x08B50900u, func_08B50900, Float);
 SHAPE38(0x08B7AD14u, func_08B7AD14, Word);
 SHAPE38(0x08B83184u, func_08B83184, Word);
 SHAPE38(0x08BD2ACCu, func_08BD2ACC, Word);
@@ -924,7 +849,6 @@ SHAPE38(0x088F6C10u, func_088F6C10, Void);
 SHAPE38(0x088FDB58u, func_088FDB58, Float);
 SHAPE38(0x088FDD90u, func_088FDD90, Float);
 SHAPE38(0x08949A68u, func_08949A68, Void);
-SHAPE38(0x08AF2B20u, func_08AF2B20, Void);
 SHAPE38(0x08AFC784u, func_08AFC784, Void);
 SHAPE38(0x08B4A95Cu, func_08B4A95C, Void);
 SHAPE38(0x08B4E6BCu, func_08B4E6BC, Void);

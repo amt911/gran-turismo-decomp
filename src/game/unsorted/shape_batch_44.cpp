@@ -486,67 +486,6 @@ void func_08BB3490(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08D75F5Cu;
 }
 
-// The value of a tagged number as a double, or the default in (a2, a3).
-void func_08B1D5C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[4];
-    u32 low = ctx.gpr[6];
-    u32 high = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 slot = call(rt, ctx, 0x08B1DEB4u, {0x08D68A94u, key, low, high});
-    const u32 node = slot != 0u ? word(rt, slot) : 0u;
-    if (node != 0u) {
-        switch (word(rt, node)) {
-        case 0u:
-            low = call(rt, ctx, 0x08B71CE0u, {word(rt, node + 8u)});
-            high = ctx.gpr[3];
-            break;
-        case 1u: {
-            const u32 number = word(rt, node + 8u);
-            low = call(rt, ctx, 0x08B71CE0u, {number});
-            high = ctx.gpr[3];
-            if (static_cast<s32>(number) < 0) {
-                low = call(rt, ctx, 0x08B71328u, {low, high, 0u, 0x41F00000u});
-                high = ctx.gpr[3];
-            }
-            break;
-        }
-        case 2u:
-            low = call(rt, ctx, 0x08B6EE80u, {word(rt, node + 8u), word(rt, node + 0xCu)});
-            high = ctx.gpr[3];
-            break;
-        case 3u: {
-            const u32 value_low = word(rt, node + 8u);
-            const u32 value_high = word(rt, node + 0xCu);
-            if (static_cast<s32>(call(rt, ctx, 0x08B6EE4Cu, {value_low, value_high, 0u, 0u})) > 0) {
-                low = call(rt, ctx, 0x08B6EE80u, {value_low, value_high});
-                high = ctx.gpr[3];
-            } else {
-                // Unsigned: convert half of it (the low bit kept) and add it to itself.
-                const u32 carry = value_high << 31;
-                const u32 half_low = (value_low & 1u) | carry | (value_low >> 1);
-                const u32 half = call(rt, ctx, 0x08B6EE80u, {half_low, value_high >> 1, carry});
-                const u32 half_high = ctx.gpr[3];
-                low = call(rt, ctx, 0x08B71328u, {half, half_high, half, half_high});
-                high = ctx.gpr[3];
-            }
-            break;
-        }
-        case 4u:
-            low = call_float(rt, ctx, 0x08B70F28u, {float_at(rt, node + 8u)}).v0;
-            high = ctx.gpr[3];
-            break;
-        case 5u:
-            low = word(rt, node + 8u);
-            high = word(rt, node + 0xCu);
-            break;
-        default:
-            break;
-        }
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
 // Three coefficients computed in double precision from a ratio of two squares and three scale constants.
 void func_088F6878(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[4];
@@ -723,7 +662,6 @@ SHAPE44(0x08BA5C2Cu, func_08BA5C2C, Word);
 SHAPE44(0x08B3E30Cu, func_08B3E30C, Void);
 SHAPE44(0x08A4FDB0u, func_08A4FDB0, Word);
 SHAPE44(0x08BB3490u, func_08BB3490, Void);
-SHAPE44(0x08B1D5C0u, func_08B1D5C0, DoubleWord);
 SHAPE44(0x088F6878u, func_088F6878, Void);
 SHAPE44(0x08B4E468u, func_08B4E468, Void);
 SHAPE44(0x08B20480u, func_08B20480, Void);

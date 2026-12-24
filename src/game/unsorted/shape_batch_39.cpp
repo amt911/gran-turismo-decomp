@@ -535,28 +535,6 @@ void func_08C446A8(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08C446B0u, {ctx.gpr[4] - 0xD4u});
 }
 
-// Pops the last element if it equals the byte; otherwise tail-calls the virtual at +0x2C.
-void func_08C7309C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 end = word(rt, self + 8u);
-    const u32 begin = word(rt, self + 4u);
-    const s32 wanted = static_cast<std::int8_t>(ctx.gpr[5]);
-    const u32 byte = static_cast<u32>(wanted) & 0xFFu;
-    if (begin < end) {
-        ctx.gpr[8] = end - 1u;
-        if (static_cast<std::int8_t>(rt.memory().load8(end - 1u)) == wanted) {
-            put(rt, self + 8u, end - 1u);
-            ctx.gpr[2] = rt.memory().load8(end - 1u);
-            return;
-        }
-    }
-    const u32 table = word(rt, self);
-    const u32 method = word(rt, table + 0x2Cu);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    gt::tail_call(ctx, method, {self, byte, end, static_cast<u32>(wanted)});
-}
-
 // Commits the pending position, if the pending flag is set.
 void func_08C76DB0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -638,30 +616,6 @@ void func_08968F44(Runtime &rt, AllegrexContext &ctx) {
         put_float(rt, out + 8u, 1.0f);
     }
     ctx.gpr[2] = out;
-}
-
-// Walks `index` links from the list head (+0xC, next at +0x54) and tail-calls with the node found.
-void func_089B8EE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 index = static_cast<s32>(ctx.gpr[5]);
-    const u32 value = ctx.gpr[6];
-    u32 node = 0u;
-    u32 position = 0u;
-    if (index >= 0) {
-        node = word(rt, self + 0xCu);
-        if (node != 0u) {
-            if (index == 0) position = 0u;
-            else {
-                do {
-                    node = word(rt, node + 0x54u);
-                    ++position;
-                } while (node != 0u && position != static_cast<u32>(index));
-            }
-        }
-    }
-    ctx.gpr[2] = position;  // the walk's counter is what v0 holds when the tail call is made
-    ctx.gpr[3] = value;
-    gt::tail_call(ctx, 0x089B8C6Cu, {self, value, node});
 }
 
 // Allocates and constructs a 0x110-byte object with its callback.
@@ -1008,36 +962,6 @@ void func_08C7388C(Runtime &rt, AllegrexContext &ctx) {
         } while (done != last + 1u);
     }
     ctx.gpr[2] = result;
-}
-
-// Scales a matrix given as arrays of column pointers: dst[c][r * t1] = src[c][r * t0] * f12.
-void func_08AB8B10(Runtime &rt, AllegrexContext &ctx) {
-    u32 sources = ctx.gpr[4];
-    u32 targets = ctx.gpr[5];
-    const s32 columns = static_cast<s32>(ctx.gpr[6]);
-    const s32 rows = static_cast<s32>(ctx.gpr[7]);
-    const u32 source_step = ctx.gpr[8] << 2;
-    const u32 target_step = ctx.gpr[9] << 2;
-    const float scale = ctx.fpr[12];
-    if (columns <= 0) return;
-    s32 column = 0;
-    do {
-        u32 source = word(rt, sources);
-        u32 target = word(rt, targets);
-        if (rows > 0) {
-            s32 row = 0;
-            do {
-                const float value = float_at(rt, source);
-                ++row;
-                source += source_step;
-                put_float(rt, target, psp_mul(value, scale));
-                target += target_step;
-            } while (rows != row);
-        }
-        ++column;
-        sources += 4u;
-        targets += 4u;
-    } while (columns != column);
 }
 
 // True when the s16 entry `index` (< 0x20) matches what virtual +0x90 reports.
@@ -1612,13 +1536,11 @@ SHAPE39(0x08C37F44u, func_08C37F44, DoubleWord);
 SHAPE39(0x08C3A060u, func_08C3A060, DoubleWord);
 SHAPE39(0x08C446B0u, func_08C446B0, Void);
 SHAPE39(0x08C446A8u, func_08C446A8, Void);
-SHAPE39(0x08C7309Cu, func_08C7309C, Word);
 SHAPE39(0x08C76DB0u, func_08C76DB0, Word);
 SHAPE39(0x08881DC4u, func_08881DC4, Void);
 SHAPE39(0x0891FFCCu, func_0891FFCC, Word);
 SHAPE39(0x08955830u, func_08955830, Float);
 SHAPE39(0x08968F44u, func_08968F44, Word);
-SHAPE39(0x089B8EE4u, func_089B8EE4, Word);
 SHAPE39(0x08AC1078u, func_08AC1078, Word);
 SHAPE39(0x08AF8668u, func_08AF8668, Word);
 SHAPE39(0x08B1AB64u, func_08B1AB64, Word);
@@ -1640,7 +1562,6 @@ SHAPE39(0x08B7296Cu, func_08B7296C, Word);
 SHAPE39(0x08B83080u, func_08B83080, Word);
 SHAPE39(0x08C55504u, func_08C55504, Void);
 SHAPE39(0x08C7388Cu, func_08C7388C, Word);
-SHAPE39(0x08AB8B10u, func_08AB8B10, Void);
 SHAPE39(0x08B4080Cu, func_08B4080C, Word);
 SHAPE39(0x08B4EB1Cu, func_08B4EB1C, Void);
 SHAPE39(0x08B82A1Cu, func_08B82A1C, Word);

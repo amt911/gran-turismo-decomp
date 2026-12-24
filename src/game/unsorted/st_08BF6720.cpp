@@ -126,6 +126,24 @@ void func_08BF8D48(Runtime &rt, AllegrexContext &ctx) {
     call_pointer(rt, ctx, target, {self, value, value, binding});
 }
 
+// Runs 0x08BF8ECC over consecutive runs of a2 8-byte records in [a0, a1); the last, shorter run is a tail call.
+void func_08BF8FC0(Runtime &rt, AllegrexContext &ctx) {
+    u32 run = argument(ctx, 0);
+    const u32 last = argument(ctx, 1);
+    const s32 step = signed_of(argument(ctx, 2));
+    {
+        GuestFrame frame(ctx, 0x20u);
+        while ((signed_of(last - run) >> 3) >= step) {
+            const u32 next = run + static_cast<u32>(step) * 8u;
+            give(ctx, 0u);
+            call(rt, ctx, 0x08BF8ECCu, {run, next, next});
+            run = next;
+        }
+    }
+    give(ctx, 1u);
+    tail_call(ctx, 0x08BF8ECCu, {run, last, run});
+}
+
 // Merges the sorted runs [a0, a1) and [a2, a3) of 8-byte entries {element, order} into t0, by the element's key at +0x134 and then
 // by order. Returns the end of the output.
 void func_08BF93C8(Runtime &rt, AllegrexContext &ctx) {
@@ -257,6 +275,7 @@ GT_DECOMP(0x08BF6720u, gt::game::st_08BF6720::func_08BF6720, gt::ReturnKind::Wor
 GT_DECOMP(0x08BF6E48u, gt::game::st_08BF6720::func_08BF6E48, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF8920u, gt::game::st_08BF6720::func_08BF8920, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF8D48u, gt::game::st_08BF6720::func_08BF8D48, gt::ReturnKind::Word);
+GT_DECOMP(0x08BF8FC0u, gt::game::st_08BF6720::func_08BF8FC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF93C8u, gt::game::st_08BF6720::func_08BF93C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFA07Cu, gt::game::st_08BF6720::func_08BFA07C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFA640u, gt::game::st_08BF6720::func_08BFA640, gt::ReturnKind::Word);

@@ -24,47 +24,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-inline void take(AllegrexContext &ctx, const GuestResult &result) {
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-}
-// A guest call that keeps v0 / v1 / f0: the caller sees the callee's answers.
-inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, address, arguments, float_arguments);
-    take(ctx, result);
-    return result;
-}
-// The argument registers are set like the original sets them before the `jal` (a0-a3, t0-t3 in order).
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, {}).v0;
-}
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
-// `lb`: the byte sign-extended.
-inline s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.
 class SavedRegisters {
@@ -159,19 +118,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-// A call that leaves v0/v1/f0 as the callee left them (the batch files' convention).
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> floats = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 // The FPU's callee-saved f20/f21: the originals keep them on their own stack across every call.
 struct FloatSaved {
     AllegrexContext &ctx;
@@ -183,256 +129,10 @@ struct FloatSaved {
         ctx.fpr[21] = f21;
     }
 };
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-// The compiler's signed division by a constant (`mult` + `mfhi`, then the `sra` and the sign correction the
-// original applies): 0x66666667 with a shift of 2 is `value / 10`, 0x2AAAAAAB with a shift of 0 is `value / 6`.
-s32 divide_magic(s32 value, u32 magic, unsigned shift) {
-    const s32 high = static_cast<s32>((static_cast<std::int64_t>(value) * static_cast<s32>(magic)) >> 32);
-    return (high >> shift) + (value < 0 ? 1 : 0);
-}
 
 // ---- 0x088107A4 ----
 
-// 0x089DB078 (a0 = the drawing context, a1 = the quad's slot index, a2, a3, f12-f15 = the four words at
-// `floats_at`): it writes into a0's display list and reads neither a2 nor a3, so the values passed there cannot
-// change the result (the original leaves the previous row in a2 on the 8/0xC/0x10 blocks, the row count in a3).
-void draw_quad(Runtime &rt, AllegrexContext &ctx, u32 object, u32 index, u32 floats_at, u32 a2, u32 a3) {
-    ctx.gpr[6] = a2;
-    ctx.gpr[7] = a3;
-    (void)call_result(rt, ctx, 0x089DB078u, {object, index, a2, a3},
-                      {float_at(rt, floats_at), float_at(rt, floats_at + 4u), float_at(rt, floats_at + 8u),
-                       float_at(rt, floats_at + 0xCu)});
-}
-// The quad atlas' row count: the float at +8, through the original's `trunc.w.s`.
-u32 atlas_rows(Runtime &rt, u32 atlas) { return static_cast<u32>(trunc_w_s(float_at(rt, atlas + 8u))); }
-// The atlas keeps its rows in reverse digit order: the row of `digit` is at (digit - (rows - 1)) * 16.
-u32 digit_row(u32 atlas, u32 digit, u32 rows) { return atlas + ((digit - (rows - 1u)) << 4); }
-// The digit rows of 0x088107A4 keep their four words 0x300 bytes into the row block.
-u32 digit_quads(u32 atlas, u32 digit, u32 rows) { return digit_row(atlas, digit, rows) + 0x300u; }
-// A zero digit draws the first row of the constant glyph table 0x08CE29F0 instead of an atlas row (its four words
-// are at the row itself, not 0x300 into it).
-u32 zero_else_digit_quads(u32 atlas, u32 digit, u32 rows) {
-    return digit == 0u ? 0x08CE29F0u : digit_quads(atlas, digit, rows);
-}
-
-// 0x088107A4 (a0 = the drawing context, a1 = the object whose value is drawn, a2 = the value, a3 = the value
-// compared with a2 when a2 is not negative, t0/t1 = two limits): when 0x089DDC94 does not report 0x18 entries the
-// object's text slot is rebuilt through 0x089DE054/0x089DE1BC and twelve characters are formatted into it
-// (0x0880E024/0x0880E0F8); then the value's digits are drawn as quads at slots 0, 2, ... 0x12 and the function ends
-// in a tail call (0x089DB5CC, or 0x089DB078 on the saturated path). The magnitude picks the path: above
-// 0x481907FE the seven quads come from the atlas' fixed rows, otherwise the digits are decomposed in base 10 (base
-// 6 for one group) with the saturation limits 5,999,999 / 599,999.
-void func_088107A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const s32 value = static_cast<s32>(ctx.gpr[6]);
-    const u32 compared = ctx.gpr[7];
-    const s32 high_limit = static_cast<s32>(ctx.gpr[8]);
-    const s32 low_limit = static_cast<s32>(ctx.gpr[9]);
-    GuestFrame frame(ctx, 0x50u);
-    FloatSaved floats(ctx);
-    put(rt, frame.at(0u), compared);  // $sp + 0 keeps a3 for the tail call's compare
-    if (object == 0u) return;         // v0 keeps what the callee was called with
-    const s32 remaining = high_limit - low_limit - 1;
-    if (low_limit > 0 && remaining <= 0) {
-        const u32 flags = word(rt, object + 0xE0u) & ~(1u << 14);
-        put(rt, object + 0xE0u, flags);
-        ctx.gpr[2] = flags;
-        return;
-    }
-    const u32 text = self + 0x224u;
-    const s32 magnitude = value >= 0 ? value : static_cast<s32>(0u - static_cast<u32>(value));  // `max a2, -a2`
-    if (call(rt, ctx, 0x089DDC94u, {object}) != 0x18u) {
-        put(rt, object + 0xE8u, 6u);
-        call(rt, ctx, 0x089DE054u, {object, 0x18u});
-        call(rt, ctx, 0x089DE1BCu, {object, 0x18u});
-        const float f21 = 0.0f;
-        float f20 = call_result(rt, ctx, 0x0880E024u, {text, object, 0xCu, 0x30u}, {0.0f, 0.0f}).f0 + f21;
-        f20 += call_result(rt, ctx, 0x0880E024u, {text, object, 0xAu, 0x30u}, {f20, f21}).f0;
-        f20 += call_result(rt, ctx, 0x0880E024u, {text, object, 0x14u, 0x27u}, {f20, f21}).f0;
-        f20 += call_result(rt, ctx, 0x0880E024u, {text, object, 0x8u, 0x30u}, {f20, f21}).f0;
-        f20 += call_result(rt, ctx, 0x0880E024u, {text, object, 0x6u, 0x30u}, {f20, f21}).f0;
-        f20 += call_result(rt, ctx, 0x0880E024u, {text, object, 0x16u, 0x2Eu}, {f20, f21}).f0;
-        f20 += call_result(rt, ctx, 0x0880E024u, {text, object, 0x4u, 0x30u}, {f20, f21}).f0;
-        f20 += call_result(rt, ctx, 0x0880E024u, {text, object, 0x2u, 0x30u}, {f20, f21}).f0;
-        (void)call_result(rt, ctx, 0x0880E024u, {text, object, 0x0u, 0x30u}, {f20, f21});
-        // 0x0880E0F8 takes the width, a scale and a step in f12-f14 and returns its width in f0.
-        const float last = call_result(rt, ctx, 0x0880E0F8u, {text, object, 0x10u, 0x30u}, {-25.0f, 1.0f, 0.9f}).f0;
-        const float previous = call_result(rt, ctx, 0x0880E0F8u, {text, object, 0xEu, 0x30u}, {last, 1.0f, 0.9f}).f0;
-        (void)call_result(rt, ctx, 0x0880E0F8u, {text, object, 0x12u, 0x3Au}, {previous, 1.0f, 0.9f});
-    }
-    put(rt, object + 0xE0u, word(rt, object + 0xE0u) | 0x4000u);
-    if (static_cast<s32>(0x481907FEu) < magnitude) {
-        // Saturated path: the atlas' seven fixed rows (its four words at the row itself), then two rows of the
-        // constant glyph table 0x08CE29F0 and a tail call that draws the third.
-        call(rt, ctx, 0x089DB5CCu, {object, word(rt, self + 0x23Cu)});
-        u32 rows = 0u;
-        for (u32 index = 0u; index != 0xEu; index += 2u) {
-            const u32 atlas = word(rt, text);
-            rows = atlas_rows(rt, atlas);
-            draw_quad(rt, ctx, object, index, digit_row(atlas, 0x2Du, rows), rows, ctx.gpr[7]);
-        }
-        draw_quad(rt, ctx, object, 0xEu, 0x08CE29F0u, rows, ctx.gpr[7]);
-        draw_quad(rt, ctx, object, 0x10u, 0x08CE29F0u, rows, ctx.gpr[7]);
-        ctx.fpr[12] = float_at(rt, 0x08CE29F0u);
-        ctx.fpr[13] = float_at(rt, 0x08CE29F0u + 4u);
-        ctx.fpr[14] = float_at(rt, 0x08CE29F0u + 8u);
-        ctx.fpr[15] = float_at(rt, 0x08CE29F0u + 0xCu);
-        tail_call(ctx, 0x089DB078u, {object, 0x12u, rows, ctx.gpr[7]});
-        return;
-    }
-    const u32 atlas = word(rt, text);
-    const u32 rows = atlas_rows(rt, atlas);
-    // Group one (slots 0..0xC): decimal digits, saturated at 5,999,999 / 599,999; the last group of six is base 6.
-    u32 digit;
-    u32 s1;
-    if (magnitude > 5999999) {
-        s1 = 599999u;
-        digit = 9u;
-    } else {
-        s1 = static_cast<u32>(divide_magic(magnitude, 0x66666667u, 2u));
-        digit = static_cast<u32>(magnitude) - s1 * 10u;
-    }
-    draw_quad(rt, ctx, object, 0u, digit_quads(atlas, digit, rows), digit_row(atlas, digit, rows), rows);
-    {
-        const u32 quotient = static_cast<u32>(divide_magic(static_cast<s32>(s1), 0x66666667u, 2u));
-        digit = s1 - quotient * 10u;
-        s1 = quotient;
-        draw_quad(rt, ctx, object, 2u, digit_quads(atlas, digit, rows), digit_row(atlas, digit, rows), rows);
-    }
-    u32 s0;
-    {
-        const u32 quotient = static_cast<u32>(divide_magic(static_cast<s32>(s1), 0x66666667u, 2u));
-        digit = s1 - quotient * 10u;
-        s0 = quotient;
-        draw_quad(rt, ctx, object, 4u, digit_quads(atlas, digit, rows), digit_row(atlas, digit, rows), rows);
-    }
-    u32 s2;
-    {
-        const u32 quotient = static_cast<u32>(divide_magic(static_cast<s32>(s0), 0x66666667u, 2u));
-        digit = s0 - quotient * 10u;
-        s2 = quotient;
-        draw_quad(rt, ctx, object, 6u, digit_quads(atlas, digit, rows), digit_row(atlas, digit, rows), rows);
-    }
-    {
-        const u32 quotient = static_cast<u32>(divide_magic(static_cast<s32>(s2), 0x2AAAAAABu, 0u));
-        digit = s2 - quotient * 6u;
-        s0 = quotient;
-        draw_quad(rt, ctx, object, 8u, digit_quads(atlas, digit, rows), digit_row(atlas, digit, rows), rows);
-    }
-    {
-        const u32 quotient = static_cast<u32>(divide_magic(static_cast<s32>(s0), 0x66666667u, 2u));
-        digit = s0 - quotient * 10u;
-        s1 = quotient;
-        draw_quad(rt, ctx, object, 0xAu, digit_quads(atlas, digit, rows), digit_row(atlas, digit, rows), rows);
-    }
-    {
-        const u32 quotient = static_cast<u32>(divide_magic(static_cast<s32>(s1), 0x66666667u, 2u));
-        digit = s1 - quotient * 10u;
-        draw_quad(rt, ctx, object, 0xCu, zero_else_digit_quads(atlas, digit, rows), digit_row(atlas, digit, rows), rows);
-    }
-    // Group two (slots 0xE..0x12): `remaining`, saturated at 9 / 99.
-    {
-        u32 tens = 9u;
-        s0 = 9u;
-        if (remaining < 100) {
-            const u32 quotient = static_cast<u32>(divide_magic(remaining, 0x66666667u, 2u));
-            tens = static_cast<u32>(remaining) - quotient * 10u;
-            s0 = quotient;
-        }
-        draw_quad(rt, ctx, object, 0xEu, digit_quads(atlas, tens, rows), digit_row(atlas, tens, rows), rows);
-    }
-    draw_quad(rt, ctx, object, 0x10u, zero_else_digit_quads(atlas, s0, rows), digit_row(atlas, s0, rows), rows);
-    // The last row is the atlas' fixed 0x3B row, whose four words sit at the row itself; a2 carries the row count.
-    draw_quad(rt, ctx, object, 0x12u, atlas + ((0x3Bu - rows) << 4), rows, rows);
-    // The tail call: the table at self + 0x23C, offset by a2's sign and by a2 matching a3.
-    const u32 base = word(rt, self + 0x23Cu);
-    u32 argument;
-    if (value < 0) argument = base + 0x40u;
-    else if (static_cast<u32>(value) == word(rt, frame.at(0u))) argument = base + 0x60u;
-    else argument = base;
-    ctx.gpr[6] = rows;
-    ctx.gpr[7] = word(rt, frame.at(0u));
-    tail_call(ctx, 0x089DB5CCu, {object, argument});
-}
-
 // ---- 0x088E379C ----
-
-// The compiler's counted-object release, inlined at every member here: the count at +4 drops; the reference that
-// took it to 0 disposes of the contents through vtable slot 2 (offset 8) and then drops the count at +8; the one
-// that takes that to 0 calls vtable slot 3 (offset 0xC). The PSP does this with ll/sc; one core makes it a plain
-// read-modify-write (src/core/refcount.cpp).
-u32 decrement(Runtime &rt, u32 address) {
-    const u32 before = word(rt, address);
-    put(rt, address, before - 1u);
-    return before;
-}
-u32 virtual_function(Runtime &rt, u32 object, u32 offset) { return word(rt, word(rt, object) + offset); }
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    if (decrement(rt, object + 4u) != 1u) return;
-    call_indirect(rt, ctx, virtual_function(rt, object, 8u), {object});
-    if (decrement(rt, object + 8u) != 1u) return;
-    call_indirect(rt, ctx, virtual_function(rt, object, 0xCu), {object});
-}
-// `lw a0, off(a0); beql a0, zero, skip; jal release`: frees the member when it is not null and clears it.
-void release_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset, u32 release) {
-    const u32 member = word(rt, self + offset);
-    if (member == 0u) return;
-    call(rt, ctx, release, {member});
-    put(rt, self + offset, 0u);
-}
-// The two-call variant: a teardown of the member and then the free.
-void destroy_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset, u32 destroy, u32 release) {
-    const u32 member = word(rt, self + offset);
-    if (member == 0u) return;
-    call(rt, ctx, destroy, {member});
-    call(rt, ctx, release, {member});
-    put(rt, self + offset, 0u);
-}
-
-// One element (0x2F8 bytes) of the array at +0xC0: the object at +0x2B0, the member at +0x2E8, and either a direct
-// teardown or the counted one when the object's +0x2C count is not zero.
-void destroy_element(Runtime &rt, AllegrexContext &ctx, u32 element) {
-    const u32 object = word(rt, element + 0x2B0u);
-    put(rt, element + 0x2E8u, 0x08CC1AA8u);
-    call(rt, ctx, 0x08B34888u, {object});
-    if (word(rt, object + 0x2Cu) == 0u) {
-        call(rt, ctx, 0x08B34B24u, {object});
-        const u32 holder = word(rt, object + 0x34u);
-        const u32 other = word(rt, object + 0x38u);
-        if (other != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, other)), {other, holder});
-            put(rt, object + 0x38u, 0u);
-            put(rt, object + 0x34u, 0u);
-        }
-        call(rt, ctx, 0x08B28BE0u, {object});
-        call(rt, ctx, 0x08B64654u, {object});
-        return;
-    }
-    const u32 count = word(rt, object + 0x2Cu) - 1u;
-    put(rt, object + 0x2Cu, count);
-    u32 owned = 0u;
-    u32 inner = 0u;
-    if (count == 0u) {
-        const u32 holder = word(rt, object + 0x34u);
-        if (holder != 0u) {
-            inner = word(rt, object + 0x38u);
-            owned = holder;
-            put(rt, object + 0x34u, 0u);
-            put(rt, object + 0x38u, 0u);
-        }
-        if (rt.memory().load8(object + 0x30u) != 0u) call(rt, ctx, 0x08B34C1Cu, {object});
-    }
-    call(rt, ctx, 0x08B34B24u, {object});
-    if (owned != 0u) call_indirect(rt, ctx, virtual_function(rt, owned, 8u), {owned});
-    if (inner != 0u) call_indirect(rt, ctx, virtual_function(rt, inner, 0u), {inner, owned});
-}
 
 // 0x088E379C (a0 = the object): the destructor body. Two base-part destructors, every owned pointer released, the
 // element array at +0xC0 (four 0x2F8-byte elements filled through 0x088E8184, then every element the count at -4
@@ -444,7 +144,6 @@ void destroy_element(Runtime &rt, AllegrexContext &ctx, u32 element) {
 } // namespace gt::game
 
 #define NEW298(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_298::name, gt::ReturnKind::kind)
-NEW298(0x088107A4u, func_088107A4, Word);
 
 // ---- from main-session batch 299 (draft 78c314497340baaf60968ad6fcb6a697cb6a3762) ----
 // New batch main 299: two 500-instruction bodies written by hand from `tools.disasm` as structured C. Both are drafts: no
@@ -791,23 +490,6 @@ void func_0888329C(Runtime &rt, AllegrexContext &ctx) {
 // The empty game string: its rep sits at 0x08D74FD0, its data pointer 0xC bytes in.
 constexpr u32 kEmptyStringRep = 0x08D74FD0u;
 
-// Releases a game string holder: nothing for the empty string; otherwise the use count at data-4 goes down and, when it
-// reached zero, the allocation at data-0xC is freed (func_08B8542C with a nothrow tag somewhere on the frame).
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 tag) {
-    const u32 data = word(rt, holder);
-    if (data == kEmptyStringRep + 0xCu) return;
-    if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, tag});
-}
-
-// The `lw v1, 0(child); lw v0, 0xC(v1); jalr v0` shape that answers a child's name into `out_slot`: a0 = the answer's slot,
-// a1 = the child.
-u32 call_name(Runtime &rt, AllegrexContext &ctx, u32 child, u32 out_slot) {
-    ctx.gpr[3] = word(rt, child);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
-    return call_set(rt, ctx, ctx.gpr[2], {out_slot, child});
-}
-
 // 0x08A425E4 (out = a0, node = a1, name = a2, depth = a3): serializes `node` into the game string at `out` (v0 = out). The
 // name is a game string: when its rep's first word is zero (an empty name) the node is a container and only its children are
 // written, each through `name = child->slot 0xC`, func_08A4101C(node, name) and func_08A42370(found, name, depth + 1).
@@ -986,21 +668,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// A guest call with a float argument in $f12 that answers in $f0: the PSP's `x * 2^n` (0x08B6ECC4) and its floor
-// (0x08B663B4), both decompiled already. The integer argument rides in a0.
-float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, s32 argument, float value) {
-    const GuestResult result = call_guest(rt, ctx, target, {static_cast<u32>(argument)}, {value});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.f0;
-}
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 // The original's element copies (`lwc1`/`swc1` and `lw`/`sw` pairs): whole words, no float conversion.
@@ -1145,31 +812,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x08AAA2C0: the named registry's constructor.
-
-// Releases the shared string whose representation pointer sits at `text_slot` (the libstdc++ copy-on-write layout: the rep is
-// 0xC bytes before the data, its count at -4): the shared empty rep 0x08D74FD0 is left alone, otherwise func_08B60804(&count,
-// -1) steps the count and func_08B8542C(rep, `scratch`) frees the rep when the old count was not positive.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 text_slot, u32 scratch) {
-    const u32 text = word(rt, text_slot);
-    const u32 rep = text - 0xCu;
-    if (rep == 0x08D74FD0u) return;
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    (void)call(rt, ctx, 0x08B8542Cu, {rep, scratch});
-}
-
-// One entry of the registry: the string at `name_slot` (a slot of the static name table) is copied into the temporary at
-// `text_slot` (its scratch byte at `scratch`), func_08C338D4(map, text) answers the map slot the name belongs to, an 8-byte
-// node takes `descriptor` and 0 and is stored into that slot, and the temporary is released (its own release scratch byte is
-// 0x12 below the constructor's: 0x23 and 0x11 in the first block, 0x13 and 0x1 in the last).
-void add_entry(Runtime &rt, AllegrexContext &ctx, u32 map, u32 name_slot, u32 descriptor, u32 text_slot, u32 scratch) {
-    (void)call(rt, ctx, 0x08B85EB8u, {text_slot, word(rt, name_slot), scratch});
-    const u32 cell = call(rt, ctx, 0x08C338D4u, {map, text_slot});
-    const u32 node = call(rt, ctx, 0x08B62344u, {8u});
-    put(rt, node, descriptor);
-    put(rt, node + 4u, 0u);
-    put(rt, cell, node);
-    release_string(rt, ctx, text_slot, scratch - 0x12u);
-}
 
 // 0x08AAA2C0 (this = a0): func_08AA97D4(this) resets this + 8's map, then the 17 name entries of the table 0x08CDF7C4 ..
 // 0x08CDF804 are inserted in ascending address order (each with its own descriptor word 0x08CD53A8 + 0x20 * i, its own

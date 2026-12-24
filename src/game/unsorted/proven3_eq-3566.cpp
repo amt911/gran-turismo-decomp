@@ -40,30 +40,6 @@ struct Saved {
 
 
 
-void func_089A4070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 list = self + 0x13Cu;
-    ctx.gpr[17] = list;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08BF5ADCu, {list});
-    put(rt, list + 4u, list);
-    const u32 vtable = word(rt, self);
-    put(rt, frame.at(0u), 0x08CCE7C0u);
-    put(rt, self + 0x13Cu, list);
-    put(rt, frame.at(4u), self);
-    const u32 method = word(rt, vtable + 0x134u);
-    ctx.gpr[3] = vtable;
-    call_indirect(rt, ctx, method, {self, frame.at(0u)});
-    if (call(rt, ctx, 0x089A3130u, {self}) == 0u) {
-        const GuestResult result = call_guest(rt, ctx, 0x089A3868u, {self, 1u}, {0.0f, 0.0f});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-    }
-}
-
 
 u32 start_service(Runtime &rt, AllegrexContext &ctx) {
     if (call(rt, ctx, 0x08B321C8u) == 0u) return 0u;
@@ -111,6 +87,5 @@ void func_08B246F4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3566_p3::name, gt::ReturnKind::Word)
-NEWM(0x089A4070u, func_089A4070);
 NEWM(0x08B322CCu, func_08B322CC);
 NEWM(0x08B246F4u, func_08B246F4);

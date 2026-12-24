@@ -118,30 +118,6 @@ void func_08B4BB00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out + 8u, ctx.fpr[1]);
 }
 
-// func_08B4F71C(v) -> length of v (func_08B4A744); when it is not 0, v is negated in place and func_08B4A6A0(v, 1 / length)
-// runs on it (f0 = the length either way; a NaN length is not 0, as c.eq.s).
-void func_08B4F71C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t v = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_set(rt, ctx, 0x08B4A744u, {v});
-    const float length = ctx.fpr[0];
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[4] = v;  // the branch's delay slot, both paths
-    if (length == 0.0f) {
-        ctx.fpr[0] = length;
-        return;
-    }
-    ctx.fpr[12] = 1.0f / length;
-    ctx.fpr[0] = -float_at(rt, v);
-    ctx.fpr[1] = -float_at(rt, v + 4u);
-    ctx.fpr[2] = -float_at(rt, v + 8u);
-    put_float(rt, v, ctx.fpr[0]);
-    put_float(rt, v + 4u, ctx.fpr[1]);
-    put_float(rt, v + 8u, ctx.fpr[2]);  // the jal's delay slot
-    (void)call_set(rt, ctx, 0x08B4A6A0u, {v});
-    ctx.fpr[0] = length;
-}
-
 // func_08B4C0F8(out, f12 = a, f13 = b): func_08B498AC gives (s1, c1) for a * 0.5 and (s2, c2) for b * 0.5 in a frame;
 // out = (s1 * c2, c1 * s2, -(s1 * s2), c2 * c1), stored at +0, +0xC, +4, +8 in the original's order.
 void func_08B4C0F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -221,63 +197,6 @@ void func_08B58EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08C7AAD8u, {});
 }
 
-// func_08B4FE74(out, u, v): the rotation (a quaternion, through func_08B4BB00) that takes u to v. d = dot(u, v)
-// (func_08B4A9A0); when d + 1 > 1.9999 (0x3FFFFCB9) out is the identity (0, 0, 0, 1); when d + 1 > 0 the axis is
-// cross(u, v) (func_08B4A9D0) scaled by 1 / sqrt(func_08B4A720(axis)) (func_08B4A5E8) and the angle is
-// func_08B49F3C(dot(u, v) clamped to [-1, 1]); otherwise (opposite vectors, or NaN) the axis is func_08B4F678 of v and
-// (1, 0, 0), and the angle pi (0x40490FDB). Frame offsets as in the original (axis at +0xC, the cross product at +0x18).
-void func_08B4FE74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], u = ctx.gpr[5], v = ctx.gpr[6];
-    constexpr float kOne = 1.0f;
-    GuestFrame frame(ctx, 0x60u);
-    (void)call_set(rt, ctx, 0x08B4A9A0u, {u, v});
-    const float d = ctx.fpr[0] + kOne;
-    ctx.fpr[1] = d;
-    const bool same = std::bit_cast<float>(0x3FFFFCB9u) < d;
-    ctx.fpr[0] = 0.0f;  // the bc1f's delay slot, both paths
-    if (same) {
-        put_float(rt, out + 0xCu, kOne);
-        put(rt, out, 0u);
-        put(rt, out + 4u, 0u);
-        put(rt, out + 8u, 0u);
-        return;
-    }
-    const std::uint32_t axis = frame.at(0xCu);
-    ctx.gpr[6] = v;  // the bc1f's delay slot, both paths
-    if (0.0f < d) {
-        const std::uint32_t cross = frame.at(0x18u);
-        (void)call_set(rt, ctx, 0x08B4A9D0u, {cross, u, v});
-        ctx.fpr[0] = float_at(rt, cross);
-        ctx.fpr[1] = float_at(rt, cross + 4u);
-        put_float(rt, axis, ctx.fpr[0]);
-        ctx.fpr[0] = float_at(rt, cross + 8u);
-        put_float(rt, axis + 4u, ctx.fpr[1]);
-        put_float(rt, axis + 8u, ctx.fpr[0]);  // the jal's delay slot
-        (void)call_set(rt, ctx, 0x08B4A720u, {axis});
-        ctx.fpr[0] = std::sqrt(ctx.fpr[0]);
-        ctx.fpr[12] = kOne / ctx.fpr[0];  // the jal's delay slot
-        (void)call_set(rt, ctx, 0x08B4A5E8u, {axis});
-        (void)call_set(rt, ctx, 0x08B4A9A0u, {u, v});
-        ctx.fpr[1] = -1.0f;
-        float angle_input = ctx.fpr[0];
-        if (angle_input < -1.0f) angle_input = -1.0f;
-        else if (!(angle_input < kOne)) angle_input = kOne;  // bc1fl: the delay slot runs only when taken
-        ctx.fpr[0] = angle_input;
-        ctx.fpr[12] = angle_input;
-        (void)call_set(rt, ctx, 0x08B49F3Cu, {});
-        ctx.fpr[12] = ctx.fpr[0];
-    } else {
-        const std::uint32_t reference = frame.at(0u);
-        put_float(rt, reference + 8u, ctx.fpr[0]);
-        put_float(rt, reference + 4u, ctx.fpr[0]);
-        put_float(rt, reference, kOne);  // the jal's delay slot
-        (void)call_set(rt, ctx, 0x08B4F678u, {axis, v, reference});
-        ctx.fpr[0] = std::bit_cast<float>(0x40490FDBu);
-        ctx.fpr[12] = ctx.fpr[0];
-    }
-    (void)call_set(rt, ctx, 0x08B4BB00u, {out, axis});
-}
-
 // func_08B4E648(m): m = the 4x4 identity, built in VFPU M000 (vmidt.q, left there) and stored column by column in the
 // original's order (C030, C000, C010, C020).
 void func_08B4E648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -297,24 +216,6 @@ void func_08B4E734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     gt::vfpu::store_quad(rt, ctx, 0u, to);
     gt::vfpu::store_quad(rt, ctx, 1u, to + 0x10u);
     gt::vfpu::store_quad(rt, ctx, 2u, to + 0x20u);
-}
-
-// func_08B57E40(f12..f15): puts the four floats in VFPU S000..S003 (C000) and tail-calls func_08B57DF4.
-void func_08B57E40(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    // The four float arguments as words, one VFPU register each; they also stay in v0, v1, a0, a1.
-    const std::uint32_t x = std::bit_cast<std::uint32_t>(ctx.fpr[12]);
-    const std::uint32_t y = std::bit_cast<std::uint32_t>(ctx.fpr[13]);
-    const std::uint32_t z = std::bit_cast<std::uint32_t>(ctx.fpr[14]);
-    const std::uint32_t w = std::bit_cast<std::uint32_t>(ctx.fpr[15]);
-    gt::vfpu::move_to(ctx, x, 0x00u);
-    gt::vfpu::move_to(ctx, y, 0x20u);
-    gt::vfpu::move_to(ctx, z, 0x40u);
-    gt::vfpu::move_to(ctx, w, 0x60u);
-    ctx.gpr[2] = x;
-    ctx.gpr[3] = y;
-    ctx.gpr[4] = z;
-    ctx.gpr[5] = w;
-    tail_call(ctx, 0x08B57DF4u, {});
 }
 
 // func_08B4A774(out, m, v): out = m x v for a 4x4 matrix and a 4-vector (vtfm4.q C010, E100, C000: m in M100, v in
@@ -713,15 +614,6 @@ void func_08B542AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     finish(v::condition(ctx, 4u) ? 0u : 1u);
 }
 
-// func_08B56790(a0, a1, a2, a3): tail-calls func_08B566F8(0x08D6D0E0, a1, low byte of a2 != 0, low byte of a3 != 0,
-// t0 = a0). (The function list runs it on to 08B567EC; the code after the jump belongs to the next functions.)
-void func_08B56790(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[8] = ctx.gpr[4];
-    ctx.gpr[6] = (ctx.gpr[6] & 0xFFu) != 0u ? 1u : 0u;
-    ctx.gpr[7] = (ctx.gpr[7] & 0xFFu) != 0u ? 1u : 0u;
-    tail_call(ctx, 0x08B566F8u, {kGuCommandBlock});
-}
-
 // func_08B5606C: sets bit 1 of the state block's flag word (+0x6C) and tail-calls func_08B55FD0(0x08D6D0E0).
 void func_08B5606C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = kGuState;
@@ -743,15 +635,12 @@ HOT105(0x08B4ABCCu, func_08B4ABCC, Float);
 HOT105(0x08B4AC54u, func_08B4AC54, Word);
 HOT105(0x08B4AD90u, func_08B4AD90, Word);
 HOT105(0x08B4BB00u, func_08B4BB00, Word);
-HOT105(0x08B4F71Cu, func_08B4F71C, Float);
 HOT105(0x08B4C0F8u, func_08B4C0F8, Word);
 HOT105(0x08B54288u, func_08B54288, Word);
 HOT105(0x08B54264u, func_08B54264, Word);
 HOT105(0x08B58EE4u, func_08B58EE4, Word);
-HOT105(0x08B4FE74u, func_08B4FE74, Word);
 HOT105(0x08B4E648u, func_08B4E648, Word);
 HOT105(0x08B4E734u, func_08B4E734, Word);
-HOT105(0x08B57E40u, func_08B57E40, Word);
 HOT105(0x08B4A774u, func_08B4A774, Word);
 HOT105(0x08B4ADECu, func_08B4ADEC, Word);
 HOT105(0x08B4ACE0u, func_08B4ACE0, Word);
@@ -771,7 +660,6 @@ HOT105(0x08B4F3B0u, func_08B4F3B0, Word);
 HOT105(0x08B4F47Cu, func_08B4F47C, Word);
 HOT105(0x08B4F174u, func_08B4F174, Word);
 HOT105(0x08B542ACu, func_08B542AC, Word);
-HOT105(0x08B56790u, func_08B56790, Word);
 HOT105(0x08B5606Cu, func_08B5606C, Word);
 // HOT105(0x08B5A344u, func_08B5A344, Word);  // not written: the graphics library one-time init (11 calls, at boot), which registers GE callbacks through imports a case refuses
 // HOT105(0x08B599E0u, func_08B599E0, Word);  // not written: it waits for vblank (0x08C7AC18) a0 times, which a case refuses

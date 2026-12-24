@@ -136,6 +136,24 @@ void func_08860FF8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x088A7548u, {header});
 }
 
+// Sets the owner's two names, then asks 0x088DFB68 for a state; when non-zero installs the callbacks. Returns it.
+void func_08861B20(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 title = argument(ctx, 1);
+    const u32 first_name = argument(ctx, 2);
+    const u32 second_name = argument(ctx, 3);
+    const u32 options = argument(ctx, 4);
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, 0x08894098u, {word(rt, self) + 0x3F88u, first_name});
+    call(rt, ctx, 0x08893C40u, {word(rt, self) + 0x3F90u, second_name});
+    const u32 owner = word(rt, self);
+    const u32 found = call(rt, ctx, 0x088D6310u, {title});
+    call(rt, ctx, 0x088618E8u, {owner, found});
+    const u32 session = call(rt, ctx, 0x088DFB68u, {word(rt, word(rt, self) + 0x5ACu), title, options, 0u, 1u});
+    if (session != 0u) install_callbacks_020(rt, ctx, self);
+    give(ctx, session);
+}
+
 // Commits the four records of the owner at *self into the unused one of its two blocks and makes that block current.
 void func_08861FD0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -233,5 +251,6 @@ void func_088622CC(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x0885FAA4u, gt::game::st_0885FAA4::func_0885FAA4, gt::ReturnKind::Word);
 GT_DECOMP(0x0885FF1Cu, gt::game::st_0885FAA4::func_0885FF1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08860FF8u, gt::game::st_0885FAA4::func_08860FF8, gt::ReturnKind::Word);
+GT_DECOMP(0x08861B20u, gt::game::st_0885FAA4::func_08861B20, gt::ReturnKind::Word);
 GT_DECOMP(0x08861FD0u, gt::game::st_0885FAA4::func_08861FD0, gt::ReturnKind::Word);
 GT_DECOMP(0x088622CCu, gt::game::st_0885FAA4::func_088622CC, gt::ReturnKind::Word);

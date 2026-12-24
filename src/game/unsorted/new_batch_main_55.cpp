@@ -42,14 +42,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     ctx.gpr[2] = target;
     return call_full(rt, ctx, target, arguments);
 }
-// `lw v0, (object); lw v1, slot(v0); jalr v1`: at the jalr v0 holds the vtable and v1 the target.
-GuestResult call_virtual_v1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = target;
-    return call_full(rt, ctx, target, arguments);
-}
 
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
@@ -92,31 +84,6 @@ void tag_initializer(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 vtable, u32
 }
 
 // --- the scope-and-convert family. `open` fills the slot `open_slot` (frame offset 0 or 4) with an object, null-checked with
-// `message`; `convert` writes a value built from `argument` into the slot `result_slot` (the other one); the output (a0) is
-// assigned from it unless it is that slot itself; both slots are destroyed (result slot first).
-void scope_convert(Runtime &rt, AllegrexContext &ctx, u32 open, u32 open_slot, u32 message, u32 convert, u32 field_offset,
-                   int kind) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 result_slot_offset = open_slot == 0u ? 4u : 0u;
-    const u32 slot_open = frame.at(open_slot);
-    const u32 slot_result = frame.at(result_slot_offset);
-    call(rt, ctx, open, {slot_open});
-    const u32 object = word(rt, slot_open);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    u32 argument;
-    switch (kind) {
-    case 0: argument = (word(rt, object + field_offset) >> 9) & 1u; break;                    // ext 9, 1
-    case 1: argument = byte_at(rt, object + field_offset) != 0u ? 1u : 0u; break;              // lbu; sltu 0 < x
-    case 2: argument = word(rt, object + field_offset) & 0xFu; break;                          // andi 0xF
-    case 3: argument = word(rt, object + field_offset) != 0u ? 1u : 0u; break;                 // lw; sltu 0 < x
-    default: argument = word(rt, object + field_offset) == 0u ? 1u : 0u; break;               // lw; sltiu x < 1
-    }
-    call(rt, ctx, convert, {slot_result, argument});
-    if (out != slot_result) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, slot_result)});
-    call(rt, ctx, 0x08A5B9ECu, {slot_result});
-    call(rt, ctx, 0x08A5B9ECu, {slot_open});
-}
 
 // --- the vector destructors: two vtable words, a call that fills a block, then the buffer at +0xA8 is freed
 // (size = (end - begin) rounded down to a multiple of 1 << shift, alignment 4) and the base destructor runs.
@@ -221,18 +188,6 @@ void func_08897130(Runtime &rt, AllegrexContext &ctx) {
         put_byte(rt, again + 0xB0u, ctx.gpr[5]);
     }
 }
-// 0x088BF94C: resets a record at a1->+0x24 (a byte from a0 at +0x15 and +0x10, zeros at +0x20/0x54/0x7C/0x80/0x84), tail call on a1.
-// 0x088D09E8: v0 = 1 when the words at +0x78 and +0x7C are equal and are not 0x481907FF.
-void func_088D09E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = word(rt, ctx.gpr[4] + 0x7Cu);
-    const u32 first = word(rt, ctx.gpr[4] + 0x78u);
-    u32 result = 1u;
-    if (first != second) result = 0u;
-    else if (first == 0x481907FFu) result = 0u;
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = first;
-    ctx.gpr[4] = result;
-}
 // 0x0891FEF0: a call on this, then -1 at +0x248.
 void func_0891FEF0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -264,18 +219,6 @@ void func_08A67218(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx,
 void func_08A67428(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 40u, 0x08CD2ED0u, 0x08A90480u); }
 void func_08A6758C(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 41u, 0x08CD2EF8u, 0x08A90480u); }
 void func_08A67C28(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 48u, 0x08CD3010u, 0x08A6972Cu); }
-// 0x08930DD8: v0 = (the word at +8 of the callee's 0x30-byte frame) / 4 rounded toward zero.
-void func_08930DD8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08930D20u, {ctx.gpr[4], ctx.gpr[5], frame.at(0)});
-    const s32 value = static_cast<s32>(word(rt, frame.at(8)));
-    const u32 biased = static_cast<u32>(value) + 3u;
-    const u32 negative = value < 0 ? 1u : 0u;
-    ctx.gpr[4] = biased;
-    ctx.gpr[3] = negative;
-    ctx.gpr[2] = static_cast<u32>((negative != 0u ? static_cast<s32>(biased) : value) >> 2);
-}
-
 // --- 132-byte functions
 // 0x08804028: run the static constructors once (guard byte at 0x08CE1400): while the word the cursor at 0x08CDC504 points at
 // is non-zero, advance the cursor and call it; then func_08B76A84(0x08C7C430) and the guard byte = 1.
@@ -455,7 +398,6 @@ NEW_MAIN55(0x0885C1D0u, func_0885C1D0, Word);
 NEW_MAIN55(0x0885D29Cu, func_0885D29C, Word);
 NEW_MAIN55(0x0888B670u, func_0888B670, Word);
 NEW_MAIN55(0x08897130u, func_08897130, Word);
-NEW_MAIN55(0x088D09E8u, func_088D09E8, Word);
 NEW_MAIN55(0x0891FEF0u, func_0891FEF0, Word);
 NEW_MAIN55(0x08A61714u, func_08A61714, Word);
 NEW_MAIN55(0x08A65128u, func_08A65128, Word);
@@ -472,7 +414,6 @@ NEW_MAIN55(0x08A67218u, func_08A67218, Word);
 NEW_MAIN55(0x08A67428u, func_08A67428, Word);
 NEW_MAIN55(0x08A6758Cu, func_08A6758C, Word);
 NEW_MAIN55(0x08A67C28u, func_08A67C28, Word);
-NEW_MAIN55(0x08930DD8u, func_08930DD8, Word);
 NEW_MAIN55(0x088A3544u, func_088A3544, Word);
 NEW_MAIN55(0x088E6D90u, func_088E6D90, DoubleWord);
 NEW_MAIN55(0x089A1214u, func_089A1214, Word);

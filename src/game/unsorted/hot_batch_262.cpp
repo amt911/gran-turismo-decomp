@@ -29,20 +29,6 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee
-// does not take stays as the caller had it; v0 / v1 / f0 afterwards are the callee's.
-u32 call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating one (32 + its number).
 struct SavedSlot {
     unsigned reg;
@@ -78,10 +64,6 @@ private:
     float fpr_[12];
 };
 
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-
 } // namespace
 
 #define G ctx.gpr
@@ -90,108 +72,6 @@ u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08A64D88 (v0 = the object's address 0x08CFF288): the once-flag byte at 0x08CFF270 is read when zero 0x08B6441C(0x08CFF270) decides whether
-// to initialise; then 0x08A64D64(0x08CFF288) builds the object, 0x08B64494(0x08CFF270) takes the flag and 0x08B77B1C(0x08A64E14) registers its
-// destructor. Every path returns the object's address.
-void func_08A64D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 once_flag = 0x08CFF270u;
-    const u32 object = 0x08CFF288u;
-    ctx.gpr[16] = once_flag;
-    if (signed_byte(rt, once_flag) == 0u && call_set(rt, ctx, 0x08B6441Cu, {once_flag}) != 0u) {
-        call_set(rt, ctx, 0x08A64D64u, {object});
-        call_set(rt, ctx, 0x08B64494u, {once_flag});
-        call_set(rt, ctx, 0x08B77B1Cu, {0x08A64E14u});
-    }
-    ctx.gpr[2] = object;
-}
-// 0x08A66110 (v0 = the object's address 0x08CFF298): the once-flag byte at 0x08CFF260 is read when zero 0x08B6441C(0x08CFF260) decides whether
-// to initialise; then 0x08A660EC(0x08CFF298) builds the object, 0x08B64494(0x08CFF260) takes the flag and 0x08B77B1C(0x08A6619C) registers its
-// destructor. Every path returns the object's address.
-void func_08A66110(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 once_flag = 0x08CFF260u;
-    const u32 object = 0x08CFF298u;
-    ctx.gpr[16] = once_flag;
-    if (signed_byte(rt, once_flag) == 0u && call_set(rt, ctx, 0x08B6441Cu, {once_flag}) != 0u) {
-        call_set(rt, ctx, 0x08A660ECu, {object});
-        call_set(rt, ctx, 0x08B64494u, {once_flag});
-        call_set(rt, ctx, 0x08B77B1Cu, {0x08A6619Cu});
-    }
-    ctx.gpr[2] = object;
-}
-// 0x08A66204 (v0 = the object's address 0x08CFF2A0): the once-flag byte at 0x08CFF258 is read when zero 0x08B6441C(0x08CFF258) decides whether
-// to initialise; then 0x08A661E0(0x08CFF2A0) builds the object, 0x08B64494(0x08CFF258) takes the flag and 0x08B77B1C(0x08A66290) registers its
-// destructor. Every path returns the object's address.
-void func_08A66204(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 once_flag = 0x08CFF258u;
-    const u32 object = 0x08CFF2A0u;
-    ctx.gpr[16] = once_flag;
-    if (signed_byte(rt, once_flag) == 0u && call_set(rt, ctx, 0x08B6441Cu, {once_flag}) != 0u) {
-        call_set(rt, ctx, 0x08A661E0u, {object});
-        call_set(rt, ctx, 0x08B64494u, {once_flag});
-        call_set(rt, ctx, 0x08B77B1Cu, {0x08A66290u});
-    }
-    ctx.gpr[2] = object;
-}
-// 0x08A68C3C (v0 = the object's address 0x08CFF2E8): the once-flag byte at 0x08CFF210 is read when zero 0x08B6441C(0x08CFF210) decides whether
-// to initialise; then 0x08A68C18(0x08CFF2E8) builds the object, 0x08B64494(0x08CFF210) takes the flag and 0x08B77B1C(0x08A68CC8) registers its
-// destructor. Every path returns the object's address.
-void func_08A68C3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 once_flag = 0x08CFF210u;
-    const u32 object = 0x08CFF2E8u;
-    ctx.gpr[16] = once_flag;
-    if (signed_byte(rt, once_flag) == 0u && call_set(rt, ctx, 0x08B6441Cu, {once_flag}) != 0u) {
-        call_set(rt, ctx, 0x08A68C18u, {object});
-        call_set(rt, ctx, 0x08B64494u, {once_flag});
-        call_set(rt, ctx, 0x08B77B1Cu, {0x08A68CC8u});
-    }
-    ctx.gpr[2] = object;
-}
-// 0x08B469E0 (a0 = the object): stores 0x08CDAAB8 at +0 and calls 0x08B46880(object); when the word at +0x489C is neither null nor
-// the address +0x494C, it spins through the asm's eight-step wait loop (v0 ends at -1, dead before the next call), then calls
-// 0x08B28DC4(object + 0x48) and tail-calls 0x08B486A8(object).
-void func_08B469E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CDAAB8u);
-    call_set(rt, ctx, 0x08B46880u, {self});
-    const u32 first = self + 0x489Cu;
-    const u32 second = self + 0x494Cu;
-    if (first != 0u && first != second) {
-        // the wait loop: v0 counts 8 down to -1, which the next call overwrites
-        u32 wait = 0x8u;
-        while (wait != 0u) wait -= 1u;
-    }
-    call_set(rt, ctx, 0x08B28DC4u, {self + 0x48u});
-    tail_call(ctx, 0x08B486A8u, {self});
-}
-// func_08B469E0 with other constants:
-void func_08B46984(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CDAAB8u);
-    call_set(rt, ctx, 0x08B46880u, {self});
-    const u32 first = self + 0x489Cu;
-    const u32 second = self + 0x494Cu;
-    if (first != 0u && first != second) {
-        // the wait loop: v0 counts 8 down to -1, which the next call overwrites
-        u32 wait = 0x8u;
-        while (wait != 0u) wait -= 1u;
-    }
-    call_set(rt, ctx, 0x08B28DC4u, {self + 0x48u});
-    tail_call(ctx, 0x08B486A8u, {self});
-}
 // 0x088D2BC8 (a0 = a pointer to a word that is an object; f12 = a float): asks 0x088DB5C4 about that object. When the answer is 0
 // the function returns that answer in v0 with the float in f0. Otherwise it asks again about the same object and tail-calls
 // 0x088FB0C8 with the second answer as a0, the float in f12 and in f0.
@@ -218,11 +98,5 @@ void func_08B48D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT262(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_262::name, gt::ReturnKind::kind)
-HOT262(0x08A64D88u, func_08A64D88, Word);
-HOT262(0x08A66110u, func_08A66110, Word);
-HOT262(0x08A66204u, func_08A66204, Word);
-HOT262(0x08A68C3Cu, func_08A68C3C, Word);
-HOT262(0x08B469E0u, func_08B469E0, Word);
-HOT262(0x08B46984u, func_08B46984, Word);
 // HOT262(0x088D2BC8u, func_088D2BC8, Float);  // no comparable synthetic case yet
 HOT262(0x08B48D68u, func_08B48D68, Word);

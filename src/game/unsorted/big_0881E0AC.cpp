@@ -35,13 +35,6 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
     take(ctx, result);
     return result;
 }
-// The same for callees that take floats in $f12-$f19.
-inline GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                              std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, address, arguments, float_arguments);
-    take(ctx, result);
-    return result;
-}
 // `lw v1, 0(object); lw v0, slot(v1); jalr v0` (the callee starts with v0 = its own address).
 inline GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot,
                                 std::initializer_list<u32> arguments) {
@@ -155,5 +148,5 @@ void func_0881E0AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace
 } // namespace big_0881E0AC
 } // namespace gt::game
-
 GT_DECOMP(0x0881E0ACu, gt::game::big_0881E0AC::func_0881E0AC, gt::ReturnKind::Word);
+

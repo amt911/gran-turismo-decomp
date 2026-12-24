@@ -576,80 +576,6 @@ void func_08AA15C0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14)});
 }
 
-// Fills the values of a settings record from the script arguments, by how many there are.
-void func_0884CF78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4], key = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 arguments = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    if (count <= 0) {
-        const u32 holder = frame.at(4);
-        call(rt, ctx, 0x0884C868u, {holder, key});
-        const u32 record = word(rt, holder);
-        if (record == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
-        const u32 low = word(rt, record + 0x18u);
-        const u32 high = word(rt, record + 0x1Cu);
-        const u32 result = frame.at(8);
-        call(rt, ctx, 0x08A5DEE8u, {result, ctx.gpr[5], low, high});
-        if (destination != result) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, result)});
-        call(rt, ctx, 0x08A5B9ECu, {result});
-        call(rt, ctx, 0x08A5B9ECu, {holder});
-        return;
-    }
-    u32 item = word(rt, arguments);
-    if (item == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D08Cu});
-    const u32 type = call(rt, ctx, 0x08A6BF34u);
-    if (call(rt, ctx, 0x08A76F20u, {item, type}) != 0u) {
-        item = word(rt, arguments);
-        if (item == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D08Cu});
-        call_indirect(rt, ctx, word(rt, word(rt, item) + 0xCu), {frame.at(0x18), item});
-        const u32 holder = frame.at(0x14);
-        call(rt, ctx, 0x0884C868u, {holder, key});
-        const u32 record = word(rt, holder);
-        if (record == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
-        const GuestResult number = call_guest(rt, ctx, 0x08930170u, {word(rt, frame.at(0x18))}, {});
-        ctx.gpr[3] = number.v1;
-        put(rt, record + 0x18u, number.v0);
-        put(rt, record + 0x1Cu, number.v1);
-        call(rt, ctx, 0x08A5B9ECu, {holder});
-        const u32 text = word(rt, frame.at(0x18));
-        const u32 rep = text - 0xCu;
-        if (rep != 0x08D74FD0u) {
-            const s32 left = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-            if (left <= 0) call(rt, ctx, 0x08B8542Cu, {rep, frame.at(0)});
-        }
-    } else {
-        const u32 holder = frame.at(0x10);
-        call(rt, ctx, 0x0884C868u, {holder, key});
-        const u32 record = word(rt, holder);
-        if (record == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
-        item = word(rt, arguments);
-        if (item == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D08Cu});
-        ctx.gpr[3] = word(rt, item); // the vtable stays in v1: a method that returns only v0 hands it on
-        const u32 method = word(rt, ctx.gpr[3] + 0x50u);
-        ctx.gpr[2] = method;
-        const GuestResult number = call_guest(rt, ctx, method, {item}, {});
-        ctx.gpr[2] = number.v0;
-        ctx.gpr[3] = number.v1;
-        put(rt, record + 0x18u, number.v0);
-        put(rt, record + 0x1Cu, number.v1);
-        call(rt, ctx, 0x08A5B9ECu, {holder});
-    }
-    if (count < 2) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 holder = frame.at(0xC);
-    call(rt, ctx, 0x0884C868u, {holder, key});
-    const u32 record = word(rt, holder);
-    if (record == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
-    item = word(rt, arguments + 4u);
-    if (item == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D08Cu});
-    const u32 flags = call_indirect(rt, ctx, word(rt, word(rt, item) + 0x3Cu), {item});
-    rt.memory().store16(record + 0x20u, static_cast<std::uint16_t>(flags));
-    call(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
 // Builds a temporary array from the object's tree, adds each entry's name to the text and notifies each entry.
 void func_08A53EB0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4], output = ctx.gpr[5];
@@ -741,5 +667,4 @@ SHAPE23(0x08AD5098u, func_08AD5098, Word);
 SHAPE23(0x08A35EECu, func_08A35EEC, Word);
 SHAPE23(0x08804C0Cu, func_08804C0C, Word);
 SHAPE23(0x08AA15C0u, func_08AA15C0, Word);
-SHAPE23(0x0884CF78u, func_0884CF78, Word);
 SHAPE23(0x08A53EB0u, func_08A53EB0, Word);

@@ -288,6 +288,4 @@ void func_08C13080(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p6::name, gt::ReturnKind::kind)
 
-NEW956(0x08BF0784u, func_08BF0784, Word);
 NEW956(0x08C08C6Cu, func_08C08C6C, Word);
-NEW956(0x08C13080u, func_08C13080, Word);

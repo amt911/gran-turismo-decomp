@@ -209,32 +209,6 @@ void func_088A78D4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088A5450u, {word(rt, out), word(rt, a1in)});
 }
 
-// 0x089C151C (a0 = sp-based return area, a1, a2 = count, a3 = source): returns at once when a2 < 2 (signed; a2 becomes 0 or 1
-// as the original's slti leaves it); otherwise runs the four-stage build with its asserts.
-void func_089C151C(Runtime &rt, AllegrexContext &ctx) {
-    const bool skip = signed_of(ctx.gpr[6]) < 2;
-    ctx.gpr[6] = skip ? 1u : 0u;
-    if (skip) return;
-    const u32 a3in = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0u);
-    const u32 p4 = frame.at(4u);
-    const u32 p8 = frame.at(8u);
-    (void)call_set(rt, ctx, 0x089BEE4Cu, {sp});
-    (void)call_set(rt, ctx, 0x089AB370u, {p4, a3in});
-    (void)call_set(rt, ctx, 0x08A6C410u, {p8, a3in + 4u});
-    const u32 s2 = word(rt, sp);
-    if (s2 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u});
-    const u32 s0 = word(rt, p8);
-    if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA60DCu});
-    const u32 s1 = word(rt, p4);
-    const u32 r = call_set(rt, ctx, 0x08A6BFFCu, {s0});
-    (void)call_set(rt, ctx, 0x089C1440u, {s2, s1, r});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {p8});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {p4});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 // 0x08A58EF0 (a0 = self, a1 = object with the value at +0x1C/+0x18, a2 = pointer to the result slot): finds the node, calls
 // the virtual at +8 of the self object's member when the node is empty, and the virtual at +0x10 of the member with the frame
 // slot; v0 is 0 when the result slot is empty, else func_08A5B9EC's.
@@ -486,29 +460,6 @@ void func_08BFEAD4(Runtime &rt, AllegrexContext &ctx) { tree_find_or_insert(rt, 
 void func_08C1D458(Runtime &rt, AllegrexContext &ctx) { tree_find_or_insert(rt, ctx, 0x08C1D2DCu); }
 void func_08C35350(Runtime &rt, AllegrexContext &ctx) { tree_find_or_insert(rt, ctx, 0x08C35280u); }
 
-// 0x0884D6A0 (a0 = ?, a2 = count, a3 = pointer to two object pointers): returns at once when a2 < 2 (signed, a2 as the slti
-// leaves it); otherwise two virtual calls on the object pairs, then func_09322C on them.
-void func_0884D6A0(Runtime &rt, AllegrexContext &ctx) {
-    const bool skip = signed_of(ctx.gpr[6]) < 2;
-    ctx.gpr[6] = skip ? 1u : 0u;
-    if (skip) return;
-    const u32 a3in = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0u);
-    (void)call_set(rt, ctx, 0x0884D660u, {sp});
-    const u32 s0 = word(rt, sp);
-    if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D198u});
-    const u32 s3 = call_set(rt, ctx, 0x0884D3D8u, {s0});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {sp});
-    const u32 s0b = word(rt, a3in);
-    if (s0b == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-    const u32 s1 = call_virtual(rt, ctx, s0b, 0x3Cu, {s0b}).v0;
-    const u32 s0c = word(rt, a3in + 4u);
-    if (s0c == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-    const u32 s2v = call_virtual(rt, ctx, s0c, 0x3Cu, {s0c}).v0;
-    ctx.gpr[2] = call_set(rt, ctx, 0x0889722Cu, {s3, s1, s2v});
-}
-
 // 0x089CC59C (a0 = self): stores the vtable at +0 and releases the three members of the list head at +0xC, +0x10, +0x14.
 void func_089CC59C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -530,7 +481,6 @@ NEW1590(0x0885D2C8u, func_0885D2C8, Word);
 NEW1590(0x088662A8u, func_088662A8, Word);
 NEW1590(0x0889436Cu, func_0889436C, Word);
 NEW1590(0x088A78D4u, func_088A78D4, Word);
-NEW1590(0x089C151Cu, func_089C151C, Word);
 NEW1590(0x08A58EF0u, func_08A58EF0, Word);
 NEW1590(0x08A8C4F8u, func_08A8C4F8, Word);
 NEW1590(0x08A6BCB0u, func_08A6BCB0, Word);
@@ -544,5 +494,4 @@ NEW1590(0x08BFE9FCu, func_08BFE9FC, Word);
 NEW1590(0x08BFEAD4u, func_08BFEAD4, Word);
 NEW1590(0x08C1D458u, func_08C1D458, Word);
 NEW1590(0x08C35350u, func_08C35350, Word);
-NEW1590(0x0884D6A0u, func_0884D6A0, Word);
 NEW1590(0x089CC59Cu, func_089CC59C, Word);

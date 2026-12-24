@@ -1,0 +1,111 @@
+// Structured rewrites of functions from 08AEED10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08AEED10 {
+
+using namespace gt::game::structured;
+
+// (self, source): reads two fixed-point (12-bit) lookups of source fields +4/+8 and +0xC, multiplies them by the table row at
+// 0x08CE09D0 indexed by source+0x24/+0x1C, optionally averages the two through 0x08AD9860, and writes the results to the
+// rows of 0x08D41AD0 for self+0x18 == 1 or 2 (with 0x08AEDB60 for 2); returns 2 for any other selector.
+void func_08AEF1D0(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kState = 0x08D41AD0u;
+    const u32 self = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    const s32 base = static_cast<s32>((word(rt, source + 0xCu) >> 1) & 0xFFFu);
+    const s32 lookup1 = static_cast<s32>(call(rt, ctx, 0x08AF0E9Cu, {static_cast<u32>(base + 0x600)}));
+    const s32 scale_a = (static_cast<s32>(word(rt, source + 4u)) * lookup1) >> 12;
+    const s32 lookup2 = static_cast<s32>(call(rt, ctx, 0x08AF0E9Cu, {static_cast<u32>(base + 0x200)}));
+    const s32 product_b = static_cast<s32>(word(rt, source + 8u)) * lookup2;
+    const s32 scale_b = product_b >> 12;
+    const u32 entry = 0x08CE09D0u + 8u * (2u * word(rt, source + 0x24u) + word(rt, source + 0x1Cu));
+    const s32 raw_a = static_cast<s32>(word(rt, entry + 4u)) * scale_b;
+    const s32 raw_b = static_cast<s32>(word(rt, entry)) * scale_a;
+    s32 value_b = raw_b >> 12;
+    s32 value_a = raw_a >> 12;
+    if (call(rt, ctx, 0x08AD9860u, {static_cast<u32>(raw_a), static_cast<u32>(product_b)}) == 0u) {
+        value_b = (value_b + value_a) >> 1;
+        value_a = value_b;
+    }
+    const s32 selector = static_cast<s32>(word(rt, self + 0x18u));
+    const u32 index = word(rt, self + 0x1Cu);
+    if (selector == 1) {
+        const u32 row = kState + 8u * index;
+        const s32 field14 = static_cast<s32>(word(rt, source + 0x14u));
+        const s32 field18 = static_cast<s32>(word(rt, source + 0x18u));
+        put16(rt, row + 0x1A4u, static_cast<u32>(value_b * field14 >> 12));
+        put16(rt, row + 0x1A6u, static_cast<u32>(value_a * field14 >> 12));
+        put16(rt, row + 0x1A8u, static_cast<u32>(value_b * field18 >> 12));
+        put16(rt, row + 0x1AAu, static_cast<u32>(value_a * field18 >> 12));
+        const u32 state = word(rt, kState + 0x4B0u) + 0x6Cu * index;
+        u32 flags = word(rt, state + 4u) | 0x40u;
+        put(rt, state + 4u, flags);
+        put(rt, state + 0x1Cu, static_cast<u32>(value_b * field14 >> 12));
+        flags = word(rt, state + 4u) | 0x80u;
+        put(rt, state + 4u, flags);
+        put(rt, state + 0x20u, static_cast<u32>(value_a * field14 >> 12));
+        flags = word(rt, state + 4u) | 0x100u;
+        put(rt, state + 4u, flags);
+        put(rt, state + 0x24u, static_cast<u32>(value_b * field18 >> 12));
+        put(rt, state + 0x28u, static_cast<u32>(value_a * field18 >> 12));
+        flags = word(rt, state + 4u) | 0x200u;
+        put(rt, state + 4u, flags);
+        give(ctx, flags);
+        return;
+    }
+    if (selector == 2) {
+        const u32 row = kState + 8u * index;
+        const s32 field14 = static_cast<s32>(word(rt, source + 0x14u));
+        put16(rt, row + 0x2A4u, static_cast<u32>(value_b * field14 >> 12));
+        put16(rt, row + 0x2A6u, static_cast<u32>(value_a * field14 >> 12));
+        call(rt, ctx, 0x08AEDB60u, {index, static_cast<u32>(value_b * field14 >> 12),
+                                    static_cast<u32>(value_a * field14 >> 12)});
+        return;
+    }
+    give(ctx, 2u);
+}
+
+// (index): runs the entry index (56 bytes) of the table at 0x08D41B6C through 0x08AEF484 in state 1 or 0x08AEF714 in state 2;
+// other states just return (v0 = state, or 2 / 1 from the tests).
+void func_08AEF874(Runtime &rt, AllegrexContext &ctx) {
+    const u32 entry = word(rt, 0x08D41B6Cu) + 56u * argument(ctx, 0);
+    const u32 state = word(rt, entry + 0x18u);
+    GuestFrame frame(ctx, 0x10u);
+    if (state == 1u) {
+        call(rt, ctx, 0x08AEF484u, {entry});
+        return;
+    }
+    if (state == 2u) {
+        call(rt, ctx, 0x08AEF714u, {entry});
+        return;
+    }
+    give(ctx, state);
+}
+
+// (this, shared, x, flag, flag2): copies the shared pointer at shared (retaining its block), passes the copy on the stack to
+// 0x08AF188C(this, &copy, x, 0, flag, flag2) and releases the copy afterwards.
+void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    const u32 x = argument(ctx, 2);
+    const u32 flag = argument(ctx, 3) & 0xFFu;
+    const u32 flag2 = argument(ctx, 4) & 0xFFu;
+    GuestFrame frame(ctx, 0x20u);
+    const u32 control = word(rt, source + 4u);
+    put(rt, frame.at(0u), word(rt, source));
+    put(rt, frame.at(4u), control);
+    if (control != 0u) put(rt, control + 4u, word(rt, control + 4u) + 1u);
+    call(rt, ctx, 0x08AF188Cu, {self, frame.at(0u), x, 0u, flag, flag2});
+    release_block(rt, ctx, word(rt, frame.at(4u)));
+}
+
+} // namespace st_08AEED10
+} // namespace gt::game
+
+GT_DECOMP(0x08AEF1D0u, gt::game::st_08AEED10::func_08AEF1D0, gt::ReturnKind::Word);
+GT_DECOMP(0x08AEF874u, gt::game::st_08AEED10::func_08AEF874, gt::ReturnKind::Void);
+GT_DECOMP(0x08AF1B78u, gt::game::st_08AEED10::func_08AF1B78, gt::ReturnKind::Void);

@@ -32,10 +32,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                 std::initializer_list<float> floats) {
-    return call_full(rt, ctx, target, arguments, floats).f0;
-}
 
 // `lw v1, (object); lw v0, slot(v1); jalr v0`: at the jalr v0 holds the target and v1 the vtable.
 GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
@@ -43,19 +39,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     const u32 target = word(rt, table + slot);
     ctx.gpr[3] = table;
     ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// `lw v0, (object); lw a1, slot(v0); jalr a1`: at the jalr v0 holds the vtable and a1 the target.
-GuestResult call_virtual_in_a1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot,
-                               std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[2] = table;
-    ctx.gpr[5] = target;
     const GuestResult result = call_guest(rt, ctx, target, arguments, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
@@ -282,29 +265,6 @@ void func_0892D3E0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(quotient_174);
 }
 
-// 0x08A3523C (a0 = an object, a1, a2, a3, t0 = a byte, f12 = a float): the member at +0x18 (asserted non-null, message
-// 0x08CACEC8) runs 0x08A3A73C(member, a1, 0); then, with the member read again, the tail call 0x08A3A5BC(member, a2, a3,
-// t0 & 0xFF) with f12 unchanged.
-void func_08A3523C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8] & 0xFFu;
-    const float amount = ctx.fpr[12];
-    u32 member = 0u;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        const u32 first_member = word(rt, self + 0x18u);
-        if (first_member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACEC8u});
-        call(rt, ctx, 0x08A3A73Cu, {first_member, first, 0u});
-        member = word(rt, self + 0x18u);
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACEC8u});
-    }
-    ctx.fpr[12] = amount;
-    tail_call(ctx, 0x08A3A5BCu, {member, second, third, fourth});
-}
-
 // 0x08A5A28C (a1 = a holder, a2 = a pointer to an object): the byte at the holder's +0x1C member (else the +0x18 member's
 // +0xC member, asserted, message 0x08CAFA9C) is set from the object's virtual slot 0x34 when the pointer is non-null.
 void func_08A5A28C(Runtime &rt, AllegrexContext &ctx) {
@@ -394,54 +354,6 @@ void func_08B2DD2C(Runtime &rt, AllegrexContext &ctx) {
     const u32 created = call(rt, ctx, 0x08B2ECACu, {0x08CB546Cu, 0x08B2DC98u, 0u});
     put(rt, 0x08D68D64u, created);
     put(rt, 0x08CE0C78u, call(rt, ctx, 0x08C7AF60u, {0xFFFFFFFFu, created}));
-}
-
-// The walk of 0x08B03CE4 / 0x08B047D0 (a0 = an object, a3 = a record, t0 = a listener): the chain of 84-byte nodes at
-// *(object + 0x60) from the record's signed halfword at +4; each node with a byte below 3 at +0x50 is reported to the
-// listener's virtual slot 8 with f12/f13/f14 = its floats at +0x34 / +0x24 / +0x2C. `swapped` flips the order of the
-// two arguments (s2 / s4) and of the node's two sub-pointers (+0x18 / +0xC).
-void walk_nodes(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot_index, u32 plain, u32 record, u32 listener,
-                bool swapped) {
-    GuestFrame frame(ctx, 0x60u);
-    u32 index = signed_half(half_at(rt, record + 4u));
-    if (static_cast<s32>(index) < 0) {
-        ctx.gpr[2] = index;
-        return;
-    }
-    const u32 entry_pointer = object + 0x60u;
-    const u32 entries = word(rt, object);
-    const u32 shared = entries + 240u * slot_index;
-    u32 node = word(rt, object + 0x60u) + 84u * index;
-    ctx.gpr[2] = 84u * index;
-    while (node != 0u) {
-        const bool report = byte_at(rt, node + 0x50u) < 3u;
-        ctx.gpr[2] = report ? 1u : 0u;
-        if (report) {
-            const u32 table = word(rt, listener);
-            const u32 target = word(rt, table + 8u);
-            ctx.gpr[3] = table;
-            ctx.gpr[2] = target;
-            const u32 first = swapped ? plain : shared;
-            const u32 second = swapped ? shared : plain;
-            const u32 third = swapped ? node + 0xCu : node + 0x18u;
-            const u32 fourth = swapped ? node + 0x18u : node + 0xCu;
-            const GuestResult result = call_guest(rt, ctx, target, {listener, first, second, third, fourth, node},
-                                                  {float_bits(word(rt, node + 0x34u)), float_bits(word(rt, node + 0x24u)),
-                                                   float_bits(word(rt, node + 0x2Cu))});
-            ctx.gpr[2] = result.v0;
-            ctx.gpr[3] = result.v1;
-            ctx.fpr[0] = result.f0;
-        }
-        index = signed_half(half_at(rt, node + 0x52u));
-        ctx.gpr[2] = 12u * index;
-        if (static_cast<s32>(index) < 0) return;
-        ctx.gpr[2] = word(rt, entry_pointer);
-        node = word(rt, entry_pointer) + 84u * index;
-    }
-}
-// 0x08B047D0 (a0 = an object, a1 = a word, a2 = a slot, a3 = a record, t0 = a listener).
-void func_08B047D0(Runtime &rt, AllegrexContext &ctx) {
-    walk_nodes(rt, ctx, ctx.gpr[4], ctx.gpr[6], ctx.gpr[5], ctx.gpr[7], ctx.gpr[8], true);
 }
 
 // 0x08B55F14 (a0 = an object, f12 = degrees): the 4x4 matrix at +0xD00 + 4 * word(+0xD10) is multiplied by a rotation about
@@ -574,13 +486,11 @@ NEW_FIX1(0x08877CCCu, func_08877CCC, Word);
 NEW_FIX1(0x0888EC10u, func_0888EC10, Word);
 NEW_FIX1(0x08925C2Cu, func_08925C2C, Float);
 NEW_FIX1(0x0892D3E0u, func_0892D3E0, Word);
-NEW_FIX1(0x08A3523Cu, func_08A3523C, Word);
 NEW_FIX1(0x08A5A28Cu, func_08A5A28C, Word);
 NEW_FIX1(0x08A8350Cu, func_08A8350C, Word);
 NEW_FIX1(0x08AA9AC8u, func_08AA9AC8, Word);
 NEW_FIX1(0x08B01154u, func_08B01154, Word);
 NEW_FIX1(0x08B2DD2Cu, func_08B2DD2C, Word);
-NEW_FIX1(0x08B047D0u, func_08B047D0, Word);
 NEW_FIX1(0x08B55F14u, func_08B55F14, Word);
 NEW_FIX1(0x08B58178u, func_08B58178, Float);
 NEW_FIX1(0x08B58B10u, func_08B58B10, Word);

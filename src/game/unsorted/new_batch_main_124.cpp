@@ -39,7 +39,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return ctx.gpr[2];
 }
 
-u8 byte_at(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
 s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
 u16 half_at(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
 s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
@@ -101,6 +100,13 @@ constexpr FieldStep kFieldSteps[] = {
     {0x200u, 0x08BABCF4u, 0x12u}, {0x400u, 0x08BABCF4u, 0x13u},
 };
 // --- 0x08892C28 (a0 = this, a1 = rows, a2 = columns): fills three tables of 0x20-byte cells ---------------------------------------
+// --- 0x0896AD58 (a0 = this): applies translation / rotation / scale members of this to the object at this+0xA0 -----------------------
+// --- 0x08AFFECC (a0 = this): when bit 0 of the half at +0xE2 is set, composes a quaternion (this+0..0xC) from the parameter block at
+// this+0xB0 and the answer of 0x08BAC248, then moves the float at +0x24 -----------------------------------------------------------------
+
+// --- 0x08AD90AC (a0 = a host object): the one-time set-up of a subsystem whose state block is at 0x08D405D0 ----------------------------
+// --- 0x08806C44 (a0 = a string out, a1 = a key, a2 = a kind, a3 = a holder of seven objects): inserts a record into a sorted table of
+// --- 0x088175B8 (a0 = a host object): builds the table of 17 subsystem handles at 0x08CE2A38 once, registers each with the host and
 void func_08892C28(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const s32 rows = static_cast<s32>(ctx.gpr[5]);
@@ -202,209 +208,6 @@ void func_08892C28(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(rows);
 }
 
-// --- 0x0896AD58 (a0 = this): applies translation / rotation / scale members of this to the object at this+0xA0 -----------------------
-// --- 0x08AFFECC (a0 = this): when bit 0 of the half at +0xE2 is set, composes a quaternion (this+0..0xC) from the parameter block at
-// this+0xB0 and the answer of 0x08BAC248, then moves the float at +0x24 -----------------------------------------------------------------
-
-// --- 0x08AD90AC (a0 = a host object): the one-time set-up of a subsystem whose state block is at 0x08D405D0 ----------------------------
-void func_08AD90AC(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kState = 0x08D405D0u;
-    constexpr u32 kFlags = 0x08CDFB3Cu;
-    constexpr u32 kLog = 0x08CDFB40u;
-    const u32 host = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = host;
-    ctx.gpr[16] = kState;
-    auto log_failure = [&](u32 line, u32 text) { call_set(rt, ctx, 0x08AD83B8u, {word(rt, kLog), 0x08C9085Cu, line, text}); };
-    // The undo path shared by every failure: the module teardowns, then the three allocations.
-    auto tear_down = [&]() {
-        call_set(rt, ctx, 0x08AEA0A4u, {});
-        call_set(rt, ctx, 0x08ADDF3Cu, {});
-        call_set(rt, ctx, 0x08AE2EB4u, {});
-        call_set(rt, ctx, 0x08AE687Cu, {});
-        call_set(rt, ctx, 0x08ADB4BCu, {});
-        call_set(rt, ctx, 0x08AD9FF0u, {});
-        call_set(rt, ctx, 0x08AEB3BCu, {});
-        const u32 last = word(rt, kState + 0x28u);
-        if (last != 0u) call_set(rt, ctx, 0x08AEB8C8u, {last});
-        const u32 middle = word(rt, kState + 0x24u);
-        if (middle != 0u) call_set(rt, ctx, 0x08AEB8C8u, {middle});
-        const u32 block = word(rt, kState + 0x18u);
-        if (block != 0u) call_set(rt, ctx, 0x08AD85C8u, {block});
-        ctx.gpr[2] = 0u;
-    };
-
-    if (word(rt, kState) != 0u) {
-        if ((word(rt, kFlags) & 1u) != 0u) log_failure(0x266u, 0x08C908BCu);
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if ((word(rt, kFlags) & 4u) != 0u) {
-        call_set(rt, ctx, 0x08AD8464u, {0x08C908D8u});
-    }
-    put(rt, kState + 4u, 0u);
-    for (u32 offset = 8u; offset <= 0x28u; offset += 4u) put(rt, kState + offset, 0u);
-    put(rt, kState, 0u);
-    const u32 first = call_set(rt, ctx, 0x08AEB850u, {0x08C908FCu});
-    put(rt, kState + 0x24u, first);
-    u32 second = 0u;
-    if (first != 0u) {
-        second = call_set(rt, ctx, 0x08AEB850u, {0x08C9090Cu});
-        put(rt, kState + 0x28u, second);
-    }
-    if (second == 0u) {
-        if ((word(rt, kFlags) & 1u) != 0u) log_failure(0x273u, 0x08C9091Cu);
-        tear_down();
-        return;
-    }
-    put(rt, kState + 8u, call_set(rt, ctx, 0x08AEB954u, {}));
-    put(rt, kState + 0x20u, 0x2000u);
-    put(rt, kState + 0x14u, 0xFFFFFFFFu);
-    call_set(rt, ctx, 0x08AD8960u, {host, 0x08C90934u, kState + 0xCu, 0u});
-    call_set(rt, ctx, 0x08AD8960u, {host, 0x08C90944u, kState + 0x1Cu, 0x20u});
-    const u32 block = call_set(rt, ctx, 0x08AD84B4u, {(word(rt, kState + 0x1Cu) << 5) + 0x20u, 1u});
-    if (block == 0u) {
-        if ((word(rt, kFlags) & 1u) != 0u) log_failure(0x284u, 0x08C9098Cu);
-        tear_down();
-        return;
-    }
-    put(rt, kState + 0x18u, block);
-    u32 cursor = block + 0x20u;  // a1
-    for (u32 k = 0u; k < 2u; ++k) {
-        const u32 entry = word(rt, kState + 0x18u) + (k << 4);
-        put(rt, entry, cursor);
-        put(rt, entry + 0xCu, 0u);
-        const u32 advance = word(rt, kState + 0x1Cu) << 4;
-        put(rt, entry + 4u, 0u);
-        put(rt, entry + 8u, 0u);
-        cursor += advance;
-    }
-    constexpr u32 kSteps[] = {0x08AEAD38u, 0x08AD9F10u, 0x08ADB3E8u, 0x08AE6620u, 0x08AE2D38u, 0x08ADDE30u, 0x08AE9F98u};
-    for (const u32 step : kSteps) {
-        if (call_set(rt, ctx, step, {host}) == 0u) {
-            tear_down();
-            return;
-        }
-    }
-    call_set(rt, ctx, 0x08AD97D8u, {1u});
-    const u32 flags = word(rt, kFlags);
-    put(rt, kState, 1u);
-    if ((flags & 4u) != 0u) {
-        call_set(rt, ctx, 0x08AD8464u, {0x08C90978u, word(rt, kState + 0x10u)});
-        if ((word(rt, kFlags) & 4u) != 0u) call_set(rt, ctx, 0x08AD8464u, {0x08C90954u});
-    }
-    ctx.gpr[2] = 1u;
-}
-
-// --- 0x08806C44 (a0 = a string out, a1 = a key, a2 = a kind, a3 = a holder of seven objects): inserts a record into a sorted table of
-// ten 0x18-byte entries -------------------------------------------------------------------------------------------------------------
-void func_08806C44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const s32 kind = static_cast<s32>(ctx.gpr[6]);
-    const u32 holder = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[30] = key;     // fp
-    ctx.gpr[17] = holder;  // s1
-    put(rt, frame.at(0x20u), output);
-    if (kind >= 7) {
-        // A member of the holder: a null one is reported, then used anyway, as the original does.
-        auto member = [&](u32 offset) {
-            const u32 object = word(rt, holder + offset);
-            ctx.gpr[16] = object;
-            if (object == 0u) call_set(rt, ctx, kPanic, {0x08C97DA8u});
-            return object;
-        };
-        auto ask = [&](u32 object, u32 slot) { return call_indirect(rt, ctx, word(rt, word(rt, object) + slot), {object}); };
-        const u32 s5 = ask(member(0u), 0x3Cu);
-        ctx.gpr[21] = s5;
-        const u32 s2 = ask(member(4u), 0x50u);
-        const u32 s3 = ctx.gpr[3];
-        ctx.gpr[18] = s2;
-        ctx.gpr[19] = s3;
-        put(rt, frame.at(0x1Cu), ask(member(8u), 0x3Cu));
-        put(rt, frame.at(0x18u), ask(member(0xCu), 0x3Cu));
-        put(rt, frame.at(0x14u), ask(member(0x10u), 0x3Cu));
-        put(rt, frame.at(0x10u), ask(member(0x14u), 0x3Cu));
-        const u32 s6 = ask(member(0x18u), 0x40u);
-        const u32 s7 = ctx.gpr[3];
-        ctx.gpr[22] = s6;
-        ctx.gpr[23] = s7;
-        call_set(rt, ctx, 0x08A57854u, {frame.at(4u), key});
-
-        u32 object = word(rt, frame.at(4u));
-        ctx.gpr[16] = object;
-        if (object == 0u) call_set(rt, ctx, kPanic, {0x08C97DD8u});
-        u32 table = word(rt, object + 0x1Cu);
-        if (table == 0u) {
-            object = word(rt, object + 0x18u);
-            ctx.gpr[16] = object;
-            if (object == 0u) call_set(rt, ctx, kPanic, {0x08C97DBCu});
-            table = word(rt, object + 0xCu);
-        }
-        ctx.gpr[17] = table;
-        call_set(rt, ctx, kRelease, {frame.at(4u)});
-
-        // The last entry equal to (s2, s3) and the first one whose word +8 is above s5.
-        s32 match = 9;     // a3
-        s32 position = 10;  // t6
-        for (s32 i = 0; i != 10; ++i) {
-            const u32 entry = table + 0x18u * static_cast<u32>(i);
-            const bool earlier = i < position;
-            if (word(rt, entry) == s2 && word(rt, entry + 4u) == s3) match = i;
-            if (earlier && static_cast<s32>(s5) < static_cast<s32>(word(rt, entry + 8u))) position = i;
-        }
-        s32 shown = -1;  // a1 of the string builder
-        if (!(match < position)) {
-            if (position < match) {
-                s32 at = match;  // t7
-                do {
-                    const u32 from = table + 0x18u * static_cast<u32>(at - 1);
-                    const u32 to = table + 0x18u * static_cast<u32>(at);
-                    const u32 w0 = word(rt, from);
-                    const u32 w1 = word(rt, from + 4u);
-                    const u32 w4 = word(rt, from + 0x10u);
-                    const u32 w5 = word(rt, from + 0x14u);
-                    const u32 w2 = word(rt, from + 8u);
-                    const u32 b0 = byte_at(rt, from + 0xCu);
-                    const u32 b1 = byte_at(rt, from + 0xDu);
-                    const u32 b2 = byte_at(rt, from + 0xEu);
-                    const u32 b3 = byte_at(rt, from + 0xFu);
-                    --at;
-                    put(rt, to + 8u, w2);
-                    put(rt, to, w0);
-                    put(rt, to + 4u, w1);
-                    put8(rt, to + 0xCu, b0);
-                    put8(rt, to + 0xDu, b1);
-                    put8(rt, to + 0xEu, b2);
-                    put8(rt, to + 0xFu, b3);
-                    put(rt, to + 0x10u, w4);
-                    put(rt, to + 0x14u, w5);
-                } while (position < at);
-            }
-            const u32 entry = table + 0x18u * static_cast<u32>(position);
-            put(rt, entry + 0x10u, s6);
-            put(rt, entry + 0x14u, s7);
-            put(rt, entry + 8u, s5);
-            put(rt, entry, s2);
-            put(rt, entry + 4u, s3);
-            put8(rt, entry + 0xCu, word(rt, frame.at(0x1Cu)));
-            put8(rt, entry + 0xDu, word(rt, frame.at(0x18u)));
-            put8(rt, entry + 0xEu, word(rt, frame.at(0x14u)));
-            put8(rt, entry + 0xFu, word(rt, frame.at(0x10u)));
-            shown = position;
-        }
-        call_set(rt, ctx, kMakeString, {frame.at(0u), static_cast<u32>(shown)});
-        const u32 target = word(rt, frame.at(0x20u));
-        const u32 text = word(rt, frame.at(0u));
-        if (target != frame.at(0u)) call_set(rt, ctx, kAssign, {target, text});
-        call_set(rt, ctx, kRelease, {frame.at(0u)});
-    }
-}
-
-// --- 0x088175B8 (a0 = a host object): builds the table of 17 subsystem handles at 0x08CE2A38 once, registers each with the host and
 // runs the host's per-subsystem set-up calls ---------------------------------------------------------------------------------------------
 void func_088175B8(Runtime &rt, AllegrexContext &ctx) {
     constexpr u32 kGuard = 0x08CE2A30u;
@@ -488,7 +291,5 @@ void func_088175B8(Runtime &rt, AllegrexContext &ctx) {
 #define NEWMAIN124(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_124::name, gt::ReturnKind::kind)
 
 NEWMAIN124(0x08892C28u, func_08892C28, Word);
-NEWMAIN124(0x08AD90ACu, func_08AD90AC, Word);
-NEWMAIN124(0x08806C44u, func_08806C44, Void);
 NEWMAIN124(0x088175B8u, func_088175B8, Word);
 

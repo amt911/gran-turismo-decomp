@@ -88,41 +88,6 @@ struct IndexedLookup {
 // self+0x910/+0x914 and, depending on how old it is and on the state at self+0x930, stores the new stamp and calls 0x08B429D0
 // with the frame as its out-parameter; v0 is the state pointer on that early exit, else the comparison flag or the call.
 
-// 0x08B44B24 (a0 = self): with the byte at +0xAD set and a member at +0xB0, resets the sub-object at +0x12C, reads two words
-// through the member's virtuals, forwards them, and tail-calls 0x08B3457C with the sub-object after bumping the counter at +0xC4.
-void func_08B44B24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 sub = self + 0x12Cu;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = sub;
-    if (rt.memory().load8(self + 0xADu) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (word(rt, self + 0xB0u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x08B344E0u, {sub});
-    if (word(rt, self + 0xB0u) != 0u) {
-        ctx.gpr[3] = word(rt, self);  // v1 = the vtable at the jalr: a method with no high word leaves it
-        const GuestResult first = call_indirect_result(rt, ctx, word(rt, word(rt, self) + 0x8Cu), {self, 0u});
-        put(rt, self + 0x928u, first.v0);
-        put(rt, self + 0x92Cu, first.v1);
-        call(rt, ctx, 0x08B44948u, {self, 0u, first.v0, first.v1});
-        call(rt, ctx, 0x08B43A38u, {self});
-        if (call_indirect_result(rt, ctx, word(rt, word(rt, self) + 0xBCu), {self, 0u}).v0 != 0u)
-            call(rt, ctx, 0x08B43B3Cu, {self, 0u, word(rt, self + 0x928u), word(rt, self + 0x92Cu)});
-        const u32 member = word(rt, self + 0xB0u);
-        call_indirect_result(rt, ctx, word(rt, word(rt, member) + 0x10u), {member, 0u});
-    }
-    call(rt, ctx, 0x08B084F0u, {self});
-    put(rt, self + 0xC4u, word(rt, self + 0xC4u) + 1u);
-    tail_call(ctx, 0x08B3457Cu, {sub});
-}
-
 // --- a conversion of a looked-up object, then a source object's virtual ---
 
 // 0x088314BC (a0 = the output string, a1 unused, a2 = a count, a3 = pointer to the source object): a lookup into a stack
@@ -143,35 +108,6 @@ void func_08B44B24(Runtime &rt, AllegrexContext &ctx) {
 // 0x08891984 (a0 = self): fills +0x24/+0x28 from two calls over the object at +0xC, submits a whole record (the indexed entry
 // at +0x44, the words at +4..+0x18, t2 = 1) to 0x0888FBD8, runs two more helpers on the same entry and 0x0889605C/0x088963C4
 // on +0x24, then writes the command word into the indexed slot at +0x50 and sets the byte at +0x6B. v0 = that command word.
-
-// 0x088A2274 (a0 = self): resets the sub-object at +4+4, clears the words at +0x10 to +0x78, copies the 13 words at +0x10 into
-// the buffer at +8 when there is one, and tail-calls 0x08B3457C with the sub-object.
-void func_088A2274(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B344E0u, {word(rt, self + 4u) + 4u});
-    const u32 destination = word(rt, self + 8u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x44u, 0u);
-    put8(rt, self + 0x78u, 0u);
-    for (u32 offset = 4u; offset <= 0x30u; offset += 4u) {
-        put(rt, self + 0x10u + offset, 0u);
-        put(rt, self + 0x44u + offset, 0u);
-    }
-    if (destination != 0u) {
-        u32 from = self + 0x10u;
-        u32 to = destination;
-        while (from != self + 0x40u) {
-            put(rt, to, word(rt, from));
-            from += 4u;
-            to += 4u;
-        }
-        put(rt, to, word(rt, from));
-    }
-    tail_call(ctx, 0x08B3457Cu, {word(rt, self + 4u) + 4u});
-}
 
 // 0x088BEB4C (a0 = self, f12 = scale): v0 of 0x088BE9C4 chooses; zero interpolates two angles of the object at +0x14 by the
 // scale and adds the scale in 0x088BB5C4, otherwise the value at the frame is clamped to [-1, 1], scaled by the float at
@@ -223,52 +159,69 @@ void func_088A2274(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B34B2C (a0 = self): snapshots the state words +0x18..+0x24 into the frame, resets them (+0x20 = 1, +0x1C/+0x24 = -1,
 // +0xC = the frame), runs 0x08B349C4/0x08B34748 under the two 0x08C7A8xx calls and restores the snapshot. v0 = the last call's.
 
-// 0x08B79E68 (no arguments; $k0 is the exception context): finds the record at +0x37C of the context object at $k0+4 in the
-// 32-bucket table at 0x08D72D1C (each bucket chain of 0x84-byte records keyed by that value) and returns its +4 word; not found
-// reports 0x08C96E90 through 0x08C7A960 and returns the global 0x08CE0E60. v0 = the record word.
-void func_08B79E68(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kTable = 0x08D72D1Cu;
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 context = ctx.gpr[26];
-    if (context == 0u) {
-        call(rt, ctx, 0x08C7A960u, {0x08CB5E9Cu, 0x08C96E90u});
-        ctx.gpr[2] = word(rt, 0x08CE0E60u);
-        return;
-    }
-    const u32 object = word(rt, context + 4u);
-    ctx.gpr[16] = object;
-    if (object == 0u) {
-        call(rt, ctx, 0x08C7A960u, {0x08CB5E9Cu, 0x08C96E90u});
-        ctx.gpr[2] = word(rt, 0x08CE0E60u);
-        return;
-    }
-    const u32 flags = call(rt, ctx, 0x08C7A888u, {});
-    const u32 key = word(rt, object + 0x37Cu);
-    const u32 adjust = static_cast<s32>(key) < 0 ? 31u : 0u;  // the asm's signed `key % 32`
-    const u32 offset = (((key + adjust) & 0x1Fu) - adjust) << 2;
-    u32 chain = kTable;
-    for (;;) {
-        const u32 at = offset + chain;
-        if (key == word(rt, at + 0x84u)) {
-            call(rt, ctx, 0x08C7A8A8u, {flags});
-            ctx.gpr[2] = word(rt, at + 4u);
-            return;
-        }
-        chain = word(rt, chain);
-        if (chain == 0u) break;
-    }
-    call(rt, ctx, 0x08C7A8A8u, {flags});
-    call(rt, ctx, 0x08C7A960u, {0x08CB5EBCu, 0x08C96E90u});
-    ctx.gpr[2] = word(rt, 0x08CE0E60u);
-}
-
 // 0x08BF0784 (a0 = lookup object, a1 = destination, a2 = pointer to the source object): the two indexed lookups over the source
 // object's first word; the second target's result is formatted through 0x0896418C/0x08BEFE64 (with the word at +0x10) and
 // assigned to the destination. v0 = the release.
 // 0x08C0CA90 (a0 = container, a1 = record buffer): copies (end - (a1+0x40)) / 0x40 records of 0x40 bytes from a1+0x40 down to
 // a1 (five floats, a word at +8 and two objects via 0x089FB570), then shrinks the container's end by one record and destroys
 // that record through its vtable's first virtual. v0 = a1, the buffer.
+
+// 0x089C0538 (a0 = the output string, a1 = source object, a2 = a count, a3 = pointer to the object): with a positive count the
+// pointed object's virtual +0x3C (as a flag) is stored at +0x260 of the looked-up object; otherwise that flag is formatted into
+// the output. v0 = the last release.
+// 0x089D9850 (a0 = destination object, a1 = pointer to the source object): builds a stack wrapper (vtable 0x08CCD9D8, the
+// shared reference block, -1 at +0x10, its own address at +0x14) on the source's virtual +8, then runs 0x089D86E8 with the
+// destination and the wrapper at sp+4, releasing both reference blocks the way the smart-pointer temporaries are.
+
+// 0x089ECE50 (a0 = self): a destructor - stores the vtable word, runs 0x089EC798, frees the vector at +0x14 through
+// 0x08C0A850/0x08A5BC54, releases +0x10 and the two blocks at +8 and +4 and finishes with 0x08B64654.
+
+// 0x08B27780 (a0 = self): clamps three settings of the objects at +0x40, +0x48 and +0x50 (0x08B26EB8 with their ranges), stores
+// the clamped halves at +0x44, +0x4C and +0x54 (the last from the byte table at 0x08CE0C76 indexed by its +0x50 object), and
+// runs 0x08B276BC/0x08B276B4. v0 = 1 when the last setting was below 4.
+// 0x08B2C62C (a0 = tree, a1 = node, a2 = hint, a3 = an alignment mask): inserts the node below its masked parent (or
+// rebalances through 0x08B2C42C/0x08B2C504 when the gap is not below the tree's +0x54 limit), links it and rebalances again
+// when the inserted node's +4 is not below the limit. v0 = the inserted node.
+
+// 0x08BBF9B8 (a0 = first source record, a1 = one past the last, a2 = destination): copies the 0x14-byte records (0x08B9432C)
+// and each one's inner 0x10-byte vector (allocated with 0x08B35DA0 and filled by 0x08BBEC68, words at +4/+8/+0xC) plus the word
+// at +0x10. v0 = the destination past the last copied record.
+// 0x08BED6FC (a0 = vector of 0x30-byte elements, a1 = position, a2 = the element source): appends (0x08BED390 when the vector
+// is full or the position is the end) or copies the 0x30 bytes (vtable 0x08CCDE00, words +4/+8, floats +0xC..+0x2C) at the end
+// and advances it. v0 = the element at the position's index.
+
+// 0x08BE81A0 (a0 = self, a1 = index): builds the 0x50-byte default element at sp (vtable 0x08CCFF88, eight 1.0 floats, -1 at
+// +0x30 and +0x50) and inserts it at the index into the vector at +0xA8 (0x08BE6244) or past the end (0x08BE7DCC), then
+// destroys the temporary (0x089D6684). v0 = that destroy call's result.
+// 0x08BF8ECC (a0 = begin of 8-byte elements, a1 = end): an insertion step - each element whose word's +0x134 (and then its +4)
+// compares below the first element's is moved to the front by shifting [begin, element) up one slot; otherwise 0x08BF8E6C
+// looks at it.
+
+// 0x08C2C1FC (a0 = container, a1 = destination, a2 = source): moves the (end - source)/12 elements from source to destination
+// (0x08A6A23C plus the word at +4 and the object at +8 when the addresses differ), lets 0x08C2B500 fix what is left and
+// shrinks the container's end by (source - destination) with the low two bits cleared. v0 = the entry destination.
+// 0x0883365C (a0 = the output string): converts a looked-up object (0x088297A8/0x088294D0, asserted non-null) through
+// 0x0885EE70, asks 0x08891608 whether there is anything, allocates 0x08892138's size with 0x08B2B5E0, fills it with
+// 0x08B79A88 from 0x088915E0's count and formats it with 0x08A44D9C. v0 = 0 when there was nothing, else the release.
+
+// 0x0885FD54 (a0 = self, a1 unused, a2 = third, a3 = fourth): sets the byte at +0x3FDB of the object at word(a0), takes the
+// handle at its +0x5AC, waits out two conditions (0x0885EBDC/0x0885E9B8, sleeping 0x3E80 between), then hands the handle and a2/a3
+// to 0x088D5ED0 and finishes it with 0x088DE9CC/0x088D9FB4/0x088D8154. v0 = 1.
+
+// 0x088E7894 (a0 = self, a1..a3 = arguments, f12 = scale): the objects at word(a0)+0x148/+0x14C drive one virtual (vtable +0x30,
+// eight arguments), then +0x44 with the scale times 0x3E8E38E4, then +0x1C with 1, and the function ends in a tail call of the
+// first handle's +0x10 with 0.
+
+// 0x0897BFEC (a0 unused, a1 unused, a2 = count, a3 = argument): a lookup at 0x08978000 into sp+8; with a positive count also
+// one at 0x08A5D2D4 into sp+4, whose object's virtual +0xC4 receives a temporary string (0x089788A8/0x08A85B1C); then
+// 0x0897BC08 on the first lookup and its release. v0 = that release.
+// 0x08B0066C (a0 = self, a1 = destination, a2 = index, a3 = second, t0 = argument): builds two stack keys (0x08C45F08 with a3
+// and t0, 0x08C46184) and walks the records of the block at word(self+0xD8) + index*0x200 + 0x80: each one's key
+// (0x08C45D84/0x08C45F1C) is written into the destination at 0x10-byte steps (0x08C46A5C). v0 = the record's 4-bit count.
+
+// 0x08B15268 (a0 = output struct, a1, a2 = holder): fills the 0x3C-byte block at sp+0x40 (0x08B1837C with 0x08B17A98's word
+// of the holder's +0x50), copies it to sp and from there into the output (0x3C bytes in 4-word rows plus a last 3), finishing
+// the handle with 0x08B17AA8. v0 = the output.
 
 // 0x08C581D0 (a0 = self, a1 = output word): fills a stack scratch through 0x08C55FDC and, when its first byte is set, asks the
 // base object's handler at +0x84 (virtual +0xC with out-parameters in the frame) for a value, stores it at *a1 and, when the
@@ -323,130 +276,6 @@ void func_08C581D0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C54CFCu, {object, word(rt, object + 0x14u) | flags});
     ctx.gpr[2] = self;
 }
-// The smart-pointer temporary the asm releases: a header word at `address`, whose -0xC word is the shared empty block
-// (0x08D74FD0, not released); otherwise 0x08B60804 settles the reference count and 0x08B8542C frees it when it is not positive.
-u32 release_block(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 block = word(rt, address);
-    const u32 inner = block - 0xCu;
-    if (inner == 0x08D74FD0u) {
-        ctx.gpr[2] = inner;
-        return inner;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return ctx.gpr[2];
-    ctx.gpr[2] = call(rt, ctx, 0x08B8542Cu, {inner, ctx.gpr[29]});
-    return ctx.gpr[2];
-}
-
-// 0x089C0538 (a0 = the output string, a1 = source object, a2 = a count, a3 = pointer to the object): with a positive count the
-// pointed object's virtual +0x3C (as a flag) is stored at +0x260 of the looked-up object; otherwise that flag is formatted into
-// the output. v0 = the last release.
-// 0x089D9850 (a0 = destination object, a1 = pointer to the source object): builds a stack wrapper (vtable 0x08CCD9D8, the
-// shared reference block, -1 at +0x10, its own address at +0x14) on the source's virtual +8, then runs 0x089D86E8 with the
-// destination and the wrapper at sp+4, releasing both reference blocks the way the smart-pointer temporaries are.
-
-// 0x089ECE50 (a0 = self): a destructor - stores the vtable word, runs 0x089EC798, frees the vector at +0x14 through
-// 0x08C0A850/0x08A5BC54, releases +0x10 and the two blocks at +8 and +4 and finishes with 0x08B64654.
-
-// 0x089FB168 (a0 = vector of 0x20-byte elements, a1 = new count): shrinks to a1 (0x08C0DBBC) or grows by the difference
-// (0x08C0E3B8, a default element at sp); with one element already there and two or more wanted, every new element is a copy of
-// the first (0x089641C4 and its +0x10 word). v0 = 1 when nothing was filled and the count was not below 2, else 0.
-// 0x08A08A38 (a0 = self): a destructor - two vtable words (+0 and +0x38), 0x089F9B74 on +0x10C, the two lists at +0x100 and
-// +0xF4 and +0xE8 through 0x08C12060/0x08BEEA84 and 0x08B35254/0x08A5BC54, then 0x0896BC0C on self.
-void func_08A08A38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self + 0xE8u;
-    ctx.gpr[17] = self + 0xF4u;
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CBC288u);
-    put(rt, self + 0x38u, 0x08CBC4C0u);
-    call(rt, ctx, 0x089F9B74u, {self + 0x10Cu});
-    call(rt, ctx, 0x08C12060u, {word(rt, self + 0x100u), word(rt, self + 0x104u), frame.at(2u)});
-    if (word(rt, self + 0x100u) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, self + 0x100u)});
-    const u32 second_vector = self + 0xF4u;
-    const u32 first_vector = self + 0xE8u;
-    call(rt, ctx, 0x08BEEA84u, {word(rt, second_vector), word(rt, second_vector + 4u), frame.at(1u)});
-    const u32 second_base = word(rt, second_vector);
-    if (second_base != 0u)
-        call(rt, ctx, 0x08A5BC54u, {second_base, (word(rt, second_vector + 8u) - second_base) >> 2 << 2, 4u});
-    call(rt, ctx, 0x08BEEA84u, {word(rt, first_vector), word(rt, first_vector + 4u), frame.at(0u)});
-    const u32 first_base = word(rt, first_vector);
-    if (first_base != 0u)
-        call(rt, ctx, 0x08A5BC54u, {first_base, (word(rt, first_vector + 8u) - first_base) >> 2 << 2, 4u});
-    ctx.gpr[2] = call(rt, ctx, 0x0896BC0Cu, {self});
-}
-
-// 0x08A7531C (a0 = output string, a1 = the object): builds the string at sp+4 through 0x08AAB5DC/0x08AABA8C with three literals,
-// the text of 0x08A5D454 and the word at +4 of the object at +0x14, then 0x08B88F44 writes it to the output. v0 = the output.
-void func_08A7531C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 local = frame.at(4u);
-    ctx.gpr[16] = local;
-    ctx.gpr[18] = out;
-    ctx.gpr[17] = object;
-    call(rt, ctx, 0x08AAB5DCu, {local});
-    // The second and fourth appends go to the local stream itself, not to the previous append's answer.
-    call(rt, ctx, 0x08AABA8Cu, {local, 0x08CB0D5Cu});
-    u32 text = call(rt, ctx, 0x08AABA8Cu, {local, call(rt, ctx, 0x08A5D454u, {object})});
-    call(rt, ctx, 0x08AABA8Cu, {text, 0x08CB0D70u});
-    text = call(rt, ctx, 0x08AABA8Cu, {local, 0x08CB0D74u});
-    text = call(rt, ctx, 0x08AABA8Cu, {text, word(rt, word(rt, object + 0x14u) + 4u)});
-    text = call(rt, ctx, 0x08AABA8Cu, {text, 0x08CB0D78u});
-    call(rt, ctx, 0x08B88F44u, {out, call(rt, ctx, 0x08AAB540u, {local})});
-    release_block(rt, ctx, local);
-    ctx.gpr[2] = out;
-}
-
-// 0x08B27780 (a0 = self): clamps three settings of the objects at +0x40, +0x48 and +0x50 (0x08B26EB8 with their ranges), stores
-// the clamped halves at +0x44, +0x4C and +0x54 (the last from the byte table at 0x08CE0C76 indexed by its +0x50 object), and
-// runs 0x08B276BC/0x08B276B4. v0 = 1 when the last setting was below 4.
-// 0x08B2C62C (a0 = tree, a1 = node, a2 = hint, a3 = an alignment mask): inserts the node below its masked parent (or
-// rebalances through 0x08B2C42C/0x08B2C504 when the gap is not below the tree's +0x54 limit), links it and rebalances again
-// when the inserted node's +4 is not below the limit. v0 = the inserted node.
-
-// 0x08BBF9B8 (a0 = first source record, a1 = one past the last, a2 = destination): copies the 0x14-byte records (0x08B9432C)
-// and each one's inner 0x10-byte vector (allocated with 0x08B35DA0 and filled by 0x08BBEC68, words at +4/+8/+0xC) plus the word
-// at +0x10. v0 = the destination past the last copied record.
-// 0x08BED6FC (a0 = vector of 0x30-byte elements, a1 = position, a2 = the element source): appends (0x08BED390 when the vector
-// is full or the position is the end) or copies the 0x30 bytes (vtable 0x08CCDE00, words +4/+8, floats +0xC..+0x2C) at the end
-// and advances it. v0 = the element at the position's index.
-
-// 0x08BE81A0 (a0 = self, a1 = index): builds the 0x50-byte default element at sp (vtable 0x08CCFF88, eight 1.0 floats, -1 at
-// +0x30 and +0x50) and inserts it at the index into the vector at +0xA8 (0x08BE6244) or past the end (0x08BE7DCC), then
-// destroys the temporary (0x089D6684). v0 = that destroy call's result.
-// 0x08BF8ECC (a0 = begin of 8-byte elements, a1 = end): an insertion step - each element whose word's +0x134 (and then its +4)
-// compares below the first element's is moved to the front by shifting [begin, element) up one slot; otherwise 0x08BF8E6C
-// looks at it.
-
-// 0x08C2C1FC (a0 = container, a1 = destination, a2 = source): moves the (end - source)/12 elements from source to destination
-// (0x08A6A23C plus the word at +4 and the object at +8 when the addresses differ), lets 0x08C2B500 fix what is left and
-// shrinks the container's end by (source - destination) with the low two bits cleared. v0 = the entry destination.
-// 0x0883365C (a0 = the output string): converts a looked-up object (0x088297A8/0x088294D0, asserted non-null) through
-// 0x0885EE70, asks 0x08891608 whether there is anything, allocates 0x08892138's size with 0x08B2B5E0, fills it with
-// 0x08B79A88 from 0x088915E0's count and formats it with 0x08A44D9C. v0 = 0 when there was nothing, else the release.
-
-// 0x0885FD54 (a0 = self, a1 unused, a2 = third, a3 = fourth): sets the byte at +0x3FDB of the object at word(a0), takes the
-// handle at its +0x5AC, waits out two conditions (0x0885EBDC/0x0885E9B8, sleeping 0x3E80 between), then hands the handle and a2/a3
-// to 0x088D5ED0 and finishes it with 0x088DE9CC/0x088D9FB4/0x088D8154. v0 = 1.
-
-// 0x088E7894 (a0 = self, a1..a3 = arguments, f12 = scale): the objects at word(a0)+0x148/+0x14C drive one virtual (vtable +0x30,
-// eight arguments), then +0x44 with the scale times 0x3E8E38E4, then +0x1C with 1, and the function ends in a tail call of the
-// first handle's +0x10 with 0.
-
-// 0x0897BFEC (a0 unused, a1 unused, a2 = count, a3 = argument): a lookup at 0x08978000 into sp+8; with a positive count also
-// one at 0x08A5D2D4 into sp+4, whose object's virtual +0xC4 receives a temporary string (0x089788A8/0x08A85B1C); then
-// 0x0897BC08 on the first lookup and its release. v0 = that release.
-// 0x08B0066C (a0 = self, a1 = destination, a2 = index, a3 = second, t0 = argument): builds two stack keys (0x08C45F08 with a3
-// and t0, 0x08C46184) and walks the records of the block at word(self+0xD8) + index*0x200 + 0x80: each one's key
-// (0x08C45D84/0x08C45F1C) is written into the destination at 0x10-byte steps (0x08C46A5C). v0 = the record's 4-bit count.
-
-// 0x08B15268 (a0 = output struct, a1, a2 = holder): fills the 0x3C-byte block at sp+0x40 (0x08B1837C with 0x08B17A98's word
-// of the holder's +0x50), copies it to sp and from there into the output (0x3C bytes in 4-word rows plus a last 3), finishing
-// the handle with 0x08B17AA8. v0 = the output.
 
 // 0x08BD74BC and 0x08BD787C (same body, a0 = self): takes a counted object at +0x2C (bumping the count at its +4), clears the
 // byte at +0xE and the word at +0x1C, calls the array entry at (table + size/2, with one indirection through +0x30 when the size
@@ -488,11 +317,6 @@ void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_disp
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19::name, gt::ReturnKind::kind)
-NEW19(0x088A2274u, func_088A2274, Word);
-NEW19(0x08A08A38u, func_08A08A38, Word);
-NEW19(0x08A7531Cu, func_08A7531C, Word);
-NEW19(0x08B44B24u, func_08B44B24, Word);
-NEW19(0x08B79E68u, func_08B79E68, Word);
 NEW19(0x08BD74BCu, func_08BD74BC, Word);
 NEW19(0x08BD787Cu, func_08BD787C, Word);
 NEW19(0x08C581D0u, func_08C581D0, Word);

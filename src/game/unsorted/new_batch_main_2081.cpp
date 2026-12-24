@@ -38,41 +38,9 @@ GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
     return result;
 }
 
-// The same with float arguments (f12, f13 ...).
-GuestResult call_result_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                          std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result;
-}
-
 // `wsbw`: byte-swap each word.
 u32 bswap32(u32 v) {
     return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24);
-}
-
-// The 60-byte result block the copy helpers below move into the caller's output (15 words, in order).
-void copy_out(Runtime &rt, u32 dst, u32 src) {
-    for (u32 i = 0; i < 60u; i += 4u) put(rt, dst + i, word(rt, src + i));
-}
-
-// The copy-with-temp family: a temp block of four words (the source pair at one of two offsets, zero at the other), the
-// callee writes 60 bytes at sp+0x10 and the copy moves them to the output (the a0 of the call).
-void temp_pair(Runtime &rt, u32 sp, u32 src, bool pair_first) {
-    if (pair_first) {
-        put(rt, sp, word(rt, src));
-        put(rt, sp + 4u, word(rt, src + 4u));
-        put(rt, sp + 8u, 0u);
-        put(rt, sp + 0xCu, 0u);
-    } else {
-        put(rt, sp, 0u);
-        put(rt, sp + 4u, 0u);
-        put(rt, sp + 8u, word(rt, src));
-        put(rt, sp + 0xCu, word(rt, src + 4u));
-    }
 }
 
 }  // namespace
@@ -229,29 +197,6 @@ void func_08AA462C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x089D6418: stores the vtable and the arguments in the object at a0; calls 0x08965984 first, and 0x08A5BA08 when a2 is set.
-void func_089D6418(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const float f12 = ctx.fpr[12];
-    const float f13 = ctx.fpr[13];
-    call_result_f(rt, ctx, 0x08965984u, {self, ctx.gpr[5], a2, a3}, {f12, f13});
-    put(rt, self, 0x08CC9628u);
-    put(rt, self + 0x24u, a2);
-    u32 ret = 0x08CC9628u;
-    if (a2 != 0u) ret = call(rt, ctx, 0x08A5BA08u, {a2});
-    put_float(rt, self + 0x38u, f13);
-    put(rt, self + 0x28u, a3);
-    put(rt, self + 0x2Cu, t0);
-    put(rt, self + 0x30u, t1);
-    put_float(rt, self + 0x34u, f12);
-    ctx.gpr[2] = ret;
-}
-
 // 0x08890A1C: looks up a word-swapped field through the table at +0xDC of the record a0 holds; the result is that value
 // plus (a2 << 4). The branches add the object's own word at +0 when the record's first table entry is zero.
 void func_08890A1C(Runtime &rt, AllegrexContext &ctx) {
@@ -270,98 +215,7 @@ void func_08890A1C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = v1 + (a2 << 4);
 }
 
-// 0x08B0FAEC: the two-word source at t0 seeds a temp block, the callee 0x08B0F264 fills a 60-byte result, copied to a0.
-void func_08B0FAEC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 dst = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 out = sp + 0x10u;
-    temp_pair(rt, sp, ctx.gpr[8], true);
-    call(rt, ctx, 0x08B0F264u, {out, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], sp, ctx.gpr[9] & 0xFFu});
-    copy_out(rt, dst, out);
-    ctx.gpr[2] = dst;
-}
-
-// 0x08B0F3A4: as 0x08B0FAEC with the source pair at the top of the temp block.
-void func_08B0F3A4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 dst = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 out = sp + 0x10u;
-    temp_pair(rt, sp, ctx.gpr[8], false);
-    call(rt, ctx, 0x08B0F264u, {out, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], sp, ctx.gpr[9] & 0xFFu});
-    copy_out(rt, dst, out);
-    ctx.gpr[2] = dst;
-}
-
 // 0x08B0FCA4: the source pair is the a3 record; t0 is masked; the callee 0x08B0F4E0 fills the output.
-
-// 0x08B0FD48: as 0x08B0FCA4 with the callee 0x08B0F448.
-void func_08B0FD48(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 dst = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 out = sp + 0x10u;
-    temp_pair(rt, sp, ctx.gpr[7], false);
-    call(rt, ctx, 0x08B0F448u, {out, ctx.gpr[5], ctx.gpr[6], sp, ctx.gpr[8] & 0xFFu});
-    copy_out(rt, dst, out);
-    ctx.gpr[2] = dst;
-}
-
-// 0x08B0FF00: the a3 record seeds the temp block (pair first); t0 masked; the callee 0x08B0F4E0.
-void func_08B0FF00(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 dst = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 out = sp + 0x10u;
-    temp_pair(rt, sp, ctx.gpr[7], true);
-    call(rt, ctx, 0x08B0F4E0u, {out, ctx.gpr[5], ctx.gpr[6], sp, ctx.gpr[8] & 0xFFu});
-    copy_out(rt, dst, out);
-    ctx.gpr[2] = dst;
-}
-
-// 0x08B0FFA4: as 0x08B0FF00 with the callee 0x08B0F448.
-void func_08B0FFA4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 dst = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 out = sp + 0x10u;
-    temp_pair(rt, sp, ctx.gpr[7], true);
-    call(rt, ctx, 0x08B0F448u, {out, ctx.gpr[5], ctx.gpr[6], sp, ctx.gpr[8] & 0xFFu});
-    copy_out(rt, dst, out);
-    ctx.gpr[2] = dst;
-}
-
-// 0x08AFA2BC: when the list head at +0x34 of a0 is set, calls 0x08AF9DF0 for a (begin, end) pair and walks it, calling
-// 0x08AFA208 per 8-byte entry; v0 is the last callee's value (or 0 when the head is clear).
-void func_08AFA2BC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 sp = ctx.gpr[29];
-    if (word(rt, self + 0x34u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 s2 = a2 & 0xFFu;
-    const GuestResult r = call_result(rt, ctx, 0x08AF9DF0u, {self, a3, a2, a3});
-    put(rt, sp + 0x10u, r.v0);
-    put(rt, sp + 0x14u, r.v1);
-    put(rt, sp, r.v0);
-    put(rt, sp + 4u, r.v1);
-    u32 ret = r.v0;
-    if (r.v0 != r.v1) {
-        u32 entry = r.v0;
-        do {
-            ret = call(rt, ctx, 0x08AFA208u, {self, a1, s2, word(rt, entry + 4u), t0});
-            entry += 8u;
-        } while (entry != r.v1);
-    }
-    ctx.gpr[2] = ret;
-}
 
 // 0x0886C3A4: reads a table through two callees (0x08B93CD8, 0x08B93D94) and the record's +4 field; returns the word at +0x14
 // of the second callee's result, or 0 when the record's pointer is that result.
@@ -379,11 +233,4 @@ NEW2081(0x08B2B55Cu, func_08B2B55C, Word);
 NEW2081(0x0893215Cu, func_0893215C, Word);
 NEW2081(0x089FA1F4u, func_089FA1F4, Word);
 NEW2081(0x08AA462Cu, func_08AA462C, Word);
-NEW2081(0x089D6418u, func_089D6418, Word);
 NEW2081(0x08890A1Cu, func_08890A1C, Word);
-NEW2081(0x08B0FAECu, func_08B0FAEC, Word);
-NEW2081(0x08B0F3A4u, func_08B0F3A4, Word);
-NEW2081(0x08B0FD48u, func_08B0FD48, Word);
-NEW2081(0x08B0FF00u, func_08B0FF00, Word);
-NEW2081(0x08B0FFA4u, func_08B0FFA4, Word);
-NEW2081(0x08AFA2BCu, func_08AFA2BC, Word);
