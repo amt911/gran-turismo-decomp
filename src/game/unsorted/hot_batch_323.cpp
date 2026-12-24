@@ -1101,6 +1101,64 @@ void func_08AECD60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { te
 void func_08B0562C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_basis_vector(rt, ctx); }
 void func_08B2A438(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { mix_block(rt, ctx); }
 void func_08B77E28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { close_stream(rt, ctx); }
+// 0x08C24AEC (a0 = the byte vector (begin +0, end +4, capacity end +8), a1 = the insert position, a2 = a pointer to the byte; v0 = as the asm leaves it): `vector<char>::insert` of one element. With room the last byte is copied
+// to the slot after it (not for an empty vector), the end moves up by one and the bytes from the position are shifted with 0x08B79BAC(old end - n, position, n) (n = old end - 1 - position), the byte (read before the shift) going
+// to the position; v0 = the shift's result. Without room the size n is doubled (1 for an empty vector; n == -1 reports 0x08B5ADDC(0x08CB09FC); a doubling that wraps asks for -1 bytes) and 0x08A5BC20(bytes, 4)
+// allocates; 0x08C24A38 copies [begin, position) in front (a non-zero end gets the byte), then [position, end) after it, 0x08C24A18 is called on the old range, the old buffer is freed with 0x08A5BC54(begin, bytes, 4)
+// and the vector becomes (buffer, the new end, buffer + bytes); v0 = buffer + bytes.
+void func_08C24AEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 vector = ctx.gpr[4];
+    const u32 position = ctx.gpr[5];
+    const u32 byte_pointer = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}});
+    ctx.gpr[18] = byte_pointer;
+    ctx.gpr[17] = position;
+    ctx.gpr[16] = vector;
+    u32 end = word(rt, vector + 4u);
+    if (end != word(rt, vector + 8u)) {
+        u32 old_end = 0u;
+        if (end != 0u) {
+            store8(end, load8(end - 1u));
+            end = word(rt, vector + 4u);
+            old_end = end;
+        }
+        put(rt, vector + 4u, end + 1u);
+        const u32 count = old_end - 1u - position;
+        const u32 value = load8(byte_pointer);
+        ctx.gpr[16] = value;
+        call_set(rt, ctx, 0x08B79BACu, {old_end - count, position, count});
+        store8(position, value);
+        return;
+    }
+    const u32 begin = word(rt, vector);
+    const u32 size = end - begin;
+    ctx.gpr[4] = size;
+    if (size == 0xFFFFFFFFu) call_set(rt, ctx, 0x08B5ADDCu, {0x08CB09FCu});
+    u32 bytes;
+    if (size == 0u) {
+        bytes = 1u;
+    } else {
+        bytes = size << 1;
+        if (bytes < size) bytes = 0xFFFFFFFFu;
+    }
+    ctx.gpr[20] = bytes;
+    const u32 buffer = call_set(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+    ctx.gpr[19] = buffer;
+    const u32 copied = call_set(rt, ctx, 0x08C24A38u, {word(rt, vector), position, buffer, frame.at(2u)});
+    if (copied != 0u) store8(copied, load8(byte_pointer));
+    const u32 second_end = call_set(rt, ctx, 0x08C24A38u, {position, word(rt, vector + 4u), copied + 1u, frame.at(1u)});
+    ctx.gpr[17] = second_end;
+    call_set(rt, ctx, 0x08C24A18u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
+    const u32 old_buffer = word(rt, vector);
+    const u32 old_capacity = word(rt, vector + 8u);
+    if (old_buffer != 0u) call_set(rt, ctx, 0x08A5BC54u, {old_buffer, old_capacity - old_buffer, 4u});
+    ctx.gpr[2] = buffer + bytes;
+    put(rt, vector + 8u, buffer + bytes);
+    put(rt, vector + 4u, second_end);
+    put(rt, vector, buffer);
+}
+
 void func_0881D18C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { format_indexed_entry(rt, ctx); }
 void func_088B70DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { range_through_polygon_by_side(rt, ctx); }
 void func_089F9860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_default_record(rt, ctx); }
@@ -1131,6 +1189,7 @@ HOT323(0x08AECD60u, func_08AECD60, Word);
 HOT323(0x08B0562Cu, func_08B0562C, Word);
 HOT323(0x08B2A438u, func_08B2A438, Word);
 HOT323(0x08B77E28u, func_08B77E28, Word);
+HOT323(0x08C24AECu, func_08C24AEC, Word);
 HOT323(0x0881D18Cu, func_0881D18C, Word);
 HOT323(0x088B70DCu, func_088B70DC, Word);
 HOT323(0x089F9860u, func_089F9860, Word);
