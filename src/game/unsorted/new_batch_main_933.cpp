@@ -177,30 +177,8 @@ private:
 // halvings goes to 0x08C3EEE0(begin, end, twice), which 0x08C3E9B0(begin, end, twice) finishes. An empty range
 // returns v0 = 0 at once.
 
-// 0x08A78F54 (a0 = this, a1 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0E38))
-// answers through slot 0x40, 0x08A83160(&word, answer, table) builds a stack word, and unless this is the stack
-// itself 0x08A5BAD8(this, word) copies it; 0x08A5B9EC(&word) releases it.
-void func_08A78F54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 helper = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = helper;
-    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
-    const u32 table = word(rt, helper);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x40u);
-    const u32 answer = call_keep(rt, ctx, word(rt, table + 0x40u), {helper});
-    call_set(rt, ctx, 0x08A83160u, {frame.at(0u), other, answer, ctx.gpr[3]});  // a3 = v1 as the callee left it
-    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 } // namespace
 } // namespace new_batch_main_933
 } // namespace gt::game
 
 #define NEW933(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_933::name, gt::ReturnKind::kind)
-NEW933(0x08A78F54u, func_08A78F54, Word);

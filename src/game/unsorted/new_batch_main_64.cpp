@@ -89,95 +89,6 @@ u32 destroy_body(Runtime &rt, AllegrexContext &ctx, u32 self, bool delete_inner)
     if (delete_inner) call(rt, ctx, 0x08B64654u, {inner});
     return inner;
 }
-// 0x08B62A04 (a0 = list owner, a1 = key, a2 = optional base object, a3 = result block {+0 word, +4 status, +8 flags, +0xC word}):
-// asks 0x08B62884 first (non-zero: done, v0 = 1); otherwise walks the owner's entries (count at +0xC, entry i = {pointer +0x10+8i,
-// info +0x14+8i}) from the last one down, asking each entry's object (virtual +0x18) to fill a stack record, and merges the record into a3.
-// v0 = 1 on every early exit, otherwise (status word at a3 + 4) != 0.
-void func_08B62A04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 base = ctx.gpr[6];
-    const u32 out = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    if (call(rt, ctx, 0x08B62884u, {owner, key, base, out}) != 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    u32 flags = word(rt, out + 8u);
-    if ((flags & 0x10u) != 0u) flags = word(rt, owner + 8u);
-    const u32 count = word(rt, owner + 0xCu);
-    for (u32 done = 0u; done != count; ++done) {
-        const u32 entry = owner + 0x10u + 8u * (count - 1u - done);
-        const u32 info = word(rt, entry + 4u);
-        const u32 delta = static_cast<u32>(static_cast<s32>(info) >> 8);
-        const u32 bit1 = (info >> 1) & 1u;
-        const u32 bit0 = info & 1u;
-        put(rt, frame.at(0), 0u);
-        put(rt, frame.at(4), 0u);
-        put(rt, frame.at(8), flags);
-        put(rt, frame.at(0xC), 0u);
-        if (bit1 == 0u && (flags & 1u) == 0u) continue;
-        u32 adjusted = 0u;
-        if (base != 0u) {
-            adjusted = base + delta;
-            if (bit0 != 0u) adjusted = base + word(rt, word(rt, base) + delta);
-        }
-        const u32 object = word(rt, entry);
-        const u32 function = word(rt, word(rt, object) + 0x18u);
-        if (call_indirect(rt, ctx, function, {object, key, adjusted, frame.at(0)}) == 0u) continue;
-        if (word(rt, frame.at(0xC)) == 8u && bit0 != 0u) put(rt, frame.at(0xC), word(rt, entry));
-        u32 record_flags = word(rt, frame.at(4));
-        if (static_cast<s32>(record_flags) >= 4 && bit1 == 0u) {
-            record_flags &= ~2u;
-            put(rt, frame.at(4), record_flags);
-        }
-        const u32 previous = word(rt, out + 0xCu);
-        if (previous == 0u) {
-            const u32 kind = word(rt, frame.at(0));
-            const u32 merged_flags = word(rt, frame.at(4));
-            const u32 merged_object = word(rt, frame.at(0xC));
-            put(rt, out + 8u, word(rt, frame.at(8)));
-            put(rt, out + 0u, kind);
-            put(rt, out + 0xCu, merged_object);
-            put(rt, out + 4u, merged_flags);
-            if (static_cast<s32>(merged_flags) < 4) {
-                ctx.gpr[2] = 1u;
-                return;
-            }
-            if ((merged_flags & 2u) != 0u) {
-                if ((word(rt, owner + 8u) & 1u) == 0u) {
-                    ctx.gpr[2] = 1u;
-                    return;
-                }
-            } else {
-                if ((merged_flags & 1u) == 0u || (word(rt, owner + 8u) & 2u) == 0u) {
-                    ctx.gpr[2] = 1u;
-                    return;
-                }
-            }
-            continue;
-        }
-        const u32 current_kind = word(rt, out + 0u);
-        const u32 record_kind = word(rt, frame.at(0));
-        if (current_kind != record_kind) {
-            put(rt, out + 4u, 2u);
-            put(rt, out + 0u, 0u);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        if (current_kind == 0u) {
-            const u32 record_object = word(rt, frame.at(0xC));
-            if (record_object == 8u || previous == 8u || word(rt, record_object + 4u) != word(rt, previous + 4u)) {
-                put(rt, out + 4u, 2u);
-                ctx.gpr[2] = 1u;
-                return;
-            }
-        }
-        put(rt, out + 4u, word(rt, out + 4u) | word(rt, frame.at(4)));
-    }
-    ctx.gpr[2] = word(rt, out + 4u) != 0u ? 1u : 0u;
-}
-
 void destroy_with_subobject(Runtime &rt, AllegrexContext &ctx) {
     const u32 inner = destroy_body(rt, ctx, ctx.gpr[4], false);
     if (inner != 0u) tail_call(ctx, 0x08B64654u, {inner});
@@ -1219,7 +1130,6 @@ using namespace gt::game::hot;
 } // namespace gt::game
 
 #define NEW64(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_64::name, gt::ReturnKind::kind)
-NEW64(0x08B62A04u, func_08B62A04, Word);
 NEW64(0x0886D5A0u, destroy_with_subobject, Word);
 NEW64(0x0886D88Cu, destroy_with_subobject, Word);
 NEW64(0x0889E6E8u, destroy_with_shared_members, Word);

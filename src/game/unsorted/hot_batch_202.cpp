@@ -324,33 +324,6 @@ void func_08BE65E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B64DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     convert_bytes(rt, ctx, 0x8u);
 }
-// Calls the method at vtable +0xA0 of a0, then 0x08B17A98 on its result. The record a1 picks the second method by its +0x7C
-// field (0xA: vtable +0xC0, else +0xC4), called with that result; the result is stored at record +0xA8. Tail calls 0x08B17AA8.
-void func_08B16824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, word(rt, word(rt, self) + 0xA0u));
-        const u32 first = ctx.gpr[2];
-        ctx.gpr[4] = first;
-        call_here(rt, ctx, 0x08B17A98u);
-        const u32 second = ctx.gpr[2];
-        const u32 kind = word(rt, record + 0x7Cu);
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = second;
-        ctx.gpr[4] = self;
-        if (kind == 0xAu) {
-            call_here(rt, ctx, word(rt, word(rt, self) + 0xC0u));
-        } else {
-            call_here(rt, ctx, word(rt, word(rt, self) + 0xC4u));
-        }
-        put(rt, record + 0xA8u, ctx.gpr[2]);
-        ctx.gpr[4] = first;
-    }
-    jump(ctx, 0x08B17AA8u);
-}
-
 // With a2 == 1: 0x08A5DCF8 fills the scratch slot (frame +0) with a handle; the object the cell in a3 points to gets its method
 // at vtable +0x50 called, then 0x08A5D8D4(handle, result, vtable). The scratch is released (0x08A5B9EC). Otherwise v0 = 1.
 void func_08A5DD38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -889,8 +862,6 @@ void func_08B3ED84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_args(rt, ctx, 0x08B3E744u, {table + 0x18u * slot});
     ctx.gpr[2] = slot;
 }
-void func_08B4AB04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[3] = float_at(rt, G[6]); ctx.fpr[4] = float_at(rt, G[6] + 4u); ctx.fpr[1] = float_at(rt, G[5] + 0x0u); ctx.fpr[2] = float_at(rt, G[5] + 0xCu); ctx.fpr[0] = float_at(rt, G[5] + 0x18u); ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[3]; ctx.fpr[2] = ctx.fpr[2] * ctx.fpr[4]; ctx.fpr[3] = float_at(rt, G[6] + 8u); ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[2]; ctx.fpr[0] = ctx.fpr[0] * ctx.fpr[3]; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; put_float(rt, G[4] + 0x0u, ctx.fpr[1]); ctx.fpr[3] = float_at(rt, G[6]); ctx.fpr[4] = float_at(rt, G[6] + 4u); ctx.fpr[0] = float_at(rt, G[5] + 0x4u); ctx.fpr[2] = float_at(rt, G[5] + 0x10u); ctx.fpr[1] = float_at(rt, G[5] + 0x1Cu); ctx.fpr[0] = ctx.fpr[0] * ctx.fpr[3]; ctx.fpr[2] = ctx.fpr[2] * ctx.fpr[4]; ctx.fpr[3] = float_at(rt, G[6] + 8u); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[2]; ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[3]; ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[1]; put_float(rt, G[4] + 0x4u, ctx.fpr[0]); ctx.fpr[3] = float_at(rt, G[6]); ctx.fpr[4] = float_at(rt, G[6] + 4u); ctx.fpr[1] = float_at(rt, G[5] + 0x8u); ctx.fpr[2] = float_at(rt, G[5] + 0x14u); ctx.fpr[0] = float_at(rt, G[5] + 0x20u); ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[3]; ctx.fpr[2] = ctx.fpr[2] * ctx.fpr[4]; ctx.fpr[3] = float_at(rt, G[6] + 8u); ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[2]; ctx.fpr[0] = ctx.fpr[0] * ctx.fpr[3]; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; put_float(rt, G[4] + 0x8u, ctx.fpr[1]); }
-
 // Links the object at a0 to the pair (a1, a2) when a2 is set: a1 and a2 are stored at +0x30 and +0x34, unless the second check
 // (0x08B35FD8 on a2 with 0x08C96E5C) answers nonzero after the first (0x08B35FD8 on a2 with 0x08CB5E98) did too, which stores
 // nothing and returns 0. Otherwise v0 is 0x08CB5E98.
@@ -976,7 +947,6 @@ HOT202(0x08BEAF2Cu, func_08BEAF2C, Word);
 HOT202(0x08BE65E0u, func_08BE65E0, Word);
 HOT202(0x08B64DB0u, func_08B64DB0, Word);
 // HOT202(0x089B9794u, func_089B9794, Word);  // no comparable synthetic case yet
-HOT202(0x08B16824u, func_08B16824, Word);
 HOT202(0x08A5DD38u, func_08A5DD38, Word);
 HOT202(0x08877964u, func_08877964, Word);
 // HOT202(0x0884BA94u, func_0884BA94, Word);  // no comparable synthetic case yet
@@ -1022,7 +992,6 @@ HOT202(0x08B12C14u, func_08B12C14, Word);
 HOT202(0x08B17604u, func_08B17604, Word);
 // HOT202(0x08B3433Cu, func_08B3433C, Word);  // no comparable synthetic case yet
 HOT202(0x08B3ED84u, func_08B3ED84, Word);
-HOT202(0x08B4AB04u, func_08B4AB04, Word);
 HOT202(0x08B796E8u, func_08B796E8, Word);
 HOT202(0x08B8A72Cu, func_08B8A72C, Word);
 // HOT202(0x08BD3088u, func_08BD3088, Word);  // no comparable synthetic case yet

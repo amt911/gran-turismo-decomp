@@ -87,33 +87,6 @@ inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { retu
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_088D5028(this, dest): size = func_088D4808(this); when size > 0x60, memset(dest, 0, size); then the 0x60 bytes at *this are copied to dest (words, four at a time); v0 = dest + size.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a size above 0x60 (the memset of the whole destination, 0x088D5054-0x088D505C) never occurred: the size was always 0x60 or less.
-void func_088D5028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], destination = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = destination;
-    const std::uint32_t size = call_keep(rt, ctx, 0x088D4808u, {self});
-    ctx.gpr[18] = size;
-    ctx.gpr[2] = size - 0x60u;
-    if (signed_of(size - 0x60u) > 0) {
-        ctx.gpr[4] = destination;
-        ctx.gpr[5] = 0u;
-        (void)call_keep(rt, ctx, 0x08B36018u, {destination, 0u, size});
-    }
-    const std::uint32_t source = word(rt, self);
-    for (std::uint32_t at = 0u; at < 0x60u; at += 0x10u) {
-        const std::uint32_t w0 = word(rt, source + at), w1 = word(rt, source + at + 4u), w2 = word(rt, source + at + 8u), w3 = word(rt, source + at + 0xCu);
-        put(rt, destination + at, w0);
-        put(rt, destination + at + 4u, w1);
-        put(rt, destination + at + 8u, w2);
-        put(rt, destination + at + 0xCu, w3);
-    }
-    ctx.gpr[2] = destination + size;
-}
-
 // func_08BB9C24 / func_08BB9E4C (a family: only the second guarded static differs): the pointer a0 (null: v0 = 0) holds an object o; its virtual slot 8 answers a type key (null o: the key is the holder D_08D75878, a guarded static zeroed on first use
 // through func_08B6441C / func_08B64494 with the guard D_08D75290); a second guarded static `second_object` (guard `second_guard`) is zeroed the same way; v0 = *a0 + 4 when the key equals that second static, else 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null a0 (v0 = 0), a null first object (the guarded static holder D_08D75878, its acquire and zeroing, 0x08BB9C68-0x08BB9CA8), the first-use initialisation of the second guarded static (0x08BB9CC8-0x08BB9CE8) and a key different from the second static (v0 = 0, 0x08BB9CF0) never ran: the key was always the virtual answer and equal to the second static.
@@ -480,7 +453,6 @@ void func_0884A6DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bo
 // Not registered (never reached by the routes (calls 0) in the fast gates): HOT88(0x088A1A3Cu, func_088A1A3C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088D7158u, func_088D7158, Word);
 // Not registered (every case reaches an import stub (not comparable: sceUtility)): HOT88(0x08AB9B04u, func_08AB9B04, Word);
-HOT88(0x088D5028u, func_088D5028, Word);
 HOT88(0x08BB9C24u, func_08BB9C24, Word);
 HOT88(0x08BB9E4Cu, func_08BB9E4C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08BCF9E4u, func_08BCF9E4, Word);

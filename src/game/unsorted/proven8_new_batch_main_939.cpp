@@ -158,27 +158,7 @@ constexpr u32 kAssert = 0x08A5BB7Cu;
 
 // 0x08856CB0: the same chain as 0x08851390 with the assert message at 0x08C9E188.
 
-// 0x08B14E34 (a0 = the target record, a2, a3, t0, t1 & 0xFF = the fields; a1 is not read): func_08B18534 builds a
-// 0x3C-byte record in the frame out of (a2, a3, t0, t1 & 0xFF) and it is copied to a0. v0 = a0.
-void func_08B14E34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 third = ctx.gpr[8];
-    const u32 flag = ctx.gpr[9] & 0xFFu;
-    SavedRegisters saved(ctx, {16});
-    GuestFrame frame(ctx, 0x50u);
-    call_set(rt, ctx, 0x08B18534u, {frame.at(0u), first, second, third, flag});
-    for (u32 i = 0u; i != 0x30u; i += 4u) put(rt, target + i, word(rt, frame.at(i)));
-    const u32 tail = target + 0x30u;
-    put(rt, tail + 8u, word(rt, frame.at(0x30u) + 8u));
-    put(rt, tail, word(rt, frame.at(0x30u)));
-    put(rt, tail + 4u, word(rt, frame.at(0x30u) + 4u));
-    ctx.gpr[2] = target;
-}
-
 } // namespace new_batch_main_939_p8
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p8::name, gt::ReturnKind::kind)
-NEW939(0x08B14E34u, func_08B14E34, Word);
