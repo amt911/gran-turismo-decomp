@@ -39,12 +39,6 @@ void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target, {word(rt, self + 0xB0u), 0x08B45EB8u, self});
 }
 
-// (self): tail-calls the virtual method at slot +0x20 of `self` with self.
-void func_08B40148(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    tail_call(ctx, word(rt, word(rt, self) + 0x20u), {self});
-}
-
 // (object): calls the object's +0xB0 virtual slot +0x48 with the word at +0xC0; on 1 it calls slot +0x68 with
 // (0x4E21, frame block, 0xC, 1, the word at +0xC0) and stores -1 at +0xC0; on a negative answer it stores -1 at +0xC0
 // and 1 at +0xB8. v0 is the answer (or -1), v1 is 1 after the 1 path.
@@ -162,7 +156,6 @@ void func_08B41320(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B3FE64u, gt::game::st_08B3FE64::func_08B3FE64, gt::ReturnKind::Word);
 GT_DECOMP(0x08B40080u, gt::game::st_08B3FE64::func_08B40080, gt::ReturnKind::Word);
-GT_DECOMP(0x08B40148u, gt::game::st_08B3FE64::func_08B40148, gt::ReturnKind::Word);
 GT_DECOMP(0x08B408B0u, gt::game::st_08B3FE64::func_08B408B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B40950u, gt::game::st_08B3FE64::func_08B40950, gt::ReturnKind::Word);
 GT_DECOMP(0x08B40A40u, gt::game::st_08B3FE64::func_08B40A40, gt::ReturnKind::Word);

@@ -118,13 +118,6 @@ void func_088A3E80(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Forwards to 0x08955AD0(object at this+0x18, 0.0f) when it exists, otherwise returns the null object value (v0 = 0).
-void func_088A3EF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, argument(ctx, 0) + 0x18u);
-    give(ctx, object);
-    if (object != 0u) tail_call(ctx, 0x08955AD0u, {object});
-}
-
 } // namespace st_088A1940
 } // namespace gt::game
 
@@ -137,4 +130,3 @@ GT_DECOMP(0x088A3750u, gt::game::st_088A1940::func_088A3750, gt::ReturnKind::Wor
 GT_DECOMP(0x088A3B60u, gt::game::st_088A1940::func_088A3B60, gt::ReturnKind::Float);
 GT_DECOMP(0x088A3BACu, gt::game::st_088A1940::func_088A3BAC, gt::ReturnKind::Word);
 GT_DECOMP(0x088A3E80u, gt::game::st_088A1940::func_088A3E80, gt::ReturnKind::Word);
-GT_DECOMP(0x088A3EF0u, gt::game::st_088A1940::func_088A3EF0, gt::ReturnKind::Word);

@@ -168,44 +168,6 @@ void func_08AC4778(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AC46B8u, {0u, 0xFFFFu});
 }
 
-// Updates the float state at object+0x2598..0x25B2 with delta f12 (an up/down accumulator clamped to [0, 1]) and returns
-// the product of the four floats at +0x2598, +0x259C, +0x25A0 and +0x25A4.
-void func_08AC4B78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const float delta = float_argument(ctx, 0);
-    float level = float_at(rt, object + 0x25A0u);
-    const float up_rate = float_at(rt, object + 0x25A8u);
-    if (0.0f < up_rate) {
-        level = level + psp_mul(up_rate, delta);
-        put_float(rt, object + 0x25A0u, level);
-        if (!(1.0f <= level)) {
-            // level below 1: keep it
-        } else {
-            put_float(rt, object + 0x25A8u, 0.0f);
-            put_float(rt, object + 0x25A0u, 1.0f);
-            level = 1.0f;
-        }
-    } else {
-        const float down_rate = float_at(rt, object + 0x25ACu);
-        if (0.0f < down_rate) {
-            level = level - psp_mul(down_rate, delta);
-            put_float(rt, object + 0x25A0u, level);
-            if (!(level <= 0.0f)) {
-                // level above 0: keep it
-            } else {
-                put_float(rt, object + 0x25ACu, 0.0f);
-                put_float(rt, object + 0x25A0u, 0.0f);
-                put8(rt, object + 0x25B2u, 0u);
-                level = 0.0f;
-            }
-        }
-    }
-    const float a = float_at(rt, object + 0x2598u);
-    const float b = float_at(rt, object + 0x259Cu);
-    const float d = float_at(rt, object + 0x25A4u);
-    give_float(ctx, psp_mul(psp_mul(psp_mul(a, b), level), d));
-}
-
 } // namespace st_08AC2910
 } // namespace gt::game
 
@@ -220,4 +182,3 @@ GT_DECOMP(0x08AC2F90u, gt::game::st_08AC2910::func_08AC2F90, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC3490u, gt::game::st_08AC2910::func_08AC3490, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC476Cu, gt::game::st_08AC2910::func_08AC476C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC4778u, gt::game::st_08AC2910::func_08AC4778, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC4B78u, gt::game::st_08AC2910::func_08AC4B78, gt::ReturnKind::Float);

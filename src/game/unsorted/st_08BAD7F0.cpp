@@ -144,13 +144,6 @@ void func_08BB3AE4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, begin + static_cast<u32>(index) * 4u);
 }
 
-// Tail-calls the virtual method at slot 8 of the object in a1, if not null; otherwise returns with v0 untouched.
-void func_08BB9044(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 1);
-    if (object == 0u) return;
-    tail_call(ctx, word(rt, word(rt, object) + 8u), {object});
-}
-
 // Allocates a 0x14-byte object (0x08B62344), sets its vtable to 0x08CC3D88, copies the words at +0x10, +4, +8 and +0xC
 // of source into it and returns it.
 void func_08BB9A54(Runtime &rt, AllegrexContext &ctx) {
@@ -206,7 +199,6 @@ GT_DECOMP(0x08BAFD74u, gt::game::st_08BAD7F0::func_08BAFD74, gt::ReturnKind::Wor
 GT_DECOMP(0x08BB017Cu, gt::game::st_08BAD7F0::func_08BB017C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB0860u, gt::game::st_08BAD7F0::func_08BB0860, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB3AE4u, gt::game::st_08BAD7F0::func_08BB3AE4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB9044u, gt::game::st_08BAD7F0::func_08BB9044, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB9A54u, gt::game::st_08BAD7F0::func_08BB9A54, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB9AA8u, gt::game::st_08BAD7F0::func_08BB9AA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB9B04u, gt::game::st_08BAD7F0::func_08BB9B04, gt::ReturnKind::Word);

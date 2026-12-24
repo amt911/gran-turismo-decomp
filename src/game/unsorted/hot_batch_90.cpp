@@ -1125,6 +1125,53 @@ void func_0898A7A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
+// func_08B03A48(p): o = p[0] and four tables of o are reset when they are full, i.e. when the count word equals the number of elements between the table's begin and end: [o[0], o[4]) with 240-byte elements against o[0x10] (func_08C49A28(o, o[0], o[4])),
+// [o[0x44], o[0x48]) with 8-byte elements against o[0x54] (func_08C49B00(o + 0x44, ...)), [o[0x60], o[0x64]) with 84-byte elements against o[0x70] (func_08C49C28(o + 0x60, ...)) and [o[0x7C], o[0x80]) with 6-byte elements against o[0x8C] (a tail call
+// to func_08C49D08(o + 0x7C, ...)). The element counts are the arithmetic shift of the byte difference times the modular inverse of the odd part of the element size (shift 4 and 0xEEEEEEEF for 240 bytes, shift 3 alone for 8, shift 2 and 0x3CF3CF3D for 84, shift 1 and 0xAAAAAAAB for 6: a 32-bit mult, low word). A reset stores 0xFFFF in the halfwords
+// at group + 2 and group + 0 and 0 in the count word group + 4 (group = o + 0xC, o + 0x50, o + 0x6C and o + 0x88 for the four tables), then runs the callee.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the fourth table was never full (0x08B03B5C always branched to 0x08B03B88), so its reset and the tail call to func_08C49D08 (0x08B03B60-0x08B03B84) never ran; the first three tables took both outcomes in the single compared case.
+void func_08B03A48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t pointer = ctx.gpr[4];
+    bool tail = false;
+    std::uint32_t tail_object = 0u, tail_begin = 0u, tail_end = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegs saved(ctx);
+        ctx.gpr[7] = 0xFFFFFFFFu;
+        const std::uint32_t object = word(rt, pointer);
+        ctx.gpr[16] = object;
+        const struct Stage {
+            std::uint32_t begin, group, shift, inverse, callee;
+        } stages[] = {{0x00u, 0x0Cu, 4u, 0xEEEEEEEFu, 0x08C49A28u}, {0x44u, 0x50u, 3u, 0u, 0x08C49B00u}, {0x60u, 0x6Cu, 2u, 0x3CF3CF3Du, 0x08C49C28u}, {0x7Cu, 0x88u, 1u, 0xAAAAAAABu, 0x08C49D08u}};
+        for (unsigned index = 0u; index < 4u; ++index) {
+            const Stage &stage = stages[index];
+            const std::uint32_t begin = word(rt, object + stage.begin), end = word(rt, object + stage.begin + 4u), counter = word(rt, object + stage.group + 4u);
+            std::uint32_t elements = static_cast<std::uint32_t>(signed_of(end - begin) >> stage.shift);
+            if (stage.inverse != 0u) elements *= stage.inverse;
+            ctx.gpr[2] = stage.inverse != 0u ? stage.inverse : elements;
+            ctx.gpr[3] = elements;
+            ctx.gpr[4] = object + (index == 0u ? 0u : stage.begin);  // the delay slot of the test (the first stage) or the first instruction of the stage
+            if (counter != elements) continue;
+            put16(rt, object + stage.group + 2u, 0xFFFFu);
+            put(rt, object + stage.group + 4u, 0u);
+            put16(rt, object + stage.group, 0xFFFFu);
+            const std::uint32_t reset_begin = word(rt, object + stage.begin), reset_end = word(rt, object + stage.begin + 4u);
+            ctx.gpr[5] = reset_begin;
+            ctx.gpr[6] = reset_end;
+            ctx.gpr[4] = object + stage.begin;
+            if (index == 3u) {
+                tail = true;
+                tail_object = object + stage.begin;
+                tail_begin = reset_begin;
+                tail_end = reset_end;
+                break;
+            }
+            (void)call_keep(rt, ctx, stage.callee, {object + stage.begin, reset_begin, reset_end});
+        }
+    }
+    if (tail) tail_call(ctx, 0x08C49D08u, {tail_object, tail_begin, tail_end});
+}
+
 }  // namespace
 }  // namespace hot_batch_90
 }  // namespace gt::game
@@ -1162,4 +1209,5 @@ HOT90(0x08C4A7CCu, func_08C4A7CC, Word);
 // Not registered (no compared case changed memory: dense runs compared every call (58 race, 4 dealer, 4 garage), none wrote): HOT90(0x08C070FCu, func_08C070FC, Word);
 HOT90(0x0898A5F8u, func_0898A5F8, Word);
 HOT90(0x0898A7A8u, func_0898A7A8, Word);
+HOT90(0x08B03A48u, func_08B03A48, Word);
 // Not registered (not comparable: all 21 cases of the fast gate stop on `kernel isolation (sleep would block)` (4 on the race route), nothing is compared): HOT90(0x08B48A74u, func_08B48A74, Word);

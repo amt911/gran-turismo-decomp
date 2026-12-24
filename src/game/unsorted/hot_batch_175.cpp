@@ -311,6 +311,8 @@ void func_0891A9E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_with_member(rt, ctx, 0x0891A9B4u, 0x1F8u);
 }
+void func_089277BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x089277B4u); G[4] = G[2]; G[3] = word(rt, G[2]); G[2] = word(rt, G[3] + 8u); G[25] = G[2]; } jump(ctx, G[25]); }
+
 // 0x089281B8: copy the four floats at source + 0x20F4 to dest; f0 ends as the fourth, f1 as the third.
 void func_089281B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 dest = ctx.gpr[4];
@@ -655,6 +657,7 @@ HOT175(0x0891A898u, func_0891A898, Word);
 HOT175(0x0891A8C4u, func_0891A8C4, Word);
 HOT175(0x0891A9B4u, func_0891A9B4, Word);
 HOT175(0x0891A9E0u, func_0891A9E0, Word);
+HOT175(0x089277BCu, func_089277BC, Word);
 HOT175(0x089281B8u, func_089281B8, Word);
 HOT175(0x0892A92Cu, func_0892A92C, Word);
 HOT175(0x0896147Cu, func_0896147C, Word);

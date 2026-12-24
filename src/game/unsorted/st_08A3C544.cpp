@@ -76,85 +76,6 @@ void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
     if (call(rt, ctx, 0x08B327ACu, {0x08D69170u, 1u}) == 0u) give(ctx, 0u);
 }
 
-// While the word at the list node's +0x4 has its +0x8 negative, calls 0x08AE6DCC on it and reloads the node.
-void func_08AE6E4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    for (;;) {
-        const u32 node = word(rt, self + 0x4u);
-        if (static_cast<s32>(word(rt, node + 0x8u)) < 0) give(ctx, 0u);
-        else if (node == 0u) give(ctx, 0u);
-        else {
-            call(rt, ctx, 0x08AE6DCCu, {node});
-            continue;
-        }
-        break;
-    }
-}
-
-// (container, out, key, group, t0, t1, position, kind; on the stack two words and two more vectors): gets or creates the group's
-// entry in *out, then finds or builds the element for the key in it and writes its three vectors. Returns the element or 0.
-void func_08B01D1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 key = argument(ctx, 2);
-    const u32 group = argument(ctx, 3);
-    const u32 first_word = argument(ctx, 4);
-    const u32 second_word = argument(ctx, 5);
-    const u32 position = argument(ctx, 6);
-    const u32 kind = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x40u);
-    u32 entry = word(rt, out);
-    const u32 first_vector = frame.at(0x48u);
-    put(rt, frame.at(0u), key);
-    const u32 second_vector = frame.at(0x4Cu);
-    if (entry == 0u) {
-        entry = call(rt, ctx, 0x08B01804u, {container, group, kind});
-        put(rt, out, entry);
-        if (entry != 0u) {
-            if ((u16_at(rt, entry) & 1u) == 0u) {
-                call(rt, ctx, 0x08B01154u, {entry, container});
-                entry = word(rt, out);
-            }
-        } else {
-            entry = call(rt, ctx, 0x08B01934u, {container, group, kind});
-            put(rt, out, entry);
-            if (entry == 0u) {
-                give(ctx, 0u);
-                return;
-            }
-            const u32 base = word(rt, container) + group * 240u;
-            put16(rt, entry + 6u, u16_at(rt, base + 0xECu));
-            const s32 entry_index = signed_of(word(rt, out) - word(rt, container + 0x44u)) >> 3;
-            put16(rt, base + 0xECu, static_cast<u32>(entry_index));
-            entry = word(rt, out);
-        }
-    }
-    u32 element = call(rt, ctx, 0x08B011F0u,
-                       {entry, container, word(rt, frame.at(0u)), first_word, second_word, word(rt, frame.at(0x40u)),
-                        word(rt, frame.at(0x44u))});
-    if (element == 0u) {
-        element = call(rt, ctx, 0x08B01B2Cu,
-                       {container, word(rt, frame.at(0u)), first_word, second_word, word(rt, frame.at(0x40u)),
-                        word(rt, frame.at(0x44u))});
-        if (element == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        // The new element goes at the head of the entry's chain.
-        const u32 head_entry = word(rt, out);
-        put16(rt, element + 0x52u, u16_at(rt, head_entry + 4u));
-        const u32 pool = word(rt, container + 0x60u);
-        const u32 offset = static_cast<u32>(signed_of(element - pool) >> 2);
-        put16(rt, head_entry + 4u, static_cast<u32>(signed_of(offset) / 21));
-    }
-    put8(rt, element + 0x51u, 1u);
-    for (u32 i = 0u; i < 3u; ++i) put(rt, element + i * 4u, word(rt, position + i * 4u));
-    for (u32 i = 0u; i < 3u; ++i) put(rt, element + 0xCu + i * 4u, word(rt, first_vector + i * 4u));
-    for (u32 i = 0u; i < 3u; ++i) put(rt, element + 0x18u + i * 4u, word(rt, second_vector + i * 4u));
-    give(ctx, element);
-}
-
 // Forwards to 0x08B01D1C with eight register and four stack arguments; when group (a3) >= other group (t3) the two ends are
 // passed swapped, with the side flipped (unless it is 2) and a vector built from the fourth stack word.
 void func_08B01F0C(Runtime &rt, AllegrexContext &ctx) {
@@ -197,6 +118,4 @@ void func_08B01F0C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A9CB38u, gt::game::st_08A3C544::func_08A9CB38, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACBFF0u, gt::game::st_08A3C544::func_08ACBFF0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE6E4Cu, gt::game::st_08A3C544::func_08AE6E4C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B01D1Cu, gt::game::st_08A3C544::func_08B01D1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B01F0Cu, gt::game::st_08A3C544::func_08B01F0C, gt::ReturnKind::Word);

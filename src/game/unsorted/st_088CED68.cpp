@@ -159,21 +159,6 @@ void func_088CF8B0(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, 1.0f + (base - 1.0f) * fraction / span);
 }
 
-// Returns 0 when word(a0 + 0xC0) < word(a0 + 0x64) (signed); else the word at a0 + 0xB8 as a float times the result of
-// 0x088CF8B0(a0), truncated toward zero.
-void func_088CF978(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{31u, 0x0u}, {20u, 0x10u}});
-    if (s32_at(rt, self + 0xC0u) < s32_at(rt, self + 0x64u)) {
-        give(ctx, 0u);
-        return;
-    }
-    const float scale = static_cast<float>(s32_at(rt, self + 0xB8u));
-    const float value = call_float(rt, ctx, 0x088CF8B0u, {self});
-    give(ctx, static_cast<u32>(static_cast<s32>(scale * value)));
-}
-
 // Returns the word at a0+0xB0 unless +0x9C is set and the mode at +0x12C is neither 2 nor 3; then tail-calls 0x088CFA28.
 void func_088CFA54(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -219,7 +204,6 @@ GT_DECOMP(0x088CF4ACu, gt::game::st_088CED68::func_088CF4AC, gt::ReturnKind::Flo
 GT_DECOMP(0x088CF4F8u, gt::game::st_088CED68::func_088CF4F8, gt::ReturnKind::Float);
 GT_DECOMP(0x088CF6D8u, gt::game::st_088CED68::func_088CF6D8, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF8B0u, gt::game::st_088CED68::func_088CF8B0, gt::ReturnKind::Float);
-GT_DECOMP(0x088CF978u, gt::game::st_088CED68::func_088CF978, gt::ReturnKind::Word);
 GT_DECOMP(0x088CFA54u, gt::game::st_088CED68::func_088CFA54, gt::ReturnKind::Word);
 GT_DECOMP(0x088D0590u, gt::game::st_088CED68::func_088D0590, gt::ReturnKind::Word);
 GT_DECOMP(0x088D07C0u, gt::game::st_088CED68::func_088D07C0, gt::ReturnKind::Word);

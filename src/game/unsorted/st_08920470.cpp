@@ -127,13 +127,6 @@ void func_0892145C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CC6000u);
 }
 
-// (a0 = object): tail-calls the virtual slot +0x44 of the object's vtable with the same arguments.
-void func_089260C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 table = word(rt, object);
-    tail_call(ctx, word(rt, table + 0x44u), {object, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
-}
-
 // (a0 = object, f12 = float; returns f0 = a scaled float): polls 0x08B1ED60 / 0x08B1EFF8 to get a level; when the byte at
 // 0x08CF28AC is set the result is the object's +4 float times 0.00390625. Otherwise the word at +0x2C counts to 2 (then
 // resets); on the reset with a level above 0.836 the poll runs again and the +8 float becomes its answer times 256.0, and
@@ -174,16 +167,6 @@ void func_08926D84(Runtime &rt, AllegrexContext &ctx) {
     const float total = float_at(rt, self + 4u) + increment;
     put_float(rt, self + 4u, total);
     give_float(ctx, psp_mul(total, float_of(0x3B800000u)));
-}
-
-// 0x089277B4() answers an object; tail-calls its virtual slot +8 with the object.
-void func_089277BC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{31u, 0x0u}});
-    call(rt, ctx, 0x089277B4u);
-    const u32 object = given(ctx);
-    const u32 table = word(rt, object);
-    tail_call(ctx, word(rt, table + 8u), {object});
 }
 
 // 0x089277B4() answers an object; tail-calls its virtual slot +0x2C with the object.
@@ -236,9 +219,7 @@ GT_DECOMP(0x08921218u, gt::game::st_08920470::func_08921218, gt::ReturnKind::Wor
 GT_DECOMP(0x08921290u, gt::game::st_08920470::func_08921290, gt::ReturnKind::Word);
 GT_DECOMP(0x089212D4u, gt::game::st_08920470::func_089212D4, gt::ReturnKind::Word);
 GT_DECOMP(0x0892145Cu, gt::game::st_08920470::func_0892145C, gt::ReturnKind::Word);
-GT_DECOMP(0x089260C8u, gt::game::st_08920470::func_089260C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08926D84u, gt::game::st_08920470::func_08926D84, gt::ReturnKind::Float);
-GT_DECOMP(0x089277BCu, gt::game::st_08920470::func_089277BC, gt::ReturnKind::Word);
 GT_DECOMP(0x089279E0u, gt::game::st_08920470::func_089279E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08927A88u, gt::game::st_08920470::func_08927A88, gt::ReturnKind::Word);
 GT_DECOMP(0x08927B84u, gt::game::st_08920470::func_08927B84, gt::ReturnKind::Word);

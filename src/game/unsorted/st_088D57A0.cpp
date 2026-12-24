@@ -200,27 +200,6 @@ void func_088D7D04(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// (object, a1, a2, a3): 0x089624FC(object + 0x6A4, a1, a2, a3); when it answers non-zero: 0x088D5ED0(object + 4, 0, a2, a3),
-// stores a2 at +0x6C0 and a3 at +0x6C4, 0x088FE2B4(word(object + 0x14)), 0x08B28C74(object + 0x6CC); v0 = 1 then, else 0.
-void func_088D80D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 answer = call(rt, ctx, 0x089624FCu, {object + 0x6A4u, first, second, third});
-    u32 result = 0u;
-    if (answer != 0u) {
-        call(rt, ctx, 0x088D5ED0u, {object + 4u, 0u, second, third});
-        put(rt, object + 0x6C0u, second);
-        put(rt, object + 0x6C4u, third);
-        call(rt, ctx, 0x088FE2B4u, {word(rt, object + 0x14u)});
-        call(rt, ctx, 0x08B28C74u, {object + 0x6CCu});
-        result = 1u;
-    }
-    give(ctx, result);
-}
-
 // (object, a1, t2, a3, t0): 0x088D876C(object, a1), 0x088D8074(object, t2, a2, a3), then tail call 0x088D80C0(object, t0).
 void func_088D88A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -269,6 +248,5 @@ GT_DECOMP(0x088D69D0u, gt::game::st_088D57A0::func_088D69D0, gt::ReturnKind::Wor
 GT_DECOMP(0x088D6AD0u, gt::game::st_088D57A0::func_088D6AD0, gt::ReturnKind::Word);
 GT_DECOMP(0x088D7658u, gt::game::st_088D57A0::func_088D7658, gt::ReturnKind::Word);
 GT_DECOMP(0x088D7D04u, gt::game::st_088D57A0::func_088D7D04, gt::ReturnKind::Word);
-GT_DECOMP(0x088D80D4u, gt::game::st_088D57A0::func_088D80D4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D88A8u, gt::game::st_088D57A0::func_088D88A8, gt::ReturnKind::Word);
 GT_DECOMP(0x088D9BBCu, gt::game::st_088D57A0::func_088D9BBC, gt::ReturnKind::Word);

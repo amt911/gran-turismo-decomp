@@ -267,74 +267,6 @@ void func_08892C28(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, static_cast<u32>(rows));
 }
 
-// Advances the timer object (a0) to the 64-bit tick count a2:a3: converts the ticks to a float in seconds (0x08B6EE4C
-// decides whether the count fits; 0x08B6EF68 converts, halving with a sticky low bit and doubling when it does not) and
-// scales it by 0.001. With the previous time (+0x8454) zero the start (+0x8458) takes the new time, else the elapsed
-// time (+0x8450) is new - start; the new time is stored at +0x8454. With a callback (+0x30) and an active byte (+0x8448),
-// when the whole-second count left (+0x844C minus the tick step) differs from the count remaining (+0x845C - time minus
-// the step) and is 1..3 the callback gets 8 and the count in the frame; likewise the remaining count without the step
-// gives 7. When the remaining time (+0x845C - time) is not above zero the time left (+0x844C) is cleared and the active
-// byte zeroed. Returns 0x10000 without a callback, 0 when not active, object+0x10000 otherwise.
-void func_088932A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 tick_lo = argument(ctx, 2);
-    const u32 tick_hi = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x150u);
-    const Saved saved(rt, ctx, frame,
-                      {{17u, 0x134u}, {16u, 0x130u}, {18u, 0x138u}, {31u, 0x13Cu}, {52u, 0x140u}});
-    float ticks;
-    if (static_cast<s32>(call(rt, ctx, 0x08B6EE4Cu, {tick_lo, tick_hi, 0u, 0u})) > 0) {
-        ticks = call_float(rt, ctx, 0x08B6EF68u, {tick_lo, tick_hi});
-    } else {
-        const float half = call_float(rt, ctx, 0x08B6EF68u, {(tick_lo & 1u) | ((tick_hi << 31) | (tick_lo >> 1)), tick_hi >> 1});
-        ticks = half + half;
-    }
-    const u32 at_time = object + 0x8454u;
-    const u32 at_start = object + 0x8458u;
-    const u32 at_elapsed = object + 0x8450u;
-    const u32 at_active = object + 0x8448u;
-    const u32 at_end = object + 0x845Cu;
-    const u32 at_left = object + 0x844Cu;
-    const u32 at_count = object + 0x8460u;
-    const float now = psp_mul(ticks, float_of(0x3A83126Fu));
-    if (float_at(rt, at_time) == 0.0f) put_float(rt, at_start, now);
-    else put_float(rt, at_elapsed, now - float_at(rt, at_start));
-    const u32 callback = word(rt, object + 0x30u);
-    put_float(rt, at_time, now);
-    give(ctx, 0x10000u);
-    if (callback == 0u) return;
-    give(ctx, u8_at(rt, at_active));
-    if (u8_at(rt, at_active) == 0u) return;
-    const u32 count = word(rt, at_count);
-    if (count != 0u) {
-        const float step = psp_mul(static_cast<float>(static_cast<s32>(count)), float_of(0x3A83126Fu));
-        const u32 left = static_cast<u32>(gt::trunc_word(float_at(rt, at_left) - step));
-        const u32 remaining = static_cast<u32>(gt::trunc_word((float_at(rt, at_end) - now) - step));
-        if (left != remaining && static_cast<s32>(left) < 4 && static_cast<s32>(left) > 0) {
-            put(rt, frame.at(0u), 8u);
-            put_float(rt, frame.at(8u), static_cast<float>(static_cast<s32>(left)));
-            call(rt, ctx, callback, {word(rt, object + 0x34u), frame.at(0u)});
-        }
-    }
-    const float remaining_time = float_at(rt, at_end) - now;
-    const u32 whole_left = static_cast<u32>(gt::trunc_word(float_at(rt, at_left)));
-    const u32 whole_remaining = static_cast<u32>(gt::trunc_word(remaining_time));
-    if (whole_left != whole_remaining && static_cast<s32>(whole_left) < 4 && static_cast<s32>(whole_left) > 0) {
-        put(rt, frame.at(0x98u), 7u);
-        put_float(rt, frame.at(0xA0u), static_cast<float>(static_cast<s32>(whole_left)));
-        call(rt, ctx, word(rt, object + 0x30u), {word(rt, object + 0x34u), frame.at(0x98u)});
-    }
-    const float zero = 0.0f;
-    if (!(remaining_time <= zero)) {
-        put_float(rt, at_left, remaining_time);
-        give(ctx, object + 0x10000u);
-    } else {
-        put_float(rt, at_left, zero);
-        put8(rt, at_active, 0u);
-        give(ctx, object + 0x10000u);
-    }
-}
-
 } // namespace st_08890C5C
 } // namespace gt::game
 
@@ -349,4 +281,3 @@ GT_DECOMP(0x0889245Cu, gt::game::st_08890C5C::func_0889245C, gt::ReturnKind::Wor
 GT_DECOMP(0x08892468u, gt::game::st_08890C5C::func_08892468, gt::ReturnKind::Word);
 GT_DECOMP(0x08892B68u, gt::game::st_08890C5C::func_08892B68, gt::ReturnKind::Word);
 GT_DECOMP(0x08892C28u, gt::game::st_08890C5C::func_08892C28, gt::ReturnKind::Word);
-GT_DECOMP(0x088932A0u, gt::game::st_08890C5C::func_088932A0, gt::ReturnKind::Word);

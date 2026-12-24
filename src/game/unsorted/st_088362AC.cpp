@@ -157,32 +157,8 @@ void func_088921E0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x088A7548u, {parameter, context, static_cast<u32>(index)});
 }
 
-// Prepares the object a0 for a1 bytes with parameter a2: 0x08939F4C runs first; when word(a0 + 0x10) is zero the offset
-// (a1 - a1 % 8 + 0x18) is stored at +0xC and a buffer of offset * a2 bytes is allocated (0x08B35DA0) into +0x10, with
-// a1 at +4 and a2 at +8. Then 0x08939F54 and the tail call to 0x0893A2AC.
-void func_0893A31C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const s32 length = signed_of(argument(ctx, 1));
-    const u32 param = argument(ctx, 2);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08939F4Cu, {object});
-        const u32 offset = static_cast<u32>(length - (length < 0 ? length + 7 : length) / 8 * 8 + 0x18);
-        if (word(rt, object + 0x10u) == 0u) {
-            put(rt, object + 0xCu, offset);
-            const u32 buffer = call(rt, ctx, 0x08B35DA0u, {offset * param});
-            put(rt, object + 0x10u, buffer);
-            put(rt, object + 4u, argument(ctx, 1));
-            put(rt, object + 8u, param);
-        }
-        call(rt, ctx, 0x08939F54u, {object});
-    }
-    tail_call(ctx, 0x0893A2ACu, {object});
-}
-
 } // namespace st_088362AC
 } // namespace gt::game
 
 GT_DECOMP(0x088362ACu, gt::game::st_088362AC::func_088362AC, gt::ReturnKind::Void);
 GT_DECOMP(0x088921E0u, gt::game::st_088362AC::func_088921E0, gt::ReturnKind::Word);
-GT_DECOMP(0x0893A31Cu, gt::game::st_088362AC::func_0893A31C, gt::ReturnKind::Word);

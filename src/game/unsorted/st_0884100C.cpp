@@ -154,24 +154,6 @@ void func_0885F938(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088F8A84u, {word(rt, self + 0x5B4u), index, final_count});
 }
 
-// Sets the busy byte +0x3FDB of *a0, rebuilds the list (0x08860080, flags a3), hands it to 0x088D7DFC with a1 and a2,
-// then clears the byte.
-void func_08860500(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2) & 0xFFu;
-    const u32 flags = argument(ctx, 3) & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 data = word(rt, self);
-    put8(rt, data + 0x3FDBu, 1u);
-    const u32 rebuilt = word(rt, self);
-    const u32 handle = word(rt, data + 0x5ACu);
-    give(ctx, 1u);
-    call(rt, ctx, 0x08860080u, {rebuilt, flags, argument(ctx, 2), argument(ctx, 3)});
-    call(rt, ctx, 0x088D7DFCu, {handle, first, second, word(rt, self) + 0x3E7Cu});
-    put8(rt, word(rt, self) + 0x3FDBu, 0u);
-}
-
 // Rebuilds the request/part records for entry `index` of engine a0 from `source` (a2) under `mode` (a3): fills the
 // request with 0x08866510, merges the source, copies or resolves the entry, rebuilds/registers it, stores the entry
 // through 0x088A26E0 and reports to the 0x0888A9B8 informer when allowed. Returns the stored value (0 if none).
@@ -278,5 +260,4 @@ GT_DECOMP(0x0884100Cu, gt::game::st_0884100C::func_0884100C, gt::ReturnKind::Wor
 GT_DECOMP(0x0885C250u, gt::game::st_0884100C::func_0885C250, gt::ReturnKind::Word);
 GT_DECOMP(0x0885F66Cu, gt::game::st_0884100C::func_0885F66C, gt::ReturnKind::Word);
 GT_DECOMP(0x0885F938u, gt::game::st_0884100C::func_0885F938, gt::ReturnKind::Word);
-GT_DECOMP(0x08860500u, gt::game::st_0884100C::func_08860500, gt::ReturnKind::Word);
 GT_DECOMP(0x08860C80u, gt::game::st_0884100C::func_08860C80, gt::ReturnKind::Word);

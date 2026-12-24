@@ -37,16 +37,6 @@ void func_08B86BE8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A69D68u, {holder});
 }
 
-// Forwards the call to the object at a0+0x38: its vtable method at +0x124 (checked with 0x08A5BB7C when null), tail call.
-// A null holder only calls the check and then continues with the null pointer, as the asm does.
-void func_08B86CA8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 holder = word(rt, argument(ctx, 0) + 0x38u);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C97DC4u});
-    const u32 method = word(rt, word(rt, holder) + 0x124u);
-    tail_call(ctx, method, {holder});
-}
-
 // Forwards the call to the object at a0+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
 void func_08B86D74(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -319,7 +309,6 @@ void func_08B8D5D8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B862D8u, gt::game::st_08B862D8::func_08B862D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B86BE8u, gt::game::st_08B862D8::func_08B86BE8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B86CA8u, gt::game::st_08B862D8::func_08B86CA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B86D74u, gt::game::st_08B862D8::func_08B86D74, gt::ReturnKind::Word);
 GT_DECOMP(0x08B87544u, gt::game::st_08B862D8::func_08B87544, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8782Cu, gt::game::st_08B862D8::func_08B8782C, gt::ReturnKind::Word);

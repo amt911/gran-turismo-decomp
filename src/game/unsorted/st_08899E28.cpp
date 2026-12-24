@@ -23,23 +23,8 @@ void func_08899FA8(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, out, value);
 }
 
-// When the virtual 0x20 of self returns nonzero, tail-calls 0x0889AB24(self + 0x28, b, a's byte +0x25) with f12 = a's
-// float +0x1C.
-void func_0889DB3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 a = argument(ctx, 1);
-    const u32 b = argument(ctx, 2);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_virtual(rt, ctx, self, 0x20u, {self});
-    }
-    if (given(ctx) == 0u) return;
-    tail_call(ctx, 0x0889AB24u, {self + 0x28u, b, u8_at(rt, a + 0x25u)});
-}
-
 } // namespace st_08899E28
 } // namespace gt::game
 
 GT_DECOMP(0x08899E28u, gt::game::st_08899E28::func_08899E28, gt::ReturnKind::Word);
 GT_DECOMP(0x08899FA8u, gt::game::st_08899E28::func_08899FA8, gt::ReturnKind::Void);
-GT_DECOMP(0x0889DB3Cu, gt::game::st_08899E28::func_0889DB3C, gt::ReturnKind::Word);

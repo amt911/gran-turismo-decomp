@@ -12462,6 +12462,22 @@ void func_08AB8BDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = next;
 }
 
+// func_0889DB3C(this, a, b): when the virtual +0x20 holds, func_0889AB24(this + 0x28, b, a's byte +0x25,
+// a's float +0x1C).
+void func_0889DB3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t a = ctx.gpr[5], b = ctx.gpr[6];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[2] = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, self) + 0x20u), {self});
+    }
+    ctx.gpr[4] = self + 0x28u;
+    ctx.gpr[5] = b;
+    if (ctx.gpr[2] == 0u) return;
+    ctx.fpr[12] = float_at(rt, a + 0x1Cu);
+    tail_call(ctx, 0x0889AB24u, {self + 0x28u, b, rt.memory().load8(a + 0x25u)});
+}
+
 // func_088D636C(this, i) -> the big-endian signed halfword i of func_088D4D88(this, i)'s table, or i
 // itself when there is none or race_parameter::start_type(this) is 2.
 void func_088D636C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -12917,6 +12933,7 @@ GT_DECOMP(0x08956104u, gt::game::func_08956104, gt::ReturnKind::Float);
 GT_DECOMP(0x088A4684u, gt::game::func_088A4684, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7BEBCu, gt::game::func_08A7BEBC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB8BDCu, gt::game::func_08AB8BDC, gt::ReturnKind::Float);
+GT_DECOMP(0x0889DB3Cu, gt::game::func_0889DB3C, gt::ReturnKind::Word);
 GT_DECOMP(0x088D636Cu, gt::game::func_088D636C, gt::ReturnKind::Word);
 GT_DECOMP(0x088B4640u, gt::game::func_088B4640, gt::ReturnKind::Void);
 GT_DECOMP(0x088995CCu, gt::game::func_088995CC, gt::ReturnKind::Void);

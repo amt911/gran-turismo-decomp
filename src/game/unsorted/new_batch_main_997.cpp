@@ -69,6 +69,96 @@ u32 trunc_word(float value) {
 
 // ---------------------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------
+// 0x0889B810 (a0 = self, a1 = flag byte): a per-frame pass over the list o = self[0x58][0x10] (nothing when
+// self[0x58], o or self[0xB88] is null). Four 0x10-byte entries at frame +0xC start {0, 1.0f, 0, byte 0}; the
+// 0xA8 virtual of self[0xB04] runs for i = 0..3 with (object, entry i, i), and when no entry's first float is
+// above 0 nothing more happens (v0 = the last call's). Otherwise a stack record {0x08CC2260, owner, 0} is linked
+// (owner = self[0xB88][0x68], owner+4 = the record) and for each of o[0x38] elements e (0x18 bytes at
+// o[0x3C] + 0x18 * k) whose entry k & 3 has a first float above 0: 0x08B569A0, 0x08B56364(e[0], e[4], e[8]),
+// a = 0x08B66D54(e[0x10]) * 180 / pi - 90, b = 0x08B66FBC(e[0xC], e[0x14]), 0x08B5606C(b * 180 / pi); with
+// flag 0, 0x08B56128(a), 0x08B55FB0(entry[8]) and the scale is D_08CE2FE0[8], otherwise D_08CE2FE0[0xC]; then
+// 0x08B562E0(size, size, size) with size = scale * entry[4], record[8] = owner[0x1C] = the height, 0x08B54FB8(0x6D),
+// 0x08AFA170(self[0xB88], self[0xB8C + 4 * flag], 0, 0), 0x08B58874(0x6D) and 0x08B56940(). At the end
+// owner+4 = 0, record[0] = 0x08CC2260 and v0 = 0x08AF86DC(record).
+void func_0889B810(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 flag = ctx.gpr[5] & 0xFFu;
+    GuestFrame frame(ctx, 0xA0u);
+    ctx.gpr[5] = flag;
+    const u32 holder = word(rt, self + 0x58u);
+    ctx.gpr[2] = holder;
+    if (holder == 0u) return;
+    const u32 list = word(rt, holder + 0x10u);
+    if (list == 0u) return;  // v0 = the holder word loaded above
+    const u32 objects = word(rt, self + 0xB88u);
+    ctx.gpr[2] = objects;
+    if (objects == 0u) return;
+    const u32 entries = frame.at(0x0Cu);
+    for (u32 index = 0u; index != 4u; ++index) {
+        const u32 entry = entries + (index << 4u);
+        put(rt, entry, 0u);
+        put_float(rt, entry + 4u, 1.0f);
+        put(rt, entry + 8u, 0u);
+        put8(rt, entry + 0x0Cu, 0u);
+    }
+    bool any = false;
+    for (u32 index = 0u; index != 4u; ++index) {
+        const u32 entry = entries + (index << 4u);
+        const u32 object = word(rt, self + 0xB04u);
+        (void)virtual_call(rt, ctx, object, 0xA8u, {object, entry, index});
+        if (0.0f < float_at(rt, entry)) any = true;
+    }
+    if (!any) return;
+    const u32 owner = word(rt, word(rt, self + 0xB88u) + 0x68u);
+    const u32 record = frame.at(0u);
+    put(rt, record, 0x08CC2260u);
+    put(rt, record + 4u, owner);
+    put(rt, record + 8u, 0u);
+    put(rt, owner + 4u, record);
+    s32 count = signed_of(word(rt, list + 0x38u));
+    if (count > 0) {
+        const float half_turn = fbits(0x43340000u), pi = fbits(0x40490FDBu), ninety = fbits(0x42B40000u);
+        u32 offset = 0u;
+        for (u32 index = 0u; signed_of(index) < count; ++index) {
+            const u32 entry = entries + ((index & 3u) << 4u);
+            const float height = float_at(rt, entry);
+            if (!(height <= 0.0f)) {
+                const u32 element = word(rt, list + 0x3Cu) + offset;
+                (void)call(rt, ctx, 0x08B569A0u);
+                (void)call_keep(rt, ctx, 0x08B56364u, {},
+                                {float_at(rt, element), float_at(rt, element + 4u), float_at(rt, element + 8u)});
+                const float raw = call_keep(rt, ctx, 0x08B66D54u, {}, {float_at(rt, element + 0x10u)}).f0;
+                const float angle = psp_mul(raw, half_turn) / pi - ninety;
+                const float other =
+                    call_keep(rt, ctx, 0x08B66FBCu, {}, {float_at(rt, element + 0x0Cu), float_at(rt, element + 0x14u)}).f0;
+                (void)call_keep(rt, ctx, 0x08B5606Cu, {}, {psp_mul(other, half_turn) / pi});
+                float scale;
+                if (flag == 0u) {
+                    (void)call_keep(rt, ctx, 0x08B56128u, {}, {angle});
+                    (void)call_keep(rt, ctx, 0x08B55FB0u, {}, {float_at(rt, entry + 8u)});
+                    scale = float_at(rt, 0x08CE2FE0u + 8u);
+                } else {
+                    scale = float_at(rt, 0x08CE2FE0u + 0x0Cu);
+                }
+                const float size = psp_mul(scale, float_at(rt, entry + 4u));
+                (void)call_keep(rt, ctx, 0x08B562E0u, {}, {size, size, size});
+                put_float(rt, record + 8u, height);
+                put_float(rt, owner + 0x1Cu, height);
+                (void)call(rt, ctx, 0x08B54FB8u, {0x6Du});
+                (void)call(rt, ctx, 0x08AFA170u,
+                           {word(rt, self + 0xB88u), word(rt, self + (flag << 2u) + 0xB8Cu), 0u, 0u});
+                (void)call(rt, ctx, 0x08B58874u, {0x6Du});
+                (void)call(rt, ctx, 0x08B56940u);
+                count = signed_of(word(rt, list + 0x38u));
+            }
+            offset += 0x18u;
+        }
+    }
+    put(rt, owner + 4u, 0u);
+    put(rt, record, 0x08CC2260u);
+    (void)call(rt, ctx, 0x08AF86DCu, {record});
+}
+
 // 0x0891EE68 (a0 = output, a1 = the pose state, a2 = flag byte): a small state machine on state[0x21C].
 // 0: progress = state[0x218] / 180; when state[0x224] is negative it is cleared, a random half is drawn
 // (0x08B1ED60(0x08CF28A8), 0x08B1EFF8 of it, doubled, truncated) and kept at state[0x228] (or 1 with the flag,
@@ -308,6 +398,7 @@ void func_089DC564(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW997(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_997::name, gt::ReturnKind::kind)
+NEW997(0x0889B810u, func_0889B810, Word);
 NEW997(0x0891EE68u, func_0891EE68, Word);
 NEW997(0x08AD2438u, func_08AD2438, Void);
 NEW997(0x089DC564u, func_089DC564, Void);

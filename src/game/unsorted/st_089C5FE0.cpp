@@ -8,84 +8,6 @@ namespace st_089C5FE0 {
 
 using namespace gt::game::structured;
 
-// Draws the object `self` when `count` (a1) is not negative: a rich path when `flags` (t0) is set, `self[0x118]` is non-zero
-// and `self[0x152]` is 1, a table-driven path when the scale at +0x170/+0x174 is positive, else the plain draw with the
-// second argument (t1) passed along. a2/a3 are forwarded to the draw helpers. v0 is the last call's.
-void func_089C5FE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2);
-    const u32 arg3 = argument(ctx, 3);
-    const u32 flags = argument(ctx, 4);
-    const u32 extra = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x100u);
-    if (signed_of(count) < 0) return;
-    if (flags == 0u || u8_at(rt, self + 0x118u) == 0u) {
-        call(rt, ctx, 0x08B54FB8u, {2u});
-        call(rt, ctx, 0x08B59838u);
-        call(rt, ctx, 0x089A8B20u, {self});
-        const float value = call_float(rt, ctx, 0x089A8BF4u, {self});
-        call(rt, ctx, 0x08B53978u, {count, given(ctx), arg2, arg3, flags, extra}, {value});
-        return;
-    }
-    if (s8_at(rt, self + 0x152u) == 1) {
-        const u32 record = 0x08C8CC54u;
-        put(rt, frame.at(0xCu), word(rt, record + 0xCu));
-        put(rt, frame.at(8u), word(rt, record + 8u));
-        put(rt, frame.at(4u), word(rt, record + 4u));
-        put(rt, frame.at(0u), word(rt, record));
-        const float value = call_float(rt, ctx, 0x089A8BF4u, {self});
-        const u32 handle = call(rt, ctx, 0x08964254u, {self + 0x160u}, {value});
-        call(rt, ctx, 0x08B58874u, {0x64u});
-        call(rt, ctx, 0x08B57744u, {0u, 0xFF000000u});
-        call(rt, ctx, 0x08B57750u, {3u, 1u});
-        call(rt, ctx, 0x08B58874u, {0x65u});
-        call(rt, ctx, 0x08B57820u, {0x65u, 0u, 0xFF000000u});
-        call(rt, ctx, 0x08B57820u, {0x65u, 1u, 0xFF000000u});
-        call(rt, ctx, 0x08B57820u, {0x65u, 4u, 0xFFFFFFFFu});
-        call(rt, ctx, 0x08B57AB8u, {0x65u, 0xDu, frame.at(0u)});
-        call(rt, ctx, 0x08B5730Cu, {1u, 1u, handle & 0xFF000000u});
-        call(rt, ctx, 0x08B5730Cu, {1u, 4u, handle});
-        call(rt, ctx, 0x08B572C8u, {1u, 0xBu}, {0.0f});
-        call(rt, ctx, 0x08B58874u, {2u});
-        call(rt, ctx, 0x089A8C40u, {self, 0u});
-        call(rt, ctx, 0x089C5148u, {self, count, arg2, arg3, flags});
-        call(rt, ctx, 0x08B54FB8u, {2u});
-        call(rt, ctx, 0x08B57750u, {3u, 0u});
-        call(rt, ctx, 0x08B54FB8u, {0x65u});
-        call(rt, ctx, 0x08B54FB8u, {0x64u});
-        return;
-    }
-    call(rt, ctx, 0x08B58874u, {2u});
-    call(rt, ctx, 0x089A8C40u, {self, 0u});
-    if (0.0f < float_at(rt, self + 0x170u) || 0.0f < float_at(rt, self + 0x174u)) {
-        const u32 sink = call(rt, ctx, 0x08AFAA04u);
-        call(rt, ctx, 0x08AFB4B4u, {frame.at(0u)});
-        call(rt, ctx, 0x08AFAD8Cu, {frame.at(0u), 0x40u, 1u, 2u, 0u, 0u});
-        call(rt, ctx, 0x08AFA5C0u, {frame.at(0u)});
-        const u32 entry = call(rt, ctx, 0x08AFAA78u, {frame.at(0u), 0u});
-        put_float(rt, entry + 0xCu, 1.0f);
-        put_float(rt, entry + 8u, 1.0f);
-        call(rt, ctx, 0x08B52578u, {entry});
-        const u32 table = call_virtual(rt, ctx, frame.at(0u), 0x48u, {frame.at(0u), 0u, 0u, 0u, 0u});
-        for (u32 i = 0u; i != 0x40u; ++i) put16(rt, table + 2u * i, 0xFFFFFFFFu);
-        call(rt, ctx, 0x08B55B90u, {table + 2u * 0x40u, 0x40u, 0x40u, 0xFFFFFFFFu});
-        call_virtual(rt, ctx, sink, 0x18u, {sink});
-        call(rt, ctx, 0x08B57DE8u, {0xFFFFFFFFu});
-        call(rt, ctx, 0x089C4810u, {self, word(rt, self + 0x184u)});
-        call(rt, ctx, 0x08B55AACu, {2u, 0x8000u});
-        call(rt, ctx, 0x089C5394u, {}, {0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f});
-        call(rt, ctx, 0x08AFB0F8u, {frame.at(0u)});
-        call(rt, ctx, 0x08B54FB8u, {2u});
-        return;
-    }
-    call(rt, ctx, 0x08B59838u);
-    call(rt, ctx, 0x089A8B20u, {self});
-    const float value = call_float(rt, ctx, 0x089A8BF4u, {self});
-    call(rt, ctx, 0x08B53978u, {count, given(ctx), arg2, arg3, flags, extra}, {value});
-    call(rt, ctx, 0x08B54FB8u, {2u});
-}
-
 // Calls 0x089C6610(first, second, &out, &out + 4); on a zero answer reports the error 0x08CF6ED8 through 0x08A44960(this, ...),
 // otherwise hands the answer and the two output words to 0x08A44D9C(this, answer, word, byte). Returns `this`.
 void func_089C66F4(Runtime &rt, AllegrexContext &ctx) {
@@ -117,26 +39,6 @@ void func_089C69FC(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08B22AF0u, {self + 0x208u});
     }
     tail_call(ctx, 0x08978B04u, {self});
-}
-
-// Destructor part like 0x089C69FC: stores the vtable 0x08CCD338, releases the member at this+0x240 through its first virtual
-// unless it is the inline object at this+0x4D0, destroys this+0x208, calls 0x08978B04(this), then tail-calls
-// 0x08A5BC54(this, 0x4D0, 4).
-void func_089C6AB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 inline_member = self + 0x4D0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCD338u);
-        const u32 member = self + 0x240u;
-        if (member != 0u && member != inline_member) {
-            const u32 object = word(rt, member);
-            call_virtual(rt, ctx, object, 0u, {member});
-        }
-        call(rt, ctx, 0x08B22AF0u, {self + 0x208u});
-        call(rt, ctx, 0x08978B04u, {self});
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x4D0u, 4u});
 }
 
 // Copies a 0xEC-byte record filled by 0x08B32FDC from the frame into a second stack buffer, then formats it with the
@@ -347,10 +249,8 @@ void func_089CD6AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089C5FE0
 } // namespace gt::game
 
-GT_DECOMP(0x089C5FE0u, gt::game::st_089C5FE0::func_089C5FE0, gt::ReturnKind::Word);
 GT_DECOMP(0x089C66F4u, gt::game::st_089C5FE0::func_089C66F4, gt::ReturnKind::Word);
 GT_DECOMP(0x089C69FCu, gt::game::st_089C5FE0::func_089C69FC, gt::ReturnKind::Word);
-GT_DECOMP(0x089C6AB4u, gt::game::st_089C5FE0::func_089C6AB4, gt::ReturnKind::Word);
 GT_DECOMP(0x089C6BD8u, gt::game::st_089C5FE0::func_089C6BD8, gt::ReturnKind::Word);
 GT_DECOMP(0x089C7CD4u, gt::game::st_089C5FE0::func_089C7CD4, gt::ReturnKind::Word);
 GT_DECOMP(0x089C970Cu, gt::game::st_089C5FE0::func_089C970C, gt::ReturnKind::Word);

@@ -155,22 +155,6 @@ void func_089419D8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, second_byte);
 }
 
-// Weighted sum of squares over `count` (byte at a0 + 0x149D) floats: sum of weight[i] * (x[i]^2 + y[i]^2), x = a1, y = a2,
-// weight = a3. Returns (f13 - sum) * f12 + sum.
-void func_089424EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = u8_at(rt, argument(ctx, 0) + 0x149Du);
-    const u32 xs = argument(ctx, 1), ys = argument(ctx, 2), weights = argument(ctx, 3);
-    const float scale = float_argument(ctx, 0), target = float_argument(ctx, 1);
-    float sum = 0.0f;
-    for (u32 index = 0u; index < count; ++index) {
-        const float x = float_at(rt, xs + index * 4u);
-        const float y = float_at(rt, ys + index * 4u);
-        const float weight = float_at(rt, weights + index * 4u);
-        sum = sum + weight * (x * x + y * y);
-    }
-    give_float(ctx, psp_mul(target - sum, scale) + sum);
-}
-
 // A signed limit for the object (a0): a magnitude from the state's (+8) speed, capped by twice a curve value of the record
 // that 0x0894268C picks, with the sign of the state's float +0x520.
 void func_089481FC(Runtime &rt, AllegrexContext &ctx) {
@@ -230,6 +214,5 @@ void func_08949DE0(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089408D0u, gt::game::st_089408D0::func_089408D0, gt::ReturnKind::Word);
 GT_DECOMP(0x089419D8u, gt::game::st_089408D0::func_089419D8, gt::ReturnKind::Word);
-GT_DECOMP(0x089424ECu, gt::game::st_089408D0::func_089424EC, gt::ReturnKind::Float);
 GT_DECOMP(0x089481FCu, gt::game::st_089408D0::func_089481FC, gt::ReturnKind::Float);
 GT_DECOMP(0x08949DE0u, gt::game::st_089408D0::func_08949DE0, gt::ReturnKind::Word);

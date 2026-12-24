@@ -160,14 +160,6 @@ void func_0890673C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Adds a1 to the byte-swapped word at object + 4 and stores the byte-swapped sum back; tail-calls 0890815C(object, sum).
-void func_08907634(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 value = __builtin_bswap32(__builtin_bswap32(word(rt, object + 4u)) + argument(ctx, 1));
-    put(rt, object + 4u, value);
-    tail_call(ctx, 0x0890815Cu, {object, __builtin_bswap32(value)});
-}
-
 } // namespace st_08900E14
 } // namespace gt::game
 
@@ -180,4 +172,3 @@ GT_DECOMP(0x08905FD8u, gt::game::st_08900E14::func_08905FD8, gt::ReturnKind::Wor
 GT_DECOMP(0x089062F8u, gt::game::st_08900E14::func_089062F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08906730u, gt::game::st_08900E14::func_08906730, gt::ReturnKind::Word);
 GT_DECOMP(0x0890673Cu, gt::game::st_08900E14::func_0890673C, gt::ReturnKind::Word);
-GT_DECOMP(0x08907634u, gt::game::st_08900E14::func_08907634, gt::ReturnKind::Word);

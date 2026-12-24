@@ -229,8 +229,104 @@ private:
 // +0x14 ends the function with a tail call to func_08C54CFC(record, that word | 4); otherwise *out becomes 1 and v0 = 1.
 
 // --- 0x08B01D1C ---------------------------------------------------------------------------------------------------
+// (a0 = a pointer to the container, a1 = where the result goes, a2..a3, t0..t3 and the caller's stack words +0x40,
+// +0x44, +0x48, +0x4C complete the element description): the element is looked up, or inserted. With *out null,
+// func_08B01804(container, a3, t3) is asked and its answer stored at *out; zero asks func_08B01934(container, a3, t3)
+// the same way, and an answer there moves the base entry's halfword +0xEC into the new element's +6 and the element's
+// index ((*out - container[0x44]) >> 3) into the base's +0xEC. An existing element whose halfword 0 has bit 0 clear
+// goes through func_08B01154(element, container). func_08B011F0(element, container, a2, t0, t1, stack +0x40,
+// stack +0x44, t3) then looks it up; zero asks func_08B01B2C(container, a2, t0, t1, stack +0x40, stack +0x44) to build
+// one, which also gets the previous entry's halfword +4 into its +0x52 and its own index ((element - container[0x60]) >>
+// 2 times 0x3CF3CF3D) into that halfword. The element's byte +0x51 becomes 1 and the three descriptors (t2's, stack
+// +0x48's and stack +0x4C's first three words) land at +0x0C / +0x14, +0x18 / +0x20 and +0x00 / +0x08. v0 = the
+// element, or 0 when neither call made one.
+void func_08B01D1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 container = ctx.gpr[4];
+    const u32 out = ctx.gpr[5];
+    const u32 argument2 = ctx.gpr[6];
+    const u32 selector = ctx.gpr[7];
+    const u32 word5 = ctx.gpr[8];
+    const u32 word6 = ctx.gpr[9];
+    const u32 word7 = ctx.gpr[10];
+    const u32 word8 = ctx.gpr[11];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    u32 found = word(rt, out);
+    const u32 stack11 = word(rt, frame.at(0x48u));
+    put(rt, frame.at(0u), argument2);
+    const u32 stack12 = word(rt, frame.at(0x4Cu));
+    ctx.gpr[16] = word7;
+    ctx.gpr[17] = container;
+    ctx.gpr[18] = out;
+    ctx.gpr[19] = selector;
+    ctx.gpr[20] = word8;
+    ctx.gpr[21] = stack11;
+    ctx.gpr[22] = stack12;
+    ctx.gpr[23] = word5;
+    ctx.gpr[30] = word6;
+    if (found == 0u) {
+        found = call(rt, ctx, 0x08B01804u, {container, selector, word8});
+        put(rt, out, found);
+        if (found == 0u) {
+            found = call(rt, ctx, 0x08B01934u, {container, selector, word8});
+            put(rt, out, found);
+            if (found == 0u) {
+                ctx.gpr[2] = 0u;
+                return;
+            }
+            const u32 base = word(rt, container) + 240u * selector;
+            const s32 half = static_cast<s16>(static_cast<u16>(half_u(rt, base + 0xECu)));
+            put16(rt, found + 6u, static_cast<u32>(half));
+            put16(rt, base + 0xECu, static_cast<u32>(static_cast<s32>(word(rt, out) - word(rt, container + 0x44u)) >> 3));
+            found = word(rt, out);
+        } else if ((half_u(rt, found) & 1u) == 0u) {
+            call(rt, ctx, 0x08B01154u, {found, container});
+            found = word(rt, out);
+        }
+    }
+    const u32 key = word(rt, frame.at(0u));
+    const u32 stack9 = word(rt, frame.at(0x40u));
+    const u32 stack10 = word(rt, frame.at(0x44u));
+    u32 made = call(rt, ctx, 0x08B011F0u, {found, container, key, word5, word6, stack9, stack10});
+    if (made == 0u) {
+        const u32 build_key = word(rt, frame.at(0u));
+        const u32 build9 = word(rt, frame.at(0x40u));
+        const u32 build10 = word(rt, frame.at(0x44u));
+        made = call(rt, ctx, 0x08B01B2Cu, {container, build_key, word5, word6, build9, build10});
+        if (made == 0u) {
+            ctx.gpr[2] = 0u;
+            return;
+        }
+        put16(rt, made + 0x52u, half_u(rt, word(rt, out) + 4u));
+        const s32 distance = static_cast<s32>(made - word(rt, container + 0x60u)) >> 2;
+        put16(rt, word(rt, out) + 4u, static_cast<u32>(distance) * 0x3CF3CF3Du);
+    }
+    put8(rt, made + 0x51u, 1u);
+    // Each descriptor's three words are all read before any is stored (the source may overlap the element).
+    const u32 first2 = word(rt, word7 + 8u);
+    const u32 first0 = word(rt, word7);
+    const u32 first1 = word(rt, word7 + 4u);
+    put(rt, made + 0x14u, first2);
+    put(rt, made + 0xCu, first0);
+    put(rt, made + 0x10u, first1);
+    const u32 second2 = word(rt, stack11 + 8u);
+    const u32 second0 = word(rt, stack11);
+    const u32 second1 = word(rt, stack11 + 4u);
+    put(rt, made + 0x20u, second2);
+    put(rt, made + 0x18u, second0);
+    put(rt, made + 0x1Cu, second1);
+    const u32 third2 = word(rt, stack12 + 8u);
+    const u32 third0 = word(rt, stack12);
+    const u32 third1 = word(rt, stack12 + 4u);
+    put(rt, made + 8u, third2);
+    put(rt, made + 0u, third0);
+    put(rt, made + 4u, third1);
+    ctx.gpr[2] = made;
+}
+
 } // namespace
 } // namespace new_batch_main_200_p29
 } // namespace gt::game
 
 #define MAIN200(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_200_p29::name, gt::ReturnKind::kind)
+MAIN200(0x08B01D1Cu, func_08B01D1C, Word);

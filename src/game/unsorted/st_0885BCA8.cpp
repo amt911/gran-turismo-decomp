@@ -53,26 +53,6 @@ void func_0885BF5C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Tail call: passes *(*object (a0) + 0) + index (a1) * 0x1B0 to 0x0885D52C (a2 = *object, v0/a1 hold the index arithmetic).
-void func_0885C164(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 owner = word(rt, object);
-    const u32 record = word(rt, owner) + index * 0x1B0u;
-    give(ctx, index * 0x38u);
-    tail_call(ctx, 0x0885D52Cu, {record});
-}
-
-// Tail call: passes *(*object (a0) + 0) + index (a1) * 0x1B0 to 0x0885D9E4 (a2 = *object, v0/a1 hold the index arithmetic).
-void func_0885C290(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 owner = word(rt, object);
-    const u32 record = word(rt, owner) + index * 0x1B0u;
-    give(ctx, index * 0x38u);
-    tail_call(ctx, 0x0885D9E4u, {record});
-}
-
 // Walks the records (0x188 bytes each) of the table at *(*owner (a0)); for each with a nonzero byte at +0x16 and a word at
 // +0x1C other than -1, calls 0x0885EC98(owner->4, field). Returns 0 when there were records, the count otherwise.
 void func_0885C2C8(Runtime &rt, AllegrexContext &ctx) {
@@ -176,8 +156,6 @@ void func_0885D52C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x0885BCA8u, gt::game::st_0885BCA8::func_0885BCA8, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x0885BE34u, gt::game::st_0885BCA8::func_0885BE34, gt::ReturnKind::Word);
 GT_DECOMP(0x0885BF5Cu, gt::game::st_0885BCA8::func_0885BF5C, gt::ReturnKind::Word);
-GT_DECOMP(0x0885C164u, gt::game::st_0885BCA8::func_0885C164, gt::ReturnKind::Word);
-GT_DECOMP(0x0885C290u, gt::game::st_0885BCA8::func_0885C290, gt::ReturnKind::Word);
 GT_DECOMP(0x0885C2C8u, gt::game::st_0885BCA8::func_0885C2C8, gt::ReturnKind::Word);
 GT_DECOMP(0x0885C88Cu, gt::game::st_0885BCA8::func_0885C88C, gt::ReturnKind::Word);
 GT_DECOMP(0x0885D110u, gt::game::st_0885BCA8::func_0885D110, gt::ReturnKind::Word);

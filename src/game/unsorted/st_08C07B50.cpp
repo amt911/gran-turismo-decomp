@@ -157,34 +157,6 @@ void func_08C13080(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// Same two virtual calls as 08C07B50 through self's slots, builds a shared holder from the second result, moves
-// it into *output and releases the first holder (possibly through 0x08B8542C). Arguments: self, output, holder.
-void func_08C157C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, holder);
-    const u32 member = word(rt, self + 0x18u);
-    const u32 adjust = word(rt, self + 0x14u);
-    const u32 target = object + static_cast<u32>(signed_of(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
-    const u32 answer = call_pointer(rt, ctx, function, {target, adjust, object});
-    const u32 second = word(rt, self + 0x20u);
-    const u32 second_plain = word(rt, self + 0x1Cu);
-    const u32 second_target = answer + static_cast<u32>(signed_of(second) >> 1);
-    const u32 second_function = (second & 1u) != 0u ? word(rt, word(rt, second_target) + second_plain) : second_plain;
-    call_pointer(rt, ctx, second_function, {second_target, second});
-    call(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
-    if (output != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 block = word(rt, frame.at(4u));
-    if (block - 0xCu != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu});
-        if (signed_of(count) <= 0) call(rt, ctx, 0x08B8542Cu, {block - 0xCu, frame.at(0u)});
-    }
-}
-
 // Constructor of the object at a0: vtable 0x08CD04B0, +0x14 cleared, two 0x08B28BE0 members at +0xD8 and +0xAC,
 // 0x08A1A9A0 at +0x18, base 0x08A2A4B0, then tail-calls 0x08A5BC54(this, 0x1B0, 4).
 void func_08C15DB8(Runtime &rt, AllegrexContext &ctx) {
@@ -251,6 +223,5 @@ GT_DECOMP(0x08C0CA90u, gt::game::st_08C07B50::func_08C0CA90, gt::ReturnKind::Wor
 GT_DECOMP(0x08C10B60u, gt::game::st_08C07B50::func_08C10B60, gt::ReturnKind::Word);
 GT_DECOMP(0x08C12584u, gt::game::st_08C07B50::func_08C12584, gt::ReturnKind::Word);
 GT_DECOMP(0x08C13080u, gt::game::st_08C07B50::func_08C13080, gt::ReturnKind::Word);
-GT_DECOMP(0x08C157C4u, gt::game::st_08C07B50::func_08C157C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C15DB8u, gt::game::st_08C07B50::func_08C15DB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C15E8Cu, gt::game::st_08C07B50::func_08C15E8C, gt::ReturnKind::Word);

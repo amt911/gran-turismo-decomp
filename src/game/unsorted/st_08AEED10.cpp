@@ -173,12 +173,6 @@ void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
     release_block(rt, ctx, word(rt, frame.at(4u)));
 }
 
-// (object): tail-jumps to the virtual method at slot +8 of the object's vtable, with the same argument.
-void func_08AF26B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    tail_call(ctx, word(rt, word(rt, object) + 8u), {object});
-}
-
 // (holder, vector): calls 0x08AF2724(*holder) for a vector and returns their dot product in f0 (0 when the result is null).
 void func_08AF2758(Runtime &rt, AllegrexContext &ctx) {
     const u32 holder = argument(ctx, 0);
@@ -205,5 +199,4 @@ GT_DECOMP(0x08AEF1D0u, gt::game::st_08AEED10::func_08AEF1D0, gt::ReturnKind::Wor
 GT_DECOMP(0x08AEF874u, gt::game::st_08AEED10::func_08AEF874, gt::ReturnKind::Void);
 GT_DECOMP(0x08AF1124u, gt::game::st_08AEED10::func_08AF1124, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF1B78u, gt::game::st_08AEED10::func_08AF1B78, gt::ReturnKind::Void);
-GT_DECOMP(0x08AF26B0u, gt::game::st_08AEED10::func_08AF26B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF2758u, gt::game::st_08AEED10::func_08AF2758, gt::ReturnKind::Float);

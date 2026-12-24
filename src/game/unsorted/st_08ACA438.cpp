@@ -127,24 +127,6 @@ void func_08AD0C9C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B34B24u, {lock});
 }
 
-// Feeds the motion of the object (a0): its target at +0x10 receives +0x1C * +0x20 and +0x1C * +0x24 (0x08AE0520,
-// 0x08AE0620), the hook at 0x08CDFA84 with 0.25 * +0x14, then tail-calls 0x08AE06B8(target, +0x18) after closing the frame.
-void func_08AD56AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 target = word(rt, self + 0x10u);
-    const float scale = float_at(rt, self + 0x1Cu);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08AE0520u, {target}, {scale * float_at(rt, self + 0x20u)});
-        call(rt, ctx, 0x08AE0620u, {target}, {scale * float_at(rt, self + 0x24u)});
-        const u32 hook = word(rt, 0x08CDFA84u);
-        call_pointer(rt, ctx, hook, {target}, {float_at(rt, self + 0x14u) * float_of(0x3E800000u)});
-    }
-    const float final_value = float_at(rt, self + 0x18u);
-    call(rt, ctx, 0x08AE06B8u, {target}, {final_value});  // frame closed: the original jumps to it with this f12
-    tail_call(ctx, 0x08AE06B8u, {target});
-}
-
 // Writes a float at +8 of entry a1 (self a0 + 4 + 16 * a1): the unsigned +8 word of its record (picked by the entry's s8
 // at +5) times 1/4096, and, when the byte at self+0x44 is zero, also times a2 (integer) divided by the record's s16 at +0.
 void func_08AD7E28(Runtime &rt, AllegrexContext &ctx) {
@@ -197,6 +179,5 @@ void func_08AD8334(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08ACA438u, gt::game::st_08ACA438::func_08ACA438, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACE898u, gt::game::st_08ACA438::func_08ACE898, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD0C9Cu, gt::game::st_08ACA438::func_08AD0C9C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD56ACu, gt::game::st_08ACA438::func_08AD56AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD7E28u, gt::game::st_08ACA438::func_08AD7E28, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD8334u, gt::game::st_08ACA438::func_08AD8334, gt::ReturnKind::Word);

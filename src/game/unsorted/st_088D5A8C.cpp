@@ -18,14 +18,6 @@ void func_088D5A8C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 4u);
 }
 
-// Returns the byte-swapped halfword at +0x66 of (the pointer in object a0) + 2 * index (a1), sign-extended.
-void func_088D61C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, argument(ctx, 0));
-    const u32 entry = table + argument(ctx, 1) * 2u;
-    const u32 halfword = u16_at(rt, entry + 0x66u);
-    give(ctx, static_cast<u32>(static_cast<s32>(static_cast<s16>((halfword << 16) | (halfword >> 16)))));
-}
-
 // Forwards the object at self (a0) + 0x640 to 0x088E4694, or returns 0 when there is none.
 void func_088D69B4(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, argument(ctx, 0) + 0x640u);
@@ -225,7 +217,6 @@ void func_088D9FB4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088D5A8Cu, gt::game::st_088D5A8C::func_088D5A8C, gt::ReturnKind::Word);
-GT_DECOMP(0x088D61C4u, gt::game::st_088D5A8C::func_088D61C4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D69B4u, gt::game::st_088D5A8C::func_088D69B4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D6FB8u, gt::game::st_088D5A8C::func_088D6FB8, gt::ReturnKind::Word);
 GT_DECOMP(0x088D7214u, gt::game::st_088D5A8C::func_088D7214, gt::ReturnKind::Word);

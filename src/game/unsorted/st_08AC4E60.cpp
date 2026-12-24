@@ -57,13 +57,6 @@ void func_08AC69F4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x5A4u, static_cast<u32>(gt::trunc_word(scaled)));
 }
 
-// Tail-calls the virtual slot +0x2C of the object at a0 with (object, a1, low byte of a2, 0) and f14 = 0.0.
-void func_08AC6C48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 target = word(rt, word(rt, object) + 0x2Cu);
-    tail_call(ctx, target, {object, argument(ctx, 1), argument(ctx, 2) & 0xFFu, 0u});
-}
-
 // Tail-calls 0x08AC6C60(1, 0xFFFF).
 void func_08AC6D20(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AC6C60u, {1u, 0xFFFFu});
@@ -143,7 +136,6 @@ GT_DECOMP(0x08AC4F80u, gt::game::st_08AC4E60::func_08AC4F80, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC4FF4u, gt::game::st_08AC4E60::func_08AC4FF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC6590u, gt::game::st_08AC4E60::func_08AC6590, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC69F4u, gt::game::st_08AC4E60::func_08AC69F4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC6C48u, gt::game::st_08AC4E60::func_08AC6C48, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC6D20u, gt::game::st_08AC4E60::func_08AC6D20, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC6D2Cu, gt::game::st_08AC4E60::func_08AC6D2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC75F8u, gt::game::st_08AC4E60::func_08AC75F8, gt::ReturnKind::Word);

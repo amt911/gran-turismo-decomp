@@ -303,6 +303,16 @@ void func_08AC2508(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08AC26BCu, {word(rt, ctx.gpr[4] + 0x14u)});
 }
 
+// Virtual call with a byte flag, a zero float and a zero fourth argument.
+void func_08AC6C48(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    ctx.gpr[2] = vtable;
+    ctx.fpr[14] = 0.0f;
+    ctx.gpr[6] &= 0xFFu;
+    ctx.gpr[7] = 0u;
+    gt::tail_call(ctx, word(rt, vtable + 0x2Cu), {});
+}
+
 // Fills the static pair (value, 0) and returns it.
 void func_08AC8DB0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, 0x08D00108u, ctx.gpr[4]);
@@ -613,6 +623,7 @@ SHAPE5(0x08ABA618u, func_08ABA618, Word);
 SHAPE5(0x08ABAC10u, func_08ABAC10, Word);
 SHAPE5(0x08AC1770u, func_08AC1770, Float);
 SHAPE5(0x08AC2508u, func_08AC2508, Word);
+SHAPE5(0x08AC6C48u, func_08AC6C48, Word);
 SHAPE5(0x08AC8948u, func_08AC8948, Word);
 SHAPE5(0x08AC8DB0u, func_08AC8DB0, Word);
 SHAPE5(0x08ACCDB4u, func_08ACCDB4, Word);

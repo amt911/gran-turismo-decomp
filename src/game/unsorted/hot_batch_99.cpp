@@ -1488,6 +1488,39 @@ void func_0886AAA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // @@END
 
 }  // namespace
+// func_08C053E8(binding = a0, a1, holder = a2, a3, arg = t0; f12 result of nothing): two pointer-to-member-function pairs (function word / adjustment word: binding[0x14] / [0x18] and [0x1C] / [0x20]; an odd adjustment means "virtual": the function word is an offset into the vtable of the adjusted object). s3 = func_08AA2A30(arg); f20 = func_08AA2898(arg + 4)'s float;
+// r = the first member called on holder[0] + (adj1 >> 1) (v0 of the call); then a tail jump to the second member with a0 = r + (adj2 >> 1), a1 = s3, f12 = f20.
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `const std::uint32_t target1 = (adjust1 & 1u) != 0u ? word(rt, word(rt, this1) + function1) : function1;`; `const std::uint32_t target2 = (adjust2 & 1u) != 0u ? word(rt, word(rt, this2) + function2) : function2;`; `ctx.gpr[2] = (adjust2 & 1u) != 0u ? word(rt, this2) + function2 : 0u;  // v0 = the address of the vtable entry (virtual) or the masked adjustment (0)`.
+void func_08C053E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
+    const std::uint32_t binding = ctx.gpr[4];
+    const std::uint32_t holder = ctx.gpr[6];
+    const std::uint32_t arg = ctx.gpr[8];
+    (void)call_set(rt, ctx, 0x08AA2A30u, {arg});
+    const std::uint32_t s3 = ctx.gpr[2];
+    (void)call_keep(rt, ctx, 0x08AA2898u, {arg + 4u}, {});
+    const float f20 = ctx.fpr[0];
+    const std::uint32_t adjust1 = word(rt, binding + 0x18u);
+    const std::uint32_t function1 = word(rt, binding + 0x14u);
+    const std::uint32_t object = word(rt, holder);
+    const std::uint32_t this1 = object + static_cast<std::uint32_t>(signed_of(adjust1) >> 1);
+    const std::uint32_t target1 = (adjust1 & 1u) != 0u ? word(rt, word(rt, this1) + function1) : function1;
+    // The member is entered with v1 = adjust1 & 1 (andi at 0x08C05434) and, on the virtual arm, v0 = the address of the
+    // vtable entry (0x08C05454-58); on the other arm v0 is still func_08AA2898's. A member that never writes v0 returns them.
+    ctx.gpr[3] = adjust1 & 1u;
+    if ((adjust1 & 1u) != 0u) ctx.gpr[2] = word(rt, this1) + function1;
+    const std::uint32_t result = call_set(rt, ctx, target1, {this1, adjust1, function1, target1});
+    const std::uint32_t adjust2 = word(rt, binding + 0x20u);
+    const std::uint32_t function2 = word(rt, binding + 0x1Cu);
+    const std::uint32_t this2 = result + static_cast<std::uint32_t>(signed_of(adjust2) >> 1);
+    const std::uint32_t target2 = (adjust2 & 1u) != 0u ? word(rt, word(rt, this2) + function2) : function2;
+    ctx.fpr[12] = f20;
+    ctx.gpr[2] = (adjust2 & 1u) != 0u ? word(rt, this2) + function2 : 0u;  // v0 = the address of the vtable entry (virtual) or the masked adjustment (0)
+    ctx.gpr[3] = (adjust2 & 1u) != 0u ? function2 : static_cast<std::uint32_t>(signed_of(adjust2) >> 1);
+    ctx.gpr[25] = target2;
+    tail_call(ctx, target2, {this2, s3});
+}
+
 // Batch 160: more members of the 0x08BE9D90 family (tools.family_rows), verified by synthetic cases.
 void func_08B948FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { rb_find_insert(rt, ctx, 0x08B947FCu); }
 void func_08BAF940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { rb_find_insert(rt, ctx, 0x08BAF828u); }
@@ -1537,6 +1570,7 @@ HOT99(0x08C1BF48u, func_08C1BF48, DoubleWord);
 HOT99(0x08AA1D7Cu, func_08AA1D7C, Word);
 HOT99(0x0886AAA4u, func_0886AAA4, Word);
 // HOT99(0x08B948FCu, func_08B948FC, DoubleWord);  // no comparable synthetic case yet
+HOT99(0x08C053E8u, func_08C053E8, Word);
 HOT99(0x08BAF940u, func_08BAF940, DoubleWord);
 // HOT99(0x08BF6F58u, func_08BF6F58, DoubleWord);  // no comparable synthetic case yet
 HOT99(0x08BF754Cu, func_08BF754C, DoubleWord);
