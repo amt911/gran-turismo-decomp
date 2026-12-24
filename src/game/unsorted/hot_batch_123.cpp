@@ -239,6 +239,178 @@ void func_08B6F518(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
 
 
+// func_0889BAB0(self, scene): draws the car model self+4 (`car`; its body car->0x20->8->0x68, model list `list`): only
+// when func_08899B38(car->0xB04) allows it and the visibility (car->0xB04 slot 0x48) is positive (func_08899BE4 below
+// 0.9). Its transform (self slot 0x10 into the stack), the scene's two light queries func_08AF27C0 and the colours
+// (func_08BAC0D0) set up a light object (stack, table 0x08CC23D0, given to the second light's slot 8). The ground plane
+// (car->0xB04 slot 0x20) gives the shadow: projected through func_08AF52E4 when in front, drawn flattened with the
+// shadow matrices (func_08B56364 .. func_08AFA170 pass 1), then the body pass 2 in the car's colours (func_0889B810).
+// The scene's fog (func_08AF2924 / func_0889A19C) picks the final pass; the four wheels' dirty flags are set, and with
+// self+8 and a reflection list car->0x68 the environment pass (func_08AF4B4C, blend states func_08B55AAC.., passes 3
+// and 4) runs, else pass 0 or 5. The state is restored (func_08AF7DE8, func_08B54FB8(0x71)) and the light released
+// (slot 0xC).
+void func_0889BAB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t scene = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x180u);
+    const auto f = [&](std::uint32_t address) { return float_at(rt, address); };
+    const auto car = [&] { return word(rt, self + 4u); };
+    const auto vcall = [&](std::uint32_t object, std::uint32_t slot, std::initializer_list<std::uint32_t> arguments) {
+        ctx.gpr[3] = word(rt, object);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
+        return call_setf(rt, ctx, ctx.gpr[2], arguments, {});
+    };
+    const auto call = [&](std::uint32_t function, std::initializer_list<std::uint32_t> arguments,
+                          std::initializer_list<float> float_arguments = {}) {
+        return call_setf(rt, ctx, function, arguments, float_arguments);
+    };
+    if (call(0x08899B38u, {word(rt, car() + 0xB04u)}).v0 == 0u) return;
+    const std::uint32_t body_owner = word(rt, car() + 0x20u);
+    ctx.gpr[2] = body_owner;
+    if (body_owner == 0u) return;
+    const std::uint32_t body = word(rt, body_owner + 8u);
+    if (body == 0u) return;
+    const std::uint32_t list = word(rt, body + 0x68u);
+    if (list == 0u) return;
+    if (vcall(word(rt, car() + 0xB04u), 0x48u, {word(rt, car() + 0xB04u)}).f0 <= 0.0f) return;
+    if (vcall(word(rt, car() + 0xB04u), 0x48u, {word(rt, car() + 0xB04u)}).f0 < 0.9f) call(0x08899BE4u, {});
+    const std::uint32_t transform = frame.at(0x28u);
+    {
+        ctx.gpr[2] = word(rt, self);
+        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x10u);
+        call_set(rt, ctx, ctx.gpr[3], {self, transform});
+    }
+    const bool lit = call(0x08AF27C0u, {scene}).v0 != 0u;
+    const std::uint32_t light = call(0x08AF27C0u, {scene}).v0;
+    put(rt, frame.at(0x130u), 0u);
+    const GuestResult tint = vcall(word(rt, car() + 0xB04u), 0x4Cu, {word(rt, car() + 0xB04u)});
+    const std::uint32_t colour = frame.at(0x70u);
+    const std::uint32_t white = frame.at(0x88u);
+    put(rt, frame.at(0x20u), tint.v0);
+    put(rt, frame.at(0x120u), tint.v0);
+    put(rt, frame.at(0x24u), tint.v1);
+    put(rt, frame.at(0x124u), tint.v1);
+    put_float(rt, frame.at(0x14u), 0.0f);
+    put_float(rt, frame.at(0x1Cu), 0.0f);
+    put_float(rt, frame.at(0x18u), 0.0f);
+    put_float(rt, frame.at(0x10u), 1.0f);
+    call(0x08BAC0D0u, {colour, frame.at(0x1Cu), frame.at(0x18u), frame.at(0x14u), frame.at(0x10u)});
+    for (std::uint32_t offset = 0u; offset < 0x10u; offset += 4u) put_float(rt, frame.at(offset), 1.0f);
+    call(0x08BAC0D0u, {white, frame.at(0xCu), frame.at(8u), frame.at(4u), frame.at(0u)});
+    const float tint_level = f(frame.at(0x20u));
+    const std::uint32_t light_object = frame.at(0x40u);
+    put_float(rt, frame.at(0x84u), 1.0f);
+    put(rt, light_object, 0x08CC23D0u);
+    put(rt, light_object + 8u, word(rt, frame.at(0x24u)));
+    put(rt, light_object + 0xCu, colour);
+    put_float(rt, frame.at(0x80u), 1.0f);
+    put(rt, light_object + 4u, word(rt, frame.at(0x20u)));
+    if (light != 0u) {
+        put(rt, frame.at(0x130u), 1u);
+        ctx.gpr[2] = word(rt, light);
+        ctx.gpr[3] = word(rt, ctx.gpr[2] + 8u);
+        call_set(rt, ctx, ctx.gpr[3], {light, scene, light_object});
+    }
+    const std::uint32_t projection = frame.at(0x98u);
+    put(rt, light_object, 0x08CC23E0u);
+    call(0x08B56790u, {1u, projection, 0u, 0u});
+    const std::uint32_t plane = frame.at(0x50u);
+    vcall(word(rt, car() + 0xB04u), 0x20u, {word(rt, car() + 0xB04u), plane});
+    const std::uint32_t point = frame.at(0x34u);
+    put_float(rt, point + 8u, f(frame.at(0x30u)));
+    put_float(rt, point, f(transform));
+    put_float(rt, point + 4u,
+              -((psp_mul(f(plane), f(transform)) + psp_mul(f(plane + 8u), f(frame.at(0x30u)))) + f(plane + 0xCu)) /
+                  f(plane + 4u));
+    const float depth = call(0x08AF52E4u, {plane, point, projection}).f0;
+    const std::uint32_t matrix = frame.at(0xD8u);
+    if (0.0f < depth && !(f(plane + 4u) == 0.0f)) {
+        call(0x08B5894Cu, {}, {psp_mul(-depth, f(0x08CE2FE4u))});
+        if (!(tint_level == 0.0f)) {
+            call(0x08B569A0u, {});
+            call(0x08B56364u, {}, {0.0f, std::bit_cast<float>(0x3C23D70Au), 0.0f});
+            const std::uint32_t flat = frame.at(0x60u);
+            call(0x08B55140u, {0x65u, 0xDu, flat});
+            call(0x08AF5394u, {matrix, flat, plane});
+            call(0x08B566BCu, {matrix});
+            call(0x08B566BCu, {car() + 0x460u});
+            call(0x08B52E00u, {}, {f(colour), f(colour + 4u), f(colour + 8u), f(colour + 0xCu)});
+            call(0x08AFA170u, {word(rt, list), 1u, list, 0u});
+            call(0x08B56940u, {});
+        }
+        call(0x08B569A0u, {});
+        call(0x08B56364u, {}, {0.0f, std::bit_cast<float>(0x3C23D70Au), 0.0f});
+        for (std::uint32_t offset = 0u; offset < 0x40u; offset += 4u) put(rt, matrix + offset, word(rt, 0x08CDD0C0u + offset));
+        const float height = f(plane + 4u);
+        put_float(rt, frame.at(0x10Cu), -f(plane + 0xCu) / height);
+        put_float(rt, frame.at(0xDCu), -f(plane) / height);
+        put_float(rt, frame.at(0xFCu), -f(plane + 8u) / height);
+        call(0x08B566BCu, {matrix});
+        call(0x08B566BCu, {car() + 0x460u});
+        const float fade = vcall(word(rt, car() + 0xB04u), 0xECu, {word(rt, car() + 0xB04u)}).f0;
+        call(0x08B52E00u, {}, {f(colour), f(colour + 4u), f(colour + 8u), psp_mul(fade, f(colour + 0x14u))});
+        call(0x08AFA170u, {word(rt, list), 2u, list, 0u});
+        call(0x08B52E00u, {}, {f(white), f(white + 4u), f(white + 8u), f(white + 0xCu)});
+        call(0x0889B810u, {car(), 1u});
+        call(0x08B52E00u, {}, {1.0f, 1.0f, 1.0f, 1.0f});
+        call(0x08B56940u, {});
+        call(0x08B5894Cu, {}, {0.0f});
+    }
+    call(0x08B569A0u, {});
+    call(0x08B566BCu, {car() + 0x460u});
+    bool foggy = true;
+    if (call(0x08AF2924u, {scene}).v0 == 0u) {
+        const std::uint32_t target = car();
+        const float distance = call(0x08AF2B64u, {scene}).f0;
+        foggy = call(0x0889A19Cu, {target, 1u}, {distance}).v0 != 0u;
+    }
+    call(0x0889B394u, {car(), word(rt, car() + 0xB04u)});
+    if (lit) call(0x08B52DDCu, {}, {f(frame.at(0x80u)), f(frame.at(0x80u)), f(frame.at(0x80u)), 1.0f});
+    const std::uint32_t wheels = word(rt, car() + 0x58u);
+    const std::uint32_t flags = wheels != 0u ? word(rt, wheels + 0x10u) : 0u;
+    put8(rt, car() + 0x149u, 1u);
+    put8(rt, car() + 0x21Du, 1u);
+    put8(rt, car() + 0x2F1u, 1u);
+    put8(rt, car() + 0x3C5u, 1u);
+    if (byte_u(rt, self + 8u) != 0u && word(rt, car() + 0x68u) != 0u) {
+        call(0x08B56A00u, {1u});
+        call(0x08B569A0u, {});
+        call(0x08AF4B4Cu, {projection}, {0.1f, 100.0f});
+        call(0x08B568DCu, {projection});
+        call(0x08B56A00u, {0u});
+        call(0x08B58960u, {}, {0.0f, std::bit_cast<float>(0x3C23D70Au)});
+        call(0x08AFA170u, {word(rt, car() + 0x68u), 0u, list, 0u});
+        call(0x08B5A838u, {}, {1.0f, 1.0f, 1.0f, 1.0f});
+        constexpr std::uint32_t kStates[][2] = {{3u, 1u}, {4u, 1u}, {5u, 1u}, {6u, 1u}, {0u, 0u}, {8u, 0u}, {9u, 0u}};
+        for (const auto &state : kStates) call(0x08B55AACu, {state[0], state[1]});
+        const std::uint32_t texture = call(0x08B58E1Cu, {}).v0;
+        call(0x08B55AF8u, {0u, texture, 1u, 0x200u});
+        call(0x08B55924u, {0u, 0x200u, 0x200u});
+        call(0x08B55820u, {}, {std::bit_cast<float>(0x3D72FC95u), std::bit_cast<float>(0xBD651EB8u)});
+        for (std::uint32_t pass = 0u; pass < 2u; ++pass) {
+            call(0x08B557E0u, {}, {pass == 0u ? std::bit_cast<float>(0x3E9E0000u) : std::bit_cast<float>(0x3F210000u),
+                                   std::bit_cast<float>(0x3CE51EB8u)});
+            call(0x08AFA170u, {word(rt, car() + 0x68u), pass + 3u, list, 0u});
+        }
+        if (flags != 0u && (half_u(rt, flags) & 0x40u) != 0u) call(0x0889A3C0u, {car()});
+        call(0x08B58960u, {}, {0.0f, 1.0f});
+        call(0x08B56A00u, {1u});
+        call(0x08B56940u, {});
+        call(0x08B56A00u, {0u});
+    } else {
+        call(0x08AFA170u, {word(rt, list), foggy ? 5u : 0u, list, 0u});
+        call(0x0889A3C0u, {car()});
+        call(0x08B52E00u, {}, {f(white), f(white + 4u), f(white + 8u), f(white + 0xCu)});
+        call(0x0889B810u, {car(), 0u});
+    }
+    call(0x08B56940u, {});
+    if (lit) call(0x08B52DDCu, {}, {1.0f, 1.0f, 1.0f, 1.0f});
+    call(0x08AF7DE8u, {0u});
+    call(0x08B54FB8u, {0x71u});
+    ctx.gpr[2] = word(rt, frame.at(0x130u));
+    if (ctx.gpr[2] != 0u) vcall(light, 0xCu, {light, scene});
+}
+
 // func_089FBC08(self, parent): lays out the children of a box widget (func_089673F4; otherwise func_08A01C30 only).
 // The box's padding (func_08A0D048: left, right, top, bottom) and size (func_0896A35C) give the free area; each child
 // accepted by func_08A00448 reads its position, size (func_0896B7AC), margins (func_08966B20), fill (func_0896726C),
@@ -1466,6 +1638,7 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT123(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_123::name, gt::ReturnKind::kind)
 HOT123(0x089223B8u, func_089223B8, Word);
 HOT123(0x08B6F518u, func_08B6F518, DoubleWord);
+HOT123(0x0889BAB0u, func_0889BAB0, Word);
 HOT123(0x089FBC08u, func_089FBC08, Word);
 HOT123(0x0894DD9Cu, func_0894DD9C, Word);
 // HOT123(0x08B708C4u, func_08B708C4, DoubleWord);  // batch 123: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
