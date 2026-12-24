@@ -225,21 +225,6 @@ void func_08B388FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x08B41F70 (a0 = this, a1 = a 16-bit value): 0x08B41E58(this, (s16)value), then 0x08B3F4D0(this + 0x8DC, value without
-// sign extension) finishing.
-void func_08B41F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 raw = ctx.gpr[5] & 0xFFFFu;
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = raw;
-        call_set(rt, ctx, 0x08B41E58u, {self, sign_extend_half(raw)});
-    }
-    tail_call(ctx, 0x08B3F4D0u, {self + 0x8DCu, raw});
-}
-
 // 0x08B56384 (a0 = this): ORs the pairs at +0xD18/+0xD20 and +0xD1C/+0xD24 back into +0xD18/+0xD1C, takes the record at
 // this + 0xD00 + (this->0xD10) * 4 and hands it to 0x08B57F2C(record, record). v0 = the +0xD18 word.
 void func_08B56384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -304,7 +289,6 @@ NEW12(0x088D5A34u, func_088D5A34, Word);
 NEW12(0x088DC784u, func_088DC784, Word);
 NEW12(0x08B2E250u, func_08B2E250, Word);
 NEW12(0x08B388FCu, func_08B388FC, Word);
-NEW12(0x08B41F70u, func_08B41F70, Word);
 NEW12(0x08B56384u, func_08B56384, Word);
 NEW12(0x08B5C018u, func_08B5C018, Word);
 NEW12(0x088A6028u, func_088A6028, Word);
