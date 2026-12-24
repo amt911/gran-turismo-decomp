@@ -253,70 +253,6 @@ struct LiveRegisters {
 };
 
 // ---- 0x08A4D0E8 ----
-void func_08A4D0E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 text = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const s32 lines = static_cast<s32>(ctx.gpr[7]);
-    const u32 style = ctx.gpr[8] & 0xFFu;
-    const u32 measure_only = ctx.gpr[9] & 0xFFu;
-    const float scale = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x60u);
-    // The two locals the original keeps in its frame, right above the line buffers: a line that ends in a cut multi-byte
-    // character makes the text reader run past the terminator and into them.
-    const u32 locals = ctx.gpr[29];
-    put(rt, locals, static_cast<u32>(lines));
-    if (lines <= 0) return;
-    put(rt, locals + 4u, measure_only);
-    LiveRegisters live(ctx);
-    u32 last_buffer = ctx.gpr[18];
-    for (s32 line = 0;;) {
-        u32 length = 0u;
-        if (text != 0u) {
-            const s32 first = static_cast<std::int8_t>(byte_at(rt, text));
-            if (first != 0 && first != '\n') {
-                u32 cursor = text + 1u;
-                for (;;) {
-                    const u32 c = byte_at(rt, cursor);
-                    ++length;
-                    if (c == 0u || c == '\n') break;
-                    ++cursor;
-                }
-            }
-        }
-        ctx.gpr[29] -= align16(length + 1u + 0x1Eu);
-        const u32 buffer = ctx.gpr[29];
-        const u32 next = text + length + 1u;
-        const u32 index = static_cast<u32>(line);
-        live.set({self, length, last_buffer, length, text, index, style, third}, locals);
-        (void)call_full(rt, ctx, 0x08B7C830u, {buffer, text, length + 1u});
-        put(rt, self + 0x28u, 0u);
-        put_byte(rt, buffer + length, 0u);
-        live.set({self, length, last_buffer, length, next, index, style, third}, locals);
-        (void)call_full(rt, ctx, 0x08A4CFCCu, {self, buffer, third, style, 1u});
-        last_buffer = buffer;
-        text = next;
-        const float width = float_at(rt, self + 0x28u);
-        if (float_at(rt, self + 0x34u) < width) put_float(rt, self + 0x34u, width);
-        const u32 align = byte_at(rt, self + 0x58u) & 3u;
-        const float room = float_at(rt, self + 0x50u) - float_at(rt, self + 0x48u);
-        if (align == 1u) {
-            put_float(rt, self + 0x28u, psp_mul(room - width, 0.5f));
-        } else if (align == 2u) {
-            put_float(rt, self + 0x28u, room - width);
-        }
-        if (measure_only == 0u) {
-            live.set({self, length, buffer, length, next, index, style, third}, locals);
-            (void)call_with_float(rt, ctx, 0x08A4CFCCu, {self, buffer, third, style, 0u}, scale);
-        }
-        live.set({self, length, buffer, length, next, index + 1u, style, third}, locals);
-        (void)call_with_float(rt, ctx, 0x08A4CF24u, {self}, scale);
-        ++line;
-        if (line == lines) break;
-    }
-    ctx.gpr[2] = static_cast<u32>(lines);
-}
-
 // ---- 0x08A1E0BC ----
 constexpr u32 kAssertNoObject = 0x08CAA324u;
 constexpr u32 kAssertNoSource = 0x08CAA370u;
@@ -510,6 +446,5 @@ void func_08A13BE0(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B5A018u, gt::game::walls_d1::func_08B5A018, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6F004u, gt::game::walls_d1::func_08C6F004, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4D0E8u, gt::game::walls_d1::func_08A4D0E8, gt::ReturnKind::Word);
 GT_DECOMP(0x089AFA10u, gt::game::walls_d1::func_089AFA10, gt::ReturnKind::Word);
 GT_DECOMP(0x08A13BE0u, gt::game::walls_d1::func_08A13BE0, gt::ReturnKind::Word);
