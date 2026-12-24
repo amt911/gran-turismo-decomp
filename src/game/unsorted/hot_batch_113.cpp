@@ -627,84 +627,6 @@ void func_08C23158(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {b});
     call_set(rt, ctx, kDestroy, {a});
 }
-// func_089A50A0(out, owner, text, flag_a, flag_b, flag_c): returns `out`. Builds the value object in `out`
-// (func_089E4C14(out, 0x08CF6ED8)); when flag_c is set and func_089A41A8 / func_089A4284(owner, out, text) give non-zero it
-// returns at once. With owner->+0x138 & 2 a block func_08B3544C(-0x10) is kept at frame +0x20. A string
-// (func_08B85EB8(0x08CA4EF8)) is compared with `text` (func_08B36170 on their lengths and the shorter length); the
-// result picks func_089E4C2C(temp, owner) or func_089F52BC(temp, owner) to assign to `out`; the string is released.
-// out->+0 (checked against 0x08CA4F08) gets the bytes flag_a at +0x10 and flag_b at +0x11, then its virtual slot 0x18 runs
-// with (obj, text); a zero result resets `out` and flag_c; the block is freed again and, with flag_c, func_089A4EFC(owner,
-// text, out) runs.
-void func_089A50A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t owner = ctx.gpr[5];
-    const std::uint32_t text = ctx.gpr[6];
-    const std::uint32_t flag_a = ctx.gpr[7] & 0xFFu;
-    const std::uint32_t flag_b = ctx.gpr[8] & 0xFFu;
-    std::uint32_t flag_c = ctx.gpr[9] & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    call_set(rt, ctx, 0x089E4C14u, {out, 0x08CF6ED8u});
-    if (flag_c != 0u) {
-        if (call_set(rt, ctx, 0x089A41A8u, {owner, out, text}) != 0u) {
-            ctx.gpr[2] = out;
-            return;
-        }
-        if (call_set(rt, ctx, 0x089A4284u, {owner, out, text}) != 0u) {
-            ctx.gpr[2] = out;
-            return;
-        }
-    }
-    put(rt, frame.at(0x20u), 0u);
-    if ((word(rt, owner + 0x138u) & 2u) != 0u) put(rt, frame.at(0x20u), call_set(rt, ctx, 0x08B3544Cu, {0xFFFFFFF0u}));
-    call_set(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CA4EF8u, frame.at(1u)});
-    const std::uint32_t own_text = word(rt, text);
-    const std::uint32_t other = word(rt, frame.at(4u));
-    const std::uint32_t own_length = word(rt, own_text - 0xCu);
-    put(rt, frame.at(0x14u), own_length);
-    const std::uint32_t other_rep = other - 0xCu;
-    const std::uint32_t other_length = word(rt, other - 0xCu);
-    put(rt, frame.at(0x18u), other_length);
-    std::uint32_t difference = own_length - other_length;
-    const std::uint32_t shorter = word(rt, other_length < own_length ? frame.at(0x18u) : frame.at(0x14u));
-    const std::uint32_t compared = call_set(rt, ctx, 0x08B36170u, {own_text, other, shorter});
-    if (compared != 0u) difference = compared;
-    if (other_rep != 0x08D74FD0u) {
-        if (!(signed_of(call_set(rt, ctx, 0x08B60804u, {other - 4u, 0xFFFFFFFFu})) > 0)) call_set(rt, ctx, 0x08B8542Cu, {other_rep, frame.at(0u)});
-    }
-    std::uint32_t temporary;
-    if (difference == 0u) {
-        temporary = frame.at(0x10u);
-        call_set(rt, ctx, 0x089F52BCu, {temporary, owner});
-        if (out != temporary) call_set(rt, ctx, kAssign, {out, word(rt, temporary)});
-    } else {
-        temporary = frame.at(0xCu);
-        call_set(rt, ctx, 0x089E4C2Cu, {temporary, owner});
-        if (out != temporary) call_set(rt, ctx, kAssign, {out, word(rt, temporary)});
-    }
-    call_set(rt, ctx, kDestroy, {temporary});
-    std::uint32_t target = checked(rt, ctx, word(rt, out), 0x08CA4F08u);
-    put8(rt, target + 0x10u, flag_a);
-    target = checked(rt, ctx, word(rt, out), 0x08CA4F08u);
-    put8(rt, target + 0x11u, flag_b);
-    target = checked(rt, ctx, word(rt, out), 0x08CA4F08u);
-    ctx.gpr[3] = word(rt, target);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x18u);
-    std::uint32_t flags;
-    if (call_set(rt, ctx, ctx.gpr[2], {target, text}) != 0u) {
-        flags = word(rt, owner + 0x138u);
-    } else {
-        temporary = frame.at(8u);
-        call_set(rt, ctx, 0x089E4C14u, {temporary, 0x08CF6ED8u});
-        if (out != temporary) call_set(rt, ctx, kAssign, {out, word(rt, temporary)});
-        call_set(rt, ctx, kDestroy, {temporary});
-        flag_c = 0u;
-        flags = word(rt, owner + 0x138u);
-    }
-    if ((flags & 2u) != 0u) call_set(rt, ctx, 0x08B3544Cu, {word(rt, frame.at(0x20u))});
-    if (flag_c != 0u) call_set(rt, ctx, 0x089A4EFCu, {owner, text, out});
-    ctx.gpr[2] = out;
-}
-
 // func_0888AF70(self, record): 0 when the byte record->+0x12 is clear. self holds a list of up to 20 entry indices at
 // +0xD20 (count at +0xD70, spare index at +0xD6C) over 168-byte entries at self; each entry has a 64-bit key at +0x20.
 // func_0888A93C(entry, record) picks the position of the first matching entry; that entry (or a new one at the end, or the
@@ -803,83 +725,6 @@ void func_08A14D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B2E924u, {argument});
     tail_call(ctx, 0x08A14B14u, {argument});
 }
-// func_08AFFA70(a, b, c, d, e): b and d are objects with a table pointer at +0xD8 whose count is the halfword at +0x7E
-// (b's table gives the outer count, d's the inner one); 0 when b's count is not positive. For every outer index i and inner
-// index j: func_08AFF7E0 fills the two work records (frame +0x30 / +0x110: d with b + 0x20 or b with d + 0x20), then
-// func_08AFDA58 twice and func_08AFDCD8 twice combine them with the 4-bit field (word >> 8 & 0xF) of the tables' entries
-// (0x200 bytes apart from +0x27C), threading the results through the frame (+0x10, +0x14) and the stack arguments; the
-// last func_08AFDCD8 result is kept. When it is non-zero its halfword gets bit 0 set and func_08B012D8(it, a) runs. Returns
-// whether the kept result is non-zero.
-void func_08AFFA70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4];
-    const std::uint32_t b = ctx.gpr[5];
-    const std::uint32_t c = ctx.gpr[6];
-    const std::uint32_t d = ctx.gpr[7];
-    const std::uint32_t e = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x240u);
-    const std::uint32_t b_table = word(rt, b + 0xD8u);
-    const std::uint32_t d_table = word(rt, d + 0xD8u);
-    put(rt, frame.at(0x1F8u), b_table);
-    put(rt, frame.at(0x1F4u), d_table);
-    ctx.gpr[2] = 0xFFFFFFFEu;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    std::uint32_t kept = 0u;
-    if (signed_of(half_u(rt, b_table + 0x7Eu)) > 0) {
-        put(rt, frame.at(0x1FCu), d + 0x20u);
-        put(rt, frame.at(0x200u), b + 0x20u);
-        put(rt, frame.at(0x204u), b_table + 0x27Cu);
-        for (std::uint32_t outer = 0u;;) {
-            call_set(rt, ctx, 0x08AFF7E0u, {b, frame.at(0x30u), outer, d, word(rt, frame.at(0x1FCu)), frame.at(0x18u)});
-            const std::uint32_t outer_field = (word(rt, word(rt, frame.at(0x204u))) >> 8) & 0xFu;
-            put(rt, frame.at(0x1F0u), outer_field);
-            const std::uint32_t inner_count = half_u(rt, word(rt, frame.at(0x1F4u)) + 0x7Eu);
-            if (signed_of(inner_count) > 0) {
-                std::uint32_t inner_entry = word(rt, frame.at(0x1F4u)) + 0x27Cu;
-                for (std::uint32_t inner = 0u;;) {
-                    call_set(rt, ctx, 0x08AFF7E0u, {d, frame.at(0x110u), inner, b, word(rt, frame.at(0x200u)), frame.at(0x24u)});
-                    const std::uint32_t inner_field = (word(rt, inner_entry) >> 8) & 0xFu;
-                    put(rt, frame.at(0x14u), 0u);
-                    put(rt, frame.at(0x10u), 0u);
-                    put(rt, frame.at(8u), kept);
-                    inner_entry += 0x200u;
-                    put(rt, frame.at(4u), inner);
-                    put(rt, frame.at(0u), e);
-                    put(rt, frame.at(0xCu), frame.at(0x14u));
-                    const std::uint32_t first = call_set(rt, ctx, 0x08AFDA58u,
-                                                         {b, a, c, outer, frame.at(0x110u), inner_field, frame.at(0x24u), d});
-                    put(rt, frame.at(0xCu), frame.at(0x10u));
-                    put(rt, frame.at(8u), first);
-                    put(rt, frame.at(0u), c);
-                    put(rt, frame.at(4u), outer);
-                    const std::uint32_t second = call_set(rt, ctx, 0x08AFDA58u,
-                                                          {d, a, e, inner, frame.at(0x30u), word(rt, frame.at(0x1F0u)), frame.at(0x18u), b});
-                    put(rt, frame.at(4u), second);
-                    put(rt, frame.at(8u), word(rt, frame.at(0x14u)));
-                    put(rt, frame.at(0u), inner);
-                    const std::uint32_t third = call_set(rt, ctx, 0x08AFDCD8u,
-                                                         {b, a, c, outer, frame.at(0x110u), frame.at(0x24u), d, e});
-                    put(rt, frame.at(4u), third);
-                    put(rt, frame.at(8u), word(rt, frame.at(0x10u)));
-                    put(rt, frame.at(0u), outer);
-                    kept = call_set(rt, ctx, 0x08AFDCD8u, {d, a, e, inner, frame.at(0x30u), frame.at(0x18u), b, c});
-                    ++inner;
-                    if (!(signed_of(inner) < signed_of(half_u(rt, word(rt, frame.at(0x1F4u)) + 0x7Eu)))) break;
-                }
-            }
-            ++outer;
-            put(rt, frame.at(0x204u), word(rt, frame.at(0x204u)) + 0x200u);
-            if (!(signed_of(outer) < signed_of(half_u(rt, word(rt, frame.at(0x1F8u)) + 0x7Eu)))) break;
-        }
-        if (kept != 0u) {
-            put16(rt, kept, half_u(rt, kept) | 1u);
-            call_set(rt, ctx, 0x08B012D8u, {kept, a});
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // func_08AACAF8(self, key): returns self->+0x80 when the key string (a libstdc++ string slot) is empty or compares equal
 // to the string func_08B85EB8(0x08CB3374) makes (length difference, func_08B36170 on the common length; that string
 // released). Otherwise under the lock at self + 0x84 (func_08B344E0 / func_08B3457C) the map at self + 0x68 (end self + 0x6C)
@@ -1644,10 +1489,8 @@ HOT113(0x08845CB0u, func_08845CB0, Word);
 // HOT113(0x0888BD14u, func_0888BD14, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT113(0x08B71720u, func_08B71720, Word);
 HOT113(0x08C23158u, func_08C23158, Word);
-HOT113(0x089A50A0u, func_089A50A0, Word);
 HOT113(0x0888AF70u, func_0888AF70, Word);
 // HOT113(0x08A14D6Cu, func_08A14D6C, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT113(0x08AFFA70u, func_08AFFA70, Word);
 HOT113(0x08AACAF8u, func_08AACAF8, Word);
 HOT113(0x08BB6964u, func_08BB6964, Word);
 HOT113(0x08BB2CFCu, func_08BB2CFC, Word);

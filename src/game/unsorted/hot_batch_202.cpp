@@ -324,36 +324,6 @@ void func_08BE65E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B64DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     convert_bytes(rt, ctx, 0x8u);
 }
-// With a2 == 1: 0x08A5DCF8 fills the scratch slot (frame +0) with a handle; the object the cell in a3 points to gets its method
-// at vtable +0x50 called, then 0x08A5D8D4(handle, result, vtable). The scratch is released (0x08A5B9EC). Otherwise v0 = 1.
-void func_08A5DD38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 scratch = frame.at(0u);
-        const u32 cell = ctx.gpr[7];
-        ctx.gpr[2] = 1u;
-        ctx.gpr[4] = scratch;
-        if (ctx.gpr[6] == 1u) {
-            call_here(rt, ctx, 0x08A5DCF8u);
-            const u32 handle = word(rt, scratch);
-            ctx.gpr[4] = 0x08CB00B4u;
-            if (handle == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-            const u32 inner = word(rt, cell);
-            ctx.gpr[4] = 0x08CB0080u;
-            if (inner == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-            const u32 vtable = word(rt, inner);
-            ctx.gpr[4] = inner;
-            call_here(rt, ctx, word(rt, vtable + 0x50u));
-            ctx.gpr[6] = ctx.gpr[2];
-            ctx.gpr[4] = handle;
-            ctx.gpr[7] = vtable;
-            call_here(rt, ctx, 0x08A5D8D4u);
-            ctx.gpr[4] = scratch;
-            call_here(rt, ctx, 0x08A5B9ECu);
-        }
-    }
-}
-
 // 0x089B9660(slot c) first; the handle in slot c gets its field +0x70 stored in slot a and 0x08A76AAC(slot b, slot a) runs.
 // The owner is compared with slot b (0x08A5BAD8 with slot b's word when they differ); slots b and c are released (0x08A5B9EC).
 void func_089B9794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = frame.at(8u); G[18] = G[4]; G[4] = G[19]; G[17] = frame.at(4u); call_here(rt, ctx, 0x089B9660u); G[4] = 0x08CA5B6Cu; G[16] = word(rt, frame.at(8u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, G[16] + 0x70u); G[4] = G[17]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x08A76AACu); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -949,7 +919,6 @@ HOT202(0x08BEAF2Cu, func_08BEAF2C, Word);
 HOT202(0x08BE65E0u, func_08BE65E0, Word);
 HOT202(0x08B64DB0u, func_08B64DB0, Word);
 // HOT202(0x089B9794u, func_089B9794, Word);  // no comparable synthetic case yet
-HOT202(0x08A5DD38u, func_08A5DD38, Word);
 HOT202(0x08877964u, func_08877964, Word);
 // HOT202(0x0884BA94u, func_0884BA94, Word);  // no comparable synthetic case yet
 HOT202(0x08C0F7E8u, func_08C0F7E8, Word);

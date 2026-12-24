@@ -278,99 +278,6 @@ void func_089D291C(Runtime &rt, AllegrexContext &ctx) {
 // The compared cases need a0 = a container whose +0 is a live block (shapes: a0 struct 16, +0 ptr) and a3 = a live
 // 12-byte range (shapes: a3 struct 16).
 
-// 0x08990A1C(reader = a0): splits the text the reader's stream (a0->+0x12C) delivers into lines. 0x08A39BE0(stream,
-// buffer, 0x101) reads up to 0x101 bytes onto the frame (NUL-terminated at the returned length); the line counter is
-// reader->+0x224, reader->+0x220 the pending one, the lines live in the smart-pointer array at +0x228 (4 bytes each) and
-// the byte marks at +0x428. When the two counters differ, 0x0898D9E8(reader, &+0x224, 0x80, -1) resets the pending
-// line; otherwise the current line's holder is re-acquired (0x08B855E0) and released (0x08B60804 / 0x08B8542C), the mark
-// byte set and 0x0898D9E8(reader, &+0x224, 0x80, 1) advances the counter (then &+0x220 when both became equal). Each
-// line: the text up to the '\n' is built by 0x08B85EB8 and assigned into the line's slot (0x08B89054), its holder
-// released; a line with a '\n' also advances the counters as above. Both paths take the slot index from the word at
-// sp+0x18 (the counter the last advance stored), loaded in the `bne` delay slot at 0x08990B90.
-// Returns the number of lines that advanced the counter (the caller's s6 when neither branch ran).
-// The compared cases need a0 = a reader whose +0x12C stream and +0x220../+0x228 counters are live (shapes: a0 struct 1024, +0x12C ptr, the two counters small ints).
-void func_08990A1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 reader = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x150u);
-    const auto release_holder = [&](u32 holder, u32 flag) {
-        if (holder - 0xCu != 0x08D74FD0u &&
-            static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu})) <= 0)
-            (void)call_set(rt, ctx, 0x08B8542Cu, {holder - 0xCu, flag});
-    };
-    const u32 stream = word(rt, reader + 0x12Cu);
-    if (stream == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 stream_length = word(rt, stream + 0x20u);
-    const u32 length = call_set(rt, ctx, 0x08A39BE0u, {stream, frame.at(0x1Cu), 0x101u});
-    if (static_cast<s32>(length) <= 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    rt.memory().store8(frame.at(0x1Cu + length), 0u);
-    u32 lines = ctx.gpr[22];
-    const u32 index0 = word(rt, reader + 0x224u);
-    if (index0 != word(rt, reader + 0x220u)) {
-        put(rt, frame.at(0x18u), index0);
-        (void)call_set(rt, ctx, 0x0898D9E8u, {reader, frame.at(0x18u), 0x80u, 0xFFFFFFFFu});
-        lines = 0u;
-    } else {
-        put(rt, frame.at(0x14u), (0x08D74FD0u + 0xCu));
-        (void)call_set(rt, ctx, 0x08B855E0u, {reader + 0x228u + index0 * 4u, frame.at(0x14u)});
-        release_holder(word(rt, frame.at(0x14u)), frame.at(3u));
-        const u32 current = word(rt, reader + 0x224u);
-        rt.memory().store8(reader + 0x428u + current, 1u);
-        put(rt, frame.at(0x18u), current);
-        (void)call_set(rt, ctx, 0x0898D9E8u, {reader, reader + 0x224u, 0x80u, 1u});
-        if (word(rt, reader + 0x224u) != word(rt, reader + 0x220u)) {
-            lines = 1u;
-        } else {
-            (void)call_set(rt, ctx, 0x0898D9E8u, {reader, reader + 0x220u, 0x80u, 1u});
-            lines = 1u;  // `addiu s6, zero, 1` sits in the `bne` delay slot: both answers leave 1
-        }
-    }
-    if (static_cast<s32>(stream_length) > 0) {
-        u32 index = 0u;
-        u32 start = 0u;
-        for (;;) {
-            u32 end = index;
-            while (end < stream_length && static_cast<std::int8_t>(rt.memory().load8(frame.at(0x1Cu + end))) != '\n') ++end;
-            if (end < stream_length) {
-                rt.memory().store8(frame.at(0x1Cu + end), 0u);
-                const u32 slot = reader + 0x228u + word(rt, frame.at(0x18u)) * 4u;
-                (void)call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x10u), frame.at(0x1Cu) + start, frame.at(5u)});
-                (void)call_set(rt, ctx, 0x08B89054u, {slot, frame.at(0x10u)});
-                release_holder(word(rt, frame.at(0x10u)), frame.at(2u));
-                put(rt, frame.at(0xCu), (0x08D74FD0u + 0xCu));
-                const u32 current_slot = reader + 0x228u + word(rt, reader + 0x224u) * 4u;
-                (void)call_set(rt, ctx, 0x08B855E0u, {current_slot, frame.at(0xCu)});
-                release_holder(word(rt, frame.at(0xCu)), frame.at(1u));
-                const u32 current = word(rt, reader + 0x224u);
-                rt.memory().store8(reader + 0x428u + current, 1u);
-                put(rt, frame.at(0x18u), current);
-                (void)call_set(rt, ctx, 0x0898D9E8u, {reader, reader + 0x224u, 0x80u, 1u});
-                if (word(rt, reader + 0x224u) != word(rt, reader + 0x220u)) {
-                    lines += 1u;
-                } else {
-                    (void)call_set(rt, ctx, 0x0898D9E8u, {reader, reader + 0x220u, 0x80u, 1u});
-                    lines += 1u;  // the increment sits in the `bne` delay slot at 0x08990C80
-                }
-                index = end + 1u;
-            } else {
-                const u32 slot = reader + 0x228u + word(rt, frame.at(0x18u)) * 4u;  // s1 = the word at 0x08990B90
-                (void)call_set(rt, ctx, 0x08B85EB8u, {frame.at(8u), frame.at(0x1Cu) + start, frame.at(4u)});
-                (void)call_set(rt, ctx, 0x08B89054u, {slot, frame.at(8u)});
-                release_holder(word(rt, frame.at(8u)), frame.at(0u));
-                index = end + 1u;
-            }
-            if (!(static_cast<s32>(index) < static_cast<s32>(stream_length))) break;
-            start = index;
-        }
-    }
-    ctx.gpr[2] = lines;
-}
-
 // 0x08A543C8(container = a0, parameter = a1, holder = a2): walks the tree of `holder`'s object and applies it to
 // `container`. object = *holder; slot 0x90(object) zero takes the other shape: slot 0xD4(object) zero returns,
 // otherwise the virtual at word(word(parameter) + 0xE0) with (parameter, 0, slot 0xDC(object, 0), slot 0xD8(object)).
@@ -472,5 +379,4 @@ void func_08A543C8(Runtime &rt, AllegrexContext &ctx) {
 #define NEW1009(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1009::name, gt::ReturnKind::kind)
 NEW1009(0x0891EB20u, func_0891EB20, Word);
 NEW1009(0x089D291Cu, func_089D291C, Word);
-NEW1009(0x08990A1Cu, func_08990A1C, Word);
 NEW1009(0x08A543C8u, func_08A543C8, Word);

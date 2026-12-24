@@ -160,62 +160,6 @@ private:
 // zero. A byte 4 at table + 0x1D instead makes a1's + 0x74 point at a1 + 0x4CC (first case) or reports through
 // 0x08B77B04. v0 = a0 (zero) on the plain path.
 
-// 0x089396F8 (a0 = a reader, a1 = a packed bit source, a2 = the byte destination): the top two bits of the byte at a1
-// pick the path. Kind 1 ends in a jump to 0x08B79A88(destination, a1 + 1, word(reader's + 4's + 0x18)); kinds 0 and 2
-// first ask 0x089396D8(reader, byte & 0x3F) for a value and pass it on the same way. Kind 2 then unpacks that many bits
-// of a1 + 1, copying the bytes at a1 + 1 + ceil(count / 8) whose bit is set, and answers 0 (or (count & 7) != 0 when
-// count <= 0); any other kind answers 2.
-void func_089396F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 reader = ctx.gpr[4];
-    const u32 packed = ctx.gpr[5];
-    const u32 destination = ctx.gpr[6];
-    u32 tail_target = 0u;
-    u32 tail_arguments[3] = {0u, 0u, 0u};
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        const u32 count = word(rt, word(rt, reader + 4u) + 0x18u);
-        const u32 header = rt.memory().load8(packed);
-        const u32 kind = header >> 6;
-        const u32 masked = header & 0x3Fu;
-        ctx.gpr[18] = packed + 1u;
-        ctx.gpr[17] = destination;
-        ctx.gpr[16] = count;
-        if (kind == 1u) {
-            tail_target = 0x08B79A88u;
-            tail_arguments[0] = destination;
-            tail_arguments[1] = packed + 1u;
-            tail_arguments[2] = count;
-        } else if (kind == 0u) {
-            tail_target = 0x08B79A88u;
-            tail_arguments[0] = destination;
-            tail_arguments[1] = call(rt, ctx, 0x089396D8u, {reader, masked});
-            tail_arguments[2] = count;
-        } else if (kind == 2u) {
-            const u32 lead = call(rt, ctx, 0x089396D8u, {reader, masked});
-            call(rt, ctx, 0x08B79A88u, {destination, lead, count});
-            if (static_cast<s32>(count) > 0) {
-                u32 source = packed + 1u + (count >> 3) + ((count & 7u) != 0u ? 1u : 0u);
-                for (u32 i = 0u; i != count; ++i) {
-                    const u32 bit = (rt.memory().load8(packed + 1u + (i >> 3)) >> (i & 7u)) & 1u;
-                    if (bit != 0u) {
-                        rt.memory().store8(destination + i, rt.memory().load8(source));
-                        source += 1u;
-                    }
-                }
-                ctx.gpr[2] = 0u;
-            } else {
-                ctx.gpr[2] = (count & 7u) != 0u ? 1u : 0u;
-            }
-            return;
-        } else {
-            ctx.gpr[2] = 2u;
-            return;
-        }
-    }
-    tail_call(ctx, tail_target, {tail_arguments[0], tail_arguments[1], tail_arguments[2]});
-}
-
 // 0x08BE427C (a0 = a list head): each node of the circular list from word(a0) is released. Its child chain at node + 0x18
 // (next through +4) is walked: 0x08BBD1B8(node + 0x18, &child) answers a pair kept in the stack block, then the child's
 // virtual +4 runs. The pointer at node + 0x10 has its count at +8 dropped and, at zero, is released through its virtual
@@ -345,4 +289,3 @@ void func_089396F8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p40::name, gt::ReturnKind::kind)
-NEW20(0x089396F8, func_089396F8, Word);
