@@ -85,7 +85,7 @@ void func_088E1310(Runtime &rt, AllegrexContext &ctx) {
     for (u32 index = 0u;; ++index) {
         const s32 count = static_cast<s32>(call(rt, ctx, 0x088D9F80u, {object}));
         if (!(static_cast<s32>(index) < count)) break;
-        const u32 value = call(rt, ctx, 0x088D636Cu, {object + 4u});
+        const u32 value = call(rt, ctx, 0x088D636Cu, {object + 4u, index});
         (void)call(rt, ctx, 0x088DD144u, {object, index, value, 0u, 0u});
     }
     finish();

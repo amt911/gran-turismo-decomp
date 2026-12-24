@@ -8,8 +8,8 @@ namespace st_088E46F0 {
 
 using namespace gt::game::structured;
 
-// Resets the fields of self and, for each item below the count from 0x088D9F80(owner) that 0x088DCD28(owner)
-// returns, configures its virtuals (+0x50, +0x74, +0x5C or +0x60, and 0x088E7A04 for index >= 2). v0 ends as the
+// Resets the fields of self and, for each item below the count from 0x088D9F80(owner) that
+// 0x088DCD28(owner, index) returns, configures its virtuals (+0x50, +0x74, +0x5C or +0x60, and 0x088E7A04 for index >= 2). v0 ends as the
 // comparison `index < count` that leaves the loop.
 void func_088E7ABC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -30,14 +30,14 @@ void func_088E7ABC(Runtime &rt, AllegrexContext &ctx) {
             give(ctx, 0u);
             return;
         }
-        const u32 node = call(rt, ctx, 0x088DCD28u, {word(rt, self)});
+        const u32 node = call(rt, ctx, 0x088DCD28u, {word(rt, self), index});
         if (node != 0u) {
             if (static_cast<s32>(index) < 2) {
                 call_virtual(rt, ctx, node, 0x50u, {node, 0u});
                 call_virtual(rt, ctx, node, 0x74u, {node, 1u});
                 call_virtual(rt, ctx, node, 0x5Cu, {node});
             } else {
-                call_virtual(rt, ctx, node, 0x50u, {node, 0u});
+                call_virtual(rt, ctx, node, 0x50u, {node, 1u});
                 call_virtual(rt, ctx, node, 0x74u, {node, 0u});
                 call_virtual(rt, ctx, node, 0x60u, {node});
                 call(rt, ctx, 0x088E7A04u, {self, index});

@@ -26,7 +26,7 @@ void func_08C735D0(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, 0xFFFFFFFFu);
         return;
     }
-    const u32 found = call(rt, ctx, 0x08B8D5D8u, {base + offset, end, value, size + value});
+    const u32 found = call(rt, ctx, 0x08B8D5D8u, {base + offset, end, value, size + value, 0x08B8D5C4u});
     if (found == end && size != 0u) {
         give(ctx, 0xFFFFFFFFu);
         return;

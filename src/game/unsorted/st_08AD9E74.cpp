@@ -63,7 +63,7 @@ void func_08ADC27C(Runtime &rt, AllegrexContext &ctx) {
         const bool positive = static_cast<s32>(word(rt, found + 0x198u)) > 0;
         give(ctx, positive ? 1u : 0u);
         if (!(nonzero && positive)) return;
-        call(rt, ctx, 0x08AD96D8u, {object});
+        (void)call_full(rt, ctx, 0x08AD96D8u, {object}, {0.0f});
     }
 }
 
