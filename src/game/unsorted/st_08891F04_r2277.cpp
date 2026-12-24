@@ -108,32 +108,6 @@ void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// a1 = mode, a2 = pointer to an object pointer. mode 0 calls 0x08B77D5C(0); mode 1 takes *a2 (0x08A5BB7C(0x08CB28D0)
-// when null), calls its virtual +0x3C on it and passes the answer to 0x08B77D5C. v0 is 1 except after a call.
-void func_08AA0CAC(Runtime &rt, AllegrexContext &ctx) {
-    u32 mode = argument(ctx, 1);
-    const u32 slot = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    // the mode is tested in a1 as that call left it
-    if (mode == 0u) mode = call_full(rt, ctx, 0x08B77D5Cu, {0u}).a1;
-    if (mode != 1u) {
-        restore_saved_r2277(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        give(ctx, 1u);
-        return;
-    }
-    // the reload of ra is in the branch delay slot, before the object is looked at
-    restore_saved_r2277(rt, ctx, frame, {{31u, 0x4u}});
-    const u32 object = word(rt, slot);
-    if (object == 0u) {
-        // the null object is kept: the original does not read the slot again
-        call(rt, ctx, 0x08A5BB7Cu, {0x08CB28D0u});
-    }
-    const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    call(rt, ctx, 0x08B77D5Cu, {result});
-    restore_saved_r2277(rt, ctx, frame, {{16u, 0x0u}});
-}
-
 // (self, mode): mode 0 empties the slot self[record.index] of every record in the table at 0x08CDF80C and drops the node
 // at +0x80. Any other mode creates a node per record, plus one for the string at 0x08CB3374 kept at +0x80, and files
 // each in the map at +0x68 (the end marker is self+0x6C).
@@ -300,6 +274,5 @@ void func_08ABE3A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08891F04u, gt::game::st_08891F04_r2277::func_08891F04, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA0CACu, gt::game::st_08891F04_r2277::func_08AA0CAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AACE40u, gt::game::st_08891F04_r2277::func_08AACE40, gt::ReturnKind::Void);
 GT_DECOMP(0x08ABE3A4u, gt::game::st_08891F04_r2277::func_08ABE3A4, gt::ReturnKind::Word);

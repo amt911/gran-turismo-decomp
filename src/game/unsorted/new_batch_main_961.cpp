@@ -155,6 +155,41 @@ void func_08C016FC(Runtime &rt, AllegrexContext &ctx) { insert_pair(rt, ctx, 0x0
 // (0 otherwise); a local at the frame is built by 0x0881BD98 and 0x0881B068, released, and 0x0881F5CC gets the
 // object with a0, the first value and the second. v0 = its result.
 
+// 0x08C5477C (a0 = this, a1 = a byte): the object at +0x7C holds a 256-byte table at +0x1D built once (the flag at
+// +0x1C: 0 empty, 1 built, 2 mismatch). An empty table is built through the virtual +0x1C, compared with
+// 0x08B36170, and the virtual +0x18 is called with the byte; a built one reads the table entry. v0 = the
+// sign-extended answer, or what 0x08B5A9FC leaves when there is no object.
+void func_08C5477C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = sign_extend_byte(ctx.gpr[5]);
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x110u);
+    const u32 object = word(rt, self + 0x7Cu);
+    ctx.gpr[18] = argument;
+    if (object == 0u) {
+        call(rt, ctx, 0x08B5A9FCu, {self, argument});
+        return;
+    }
+    if (static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(object + 0x1Cu))) != 0) {
+        ctx.gpr[2] = signed_byte_at(rt, object + 0x1Du + (argument & 0xFFu));
+        return;
+    }
+    for (u32 i = 0u; i != 0x100u; ++i) put_byte(rt, frame.at(0u) + i, i);
+    const u32 vtable = word(rt, object);
+    member_call(rt, ctx, word(rt, vtable + 0x1Cu), {object, frame.at(0u), frame.at(0x100u), object + 0x1Du});
+    put_byte(rt, object + 0x1Cu, 1u);
+    const u32 mismatch = call(rt, ctx, 0x08B36170u, {frame.at(0u), object + 0x1Du, 0x100u}).v0;
+    if (mismatch != 0u) {
+        put_byte(rt, object + 0x1Cu, 2u);
+        const u32 current = word(rt, object);
+        member_call(rt, ctx, word(rt, current + 0x18u), {object, argument});
+    } else {
+        const u32 current = word(rt, object);
+        member_call(rt, ctx, word(rt, current + 0x18u), {object, argument});
+    }
+    ctx.gpr[2] = sign_extend_byte(ctx.gpr[2]);
+}
+
 } // namespace
 } // namespace new_batch_main_961
 } // namespace gt::game
@@ -163,3 +198,4 @@ void func_08C016FC(Runtime &rt, AllegrexContext &ctx) { insert_pair(rt, ctx, 0x0
     GT_DECOMP(address, gt::game::new_batch_main_961::name, gt::ReturnKind::kind)
 NEW961(0x08BF7448u, func_08BF7448, Word);
 NEW961(0x08C016FCu, func_08C016FC, Word);
+NEW961(0x08C5477Cu, func_08C5477C, Word);
