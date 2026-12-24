@@ -494,36 +494,6 @@ void func_08B29798(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         length -= 0x40u;
     }
 }
-// Clears both out-words, then reads tokens through func_08B38A84 / func_08B38A14: a comma path stores the word at a1 into a2 and
-// calls func_08B388FC; a final token of 0x7D returns 5, anything else returns 0xE.
-void func_08B38B40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out_a = ctx.gpr[5];
-    const u32 out_b = ctx.gpr[6];
-    u32 result = 0xEu;
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, out_a, 0u);
-    put(rt, out_b, 0u);
-    if (call_set(rt, ctx, 0x08B38A84u, {self}) != 0u) {
-        const s32 token = static_cast<s32>(call_set(rt, ctx, 0x08B38A14u, {self}));
-        if (token != -1) {
-            ctx.gpr[5] = out_b;
-            bool proceed = true;
-            if (token == 0x2C) {
-                proceed = call_set(rt, ctx, 0x08B38A84u, {self, out_b}) != 0u;
-            } else {
-                put(rt, out_b, word(rt, out_a));
-                call_set(rt, ctx, 0x08B388FCu, {self, out_b});
-            }
-            if (proceed) {
-                const s32 kind = static_cast<s32>(call_set(rt, ctx, 0x08B38A14u, {self}));
-                if (kind == 0x7D) result = 5u;
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // Allocates a 0x28-byte object through func_08B35DA0 and copies the 0x20-byte record at a2 into it (the shared handle at
 // record+8 gets one more reference, word-by-word and the flags at +0x1C / +0xC), then func_08B5C078(object, a1) and returns the object.
 void func_08BBE958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -628,7 +598,6 @@ HOT213(0x08A9ABA0u, func_08A9ABA0, Word);
 HOT213(0x08AEC800u, func_08AEC800, Word);
 HOT213(0x08B1E528u, func_08B1E528, Word);
 HOT213(0x08B29798u, func_08B29798, Word);
-HOT213(0x08B38B40u, func_08B38B40, Word);
 HOT213(0x08BBE958u, func_08BBE958, Word);
 HOT213(0x08BE7828u, func_08BE7828, Word);
 // HOT213(0x08C5518Cu, func_08C5518C, Word);  // no comparable synthetic case yet

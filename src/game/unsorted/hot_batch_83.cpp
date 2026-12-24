@@ -163,29 +163,6 @@ void func_08BAC284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = f0;
 }
 
-// func_08B8D96C(out, string, position, count): out[0] = func_08B8D8B4(data + position, data + position + n, &local) with n = min(count, length - position) (unsigned) and data = string[0] (length at data - 0xC).
-// A position past the length calls func_08B5AEDC(D_08C9C3CC) first (the error path; it does not come back in the original's use).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): position > length (the func_08B5AEDC(D_08C9C3CC) error call).
-void func_08B8D96C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], string = ctx.gpr[5], position = ctx.gpr[6];
-    std::uint32_t count = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t data = word(rt, string);
-    const std::uint32_t length = word(rt, data - 0xCu);
-    ctx.gpr[8] = data;
-    ctx.gpr[3] = length;
-    if (length < position) {
-        ctx.gpr[4] = 0x08C9C3CCu;
-        (void)call_keep(rt, ctx, 0x08B5AEDCu, {0x08C9C3CCu});
-    }
-    const std::uint32_t rest = length - position;
-    if (!(count < rest)) count = rest;
-    ctx.gpr[7] = count;
-    ctx.gpr[6] = frame.at(0u);
-    const std::uint32_t result = call_keep(rt, ctx, 0x08B8D8B4u, {data + position, position + (data + count), frame.at(0u), count});
-    put(rt, out, result);
-}
-
 // func_08B93B20(length, capacity): allocates a string representation for `length` characters when the old capacity is `capacity`: a length over 0x3FFFFFFC calls func_08B5ADDC(D_08C9F670) (the error);
 // a length above the old capacity is raised to twice the capacity when that is bigger; sizes (length + 0x1D) over 0x1000 that grew are rounded up to a whole 0x1000 page (and clamped to 0x3FFFFFFC,
 // size 0x40000009); func_08B35DA0(length + 0xD) allocates and the capacity is stored at +4 of the block. v0 = the block.
@@ -283,7 +260,6 @@ HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
-HOT83(0x08B8D96Cu, func_08B8D96C, Word);
 HOT83(0x08B93B20u, func_08B93B20, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08B66524u, func_08B66524, Float);
