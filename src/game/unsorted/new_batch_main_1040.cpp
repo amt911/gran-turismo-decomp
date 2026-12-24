@@ -332,6 +332,97 @@ void func_08A4E6F4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, self + 0x2Cu, next_y);
 }
 
+// The container filler: mode 0 empties the record slots, any other mode fills them (nodes + two map insertions each).
+void func_08AACE40(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 mode = ctx.gpr[5] & 0xFFu;
+    GuestFrame frame(ctx, 0xB0u);
+    ctx.gpr[5] = mode;
+
+    if (mode == 0u) {
+        // 0x08AAD494: drop every slot self[record.index] and then the node at self+0x80.
+        const u32 holder = frame.at(0x10u);
+        if (word(rt, kRecordTable + 4u) != 0u) {
+            u32 record = kRecordTable;
+            for (;;) {
+                const u32 slot = self + (word(rt, record) << 2);
+                (void)call(rt, ctx, 0x08A69798u, {holder, 0u});
+                (void)call(rt, ctx, 0x08A6A23Cu, {slot, holder});
+                (void)call(rt, ctx, 0x08A69D68u, {holder});
+                const u32 next = word(rt, record + 0x10u);
+                record += 0xCu;
+                if (next == 0u) break;
+            }
+        }
+        (void)call(rt, ctx, 0x08A69D3Cu, {word(rt, self + 0x80u)});
+        return;
+    }
+
+    // 0x08AAD4B0: the map at self+0x68 (its end marker is the address self+0x6C).
+    const u32 map = self + 0x68u;
+    const u32 map_end = self + 0x6Cu;
+    const u32 key = frame.at(0x3Cu);
+    const MapSlots first_slots{key, frame.at(0x5Cu), frame.at(0x40u), frame.at(8u), frame.at(0x2Cu), frame.at(0x30u)};
+    const MapSlots second_slots{key, frame.at(0x50u), frame.at(0x40u), frame.at(5u), frame.at(0x2Cu), frame.at(0x30u)};
+
+    u32 text = word(rt, kRecordTable + 4u);
+    if (text != 0u) {
+        u32 record = kRecordTable;
+        for (;;) {
+            // The node under self[record.index]: {refcount 0, string text1, index}.
+            string_from(rt, ctx, frame.at(0x28u), text, frame.at(0xFu));
+            const u32 created = call(rt, ctx, 0x08A69520u, {0xCu});
+            put(rt, created, 0u);
+            string_copy(rt, ctx, created + 4u, frame.at(0x28u));
+            put(rt, created + 8u, word(rt, record));
+            release_string(rt, ctx, word(rt, frame.at(0x28u)), frame.at(0xAu));
+            const u32 holder = frame.at(0x24u);
+            (void)call(rt, ctx, 0x08A69798u, {holder, created});
+            (void)call(rt, ctx, 0x08A6A23Cu, {self + (word(rt, record) << 2), holder});
+            (void)call(rt, ctx, 0x08A69D68u, {holder});
+
+            // The map insertion keyed by the record's first text.
+            string_from(rt, ctx, frame.at(0x20u), word(rt, record + 4u), frame.at(0xEu));
+            string_copy(rt, ctx, key, frame.at(0x20u));
+            put(rt, frame.at(0x40u), string_hash(rt, ctx, word(rt, frame.at(0x20u))));
+            release_string(rt, ctx, word(rt, frame.at(0x20u)), frame.at(9u));
+            map_set(rt, ctx, map, map_end, first_slots, created);
+            release_string(rt, ctx, word(rt, key), frame.at(7u));
+
+            // The map insertion keyed by the record's second text.
+            string_from(rt, ctx, frame.at(0x1Cu), word(rt, record + 8u), frame.at(0xDu));
+            string_copy(rt, ctx, key, frame.at(0x1Cu));
+            put(rt, frame.at(0x40u), string_hash(rt, ctx, word(rt, frame.at(0x1Cu))));
+            release_string(rt, ctx, word(rt, frame.at(0x1Cu)), frame.at(6u));
+            map_set(rt, ctx, map, map_end, second_slots, created);
+            release_string(rt, ctx, word(rt, key), frame.at(4u));
+
+            text = word(rt, record + 0x10u);
+            record += 0xCu;
+            if (text == 0u) break;
+        }
+    }
+
+    // 0x08AAD230: the constant node at self+0x80 {refcount 0, 0x08CB3374, 0x1A}, inserted under the same text.
+    string_from(rt, ctx, frame.at(0x18u), kConstantText, frame.at(0xCu));
+    const u32 special = call(rt, ctx, 0x08A69520u, {0xCu});
+    put(rt, special, 0u);
+    string_copy(rt, ctx, special + 4u, frame.at(0x18u));
+    put(rt, special + 8u, 0x1Au);
+    put(rt, self + 0x80u, special);
+    release_string(rt, ctx, word(rt, frame.at(0x18u)), frame.at(3u));
+    (void)call(rt, ctx, 0x08A69638u, {word(rt, self + 0x80u)});
+
+    string_from(rt, ctx, frame.at(0x14u), kConstantText, frame.at(0xBu));
+    string_copy(rt, ctx, frame.at(0x34u), frame.at(0x14u));
+    put(rt, frame.at(0x38u), string_hash(rt, ctx, word(rt, frame.at(0x14u))));
+    release_string(rt, ctx, word(rt, frame.at(0x14u)), frame.at(2u));
+    map_set(rt, ctx, map, map_end,
+            MapSlots{frame.at(0x34u), frame.at(0x44u), frame.at(0x38u), frame.at(1u), frame.at(0x2Cu), frame.at(0x30u)},
+            word(rt, self + 0x80u));
+    release_string(rt, ctx, word(rt, frame.at(0x34u)), frame.at(0u));
+}
+
 } // namespace
 } // namespace new_batch_main_1040
 } // namespace gt::game
@@ -339,3 +430,4 @@ void func_08A4E6F4(Runtime &rt, AllegrexContext &ctx) {
 #define NEWMAIN1040(address, name, kind)                                                                          \
     GT_DECOMP(address, gt::game::new_batch_main_1040::name, gt::ReturnKind::kind)
 NEWMAIN1040(0x08A4E6F4u, func_08A4E6F4, Void);
+NEWMAIN1040(0x08AACE40u, func_08AACE40, Void);

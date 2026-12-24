@@ -126,30 +126,6 @@ void func_08B50DD4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, last);
 }
 
-// Allocates size (a0) bytes through guest::malloc, at least 1; while the allocation fails it calls the new-handler word at
-// 0x08D721B4 when set (otherwise returns 0) and retries.
-void func_08B644BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 size = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 count = size != 0u ? size : 1u;
-    set_s0_r535(ctx, count);
-    u32 block = call(rt, ctx, guest::malloc, {count});
-    set_s1_r535(ctx, 0x08D70000u);
-    while (block == 0u) {
-        const u32 handler = word(rt, 0x08D721B4u);
-        if (handler == 0u) {
-            give(ctx, 0u);
-            break;
-        }
-        call_pointer(rt, ctx, handler);
-        block = call(rt, ctx, guest::malloc, {count});
-    }
-    // The epilogue reloads both from the frame, whatever the callees left in those slots.
-    set_s0_r535(ctx, word(rt, frame.at(0x0u)));
-    set_s1_r535(ctx, word(rt, frame.at(0x4u)));
-}
-
 // Float math wrapper around exp (f12 = x): reports overflow/underflow through matherr and errno and returns the result.
 void func_08B67100(Runtime &rt, AllegrexContext &ctx) {
     const float x = float_argument(ctx, 0);
@@ -257,6 +233,5 @@ void func_08B6B238(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B4B86Cu, gt::game::st_08B4B86C::func_08B4B86C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B50DD4u, gt::game::st_08B4B86C::func_08B50DD4, gt::ReturnKind::Float);
-GT_DECOMP(0x08B644BCu, gt::game::st_08B4B86C::func_08B644BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B67100u, gt::game::st_08B4B86C::func_08B67100, gt::ReturnKind::Float);
 GT_DECOMP(0x08B6B238u, gt::game::st_08B4B86C::func_08B6B238, gt::ReturnKind::Float);

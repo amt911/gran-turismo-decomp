@@ -227,6 +227,56 @@ void func_089D7300(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08C044A0u, {entry.name, entry.label, frame.at(entry.slot), 0x08CF51CCu, first, second});
     }
 }
+// 0x08ABE3A4 (a0, a1, a2 = group size, a3 = decimals, t0 = output buffer, t1 = its size): formats three values into the buffer with 0x08B3767C(buffer, size,
+// 0x08CB467C, a3, a0, a1), then rewrites the text in a 0x80-byte scratch area on the frame, filling it from its end (position 0x7E down, the byte at 0x7F
+// is 0): the characters are copied from the last to the first; before each copy that is not the first one and is not preceded by a '-', a '.' is inserted
+// when the digits copied so far equal the decimals (a3, nonzero) or, with a group size (a2) other than 0, a ',' when (1 - decimals + the copy index) is a multiple of
+// the group size. A decimals count not below the length then pads with '0' characters and "0." in front; the scratch text from the final position goes
+// back to the buffer with 0x08B7C830(buffer, text, size) and v0 is its result.
+void func_08ABE3A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
+    const s32 group = static_cast<s32>(ctx.gpr[6]);
+    const s32 decimals = static_cast<s32>(ctx.gpr[7]);
+    const u32 buffer = ctx.gpr[8];
+    const u32 size = ctx.gpr[9];
+    GuestFrame frame(ctx, 0xA0u);
+    SavedRegisters saved(rt, ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
+    call_set(rt, ctx, 0x08B3767Cu, {buffer, size, 0x08CB467Cu, static_cast<u32>(decimals), first, second});
+    const s32 length = static_cast<s32>(call_set(rt, ctx, 0x08B35F60u, {buffer}));
+    rt.memory().store8(frame.at(0x7Fu), 0u);
+    s32 position = 0x7E;
+    if (length > 0) {
+        u32 source = buffer + static_cast<u32>(length) - 1u;
+        s32 index = 1 - decimals;
+        for (s32 copied = 1;; ++copied, --source, ++index) {
+            rt.memory().store8(frame.at(static_cast<u32>(position)), rt.memory().load8(source));
+            s32 next = position - 1;
+            if (copied < length && static_cast<std::int8_t>(rt.memory().load8(source - 1u)) != '-') {
+                if (decimals != 0 && decimals == copied) {
+                    rt.memory().store8(frame.at(static_cast<u32>(next)), '.');
+                    next = position - 2;
+                } else if (group != 0) {
+                    divide(ctx, static_cast<u32>(index), static_cast<u32>(group));
+                    if (ctx.hi == 0u) {
+                        rt.memory().store8(frame.at(static_cast<u32>(next)), ',');
+                        next = position - 2;
+                    }
+                }
+            }
+            position = next;
+            if (copied == length) break;
+        }
+    }
+    if (decimals >= length) {
+        for (s32 zeros = decimals - length; zeros > 0; --zeros) rt.memory().store8(frame.at(static_cast<u32>(position--)), '0');
+        rt.memory().store8(frame.at(static_cast<u32>(position - 1)), '0');
+        rt.memory().store8(frame.at(static_cast<u32>(position)), '.');
+        position -= 2;
+    }
+    call_set(rt, ctx, 0x08B7C830u, {buffer, frame.at(static_cast<u32>(position + 1)), size});
+}
+
 // 0x08AC8E2C (a0 = mode, a1 = value): v0 = 0xFFFF unless the 0xFFFF value picks an action. Mode 1 with 0xFFFF: eight 0x20-byte entries from 0x08D00008 are
 // set up with 0x08AB94C4 (each one's byte at 0x08D00018 + 0x20 * i cleared after its call), the words 0x08D00000 = 0x08D00008 and 0x08D00004 = 8 are stored,
 // 0x08C3C230(0x08CFFFE4, 0x08CB48F4, 0x10) and 0x08C3CD4C(0x08CFFFC8) run, and the function ends with the tail call 0x08B28DCC(0x08CFFFA0) (made after
@@ -1055,6 +1105,7 @@ HOT335(0x08A77D80u, func_08A77D80, Word);
 // HOT335(0x08A81C60u, func_08A81C60, Word);  // no comparable synthetic case yet
 // HOT335(0x08A8D308u, func_08A8D308, Word);  // no comparable synthetic case yet
 // HOT335(0x08A9FE54u, func_08A9FE54, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
+HOT335(0x08ABE3A4u, func_08ABE3A4, Word);
 HOT335(0x08AC8E2Cu, func_08AC8E2C, Word);
 // HOT335(0x08AD2E04u, func_08AD2E04, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT335(0x08AF1E98u, func_08AF1E98, Word);  // compared equal, but the synthetic sabotage went undetected: not verified

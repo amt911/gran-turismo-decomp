@@ -8,36 +8,6 @@ namespace st_088A25A8 {
 
 using namespace gt::game::structured;
 
-// Draws the list item `index` of this with a state chosen from `forced` (low byte of a2) and the object `object`, calls
-// 0x088A24D0 with `first` when this + 0x18 is set, then tail-calls 0x088A258C with `first` and `second` when set.
-void func_088A25A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 forced = argument(ctx, 2) & 0xFFu;
-    const u32 object = argument(ctx, 3);
-    const u32 first = argument(ctx, 4);
-    const u32 second = argument(ctx, 5);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        u32 state = 0u;
-        u32 extra = 0u;
-        if (forced != 0u) {
-            state = 4u;
-            if (object != 0u) extra = call(rt, ctx, 0x088970D4u, {object + 0x20u});
-        } else if (object != 0u) {
-            if (call_virtual(rt, ctx, object, 0x60u, {object}) != 0u) state = 2u;
-            extra = call(rt, ctx, 0x088970D4u, {object + 0x20u});
-        }
-        const u32 kind = static_cast<u32>(s16_at(rt, word(rt, self + 0x10u) + index * 2u));
-        const u32 record = word(rt, self + 0x4Cu) + kind * 0x7B0u;
-        call(rt, ctx, 0x0894D9D0u, {word(rt, self + 0x54u), index, state, extra, record});
-        if (u8_at(rt, self + 0x18u) == 0u) return;
-        call(rt, ctx, 0x088A24D0u, {word(rt, self + 0x3Cu), index, first});
-        if (second == 0u) return;
-    }
-    tail_call(ctx, 0x088A258Cu, {word(rt, self + 0x3Cu), first, second});
-}
-
 // Writes to out (argument 3) a capped, speed-scaled 3D direction from the second point to the first point scaled by the
 // projection ratio; the third component is the negated float at object+0x44. Arguments: object, first, second, out.
 void func_088ACA78(Runtime &rt, AllegrexContext &ctx) {
@@ -111,6 +81,5 @@ void func_088ACBA0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088A25A8
 } // namespace gt::game
 
-GT_DECOMP(0x088A25A8u, gt::game::st_088A25A8::func_088A25A8, gt::ReturnKind::Word);
 GT_DECOMP(0x088ACA78u, gt::game::st_088A25A8::func_088ACA78, gt::ReturnKind::Word);
 GT_DECOMP(0x088ACBA0u, gt::game::st_088A25A8::func_088ACBA0, gt::ReturnKind::Word);

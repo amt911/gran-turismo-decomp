@@ -592,6 +592,28 @@ void func_08AD7CC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, sub_object, 0u);
     }
 }
+// Constructs a 0x14-byte node (0x08B9FC30, 0x08B9FB40, 0x08B9F960 on its +0xC part, flag byte 1 at +0xC) and a handle at a0
+// (cleared, flag byte at +8 cleared) that 0x08B9D15C attaches the node to; the flag byte is set last. Answers the handle.
+// 0x08AD9E74 (a0 = an index, a1 = a flag; v0 = the entry at 0x08D405FC's table or 0): a non-negative index below word(0x08D405FC + 0x28) gives
+// word(0x08D405FC + 0x24) + 0x58 * index; when bit 0 of its word +0xC is set that entry is the answer, else 0. With the flag set and bit 1 of
+// 0x08CDFB3C set, 0x08AD83B8(word(0x08CDFB44), 0x08C90B68, 0x6C, 0x08C90B74) logs that (t0-t3 hold the index, the flag and the caller's t2/t3).
+void func_08AD9E74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 index = ctx.gpr[4], complain = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
+    const u32 table = 0x08D405FCu;
+    if (static_cast<s32>(index) >= 0 && !(static_cast<s32>(word(rt, table + 0x28u) - 0x1u) < static_cast<s32>(index))) {
+        const u32 entry = word(rt, table + 0x24u) + index * 0x58u;
+        if ((word(rt, entry + 0xCu) & 0x1u) != 0u) {
+            ctx.gpr[2] = entry;
+            return;
+        }
+    }
+    if (complain != 0u && (word(rt, 0x08CDFB3Cu) & 0x2u) != 0u)
+        call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB44u), 0x08C90B68u, 0x6Cu, 0x08C90B74u, index, complain, ctx.gpr[10], ctx.gpr[11]});
+    ctx.gpr[2] = 0u;
+}
+
 void func_08AEB320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 table = 0x08D41AD0u;
     GuestFrame frame(ctx, 0x20u);
@@ -778,6 +800,7 @@ HOT204(0x08A0B1A4u, func_08A0B1A4, Word);
 // HOT204(0x08AB0788u, func_08AB0788, Word);  // no comparable synthetic case yet
 // HOT204(0x08AC87E4u, func_08AC87E4, Word);  // no comparable synthetic case yet
 HOT204(0x08AD7CC0u, func_08AD7CC0, Word);
+HOT204(0x08AD9E74u, func_08AD9E74, Word);
 HOT204(0x08AEB320u, func_08AEB320, Word);
 // HOT204(0x08B01154u, func_08B01154, Word);  // no comparable synthetic case yet
 HOT204(0x08B13038u, func_08B13038, Word);
