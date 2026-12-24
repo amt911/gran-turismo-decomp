@@ -26,57 +26,6 @@ private:
 
 } // namespace
 
-// Looks `key` (a1) up in the map at self+8 (0x08C31D6C), inserts a new node when absent or ordered before the node found,
-// then hands the word at +4 of the node's value and the holder self+4 to 0x08A71B00; returns the value and releases the key.
-void func_08AAAB6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 holder = word(rt, self + 4u);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    const u32 name = frame.at(4u);
-    const u32 map = self + 8u;
-    call(rt, ctx, 0x08B85EB8u, {name, key, frame.at(2u)});
-    const u32 found = call(rt, ctx, 0x08C31D6Cu, {map, name});
-
-    u32 node = found;
-    bool insert = self + 0xCu == found;
-    if (!insert) {
-        const u32 name_data = word(rt, name);
-        const u32 name_length = word(rt, name_data - 0xCu);
-        const u32 node_data = word(rt, found + 0x10u);
-        const u32 node_length = word(rt, node_data - 0xCu);
-        put(rt, frame.at(8u), name_length);
-        put(rt, frame.at(0xCu), node_length);
-        const u32 shorter = node_length < name_length ? node_length : name_length;
-        u32 difference = name_length - node_length;
-        const u32 order = call(rt, ctx, 0x08B36170u, {name_data, node_data, shorter});
-        if (order != 0u) difference = order;
-        if (signed_of(difference) < 0) insert = true;
-    }
-    if (insert) {
-        const u32 entry = frame.at(0x10u);
-        call(rt, ctx, 0x08B88F44u, {entry, name});
-        node = call(rt, ctx, 0x08C335FCu, {map, found, entry});
-        put(rt, frame.at(0x14u), 0u);
-        const u32 entry_string = word(rt, entry);
-        const u32 entry_rep = entry_string - 0xCu;
-        if (entry_rep != 0x08D74FD0u &&
-            signed_of(call(rt, ctx, 0x08B60804u, {entry_string - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {entry_rep, frame.at(1u)});
-        }
-    }
-
-    const u32 value = word(rt, node + 0x14u);
-    call(rt, ctx, 0x08A71B00u, {holder, word(rt, value + 4u)});
-    const u32 name_string = word(rt, name);
-    const u32 name_rep = name_string - 0xCu;
-    if (name_rep != 0x08D74FD0u &&
-        signed_of(call(rt, ctx, 0x08B60804u, {name_string - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {name_rep, frame.at(0u)});
-    }
-}
-
 // Advances the float level at object+0x25A0 by delta f12 against the up rate (+0x25A8) or down rate (+0x25AC), clamped to
 // [0, 1]; returns the product of the floats at +0x2598, +0x259C, the level and +0x25A4.
 void func_08AC4B78(Runtime &rt, AllegrexContext &ctx) {
@@ -212,7 +161,6 @@ void func_08AD56AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AAAB6C_r494
 } // namespace gt::game
 
-GT_DECOMP(0x08AAAB6Cu, gt::game::st_08AAAB6C_r494::func_08AAAB6C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC4B78u, gt::game::st_08AAAB6C_r494::func_08AC4B78, gt::ReturnKind::Float);
 GT_DECOMP(0x08AC972Cu, gt::game::st_08AAAB6C_r494::func_08AC972C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD1040u, gt::game::st_08AAAB6C_r494::func_08AD1040, gt::ReturnKind::Word);

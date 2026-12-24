@@ -84,7 +84,76 @@ void push_item(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 item) {
     }
 }
 
+void func_0881E0AC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    const u32 self_ref = ctx.gpr[5];
+    const u32 arguments = ctx.gpr[7];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x60u);
+    const u32 self_holder = frame.at(8u);
+    const u32 item = frame.at(4u);              // s7
+    ctx.gpr[17] = arguments;
+    ctx.gpr[18] = self_holder;
+    ctx.gpr[23] = item;
+    put(rt, frame.at(0x28u), out);              // the spilled output pointer, re-read after the loop
+    call_keep(rt, ctx, 0x0881BD98u, {self_holder, self_ref});
+    const u32 collection = word(rt, self_holder);
+    ctx.gpr[16] = collection;
+    if (collection == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
+    const u32 engine = call_keep(rt, ctx, 0x0881B068u, {collection}).v0;
+    put(rt, frame.at(0x24u), engine);
+    call_keep(rt, ctx, 0x08A5B9ECu, {self_holder});
+    call_keep(rt, ctx, 0x08A98674u, {frame.at(0xCu), arguments});
+    call_keep(rt, ctx, 0x08A98A70u, {frame.at(0x10u)});
+    put(rt, frame.at(0x20u), 0u);               // the loop index lives in the frame
+    for (;;) {
+        const u32 index = word(rt, frame.at(0x20u));
+        const u32 list = word(rt, frame.at(0xCu));
+        ctx.gpr[16] = list;
+        if (list == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
+        const u32 begin = word(rt, list + 0x14u);
+        if (!(index < static_cast<u32>(static_cast<s32>(word(rt, list + 0x18u) - begin) >> 2))) break;
+        const u32 element = word(rt, begin + 4u * index);
+        ctx.gpr[16] = element;
+        if (element == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
+        const GuestResult name = call_virtual(rt, ctx, element, 0x50u, {element});
+        ctx.gpr[20] = name.v0;                  // s4
+        ctx.gpr[21] = name.v1;                  // s5
+        const s32 count = static_cast<s32>(call_keep(rt, ctx, 0x08930458u, {name.v0, name.v1}).v0);   // s6
+        ctx.gpr[22] = static_cast<u32>(count);
+        const GuestResult flags = call_keep(rt, ctx, 0x0881A840u, {word(rt, frame.at(0x24u)), 0u, name.v0, name.v1});
+        bool built = false;
+        if (count > 0) {
+            for (u32 position = 0u; position < static_cast<u32>(count); ++position) {
+                const u32 length = rt.memory().load8(flags.v0 + position + 2u) & 0xFu;   // s1
+                if (length == 0u) continue;
+                u32 array = word(rt, frame.at(0x10u));
+                if (array == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
+                array += 0x14u;                 // the original keeps going with +0x14 from a null array
+                call_keep(rt, ctx, 0x0884CD28u, {item, 0u, name.v0, name.v1, position, length});
+                push_item(rt, ctx, array, item);
+                call_keep(rt, ctx, 0x08A5B9ECu, {item});
+                built = true;
+            }
+        }
+        if (!built) {
+            u32 array = word(rt, frame.at(0x10u));
+            if (array == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
+            array += 0x14u;
+            call_keep(rt, ctx, 0x0884CD28u, {frame.at(0u), 0u, name.v0, name.v1, 0u, 0u});
+            push_item(rt, ctx, array, frame.at(0u));
+            call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+        }
+        put(rt, frame.at(0x20u), word(rt, frame.at(0x20u)) + 1u);
+    }
+    const u32 array = frame.at(0x10u);
+    if (word(rt, frame.at(0x28u)) != array) call_keep(rt, ctx, 0x08A5BAD8u, {word(rt, frame.at(0x28u)), word(rt, array)});
+    call_keep(rt, ctx, 0x08A5B9ECu, {array});
+    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
+}
+
 } // namespace
 } // namespace big_0881E0AC
 } // namespace gt::game
+GT_DECOMP(0x0881E0ACu, gt::game::big_0881E0AC::func_0881E0AC, gt::ReturnKind::Word);
 

@@ -8,48 +8,6 @@ namespace st_08B01F0C {
 
 using namespace gt::game::structured;
 
-// Forwards to 0x08B01D1C with eight register and four stack arguments; when group (a3) >= other group (t3) the two ends
-// are passed swapped, with the side flipped (unless it is 2) and a vector built from the fourth stack word.
-void func_08B01F0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 side = argument(ctx, 2);
-    const u32 group = argument(ctx, 3);
-    const u32 first_word = argument(ctx, 4);
-    const u32 second_word = argument(ctx, 5);
-    const u32 position = argument(ctx, 6);
-    const u32 other_group = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x50u);
-    // The callee-saved registers and ra are visible in the live frame at every call.
-    const Saved saved(rt, ctx, frame,
-                      {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
-                       {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
-    const u32 other_first_word = word(rt, frame.at(0x50u));
-    const u32 source = word(rt, frame.at(0x5Cu));
-    if (signed_of(group) < signed_of(other_group)) {
-        put(rt, frame.at(0u), other_first_word);
-        put(rt, frame.at(4u), word(rt, frame.at(0x54u)));
-        const u32 other_position = word(rt, frame.at(0x58u));
-        put(rt, frame.at(0xCu), source);
-        put(rt, frame.at(8u), other_position);
-        call(rt, ctx, 0x08B01D1Cu,
-             {container, out, side, group, first_word, second_word, position, other_group});
-    } else {
-        const u32 converted = call(rt, ctx, 0x08C46D64u, {source});
-        put(rt, frame.at(0x10u), converted);
-        call(rt, ctx, 0x08BAE364u, {frame.at(0x14u), converted});
-        const u32 other_second_word = word(rt, frame.at(0x54u));
-        const u32 other_position = word(rt, frame.at(0x58u));
-        const u32 swapped_side = side != 2u ? side ^ 1u : side;
-        put(rt, frame.at(0u), first_word);
-        put(rt, frame.at(4u), second_word);
-        put(rt, frame.at(8u), position);
-        put(rt, frame.at(0xCu), frame.at(0x14u));
-        call(rt, ctx, 0x08B01D1Cu,
-             {container, out, swapped_side, other_group, other_first_word, other_second_word, other_position, group});
-    }
-}
-
 // Under the heap lock on 0x08D473C0, reads the record at [a0]+0xD4: when byte +0x29 is set, asks 0x08B09530(record) and
 // 0x08B09530(a1) and, if both answer the same, clears byte +0x28 and answers 1. Otherwise, byte +0x29 still set answers 0;
 // clear, it runs 0x08B09298(record, a1), sets +0x29, clears +0x28 and answers 1.
@@ -204,6 +162,5 @@ void func_08B14188(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B01F0C
 } // namespace gt::game
 
-GT_DECOMP(0x08B01F0Cu, gt::game::st_08B01F0C::func_08B01F0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B09C78u, gt::game::st_08B01F0C::func_08B09C78, gt::ReturnKind::Word);
 GT_DECOMP(0x08B14188u, gt::game::st_08B01F0C::func_08B14188, gt::ReturnKind::Word);

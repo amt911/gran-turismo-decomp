@@ -8,41 +8,6 @@ namespace st_08876188 {
 
 using namespace gt::game::structured;
 
-// Script command (a0 = the object, its word +0 the target; a1 = the script arguments; a2, a3 = two bytes): reads five values
-// from the arguments and, when there are any, makes a 0x7C-byte object from them and attaches it to the target.
-void func_08876188(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 flag = argument(ctx, 2) & 0xFFu;
-    const u32 mode = argument(ctx, 3) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    put(rt, frame.at(0x20u), mode);
-    const u32 values = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {values, argument(ctx, 1)});
-    const u32 first = call(rt, ctx, 0x08AB856Cu, {values});
-    const u32 second = call(rt, ctx, 0x08AB856Cu, {values});
-    const u32 third = call(rt, ctx, 0x08AB856Cu, {values});
-    const u32 third_item = call(rt, ctx, 0x088755B4u, {object, third});
-    const u32 fourth = call(rt, ctx, 0x08AB856Cu, {values});
-    const u32 fourth_item = call(rt, ctx, 0x08875584u, {object, fourth});
-    const u32 fifth = call(rt, ctx, 0x08AB856Cu, {values});
-    if (s32_at(rt, frame.at(0xCu)) > 0) {
-        const u32 target = word(rt, object);
-        const u32 made = call(rt, ctx, 0x08B62344u, {0x7Cu});
-        call(rt, ctx, 0x0887F4FCu, {made, second, target});
-        call(rt, ctx, 0x08875418u, {object, made, third_item, fourth_item, fifth});
-        call(rt, ctx, 0x0887EE40u, {made, first, flag, word(rt, frame.at(0x20u))});
-        call(rt, ctx, 0x0886ADECu, {made, 1u});
-        call(rt, ctx, 0x0886B2E8u, {word(rt, object), made});
-    }
-    const u32 holder = word(rt, values);
-    give(ctx, 0x08D75298u);  // the shared empty text
-    if (holder - 0xCu != 0x08D75298u) {
-        if (call(rt, ctx, 0x08B60804u, {holder - 0x4u, 0xFFFFFFFFu}) <= 0) {
-            call(rt, ctx, 0x08B93554u, {holder - 0xCu, frame.at(0x0u)});
-        }
-    }
-}
-
 // Destructor of the object at self (a0): first calls 0x08882854(word(self+0xC), word(self+8)), then, when the object
 // at self+0x10 is set, calls its vtable slot 0 with (object, word(self+0xC)); clears self+0xC and self+0x10 and stores
 // the base vtable 0x08CBF428 at self. Leaves v0 = 0x08CBF428.
@@ -218,7 +183,6 @@ void func_0889B810(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08876188
 } // namespace gt::game
 
-GT_DECOMP(0x08876188u, gt::game::st_08876188::func_08876188, gt::ReturnKind::Word);
 GT_DECOMP(0x08882DC0u, gt::game::st_08876188::func_08882DC0, gt::ReturnKind::Word);
 GT_DECOMP(0x0888B980u, gt::game::st_08876188::func_0888B980, gt::ReturnKind::Word);
 GT_DECOMP(0x0888FC28u, gt::game::st_08876188::func_0888FC28, gt::ReturnKind::Word);

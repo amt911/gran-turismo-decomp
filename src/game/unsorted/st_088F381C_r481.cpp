@@ -8,116 +8,6 @@ namespace st_088F381C_r481 {
 
 using namespace gt::game::structured;
 
-// Builds the rotated square of the item `params[3]` around the point in `params`, tests its corners against a plane and
-// draws it whole (0x088F3254) or cut into two parts (0x088F2F90). a0 = the object, a1 = the parameters (x, y, z, item index).
-void func_088F381C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 params = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x160u);
-    const u32 sine = frame.at(0x0u), cosine = frame.at(0x4u);
-    const u32 plane = frame.at(0x8u);      // four floats: normal and distance
-    const u32 corners = frame.at(0x68u);   // four points of three floats
-    const u32 cuts = frame.at(0x98u);      // four points of three floats
-    const u32 near_side = frame.at(0x18u), far_side = frame.at(0x2Cu);
-    const u32 vertices = frame.at(0xC8u), extra = frame.at(0x40u);
-
-    const u32 item = word(rt, self + 4u) + word(rt, params + 0xCu) * 0x40u;
-    const u32 material = call(rt, ctx, 0x088F3084u, {self, item});
-    put(rt, frame.at(0x11Cu), material);
-
-    const float angle = float_at(rt, item + 0x14u);
-    const float half_size = float_at(rt, item + 8u);
-    const float size = half_size + half_size;
-    call_full(rt, ctx, 0x08B580F0u, {sine, cosine}, {angle});
-
-    const float first = psp_mul(float_at(rt, item + 8u), float_at(rt, sine));
-    const float x = float_at(rt, params);
-    const float y = float_at(rt, params + 4u);
-    const float z = float_at(rt, params + 8u);
-    const float second_factor = float_at(rt, cosine);
-    put_float(rt, sine, first);
-    const float second = psp_mul(float_at(rt, item + 8u), second_factor);
-    const float sum = first + second;
-    const float difference = second - first;
-    put_float(rt, cosine, second);
-
-    put_float(rt, corners, difference + x);
-    put_float(rt, corners + 4u, sum + y);
-    put_float(rt, corners + 8u, z);
-    put_float(rt, corners + 0xCu, x - sum);
-    put_float(rt, corners + 0x10u, difference + y);
-    put_float(rt, corners + 0x14u, z);
-    put_float(rt, corners + 0x18u, x - difference);
-    put_float(rt, corners + 0x1Cu, y - sum);
-    put_float(rt, corners + 0x20u, z);
-    put_float(rt, corners + 0x24u, sum + x);
-    put_float(rt, corners + 0x28u, y - difference);
-    put_float(rt, corners + 0x2Cu, z);
-
-    call(rt, ctx, 0x08B569A0u, {plane});
-    call(rt, ctx, 0x08B568DCu, {word(rt, self + 0x1B0u)});
-    call(rt, ctx, 0x08B5A7F0u, {plane, item + 0x30u});
-    call(rt, ctx, 0x08B56940u, {plane});
-
-    const float distance = float_at(rt, plane + 0xCu);
-    const u32 kind = u8_at(rt, item + 2u) >> 6;
-    put(rt, self + 0x1ACu, plane);
-    put(rt, self + 0x1A4u, 0x08C8A220u + kind * 0x20u);
-    put(rt, self + 0x1A8u, corners);
-
-    u32 behind = 0u;  // one bit per corner behind the plane
-    if (!(distance < 0.0f)) {
-        for (u32 i = 0u; i != 4u; ++i) {
-            const u32 corner = corners + i * 0xCu;
-            const float side = psp_mul(float_at(rt, corner), float_at(rt, plane)) +
-                               psp_mul(float_at(rt, corner + 4u), float_at(rt, plane + 4u)) +
-                               psp_mul(float_at(rt, corner + 8u), float_at(rt, plane + 8u)) +
-                               float_at(rt, plane + 0xCu);
-            if (side < 0.0f) {
-                behind |= 1u << i;
-                call(rt, ctx, 0x088F32A4u, {self, cuts + i * 0xCu, corner});
-            }
-        }
-        if (behind == 0u) {
-            call(rt, ctx, 0x088F3254u, {self, corners, material, kind});
-            return;
-        }
-        if (behind == 0xFu) {
-            call(rt, ctx, 0x088F3254u, {self, corners, material, kind});
-            return;
-        }
-    } else {
-        call(rt, ctx, 0x088F3254u, {self, corners, material, kind});
-        return;
-    }
-
-    const u32 edges = behind << 4;
-    u32 near_edge = 0xFFFFFFFFu, far_edge = 0xFFFFFFFFu;
-    for (u32 i = 0u; i != 4u; ++i) {
-        const u32 mask = 0x33u << i;
-        const u32 hit = edges & mask;
-        if (hit == 0u || hit == (mask & 0xF0u)) continue;
-        if (hit == 0x10u << i) {
-            const float t = call_float(rt, ctx, 0x088F3304u, {self, far_side, i});
-            far_edge = i;
-            call(rt, ctx, 0x088F3400u, {self, far_side, cuts + i * 0xCu}, {psp_mul(size, t)});
-        } else {
-            const float t = call_float(rt, ctx, 0x088F3304u, {self, near_side, i});
-            near_edge = i;
-            call(rt, ctx, 0x088F3400u, {self, near_side, cuts + 0xCu + i * 0xCu}, {psp_mul(size, 1.0f - t)});
-        }
-    }
-
-    const u32 behind_count =
-        call(rt, ctx, 0x088F3484u, {self, near_edge, far_edge, vertices, extra, near_side, far_side, cuts});
-    call(rt, ctx, 0x088F3564u, {self, behind_count, vertices, extra});
-    call(rt, ctx, 0x088F2F90u, {self, vertices, extra, material, word(rt, item + 4u), behind_count});
-    const u32 front_count =
-        call(rt, ctx, 0x088F3484u, {self, far_edge, near_edge, vertices, extra, far_side, near_side, corners});
-    call(rt, ctx, 0x088F3564u, {self, front_count, vertices, extra});
-    call(rt, ctx, 0x088F2F90u, {self, vertices, extra, material, material, front_count});
-}
-
 // a0 = vector, a1 / a2 = push records, a3 = scale pointer, t0 = table, f12 = scale, f13 = step: clears y, shrinks the
 // horizontal (x, z) by the limit [a3] * f12 * [t0+0x10] * f13, pushes it along the records, and returns 1 when the
 // vector is at rest or reset to zero, else 0.
@@ -179,36 +69,6 @@ void func_088F6C78(Runtime &rt, AllegrexContext &ctx) {
     const float base_z = gain * float_at(rt, table + 0x18u) + ratio * float_at(rt, push_a + 8u);
     put_float(rt, vector + 8u, shrunk_z + step * base_z);
     give(ctx, 0u);
-}
-
-// Binary search over the 0x28-byte entries of the table at word(self + 0x58) (keys at +0x24 relative to the first key,
-// f12 the key shifted by +0x14 when negative): returns the last index whose key is below f12, or 0 when fewer than two.
-void func_08900F94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    float x = float_argument(ctx, 0);
-    const u32 table = word(rt, self + 0x58u);
-    const float first_key = float_at(rt, table + 0x24u);
-    const s32 count = static_cast<s32>(word(rt, self + 0x54u));
-    x -= first_key;
-    if (x < 0.0f) x += float_at(rt, self + 0x14u);
-    if (count < 2) {
-        give(ctx, 0u);
-        return;
-    }
-    s32 high = count;
-    s32 low = 1;
-    while (true) {
-        const s32 mid = (high + low) / 2;
-        float key = float_at(rt, table + 40u * static_cast<u32>(mid) + 0x24u) - first_key;
-        if (key < 0.0f) key += float_at(rt, self + 0x14u);
-        if (key < x) {
-            low = mid + 1;
-        } else {
-            high = mid;
-        }
-        if (low >= high) break;
-    }
-    give(ctx, static_cast<u32>(low - 1));
 }
 
 // Asks 0x08905594 which of two quad edges (from `second` / `third`) is hit and writes (distance along it, wrapped
@@ -284,7 +144,5 @@ void func_08902C00(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088F381C_r481
 } // namespace gt::game
 
-GT_DECOMP(0x088F381Cu, gt::game::st_088F381C_r481::func_088F381C, gt::ReturnKind::Word);
 GT_DECOMP(0x088F6C78u, gt::game::st_088F381C_r481::func_088F6C78, gt::ReturnKind::Word);
-GT_DECOMP(0x08900F94u, gt::game::st_088F381C_r481::func_08900F94, gt::ReturnKind::Word);
 GT_DECOMP(0x08902C00u, gt::game::st_088F381C_r481::func_08902C00, gt::ReturnKind::Word);
