@@ -111,38 +111,6 @@ void func_08C76860(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, c
 void func_08C768C8(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08CB594Cu, 0x08C76750u); }
 void func_08C76978(Runtime &rt, AllegrexContext &ctx) { substring_t1(rt, ctx, 0x08CB594Cu); }
 
-// 0x08C7570C (a0 = pointer to the string data, a1 = position): the address of the character at the position; when the
-// representation's word at -4 is not negative (shared) 0x08C75524 is called first (it may reallocate), and the data pointer is
-// read again afterwards. A position past the length throws.
-void func_08C7570C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 string = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    ctx.gpr[17] = string;
-    ctx.gpr[16] = position;
-    const u32 data = word(rt, string);
-    ctx.gpr[3] = data;
-    if (!(position < length_of(rt, data))) {
-        ctx.gpr[2] = 0u;
-        throw_out_of_range(rt, ctx, 0x08CB581Cu, 0u);
-    } else {
-        ctx.gpr[2] = data + position;
-        if (static_cast<s32>(word(rt, data - 4u)) >= 0) {
-            {
-                GuestFrame frame(ctx, 0x10u);
-                call(rt, ctx, 0x08C75524u);
-            }
-            ctx.gpr[3] = word(rt, string);
-            ctx.gpr[2] = ctx.gpr[3] + position;
-        } else {
-            ctx.gpr[2] = data + position;
-        }
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-}
-
 // The stream state setters (a0 = the object, a1 = the bits): the exception mask is the word at +0x10, the state the word at +0x14.
 // 0x08C54D8C ORs the bits into the state and calls 0x08B6250C when any of them is in the mask (v0 = the new state).
 void func_08C54D8C(Runtime &rt, AllegrexContext &ctx) {
@@ -170,41 +138,6 @@ void func_08C54CFC(Runtime &rt, AllegrexContext &ctx) {
         GuestFrame frame(ctx, 0x10u);
         call(rt, ctx, 0x08B5AA30u, {0x08CB57D0u});
     }
-}
-
-// 0x08C74110 (a0 = pointer to the string data, a1 = position, a2 = count, a3 = a C string): the compare member against a C
-// string: its length comes from 0x08B35F60, the rest as 0x08C741BC.
-void func_08C74110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved[5] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20]};
-    const u32 position = ctx.gpr[5];
-    const u32 text = ctx.gpr[7];
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 length = length_of(rt, data);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x10u), ctx.gpr[6]);
-    ctx.gpr[19] = text;
-    ctx.gpr[20] = data;
-    ctx.gpr[3] = length;
-    ctx.gpr[18] = position;
-    const bool past = length < position;
-    ctx.gpr[2] = past ? 1u : 0u;
-    if (past) {
-        call(rt, ctx, kThrowOutOfRange, {0x08CB5830u});
-        return;
-    }
-    const u32 rest = length - position;
-    ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
-    const u32 cut = minimum(ctx.gpr[6], rest);
-    ctx.gpr[16] = cut;
-    put(rt, frame.at(0x10u), cut);
-    const u32 text_length = call(rt, ctx, 0x08B35F60u, {text});
-    ctx.gpr[17] = text_length;
-    put(rt, frame.at(0u), text_length);
-    ctx.gpr[3] = text_length < cut ? 1u : 0u;
-    const u32 answer = call(rt, ctx, 0x08B36170u, {data + position, text, minimum(cut, text_length)});
-    ctx.gpr[16] = cut - text_length;
-    ctx.gpr[2] = answer == 0u ? cut - text_length : answer;
-    for (unsigned i = 0u; i < 5u; ++i) ctx.gpr[16u + i] = saved[i];
 }
 
 // The string constructors from a range of characters [a0, a1) (0x08C7488C and 0x08C76750 are the same code): an empty range
@@ -365,10 +298,8 @@ NEW1(0x08B9479Cu, func_08B9479C, Word);
 NEW1(0x08C76860u, func_08C76860, Word);
 NEW1(0x08C768C8u, func_08C768C8, Word);
 NEW1(0x08C76978u, func_08C76978, Word);
-NEW1(0x08C7570Cu, func_08C7570C, Word);
 NEW1(0x08C54D8Cu, func_08C54D8C, Word);
 NEW1(0x08C54CFCu, func_08C54CFC, Word);
-NEW1(0x08C74110u, func_08C74110, Word);
 NEW1(0x08C7488Cu, func_08C7488C, Word);
 NEW1(0x08C76750u, func_08C76750, Word);
 NEW1(0x08C75C94u, func_08C75C94, Word);

@@ -108,22 +108,6 @@ void func_08BC1240(Runtime &rt, AllegrexContext &ctx) { move_reference(rt, ctx);
 // --- 0x088DD870: how many of the first N entries have a type word of 1 and a field at +0x1FC that is not below -1 -----------
 
 // --- 0x088E6A9C: stores two words in the object a member lookup returns, then finishes on the member ----------------------
-void func_08879FC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = argument;
-        const u32 found = call_set(rt, ctx, 0x0886B2F4u, {word(rt, self)});
-        ctx.gpr[16] = found;
-        if (found != 0u && call_set(rt, ctx, 0x0886A950u, {found, 0x08CA008Cu}) != 0u)
-            call_set(rt, ctx, 0x0886AB7Cu, {found});
-    }
-    tail_call(ctx, 0x08879E14u, {self, argument});
-}
-
 // --- 0x088E6F94: the same lookup, returning the signed halfword at +0x1C of what it found (0 when nothing) ------------------
 
 // --- 0x088F1CC0: two vtable words around a released reference at +8 -----------------------------------------------------------
@@ -150,24 +134,6 @@ void func_08879FC8(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x089E63F0: three calls on a temporary, then two state words ----------------------------------------------------------
 
 // --- 0x08A39B70: locks a block, clears three members of the object the accessor answers --------------------------------------
-void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x2B0u;
-        ctx.gpr[18] = argument;
-        call_set(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
-        const u32 member = word(rt, self + 0x264u);
-        ctx.gpr[16] = member;
-        if (member == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5EA4u});
-        call_indirect(rt, ctx, word(rt, word(rt, member) + 0x78u), {member, argument});
-    }
-    tail_call(ctx, 0x08B3457Cu, {self + 0x2B0u});
-}
-
 // --- 0x08A5A28C and 0x08AAC738: stores a virtual's byte answer at the entry a property bag holds -------------------------------
 
 // --- 0x08AAD510: tears down 26 sub-objects of a block at +0x68 ----------------------------------------------------------------
@@ -222,5 +188,3 @@ void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p11::name, gt::ReturnKind::kind)
 NEW15(0x08BC1240u, func_08BC1240, Word);
-NEW15(0x08879FC8u, func_08879FC8, Word);
-NEW15(0x089BF71Cu, func_089BF71C, Word);
