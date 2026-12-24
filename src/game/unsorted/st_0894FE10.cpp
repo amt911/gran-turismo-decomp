@@ -75,40 +75,6 @@ void func_08950438(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Three parameters of entry a1 of the byte tables at a0 + 0x1C8..0x1E4: *a3 = 5 * byte +0x1C8 thousandths (10 when 0),
-// times the percentage byte +0x1E4 when neither 0 nor 100; *t0 = *a3 * byte +0x1CC * 0.05, less half the signed byte
-// +0x1E2 in units of 0.0254 when not 0 (bounded so the sum keeps 0.0254, result at least 0.0127); *a2, returned, =
-// byte +0x1CA * 0.0254 * 0.05 plus *t0 before that adjustment.
-void func_089514A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry = argument(ctx, 1) + argument(ctx, 0);
-    const u32 total_out = argument(ctx, 2);
-    const u32 base_out = argument(ctx, 3);
-    const u32 part_out = argument(ctx, 4);
-    const float inch = 0.0254f;
-    const float twentieth = 0.05f;
-    const u32 steps = u8_at(rt, entry + 0x1C8u) * 5u;
-    const float units = steps == 0u ? 10.0f : static_cast<float>(signed_of(steps));
-    const float base = units * 0.001f;
-    put_float(rt, base_out, base);
-    const float width = static_cast<float>(u8_at(rt, entry + 0x1CCu));
-    const float extra = static_cast<float>(u8_at(rt, entry + 0x1CAu)) * inch * twentieth;
-    const float part = base * width * twentieth;
-    put_float(rt, part_out, part);
-    put_float(rt, total_out, extra + part);
-    const s32 shift = s8_at(rt, entry + 0x1E2u);
-    if (shift != 0) {
-        float half = static_cast<float>(shift) * inch * 0.5f;
-        if (extra + half < inch) half = inch - extra;
-        const float floor_value = 0.0127f;
-        const float adjusted = float_at(rt, part_out) - half;
-        put_float(rt, part_out, adjusted < floor_value ? floor_value : adjusted);
-    }
-    const u32 percent = u8_at(rt, entry + 0x1E4u);
-    if (percent != 0u && percent != 100u)
-        put_float(rt, base_out, float_at(rt, base_out) * (static_cast<float>(percent) / 100.0f));
-    give_float(ctx, float_at(rt, total_out));
-}
-
 // Classifies a car's drivetrain from bytes +0x128 / +0x129 of self (a0) into *a1 (returned), *a2, *a3 and *t0, with two
 // factors: *t1 (percent byte +0x12A, adjusted per class) and *t2 (g = 9.8 * 10 * byte +0x12B, or a default).
 void func_089515C4(Runtime &rt, AllegrexContext &ctx) {
@@ -222,6 +188,5 @@ void func_089556F4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08950438u, gt::game::st_0894FE10::func_08950438, gt::ReturnKind::Word);
-GT_DECOMP(0x089514A4u, gt::game::st_0894FE10::func_089514A4, gt::ReturnKind::Float);
 GT_DECOMP(0x089515C4u, gt::game::st_0894FE10::func_089515C4, gt::ReturnKind::Word);
 GT_DECOMP(0x089556F4u, gt::game::st_0894FE10::func_089556F4, gt::ReturnKind::Float);

@@ -44,6 +44,7 @@
 08BEE82C	fuzz:6623506/6	clang version 23.1.5	2026-12-14
 089C946C	fuzz:5893121/6	clang version 23.1.5	2026-12-14
 08AEE490	fuzz:4936267/14	clang version 23.1.5	2026-12-14
+088F9F00	fuzz:18656570/12	clang version 23.1.5	2026-12-14
 08B28FDC	fuzz:4536096/8	clang version 23.1.5	2026-12-14
 088511E0	fuzz:10949236/8	clang version 23.1.5	2026-12-14
 088B31D0	fuzz:14912625/14	clang version 23.1.5	2026-12-14
@@ -55,10 +56,12 @@
 08B7527C	fuzz:10800638/8	clang version 23.1.5	2026-12-14
 08B8F4B0	fuzz:14964355/24	clang version 23.1.5	2026-12-14
 08BBEC68	fuzz:536085/6	clang version 23.1.5	2026-12-14
+08BF9C34	fuzz:109202/36	clang version 23.1.5	2026-12-14
 08C2B458	fuzz:4461720/6	clang version 23.1.5	2026-12-14
 08B5CE18	fuzz:4276834/22	clang version 23.1.5	2026-12-15
 08B6065C	fuzz:6725159/32	clang version 23.1.5	2026-12-15
 08B61F9C	fuzz:11120010/0	clang version 23.1.5	2026-12-15
+08C15E8C	fuzz:109226/8	clang version 23.1.5	2026-12-15
 08B8ECAC	fuzz:286893/12	clang version 23.1.5	2026-12-15
 08BA8FB0	fuzz:328741/12	clang version 23.1.5	2026-12-15
 08B2EAC8	fuzz:4688873/12	clang version 23.1.5	2026-12-15
@@ -77,6 +80,7 @@
 08B9A258	fuzz:11121351/29	clang version 23.1.5	2026-12-15
 08BDDCC8	fuzz:5800698/8	clang version 23.1.5	2026-12-15
 08BE5A78	fuzz:81661/4	clang version 23.1.5	2026-12-15
+08BF9DBC	fuzz:137020/28	clang version 23.1.5	2026-12-15
 08885F78	fuzz:10902654/44	clang version 23.1.5	2026-12-15
 08C481C8	fuzz:223679/10	clang version 23.1.5	2026-12-15
 0890F1C0	fuzz:12399321/67	clang version 23.1.5	2026-12-15
@@ -89,6 +93,7 @@
 08B1916C	fuzz:63568/16	clang version 23.1.5	2026-12-16
 08B2D234	fuzz:39499/6	clang version 23.1.5	2026-12-16
 08BDD7D8	fuzz:11625761/8	clang version 23.1.5	2026-12-16
+08AA97D4	fuzz:16338251/8	clang version 23.1.5	2026-12-16
 088CA740	fuzz:3623893/16	clang version 23.1.5	2026-12-16
 08B28768	fuzz:10359642/60	clang version 23.1.5	2026-12-16
 08880D70	fuzz:8881227/64	clang version 23.1.5	2026-12-17
@@ -109,6 +114,7 @@
 08B18534	fuzz:573471/34	clang version 23.1.5	2026-12-17
 08BC1AFC	fuzz:3568303/22	clang version 23.1.5	2026-12-17
 08874820	fuzz:2776967/32	clang version 23.1.5	2026-12-17
+088921E0	fuzz:5615409/18	clang version 23.1.5	2026-12-17
 088DE740	fuzz:215656/12	clang version 23.1.5	2026-12-17
 089283AC	fuzz:10870243/42	clang version 23.1.5	2026-12-17
 08C49C28	fuzz:0/6	clang version 23.1.5	2026-12-17

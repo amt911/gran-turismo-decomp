@@ -144,27 +144,6 @@ void func_08A7BD0C(Runtime &rt, AllegrexContext &ctx) {
         tail_call(ctx, 0x08B28DC4u, {0x08CFF450u, 0xFFFFu});
 }
 
-// Sets the holder `out` (a1) to a bool object: self's 64-bit value (+0x1C:+0x18) is below the one returned by *ptr's (a3)
-// virtual +0x40, signed on the high word. Built in a frame temporary that is dropped afterwards.
-void func_08A83AC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 ptr = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = word(rt, ptr);
-    const u32 low = word(rt, self + 0x18u);
-    const u32 high = word(rt, self + 0x1Cu);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB168Cu});
-    const u32 result_lo = call_virtual(rt, ctx, object, 0x40u, {object});
-    const u32 result_hi = given_high(ctx);
-    u32 flag = 0u;
-    if (signed_of(high) < signed_of(result_hi)) flag = 1u;
-    else if (high == result_hi && low < result_lo) flag = 1u;
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), flag, result_lo});
-    if (out != frame.at(0u)) call(rt, ctx, guest::holder_reset, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // Resets the shared pointer at self+0x18 to `destination` (a1) through holder_reset unless it already is that pointer.
 void func_08A84990(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -195,6 +174,5 @@ void func_08A888F0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A7A0D8u, gt::game::st_08A7A0D8_r347::func_08A7A0D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7B42Cu, gt::game::st_08A7A0D8_r347::func_08A7B42C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7BD0Cu, gt::game::st_08A7A0D8_r347::func_08A7BD0C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A83AC0u, gt::game::st_08A7A0D8_r347::func_08A83AC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A84990u, gt::game::st_08A7A0D8_r347::func_08A84990, gt::ReturnKind::Word);
 GT_DECOMP(0x08A888F0u, gt::game::st_08A7A0D8_r347::func_08A888F0, gt::ReturnKind::Word);

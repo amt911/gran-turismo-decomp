@@ -64,11 +64,6 @@ static void fetch_attribute_710(Runtime &rt, AllegrexContext &ctx, u32 object, u
 
 } // namespace
 
-// Script accessor of the byte field +0x129 (a0 result holder, a1 script context, a2 > 0 to write, a3 value holder).
-void func_08852CB4(Runtime &rt, AllegrexContext &ctx) {
-    field_accessor_710(rt, ctx, 0x129u, false);
-}
-
 // Calls 0x08854694 with (1, 0xFFFF).
 void func_088546E4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08854694u, {1u, 0xFFFFu});
@@ -153,7 +148,6 @@ void func_08858BD4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08852AAC
 } // namespace gt::game
 
-GT_DECOMP(0x08852CB4u, gt::game::st_08852AAC::func_08852CB4, gt::ReturnKind::Word);
 GT_DECOMP(0x088546E4u, gt::game::st_08852AAC::func_088546E4, gt::ReturnKind::Word);
 GT_DECOMP(0x088554CCu, gt::game::st_08852AAC::func_088554CC, gt::ReturnKind::Word);
 GT_DECOMP(0x088567F4u, gt::game::st_08852AAC::func_088567F4, gt::ReturnKind::Word);

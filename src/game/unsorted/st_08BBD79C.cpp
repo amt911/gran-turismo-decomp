@@ -86,11 +86,6 @@ void func_08BBFF84(Runtime &rt, AllegrexContext &ctx) {
     run_callback_r515(rt, ctx);
 }
 
-// a0 = object: runs its member-function callback under a hold of its shared block (+0x2C), then finishes it unless +0xE is set.
-void func_08BE0EB8(Runtime &rt, AllegrexContext &ctx) {
-    run_callback_r515(rt, ctx);
-}
-
 // Calls the member function at +0x14/+0x18 of a0 on *a1, then tail-calls the one at +0x24/+0x28 on its result with the float
 // that 0x08B8C5D4 returns for a2.
 void func_08BF2650(Runtime &rt, AllegrexContext &ctx) {
@@ -131,5 +126,4 @@ GT_DECOMP(0x08BBD79Cu, gt::game::st_08BBD79C::func_08BBD79C, gt::ReturnKind::Wor
 GT_DECOMP(0x08BD668Cu, gt::game::st_08BBD79C::func_08BD668C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE079Cu, gt::game::st_08BBD79C::func_08BE079C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBFF84u, gt::game::st_08BBD79C::func_08BBFF84, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE0EB8u, gt::game::st_08BBD79C::func_08BE0EB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF2650u, gt::game::st_08BBD79C::func_08BF2650, gt::ReturnKind::Word);

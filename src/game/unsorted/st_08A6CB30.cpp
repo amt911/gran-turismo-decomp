@@ -105,24 +105,8 @@ void func_08A797A0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Into the holder `out`: the word at self+0x14 plus virtual +0x3C of the object in `operand`.
-void func_08A85D78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 operand = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, operand);
-    const u32 own = word(rt, self + 0x14u);
-    require_object_r512(rt, ctx, object, 0x08CB181Cu);
-    const u32 other = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    const u32 temporary = frame.at(0u);
-    call(rt, ctx, 0x08A85B1Cu, {temporary, own + other});
-    move_holder_r512(rt, ctx, out, temporary);
-}
-
 } // namespace st_08A6CB30
 } // namespace gt::game
 
 GT_DECOMP(0x08A6CB30u, gt::game::st_08A6CB30::func_08A6CB30, gt::ReturnKind::Void);
 GT_DECOMP(0x08A797A0u, gt::game::st_08A6CB30::func_08A797A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A85D78u, gt::game::st_08A6CB30::func_08A85D78, gt::ReturnKind::Void);

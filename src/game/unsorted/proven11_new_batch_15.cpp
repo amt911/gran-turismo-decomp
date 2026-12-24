@@ -273,6 +273,22 @@ void func_08A39B70(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
+void func_08AC77B0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = self + 8u;
+    ctx.gpr[17] = self;
+    call_set(rt, ctx, 0x08B34888u, {self + 8u});
+    if (float_at(rt, self + 0x560u) == 0.0f) rt.memory().store8(self + 0x566u, 0u);
+    const u32 pending = word(rt, self + 0x56Cu);
+    ctx.gpr[16] = pending;
+    put(rt, self + 0x56Cu, 0u);
+    call_set(rt, ctx, 0x08B34B24u, {self + 8u});
+    if (pending != 0u) call_set(rt, ctx, 0x08AC69C0u, {pending});
+    put(rt, self + 0x5A4u, 0u);
+}
+
 void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     u32 target;
@@ -321,5 +337,6 @@ NEW15(0x08879FC8u, func_08879FC8, Word);
 NEW15(0x088E6A9Cu, func_088E6A9C, Word);
 NEW15(0x089BF71Cu, func_089BF71C, Word);
 NEW15(0x08A39B70u, func_08A39B70, Word);
+NEW15(0x08AC77B0u, func_08AC77B0, Word);
 NEW15(0x08B40080u, func_08B40080, Word);
 NEW15(0x08A60E5Cu, func_08A60E5C, Word);

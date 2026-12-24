@@ -97,49 +97,6 @@ void func_08AA961C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B64654u, {self});
 }
 
-// `self` (argument 0): for every node of the list at self + 0x14 (sentinel self + 0xC) calls the virtual +4 of the
-// object at node + 0x14 when set and advances with 0x08B5F100; resets both lists (+8 and +0x20) through 0x08C3295C /
-// 0x08C32A04, then empties the vector at +0x38 through 0x08C2FBF8(sp) and frees its buffer (0x08A5BC54) when set.
-void func_08AA97D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 head = self + 8u;
-    const u32 sentinel = self + 0xCu;
-    u32 node = word(rt, self + 0x14u);
-    if (node != sentinel) {
-        do {
-            const u32 object = word(rt, node + 0x14u);
-            if (object != 0u) (void)call_pointer(rt, ctx, word(rt, word(rt, object) + 4u), {object});
-            node = call(rt, ctx, 0x08B5F100u, {node});
-        } while (node != sentinel);
-    }
-    call(rt, ctx, 0x08C3295Cu, {head, word(rt, self + 0x10u)});
-    const u32 second = self + 0x20u;
-    put(rt, self + 0x18u, sentinel);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x14u, sentinel);
-    call(rt, ctx, 0x08C32A04u, {second, word(rt, second + 8u)});
-    put(rt, second + 0x10u, self + 0x24u);
-    put(rt, second + 0x14u, 0u);
-    put(rt, second + 0xCu, self + 0x24u);
-    put(rt, second + 8u, 0u);
-    const u32 begin = word(rt, self + 0x38u);
-    const u32 middle = word(rt, self + 0x3Cu);
-    const u32 end = word(rt, self + 0x40u);
-    put(rt, self + 0x38u, 0u);
-    put(rt, self + 0x40u, 0u);
-    put(rt, self + 0x3Cu, 0u);
-    put(rt, frame.at(4u), begin);
-    put(rt, frame.at(0xCu), end);
-    put(rt, frame.at(8u), middle);
-    call(rt, ctx, 0x08C2FBF8u, {begin, middle, frame.at(0u)});
-    const u32 freed = word(rt, frame.at(4u));
-    const u32 words = static_cast<u32>(signed_of(word(rt, frame.at(0xCu)) - freed) >> 2);
-    give(ctx, words);
-    if (freed != 0u) call(rt, ctx, 0x08A5BC54u, {freed, words << 2, 4u});
-}
-
 // `self` (argument 0), variadic (a3 is the alignment word, t2/t3 are the caller's last two words): 0x08B70F28 formats
 // the float argument as a 64-bit value, 0x08B3767C writes "%s/%s/rtext.rt2" into a stack buffer with it, 0x08B35F60
 // measures the text and 0x08BEED1C(self, text, length) applies it; returns self.
@@ -201,7 +158,6 @@ GT_DECOMP(0x08AA6CBCu, gt::game::st_08AA6178::func_08AA6CBC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AA8E00u, gt::game::st_08AA6178::func_08AA8E00, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA9070u, gt::game::st_08AA6178::func_08AA9070, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA961Cu, gt::game::st_08AA6178::func_08AA961C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA97D4u, gt::game::st_08AA6178::func_08AA97D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAB9D8u, gt::game::st_08AA6178::func_08AAB9D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAC6BCu, gt::game::st_08AA6178::func_08AAC6BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAD510u, gt::game::st_08AA6178::func_08AAD510, gt::ReturnKind::Word);

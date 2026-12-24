@@ -84,6 +84,40 @@ inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
+// func_08A83AC0(this, out, a2, ptr): o = *ptr (null: func_08A5BB7C(D_08CB168C) runs first); lo:hi = o's vtable slot 0x40 called with (o); flag = (this[0x1C]:this[0x18]) < lo:hi as a signed 64-bit compare; func_08A97A6C(sp, flag), unless `out` is sp func_08A5BAD8(out, [sp]);
+// func_08A5B9EC(sp). v0 is the last call's.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object *ptr is never null (the `bnez s0` at 0x08A83AEC), the flag is always 0: the high words are equal (`slt` at 0x08A83B10 never 1, the `bne s3, v1` at 0x08A83B20 never taken) and the low word of this is never below the answer's (`beqz v0` at 0x08A83B28 always taken: a1 = 1 at 0x08A83B30 never ran), and `out` is never the holder at sp (`beq s1, sp` at 0x08A83B3C).
+void func_08A83AC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[5], ptr = ctx.gpr[7], self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegs saved(ctx);
+    const std::uint32_t object = word(rt, ptr);
+    ctx.gpr[16] = object;
+    ctx.gpr[17] = out;
+    const std::uint32_t low = word(rt, self + 0x18u), high = word(rt, self + 0x1Cu);
+    ctx.gpr[18] = low;
+    ctx.gpr[19] = high;
+    ctx.gpr[4] = 0x08CB168Cu;
+    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
+    const std::uint32_t vtable = word(rt, object);
+    const std::uint32_t function = word(rt, vtable + 0x40u);
+    ctx.gpr[3] = vtable;
+    ctx.gpr[2] = function;
+    ctx.gpr[4] = object;
+    const GuestResult wide = call_keep(rt, ctx, function, {object}, {});
+    ctx.gpr[6] = wide.v0;
+    std::uint32_t flag = 0u;
+    if (signed_of(high) < signed_of(wide.v1)) flag = 1u;
+    else if (high == wide.v1 && low < wide.v0) flag = 1u;
+    ctx.gpr[4] = frame.at(0u);
+    ctx.gpr[5] = flag;
+    (void)call_keep(rt, ctx, 0x08A97A6Cu, {frame.at(0u), flag});
+    ctx.gpr[4] = out;
+    if (out != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
+    ctx.gpr[4] = frame.at(0u);
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
 // func_08BC0808(a0, a1, a2, a3, t0, t1): a copy c of the shared pointer pair at t1 ([0], [4]) is made at sp (the counter at c[4] + 4 incremented when c[4] is non-null, ll / sc); func_08961928(a1, a2, D_088FC2FC, a0, a3, t0, sp, a0) runs;
 // then the pair's release: s = c[4], when set: the strong counter at s + 4 is decremented (ll / sc) and, when it was 1, the virtual slot +8 of s runs on s, then the weak counter at s + 8 is decremented and, when it was 1, the slot +0xC runs on s. v0 is the last operation's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-null pair (the `beqz v1` at 0x08BC0834 skips the counter increment; the release of the copy, 0x08BC086C-0x08BC08D0: the strong decrement, the slot +8, the weak decrement, the slot +0xC) never ran: every compared case copied an empty pair -> the increment and the release are read from the asm only.
@@ -318,6 +352,7 @@ void func_08C4A4AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (every case reaches an import stub (not comparable: sceDisplay)): HOT87(0x0897BFECu, func_0897BFEC, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BD787Cu, func_08BD787C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BCFEF8u, func_08BCFEF8, Word);
+HOT87(0x08A83AC0u, func_08A83AC0, Word);
 HOT87(0x08BC0808u, func_08BC0808, Word);
 HOT87(0x0881D450u, func_0881D450, Word);
 HOT87(0x08BAC9ECu, func_08BAC9EC, Word);

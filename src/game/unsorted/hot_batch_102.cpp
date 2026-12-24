@@ -382,6 +382,36 @@ void func_08AE9CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, entry);
 }
 
+// func_08A03FFC(a0, key = a1, count = a2, items = a3): four floats start at 1.0; for each of the first `count` (up to four) pointers items[i], virtual slot 0x54 of that object (a0 = it) answers the float (a null pointer first reports through func_08A5BB7C(0x08CA8D38) and then reads through it anyway, as the original). func_08A03E58(sp, key) fills a pointer s0 at sp + 0 (null: func_08A5BB7C(0x08CA8D40)); the four floats go to the frame at sp + 0x10, -1 at sp + 0x20, func_089641C4(s0 + 0x20, sp + 0x10) copies them (skipped when the two addresses are equal), s0[0x10] = the word at sp + 0x20, func_08A5B9EC(sp) ends it. v0 = its answer.
+// Branches the routes do not take (checked against the asm by hand): a null item pointer (the func_08A5BB7C reports), a null frame pointer and the equal-address case of the copy.
+void func_08A03FFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x60);
+    const std::uint32_t key = ctx.gpr[5], count = ctx.gpr[6], items = ctx.gpr[7];
+    float values[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    for (std::uint32_t i = 0u; i < 4u; ++i) {
+        if (signed_of(count) < static_cast<std::int32_t>(i + 1u)) continue;
+        const std::uint32_t object = word(rt, items + 4u * i);
+        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8D38u});
+        values[i] = call_virtual_full(rt, ctx, object, 0x54u, {object}).f0;
+    }
+    ctx.gpr[5] = key;
+    (void)call_set(rt, ctx, 0x08A03E58u, {frame.at(0u), key});
+    std::uint32_t target = word(rt, frame.at(0u));
+    if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8D40u});
+    ctx.gpr[2] = 0xFFFFFFFFu;
+    target += 0x20u;
+    put_float(rt, frame.at(0x10u), values[0]);
+    put_float(rt, frame.at(0x14u), values[1]);
+    put_float(rt, frame.at(0x18u), values[2]);
+    put_float(rt, frame.at(0x1Cu), values[3]);
+    put(rt, frame.at(0x20u), 0xFFFFFFFFu);
+    if (target != frame.at(0x10u)) {  // beq s0, a1 at 0x08A04168 skips the call and the store both
+        (void)call_set(rt, ctx, 0x089641C4u, {target, frame.at(0x10u)});
+        put(rt, target + 0x10u, word(rt, frame.at(0x20u)));
+    }
+    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
 // Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of the frame).
 void func_08951304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -467,6 +497,60 @@ void func_088A0DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)t1;
     ctx.gpr[6] = text;
     tail_call(ctx, 0x08B3767Cu, {a3, t0, text, value, fifth});
+}
+
+// func_088D1BD0(object = a0, vector = a1, a2, source = a3, t0, f12 = step): vector[1] += 3.0f; r = func_088FBA1C(source, vector, sp + 0xC) (the frame words at +0xC / +0x10 start as 0 / -1); when r >= 0 object[0] and object[1] = r (0.0f when r is not above zero), g = func_088FAFD8(source), and when func_088FB100(source, 0, f12 = object[0], f13 = g) is above zero the four words +0x10 .. +0x1C are 1. With step != 0: n = trunc(step / func_088FB028(source)) + (step > 0) goes to the four words, otherwise nothing (step == 0 leaves them); with byte t0 == 1 the four words are zeroed. Then v = func_088FB1B4(source, f12 = object[0]) goes to object[0x30] and [0x2C], func_088D201C(a2) to [0x70] and the four words +0x184 .. +0x190 become 0x481907FF (v0).
+// Branches the routes do not take (checked against the asm by hand): step != 0 (the func_088FB028 division and the count) and mode == 1 (the four words zeroed); r < 0 (the object[0] block skipped).
+void func_088D1BD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x50);
+    const std::uint32_t object = ctx.gpr[4], vector = ctx.gpr[5], a2 = ctx.gpr[6], source = ctx.gpr[7];
+    const std::uint32_t mode = ctx.gpr[8] & 0xFFu;
+    const float step = ctx.fpr[12];
+    put_float(rt, vector + 4u, float_at(rt, vector + 4u) + std::bit_cast<float>(0x40400000u));
+    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
+    put(rt, frame.at(0xCu), 0u);
+    const float r = call_setf(rt, ctx, 0x088FBA1Cu, {source, vector, frame.at(0xCu)}, {}).f0;
+    if (0.0f <= r) {
+        const float clipped = (0.0f < r) ? r : 0.0f;
+        put_float(rt, object, clipped);
+        put_float(rt, object + 4u, clipped);
+        const float f20 = float_at(rt, object);
+        const float g = call_setf(rt, ctx, 0x088FAFD8u, {source}, {}).f0;
+        const float h = call_setf(rt, ctx, 0x088FB100u, {source, 0u}, {f20, g}).f0;
+        ctx.gpr[2] = 1u;
+        if (0.0f < h) {
+            put(rt, object + 0x1Cu, 1u);
+            put(rt, object + 0x10u, 1u);
+            put(rt, object + 0x14u, 1u);
+            put(rt, object + 0x18u, 1u);
+        }
+    }
+    ctx.gpr[2] = 1u;
+    if (!(step == 0.0f)) {
+        const float scale = call_setf(rt, ctx, 0x088FB028u, {source}, {}).f0;
+        const float quotient = step / scale;
+        std::uint32_t count = ctx.fpu_float_to_word(quotient, 1u);
+        ctx.gpr[2] = count;
+        if (0.0f < step) ++count;
+        put(rt, object + 0x10u, count);
+        put(rt, object + 0x1Cu, count);
+        put(rt, object + 0x18u, count);
+        put(rt, object + 0x14u, count);
+        ctx.gpr[2] = 1u;
+    }
+    if (mode == 1u) {
+        put(rt, object + 0x1Cu, 0u);
+        put(rt, object + 0x18u, 0u);
+        put(rt, object + 0x14u, 0u);
+        put(rt, object + 0x10u, 0u);
+    }
+    const GuestResult made = call_setf(rt, ctx, 0x088FB1B4u, {source}, {float_at(rt, object)});
+    put(rt, object + 0x30u, made.v0);
+    put(rt, object + 0x2Cu, made.v0);
+    const std::uint32_t third = call_set(rt, ctx, 0x088D201Cu, {a2});
+    put(rt, object + 0x70u, third);
+    for (std::uint32_t i = 0u; i < 4u; ++i) put(rt, object + 0x184u + 4u * i, 0x481907FFu);
+    ctx.gpr[2] = 0x481907FFu;
 }
 
 // func_0895F7C0(group = a0): n = group[8] entries, reached through func_0894CF40(group, i) (an entry is "present" when its word +8 is not zero), func_0894CFB8(group, i) (a block whose float at +0x67C is a weight) and func_0894CFF8(group, i). With n > 0 every present entry's weight is set to 0; when func_0894D040(group) answers non-zero (and n > 0) every present entry i is paired with the later present entries j: when func_08955774 answers zero for both blocks, their byte +0xC bit 4 agree and the distance sqrt((d0 * d0 + d1 * d1) + d2 * d2) of the float triples at +0x10 of their words +8 is at most 200.0f, func_0895F4EC(block, other) is called for each block whose word +8 has a signed byte +3 other than 4. Then every present entry's weight is clamped down to 1.0f. v0 is the last callee's.
@@ -834,9 +918,11 @@ HOT102(0x08C3EEE0u, func_08C3EEE0, Word);
 HOT102(0x08BDBB44u, func_08BDBB44, Word);
 HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
 HOT102(0x08AE9CD8u, func_08AE9CD8, Word);
+HOT102(0x08A03FFCu, func_08A03FFC, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
 HOT102(0x088A0DD4u, func_088A0DD4, Word);
+HOT102(0x088D1BD0u, func_088D1BD0, Word);
 HOT102(0x0895F7C0u, func_0895F7C0, Word);
 HOT102(0x08A77940u, func_08A77940, Word);
 HOT102(0x089101F0u, func_089101F0, Word);

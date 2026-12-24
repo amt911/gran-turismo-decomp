@@ -42,96 +42,6 @@ void func_088FBF4C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088FBE8Cu, {1u, 0xFFFFu});
 }
 
-// Replaces the object at self+0x10 (with its shared block at self+0x14): builds a record 0x08CC51A8 from (first, second),
-// shares it, calls the member described by the global pair 0x08C8A4E0 (stored at +0x2C == 0 -> direct call, else a 0x14-byte
-// node 0x08CC51D0 at p+0x34 with the static 0x08D76498 at +4), then releases the old block and the temporary references.
-void func_088FD0F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    u32 object = call(rt, ctx, 0x08B62344u, {0x548u});
-    call(rt, ctx, 0x088FCA30u, {object, first, second, 1u});
-    put(rt, object, 0x08CC51A8u);
-    put(rt, frame.at(0u), object);
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, block + 4u, 1u);
-    put(rt, block, 0x08CC51B8u);
-    put(rt, block + 8u, 1u);
-    put(rt, block + 0xCu, object);
-    put(rt, frame.at(4u), block);
-    call(rt, ctx, 0x08B8E380u, {frame.at(4u), object, object, 1u});
-    {
-        const u32 old_object = word(rt, self + 0x10u);
-        const u32 new_object = word(rt, frame.at(0u));
-        const u32 old_block = word(rt, self + 0x14u);
-        const u32 new_block = word(rt, frame.at(4u));
-        put(rt, frame.at(0u), old_object);
-        put(rt, self + 0x14u, new_block);
-        put(rt, self + 0x10u, new_object);
-        put(rt, frame.at(4u), old_block);
-        if (old_block != 0u) release_block(rt, ctx, old_block);
-    }
-    const u32 current = word(rt, self + 0x10u);
-    const u32 pair_low = word(rt, 0x08C8A4E0u);
-    const u32 pair_high = word(rt, 0x08C8A4E4u);
-    put(rt, frame.at(0xCu), pair_high);
-    put(rt, frame.at(8u), pair_low);
-    const GuestResult member = call_full(rt, ctx, 0x08BBC08Cu, {frame.at(8u), pair_high, pair_low, current});
-    const u32 shared = word(rt, self + 0x14u);
-    put(rt, frame.at(0x10u), member.v0);
-    put(rt, frame.at(0x14u), member.v1);
-    put(rt, frame.at(0x20u), member.v0);
-    put(rt, frame.at(0x24u), member.v1);
-    const u32 target = word(rt, self + 0x10u);
-    retain_block(rt, ctx, shared);
-    const u32 owner = word(rt, current + 4u);
-    const u32 adjust = word(rt, frame.at(0x14u));
-    const u32 function = word(rt, frame.at(0x10u));
-    retain_block(rt, ctx, shared);
-    call(rt, ctx, 0x08B34888u, {owner});
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        const u32 receiver = target + static_cast<u32>(signed_of(adjust) >> 1);
-        u32 target_function = function;
-        if ((adjust & 1u) != 0u) target_function = word(rt, word(rt, receiver) + function);
-        give(ctx, target_function);
-        call_pointer(rt, ctx, target_function, {receiver});
-    } else {
-        const u32 slot = owner + 0x34u;
-        retain_block(rt, ctx, shared);
-        const u32 node = call(rt, ctx, 0x08B62344u, {0x14u});
-        put(rt, node, 0x08CC51D0u);
-        put(rt, node + 4u, target);
-        put(rt, node + 8u, shared);
-        retain_block(rt, ctx, shared);
-        put(rt, node + 0x10u, adjust);
-        put(rt, node + 0xCu, function);
-        if (word(rt, slot) != node) {
-            const u32 previous = word(rt, slot + 4u);
-            if (previous != 0u) {
-                call_virtual(rt, ctx, previous, 0u, {previous});
-                put(rt, slot + 4u, 0u);
-                put(rt, slot, 0u);
-            }
-            put(rt, slot, node);
-            u32 statics = 0x08D76498u;
-            if (u8_at(rt, 0x08D761B8u) == 0u) {
-                if (call(rt, ctx, 0x08B6441Cu, {0x08D761B8u}) != 0u) {
-                    put(rt, statics, 0x08CC51E8u);
-                    call(rt, ctx, 0x08B64494u, {0x08D761B8u});
-                }
-            }
-            put(rt, slot + 4u, statics);
-        }
-        if (shared != 0u) release_block(rt, ctx, shared);
-    }
-    call(rt, ctx, 0x08B34B24u, {owner});
-    if (shared != 0u) {
-        release_block(rt, ctx, shared);
-        release_block(rt, ctx, shared);
-    }
-}
-
 // Reads a big-endian word from the table at global 0x08CE9EF8 indexed by the member at object+0x14.
 void func_088FD9AC(Runtime &rt, AllegrexContext &ctx) {
     const u32 index = word(rt, 0x08CE9EF8u);
@@ -209,7 +119,6 @@ void func_089005B0(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x088FBDC0u, gt::game::st_088FB274::func_088FBDC0, gt::ReturnKind::Word);
 GT_DECOMP(0x088FBF4Cu, gt::game::st_088FB274::func_088FBF4C, gt::ReturnKind::Word);
-GT_DECOMP(0x088FD0F0u, gt::game::st_088FB274::func_088FD0F0, gt::ReturnKind::Word);
 GT_DECOMP(0x088FD9ACu, gt::game::st_088FB274::func_088FD9AC, gt::ReturnKind::Word);
 GT_DECOMP(0x088FDC18u, gt::game::st_088FB274::func_088FDC18, gt::ReturnKind::Float);
 GT_DECOMP(0x088FDDD4u, gt::game::st_088FB274::func_088FDDD4, gt::ReturnKind::Word);

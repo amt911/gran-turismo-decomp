@@ -8,26 +8,6 @@ namespace st_08A74CF4 {
 
 using namespace gt::game::structured;
 
-// Looks up the object 0x08A62AB8 returns (asserted non-null), builds the smart-pointer output at `out` from
-// 0x08A64008(&temp, object, self + 0x14, a, b, c), then releases the temporaries. Arguments: self, out, a, b, c.
-void func_08A74CF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 a = argument(ctx, 2);
-    const u32 b = argument(ctx, 3);
-    const u32 c = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
-                                        {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
-    call(rt, ctx, 0x08A62AB8u, {frame.at(4u)});
-    const u32 object = word(rt, frame.at(4u));
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0C8Cu});
-    call(rt, ctx, 0x08A64008u, {frame.at(0u), object, self + 0x14u, a, b, c});
-    if (out != frame.at(0u)) call(rt, ctx, guest::holder_reset, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-}
-
 // Queries the object's virtual +0x78 method: nonzero returns the global at 0x08CDF7CC, otherwise the virtual +0x90
 // decides between the globals at 0x08CDF804 (zero) and 0x08CDF7C8 (nonzero). Argument: object.
 void func_08A76D00(Runtime &rt, AllegrexContext &ctx) {
@@ -136,7 +116,6 @@ void func_08A7B08C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A74CF4
 } // namespace gt::game
 
-GT_DECOMP(0x08A74CF4u, gt::game::st_08A74CF4::func_08A74CF4, gt::ReturnKind::Void);
 GT_DECOMP(0x08A76D00u, gt::game::st_08A74CF4::func_08A76D00, gt::ReturnKind::Word);
 GT_DECOMP(0x08A77C54u, gt::game::st_08A74CF4::func_08A77C54, gt::ReturnKind::Void);
 GT_DECOMP(0x08A7810Cu, gt::game::st_08A74CF4::func_08A7810C, gt::ReturnKind::Word);

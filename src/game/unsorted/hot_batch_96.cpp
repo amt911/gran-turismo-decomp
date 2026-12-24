@@ -1400,6 +1400,92 @@ void func_08A07E28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A07CE0u, {self, obj});
 }
 
+// func_08A17104(self, obj): lays out a rectangle. Six callees fill the frame: func_0896A35C(obj, sp + 4, sp + 8, 0, 0) and func_0896B7AC(obj, sp + 0xC, sp + 0x10) the float pairs {sp[4], sp[8]} and {sp[0xC], sp[0x10]}, func_08966B20(obj, sp + 0x14, sp + 0x18, sp + 0x1C, sp + 0x20) the integers i14, i18, i1C, i20, func_08967380(obj, sp + 0x24, sp + 0x28) the floats sp[0x24] and sp[0x28],
+// func_0896726C(obj, sp + 0, sp + 1) and func_089672C8(obj, sp + 2, sp + 3) the flag bytes b0..b3, and func_089670A0(obj) runs. With self floats s0..s3 = self[0], self[4], self[8], self[0xC]: ex = (s1 - s0) - ((float)i14 + sp[0xC] + (float)i18) and ey = (s3 - s2) - ((float)i1C + sp[0x10] + (float)i20) (both kept in callee-saved f20 / f21).
+// The x pair: b0 and b2 give f12 = s0 + (float)i14, f14 = (s1 - s0) - (float)(i14 + i18); b0 alone gives f12 = (s0 + ex * sp[0x24]) + (float)i14, f14 = sp[0xC]; without b0 and with 0 < ex: f12 = sp[4] raised to s0 + (float)i14 or, when it was not below it, lowered to (s1 - (float)i18) - sp[0xC] when that is below it; f14 = sp[0xC]; otherwise f12 = s0 + (float)i14, f14 = sp[0xC].
+// The y pair is the same with b1 / b3, s2 / s3, i1C / i20, ey, sp[0x28], sp[8] and sp[0x10] (f13 and f15). func_08A17014(self, obj) is then called with f12..f15 = x, y, w, h: the result is its v0.
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (b2 != 0u) {`; `if (position < floor_x) {`; `if (ceiling_x < position) position = ceiling_x;`; `if (b3 != 0u) {`; `if (position < floor_y) {`; `if (ceiling_y < position) position = ceiling_y;`
+void func_08A17104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], obj = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x50u);
+    (void)call_set(rt, ctx, 0x0896A35Cu, {obj, frame.at(4u), frame.at(8u), 0u, 0u});
+    (void)call_set(rt, ctx, 0x0896B7ACu, {obj, frame.at(0xCu), frame.at(0x10u)});
+    (void)call_set(rt, ctx, 0x08966B20u, {obj, frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u)});
+    const auto integer = [&](std::uint32_t offset) { return signed_of(word(rt, frame.at(offset))); };
+    const auto as_float = [](std::int32_t value) { return static_cast<float>(value); };
+    const std::int32_t i14 = integer(0x14u), i18 = integer(0x18u), i1c = integer(0x1Cu), i20 = integer(0x20u);
+    const float s0 = float_at(rt, self), s1 = float_at(rt, self + 4u), s2 = float_at(rt, self + 8u), s3 = float_at(rt, self + 0xCu);
+    const float ex = (s1 - s0) - ((as_float(i14) + float_at(rt, frame.at(0xCu))) + as_float(i18));
+    const float ey = (s3 - s2) - ((as_float(i1c) + float_at(rt, frame.at(0x10u))) + as_float(i20));
+    (void)call_set(rt, ctx, 0x08967380u, {obj, frame.at(0x24u), frame.at(0x28u)});
+    (void)call_set(rt, ctx, 0x0896726Cu, {obj, frame.at(0u), frame.at(1u)});
+    (void)call_set(rt, ctx, 0x089672C8u, {obj, frame.at(2u), frame.at(3u)});
+    (void)call_set(rt, ctx, 0x089670A0u, {obj});
+    const std::uint32_t b0 = byte_u(rt, frame.at(0u)), b1 = byte_u(rt, frame.at(1u)), b2 = byte_u(rt, frame.at(2u)), b3 = byte_u(rt, frame.at(3u));
+    float x, y, w, h;
+    // x and w (f12, f14)
+    if (b0 != 0u) {
+        if (b2 != 0u) {
+            const float lo = float_at(rt, self), hi = float_at(rt, self + 4u);
+            const std::int32_t total = signed_of(word(rt, frame.at(0x14u)) + word(rt, frame.at(0x18u)));
+            w = (hi - lo) - as_float(total);
+            x = lo + as_float(integer(0x14u));
+        } else {
+            const float step = psp_mul(ex, float_at(rt, frame.at(0x24u)));
+            x = (float_at(rt, self) + step) + as_float(integer(0x14u));
+            w = float_at(rt, frame.at(0xCu));
+        }
+    } else if (0.0f < ex) {
+        float position = float_at(rt, frame.at(4u));
+        const float floor_x = float_at(rt, self) + as_float(integer(0x14u));
+        w = float_at(rt, frame.at(0xCu));
+        if (position < floor_x) {
+            position = floor_x;
+        } else {
+            const float ceiling_x = (float_at(rt, self + 4u) - as_float(integer(0x18u))) - w;
+            if (ceiling_x < position) position = ceiling_x;
+        }
+        x = position;
+    } else {
+        x = float_at(rt, self) + as_float(integer(0x14u));
+        w = float_at(rt, frame.at(0xCu));
+    }
+    // y and h (f13, f15)
+    if (b1 != 0u) {
+        if (b3 != 0u) {
+            const float lo = float_at(rt, self + 8u), hi = float_at(rt, self + 0xCu);
+            const std::int32_t total = signed_of(word(rt, frame.at(0x1Cu)) + word(rt, frame.at(0x20u)));
+            h = (hi - lo) - as_float(total);
+            y = lo + as_float(integer(0x1Cu));
+        } else {
+            const float step = psp_mul(ey, float_at(rt, frame.at(0x28u)));
+            y = (float_at(rt, self + 8u) + step) + as_float(integer(0x1Cu));
+            h = float_at(rt, frame.at(0x10u));
+        }
+    } else if (0.0f < ey) {
+        float position = float_at(rt, frame.at(8u));
+        const float floor_y = float_at(rt, self + 8u) + as_float(integer(0x1Cu));
+        h = float_at(rt, frame.at(0x10u));
+        if (position < floor_y) {
+            position = floor_y;
+        } else {
+            const float ceiling_y = (float_at(rt, self + 0xCu) - as_float(integer(0x20u))) - h;
+            if (ceiling_y < position) position = ceiling_y;
+        }
+        y = position;
+    } else {
+        y = float_at(rt, self + 8u) + as_float(integer(0x1Cu));
+        h = float_at(rt, frame.at(0x10u));
+    }
+    ctx.fpr[12] = x;
+    ctx.fpr[13] = y;
+    ctx.fpr[14] = w;
+    ctx.fpr[15] = h;
+    ctx.gpr[4] = self;
+    ctx.gpr[5] = obj;
+    (void)call_keep(rt, ctx, 0x08A17014u, {self, obj}, {x, y, w, h});
+}
+
 // func_08A18494(self, obj): the sibling of func_08A17104 for an object whose layout sits in self[0] (a child). Six callees fill the frame like that function's: func_08A1804C(self, obj, sp + 4, sp + 8) and func_08A17CAC(self, obj, sp + 0xC, sp + 0x10) the float pairs, func_08A17CD8(self, obj, sp + 0x14, sp + 0x18, sp + 0x1C, sp + 0x20) the integers i14, i18, i1C, i20, func_08A17D24(self, obj, sp + 0x24, sp + 0x28) the floats sp[0x24] and sp[0x28],
 // func_08A17D50(self, obj, sp + 0, sp + 1) and func_08A17E90(self, obj, sp + 2, sp + 3) the flag bytes b0..b3. f21 = (float)(i1C + i20) + sp[0x10] and f20 = (float)(i14 + i18) + sp[0xC]; when the byte child[4] (child = self[0]) is non-zero f20 = child[0x10] (a float) and sp[0xC] = f20 - (float)(i14 + i18); with b0, f20 += self[4]. func_08A17B38(self, obj) == 2 gives sp[4] = (self[0xC] - f20) + (float)i14 and self[0xC] -= f20 + (float)(int)child2[8] (child2 = self[0] again), anything else sp[4] = self[8] + (float)i14 and self[8] += f20 + (float)(int)child2[8].
 // The x pair (f12 = sp[4], f14 = sp[0xC]): with b0 and b2 sp[0xC] = self[4] + sp[0xC]; with b0 alone sp[4] = self[4] * sp[0x24] + sp[4]. The y pair (f13 = sp[8], f15 = sp[0x10]): with b1, g = (self[0x14] - self[0x10]) - f21 and b3 gives sp[0x10] = g + sp[0x10], sp[8] = self[0x10] + (float)i1C, b1 alone sp[8] = (self[0x10] + (float)i1C) + g * sp[0x28]; without b1 and with 0 < (self[0x14] - self[0x10]) - f21 sp[8] is raised to self[0x10] + (float)i1C or, when it was not below it, lowered to (self[0x14] - (float)i20) - sp[0x10]
@@ -1741,6 +1827,7 @@ HOT96(0x089AA708u, func_089AA708, Word);
 HOT96(0x089AAD34u, func_089AAD34, Void);
 HOT96(0x089F6748u, func_089F6748, Word);
 HOT96(0x08A07E28u, func_08A07E28, Word);
+HOT96(0x08A17104u, func_08A17104, Word);
 HOT96(0x08A18494u, func_08A18494, Word);
 HOT96(0x08AD2B50u, func_08AD2B50, Void);
 HOT96(0x08AD6EBCu, func_08AD6EBC, Word);

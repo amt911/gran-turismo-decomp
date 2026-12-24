@@ -33,42 +33,6 @@ void func_08C01DFC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, first);
 }
 
-// Calls two member-function pointers of the entry (+0x14/+0x18, then +0x1C/+0x20) starting at the object *source, formats the
-// float the second returns into a temporary string (0x08B8C5AC) and assigns it to destination. The fifth argument goes through 0x08AA2A30.
-void func_08C054C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry = argument(ctx, 0), destination = argument(ctx, 1), source = argument(ctx, 2), key = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 converted = call(rt, ctx, 0x08AA2A30u, {key});
-    const u32 adjust = word(rt, entry + 0x18u);
-    const u32 base = word(rt, source);
-    const u32 member = word(rt, entry + 0x14u);
-    const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-    u32 function = member;
-    if ((adjust & 1u) != 0u) {
-        const u32 slot = word(rt, object) + member;
-        give(ctx, slot);
-        function = word(rt, slot);
-    }
-    const u32 owner = call(rt, ctx, function, {object, adjust, member, function});
-
-    const u32 next_adjust = word(rt, entry + 0x20u);
-    const u32 next_object = owner + static_cast<u32>(signed_of(next_adjust) >> 1);
-    u32 next_function;
-    if ((next_adjust & 1u) != 0u) {
-        const u32 offset = word(rt, entry + 0x1Cu);
-        next_function = word(rt, word(rt, next_object) + offset);
-    } else {
-        next_function = word(rt, entry + 0x1Cu);
-    }
-    give(ctx, next_function);
-    const float value = call_float(rt, ctx, next_function, {next_object, converted});
-
-    const u32 text = frame.at(0u);
-    call(rt, ctx, 0x08B8C5ACu, {text}, {value});
-    if (destination != text) call(rt, ctx, guest::holder_reset, {destination, word(rt, text)});
-    call(rt, ctx, guest::holder_destroy, {text});
-}
-
 // Calls 0x089641C4(element, extra) for each 16-byte element of [first, end).
 void func_08C06634(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = argument(ctx, 0), end = argument(ctx, 1), extra = argument(ctx, 2);
@@ -169,7 +133,6 @@ void func_08C1A62C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C01DFCu, gt::game::st_08C01DFC::func_08C01DFC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C054C4u, gt::game::st_08C01DFC::func_08C054C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C06634u, gt::game::st_08C01DFC::func_08C06634, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0C2C4u, gt::game::st_08C01DFC::func_08C0C2C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1222Cu, gt::game::st_08C01DFC::func_08C1222C, gt::ReturnKind::Word);

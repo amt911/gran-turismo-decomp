@@ -113,35 +113,6 @@ void func_088F8A20(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, updated);
 }
 
-// For each of the four entries whose bit in the mask at self + 0x2C is clear, calls virtual +0x44(i, k, a, b) on both
-// objects of the entry (two words at self + 8*i + 4), skipping null ones. a and b are t0 and t1.
-// v0 on return is the mask word address when the last entry was skipped, otherwise the last call's result or the last null object.
-void func_088F9190(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 a = argument(ctx, 4);
-    const u32 b = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x30u);
-    for (u32 i = 0u; i < 4u; ++i) {
-        const u32 mask_address = self + 0x2Cu + (i >> 5) * 4u;
-        const u32 mask = word(rt, mask_address);
-        if (((mask >> (i & 31u)) & 1u) != 0u) {
-            give(ctx, mask_address);
-            continue;
-        }
-        for (u32 k = 0u; k < 2u; ++k) {
-            const u32 object = word(rt, self + 8u * i + 4u + 4u * k);
-            if (object != 0u) {
-                const u32 table = word(rt, object);
-                const u32 method = word(rt, table + 0x44u);
-                give_pair(ctx, table, method);
-                call(rt, ctx, method, {object, i, k, a, b});
-            } else {
-                give(ctx, object);
-            }
-        }
-    }
-}
-
 // Wraps f12 into the range of the block at word(self + 0x1F8): value = index * block[+0x14] + f12, the index being a1
 // (at least 0, wrapped by the count from 0x08907AA0 when past it). Above block[+0x18] it drops by that many steps; then
 // below table[+4] (or if it was below it and not above the bound) it grows one step. Result in f0, table in v0.
@@ -181,5 +152,4 @@ GT_DECOMP(0x088EED18u, gt::game::st_088EED18::func_088EED18, gt::ReturnKind::Wor
 GT_DECOMP(0x088EEDD8u, gt::game::st_088EED18::func_088EEDD8, gt::ReturnKind::Word);
 GT_DECOMP(0x088F0F68u, gt::game::st_088EED18::func_088F0F68, gt::ReturnKind::Word);
 GT_DECOMP(0x088F8A20u, gt::game::st_088EED18::func_088F8A20, gt::ReturnKind::Word);
-GT_DECOMP(0x088F9190u, gt::game::st_088EED18::func_088F9190, gt::ReturnKind::Word);
 GT_DECOMP(0x08918FB0u, gt::game::st_088EED18::func_08918FB0, gt::ReturnKind::Float);

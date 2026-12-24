@@ -52,6 +52,7 @@ inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContex
 inline float fbits(std::uint32_t bits) { return std::bit_cast<float>(bits); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
+inline std::int16_t half_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -186,6 +187,82 @@ void func_08B8D96C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out, result);
 }
 
+// func_08BEE778(list, key): over the circular list whose head is `list` (links at node + 0): node[8] is the owner (0 calls func_08A5BB7C(D_08CA2F7C), the assertion); when func_08A76F20(owner, key) answers
+// non-zero the node is destroyed: func_08B5C094(node), func_08A5B9EC(node + 8) and func_08A5BC54(node, 0xC, 4) (a free of 12 bytes, alignment 4). v0 is the last call's.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null owner (the func_08A5BB7C(D_08CA2F7C) assertion call).
+void func_08BEE778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t head = ctx.gpr[4], key = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x20u);
+    std::uint32_t current = word(rt, head);
+    ctx.gpr[4] = current;
+    if (current == head) return;
+    for (;;) {
+        const std::uint32_t node = current;
+        const std::uint32_t owner = word(rt, node + 8u);
+        const std::uint32_t next = word(rt, node);
+        ctx.gpr[4] = 0x08CA2F7Cu;
+        if (owner == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA2F7Cu});
+        ctx.gpr[4] = owner;
+        ctx.gpr[5] = key;
+        if (call_keep(rt, ctx, 0x08A76F20u, {owner, key}) != 0u) {
+            ctx.gpr[4] = node;
+            (void)call_keep(rt, ctx, 0x08B5C094u, {node});
+            ctx.gpr[4] = node + 8u;
+            (void)call_keep(rt, ctx, 0x08A5B9ECu, {node + 8u});
+            ctx.gpr[4] = node;
+            ctx.gpr[5] = 0xCu;
+            ctx.gpr[6] = 4u;
+            (void)call_keep(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
+        }
+        current = next;
+        ctx.gpr[4] = next;
+        if (head == next) break;
+    }
+}
+
+// func_08C49140(first, last, comparator): a sort of the 16-bit values [first, last) with the comparator pair (comparator[0], comparator[1]) copied to the stack: func_08C49038(first, last, &copy) alone when the
+// range holds at most 16 values; otherwise the first 16 are sorted by func_08C49038(first, first + 0x20, &copy) and every following value is inserted with func_08C48FC4(&value, value, &copy) (the copy
+// rebuilt on the stack as {comparator[0], the second word reloaded from the first copy}).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a range over 16 values (the first-16 sort, the insertion loop and the `beq s0, s1` leave): every compared range was small, the long path was read from the asm only (the copy of the comparator rebuilt as {comparator[0], the second word reloaded after the first call}, the loop's delay slots: a0 = the old cursor, the cursor +2 before the call).
+void func_08C49140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t first = ctx.gpr[4], last = ctx.gpr[5], comparator = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x20u);
+    const bool small = signed_of(last - first) >> 1 < 0x11;
+    const std::uint32_t second_word = word(rt, comparator + 4u);
+    const std::uint32_t first_word = word(rt, comparator);
+    put(rt, frame.at(0xCu), second_word);
+    put(rt, frame.at(8u), first_word);
+    ctx.gpr[3] = second_word;
+    // v0 is the `slti` result (1 for a short range) when func_08C49038 is called: a callee that sets no v0 on its path hands it on, and the Driving
+    // Challenges route (a one-value range) compared v0 original 1, decompiled 2 until it was set here.
+    ctx.gpr[2] = small ? 1u : 0u;
+    if (small) {
+        ctx.gpr[5] = last;
+        ctx.gpr[6] = frame.at(8u);
+        (void)call_keep(rt, ctx, 0x08C49038u, {first, last, frame.at(8u)});
+        return;
+    }
+    std::uint32_t cursor = first + 0x20u;
+    ctx.gpr[5] = cursor;
+    ctx.gpr[6] = frame.at(8u);
+    (void)call_keep(rt, ctx, 0x08C49038u, {first, cursor, frame.at(8u)});
+    const std::uint32_t reloaded = word(rt, frame.at(0xCu));
+    ctx.gpr[2] = reloaded;  // `lw $v0, 0xC($sp)` before the `beq`
+    put(rt, frame.at(0u), first_word);
+    put(rt, frame.at(4u), reloaded);
+    if (cursor == last) return;
+    do {
+        const std::uint32_t at = cursor;
+        const std::uint32_t value = static_cast<std::uint32_t>(static_cast<std::int32_t>(half_at(rt, at)));
+        ctx.gpr[5] = value;
+        ctx.gpr[4] = at;
+        ctx.gpr[6] = frame.at(0u);
+        cursor += 2u;
+        (void)call_keep(rt, ctx, 0x08C48FC4u, {at, value, frame.at(0u)});
+        ctx.gpr[5] = cursor;
+    } while (last != cursor);
+}
+
 // func_08C31920(a0, this, source): func_08C31444(source) answers a pair (v0, v1) and func_08C318F8(this, a1, v0, v1) is the tail call.
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08C31920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -200,6 +277,29 @@ void func_08C31920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[7] = pair.v1;
     }
     tail_call(ctx, 0x08C318F8u, {self, ctx.gpr[5], pair.v0, pair.v1});
+}
+
+// func_08BF913C(tree, node): destroys a chain of 0x18-byte nodes: for each node, the subtree in node[0xC] first (recursively, func_08BF913C(tree, node[0xC])), then the node itself is freed by
+// func_08A5BC54(node, 0x18, 4) and the walk continues with node[8] (read before the free) until it is 0.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a chain of more than one node (`bnez s0`: the walk continues); every compared chain had one node.
+void func_08BF913C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t tree = ctx.gpr[4];
+    std::uint32_t node = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    if (node == 0u) return;
+    for (;;) {
+        ctx.gpr[5] = word(rt, node + 0xCu);
+        ctx.gpr[4] = tree;
+        (void)call_keep(rt, ctx, 0x08BF913Cu, {tree, ctx.gpr[5]});
+        const std::uint32_t next = word(rt, node + 8u);
+        ctx.gpr[4] = node;
+        ctx.gpr[5] = 0x18u;
+        ctx.gpr[6] = 4u;
+        (void)call_keep(rt, ctx, 0x08A5BC54u, {node, 0x18u, 4u});
+        const std::uint32_t follow = next;
+        node = next;
+        if (follow == 0u) break;
+    }
 }
 
 // func_08B93B20(length, capacity): allocates a string representation for `length` characters when the old capacity is `capacity`: a length over 0x3FFFFFFC calls func_08B5ADDC(D_08C9F670) (the error);
@@ -242,6 +342,35 @@ void func_08B93B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = call_keep(rt, ctx, 0x08B35DA0u, {request});
     }
     put(rt, ctx.gpr[2] + 4u, length);
+}
+
+// func_08BEEE28(list): destroys a circular list of 12-byte nodes whose [8] is the characters of a string representation: for every node the representation (characters - 0xC) that is not the shared empty
+// one (D_08D74FD0) gets func_08B60804(characters - 4, -1) (the reference count decrement); a result of 0 or less runs func_08B8542C(representation, &local); the node is freed by func_08A5BC54(node, 0xC, 4).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty list, a representation other than the shared empty one (the func_08B60804 decrement and, for an answer of 0 or less, func_08B8542C) and a list of more than one node; every compared node held the shared empty representation.
+void func_08BEEE28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t head = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x30u);
+    std::uint32_t node = word(rt, head);
+    if (node == head) return;
+    for (;;) {
+        const std::uint32_t characters = word(rt, node + 8u);
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        const std::uint32_t next = word(rt, node);
+        const std::uint32_t representation = characters - 0xCu;
+        ctx.gpr[4] = characters - 4u;
+        if (representation != 0x08D74FD0u) {
+            const std::uint32_t answer = call_keep(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu});
+            ctx.gpr[4] = representation;
+            ctx.gpr[5] = frame.at(0u);
+            if (!(signed_of(answer) > 0)) (void)call_keep(rt, ctx, 0x08B8542Cu, {representation, frame.at(0u)});
+        }
+        ctx.gpr[4] = node;
+        ctx.gpr[5] = 0xCu;
+        ctx.gpr[6] = 4u;
+        (void)call_keep(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
+        node = next;
+        if (next == head) break;
+    }
 }
 
 // func_08A34DA8(this): f12 = this's float at +0x24, f13 = 0.0, f14 = 1.0 and the tail call func_08A34D78(this).
@@ -300,7 +429,10 @@ HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
 HOT83(0x08B8D96Cu, func_08B8D96C, Word);
+HOT83(0x08BEE778u, func_08BEE778, Word);
+HOT83(0x08C49140u, func_08C49140, Word);
 HOT83(0x08C31920u, func_08C31920, Word);
 HOT83(0x08B93B20u, func_08B93B20, Word);
+HOT83(0x08BEEE28u, func_08BEEE28, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08B66524u, func_08B66524, Float);

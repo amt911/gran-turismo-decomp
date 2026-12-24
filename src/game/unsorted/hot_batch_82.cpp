@@ -232,6 +232,23 @@ void func_08B7B9AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = dest;
 }
 
+// func_08C217F4(this, object): the owner word [func_08A6158C(object)] must exist (none: func_08A5BB7C(D_08CB0284)); when its virtual slot 0xC answers non-zero the tail call
+// func_08A61DD4(object, this[2]) runs, otherwise v0 = 0.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an owner of 0 (func_08A5BB7C(D_08CB0284) first).
+void func_08C217F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], object = ctx.gpr[5];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const std::uint32_t table = call_keep(rt, ctx, 0x08A6158Cu, {object});
+        const std::uint32_t owner = word(rt, table);
+        ctx.gpr[4] = 0x08CB0284u;
+        if (owner == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
+        const std::uint32_t slot = word(rt, word(rt, owner) + 0x30u);
+        if (call_keep(rt, ctx, slot, {owner}) == 0u) return;
+    }
+    tail_call(ctx, 0x08A61DD4u, {object, word(rt, self + 8u)});
+}
+
 // func_08B8543C(wanted, old): the string representation allocator (basic_string::_Rep::_S_create): more than 0x3FFFFFFC characters throw (func_08B5ADDC(D_08C97B8C)); when old < wanted
 // the capacity grows to twice old if that is more; sizes of a page or more (0x1001 with the header) that grow beyond old are rounded up to a page boundary (capped at 0x3FFFFFFC, size 0x40000009).
 // func_08A5BC20(size + 0xD, 4) allocates and the capacity is stored at +4. v0 = the block.
@@ -352,6 +369,31 @@ void func_08B2432C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = total;
 }
 
+// func_08C20224(this, object): func_08A6159C(object, 2) answers s1 and func_08A76ABC(&a, s1) fills the frame holder a; its object (none: func_08A5BB7C(D_08CB0284)) runs virtual slot 0x30
+// with s1. func_08A76AA0(&b), func_08A7858C(&b, this + 8, 2, s1) and the object of a (again checked) virtual slot 0x31 with &b follow; func_08A61584(object, &b) and the destructors
+// func_08A5B9EC(&b) / func_08A5B9EC(&a) end it.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an owner of 0 in either of the two checks (func_08A5BB7C(D_08CB0284) first).
+void func_08C20224(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], object = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    const std::uint32_t first = frame.at(0u), second = frame.at(4u);
+    const std::uint32_t found = call_keep(rt, ctx, 0x08A6159Cu, {object, 2u});
+    (void)call_keep(rt, ctx, 0x08A76ABCu, {first, found});
+    std::uint32_t owner = word(rt, first);
+    ctx.gpr[4] = 0x08CB0284u;
+    if (owner == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
+    (void)call_keep(rt, ctx, word(rt, word(rt, owner) + 0xC0u), {owner, found});
+    (void)call_keep(rt, ctx, 0x08A76AA0u, {second});
+    (void)call_keep(rt, ctx, 0x08A7858Cu, {second, self + 8u, 2u, found});
+    owner = word(rt, first);
+    ctx.gpr[4] = 0x08CB0284u;
+    if (owner == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
+    (void)call_keep(rt, ctx, word(rt, word(rt, owner) + 0xC4u), {owner, second});
+    (void)call_keep(rt, ctx, 0x08A61584u, {object, second});
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {second});
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {first});
+}
+
 // Release of a temporary string (data at [string]; representation at data - 0xC): unless it is the shared empty one the count at data - 4 loses a reference
 // (func_08B60804) and a representation left with none is freed (func_08B8542C(rep, &frame)). The three functions below end with this same tail.
 inline void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t chars, std::uint32_t frame_address) {
@@ -460,6 +502,32 @@ void func_08C218D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (answer != 0u) (void)call_keep(rt, ctx, 0x08A7E99Cu, {owner, second, self + 0x14u, self + 0x18u});
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {second});
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {first});
+}
+
+// func_08BEDE74(list, key, extra): walks the circular list whose head node is `list` (empty: v0 = list). For each node s (its next pointer is read before the call) func_089FD6E0(key, s[2]) is
+// asked; when it answers non-zero a node of 0xC bytes is allocated (func_08A5BC20(0xC, 4)), its payload at +8 copy-constructed from s + 8 (func_089FDAC8), func_08B5C078(node, extra)
+// links it and func_08BEDE24(list, s) removes s. v0 = the head again.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null node address from the allocation (the payload copy func_089FDAC8 skipped).
+void func_08BEDE74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t list = ctx.gpr[4], key = ctx.gpr[5], extra = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x20u);
+    std::uint32_t next = word(rt, list);
+    ctx.gpr[2] = next;
+    if (next == list) return;
+    std::uint32_t node = next;
+    for (;;) {
+        next = word(rt, node);
+        ctx.gpr[4] = key;
+        if (call_keep(rt, ctx, 0x089FD6E0u, {key, word(rt, node + 8u)}) != 0u) {
+            const std::uint32_t created = call_keep(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
+            if (created + 8u != 0u) (void)call_keep(rt, ctx, 0x089FDAC8u, {created + 8u, node + 8u});
+            (void)call_keep(rt, ctx, 0x08B5C078u, {created, extra});
+            (void)call_keep(rt, ctx, 0x08BEDE24u, {list, node});
+        }
+        node = next;
+        ctx.gpr[2] = next;
+        if (list == next) return;
+    }
 }
 
 // func_08B89CD4(object): the vtable D_08CBE300 and three zero words: object[0] = vtable, [3] = 0, [1] = 0, [2] = 0 (that order). v0 = the vtable.
@@ -626,6 +694,28 @@ void func_08C34520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder});
 }
 
+// func_08C1DA0C(first, last): destroys the 8-byte entries [first, last) (nothing when they are equal: v0 stays): the holder at +4 (func_08A5B9EC) and the string at +0, released
+// unless it is the shared empty one (func_08B60804(data - 4, -1) <= 0 frees it with func_08B8542C(rep, &frame)).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty range (v0 stays), the shared empty string, and a release that frees the string (func_08B60804 answering 0 or less: func_08B8542C(rep, &frame)).
+void func_08C1DA0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    std::uint32_t entry = ctx.gpr[4];
+    const std::uint32_t last = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    if (entry == last) return;
+    do {
+        (void)call_keep(rt, ctx, 0x08A5B9ECu, {entry + 4u});
+        const std::uint32_t chars = word(rt, entry);
+        ctx.gpr[2] = chars;
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        entry += 8u;
+        const std::uint32_t rep = chars - 0xCu;
+        if (rep != kStringEmpty) {
+            const std::uint32_t count = call_keep(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu});
+            if (!(static_cast<std::int32_t>(count) > 0)) (void)call_keep(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
+        }
+    } while (last != entry);
+}
+
 // func_08BE6098(target, a1, a2, a3): a holder on the frame (func_08A69B3C), a 0x1C-byte object from func_08A5BC20(0x1C, 4) built by func_08A725A0(object, &holder) gets the vtable D_08CCD5D8,
 // object[5] = a2 and object[6] = a3; the holder is destroyed (func_08A69D68), the object goes into a smart pointer (func_08A5D414(&p, &object)), func_08A7C5C8(target, &p) takes it and
 // func_08A5B9EC(&p) ends.
@@ -644,6 +734,36 @@ void func_08BE6098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5D414u, {pointer, slot});
     (void)call_keep(rt, ctx, 0x08A7C5C8u, {target, pointer});
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {pointer});
+}
+
+// func_08C31FB4(a0, target, source): source[0] must be set (none: func_08A5BB7C(D_08CB30B8)); its virtual slot 0x36 answers n, func_08C31A00(target, n) runs, source[0] (checked again) slot 0x37 answers m
+// (called with a1 = 0), and target[1] (none: func_08A5BB7C(D_08CB30B0)) takes the tail call through its virtual slot 0x43 with (target[1], m, n).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the three null-object asserts (func_08A5BB7C with D_08CB30B8 for the source twice and D_08CB30B0 for the target).
+void func_08C31FB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t target = ctx.gpr[5], source = ctx.gpr[6];
+    std::uint32_t destination, method;
+    std::uint32_t second;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        std::uint32_t object = word(rt, source);
+        ctx.gpr[4] = 0x08CB30B8u;
+        if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
+        const std::uint32_t first = call_keep(rt, ctx, word(rt, word(rt, object) + 0xD8u), {object});
+        ctx.gpr[5] = first;
+        (void)call_keep(rt, ctx, 0x08C31A00u, {target, first});
+        object = word(rt, source);
+        ctx.gpr[4] = 0x08CB30B8u;
+        if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
+        second = call_keep(rt, ctx, word(rt, word(rt, object) + 0xDCu), {object, 0u});
+        destination = word(rt, target + 4u);
+        ctx.gpr[4] = 0x08CB30B0u;
+        if (destination == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
+        method = word(rt, word(rt, destination) + 0x10Cu);
+        ctx.gpr[6] = first;
+    }
+    ctx.gpr[2] = method;
+    ctx.gpr[25] = method;
+    tail_call(ctx, method, {destination, second, ctx.gpr[6]});
 }
 
 // func_08C1CFD0(map, key): insert_unique for the string-keyed tree (header map + 4, root map[2], leftmost map[3], key at node[4]). The key's characters ([[key]]) walk down from the root with
@@ -705,15 +825,18 @@ HOT82(0x08C21048u, func_08C21048, Word);
 HOT82(0x08B7B9ACu, func_08B7B9AC, Word);
 // Not registered (no compared case changed memory (the copies were already equal), so the gate cannot see its stores): HOT82(0x08BE834Cu, func_08BE834C, Word);
 // Not registered (setjmp stores ra, which inside a harness case is the case sentinel: the later longjmp would return to it and stop the run): HOT82(0x08B7B2E4u, func_08B7B2E4, Word);
+HOT82(0x08C217F4u, func_08C217F4, Word);
 HOT82(0x08B8543Cu, func_08B8543C, Word);
 HOT82(0x08B34CA0u, func_08B34CA0, Word);
 HOT82(0x08C297C8u, func_08C297C8, Word);
 HOT82(0x08B2432Cu, func_08B2432C, Word);
+HOT82(0x08C20224u, func_08C20224, Word);
 HOT82(0x08C1BE44u, func_08C1BE44, Word);
 HOT82(0x08C338D4u, func_08C338D4, Word);
 HOT82(0x08C33F44u, func_08C33F44, Word);
 HOT82(0x08C218D0u, func_08C218D0, Word);
 // Not registered (no compared case changed memory (the erased range was empty or moved onto itself), so the gate cannot see its stores): HOT82(0x08C15E8Cu, func_08C15E8C, Word);
+HOT82(0x08BEDE74u, func_08BEDE74, Word);
 HOT82(0x08B89CD4u, func_08B89CD4, Word);
 HOT82(0x089455E0u, func_089455E0, Word);
 HOT82(0x08C19CECu, func_08C19CEC, Word);
@@ -729,5 +852,7 @@ HOT82(0x08B882FCu, func_08B882FC, Word);
 HOT82(0x08C25CCCu, func_08C25CCC, Word);
 HOT82(0x08C40EBCu, func_08C40EBC, Word);
 HOT82(0x08C34520u, func_08C34520, Word);
+HOT82(0x08C1DA0Cu, func_08C1DA0C, Word);
 HOT82(0x08BE6098u, func_08BE6098, Word);
+HOT82(0x08C31FB4u, func_08C31FB4, Word);
 HOT82(0x08C1CFD0u, func_08C1CFD0, DoubleWord);

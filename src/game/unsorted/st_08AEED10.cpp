@@ -112,31 +112,6 @@ void func_08AEF874(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, state);
 }
 
-// (range): the [begin, end) pair at *range is halved to one element: twice the number of halvings goes to 0x08C3EEE0 and
-// 0x08C3E9B0 with (begin, end); an empty range returns immediately (v0 = 0).
-void func_08AF1124(Runtime &rt, AllegrexContext &ctx) {
-    const u32 range = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 begin = word(rt, range);
-    const u32 end = word(rt, range + 4u);
-    if (begin == end) {
-        give(ctx, 0u);
-        return;
-    }
-    s32 count = static_cast<s32>(end - begin) >> 3;
-    u32 halvings = 0u;
-    while (count != 1) {
-        count >>= 1;
-        ++halvings;
-    }
-    const u32 twice = halvings << 1u;
-    call(rt, ctx, 0x08C3EEE0u, {begin, end, twice});
-    {
-        GuestFrame tail_frame(ctx, 0x10u);
-        tail_call(ctx, 0x08C3E9B0u, {begin, end, twice});
-    }
-}
-
 // (this, shared, x, flag, flag2): copies the shared pointer at shared (retaining its block), passes the copy on the stack to
 // 0x08AF188C(this, &copy, x, 0, flag, flag2) and releases the copy afterwards.
 void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
@@ -160,5 +135,4 @@ void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08AEED10u, gt::game::st_08AEED10::func_08AEED10, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEF1D0u, gt::game::st_08AEED10::func_08AEF1D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEF874u, gt::game::st_08AEED10::func_08AEF874, gt::ReturnKind::Void);
-GT_DECOMP(0x08AF1124u, gt::game::st_08AEED10::func_08AF1124, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF1B78u, gt::game::st_08AEED10::func_08AF1B78, gt::ReturnKind::Void);

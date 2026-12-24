@@ -1519,6 +1519,49 @@ void func_088F0064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
+// func_08849B8C(target, a1, count, holder): a script property of the object func_08846E50(w), w the word of the value object
+// func_08847008 fills (func_08A5BB7C(0x08C9CBBC) when 0; destroyed after). With count > 0 and o = holder->+0
+// (func_08A5BB7C(0x08C9CB80) for a null object): when func_08A76F20(o, func_08A6BF34()) says o is of that kind,
+// func_088D5FA4(object, the string o's virtual slot 0xC fills; released after); otherwise func_088D5ED0(object, .., o's
+// slot 0x50 as 64 bits, 0). With count <= 0, func_08A5DEE8(temp, .., func_088D5E80(object) as 64 bits) builds a value
+// object that goes to target.
+void func_08849B8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t target = ctx.gpr[4];
+    const std::uint32_t holder = ctx.gpr[7];
+    const bool set = signed_of(ctx.gpr[6]) > 0;
+    GuestFrame frame(ctx, 0x40u);
+    const std::uint32_t source = frame.at(set ? 0xCu : 8u);
+    call_set(rt, ctx, 0x08847008u, {source});
+    const std::uint32_t value = word(rt, source);
+    if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
+    const std::uint32_t object = call_set(rt, ctx, 0x08846E50u, {value});
+    call_set(rt, ctx, kDestroy, {source});
+    if (!set) {
+        const std::uint32_t low = call_set(rt, ctx, 0x088D5E80u, {object});
+        const std::uint32_t temporary = frame.at(4u);
+        call_set(rt, ctx, 0x08A5DEE8u, {temporary, ctx.gpr[5], low, ctx.gpr[3]});
+        keep_temporary(rt, ctx, target, temporary);
+        return;
+    }
+    std::uint32_t argument = word(rt, holder);
+    if (argument == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
+    const std::uint32_t kind = call_set(rt, ctx, 0x08A6BF34u, {});
+    const bool text = call_set(rt, ctx, 0x08A76F20u, {argument, kind}) != 0u;
+    argument = word(rt, holder);
+    if (argument == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
+    if (text) {
+        const std::uint32_t string = frame.at(0x10u);
+        ctx.gpr[3] = word(rt, argument);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
+        call_set(rt, ctx, ctx.gpr[2], {string, argument});
+        call_set(rt, ctx, 0x088D5FA4u, {object, word(rt, string)});
+        release_string(rt, ctx, string, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+        return;
+    }
+    const std::uint32_t low = call_virtual_at(rt, ctx, argument, 0x50u, {argument});
+    call_set(rt, ctx, 0x088D5ED0u, {object, ctx.gpr[5], low, ctx.gpr[3], 0u});
+}
+
 // func_08B8A03C(vector, position, value): the libstdc++ vector::_M_insert_aux for 4-byte value objects (copied by
 // func_08A76ABC, assigned by func_08A5BAD8, destroyed by func_08A5B9EC): with room, the last element is copy-constructed one
 // past the end, the others move up by assignment (from the back) and *position = a frame copy of value; full, a block of
@@ -2511,6 +2554,7 @@ HOT112(0x0884085Cu, func_0884085C, Word);
 // HOT112(0x08ABEAECu, func_08ABEAEC, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT112(0x08AFF62Cu, func_08AFF62C, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT112(0x088F0064u, func_088F0064, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
+HOT112(0x08849B8Cu, func_08849B8C, Word);
 HOT112(0x08B8A03Cu, func_08B8A03C, Word);
 HOT112(0x08945F6Cu, func_08945F6C, Word);
 HOT112(0x08A7EB58u, func_08A7EB58, Word);

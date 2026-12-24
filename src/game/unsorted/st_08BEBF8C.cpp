@@ -27,49 +27,6 @@ void func_08BEDE24(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, first_word);
 }
 
-// Walks the circular list whose head is `head` (links at +0). A node whose owner (+8) answers isInstanceOf(owner, key) with
-// a non-zero value is destroyed: 0x08B5C094 on the node, holder_destroy on node + 8, and 0x08A5BC54 frees it. A null owner
-// first calls null_object_check with the class name 0x08CA2F7C. An empty list returns with v0 as it was.
-void func_08BEE778(Runtime &rt, AllegrexContext &ctx) {
-    const u32 head = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    u32 node = word(rt, head);
-    if (node == head) return;
-    do {
-        const u32 owner = word(rt, node + 8u);
-        const u32 next = word(rt, node);
-        if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F7Cu});
-        if (call(rt, ctx, guest::isInstanceOf, {owner, key}) != 0u) {
-            call(rt, ctx, 0x08B5C094u, {node});
-            call(rt, ctx, guest::holder_destroy, {node + 8u});
-            call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-        }
-        node = next;
-    } while (node != head);
-}
-
-// Destroys the circular list whose head is `head`. Each node's characters (+8) belong to the string representation
-// characters - 0xC; unless that is the shared empty one (0x08D74FD0) it is released by 0x08B60804 (with -1), and an answer of
-// 0 or less makes 0x08B8542C destroy it. Each node is then freed by 0x08A5BC54 (12 bytes, alignment 4). Returns the last call's v0.
-void func_08BEEE28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 head = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    u32 node = word(rt, head);
-    if (node == head) return;
-    do {
-        const u32 characters = word(rt, node + 8u);
-        const u32 next = word(rt, node);
-        const u32 representation = characters - 0xCu;
-        if (representation != 0x08D74FD0u) {
-            const u32 released = call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu});
-            if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {representation, frame.at(0u)});
-        }
-        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-        node = next;
-    } while (node != head);
-}
-
 // Builds the string `out` from `text` and `other`: out gets the header 0x08D74FD0 + 0xC, 0x08B864EC reserves text's length plus
 // other's representation length (the word before its data), 0x08BEED1C appends text and 0x08B89054 appends other. Returns out.
 void func_08BEEED0(Runtime &rt, AllegrexContext &ctx) {
@@ -219,8 +176,6 @@ void func_08BF15D4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BEDE24u, gt::game::st_08BEBF8C::func_08BEDE24, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEE778u, gt::game::st_08BEBF8C::func_08BEE778, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEEE28u, gt::game::st_08BEBF8C::func_08BEEE28, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEEED0u, gt::game::st_08BEBF8C::func_08BEEED0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEF6F4u, gt::game::st_08BEBF8C::func_08BEF6F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF0EF0u, gt::game::st_08BEBF8C::func_08BF0EF0, gt::ReturnKind::Word);

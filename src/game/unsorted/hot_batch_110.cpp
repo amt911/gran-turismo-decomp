@@ -351,6 +351,54 @@ inline std::uint32_t member_function(psprecomp::Runtime &rt, std::uint32_t &obje
     return function;
 }
 
+// func_08A69D84(result, a1, holder) -> result: o = holder->+0 (func_08A5BB7C(0x08CB044C) first when 0) fills a frame value
+// at +4 through its virtual slot 0x5C (frame, o); a 0x18-byte block from func_08A5BC20(0x18, 4) is constructed by
+// func_08A76ACC, gets the vtable 0x08CB6B88 and func_08A6972C(block + 0x14, &value); func_08A76AB4(temp, &block) wraps it
+// in a value object at +8 handed to func_08A76ABC(result, temp); then the temporary is destroyed and func_08A69D68 ends the
+// frame value.
+void func_08A69D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t result = ctx.gpr[4];
+    const std::uint32_t object = word(rt, ctx.gpr[6]);
+    GuestFrame frame(ctx, 0x30u);
+    const std::uint32_t value = frame.at(4u);
+    const std::uint32_t temporary = frame.at(8u);
+    ctx.gpr[4] = 0x08CB044Cu;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB044Cu});
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x5Cu);
+    call_set(rt, ctx, ctx.gpr[2], {value, object});
+    const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
+    call_set(rt, ctx, 0x08A76ACCu, {block});
+    put(rt, block, 0x08CB6B88u);
+    call_set(rt, ctx, 0x08A6972Cu, {block + 0x14u, value});
+    put(rt, frame.at(0u), block);
+    call_set(rt, ctx, 0x08A76AB4u, {temporary, frame.at(0u)});
+    call_set(rt, ctx, 0x08A76ABCu, {result, temporary});
+    call_set(rt, ctx, kDestroy, {temporary});
+    call_set(rt, ctx, 0x08A69D68u, {value});
+    ctx.gpr[2] = result;
+}
+
+// func_08BF1184(self, a1, objects, a3, holder): v = holder->+0's virtual slot 0xFC (func_08A5BB7C(0x08CA42E0) first when
+// that object is 0); p = the member function (self->+0x14, self->+0x18) called on objects->+0; then a tail jump to the
+// member function (self->+0x1C, self->+0x20) on p with v.
+void func_08BF1184(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t objects = ctx.gpr[6];
+    const std::uint32_t object = word(rt, ctx.gpr[8]);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[4] = 0x08CA42E0u;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA42E0u});
+    const std::uint32_t value = call_virtual_at(rt, ctx, object, 0xFCu, {object});
+    std::uint32_t first = word(rt, objects);
+    const std::uint32_t first_function = member_function(rt, first, word(rt, self + 0x14u), word(rt, self + 0x18u));
+    const std::uint32_t part = call_set(rt, ctx, first_function, {first, word(rt, self + 0x14u), word(rt, objects), first_function});
+    std::uint32_t second = part;
+    const std::uint32_t second_function = member_function(rt, second, word(rt, self + 0x1Cu), word(rt, self + 0x20u));
+    ctx.gpr[25] = second_function;
+    tail_call(ctx, second_function, {second, value});
+}
+
 // func_089547A0(self): for i = 0..3, e = func_08955300(self, i) gets e->+8 = +-(p->+0x30 x q->+(0x28 + 4(i/2))) (negated for
 // even i), then +(p->+0x24 x q->+(0x10 + 4(i/2))) for i < 2 or minus it for i >= 2, with p = self->+8 and q = self->+0xC.
 void func_089547A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -820,6 +868,8 @@ HOT110(0x089613A8u, func_089613A8, Word);
 HOT110(0x0888A878u, func_0888A878, Word);
 HOT110(0x088DD714u, func_088DD714, Word);
 HOT110(0x088F90CCu, func_088F90CC, Word);
+HOT110(0x08A69D84u, func_08A69D84, Word);
+HOT110(0x08BF1184u, func_08BF1184, Word);
 HOT110(0x089547A0u, func_089547A0, Word);
 // HOT110(0x08ACB3B4u, func_08ACB3B4, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08ACEF04u, func_08ACEF04, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

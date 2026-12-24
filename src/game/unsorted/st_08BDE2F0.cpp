@@ -45,44 +45,6 @@ void func_08BE96B0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0896A9C4u, {object, 0u, 0u, frame.at(0u), 0u}, {value});
 }
 
-// Calls two functions picked from the pairs at self +0x14/+0x18 and +0x1C/+0x20 (an odd member holds a table offset; the
-// second call gets the first answer), then builds a holder from the result, assigns it to `output` and releases it.
-void func_08BEB7BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    const u32 extra = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 member = word(rt, self + 0x18u);
-    const u32 object = word(rt, holder);
-    const u32 adjust = word(rt, self + 0x14u);
-    const u32 target = object + static_cast<u32>(signed_of(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
-    const u32 answer = call_pointer(rt, ctx, function, {target, adjust, object, extra});
-    const u32 second_member = word(rt, self + 0x20u);
-    const u32 second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
-    u32 second_function = 0u;
-    if ((second_member & 1u) != 0u) {
-        const u32 table = word(rt, second_target);
-        second_function = word(rt, table + word(rt, self + 0x1Cu));
-        give(ctx, second_target);
-    } else {
-        second_function = word(rt, self + 0x1Cu);
-        give(ctx, 0u);
-    }
-    const u32 result = call(rt, ctx, second_function, {second_target, second_member, answer});
-    call(rt, ctx, 0x08B88F44u, {frame.at(4u), result});
-    call(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
-    if (output != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 text = word(rt, frame.at(4u));
-    give(ctx, 0x08D74FD0u);
-    if (text - 0xCu != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-        if (signed_of(count) <= 0) call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
-    }
-}
-
 // Drops the record at `buffer` from the vector at `container` (0x30-byte records, end at +4): the later records move
 // down by one (the 0x2C bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns buffer.
 void func_08BECA44(Runtime &rt, AllegrexContext &ctx) {
@@ -139,6 +101,5 @@ void func_08BF4814(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BE96B0u, gt::game::st_08BDE2F0::func_08BE96B0, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEB7BCu, gt::game::st_08BDE2F0::func_08BEB7BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BECA44u, gt::game::st_08BDE2F0::func_08BECA44, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF4814u, gt::game::st_08BDE2F0::func_08BF4814, gt::ReturnKind::Word);

@@ -225,6 +225,22 @@ void func_08B2A7EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
+// *a1 = the string func_08A97A6C makes from (self's word +0x14 differs from virtual slot 0x4C of the object *a3)
+// (func_08A5BB7C reports 0x08CB00F8 when that object is null).
+void func_08A60168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t object = word(rt, ctx.gpr[7]);
+    const std::uint32_t out = ctx.gpr[5];
+    const std::uint32_t mine = word(rt, ctx.gpr[4] + 0x14u);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[4] = 0x08CB00F8u;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB00F8u});
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x4Cu);
+    const std::uint32_t theirs = call_set(rt, ctx, ctx.gpr[2], {object}).v0;
+    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), (mine ^ theirs) != 0u ? 1u : 0u});
+    assign_and_destroy(rt, ctx, out, frame.at(0u));
+}
+
 // Locals at +4 (built by func_08A9411C(it, a1)), +0xC (func_08AA9960(it, &+4)) and +8 (a string from func_08A76AAC with
 // self at +0); func_08AAB0B4(&+0xC, &+8), then the locals are torn down in reverse.
 void func_08A773B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -518,6 +534,7 @@ HOT135(0x08A93D24u, func_08A93D24, Word);
 HOT135(0x08A9411Cu, func_08A9411C, Word);
 HOT135(0x0881BC1Cu, func_0881BC1C, Word);
 HOT135(0x08B2A7ECu, func_08B2A7EC, Word);
+HOT135(0x08A60168u, func_08A60168, Word);
 HOT135(0x08A773B8u, func_08A773B8, Word);
 HOT135(0x08C325E0u, func_08C325E0, Word);
 HOT135(0x08C32350u, func_08C32350, Word);

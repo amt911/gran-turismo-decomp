@@ -72,20 +72,6 @@ void func_08C1D8C4(Runtime &rt, AllegrexContext &ctx) {
     getter_then_setter_r518(rt, ctx);
 }
 
-// Asks the object behind handle (a1) through its slot 0x30; a non-zero answer is the result. Otherwise 0x08A61DD4(handle,
-// self[2]) runs and a temporary holder is built, given to 0x08A61584(handle, &holder) and released.
-void func_08C21548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), handle = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, call(rt, ctx, 0x08A6158Cu, {handle}));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-    if (call_virtual(rt, ctx, object, 0x30u, {object}) != 0u) return;
-    call(rt, ctx, 0x08A61DD4u, {handle, word(rt, self + 8u)});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), 0u});
-    call(rt, ctx, 0x08A61584u, {handle, frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // Lower-bound search of key (a1) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
 // ordered by the predicate. Returns the node found, or the end node when there is none or key orders before it.
 void func_08C29370(Runtime &rt, AllegrexContext &ctx) {
@@ -141,6 +127,5 @@ void func_08C2CBC4(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C1530Cu, gt::game::st_08C1530C::func_08C1530C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1D8C4u, gt::game::st_08C1530C::func_08C1D8C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C21548u, gt::game::st_08C1530C::func_08C21548, gt::ReturnKind::Word);
 GT_DECOMP(0x08C29370u, gt::game::st_08C1530C::func_08C29370, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2CBC4u, gt::game::st_08C1530C::func_08C2CBC4, gt::ReturnKind::Word);

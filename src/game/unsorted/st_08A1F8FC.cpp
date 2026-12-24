@@ -80,16 +80,6 @@ void func_08A1F8FC(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// (result holder, target ref, count, slot): sets the property from the slot value (0x08AB879C), or returns it (0x08AB87A8) when count <= 0.
-void func_08A225B0(Runtime &rt, AllegrexContext &ctx) {
-    property_apply_r511(rt, ctx, 0x08AB879Cu, 0x08AB87A8u);
-}
-
-// (result holder, target ref, count, slot): sets the property from the slot value (0x08AB8840), or returns it (0x08AB884C) when count <= 0.
-void func_08A22C08(Runtime &rt, AllegrexContext &ctx) {
-    property_apply_r511(rt, ctx, 0x08AB8840u, 0x08AB884Cu);
-}
-
 // (-, -, count, objects): with count >= 4, passes the virtual +0x3C value of each of the first four objects to 0x08B0997C
 // with its index, on the receiver held at 0x08CF6648.
 void func_08A2E128(Runtime &rt, AllegrexContext &ctx) {
@@ -225,8 +215,6 @@ void func_08A5AB64(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A1F8FCu, gt::game::st_08A1F8FC::func_08A1F8FC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A225B0u, gt::game::st_08A1F8FC::func_08A225B0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A22C08u, gt::game::st_08A1F8FC::func_08A22C08, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E128u, gt::game::st_08A1F8FC::func_08A2E128, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3FE08u, gt::game::st_08A1F8FC::func_08A3FE08, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5AB64u, gt::game::st_08A1F8FC::func_08A5AB64, gt::ReturnKind::Word);

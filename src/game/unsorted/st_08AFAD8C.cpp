@@ -158,12 +158,6 @@ void func_08AFCFEC(Runtime &rt, AllegrexContext &ctx) {
 
 // (object, four blocks; f12..f17 = x, y, scale x/y, factor x/y): object[0] = not the identity; hands the blocks (or 0) to
 // 0x08AFCE94 for the four slots, then applies the offset and scales to them.
-void func_08AFD0EC(Runtime &rt, AllegrexContext &ctx) {
-    set_transform_623(rt, ctx);
-}
-
-// (object, four blocks; f12..f17 = x, y, scale x/y, factor x/y): object[0] = not the identity; hands the blocks (or 0) to
-// 0x08AFCE94 for the four slots, then applies the offset and scales to them.
 void func_08AFD2A4(Runtime &rt, AllegrexContext &ctx) {
     set_transform_623(rt, ctx);
 }
@@ -177,5 +171,4 @@ GT_DECOMP(0x08AFB8E4u, gt::game::st_08AFAD8C::func_08AFB8E4, gt::ReturnKind::Wor
 GT_DECOMP(0x08AFB9A4u, gt::game::st_08AFAD8C::func_08AFB9A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFCED4u, gt::game::st_08AFAD8C::func_08AFCED4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFCFECu, gt::game::st_08AFAD8C::func_08AFCFEC, gt::ReturnKind::Word);
-GT_DECOMP(0x08AFD0ECu, gt::game::st_08AFAD8C::func_08AFD0EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFD2A4u, gt::game::st_08AFAD8C::func_08AFD2A4, gt::ReturnKind::Word);

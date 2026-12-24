@@ -163,6 +163,40 @@ void func_08B54264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B54104u, {});
 }
 
+// func_08B58EE4: closes the graphics library's display list. func_08B59ED0(0x08D6DE70), then at the state block
+// (0x08D6CE00): +0x2D4 = +0x2D0; the GE commands FINISH (0x0F) and END (0x0C) are written at the write pointer, which moves
+// past them; +0x2D0 = the next entry of the list it points to ((+0x2D0)->+4), and when there is one, its +0xC
+// object gets the two words that point the GE at the new write pointer (0x10 with the high byte, 0x08 with the low 24
+// bits). When +0x64 is 0 it tail-calls the import at 0x08C7AAD8 (after vflush / sync, which a host does not need).
+void func_08B58EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    (void)call_set(rt, ctx, 0x08B59ED0u, {kGuBlock2});
+    const std::uint32_t state = kGuState;
+    ctx.gpr[6] = state;
+    const std::uint32_t list = word(rt, state + 0x5Cu);
+    put(rt, state + 0x2D4u, word(rt, state + 0x2D0u));
+    const std::uint32_t next = list + 8u;
+    put(rt, list, 0x0F000000u);
+    put(rt, list + 4u, 0x0C000000u);
+    ctx.gpr[4] = list;
+    ctx.gpr[5] = next;
+    ctx.gpr[3] = next >> 24;
+    ctx.gpr[8] = 0x10000000u | ((next >> 24) & 0xFFu) << 16;
+    ctx.gpr[7] = 0x08000000u | (next & 0x00FFFFFFu);
+    std::uint32_t entry = word(rt, word(rt, state + 0x2D0u) + 4u);
+    put(rt, state + 0x2D0u, entry);
+    if (entry != 0u) {
+        const std::uint32_t target = word(rt, entry + 0xCu);
+        put(rt, target + 4u, ctx.gpr[7]);
+        put(rt, target, ctx.gpr[8]);
+        entry = target;
+    }
+    ctx.gpr[2] = word(rt, state + 0x64u);
+    put(rt, state + 0x5Cu, next);
+    if (ctx.gpr[2] != 0u) return;
+    tail_call(ctx, 0x08C7AAD8u, {});
+}
+
 // func_08B4E648(m): m = the 4x4 identity, built in VFPU M000 (vmidt.q, left there) and stored column by column in the
 // original's order (C030, C000, C010, C020).
 void func_08B4E648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -604,6 +638,7 @@ HOT105(0x08B4BB00u, func_08B4BB00, Word);
 HOT105(0x08B4C0F8u, func_08B4C0F8, Word);
 HOT105(0x08B54288u, func_08B54288, Word);
 HOT105(0x08B54264u, func_08B54264, Word);
+HOT105(0x08B58EE4u, func_08B58EE4, Word);
 HOT105(0x08B4E648u, func_08B4E648, Word);
 HOT105(0x08B4E734u, func_08B4E734, Word);
 HOT105(0x08B4A774u, func_08B4A774, Word);

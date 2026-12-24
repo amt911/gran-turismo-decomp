@@ -777,6 +777,22 @@ void func_089B8E5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08A5B970u, {object});
 }
 
+// func_08A6FBD0(target): func_08A6C410 fills a value object at frame +0 (func_08A5BB7C(0x08CB0754) when its word is 0);
+// func_08A6FA6C(temp, word) builds a second one at +4 that goes to target; both are destroyed.
+void func_08A6FBD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t target = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t source = frame.at(0u);
+    const std::uint32_t temporary = frame.at(4u);
+    call_set(rt, ctx, 0x08A6C410u, {source});
+    const std::uint32_t value = word(rt, source);
+    ctx.gpr[4] = 0x08CB0754u;
+    if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0754u});
+    call_set(rt, ctx, 0x08A6FA6Cu, {temporary, value});
+    keep_temporary(rt, ctx, target, temporary);
+    call_set(rt, ctx, kDestroy, {source});
+}
+
 // func_08895FBC(self): nothing unless self's virtual slot 0x24 answers nonzero; then self->+0xA9 (byte) = 0 and, with
 // part = self + 0x70: a tail jump to func_08894E10(part) when self->+0xA8 is set, otherwise func_08894EC4(part) and a
 // tail jump to func_08894E8C(part, self->+0xAC).
@@ -790,6 +806,21 @@ void func_08895FBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (ctx.gpr[2] != 0u) return tail_call(ctx, 0x08894E10u, {part});
     call_set(rt, ctx, 0x08894EC4u, {part});
     tail_call(ctx, 0x08894E8Cu, {part, word(rt, self + 0xACu)});
+}
+
+// func_08A600E4(self, target, a2, holder): o = holder->+0 (func_08A5BB7C(0x08CB00F8) first when it is 0);
+// func_08A97A6C(temp, self->+0x14 == o's virtual slot 0x4C) builds a value object that goes to target.
+void func_08A600E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t object = word(rt, ctx.gpr[7]);
+    const std::uint32_t target = ctx.gpr[5];
+    const std::uint32_t expected = word(rt, ctx.gpr[4] + 0x14u);
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t temporary = frame.at(0u);
+    ctx.gpr[4] = 0x08CB00F8u;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB00F8u});
+    const std::uint32_t value = call_virtual_at(rt, ctx, object, 0x4Cu, {object});
+    call_set(rt, ctx, 0x08A97A6Cu, {temporary, expected == value ? 1u : 0u});
+    keep_temporary(rt, ctx, target, temporary);
 }
 
 // func_08894D88(self) -> a signed halfword from three reads of the bit reader at self + 0x28 (func_08B1C958(reader, bits)):
@@ -899,6 +930,23 @@ void func_088D6114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = same ? 1u : 0u;
 }
 
+// func_08A57E50(target): like func_08A6FBD0 with func_08A57854 (assert string 0x08CAF7EC) and the word of the object's
+// virtual slot 0x7C through func_08A85B1C.
+void func_08A57E50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t target = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t source = frame.at(0u);
+    const std::uint32_t temporary = frame.at(4u);
+    call_set(rt, ctx, 0x08A57854u, {source});
+    const std::uint32_t object = word(rt, source);
+    ctx.gpr[4] = 0x08CAF7ECu;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF7ECu});
+    const std::uint32_t value = call_virtual_at(rt, ctx, object, 0x7Cu, {object});
+    call_set(rt, ctx, 0x08A85B1Cu, {temporary, value});
+    keep_temporary(rt, ctx, target, temporary);
+    call_set(rt, ctx, kDestroy, {source});
+}
+
 // func_08C46854(out, list, it) -> out (a leaf): steps the iterator past it->+0xC: the list's count (+4) goes down; the
 // next index n is the signed halfword at it->+8->+6. With a node c = it->+0xC, c->+6 = n, and when n is -1 the list's
 // +2 becomes c's index (from list->+8->+0, 8-byte nodes); without one the list's +0 = n, and its +2 = n when n is -1.
@@ -923,6 +971,25 @@ void func_08C46854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out + 4u, link);
     put(rt, out + 8u, node);
     ctx.gpr[2] = out;
+}
+
+// func_08833B90(target): func_088297A8 fills a value object at frame +4 (func_08A5BB7C(0x08C9A2F8) when its word is 0);
+// r = func_088294D0(word); that object is destroyed; func_08A97A6C(temp, func_08862BF8(r)) builds a value object that
+// goes to target.
+void func_08833B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t target = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t temporary = frame.at(0u);
+    const std::uint32_t source = frame.at(4u);
+    call_set(rt, ctx, 0x088297A8u, {source});
+    const std::uint32_t value = word(rt, source);
+    ctx.gpr[4] = 0x08C9A2F8u;
+    if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
+    const std::uint32_t result = call_set(rt, ctx, 0x088294D0u, {value});
+    call_set(rt, ctx, kDestroy, {source});
+    const std::uint32_t flag = call_set(rt, ctx, 0x08862BF8u, {result});
+    call_set(rt, ctx, 0x08A97A6Cu, {temporary, flag});
+    keep_temporary(rt, ctx, target, temporary);
 }
 
 // func_08905500(self, a1, a2, a3) -> 0 when func_088FB728(self + 0x20, &a, &b, a2, a3) fails, otherwise
@@ -954,6 +1021,25 @@ void func_089EE408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     keep_temporary(rt, ctx, self + 0x240u, frame.at(4u));
     call_set(rt, ctx, 0x089E4C14u, {frame.at(0u), kSource});
     keep_temporary(rt, ctx, self + 0x244u, frame.at(0u));
+}
+
+// func_08842018(target): func_088418B4 fills a value object at frame +4 (func_08A5BB7C(0x08C9C584) when its word is 0);
+// r = func_0884177C(word); that object is destroyed; e = func_0888EB9C(r); func_08A85B1C(temp, swapped(e->+0xE0)) builds
+// a value object that goes to target.
+void func_08842018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t target = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t temporary = frame.at(0u);
+    const std::uint32_t source = frame.at(4u);
+    call_set(rt, ctx, 0x088418B4u, {source});
+    const std::uint32_t value = word(rt, source);
+    ctx.gpr[4] = 0x08C9C584u;
+    if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9C584u});
+    const std::uint32_t result = call_set(rt, ctx, 0x0884177Cu, {value});
+    call_set(rt, ctx, kDestroy, {source});
+    const std::uint32_t entry = call_set(rt, ctx, 0x0888EB9Cu, {result});
+    call_set(rt, ctx, 0x08A85B1Cu, {temporary, swapped(word(rt, entry + 0xE0u))});
+    keep_temporary(rt, ctx, target, temporary);
 }
 
 // func_088DB118(self, key) -> the index of key among the first func_088D9F80(self) signed halfwords at self->+0x140, or -1
@@ -1094,16 +1180,21 @@ HOT109(0x088FAB04u, func_088FAB04, Word);
 HOT109(0x088FE620u, func_088FE620, Word);
 HOT109(0x08994C00u, func_08994C00, Word);
 HOT109(0x089B8E5Cu, func_089B8E5C, Word);
+HOT109(0x08A6FBD0u, func_08A6FBD0, Word);
 HOT109(0x08895FBCu, func_08895FBC, Word);
+HOT109(0x08A600E4u, func_08A600E4, Word);
 HOT109(0x08894D88u, func_08894D88, Word);
 // HOT109(0x08ADD674u, func_08ADD674, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x08B02FD4u, func_08B02FD4, Word);
 HOT109(0x088FE528u, func_088FE528, Word);
 // HOT109(0x088D3D10u, func_088D3D10, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x088D6114u, func_088D6114, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
+HOT109(0x08A57E50u, func_08A57E50, Word);
 HOT109(0x08C46854u, func_08C46854, Word);
+HOT109(0x08833B90u, func_08833B90, Word);
 HOT109(0x08905500u, func_08905500, Word);
 HOT109(0x089EE408u, func_089EE408, Word);
+HOT109(0x08842018u, func_08842018, Word);
 HOT109(0x088DB118u, func_088DB118, Word);
 HOT109(0x08B0E284u, func_08B0E284, Word);
 HOT109(0x08BBBBF0u, func_08BBBBF0, Word);

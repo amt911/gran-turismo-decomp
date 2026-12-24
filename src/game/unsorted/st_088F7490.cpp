@@ -82,60 +82,6 @@ void func_088F9B68(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, sub_record);
 }
 
-// Destroys the object at word(self): releases each element of its two vectors (words +0x10/+0x14 and +4/+8), destroys the
-// ranges, moves them to the stack and clears them, then frees each old begin when non-null.
-void func_088F9F00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    u32 object = word(rt, self);
-    u32 element = word(rt, object + 0x10u);
-    if (element != word(rt, object + 0x14u)) {
-        do {
-            call(rt, ctx, 0x08B03A40u, {word(rt, object + 0x1Cu), word(rt, element)});
-            element += 4u;
-            object = word(rt, self);
-        } while (element != word(rt, object + 0x14u));
-    }
-    call(rt, ctx, 0x08BBB908u, {object + 0x10u, word(rt, object + 0x10u), word(rt, object + 0x14u)});
-    object = word(rt, self);
-    element = word(rt, object + 4u);
-    if (element != word(rt, object + 8u)) {
-        do {
-            call(rt, ctx, 0x08B03A04u, {word(rt, object + 0x1Cu), static_cast<u32>(s16_at(rt, element))});
-            element += 4u;
-            object = word(rt, self);
-        } while (element != word(rt, object + 8u));
-    }
-    call(rt, ctx, 0x08BBB6F8u, {object + 4u, word(rt, object + 4u), word(rt, object + 8u)});
-    object = word(rt, self);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x10u), word(rt, object + 0x10u));
-    put(rt, object + 0x10u, 0u);
-    put(rt, frame.at(0x14u), word(rt, object + 0x14u));
-    put(rt, object + 0x14u, 0u);
-    put(rt, frame.at(0x18u), word(rt, object + 0x18u));
-    put(rt, object + 0x18u, 0u);
-    call(rt, ctx, 0x08BBB838u, {word(rt, frame.at(0x10u)), word(rt, frame.at(0x14u)), frame.at(1u)});
-    const u32 first_begin = word(rt, frame.at(0x10u));
-    if (first_begin != 0u) call(rt, ctx, 0x08B35254u, {first_begin});
-    object = word(rt, self);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(4u), word(rt, object + 4u));
-    put(rt, object + 4u, 0u);
-    put(rt, frame.at(8u), word(rt, object + 8u));
-    put(rt, object + 8u, 0u);
-    put(rt, frame.at(0xCu), word(rt, object + 0xCu));
-    put(rt, object + 0xCu, 0u);
-    call(rt, ctx, 0x08BBBA34u, {word(rt, frame.at(4u)), word(rt, frame.at(8u)), frame.at(0u)});
-    const u32 second_begin = word(rt, frame.at(4u));
-    if (second_begin != 0u) call(rt, ctx, 0x08B35254u, {second_begin});
-}
-
 // Walks the polygon edge list built by 0x088FAD1C (self + 4) and tests the point against each edge; on a hit writes the
 // edge's plane to `out` and returns the id given in t0, else -1.
 void func_088FA8AC(Runtime &rt, AllegrexContext &ctx) {
@@ -333,7 +279,6 @@ void func_088FE5B4(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088F7490u, gt::game::st_088F7490::func_088F7490, gt::ReturnKind::Word);
 GT_DECOMP(0x088F74DCu, gt::game::st_088F7490::func_088F74DC, gt::ReturnKind::Word);
 GT_DECOMP(0x088F9B68u, gt::game::st_088F7490::func_088F9B68, gt::ReturnKind::Word);
-GT_DECOMP(0x088F9F00u, gt::game::st_088F7490::func_088F9F00, gt::ReturnKind::Word);
 GT_DECOMP(0x088FA8ACu, gt::game::st_088F7490::func_088FA8AC, gt::ReturnKind::Word);
 GT_DECOMP(0x088FB728u, gt::game::st_088F7490::func_088FB728, gt::ReturnKind::Word);
 GT_DECOMP(0x088FBE28u, gt::game::st_088F7490::func_088FBE28, gt::ReturnKind::Word);
