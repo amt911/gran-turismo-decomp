@@ -647,8 +647,72 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 // 0x08896FB0(record) + 0x80 and released; otherwise 0x08B85EB8(&second, 0x08896FB0(record) + 0x80, &marker) and
 // 0x08A6D2D4(&third, &second) build a value the destination takes (0x08A5BAD8), and both locals are released.
 
+// 0x08AAAB6C (a0 = this, a1 = a key): this's word +4 (0x08A5BB7C reporting 0x08CB30B0 when missing) is the holder;
+// 0x08B85EB8(&local, key, &marker) then 0x08C31D6C(this + 8, &local) answer a node: when it differs from this + 0xC, its
+// block (word +0x10) and the key's are compared through 0x08B36170 (the counts' difference, the call's non-zero answer
+// replacing it) and a negative difference makes a new node: 0x08B88F44(&other, &local), then
+// 0x08C335FC(this + 8, node, &other) (its +0x14 word cleared first) and the other's block released. Finally
+// 0x08A71B00(holder, word(word(node + 0x14) + 4)) runs and the local's block is released.
+void func_08AAAB6C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 key = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    ctx.gpr[17] = key;                       // s1
+    const u32 holder = word(rt, self + 4u);  // s6
+    ctx.gpr[22] = holder;
+    ctx.gpr[16] = self;                      // s0
+    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
+    const u32 local = frame.at(4u);  // s4
+    ctx.gpr[20] = local;
+    ctx.gpr[21] = self + 8u;         // s5
+    call(rt, ctx, 0x08B85EB8u, {local, key, frame.at(2u)});
+    const u32 found = call(rt, ctx, 0x08C31D6Cu, {self + 8u, local});
+    ctx.gpr[19] = found;  // s3
+    bool insert = true;
+    if (self + 0xCu != found) {
+        const u32 first_block = word(rt, local);  // a0: read in the branch's delay slot
+        ctx.gpr[18] = found;                      // s2
+        const u32 first_count = word(rt, first_block - 0xCu);
+        put(rt, frame.at(8u), first_count);
+        const u32 second_count = word(rt, word(rt, found + 0x10u) - 0xCu);
+        const bool second_smaller = second_count < first_count;
+        const u32 smaller_slot = second_smaller ? frame.at(0xCu) : frame.at(8u);
+        put(rt, frame.at(0xCu), second_count);
+        ctx.gpr[16] = first_count - second_count;  // s0
+        ctx.gpr[17] = second_count;                // s1
+        const u32 smaller = word(rt, smaller_slot);
+        const u32 second_block = word(rt, found + 0x10u);
+        ctx.gpr[2] = frame.at(8u);
+        ctx.gpr[3] = second_smaller ? 1u : 0u;
+        const u32 answer = call(rt, ctx, 0x08B36170u, {first_block, second_block, smaller});
+        if (answer != 0u) ctx.gpr[16] = answer;
+        if (static_cast<s32>(ctx.gpr[16]) >= 0) insert = false;
+    }
+    if (insert) {
+        const u32 other = frame.at(0x10u);  // s0
+        ctx.gpr[16] = other;
+        call(rt, ctx, 0x08B88F44u, {other, local});
+        put(rt, frame.at(0x14u), 0u);
+        const u32 node = call(rt, ctx, 0x08C335FCu, {self + 8u, found, other});
+        ctx.gpr[16] = node;
+        const u32 other_block = word(rt, frame.at(0x10u));
+        ctx.gpr[19] = 0x08D74FD0u;         // s3: the shared empty block
+        ctx.gpr[17] = other_block - 0xCu;  // s1
+        ctx.gpr[18] = node;                // s2: set in the branch's delay slot
+        release_counted(rt, ctx, other_block, frame.at(1u));
+    }
+    ctx.gpr[19] = 0x08D74FD0u;  // s3: the shared empty block, on both paths
+    ctx.gpr[2] = word(rt, ctx.gpr[18] + 0x14u);
+    call(rt, ctx, 0x08A71B00u, {holder, word(rt, ctx.gpr[2] + 4u)});
+    const u32 local_block = word(rt, frame.at(4u));
+    ctx.gpr[16] = local_block - 0xCu;  // s0
+    release_counted(rt, ctx, local_block, frame.at(0u));
+}
+
 } // namespace
 } // namespace new_batch_22_p36
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p36::name, gt::ReturnKind::kind)
+NEW22(0x08AAAB6Cu, func_08AAAB6C, Word);

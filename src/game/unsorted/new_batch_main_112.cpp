@@ -303,6 +303,70 @@ void func_08C3D12C(Runtime &rt, AllegrexContext &ctx) {
 // entry + 0x18, entry + 0xC, entry) and f12..f14 = floats at +0x34 / +0x24 / +0x2C; the next entry is the halfword at +0x52
 // (negative ends: v0 = 12 * it) of the list at +0x60 (list base + 84 * next). v0 on the other exits is the last value loaded.
 
+// 0x08C4FD6C (a0 = object, a1 = count, a2 = source, a3 = callback, t0 = bounds {+0 limit, +4 span}): a count not below the limit
+// loses the span; rounds = count - 1. Round k (index = rounds - k, wrapped = index + span; s0 = index when index < limit, else
+// wrapped): scale = 0x08B1EF70(source, a1) times (index + 1) as an unsigned-aware float, truncated (values from 2^31 up go through
+// the subtract / or 0x80000000 path), moved up by the span when not below the limit; callback(object, s0, target, callback).
+// v0 = (index < limit) after the last round; with no rounds v0 = count - span.
+void func_08C4FD6C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    u32 &s0 = ctx.gpr[16], &s1 = ctx.gpr[17], &s2 = ctx.gpr[18], &s3 = ctx.gpr[19], &s4 = ctx.gpr[20], &s5 = ctx.gpr[21],
+        &s6 = ctx.gpr[22], &s7 = ctx.gpr[23], &fp = ctx.gpr[30];
+    const u32 bounds = ctx.gpr[8];
+    s6 = word(rt, bounds + 4u);
+    s3 = word(rt, bounds);
+    ctx.gpr[2] = ctx.gpr[5] - s6;
+    ctx.gpr[3] = ctx.gpr[5] < s3 ? 1u : 0u;
+    if (ctx.gpr[3] == 0u) ctx.gpr[5] = ctx.gpr[2];
+    s5 = ctx.gpr[5] - 1u;
+    fp = ctx.gpr[6];
+    s7 = ctx.gpr[7];
+    put(rt, frame.at(0u), self);
+    if (s5 == 0u) return;
+    s2 = s5 + s6;
+    s1 = s5;
+    s4 = 0u;
+    do {
+        ctx.gpr[2] = s1 < s3 ? 1u : 0u;
+        ctx.gpr[4] = fp;
+        s0 = s1;
+        if (ctx.gpr[2] == 0u) s0 = s2;
+        const GuestResult scale_result = call_keep(rt, ctx, 0x08B1EF70u, {fp, ctx.gpr[5]}, {});
+        const u32 next = s1 + 1u;
+        ctx.gpr[2] = next;
+        ctx.fpr[1] = scale_result.f0;
+        s4 += 1u;
+        ctx.gpr[5] = s0;
+        ctx.gpr[4] = self;
+        s2 -= 1u;
+        s1 -= 1u;
+        float factor;
+        if (signed_of(next) >= 0) {
+            factor = static_cast<float>(signed_of(next));
+        } else {
+            const u32 halved = (next >> 1) | (next & 1u);
+            const float half = static_cast<float>(signed_of(halved));
+            factor = half + half;
+        }
+        const float product = psp_mul(scale_result.f0, factor);
+        u32 converted;
+        if (2147483648.0f <= product) {
+            converted = static_cast<u32>(trunc_w_s(product - 2147483648.0f)) | 0x80000000u;
+        } else {
+            converted = static_cast<u32>(trunc_w_s(product));
+        }
+        ctx.gpr[6] = converted;
+        ctx.gpr[3] = converted < s3 ? 1u : 0u;
+        ctx.gpr[2] = converted + s6;
+        if (ctx.gpr[3] == 0u) ctx.gpr[6] = ctx.gpr[2];
+        const GuestResult callback_result = call_keep(rt, ctx, s7, {self, s0, ctx.gpr[6], ctx.gpr[7]}, {});
+        ctx.gpr[5] = callback_result.a1;
+        ctx.gpr[2] = s1 < s3 ? 1u : 0u;
+    } while (s5 != s4);
+}
+
 // Copies 0x3C bytes (the original moves four words per round, then three): `from` to `to`.
 void copy_block_3C(Runtime &rt, u32 to, u32 from) {
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
@@ -714,3 +778,4 @@ NEW112(0x08B7E564u, func_08B7E564, Word);
 NEW112(0x08BE834Cu, func_08BE834C, Word);
 NEW112(0x08C1667Cu, func_08C1667C, Word);
 NEW112(0x08C3D12Cu, func_08C3D12C, Word);
+NEW112(0x08C4FD6Cu, func_08C4FD6C, Word);

@@ -134,39 +134,6 @@ void func_08ADC4E0(Runtime &rt, AllegrexContext &ctx) {
     finish();
 }
 
-// key = a0, out = a1, extra a2/a3/t0: under 0x08AEB808 / 0x08AEB82C, 0x08ADB39C fills a stack table of record pointers
-// (one per word at 0x08D40630, size rounded up to 16). 0x08ADC4E0(record[+8], key, a2, a3, t0) runs on each in order;
-// the first nonzero answer stores record[+8] through out (when not null) and returns 1; else 0.
-void func_08ADC764(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 extra_a = argument(ctx, 2);
-    const u32 extra_b = argument(ctx, 3);
-    const u32 extra_c = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x50u);
-    // The callee-saved registers and ra are visible in the live frame at every call.
-    const Saved saved(rt, ctx, frame,
-                      {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
-                       {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
-    put(rt, frame.at(0u), out);
-    call(rt, ctx, 0x08AEB808u);
-    // One pointer per entry of 0x08D40630, in a stack block below the frame that stays allocated to the end.
-    const u32 size = (word(rt, 0x08D40630u) * 4u + 0xFu) & ~0xFu;
-    GuestFrame block(ctx, size);
-    const u32 table = block.at(0u);
-    const s32 count = static_cast<s32>(call(rt, ctx, 0x08ADB39Cu, {table}));
-    call(rt, ctx, 0x08AEB82Cu);
-    for (s32 index = 0; index < count; ++index) {
-        const u32 record = word(rt, table + static_cast<u32>(index) * 4u);
-        if (call(rt, ctx, 0x08ADC4E0u, {word(rt, record + 8u), key, extra_a, extra_b, extra_c}) == 0u)
-            continue;
-        if (word(rt, frame.at(0u)) != 0u) put(rt, word(rt, frame.at(0u)), word(rt, record + 8u));
-        give(ctx, 1u);
-        return;
-    }
-    give(ctx, 0u);
-}
-
 // Forwards to 0x08B01D1C with eight register and four stack arguments; when group (a3) >= other group (t3) the two ends
 // are passed swapped, with the side flipped (unless it is 2) and a vector built from the fourth stack word.
 void func_08B01F0C(Runtime &rt, AllegrexContext &ctx) {
@@ -240,120 +207,9 @@ void func_08BF9F3C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, out);
 }
 
-// Walks the ring (object, count, source, visitor, bounds {limit, span}): positions at or past `limit` are moved up
-// by `span` for both the index and the value passed to visitor(object, position, target).
-void func_08C4FD6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 visitor = argument(ctx, 3);
-    const u32 bounds = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame,
-                      {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                       {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-    const u32 span = word(rt, bounds + 4u);
-    const u32 limit = word(rt, bounds);
-    const u32 linear_count = count < limit ? count : count - span;
-    const u32 rounds = linear_count - 1u;
-    put(rt, frame.at(0u), object);
-    if (rounds == 0u) {
-        give(ctx, count - span);  // v0 is the difference whichever count was chosen
-        return;
-    }
-    u32 index = rounds;
-    u32 wrapped_index = rounds + span;
-    for (u32 round = 0u; round != rounds; ++round) {
-        const u32 position = index < limit ? index : wrapped_index;
-        const float scale = call_float(rt, ctx, 0x08B1EF70u, {source});
-        const u32 chosen = scaled_to_unsigned_zr469(scale, index + 1u);
-        wrapped_index -= 1u;
-        index -= 1u;
-        // a chosen value at or past `limit` moves up by `span` too
-        const u32 target = chosen < limit ? chosen : chosen + span;
-        call(rt, ctx, visitor, {word(rt, frame.at(0u)), position, target});
-    }
-    give(ctx, index < limit ? 1u : 0u);  // the `sltu` in the delay slot of the last loop branch
-}
-
-// Reads a signed 16-bit value from the stream in argument 0 into the halfword at argument 1, through the virtual at +0xC of
-// the base's member at +0x84. Errors and out of range values go to the base's state bits. Returns the stream.
-void func_08C58450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
-    if (u8_at(rt, frame.at(0u)) == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    const u32 stream_table = word(rt, stream);
-    put(rt, frame.at(4u), 0u);
-    const u32 base_offset = word(rt, stream_table - 0xCu);
-    const u32 base = stream + base_offset;
-    const u32 parser = word(rt, base + 0x84u);
-    u32 errors = 0u;
-    if (parser == 0u) {
-        // No parser: 0x08B5A9FC raises; what follows is the catch handler, which sets the badbit.
-        give(ctx, base_offset);
-        call(rt, ctx, 0x08B5A9FCu, {0u});
-        call(rt, ctx, 0x08B62198u);
-        const u32 ios = stream + word(rt, word(rt, stream) - 0xCu);
-        const u32 bad = word(rt, ios + 0x14u) | 1u;
-        const bool rethrow = (word(rt, ios + 0x10u) & 1u) != 0u;
-        put(rt, ios + 0x14u, bad);
-        if (rethrow) {
-            call(rt, ctx, 0x08B6250Cu, {ios});
-            const u32 exception = argument(ctx, 0);  // a0 as 0x08B6250C leaves it
-            call(rt, ctx, 0x08B62260u, {exception});
-            call(rt, ctx, 0x08B75710u, {exception});
-            // Should the rethrow come back, the code runs on into the next function.
-            give(ctx, stream);
-            tail_call(ctx, 0x08C585C4u, {stream, destination});
-            return;
-        }
-        call(rt, ctx, 0x08B62260u, {ios});
-        errors = word(rt, frame.at(4u));
-    } else {
-        const u32 buffer = word(rt, base + 0x78u);
-        const u32 parser_table = word(rt, parser);
-        put(rt, frame.at(0x1Cu), buffer);
-        put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x14u), 0u);
-        const u32 method = word(rt, parser_table + 0xCu);
-        give(ctx, method);  // left in v0, returned untouched if the method does not write it
-        const GuestResult parsed = call_full(rt, ctx, method,
-                                             {parser, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u)});
-        errors = word(rt, frame.at(4u));
-        put(rt, frame.at(0xCu), parsed.v0);
-        put(rt, frame.at(0x10u), parsed.v1);
-        put(rt, frame.at(0x30u), parsed.v0);
-        put(rt, frame.at(0x34u), parsed.v1);
-        bool failed = (errors & 4u) != 0u;
-        if (!failed) {
-            const s32 value = s32_at(rt, frame.at(8u));
-            failed = value < -0x8000 || value > 0x7FFF;
-            if (!failed) put16(rt, destination, static_cast<u32>(value));
-        }
-        if (failed) {
-            errors |= 4u;
-            put(rt, frame.at(4u), errors);
-        }
-    }
-    if (errors != 0u) {
-        const u32 state_base = stream + word(rt, word(rt, stream) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {state_base, word(rt, state_base + 0x14u) | errors, errors});
-    }
-    give(ctx, stream);
-}
-
 } // namespace st_08ADC4E0
 } // namespace gt::game
 
 GT_DECOMP(0x08ADC4E0u, gt::game::st_08ADC4E0::func_08ADC4E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADC764u, gt::game::st_08ADC4E0::func_08ADC764, gt::ReturnKind::Word);
 GT_DECOMP(0x08B01F0Cu, gt::game::st_08ADC4E0::func_08B01F0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF9F3Cu, gt::game::st_08ADC4E0::func_08BF9F3C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C4FD6Cu, gt::game::st_08ADC4E0::func_08C4FD6C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C58450u, gt::game::st_08ADC4E0::func_08C58450, gt::ReturnKind::Word);
