@@ -77,8 +77,32 @@ constexpr u32 kBreakInstruction = 0x000001CDu;  // break 0, 7
 constexpr u32 kWaitSema = 0x08C7AA20u;    // import stub: sceKernelWaitSema(uid, count, timeout)
 constexpr u32 kSignalSema = 0x08C7AA08u;  // import stub: sceKernelSignalSema(uid, count)
 
+void func_08AEED10(Runtime &rt, AllegrexContext &ctx) {
+    const u32 argument[7] = {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10]};
+    GuestFrame frame(ctx, 0x30u);
+    (void)call_full(rt, ctx, kWaitSema, {word(rt, kGlobal + 0x4F4u), 1u, 0u});
+    (void)call_full(rt, ctx, kWaitSema, {word(rt, kGlobal + 0x4F8u), 1u, 0u});
+    const u32 entry = word(rt, kGlobal + 0x500u) + (word(rt, kGlobal + 0x508u) << 5);
+    for (unsigned i = 0u; i < 7u; ++i) put(rt, entry + 4u * i, argument[i]);
+    put(rt, entry + 0x1Cu, 0u);
+    const s32 next_index = static_cast<s32>(word(rt, kGlobal + 0x508u) + 1u);
+    const s32 length = static_cast<s32>(word(rt, kGlobal + 0x504u));
+    if (length == 0) {
+        rt.unsupported(kDivideByZeroBreak, kBreakInstruction, "break 0, 7: divide by zero");
+        return;
+    }
+    const u32 counter = word(rt, kGlobal + 0x510u) + 1u;
+    const u32 sema = word(rt, kGlobal + 0x4F8u);
+    put(rt, kGlobal + 0x510u, counter);
+    const u32 wrapped = (next_index == INT32_MIN && length == -1) ? 0u : static_cast<u32>(next_index % length);
+    put(rt, kGlobal + 0x508u, wrapped);
+    (void)call_full(rt, ctx, kSignalSema, {sema, 1u});
+    (void)call_full(rt, ctx, kSignalSema, {word(rt, kGlobal + 0x4F0u), 1u});
+}
+
 }  // namespace
 }  // namespace scripted_pilots
 }  // namespace gt::game
 
 GT_DECOMP(0x08B10EF0u, gt::game::scripted_pilots::func_08B10EF0, gt::ReturnKind::Word);
+GT_DECOMP(0x08AEED10u, gt::game::scripted_pilots::func_08AEED10, gt::ReturnKind::Word);

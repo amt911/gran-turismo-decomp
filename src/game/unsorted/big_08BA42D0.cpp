@@ -56,7 +56,7 @@ void func_08BA42D0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, first_record + 8u, 1u);
     put(rt, first_record + 0xCu, first_block);
     put(rt, frame.at(0xCu), first_record);
-    call(rt, ctx, 0x08B8E380u, {frame.at(0xCu), first_block, first_block});
+    call(rt, ctx, 0x08B8E380u, {frame.at(0xCu), first_block, first_block, 1u});
     const u32 control = word(rt, pair + 4u);
     put(rt, frame.at(0x14u), control);
     put(rt, frame.at(0x10u), word(rt, pair));

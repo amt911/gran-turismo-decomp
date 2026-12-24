@@ -8,32 +8,6 @@ namespace st_08AEED10 {
 
 using namespace gt::game::structured;
 
-// Appends one seven-word command to the ring buffer at kGlobal+0x500 (head +0x508, length +0x504), advancing head modulo
-// length and the counter +0x510, between the two semaphores +0x4F4 and +0x4F8. v0 = the second semaphore's signal result.
-void func_08AEED10(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kGlobal = 0x08D41AD0u;
-    const u32 words[7] = {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3),
-                          argument(ctx, 4), argument(ctx, 5), argument(ctx, 6)};
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08C7AA20u, {word(rt, kGlobal + 0x4F4u), 1u, 0u});
-    call(rt, ctx, 0x08C7AA20u, {word(rt, kGlobal + 0x4F8u), 1u, 0u});
-    const u32 entry = word(rt, kGlobal + 0x500u) + (word(rt, kGlobal + 0x508u) << 5);
-    for (unsigned i = 0u; i < 7u; ++i) put(rt, entry + 4u * i, words[i]);
-    put(rt, entry + 0x1Cu, 0u);
-    const s32 next = static_cast<s32>(word(rt, kGlobal + 0x508u) + 1u);
-    const s32 length = static_cast<s32>(word(rt, kGlobal + 0x504u));
-    if (length == 0) {
-        rt.unsupported(0x08AEEDC4u, 0x000701CDu, "break 0, 7: divide by zero");
-        return;
-    }
-    const u32 counter = word(rt, kGlobal + 0x510u) + 1u;
-    const u32 sema = word(rt, kGlobal + 0x4F8u);
-    put(rt, kGlobal + 0x510u, counter);
-    put(rt, kGlobal + 0x508u, static_cast<u32>(next % length));
-    call(rt, ctx, 0x08C7AA08u, {sema, 1u});
-    call(rt, ctx, 0x08C7AA08u, {word(rt, kGlobal + 0x4F0u), 1u});
-}
-
 // (this, count, value): 0x08AEEEF4(this, count, value), then the seven-argument command 0x08AEED10(this, 1, count, value, 0, 0, 0)
 // and 0x08AEEFD4(this, 1). v0 = the last call's result.
 void func_08AEEE50(Runtime &rt, AllegrexContext &ctx) {
@@ -176,7 +150,6 @@ void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AEED10
 } // namespace gt::game
 
-GT_DECOMP(0x08AEED10u, gt::game::st_08AEED10::func_08AEED10, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEEE50u, gt::game::st_08AEED10::func_08AEEE50, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEEEB8u, gt::game::st_08AEED10::func_08AEEEB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEF1D0u, gt::game::st_08AEED10::func_08AEF1D0, gt::ReturnKind::Word);

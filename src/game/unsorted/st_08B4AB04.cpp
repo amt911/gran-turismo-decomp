@@ -13,6 +13,7 @@ using namespace gt::game::structured;
 // rest and copies the 11 bytes of the table at 0x08CE0E18 to +0x38. v0 = table + 10.
 void func_08B60910(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const u32 self = argument(ctx, 0);
     u32 object = word(rt, self + 8u);
     if (object == 0u) {
@@ -61,6 +62,7 @@ void func_08B60910(Runtime &rt, AllegrexContext &ctx) {
 // Same as 08B60910 with the vtable 0x08CDBAC8 for the new object (0x44 bytes, fields zeroed); copies 11 table bytes to +0x38.
 void func_08B60C98(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const u32 self = argument(ctx, 0);
     u32 object = word(rt, self + 8u);
     if (object == 0u) {
