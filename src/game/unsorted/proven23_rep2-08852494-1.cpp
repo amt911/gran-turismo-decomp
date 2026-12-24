@@ -76,46 +76,6 @@ void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field, bool half)
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// 0x08852494 (a0 = text, a2 > 0 writes, a3 = holder of the object): the accessor of the family with the same call
-// sequence and frame, except that its a1 lives across one branch. The `beq` at 0x08852568 has `lw a1, 0x0($sp)` in its
-// delay slot, so the release 0x08A5B9EC receives the word at frame + 0 whether or not 0x08A5BAD8 ran. The jalr's target
-// is also loaded through v1, as `lw v1, 0(s0); lw v0, 0x3C(v1)` does.
-void func_08852494(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = frame.at(8u);
-        call(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 container = call(rt, ctx, 0x08854678u, {owner});
-        call(rt, ctx, 0x08A5B9ECu, {handle});
-        const u32 object = call(rt, ctx, 0x088A6608u, {container});
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 vtable = word(rt, subject);  // lw v1, 0(s0)
-        ctx.gpr[3] = vtable;
-        const u32 value = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {subject});
-        rt.memory().store8(object + 0x145u, static_cast<std::uint8_t>(value));  // delay slot of the j
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 container = call(rt, ctx, 0x08854678u, {owner});
-    call(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 object = call(rt, ctx, 0x088A65E8u, {container});
-    const u32 value = rt.memory().load8(object + 0x145u);  // lbu a1
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-    const u32 temporary = word(rt, frame.at(0u));
-    ctx.gpr[5] = temporary;  // the beq's delay slot: a1 holds the word at frame + 0 either way
-    if (text != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {text, temporary});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x088BC21C (a0 = object): a countdown kept at +0xA3 of the state the object points at in +0x24. While the object's
 // +0x2C is flagged odd, the count grows by one up to 180 when the squared distance between its (+0x14, +0x1C) and the
 // (+0x10, +0x14) of the object at self + 8 reaches 10000, and shrinks by one below that; the other paths borrow from
@@ -134,4 +94,3 @@ void func_08852494(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW191(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_191_p23::name, gt::ReturnKind::kind)
-NEW191(0x08852494u, func_08852494, Word);

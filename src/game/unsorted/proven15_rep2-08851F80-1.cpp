@@ -87,45 +87,6 @@ u32 call_through(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return result.v0;
 }
 
-// The byte attribute at +0x140 of the accessor family above, with every exit register as the asm leaves it.
-void func_08851F80(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = frame.at(8u);
-        call_through(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        if (owner == 0u) call_through(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 container = call_through(rt, ctx, 0x08854678u, {owner});
-        call_through(rt, ctx, 0x08A5B9ECu, {handle});
-        const u32 object = call_through(rt, ctx, 0x088A6608u, {container});
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) call_through(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 table = word(rt, subject);
-        const u32 method = word(rt, table + 0x3Cu);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = method;
-        const u32 value = call_through(rt, ctx, method, {subject});
-        rt.memory().store8(object + 0x140u, static_cast<std::uint8_t>(value));
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    call_through(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call_through(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 container = call_through(rt, ctx, 0x08854678u, {owner});
-    call_through(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 object = call_through(rt, ctx, 0x088A65E8u, {container});
-    const u32 value = rt.memory().load8(object + 0x140u);
-    const u32 buffer = frame.at(0u);
-    call_through(rt, ctx, 0x08A85B1Cu, {buffer, value});
-    const u32 temporary = word(rt, buffer);
-    ctx.gpr[5] = temporary;
-    if (text != buffer) call_through(rt, ctx, 0x08A5BAD8u, {text, temporary});
-    call_through(rt, ctx, 0x08A5B9ECu, {buffer});
-}
-
 // 0x088BC21C (a0 = object): a countdown kept at +0xA3 of the state the object points at in +0x24. While the object's
 // +0x2C is flagged odd, the count grows by one up to 180 when the squared distance between its (+0x14, +0x1C) and the
 // (+0x10, +0x14) of the object at self + 8 reaches 10000, and shrinks by one below that; the other paths borrow from
@@ -144,4 +105,3 @@ void func_08851F80(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW191(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_191_p15::name, gt::ReturnKind::kind)
-NEW191(0x08851F80u, func_08851F80, Word);

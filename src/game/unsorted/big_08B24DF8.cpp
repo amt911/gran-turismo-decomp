@@ -304,23 +304,7 @@ u32 build_table(Runtime &rt, AllegrexContext &ctx, u32 fp, u32 records) {
     }
 }
 
-// The frame also holds the saved s0-s7 and fp (0x140..0x160): a code length above 16 indexes past the 17 entries and
-// overwrites them, so the registers the original restores come back from the frame, not from the caller.
-void func_08B24DF8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x170u);
-    const u32 fp = frame.at(0u);
-    for (u32 i = 0u; i < 8u; ++i) put(rt, fp + 0x140u + 4u * i, ctx.gpr[16u + i]);
-    put(rt, fp + 0x160u, ctx.gpr[30]);
-    ctx.gpr[30] = fp;
-    GuestFrame records(ctx, (ctx.gpr[7] * 4u + 0x1Eu) & ~15u);  // 4 bytes per position (a3 = how many)
-    const u32 result = build_table(rt, ctx, fp, records.at(0u));
-    for (u32 i = 0u; i < 8u; ++i) ctx.gpr[16u + i] = word(rt, fp + 0x140u + 4u * i);
-    ctx.gpr[30] = word(rt, fp + 0x160u);
-    ctx.gpr[2] = result;
-}
-
 } // namespace
 } // namespace big_08B24DF8
 } // namespace gt::game
 
-GT_DECOMP(0x08B24DF8u, gt::game::big_08B24DF8::func_08B24DF8, gt::ReturnKind::Word);

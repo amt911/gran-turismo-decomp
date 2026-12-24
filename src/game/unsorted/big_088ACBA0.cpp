@@ -52,53 +52,7 @@ float mul_fs_first(float a, float b) {
     return a * b;
 }
 
-// 0x088ACBA0 (a0 = this, a1 = an argument of 0x08B4AD90, a2 = a vector, a3 = a vector + 8): 0x08B4AD90(&a, a2,
-// a3 + this's word +0x3D0 * 0x28 + 0x284) and 0x08B4AC30(&a, &a, this + 8) run, then 0x08B4AC0C(&b, &b, &a) and
-// 0x08B4AD90(&c, a1, this + this's word +0x3CC * 0x28 + 0x294) with 0x08B4ABCC(&c, &b) answering a float that takes this's
-// word +0x3CC element's +0x29C added; a value not above zero ends it, else 0x08B4A560(&d, (value * -0.5)) runs with
-// 0x08B4AC0C(a3 + 8, a3 + 8, &d) and 0x08B4AC30(this + 8, this + 8, &d).
-void func_088ACBA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 index = word(rt, self + 0x3D0u);
-    call(rt, ctx, 0x08B4AD90u, {frame.at(0x20u), third, fourth + index * 0x28u + 0x284u});
-    put_float(rt, frame.at(0u), float_at(rt, fourth + 8u));
-    put_float(rt, frame.at(4u), float_at(rt, fourth + 0xCu));
-    call(rt, ctx, 0x08B4AC30u, {frame.at(0u), frame.at(0u), self + 8u});
-    put_float(rt, frame.at(8u), float_at(rt, frame.at(0u)));
-    put_float(rt, frame.at(0xCu), float_at(rt, frame.at(4u)));
-    call(rt, ctx, 0x08B4AC0Cu, {frame.at(8u), frame.at(8u), frame.at(0x20u)});
-    const u32 other = word(rt, self + 0x3CCu);
-    put_float(rt, frame.at(0x14u), float_at(rt, frame.at(0xCu)));
-    put_float(rt, frame.at(0x10u), float_at(rt, frame.at(8u)));
-    call(rt, ctx, 0x08B4AD90u, {frame.at(0x18u), second, self + other * 0x28u + 0x294u});
-    const GuestResult measured = call_guest(rt, ctx, 0x08B4ABCCu, {frame.at(0x18u), frame.at(0x10u)}, {});
-    ctx.gpr[2] = measured.v0;
-    ctx.gpr[3] = measured.v1;
-    ctx.gpr[5] = measured.a1;
-    ctx.fpr[0] = measured.f0;
-    const u32 third_index = word(rt, self + 0x3CCu);
-    ctx.gpr[3] = third_index << 5;
-    ctx.gpr[2] = self + third_index * 0x28u;
-    const float total = measured.f0 + float_at(rt, self + third_index * 0x28u + 0x29Cu);
-    const float scale = mul_fs_first(-total, 0.5f);
-    ctx.fpr[0] = total;
-    ctx.fpr[1] = 0.0f;
-    ctx.fpr[2] = -total;
-    ctx.fpr[12] = scale;
-    if (total <= 0.0f) return;
-    put_float(rt, frame.at(0x28u), float_at(rt, frame.at(0x18u)));
-    put_float(rt, frame.at(0x2Cu), float_at(rt, frame.at(0x1Cu)));
-    call(rt, ctx, 0x08B4A560u, {frame.at(0x28u)}, {scale});
-    call(rt, ctx, 0x08B4AC0Cu, {fourth + 8u, fourth + 8u, frame.at(0x28u)});
-    call(rt, ctx, 0x08B4AC30u, {self + 8u, self + 8u, frame.at(0x28u)});
-}
-
 } // namespace
 } // namespace big_088ACBA0
 } // namespace gt::game
 
-GT_DECOMP(0x088ACBA0u, gt::game::big_088ACBA0::func_088ACBA0, gt::ReturnKind::Word);

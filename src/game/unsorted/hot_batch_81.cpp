@@ -769,33 +769,6 @@ void func_089ABF68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, kReleaseLocal, {frame.at(4u)});
 }
 
-// func_08B86674(this, size, fill): basic_string::resize(size, fill) of the 1-byte-character string. A size above 0x3FFFFFFC is the length error func_08B5ADDC(0x08C97C18). A size above
-// the length appends the difference (tail call func_08B86598(this, size - length, fill), v0 = 1); a smaller one erases the tail (tail call func_08B8634C(this, size, length - size, 0), v0 = 0);
-// the same size does nothing (v0 = 0). The fill is the sign-extended low byte of a2.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the length error (the callee does not return) and the out-of-range check of the erase
-// arm (func_08B5AEDC; it needs size > length inside the arm where size < length, which cannot happen).
-void func_08B86674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], size = ctx.gpr[5];
-    const std::uint32_t fill = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(ctx.gpr[6])));
-    std::uint32_t length;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        length = word(rt, word(rt, self) - 0xCu);
-        if (0x3FFFFFFCu < size) {
-            ctx.gpr[4] = 0x08C97C18u;
-            ctx.gpr[6] = length;
-            (void)call_keep(rt, ctx, 0x08B5ADDCu, {0x08C97C18u, size, length});
-        }
-    }
-    if (length < size) {
-        ctx.gpr[2] = 1u;
-        tail_call(ctx, 0x08B86598u, {self, size - length, fill});
-        return;
-    }
-    ctx.gpr[2] = 0u;
-    if (size < length) tail_call(ctx, 0x08B8634Cu, {self, size, length - size, 0u});
-}
-
 // func_08949E8C(this): o = this[2], p = this[3]; t = (float)(int) the float at o + 0x594; when func_08949A08(p) answers non-zero and |t - (float) the halfword at p + 0x23E| < 100, t += random * 60 - 10
 // (random = func_08B1ECFC with f12 = 1.0); the answer is the truncation of t. v0 = (int) t.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08949A08 answering non-zero (the halfword at +0x23E, the distance test and the random term). The compared cases all take the `beql` (answer 0) and answer trunc(t).
@@ -1619,7 +1592,6 @@ HOT81(0x088A9D3Cu, func_088A9D3C, Word);
 HOT81(0x08BAA56Cu, func_08BAA56C, DoubleWord);
 // Not registered (no compared case changed memory: the record's words were already zero, so the gate cannot see its moves): HOT81(0x08AF2D20u, func_08AF2D20, Word);
 HOT81(0x089ABF68u, func_089ABF68, Word);
-HOT81(0x08B86674u, func_08B86674, Word);
 HOT81(0x08949E8Cu, func_08949E8C, Word);
 HOT81(0x08B4F5E0u, func_08B4F5E0, Word);
 HOT81(0x08C52868u, func_08C52868, Word);

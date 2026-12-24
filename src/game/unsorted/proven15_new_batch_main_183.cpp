@@ -240,51 +240,8 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // -+0x1C; at a non-zero angle the outputs are 0x08B4A430(+0x04, +0x10) and 0x08B4A430(+0x18, +0x20); at zero,
 // 0x08B4A430(-+0x08, +0x00). Nothing writes v0.
 
-// 0x08C064C8 (a0 = self, a1 = the object, a2 = the extra argument): the two-table dispatch of a pointer-to-member
-// call. The word at self+0x18 is the this-adjustment: with its low bit clear the first callee is self->+0x14,
-// otherwise word(self->+0x14 + word(object + (adjustment >> 1))); it runs with a0 = object + (adjustment >> 1),
-// a1 = object, a2 = self->+0x14. Its answer is the second adjustment: with the low bit of self+0x28 set the tail
-// callee is word(self->+0x24 + word(answer + (adjustment >> 1))) and v0 / v1 keep the address sum / self->+0x24,
-// otherwise the tail callee is self->+0x24 with v0 = 0 and v1 = adjustment >> 1. The tail runs with
-// a0 = answer + (adjustment2 >> 1) and a1 = the extra argument.
-// Branches: the virtual form of each pointer (both are taken only for an object whose table entry has the low bit).
-void func_08C064C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 extra = ctx.gpr[6];
-    u32 target = 0u;
-    u32 receiver_next = 0u;
-    u32 v0 = 0u;
-    u32 v1 = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 adjustment = word(rt, self + 0x18u);
-        const u32 first = word(rt, self + 0x14u);
-        const u32 receiver = object + static_cast<u32>(signed_of(adjustment) >> 1);
-        const u32 callee = (adjustment & 1u) != 0u ? word(rt, word(rt, receiver) + first) : first;
-        const u32 answer = call_indirect(rt, ctx, callee, {receiver, object, first});
-        const u32 second = word(rt, self + 0x28u);
-        const u32 shift = static_cast<u32>(signed_of(second) >> 1);
-        receiver_next = answer + shift;
-        if ((second & 1u) != 0u) {
-            v1 = word(rt, self + 0x24u);
-            v0 = word(rt, receiver_next) + v1;
-            target = word(rt, v0);
-        } else {
-            target = word(rt, self + 0x24u);
-            v0 = 0u;
-            v1 = shift;
-        }
-    }
-    ctx.gpr[2] = v0;
-    ctx.gpr[3] = v1;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {receiver_next, extra});
-}
-
 }  // namespace
 }  // namespace new_batch_main_183_p15
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183_p15::name, gt::ReturnKind::kind)
-NEW183(0x08C064C8u, func_08C064C8, Word);

@@ -223,69 +223,6 @@ void func_08806FA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {pair});
     call_set(rt, ctx, 0x08A5B9ECu, {wrapped});
 }
-// 0x088E4C28 (a0 = the owner, a1 / t0 = the halfwords stored at +0 / +2, a2:a3 = the 64-bit key (low:high), t1 = 16 words of payload; t0 = -1 does nothing; ends with
-// the tail call 0x08B3457C(table + 0x1C8) after the table is changed): the owner's table at +0x128 holds a 0x50-byte record (halfword -1 = free; its key at +8 / +0xC) and
-// a second record at +0x178. The first record is replaced when it is free or when its key differs from the new one and the owner's byte +0x52A equals "the
-// stored key is smaller" (a smaller or equal stored key is replaced only in that ordering); after 0x08B344E0(table + 0x1C8) the second record is made the copy of the first
-// (with the flag bytes +0x528 / +0x529 = 1) when it is free or the ordering byte differs from "the second record's key is greater than the new one".
-void func_088E4C28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner_holder = ctx.gpr[4];
-    const u32 half = ctx.gpr[5];
-    const u32 low = ctx.gpr[6];
-    const u32 high = ctx.gpr[7];
-    const u32 mode = ctx.gpr[8];
-    const u32 payload = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x14u}, {20u, 0x10u}, {18u, 0x8u}});
-    if (mode == 0xFFFFFFFFu) return;
-    const u32 owner = word(rt, owner_holder);
-    const u32 first = owner + 0x128u;
-    const u32 second = owner + 0x178u;
-    // v0 as the original's `sltu` pair leaves it: a smaller high word, else whether the low word is smaller.
-    const auto stored_smaller = [&](u32 stored_low, u32 stored_high) {
-        ctx.gpr[2] = stored_high < high ? 1u : (stored_low < low ? 1u : 0u);
-        return stored_high < high || (stored_high == high && stored_low < low);
-    };
-    if (signed_half(rt, first) != 0xFFFFFFFFu) {
-        const u32 stored_low = word(rt, first + 8u);
-        const u32 stored_high = word(rt, first + 0xCu);
-        if (stored_low == low && stored_high == high) return;
-        const u32 ordering = load8(owner + 0x52Au);
-        if (ordering != (stored_smaller(stored_low, stored_high) ? 1u : 0u)) return;
-    }
-    store16(first, static_cast<std::uint16_t>(half));
-    store16(first + 2u, static_cast<std::uint16_t>(mode));
-    put(rt, first + 4u, 0u);
-    put(rt, first + 8u, low);
-    put(rt, first + 0xCu, high);
-    for (u32 i = 0; i < 16u; ++i) put(rt, first + 0x10u + 4u * i, word(rt, payload + 4u * i));
-    call_set(rt, ctx, 0x08B344E0u, {word(rt, owner_holder) + 0x1C8u});
-    u32 table = word(rt, owner_holder);
-    bool copy = true;
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (signed_half(rt, second) != 0xFFFFFFFFu) {
-        const u32 stored_low = word(rt, second + 8u);
-        const u32 stored_high = word(rt, second + 0xCu);
-        if (stored_low == low && stored_high == high) {
-            copy = false;
-        } else {
-            table = word(rt, owner_holder);
-            const u32 ordering = load8(table + 0x52Au);
-            ctx.gpr[2] = high < stored_high ? 1u : (low < stored_low ? 1u : 0u);
-            const bool greater = high < stored_high || (high == stored_high && low < stored_low);
-            if (ordering == (greater ? 1u : 0u)) copy = false;
-        }
-    }
-    if (copy) {
-        for (u32 i = 0; i < 20u; ++i) put(rt, second + 4u * i, word(rt, first + 4u * i));
-        store8(word(rt, owner_holder) + 0x528u, 1u);
-        store8(word(rt, owner_holder) + 0x529u, 1u);
-        ctx.gpr[2] = word(rt, owner_holder);
-        table = word(rt, owner_holder);
-    }
-    ctx.gpr[4] = table + 0x1C8u;
-    jump(ctx, 0x08B3457Cu);
-}
 // 0x08B9CC90 (a0 = the object, a1 = the string argument; v0 = 0 or the last virtual's result): 0x08B9BD68 gives the source (none: return) and 0x08B19154(list, source) fills a
 // list on the frame (+0x34, its count at +0x38). For each index the object's virtual +0xC is asked (object, a slot word on the frame, the word at +8 of the list's
 // element holder +0x40); an answer makes a string from the argument (0x08B9CC58, 0x08B196B8) and a second string through the holder's virtual +0xC and that object's virtual +0xC
@@ -677,7 +614,6 @@ void func_08A9A448(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT330(0x08B6065Cu, func_08B6065C, Word);  // no comparable synthetic case yet
 HOT330(0x08B797F0u, func_08B797F0, Word);
 HOT330(0x08806FA0u, func_08806FA0, Word);
-HOT330(0x088E4C28u, func_088E4C28, Word);
 HOT330(0x08B9CC90u, func_08B9CC90, Word);
 // HOT330(0x08C252FCu, func_08C252FC, Word);  // no comparable synthetic case yet
 HOT330(0x08C779C8u, func_08C779C8, Word);

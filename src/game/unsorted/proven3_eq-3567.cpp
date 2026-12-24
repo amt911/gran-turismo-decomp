@@ -72,49 +72,6 @@ void copy_result(Runtime &rt, AllegrexContext &ctx, u32 source, u32 result) {
     ctx.gpr[2] = result;
 }
 
-void func_08B0FC00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 pair = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[17] = result;
-    ctx.gpr[16] = frame.at(0x10u);
-    const u32 high = word(rt, pair + 4u);
-    const u32 low = word(rt, pair);
-    put(rt, frame.at(0xCu), high);
-    put(rt, frame.at(8u), low);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-    call(rt, ctx, 0x08B0F570u, {frame.at(0x10u), a1, frame.at(0u), flag});
-    copy_result(rt, ctx, frame.at(0x10u), result);
-}
-
-void func_08B0FCA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 pair = ctx.gpr[7];
-    const u32 flag = ctx.gpr[8] & 0xFFu;
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[17] = result;
-    ctx.gpr[16] = frame.at(0x10u);
-    const u32 high = word(rt, pair + 4u);
-    const u32 low = word(rt, pair);
-    put(rt, frame.at(0xCu), high);
-    put(rt, frame.at(8u), low);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-    call(rt, ctx, 0x08B0F4E0u, {frame.at(0x10u), a1, a2, frame.at(0u), flag});
-    copy_result(rt, ctx, frame.at(0x10u), result);
-}
-
 
 
 // A variadic printer into a 0x400-byte buffer: formats, then hands the text on with the volume scaled to an integer.
@@ -126,5 +83,3 @@ void func_08B0FCA4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3567_p3::name, gt::ReturnKind::kind)
-NEW3567(0x08B0FC00u, func_08B0FC00, Word);
-NEW3567(0x08B0FCA4u, func_08B0FCA4, Word);

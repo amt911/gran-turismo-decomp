@@ -135,33 +135,6 @@ inline void destroy_elements(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     (void)call_keep(rt, ctx, 0x08B61FC0u, {element - 4u});
 }
 
-// func_08898D30(this, buf, x): the four words of buf are set to 0xDEADBEEF; n = func_088F93EC(this); the object o = this[0x40] has its vtable slot 0x40 called with (o, n); v0 = func_08898874(x) + buf.
-// Branches: none that the compared cases skip (every branch took both ways).
-void func_08898D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], buffer = ctx.gpr[5], x = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[18] = x;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = buffer;
-    ctx.gpr[2] = 0xDEADBEEFu;
-    for (std::uint32_t i = 0u; i < 4u; ++i) put(rt, buffer + i * 4u, 0xDEADBEEFu);
-    ctx.gpr[3] = buffer + 0x10u;
-    ctx.gpr[5] = buffer + 0x10u;
-    const std::uint32_t count = call_keep(rt, ctx, 0x088F93ECu, {self});
-    const std::uint32_t object = word(rt, self + 0x40u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = count;
-    const std::uint32_t vtable = word(rt, object);
-    const std::uint32_t function = word(rt, vtable + 0x40u);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = function;
-    (void)call_keep(rt, ctx, function, {object, count});
-    ctx.gpr[4] = x;
-    const std::uint32_t result = call_keep(rt, ctx, 0x08898874u, {x});
-    ctx.gpr[2] = result + buffer;
-}
-
 // func_0881D450(out): a holder h at sp + 4 = func_0881BD98(sp + 4) (its object o = *h, null: func_08A5BB7C(D_08C98F48) first); r = func_0881B068(o); func_08A5B9EC(sp + 4); a record at sp + 8 = func_088A79AC(sp + 8, 0); with r[0x10] and r[0x14] not both -1 (the pair r[0x10]:r[0x14]):
 // func_088A58A4(sp + 8, -1, r[0x10], r[0x14]) and func_088A599C(sp + 8, r[0xC]); func_08857EE4(sp, sp + 8, 0); unless `out` is sp func_08A5BAD8(out, [sp]); func_08A5B9EC(sp) and func_088A7548(sp + 8). v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object (the assertion call skipped by `bnez s0` at 0x0881D484), a pair other than -1:-1 (the `bne v0, a1` at 0x0881D4C8 / `beql v1` at 0x0881D4D0 would run func_088A58A4 and func_088A599C, 0x0881D4D8-0x0881D4E8: read from the asm only) and `out` being sp (the copy skipped by `beq s3, sp`).
@@ -280,7 +253,6 @@ void func_08C4A4AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT87N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_87::name, gt::ReturnKind::kind)
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x08AC2BD8u, func_08AC2BD8, Word);
 // Not registered (no compared case changed memory): HOT87(0x08B8ECACu, func_08B8ECAC, Word);
-HOT87(0x08898D30u, func_08898D30, Word);
 // Not registered (its case swallows the compared calls of its decompiled descendants: the destructor chain of this[0xEC]; compared 4, equal 4): HOT87(0x0880D564u, func_0880D564, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x0883B600u, func_0883B600, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x089C1368u, func_089C1368, Word);

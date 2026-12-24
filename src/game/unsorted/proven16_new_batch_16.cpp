@@ -209,27 +209,6 @@ private:
 // through its first virtual (with *(object + 0x14)), both words cleared; 0x08A780B0(object) runs and
 // 0x08A5BC54(object, 0x1C, 4) finishes.
 
-// 0x08A41414 (a0 passed on, a1 / a3 = two values): 0x08A40E90(&local, a3) and 0x08A40CF8(&object, a1) prepare a pair,
-// an empty object is reported (0x08A5BB7C(0x08CADBCC)), 0x08A413B0(object, &local) runs and both locals are released.
-void func_08A41414(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 local = frame.at(4u);
-    const u32 slot = frame.at(0u);
-    ctx.gpr[17] = local;
-    ctx.gpr[16] = first;
-    call_set(rt, ctx, 0x08A40E90u, {local, second});
-    call_set(rt, ctx, 0x08A40CF8u, {slot, first});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADBCCu});
-    call_set(rt, ctx, 0x08A413B0u, {object, local});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {local});
-}
-
 // 0x08A56630 (a0 = out, a1 = holder, a2 = value): the helper at *(holder + 0x14) (reported when null through
 // 0x08A5BB7C(0x08CAF798)) answers through slot 0x140 with (out, helper, holder, value); v0 = out.
 
@@ -416,7 +395,6 @@ void func_08A41414(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p16::name, gt::ReturnKind::kind)
-NEW16(0x08A41414u, func_08A41414, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

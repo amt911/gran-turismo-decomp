@@ -355,8 +355,6 @@ void func_088E4EC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (handle != 0u) return tail_call(ctx, 0x08B099A4u, {handle, 3u});
     ctx.gpr[2] = 0x5Au;
 }
-// Sets bit a1 (mod 32) in the bitmap word at a0+0x2C + (a1 >> 5) * 4, but only for 0 <= a1 < 4.
-void func_088F8A20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = static_cast<std::int32_t>(G[5]) < 4 ? 1u : 0u; G[4] += 0x2Cu; if (static_cast<std::int32_t>(G[5]) < 0) return; G[2] = sra(G[5], 5u) << 2; G[3] = 1u; G[4] += G[2]; G[3] = 1u << (G[5] & 31u); if (G[6] == 0u) return; G[2] = word(rt, G[4]) | G[3]; put(rt, G[4], G[2]); }
 void func_0890599C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     release_member(rt, ctx, 0x0u, 0x08B59ADCu);
@@ -954,7 +952,6 @@ HOT179(0x088D1DCCu, func_088D1DCC, Word);
 HOT179(0x088DA6A8u, func_088DA6A8, Word);
 // HOT179(0x088DC1B8u, func_088DC1B8, Word);  // no comparable synthetic case yet
 HOT179(0x088E4EC0u, func_088E4EC0, Word);
-HOT179(0x088F8A20u, func_088F8A20, Word);
 HOT179(0x0890599Cu, func_0890599C, Word);
 HOT179(0x08906304u, func_08906304, Float);
 HOT179(0x08899634u, func_08899634, Float);

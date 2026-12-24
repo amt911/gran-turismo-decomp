@@ -299,27 +299,6 @@ void func_08A563E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // answers; unless it is this + 0x10, its word at +0x14 is the answer (0 otherwise), and the member is released
 // (0x08B3457C). v0 = that answer.
 
-// 0x088E0B78 and 0x088E0BE4 (a0 = this, a1 = a value, a2 passed on): when the words at +0x5D0 and +0x5D4 are not both set,
-// the member at +0x5E8 is locked and released (0x08B344E0, 0x08B3457C) and the value re-read; then the word at +0x5D4 takes
-// the value through 0x088F9E38 (0x088E0B78) or 0x088F9C80 (0x088E0BE4) as a tail call.
-void func_088E0BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 member = self + 0x5E8u;
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = member;
-    ctx.gpr[16] = self;
-    u32 target = word(rt, self + 0x5D4u);
-    if (word(rt, self + 0x5D0u) == 0u || target == 0u) {
-        call(rt, ctx, 0x08B344E0u, {member});
-        call(rt, ctx, 0x08B3457Cu, {member});
-        target = word(rt, self + 0x5D4u);
-    }
-    tail_call(ctx, 0x088F9C80u, {target, value, ctx.gpr[6]});
-}
-
 // 0x08AA5E24 (a0 = an object, a1 unused, a2 = a low word, a3 = a high word): eight bytes are built on the stack — byte i is
 // ((a3 << 1) << ((~8i) & 31)) | (a2 >> 8i), or a3 >> 8i when bit 0x20 of 8i is set (never for i < 8) — and handed to
 // 0x08AA5D2C(object, bytes, 8). v0 = that call's result.
@@ -358,5 +337,4 @@ NEW14(0x08C41934u, func_08C41934, Word);
 NEW14(0x08C41A04u, func_08C41A04, Word);
 NEW14(0x0880A048u, func_0880A048, Word);
 NEW14(0x0880BDC8u, func_0880BDC8, Word);
-NEW14(0x088E0BE4u, func_088E0BE4, Word);
 NEW14(0x08AA5E24u, func_08AA5E24, Word);

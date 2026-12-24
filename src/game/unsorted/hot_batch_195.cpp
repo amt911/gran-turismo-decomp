@@ -501,35 +501,6 @@ void func_088F2BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x198u, 0x1234u);
 }
 void func_089B0044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[4] = 0x08CF4ACCu; G[16] = G[5]; call_here(rt, ctx, 0x08B344E0u); G[4] = G[16]; if (G[16] != 0u) call_here(rt, ctx, 0x08A5BA08u); G[2] = word(rt, G[17] + 0x40u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u); G[4] = G[17]; put(rt, G[17] + 0x40u, G[16]); G[5] = G[16]; call_here(rt, ctx, 0x089AFE84u); G[4] = 0x08CF4ACCu; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B3457Cu); }
-void func_089C1E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flags = word(rt, self + 0x60u) & 0x200u;
-    u32 argument = 0u;
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {});
-        ctx.gpr[16] = self;
-        ctx.gpr[2] = flags;  // v0 still holds the masked word on the path that does nothing
-        if (flags != 0u) {
-            call_here(rt, ctx, 0x08A0F8C8u);
-            put(rt, self + 0x78u, ctx.gpr[2]);
-            ctx.gpr[3] = load8(self + 0xC8u);
-            ctx.gpr[4] = self;
-            if (ctx.gpr[3] != 0u) {
-                argument = self + 0x80u;
-                ctx.fpr[12] = 1.0f;
-            } else {
-                argument = self + 0x90u;
-                ctx.fpr[12] = float_at(rt, self + 0xA0u);
-            }
-            ctx.gpr[5] = argument;
-            tail = true;
-        }
-    }
-    if (tail) tail_call(ctx, 0x089C1A1Cu, {self, argument});
-}
-
 // A gauge refresh: when bit 9 of the word at self + 0x60 is set, 0x08A0F8C8 refreshes the object, its result is kept at
 // self + 0x78, and the tail call 0x089C1A1C runs with (self, self + 0x90) and f12 = 1.0 -- or, when the byte at self + 0xC8
 // is set, with (self, self + 0x80) and f12 = the float at self + 0xA0.
@@ -562,35 +533,6 @@ void func_08A93500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Lock self + 0x4C, hand (a1, a2) to the virtual at vtable + 0x28 of the object at self + 0x38 (asserted), and unlock with
 // the tail call 0x08B3457C(self + 0x4C).
 void func_08A9BED4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4] + 0x4Cu; G[16] = G[4]; G[4] = G[17]; G[19] = G[6]; G[18] = G[5]; call_here(rt, ctx, 0x08B344E0u); G[4] = 0x08CB2570u; G[16] = word(rt, G[16] + 0x38u); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; G[5] = G[18]; G[6] = G[19]; call_here(rt, ctx, 0x08A7CBA8u); G[4] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B3457Cu); }
-// Ask the virtual at vtable + 0x58 of the object at *a1 (asserted), have 0x08A8B098 collect it into a frame slot taking the
-// call's v0 / v1 as a2 / a3, pass the slot to 0x08A76ABC(self, slot), drop the slot and answer self.
-void func_08AA2244(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {});
-    ctx.gpr[17] = self;
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    if (object == 0u) {
-        ctx.gpr[4] = 0x08CB2B50u;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-    }
-    ctx.gpr[2] = word(rt, object);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = word(rt, ctx.gpr[2] + 0x58u);
-    call_here(rt, ctx, ctx.gpr[5]);
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[6] = ctx.gpr[2];
-    ctx.gpr[7] = ctx.gpr[3];
-    call_here(rt, ctx, 0x08A8B098u);
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = frame.at(0u);
-    call_here(rt, ctx, 0x08A76ABCu);
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[2] = self;
-}
 // Stores a2 at *a1, then 0x08AC287C(a0, a1) answers a kind: 1 calls 0x08AC28B8(a0), 2 calls 0x08AC28D0(a0) with a1 = 0.
 // The callee's answer goes to *a1; v0 = a1 = 1 after either call, 0 for any other kind.
 // Sets the object up once. While byte +4 is clear: byte +5 is cleared, a record (vtable 0x08AC3DD4, self) is built in the frame
@@ -767,8 +709,6 @@ HOT195(0x088F2BE8u, func_088F2BE8, Word);
 // HOT195(0x08A8B108u, func_08A8B108, Word);  // no comparable synthetic case yet
 // HOT195(0x08A93500u, func_08A93500, Word);  // no comparable synthetic case yet
 // HOT195(0x08A9BED4u, func_08A9BED4, Word);  // no comparable synthetic case yet
-HOT195(0x089C1E34u, func_089C1E34, Word);
-HOT195(0x08AA2244u, func_08AA2244, Word);
 // HOT195(0x08AC7F94u, func_08AC7F94, Word);  // no comparable synthetic case yet
 // HOT195(0x08B1297Cu, func_08B1297C, Word);  // no comparable synthetic case yet
 HOT195(0x08B18CECu, func_08B18CEC, Word);

@@ -414,42 +414,6 @@ void func_08C2E994(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x088A61A4 (a0 = a holder): when *a0's +0x4CC byte is clear, a 0x1CB0-byte block is allocated and cleared, stored at
-// +0x4C8, filled through 0x0892E51C (*a0 + (signed byte at +8) * 384 + 0x38), 0x08944100 (+0x690) and 0x08951304
-// (+0x1B30, +0x1C30), then +0x1CAC is the float 0x08948D04 gives for (+0x690, +0x1B30). v0 is the flag byte when set.
-void func_088A61A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = word(rt, self);
-    const u32 flag = byte_u(rt, owner + 0x4CCu);
-    ctx.gpr[2] = flag;
-    if (flag != 0u) return;
-    // The callees spill s0-s3 where later stale reads find them: keep the original's values.
-    const u32 s0 = ctx.gpr[16], s1 = ctx.gpr[17], s2 = ctx.gpr[18], s3 = ctx.gpr[19];
-    ctx.gpr[19] = self;
-    ctx.gpr[17] = owner;
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x1CB0u});
-    ctx.gpr[16] = object;
-    call(rt, ctx, 0x08B36018u, {object, 0u, 0x1CB0u});
-    put(rt, owner + 0x4C8u, object);
-    const u32 base = word(rt, self);
-    const u32 block = word(rt, base + 0x4C8u);  // read again: the clear may have reached the holder
-    const s32 count = signed_byte(rt, base + 8u);
-    call(rt, ctx, 0x0892E51Cu, {base + static_cast<u32>(count) * 384u + 0x38u, block});
-    ctx.gpr[16] = block;
-    const u32 middle = block + 0x690u;
-    ctx.gpr[18] = middle;
-    call(rt, ctx, 0x08944100u, {middle, block, word(rt, self) + 0xCu, 0xFFFFFFFFu});
-    const u32 last = block + 0x1B30u;
-    ctx.gpr[17] = last;
-    call(rt, ctx, 0x08951304u, {block, block + 0x1C30u, last, word(rt, self) + 0xCu});
-    put_float(rt, block + 0x1CACu, call_full(rt, ctx, 0x08948D04u, {middle, last}).f0);
-    ctx.gpr[16] = s0;
-    ctx.gpr[17] = s1;
-    ctx.gpr[18] = s2;
-    ctx.gpr[19] = s3;
-}
-
 // 0x08AE11A0 / 0x08AE1338 / 0x08AE160C / 0x08AE1794 (a0 = the key, f12 = value, f13 = the second float): enter
 // (0x08AEB808 with a0 = the key), a scratch of 4 * word(0x08D4069C) bytes that `collect` fills, leave (0x08AEB82C),
 // then the value clamped to [low, high] and scaled, truncated to an integer, goes to 0x08AE0F64(scratch, the collected
@@ -551,80 +515,6 @@ void func_08B1C590(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B28BE0u, {frame.at(0u)});
     ctx.gpr[2] = low;
     ctx.gpr[3] = high;
-}
-
-// 0x0887B768 (a0 = a pool, a1 = an argument): the first clear bit at pool+0x28 (or slot 0x18) below pool's count (+0xC)
-// is built up: a scratch string at sp+0xC holds the argument, a handle through 0x088A26E0 goes to pool + slot * 0x38 +
-// 0x60, the bit and the pool's +0x24 counter are bumped and 0x0887B40C(record + 0x2C, 0, 0); then two virtuals of
-// pool's +0 (slots 0x24 and 0x30) and 0x088A1854 get the record's tables. v0 / v1 = the index on success, -1 otherwise.
-void func_0887B768(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pool = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = frame.at(0u);
-    const u32 count = word(rt, pool + 0xCu);
-    if (static_cast<s32>(count) <= 0) {
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 bitmap = pool + 0x28u;
-    u32 index = 0u;
-    u32 slot;
-    for (;;) {
-        if (index == 0x18u) {
-            slot = 0x18u;
-            break;
-        }
-        if (((word(rt, bitmap + ((index >> 5) * 4u)) >> (index & 31u)) & 1u) == 0u) {
-            slot = index;
-            break;
-        }
-        index += 1u;
-        if (index == count) {
-            ctx.gpr[3] = 0xFFFFFFFFu;
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-    }
-    const u32 scratch = sp + 0xCu;
-    call(rt, ctx, 0x088A79ACu, {scratch, 0u});
-    call(rt, ctx, 0x088A5820u, {scratch, argument});
-    put(rt, sp, 0u);
-    put8(rt, sp + 8u, 0u);
-    put8(rt, sp + 9u, 1u);
-    put(rt, sp + 4u, scratch);
-    const u32 handle = call(rt, ctx, 0x088A26E0u, {word(rt, pool), slot, sp});
-    const u32 record = pool + slot * 0x38u;
-    put(rt, record + 0x60u, handle);
-    call(rt, ctx, 0x088A7548u, {scratch});
-    if (word(rt, record + 0x60u) == 0u) {
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    u32 counter = word(rt, pool + 0x24u);
-    if (slot < 0x18u) {
-        const u32 cell = bitmap + ((slot >> 5) * 4u);
-        put(rt, cell, word(rt, cell) | (1u << (slot & 31u)));
-        counter = word(rt, pool + 0x24u);
-    }
-    const u32 kept = (1u << 30u) - 1u;
-    const u32 bumped = static_cast<u32>((static_cast<s32>(counter << 2) >> 2) + 1);
-    put(rt, pool + 0x24u, (counter & ~kept) | (bumped & kept));
-    call(rt, ctx, 0x0887B40Cu, {record + 0x2Cu, 0u, 0u});
-    put(rt, sp, word(rt, 0x08C89830u));
-    put(rt, sp + 4u, word(rt, 0x08C89830u + 4u));
-    put(rt, sp + 8u, word(rt, 0x08C89830u + 8u));
-    put(rt, sp + 0xCu, word(rt, 0x08C89824u));
-    put(rt, sp + 0x10u, word(rt, 0x08C89824u + 4u));
-    put(rt, sp + 0x14u, word(rt, 0x08C89824u + 8u));
-    const u32 owner = word(rt, pool);
-    (void)call_vtable(rt, ctx, owner, 0x24u, {owner, slot, word(rt, 0x08C89830u), owner});
-    (void)call_vtable(rt, ctx, owner, 0x30u, {owner, slot, sp, scratch, 0u, 0u, 0u, word(rt, pool + 8u)});
-    (void)call_full(rt, ctx, 0x088A1854u, {word(rt, pool), slot, sp}, {float_at(rt, sp + 0x10u)});
-    ctx.gpr[3] = index;
-    ctx.gpr[2] = index;
 }
 
 // 0x088FE08C (a0 = out, a1 = source, a2 / a3 = a pair): 0x08B0CE58(sp+0x80) and 0x088FDF98(out); with a2 the pair fills
@@ -783,13 +673,11 @@ NEW1598(0x088725E4u, func_088725E4, Word);
 NEW1598(0x08B0A458u, func_08B0A458, Word);
 NEW1598(0x08BA6470u, func_08BA6470, Word);
 NEW1598(0x08C2E994u, func_08C2E994, Word);
-NEW1598(0x088A61A4u, func_088A61A4, Word);
 NEW1598(0x08AE1794u, func_08AE1794, Word);
 NEW1598(0x08AE11A0u, func_08AE11A0, Word);
 NEW1598(0x08AE1338u, func_08AE1338, Word);
 NEW1598(0x08AE160Cu, func_08AE160C, Word);
 NEW1598(0x08B01070u, func_08B01070, Word);
 NEW1598(0x08B1C590u, func_08B1C590, DoubleWord);
-NEW1598(0x0887B768u, func_0887B768, Word);
 NEW1598(0x088FE08Cu, func_088FE08C, Word);
 NEW1598(0x088DBF0Cu, func_088DBF0C, Word);

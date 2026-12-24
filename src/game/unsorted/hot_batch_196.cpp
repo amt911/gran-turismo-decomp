@@ -162,35 +162,6 @@ void func_0887B060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Calls 08B344E0 on a0 + 4. When the count at +0x38 is positive, calls 088A1004 count times with a0 = (the word at +0x3C) + offset, where the
 // offset steps by 0x7C per call. Then tail-calls 08B3457C on a0 + 4.
 void func_088A117C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4] + 4u; G[16] = G[4]; G[4] = G[19]; call_here(rt, ctx, 0x08B344E0u); G[2] = word(rt, G[16] + 0x38u); if (static_cast<std::int32_t>(G[2]) > 0) { G[18] = 0u; G[17] = 0u; do { G[4] = word(rt, G[16] + 0x3Cu); G[18] += 1u; G[4] += G[17]; call_here(rt, ctx, 0x088A1004u); G[2] = word(rt, G[16] + 0x38u); G[2] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[17] += 0x7Cu; } while (G[2] != 0u); } G[4] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B3457Cu); }
-// Calls 088A6608 on (a0, a1) and takes its result as the object. Each of the words at +0, +4, +8 of the record a1 that is non-negative is
-// stored as a byte at +0x161, +0x162, +0x163 of the object. When the word at +0xC is non-negative, a byte at +0x14E gets 0 (if it is 0) or (0xB - it) & 0xFF.
-// The word at +0x10 is loaded into a1 and stored as a byte at +0x126 when non-negative.
-void func_088A6628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t record = G[5];
-        G[16] = record;
-        call_here(rt, ctx, 0x088A6608u);
-        const std::uint32_t obj = G[2];
-        G[4] = obj;
-        const std::uint32_t w0 = word(rt, record);
-        if (static_cast<std::int32_t>(w0) >= 0) store8(obj + 0x161u, w0);
-        const std::uint32_t w1 = word(rt, record + 4u);
-        if (static_cast<std::int32_t>(w1) >= 0) store8(obj + 0x162u, w1);
-        const std::uint32_t w2 = word(rt, record + 8u);
-        if (static_cast<std::int32_t>(w2) >= 0) store8(obj + 0x163u, w2);
-        const std::int32_t count = static_cast<std::int32_t>(word(rt, record + 0xCu));
-        G[2] = w2;
-        if (count >= 0) {
-            G[2] = count == 0 ? 0u : ((0xBu - static_cast<std::uint32_t>(count)) & 0xFFu);
-            store8(obj + 0x14Eu, G[2]);
-        }
-        G[5] = word(rt, record + 0x10u);
-        if (static_cast<std::int32_t>(G[5]) >= 0) store8(obj + 0x126u, G[5]);
-    }
-    G[16] = s0;
-}
 // Calls 088DB5C4 on the word at a0 (f12 is kept in f20). f0 is 0.0; when the result is nonzero, calls 088DB5C4 on the word at a0 again, then
 // 088FAC80 with a0 = frame, a1 = that result, a2 = a1 of the entry and f12 = f20. f0 = the float at frame+4, or 0.0 when it is negative.
 void func_088D2C8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x30u); G[17] = G[5]; G[16] = G[4]; put(rt, frame.at(0x20u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; G[4] = word(rt, G[4]); call_here(rt, ctx, 0x088DB5C4u); ctx.fpr[0] = 0.0f; if (G[2] != 0u) { G[4] = word(rt, G[16]); call_here(rt, ctx, 0x088DB5C4u); ctx.fpr[12] = ctx.fpr[20]; G[4] = frame.at(0u); G[5] = G[2]; G[6] = G[17]; call_here(rt, ctx, 0x088FAC80u); ctx.fpr[0] = float_at(rt, frame.at(4u)); ctx.fpr[1] = 0.0f; if (ctx.fpr[0] < ctx.fpr[1]) ctx.fpr[0] = ctx.fpr[1]; } } G[16] = s0; G[17] = s1; ctx.fpr[20] = f20; }
@@ -304,7 +275,6 @@ HOT196(0x08B0D5FCu, func_08B0D5FC, DoubleWord);
 // HOT196(0x08860500u, func_08860500, Word);  // no comparable synthetic case yet
 // HOT196(0x0887B060u, func_0887B060, Word);  // no comparable synthetic case yet
 // HOT196(0x088A117Cu, func_088A117C, Word);  // no comparable synthetic case yet
-HOT196(0x088A6628u, func_088A6628, Word);
 // HOT196(0x088D2C8Cu, func_088D2C8C, Word);  // no comparable synthetic case yet
 // HOT196(0x088E43D0u, func_088E43D0, Word);  // no comparable synthetic case yet
 // HOT196(0x088FE99Cu, func_088FE99C, Word);  // no comparable synthetic case yet

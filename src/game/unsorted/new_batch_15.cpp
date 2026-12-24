@@ -190,22 +190,6 @@ void func_088390FC(Runtime &rt, AllegrexContext &ctx) { destroy_with_vtable(rt, 
 
 // --- 0x088EF034: releases two members, then the tail at +8 ---------------------------------------------------------------------
 // --- 0x08947A30: a float member of the display list, by the object's type byte (returns in f0) --------------------------------
-void func_088DD870(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 count = call_set(rt, ctx, 0x088D9F80u, {self});
-    u32 matched = 0u;
-    u32 offset = 0u;
-    for (s32 index = 0; index < static_cast<s32>(count); ++index) {
-        const u32 entry = word(rt, self + 0xC0u) + offset;
-        if (word(rt, entry + 4u) == 1u && static_cast<s32>(word(rt, entry + 0x1FCu)) >= -1) ++matched;
-        offset += 0x2F8u;
-    }
-    ctx.gpr[2] = matched;
-}
-
 void func_08947A30(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
@@ -357,7 +341,6 @@ NEW15(0x08B48CFCu, func_08B48CFC, Word);
 NEW15(0x08BAC354u, func_08BAC354, Word);
 NEW15(0x08C4B3C0u, func_08C4B3C0, Word);
 NEW15(0x088390FCu, func_088390FC, Word);
-NEW15(0x088DD870u, func_088DD870, Word);
 NEW15(0x08947A30u, func_08947A30, Float);
 NEW15(0x08B33688u, func_08B33688, Word);
 NEW15(0x08B34060u, func_08B34060, Word);

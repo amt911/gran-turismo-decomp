@@ -120,49 +120,8 @@ u32 clamp_level(u32 value) {
 
 // Passes a counted pointer (a local copy of *a1) to 0x0886BB40, then drops the copy.
 
-void func_08AE10E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 level = ctx.gpr[5];
-    const float amount = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x40u);
-    // The registers are saved in the frame and reloaded from it: sp moves down below, so these slots are memory the
-    // callees see (and could write).
-    const u32 base = frame.at(0u);
-    put(rt, base + 0x1Cu, ctx.gpr[30]);
-    ctx.gpr[30] = base;
-    put(rt, base + 0x20u, ctx.gpr[31]);
-    put(rt, base + 0x18u, ctx.gpr[18]);
-    put(rt, base + 0x14u, ctx.gpr[17]);
-    put(rt, base + 0x10u, ctx.gpr[16]);
-    put(rt, base + 0x30u, std::bit_cast<u32>(ctx.fpr[20]));
-    ctx.gpr[17] = level;
-    ctx.gpr[16] = self;
-    ctx.fpr[20] = amount;
-    call(rt, ctx, 0x08AEB808u, {self});
-    ctx.gpr[29] -= block_size(rt);
-    const u32 buffer = ctx.gpr[29];
-    const u32 first = call(rt, ctx, 0x08ADE328u, {buffer, self, 0u});
-    // 08ADE328 advances a0 by 4 per entry it stores (and returns that count), leaves a3 at 0, a1 and a2 as passed.
-    ctx.gpr[4] = buffer + 4u * first;
-    ctx.gpr[5] = self;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0u;
-    ctx.gpr[18] = first;
-    call(rt, ctx, 0x08AEB82Cu, {ctx.gpr[4]});
-    ctx.gpr[16] = buffer;
-    const u32 converted = call(rt, ctx, 0x08ADFC5Cu, {clamp_level(level)});
-    call_with_float(rt, ctx, 0x08AE0F64u, {buffer, first, converted}, amount);
-    ctx.gpr[31] = word(rt, base + 0x20u);
-    ctx.gpr[30] = word(rt, base + 0x1Cu);
-    ctx.gpr[18] = word(rt, base + 0x18u);
-    ctx.gpr[17] = word(rt, base + 0x14u);
-    ctx.gpr[16] = word(rt, base + 0x10u);
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, base + 0x30u));
-}
-
 } // namespace
 } // namespace new_batch_main_3567_p14
 } // namespace gt::game
 
 #define NEW3567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3567_p14::name, gt::ReturnKind::kind)
-NEW3567(0x08AE10E8u, func_08AE10E8, Word);

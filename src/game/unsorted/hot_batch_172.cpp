@@ -222,7 +222,6 @@ void func_0894CF78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     ctx.gpr[2] = call(rt, ctx, 0x0894CF40u) + 0x14ACu;
 }
-void func_0894D2C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[5] = G[4] ^ 4u; G[3] = 2u; if (G[4] != 2u) G[3] = G[5] != 0u ? 0u : 4u; G[2] = G[3]; }
 void func_0895832C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     compare_equal(rt, ctx, 0x20u);
@@ -355,7 +354,6 @@ HOT172(0x08928174u, func_08928174, Float);
 HOT172(0x089311CCu, func_089311CC, Word);
 HOT172(0x08932494u, func_08932494, Word);
 HOT172(0x0894CF78u, func_0894CF78, Word);
-HOT172(0x0894D2C0u, func_0894D2C0, Word);
 HOT172(0x0895832Cu, func_0895832C, Word);
 HOT172(0x08959180u, func_08959180, Word);
 HOT172(0x0895F174u, func_0895F174, Word);

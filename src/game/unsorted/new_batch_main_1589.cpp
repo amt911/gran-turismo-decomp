@@ -455,56 +455,6 @@ void func_08A58564(Runtime &rt, AllegrexContext &ctx) {
 // the second half (f14 at +0x28, the 1.0/scale pair, f13/f12 and the 1.0 at +0x18 only when f12 > f13, flags |3) or the
 // plain form (1.0 at +8, flags &~3), then tail calls 0x08872548(word(this+0x5C), this+0xC).
 
-// 0x08A772E4 (a0, a1, a2): 0x08A5D438(sp+4), 0x08A77148(a0, sp+4, a1); when word(sp+4) is set, 0x08A76AAC(sp+8, sp)
-// with a0 = word(sp+4) taken from it (0x08A5BB7C asserts), slot 0x20 of that object's vtable called with (a2, sp+8), then
-// 0x08A5B9EC(sp+8); 0x08A5B9EC(sp+4) always. v0 = 1 when the body ran, else 0.
-void func_08A772E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    call(rt, ctx, 0x08A5D438u, {first});
-    call(rt, ctx, 0x08A77148u, {a0, first, a1});
-    u32 result = 0u;
-    if (word(rt, first) != 0u) {
-        call(rt, ctx, 0x08A76AACu, {second, frame.at(0u)});
-        const u32 object = word(rt, first);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E6Cu});
-        result = 1u;
-        ctx.gpr[4] = object;
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0x20u), {object, second, a2});
-        call(rt, ctx, 0x08A5B9ECu, {second});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {first});
-    ctx.gpr[2] = result;
-}
-
-// 0x08A776F8: the same body with slot 0x1C of the vtable and (a1, sp+8) as its arguments instead of (a2, sp+8).
-void func_08A776F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    call(rt, ctx, 0x08A5D438u, {first});
-    call(rt, ctx, 0x08A77148u, {a0, first, a2});
-    u32 result = 0u;
-    if (word(rt, first) != 0u) {
-        call(rt, ctx, 0x08A76AACu, {second, frame.at(0u)});
-        const u32 object = word(rt, first);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E6Cu});
-        result = 1u;
-        ctx.gpr[4] = object;
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, a1, second});
-        call(rt, ctx, 0x08A5B9ECu, {second});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {first});
-    ctx.gpr[2] = result;
-}
-
 // 0x08AF9CB0 (a0 = table, a1 = out pair, a2 = index, a3): out of range answers -1. Entry = word(a0+0x30) + index*48; its
 // word at +0x18 goes to *a1 when *a1 is 0; a3 (or word(a0+0x68) when 0) is the filter. 0x08C41D90(a0, sp, index, filter,
 // a1, 0) retries while word(sp+4) is negative; its answer becomes v0/v1 and word(sp) goes to a1+4, 0 ends with -1.
@@ -568,6 +518,4 @@ NEW1589(0x08B7AFDCu, func_08B7AFDC, Word);
 NEW1589(0x0880B34Cu, func_0880B34C, Word);
 NEW1589(0x08990F2Cu, func_08990F2C, Word);
 NEW1589(0x08A58564u, func_08A58564, Word);
-NEW1589(0x08A772E4u, func_08A772E4, Word);
-NEW1589(0x08A776F8u, func_08A776F8, Word);
 NEW1589(0x08AF9CB0u, func_08AF9CB0, Word);

@@ -193,38 +193,6 @@ void func_08B66D54(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A5B9EC(temp). 0x08A983E8(sp, sp + 0x28) then moves into the object (0x08A5BAD8 when they differ) and the three locals
 // are released. v0 = the last release's answer.
 
-// 0x08A72364 (a0 = this): 0x08B85EB8(sp + 4, 0x08CB0AC8, sp + 1) formats the class name and the virtual +0x108(this, sp + 4)
-// runs; the string at sp + 4 is released (0x08B60804 + maybe 0x08B8542C(sp)). 0x08A76A94() answers the new object (released
-// with 0x08A5BA08 when nonzero) that replaces word(this + 0x38) (0x08A5B930 on the old one). Then the native registrations
-// through 0x08B87108 (0x08CB0AD0 -> 0x08A71F70, 0x08CB0AD8 -> 0x08A7210C, 0x08CB0AE0 -> 0x08A71EC8, 0x08CB0AE8 ->
-// 0x08A71F1C) and 0x08B8D51C(0x08CB0AF0, 0x08A724B4, 0).
-void func_08A72364(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[18] = self;
-    ctx.gpr[16] = frame.at(4u);
-    ctx.gpr[17] = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CB0AC8u, frame.at(1u)});
-    call_indirect(rt, ctx, ctx.gpr[17], {self, frame.at(4u)});
-    const u32 text = word(rt, frame.at(4u));
-    if (text - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
-    }
-    const u32 created = call(rt, ctx, 0x08A76A94u, {});
-    ctx.gpr[16] = created;
-    if (created != 0u) call(rt, ctx, 0x08A5BA08u, {created});
-    const u32 previous = word(rt, self + 0x38u);
-    if (previous != 0u) call(rt, ctx, 0x08A5B930u, {previous});
-    put(rt, self + 0x38u, created);
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0AD0u, 0x08A71F70u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0AD8u, 0x08A7210Cu});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0AE0u, 0x08A71EC8u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0AE8u, 0x08A71F1Cu});
-    call(rt, ctx, 0x08B8D51Cu, {self, 0x08CB0AF0u, 0x08A724B4u, 0u});
-}
-
 // 0x08BD48FC switches on the word at +0x10: 3 hands the float at +0x18 with (a1, this) to 0x08AF2978 and returns; anything
 // but 2 goes to 0x08AF213C(this). For 2 it reads the table held at word(this + 4) (word +0x30 entries, u16 +0x10 of
 // 0x30-byte records), asks 0x089063A8 whether the key matches one record (the signed byte at +0x14 when the word at +0x0C is
@@ -281,5 +249,4 @@ void func_08BD48FC(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1624(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1886::name, gt::ReturnKind::kind)
 NEW1624(0x08B66D54u, func_08B66D54, Float);
-NEW1624(0x08A72364u, func_08A72364, Word);
 NEW1624(0x08BD48FCu, func_08BD48FC, Word);

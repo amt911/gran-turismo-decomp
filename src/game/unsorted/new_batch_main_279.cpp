@@ -1823,96 +1823,6 @@ void release_record(Runtime &rt, AllegrexContext &ctx, u32 record) {
 // (normalised through 0x08B4A720 / 0x08B4A5E8 unless the byte was cleared), and the two words at +0x50/+0x54. The
 // vector is scaled by 0.04 into the frame and added to itself with 0x08B4AA34. v0 / v1 = t0 / t1.
 
-// 0x08C36114 (a0 = a heap array of 12-byte elements {word value at +0, string at +4, flag byte at +8}, a1 = the hole
-// index, a2 = the element count, a3 = the value about to be pushed): the sift-down of a heap, children 2i+1 and 2i+2.
-// Each level picks the right child unless its string's word at +0x14 is below the left one's; on equal lengths
-// 0x08B35FD8(right value, left value) breaks the tie (a negative answer picks the left). The chosen element is copied
-// into the hole (the value word, 0x08A5BAD8 for the string, the flag byte), and the hole moves down. A right child
-// index equal to the count moves the last element (count - 1) into the hole once. The tail builds the value's copy in
-// the frame (value word, 0x08AAE214 for the string, flag byte), hands it to 0x08C35F34(array, hole, a1, copy) and
-// destroys the copy's string.
-void func_08C36114(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const u32 index_argument = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 first_word = frame.at(0x10u);
-    put(rt, first_word, index_argument);
-    put(rt, frame.at(0x14u), value);
-    ctx.gpr[23] = base;
-    ctx.gpr[30] = count;
-    const u32 index = word(rt, first_word);
-    u32 hole = index;
-    u32 child = hole * 2u + 2u;
-    if (static_cast<s32>(child) < static_cast<s32>(count)) {
-        do {
-            const u32 right = base + child * 12u;
-            const u32 left_index = child - 1u;
-            const u32 left = base + left_index * 12u;
-            u32 chosen_index = child;
-            u32 chosen_value;
-            u32 right_string = word(rt, right + 4u);
-            if (right_string == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-            u32 left_string = word(rt, left + 4u);
-            u32 right_length = word(rt, right_string + 0x14u);
-            if (left_string == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-            const u32 left_length = word(rt, left_string + 0x14u);
-            if (static_cast<s32>(right_length) < static_cast<s32>(left_length)) {
-                chosen_index = left_index;
-                chosen_value = word(rt, left);
-            } else {
-                right_string = word(rt, right + 4u);
-                if (right_string == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-                left_string = word(rt, left + 4u);
-                right_length = word(rt, right_string + 0x14u);
-                if (left_string == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
-                const u32 left_length_again = word(rt, left_string + 0x14u);
-                if (static_cast<s32>(left_length_again) < static_cast<s32>(right_length)) {
-                    chosen_index = child;
-                    chosen_value = word(rt, right);
-                } else {
-                    const u32 right_value = word(rt, right);
-                    const u32 left_value = word(rt, left);
-                    if (static_cast<s32>(call(rt, ctx, 0x08B35FD8u, {right_value, left_value})) < 0) {
-                        chosen_index = left_index;
-                        chosen_value = left_value;
-                    } else {
-                        chosen_index = child;
-                        chosen_value = right_value;
-                    }
-                }
-            }
-            const u32 chosen = base + chosen_index * 12u;
-            const u32 hole_address = base + hole * 12u;
-            put(rt, hole_address, chosen_value);
-            if (hole_address + 4u != chosen + 4u) call(rt, ctx, 0x08A5BAD8u, {hole_address + 4u, word(rt, chosen + 4u)});
-            rt.memory().store8(hole_address + 8u, rt.memory().load8(chosen + 8u));
-            hole = chosen_index;
-            child = hole * 2u + 2u;
-        } while (static_cast<s32>(child) < static_cast<s32>(count));
-    }
-    if (count == child) {
-        const u32 left_index = child - 1u;
-        const u32 left = base + left_index * 12u;
-        const u32 hole_address = base + hole * 12u;
-        const u32 left_value = word(rt, left);
-        put(rt, hole_address, left_value);
-        if (hole_address + 4u != left + 4u) call(rt, ctx, 0x08A5BAD8u, {hole_address + 4u, word(rt, left + 4u)});
-        rt.memory().store8(hole_address + 8u, rt.memory().load8(left + 8u));
-        hole = left_index;
-    }
-    const u32 temp = frame.at(0u);
-    const u32 temp_string = frame.at(4u);
-    const u32 input = word(rt, frame.at(0x14u));
-    put(rt, temp, word(rt, input));
-    call(rt, ctx, 0x08AAE214u, {temp_string, input + 4u});
-    rt.memory().store8(temp + 8u, rt.memory().load8(input + 8u));
-    call(rt, ctx, 0x08C35F34u, {base, hole, index, temp, temp_string});
-    call(rt, ctx, 0x08A5B9ECu, {temp_string});
-}
-
 // 0x08B81630 (a0 = the allocator/owner, a1 and a2 = two bignums: word +0x10 = the number of 32-bit words, each holding
 // two base-2^16 digits (low half first), the digits at +0x14): the larger of the two is kept as `big`, `total` is the sum
 // of the word counts, and 0x08B82260(owner, word(big + 4) + (word(big + 8) < total)) gives the result block, whose
@@ -1953,7 +1863,6 @@ constexpr u32 kind_code(u32 low) { return 0x80110000u | low; }
 } // namespace gt::game
 
 #define MAIN209(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_209::name, gt::ReturnKind::kind)
-MAIN209(0x08C36114u, func_08C36114, Word);
 
 // ---- from main-session batch 210 (draft 4399f5b3060ba3f2982f7cf6f5eea6eaca68a0df) ----
 // New batch 210 (main session): emitted functions that no src/ file defines or registers, written by hand
@@ -2150,95 +2059,6 @@ void func_0895C140(Runtime &rt, AllegrexContext &ctx) {
 // (word(rt, frame.at(4u)) / word(rt, frame.at(0u))) before each use, as the original does.
 
 // ---------------------------------------------------------------------------------------------------
-// 0x08C2E514 (a0 = first, a1 = middle, a2 = last, pointers to 4-byte reference-counted elements): the
-// gcd-cycle rotate. first == middle returns with v0 untouched; last == middle returns v0 = last - first.
-// Otherwise k = (middle - first) / 4 and l = (last - first) / 4 - k; k == l is swap_ranges(first, middle,
-// middle) through 0x08C2E14C (which returns the moved-to end) and returns its v0. Else d = gcd(n, k)
-// (0x08BF8BD4) and the classic cycle loop runs d times: a temporary built from *first by 0x08A76ABC, then,
-// for k < l, l / d steps of `if (p > first + l) { *p = *(p - l); p -= l; } *p = *(p + k); p += k;` and
-// otherwise k / d - 1 steps of `if (p < last - k) { *p = *(p + k); p += k; } *p = *(p - l); p -= l;`,
-// ending with *p = temporary; first and first + l advance one element per cycle. Every element store is the
-// 0x08A5BAD8(destination, *source) assignment and the temporary is destroyed by 0x08A5B9EC; v0 ends as the
-// last 0x08A5B9EC answer.
-void func_08C2E514(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4], middle = ctx.gpr[5], last = ctx.gpr[6];
-    if (first == middle) return;
-    if (last == middle) {
-        ctx.gpr[2] = last - first;
-        return;
-    }
-    {
-        GuestFrame frame(ctx, 0x60u);
-        SavedRegs saved(ctx);
-        ctx.gpr[19] = first;
-        ctx.gpr[16] = last;
-        const s32 total = static_cast<s32>(last - first) >> 2;
-        const s32 k = static_cast<s32>(middle - first) >> 2;
-        const s32 l = total - k;
-        put(rt, frame.at(0x1Cu), static_cast<u32>(k));
-        put(rt, frame.at(0x18u), static_cast<u32>(l));
-        if (k == l) {
-            (void)call_keep(rt, ctx, 0x08C2E14Cu, {first, middle, middle});
-            return;
-        }
-        const s32 divisor = static_cast<s32>(call_keep(rt, ctx, 0x08BF8BD4u, {static_cast<u32>(total), static_cast<u32>(k)}).v0);
-        if (divisor <= 0) return;
-        const bool forwards = k < l;
-        const u32 step = static_cast<u32>(k) << 2, other_step = static_cast<u32>(l) << 2;
-        put(rt, frame.at(0x14u), 0u);                        // the cycle counter
-        put(rt, frame.at(0x10u), last - step);               // last - k
-        put(rt, frame.at(0x20u), forwards ? 1u : 0u);
-        u32 cursor = first;                                  // the element each cycle starts from
-        u32 end_of_forward_range = first + other_step;       // first + l
-        do {
-            (void)call_keep(rt, ctx, 0x08A76ABCu, {frame.at(0u), cursor});
-            u32 resting = cursor;
-            u32 p = cursor;
-            if (forwards) {
-                // k < l: l / d steps from p, walking forward by k and back by l.
-                const s32 cycles = l / divisor;
-                if (cycles > 0) {
-                    for (s32 j = 0; j != cycles; ++j) {
-                        if (end_of_forward_range < p) {
-                            const u32 source = p - other_step;
-                            if (source != p) (void)call_keep(rt, ctx, 0x08A5BAD8u, {p, word(rt, source)});
-                            p = source;
-                        }
-                        const u32 next = p + step;
-                        if (next != p) (void)call_keep(rt, ctx, 0x08A5BAD8u, {p, word(rt, next)});
-                        p = next;
-                    }
-                    resting = p;
-                }
-            } else {
-                // k >= l: k / d - 1 steps from p, walking forward by k and back by l.
-                const s32 cycles = k / divisor - 1;
-                if (cycles > 0) {
-                    for (s32 j = 0; j != cycles; ++j) {
-                        const u32 box = word(rt, frame.at(0x10u));
-                        const u32 next = p + step;
-                        if (p < box) {
-                            if (p != next) (void)call_keep(rt, ctx, 0x08A5BAD8u, {p, word(rt, next)});
-                            p = next;
-                        }
-                        const u32 back = p - other_step;
-                        if (p != back) (void)call_keep(rt, ctx, 0x08A5BAD8u, {p, word(rt, back)});
-                        p = back;
-                    }
-                    resting = p;
-                }
-            }
-            if (resting != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {resting, word(rt, frame.at(0u))});
-            const u32 cycle = word(rt, frame.at(0x14u)) + 1u;
-            ctx.gpr[19] = cursor + 4u;
-            put(rt, frame.at(0x14u), cycle);
-            (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-            cursor += 4u;
-            end_of_forward_range += 4u;
-        } while (static_cast<u32>(divisor) != word(rt, frame.at(0x14u)));
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------
 // 0x08A01C8C (a0 = owner, a1 = a byte flag, a2 = a step, f12 / f13 = two floats): 0x08A01014(owner, sp,
 // sp + 4) answers n; with the flag set s3 = step and s2 = (n - 1) / step, without it s2 = step and
@@ -2272,5 +2092,4 @@ void func_08C2E514(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW210(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_210::name, gt::ReturnKind::kind)
 NEW210(0x0895C140u, func_0895C140, Word);
-NEW210(0x08C2E514u, func_08C2E514, Word);
 

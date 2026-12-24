@@ -454,49 +454,6 @@ void traverse_rows(Runtime &rt, AllegrexContext &ctx, u32 call_second, u32 strid
 // room) fills it, this + 0x14 gets it under the lock, 0x08B35254(copy) releases it, the buffer advances and the loop asks
 // again after 0x08B2E2B8(0x4E20).
 
-// 0x08BA7990 (a0 = this): the vtable 0x08CC1918 is stored, the records of 0xC below this + 0x4C are walked from the end
-// with 0x08BA76B8(record, record + 4, &flag) and each held object released with 0x08B35254; then the vtable 0x08CC18E0,
-// the counts at node + 4 and node + 8 of word(this + 0x1C) (each virtual +8 / +0xC run when one drops to zero),
-// 0x08B8E5D8(word + 8, word + 0xC, sp), 0x08B35254(word(this + 8)), the vtable 0x08CBF518 and 0x08B64654(this).
-void func_08BA7990(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 begin = self + 0x28u;
-    ctx.gpr[18] = self;
-    put(rt, self, 0x08CC1918u);
-    ctx.gpr[19] = frame.at(1u);
-    if (begin != 0u) {
-        u32 node = self + 0x40u;
-        if (self + 0x4Cu != begin) {
-            for (;;) {
-                call(rt, ctx, 0x08BA76B8u, {word(rt, node), word(rt, node + 4u), frame.at(1u)});
-                const u32 held = word(rt, node);
-                if (held != 0u) call(rt, ctx, 0x08B35254u, {held});
-                if (node == begin) break;
-                node -= 0xCu;
-            }
-        }
-    }
-    const u32 element = word(rt, self + 0x1Cu);
-    put(rt, self, 0x08CC18E0u);
-    if (element != 0u) {
-        const u32 count = word(rt, element + 4u);
-        put(rt, element + 4u, count - 1u);
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, element) + 8u), {element});
-            const u32 other = word(rt, element + 8u);
-            put(rt, element + 8u, other - 1u);
-            if (other == 1u) call_indirect(rt, ctx, word(rt, word(rt, element) + 0xCu), {element});
-        }
-    }
-    call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
-    const u32 member = word(rt, self + 8u);
-    if (member != 0u) call(rt, ctx, 0x08B35254u, {member});
-    put(rt, self, 0x08CBF518u);
-    call(rt, ctx, 0x08B64654u, {self});
-}
-
 // 0x08A44E1C, 0x08A44F5C and 0x08A95378 (a0 = a record, a1 = an output string, a2 unused, a3 = a pointer): the virtual at
 // +0xD8 of a0 and of word(a3) are compared (0x08CADDF4 / 0x08CB211C reported for the second when missing); equal ones run
 // the virtual +0xDC(a0, 0) and the virtual +0xDC(pointer, 0), 0x08B36170 copies word(a3)'s text, 0x08A97A6C(sp + 4,
@@ -549,4 +506,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p39::name, gt::ReturnKind::kind)
-NEW20(0x08BA7990, func_08BA7990, Word);

@@ -241,7 +241,6 @@ void func_088E52CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = flag;
     set_byte(rt, target + 0x19u, flag);
 }
-void func_088F0F68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load16(G[4]); G[3] = 0u; if (G[2] == 0u) { G[2] = load8(G[4] + 2u); G[3] = 1u; if (G[2] == 0u) { G[2] = load8(G[4] + 3u) & 8u; if (G[2] != 0u) { G[2] = G[3]; return; } } G[3] = 0u; } G[2] = G[3]; }
 // Scales the float vector at a1 (x, y, z, w) by the scalar f12 into the vector at a0; w is copied, not scaled.
 // Products are taken in the operand order of the original. v0 = a0.
 void func_0890E370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -946,7 +945,6 @@ HOT178(0x088D9EF8u, func_088D9EF8, Word);
 HOT178(0x088D9F2Cu, func_088D9F2C, Word);
 HOT178(0x088E412Cu, func_088E412C, Word);
 HOT178(0x088E52CCu, func_088E52CC, Word);
-HOT178(0x088F0F68u, func_088F0F68, Word);
 HOT178(0x0890E370u, func_0890E370, Word);
 // HOT178(0x089167B4u, func_089167B4, Word);  // no comparable synthetic case yet
 HOT178(0x08917E90u, func_08917E90, Word);

@@ -239,50 +239,6 @@ u32 clone_nodes(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy)
 // zero. A byte 4 at table + 0x1D instead makes a1's + 0x74 point at a1 + 0x4CC (first case) or reports through
 // 0x08B77B04. v0 = a0 (zero) on the plain path.
 
-// 0x08BA8C48 (a0 = this): the vtable 0x08CC1918 is stored, the array ending at this + 0x28 (records of 0xC before
-// this + 0x4C) is walked from the end with 0x08BA76B8(record, record + 4, &flag) and each held object released with
-// 0x08B35254; then the vtable 0x08CC18E0, the reference counts at node + 4 and node + 8 of the node at this + 0x1C
-// (each one released with the virtual at +8 / +0xC when it drops to zero), 0x08B8E5D8(word + 8, word + 0xC, sp),
-// 0x08B35254(word(this + 8)) and the vtable 0x08CBF518 finish. v0 = 0x08CBF518.
-void func_08BA8C48(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 begin = self + 0x28u;
-    ctx.gpr[18] = self;
-    put(rt, self, 0x08CC1918u);
-    ctx.gpr[19] = frame.at(1u);
-    if (begin != 0u) {
-        u32 node = self + 0x40u;
-        if (self + 0x4Cu != begin) {
-            for (;;) {
-                call(rt, ctx, 0x08BA76B8u, {word(rt, node), word(rt, node + 4u), frame.at(1u)});
-                const u32 held = word(rt, node);
-                if (held != 0u) call(rt, ctx, 0x08B35254u, {held});
-                if (node == begin) break;
-                node -= 0xCu;
-            }
-        }
-    }
-    const u32 element = word(rt, self + 0x1Cu);
-    put(rt, self, 0x08CC18E0u);
-    if (element != 0u) {
-        const u32 count = word(rt, element + 4u);
-        put(rt, element + 4u, count - 1u);
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, element) + 8u), {element});
-            const u32 other = word(rt, element + 8u);
-            put(rt, element + 8u, other - 1u);
-            if (other == 1u) call_indirect(rt, ctx, word(rt, word(rt, element) + 0xCu), {element});
-        }
-    }
-    call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
-    const u32 member = word(rt, self + 8u);
-    if (member != 0u) call(rt, ctx, 0x08B35254u, {member});
-    put(rt, self, 0x08CBF518u);
-    ctx.gpr[2] = 0x08CBF518u;
-}
-
 // 0x08BC97C8, 0x08BD2378 and 0x08BD5108 (a0 = this, the vtable word differs): this's word + 0x10 is released with
 // 0x08B34888; while its word + 0x2C is zero, 0x08B34B24 runs, the object at word(holder + 0x38) is released through its
 // first virtual with word(holder + 0x34) and both words cleared, then 0x08B28BE0 and 0x08B64654; otherwise the count at
@@ -549,4 +505,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p43::name, gt::ReturnKind::kind)
-NEW20(0x08BA8C48, func_08BA8C48, Word);

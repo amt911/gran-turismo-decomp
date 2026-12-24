@@ -803,98 +803,6 @@ void func_08BB24B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
     put8(rt, entry + 0x10u, byte_u(rt, src + 0x10u));
 }
 
-// func_088A26E0(this, key, args): a non-zero args[0] goes to func_088A258C(this[0x3C], key, args[0]). A slot is taken from the pool: the first k below the count this[0x14] whose flag byte this[0xC][k] is zero (none, or a count of 0 or less, returns v0 = 0): the flag becomes 1, the object o = this[8] + 1072 * k is the result, the halfword this[0x10][key] = k;
-// a non-zero args[4] goes to func_088A403C(o, args[4]); the virtual slot 0x30 of o (o, 0) runs; func_088A6068(o + 8, this[0x4C] + 1680 * k) runs; with the byte args[9] zero func_088A3710(o, this[0x60] + 20 * k) runs; with the byte this[0x18] set func_088A2364(this[0x3C], key) runs; this[0x1C] is incremented; v0 = o.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (first != 0u)`; `if (signed_of(count) <= 0)`; `while (k < count && byte_u(rt, flags + k) != 0u) k += 1u`; `if (k == count)`; `if (object == 0u)`; `if (extra != 0u) [the call it guards]`; `if (quiet != 0u)`; `the else branch of the test above`; `if (mode != 0u)`
-void func_088A26E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], key = ctx.gpr[5], args = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[21] = key;
-    ctx.gpr[19] = args;
-    const std::uint32_t first = word(rt, args);
-    ctx.gpr[6] = first;
-    ctx.gpr[18] = self;  // the delay slot of the beqz
-    if (first != 0u) {
-        ctx.gpr[4] = word(rt, self + 0x3Cu);  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x088A258Cu, {word(rt, self + 0x3Cu), key, first});
-    }
-    const std::uint32_t count = word(rt, self + 0x14u);
-    ctx.gpr[4] = count;
-    ctx.gpr[17] = 0u;  // the delay slot of the j
-    if (signed_of(count) <= 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t flags = word(rt, self + 0xCu);
-    ctx.gpr[5] = flags;
-    std::uint32_t k = 0u;
-    while (k < count && byte_u(rt, flags + k) != 0u) k += 1u;
-    ctx.gpr[16] = k;
-    if (k == count) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[17] = 0u;
-        return;
-    }
-    const std::uint32_t offset = 1072u * k;
-    ctx.gpr[6] = offset;
-    ctx.gpr[7] = sext16(k);
-    ctx.gpr[2] = 1u;
-    const std::uint32_t pool = word(rt, self + 8u);
-    ctx.gpr[4] = pool;
-    put8(rt, flags + k, 1u);
-    const std::uint32_t object = pool + offset;
-    ctx.gpr[17] = object;
-    const std::uint32_t table = word(rt, self + 0x10u);
-    ctx.gpr[2] = table;
-    put16(rt, table + (key << 1), k);  // the delay slot of the bnez
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t extra = word(rt, args + 4u);
-    ctx.gpr[5] = extra;
-    if (extra != 0u) (void)call_set(rt, ctx, 0x088A403Cu, {object, extra});
-    ctx.gpr[2] = word(rt, object);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = 0u;
-    const std::uint32_t slot = slot_of(rt, object, 0x30u);
-    ctx.gpr[3] = slot;
-    ctx.gpr[20] = k << 4;  // the delay slot of the jalr
-    (void)call_set(rt, ctx, slot, {object, 0u});
-    const std::uint32_t v1 = word(rt, self + 0x4Cu);
-    ctx.gpr[3] = v1;
-    const std::uint32_t source = v1 + 1680u * k;
-    ctx.gpr[5] = source;
-    ctx.gpr[4] = object + 8u;  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x088A6068u, {object + 8u, source});
-    const std::uint32_t quiet = byte_u(rt, args + 9u);
-    ctx.gpr[2] = quiet;
-    std::uint32_t mode;
-    if (quiet != 0u) {
-        mode = byte_u(rt, self + 0x18u);  // the delay slot of the bnel (taken)
-        ctx.gpr[2] = mode;
-    } else {
-        const std::uint32_t base = word(rt, self + 0x60u);
-        ctx.gpr[2] = base;
-        const std::uint32_t target = base + 20u * k;
-        ctx.gpr[5] = target;
-        ctx.gpr[4] = object;  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x088A3710u, {object, target});
-        mode = byte_u(rt, self + 0x18u);
-        ctx.gpr[2] = mode;
-    }
-    if (mode != 0u) {
-        ctx.gpr[4] = word(rt, self + 0x3Cu);
-        ctx.gpr[5] = key;  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x088A2364u, {word(rt, self + 0x3Cu), key});
-    }
-    ctx.gpr[2] = word(rt, self + 0x1Cu);
-    ctx.gpr[2] += 1u;
-    put(rt, self + 0x1Cu, ctx.gpr[2]);  // the delay slot of the j
-    ctx.gpr[2] = object;
-}
-
 // func_0897AAB4(a0, a1, mode, args): mode 2 only (anything else returns): the holder sp + 0xC is built by func_089C9C34(sp + 0xC), k = sp[0xC] (null: func_08A5BB7C(D_08CA3268)); the virtual slot 0xC of args[0] (null: func_08A5BB7C(D_08CA2F84)) fills the string sp + 8 (sp + 8, args[0]) and that of args[1] the string sp + 4;
 // func_089C8C70(k, sp + 8, sp + 4) runs; both strings are released (release_cell: flag sp + 1 for sp + 4, sp for sp + 8) and func_08A5B9EC(sp + 0xC) ends it.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): not registered, see its HOT92 line (read against the asm only).
@@ -1322,7 +1230,6 @@ inline void assign_counted_pointer(psprecomp::Runtime &rt, psprecomp::AllegrexCo
 HOT92(0x08ADE8C4u, func_08ADE8C4, Word);
 HOT92(0x08BB24B0u, func_08BB24B0, Word);
 // Not registered (its 4 compared cases, equal, changed no memory): HOT92(0x0888AD94u, func_0888AD94, Word);
-HOT92(0x088A26E0u, func_088A26E0, Word);
 // Not registered (its only case stops on 'kernel isolation (LwMutex contention)' (not comparable), compared 0): HOT92(0x0897AAB4u, func_0897AAB4, Word);
 // Not registered (calls 0 on all five routes of the fast gate although the batch-89 probe counted 1 hit: the original is only called from code the dispatcher does not see, so nothing is compared): HOT92(0x088FEB9Cu, func_088FEB9C, Word);
 // Not registered (its 2 compared cases, equal, changed no memory): HOT92(0x088F9F00u, func_088F9F00, Word);

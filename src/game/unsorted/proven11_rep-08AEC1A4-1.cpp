@@ -72,30 +72,6 @@ private:
 // --- 0x08ADC27C: looks an object up by a name, then runs a member while the object still has entries ------------------------
 
 // --- 0x08AEC1A4: tears down the sound state block when it is up ---------------------------------------------------------------
-void func_08AEC1A4(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kState = 0x08D41AD0u;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = 0x08D40000u;  // the relocated `lui` base: v0 keeps it when the flag is clear
-    ctx.gpr[16] = kState;
-    if (word(rt, kState + 0x494u) == 0u) {
-        ctx.gpr[3] = 0u;  // the `lw v1` loaded the flag, which is 0 here
-        return;
-    }
-    const u32 handle = word(rt, kState + 0x49Cu);
-    ctx.gpr[4] = handle;
-    if (static_cast<s32>(handle) >= 0) {
-        call_set(rt, ctx, 0x08C7A9E0u, {handle});
-        put(rt, kState + 0x49Cu, 0xFFFFFFFFu);
-    }
-    call_set(rt, ctx, 0x08B84698u, {handle});  // a0 still holds the handle here
-    const u32 pending = word(rt, kState + 0x4B0u);
-    ctx.gpr[3] = pending;  // the `lw v1` before the test
-    if (pending == 0u) return;
-    call_set(rt, ctx, 0x08AD85C8u, {pending});
-    put(rt, kState + 0x4B0u, 0u);
-}
-
 // --- 0x08B2E98C: creates a singleton once (`0x08D690F8` keeps the handle) -----------------------------------------------------
 
 // --- 0x08B32460: resets a handle field, drains a queued value -----------------------------------------------------------------
@@ -402,4 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p11::name, gt::ReturnKind::kind)
-NEW15(0x08AEC1A4u, func_08AEC1A4, Word);

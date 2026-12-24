@@ -324,57 +324,6 @@ void func_08813044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08AF86DCu, {stack_object});
 }
 
-// func_0889E01C(self, a1, b, c, flag): nothing happens when the virtual slot 0x20 of self answers zero. fp = the slot 0x60 of c, s4 = its slot 0x5C and s3 = the slot 0x30 of b; with s3 non-zero and the bit 0x800 of s4 clear nothing more happens. s5 = 1, or s4 & 1 when flag & 0xFF is non-zero. Unless bit 0x400 of s4 is set and flag non-zero: the slot 0x10 of c (c, sp + 0x18) fills the vector sp[0x18..0x20];
-// {f5, f6, f4} = {2.5f, 0x3D4CCCCD, 1.0f} when fp == 1 and (s3 != 0 or the slot 0x34 of b answers zero), else all 0x3E4CCCCD; f2 = 0.0f, or 0x3DCCCCCD when flag is zero; sp[0xC..0x14] = the vector, sp = {max(f2, f4), max(f2, f6), max(f2, f5)} and r = func_0889DEE4(b, sp + 0xC, sp) (the maxima keep the asm's compares: f4 < f2 gives f2, else f4); s5 = (r ^ 1) & s5.
-// a3 = 0, or (fp == 1 and the slot 0xFC of b answers non-zero) = 1, the second test only when flag is non-zero. func_0889A968(self + 0x28, a1, b, a3, flag & 0xFF, (s4 >> 4) & 1, s5) ends: v0 = its result.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (call_set_v0(rt, ctx, slot_of(rt, self, 0x20u), {self}) == 0u) return;`; `if (s3 != 0u && (s4 & 0x800u) == 0u) {`; `const bool direct = (s4 & 0x400u) != 0u && flag != 0u;`; `if (!direct) {`; `if (fp == 1u) bright = s3 != 0u || call_set_v0(rt, ctx, slot_of(rt, b, 0x34u), {b}) == 0u;`; `if (bright) {`; `const float x = f4 < f2 ? f2 : f4;`; `const float y = f6 < f2 ? f2 : f6;`; `if (!(f5 < f2)) f2 = f5;`; `if (check_c && fp == 1u) a3 = call_set_v0(rt, ctx, slot_of(rt, b, 0xFCu), {b}) != 0u ? 1u : 0u;`
-void func_0889E01C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], second = ctx.gpr[5], b = ctx.gpr[6], c = ctx.gpr[7], flag = ctx.gpr[8] & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    if (call_set_v0(rt, ctx, slot_of(rt, self, 0x20u), {self}) == 0u) return;
-    const std::uint32_t fp = call_set_v0(rt, ctx, slot_of(rt, c, 0x60u), {c});
-    const std::uint32_t s4 = call_set_v0(rt, ctx, slot_of(rt, c, 0x5Cu), {c});
-    const std::uint32_t s3 = call_set_v0(rt, ctx, slot_of(rt, b, 0x30u), {b});
-    if (s3 != 0u && (s4 & 0x800u) == 0u) {
-        ctx.gpr[2] = s4 & 0x800u;  // the andi v0 of the test: zero on this path
-        return;
-    }
-    std::uint32_t s5 = 1u;
-    if (flag != 0u) s5 = s4 & 1u;
-    std::uint32_t a3 = 0u;
-    const bool direct = (s4 & 0x400u) != 0u && flag != 0u;
-    bool check_c = direct;
-    if (!direct) {
-        (void)call_set(rt, ctx, slot_of(rt, c, 0x10u), {c, frame.at(0x18u)});
-        bool bright = false;
-        if (fp == 1u) bright = s3 != 0u || call_set_v0(rt, ctx, slot_of(rt, b, 0x34u), {b}) == 0u;
-        float f5, f6, f4;
-        if (bright) {
-            f5 = std::bit_cast<float>(0x40200000u);
-            f6 = std::bit_cast<float>(0x3D4CCCCDu);
-            f4 = 1.0f;
-        } else {
-            f5 = f6 = f4 = std::bit_cast<float>(0x3E4CCCCDu);
-        }
-        float f2 = 0.0f;
-        if (flag == 0u) f2 = std::bit_cast<float>(0x3DCCCCCDu);
-        put(rt, frame.at(0xCu), word(rt, frame.at(0x18u)));
-        put(rt, frame.at(0x14u), word(rt, frame.at(0x20u)));
-        put(rt, frame.at(0x10u), word(rt, frame.at(0x1Cu)));
-        const float x = f4 < f2 ? f2 : f4;
-        const float y = f6 < f2 ? f2 : f6;
-        if (!(f5 < f2)) f2 = f5;
-        put_float(rt, frame.at(0u), x);
-        put_float(rt, frame.at(4u), y);
-        put_float(rt, frame.at(8u), f2);
-        const std::uint32_t result = call_set(rt, ctx, 0x0889DEE4u, {b, frame.at(0xCu), frame.at(0u)});
-        s5 = (result ^ 1u) & s5;
-        check_c = flag != 0u;
-    }
-    if (check_c && fp == 1u) a3 = call_set_v0(rt, ctx, slot_of(rt, b, 0xFCu), {b}) != 0u ? 1u : 0u;
-    (void)call_set(rt, ctx, 0x0889A968u, {self + 0x28u, second, b, a3, flag, (s4 >> 4u) & 1u, s5});
-}
-
 // func_088AA230(self, f12 = dt): when self[0xC] is null only self[0x38] = 0 happens. Otherwise the virtual slot 0x10 of self fills the vector sp[4..0xC], slot 0x14 (self, self + 0x190) runs, func_08B4B114(self + 0x190, self + 0x150; f12..f14 = the vector) and func_0893C320(self[0xC], self + 0x1A0, + 0x1A4, + 0x1A8, + 0x1AC). With the byte self[0x1B0] == 0 or the byte self[0x38] != 0 func_0894CA04(self[0xC][0xC] + 0x170, sp + 0x10, 0) fills a record that is copied to self[0x1B4] / [0x1B8] (floats), self[0x1BC] / [0x1BE] (halfwords) and self[0x1B0] = 1.
 // level = func_0895711C(self[0xC], sp) with sp[0] = 0 (f0): v1 = (0.1f < level), the byte self[0x9C] = v1 and s4 = v1 && the old self[0x9C] was 0 && !(level < func_08B1EFF8(func_08B1ED60(self + 0xA0))). For the four particles k at self + 0x30 + 0x18 * k: an active one (byte +0x20) integrates c = p[0xC] + p[0x1C] * dt, byte +0x18 = (not (0.0f < old p[0xC]) and 0.0f < c), p[0xC] = c, and when 1.0f < c is deactivated (byte +0x20 = 0, word +0xC = 0); an inactive one with s4 set is activated (byte +0x20 = 1) from four draws r = func_08B1EFF8(func_08B1ED60(self + 0xA0)):
 // p[0x1C] = 1.0f / (r1 * 0.1f + 0.1f), p[0xC] = -p[0x1C] * (r2 * 0x3CA3D70A + 0x3C23D70A), p[0x14] = r3 * 360.0f, p[0x10] = r4 * 0x3ECCCCCD + 0x3F4CCCCD. Finally self[0x38] = 0.
@@ -1255,51 +1204,6 @@ void func_089AAD34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08B3457Cu, {lock});
 }
 
-// func_089ACCA0(a, b, c, d, e; f12 = x, f13 = y): emits a grid of vertices through func_089AC2A8(a, sp, d[0] + 16 * k, e; f12 = x, f13 = y). b and c are float vectors {begin, end} of nb = (b[4] - b[0]) >> 2 and nc = (c[4] - c[0]) >> 2 entries; the vertex record at sp is {sp[0], sp[4], sp[8], sp[0xC]}. For each row r = 0..nc-1 and then the closing row r = nc: sp[0xC] = y * c[0][r] (y for the closing row) and sp[4] = the previous row's sp[0xC] (0 for the first row), sp[0] = 0;
-// for each column j = 0..nb-1: sp[8] = x * b[0][j], the vertex k = r * (nb + 1) + j is emitted and sp[0] = sp[8]; the closing vertex k = r * (nb + 1) + nb is emitted with sp[8] = x. d[0] and b[0] are re-read at every use. v0 = the last call's.
-// Branches the compared cases do not take: none (every branch and region of the fast gate's coverage run ran).
-void func_089ACCA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5], c = ctx.gpr[6], d = ctx.gpr[7], e = ctx.gpr[8];
-    const float x = ctx.fpr[12], y = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x60u);
-    const std::uint32_t record = frame.at(0u);
-    const std::int32_t nb = signed_of(word(rt, b + 4u) - word(rt, b)) >> 2;
-    const std::int32_t nc = signed_of(word(rt, c + 4u) - word(rt, c)) >> 2;
-    put(rt, frame.at(0x10u), static_cast<std::uint32_t>(nb + 1));
-    put(rt, frame.at(0x14u), static_cast<std::uint32_t>(nc));
-    put(rt, frame.at(0x18u), c);
-    put(rt, record, 0u);
-    put(rt, record + 4u, 0u);
-    put(rt, record + 8u, 0u);
-    put(rt, record + 0xCu, 0u);
-    const auto emit = [&](std::uint32_t k) {
-        (void)call_setf(rt, ctx, 0x089AC2A8u, {a, record, word(rt, d) + (k << 4u), e}, {x, y});
-    };
-    const auto row = [&](std::uint32_t r) {
-        const std::uint32_t base = r * static_cast<std::uint32_t>(nb + 1);
-        put(rt, record, 0u);
-        std::uint32_t j = 0u;
-        for (; signed_of(j) < nb; ++j) {
-            put_float(rt, record + 8u, psp_mul(x, float_at(rt, word(rt, b) + (j << 2u))));
-            emit(base + j);
-            put(rt, record, word(rt, record + 8u));
-        }
-        put_float(rt, record + 8u, x);
-        emit(base + j);
-    };
-    std::uint32_t r = 0u;
-    if (nc > 0) {
-        for (; signed_of(r) < nc; ++r) {
-            const std::uint32_t row_values = word(rt, word(rt, frame.at(0x18u)));
-            put_float(rt, record + 0xCu, psp_mul(y, float_at(rt, row_values + (r << 2u))));
-            row(r);
-            put(rt, record + 4u, word(rt, record + 0xCu));
-        }
-    }
-    put_float(rt, record + 0xCu, y);
-    row(r);
-}
-
 // func_089F6748(self, a1) -> v0: a scrolling value. step = self[0x88] * func_089A8E8C(a1) (f20); lo / hi = self[0x80], self[0x84]; with the byte self[0x98] set the limit is f3 = self[0x84] + |self[0x94]| and the step is f5 = +step when self[0x80] < self[0x84], else f3 = self[0x84] - |self[0x94]| and f5 = -step; with it clear f3 = self[0x80] -+ |self[0x90]| (- when self[0x80] < self[0x84], f5 = -step) and f5 = +step otherwise.
 // Unless the flag word self[0x60] has bit 0x80000, self[0x7C] += f5. When the value has passed the limit (f5 < 0: self[0x7C] < f3; else f3 < self[0x7C]) self[0x7C] = f3, s1 = 1 and, when the byte self[0x99] is set, self[0x98] ^= 1 (it was a0) and s1 = 0; otherwise s1 = 0. Without bit 0x40000 nothing more happens and v0 = 1.
 // With it, the clamp range [min(lo, hi), max(lo, hi)] is used on the value (the clamp keeps the asm's two compares: not above the minimum gives the minimum, then not below the maximum gives the maximum): when self[0x8C] is 0.0f or self[0x9C] is null func_08967538(self[0x78]; f12 = clamp(self[0x7C])) runs; otherwise the virtual slot 0x1B8 of o = self[0x9C] runs with (o, 0; clamp(v)), (o, 1; clamp(v +- |self[0x8C]|)), (o, 2; the same, both re-read from memory), (o, 3; clamp(self[0x7C] re-read)) where v = self[0x7C] and the sign is + when f5 < 0. v0 = s1.
@@ -1601,83 +1505,6 @@ void func_08A18494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[17] = saved17;
 }
 
-// func_08A4D79C(self, text, a2, a3, a4): lays out a text block. s5 = self[0x3C] (restored at the end when a4 & 0xFF is 0), self[0x34] = self[0x38] = 0; with a4 & 0xFF == 0, func_08A4CF6C(self) and func_08A50AB8(self, self[0x3C]) run first. With bit 0x100 of the flags self[0x58]: lines = 1 + the '\n' count of text (a string; flags & 0x200 with a null text gives 0), f3 = (float)lines (1.0f without bit 0x200, 0.0f for a null text);
-// f12 = (self[0x68] + 14.0f (0x41600000)) * self[0x24], self[0x38] = f12 * f3, self[0x2C] = self[0x24] * 11.5f (0x41380000) moved by the alignment bits 2..3 of the byte self[0x58] (1: + (self[0x54] - self[0x4C] - self[0x38]) * 0.5f, 2: + (self[0x54] - self[0x4C] - self[0x38])); then, by the bits 0..1: none: self[0x28] = 0, func_08A4CFCC(self, text, a2, a3 & 0xFF, a4 & 0xFF) and self[0x34] = self[0x28]; else with bit 0x200 func_08A4D0E8(self, text, a2, lines, a3 & 0xFF, a4 & 0xFF; f12) and without it func_08A4CFEC(self, text, a2, a3 & 0xFF, a4 & 0xFF; f12).
-// Without bit 0x100: o = self[0x2C], func_08A4CFCC(...), func_08A4D764(self) when self[0x28] > 0.0f, self[0x34] = self[0x50] - self[0x48] and self[0x38] = self[0x2C] - o.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (text != 0u) {`; `if ((low & 0xCu) == 0u) {`; `} else if (mode == 2u) {`
-void func_08A4D79C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t self = ctx.gpr[4], text = ctx.gpr[5], a2 = ctx.gpr[6], s4 = ctx.gpr[7] & 0xFFu, s2 = ctx.gpr[8] & 0xFFu;
-    const std::uint32_t saved = word(rt, self + 0x3Cu);
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x38u, 0u);
-    if (s2 == 0u) {
-        (void)call_set(rt, ctx, 0x08A4CF6Cu, {self});
-        (void)call_set(rt, ctx, 0x08A50AB8u, {self, word(rt, self + 0x3Cu)});
-    }
-    const std::uint32_t flags = word(rt, self + 0x58u);
-    if ((flags & 0x100u) != 0u) {
-        float f3 = 1.0f;
-        std::uint32_t lines = 1u;
-        if ((flags & 0x200u) != 0u) {
-            lines = 0u;
-            f3 = 0.0f;
-            if (text != 0u) {
-                lines = 1u;
-                for (std::uint32_t p = text;;) {
-                    const std::uint32_t c = sext8(byte_u(rt, p));
-                    ++p;
-                    if (c == 0u) break;
-                    if (c == 10u) ++lines;
-                }
-                f3 = static_cast<float>(static_cast<std::int32_t>(lines));
-            }
-        }
-        const float f1 = float_at(rt, self + 0x68u) + std::bit_cast<float>(0x41600000u);
-        const float f2 = float_at(rt, self + 0x24u);
-        const std::uint32_t low = byte_u(rt, self + 0x58u);
-        const float f4 = psp_mul(f2, std::bit_cast<float>(0x41380000u));
-        const float f12 = psp_mul(f1, f2);
-        const float height = psp_mul(f12, f3);
-        put_float(rt, self + 0x38u, height);
-        if ((low & 0xCu) == 0u) {
-            put_float(rt, self + 0x2Cu, f4);
-        } else {
-            float f0 = float_at(rt, self + 0x54u) - float_at(rt, self + 0x4Cu);
-            const std::uint32_t mode = (low >> 2u) & 3u;
-            if (mode == 1u) {
-                f0 = f0 - height;
-                f0 = psp_mul(f0, std::bit_cast<float>(0x3F000000u));
-                put_float(rt, self + 0x2Cu, f4 + f0);
-            } else if (mode == 2u) {
-                f0 = f0 - height;
-                put_float(rt, self + 0x2Cu, f4 + f0);
-            }
-        }
-        if ((low & 3u) == 0u) {
-            put(rt, self + 0x28u, 0u);
-            (void)call_set(rt, ctx, 0x08A4CFCCu, {self, text, a2, s4, s2});
-            put(rt, self + 0x34u, word(rt, self + 0x28u));
-        } else if ((flags & 0x200u) != 0u) {
-            (void)call_setf(rt, ctx, 0x08A4D0E8u, {self, text, a2, lines, s4, s2}, {f12});
-        } else {
-            (void)call_setf(rt, ctx, 0x08A4CFECu, {self, text, a2, s4, s2}, {f12});
-        }
-    } else {
-        const float old = float_at(rt, self + 0x2Cu);  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08A4CFCCu, {self, text, a2, s4, s2});
-        if (0.0f < float_at(rt, self + 0x28u)) (void)call_set(rt, ctx, 0x08A4D764u, {self});
-        const float top = float_at(rt, self + 0x50u) - float_at(rt, self + 0x48u);
-        const float span = float_at(rt, self + 0x2Cu) - old;
-        put_float(rt, self + 0x34u, top);
-        put_float(rt, self + 0x38u, span);
-    }
-    if (s2 == 0u) {
-        (void)call_set(rt, ctx, 0x08A4CF7Cu, {self});
-        put(rt, self + 0x3Cu, saved);
-    }
-}
-
 // func_08AD2B50(self, f12 = dt): under the lock self + 0x40B0 (func_08B344E0, released by the tail call func_08B3457C). With the byte self[0x279] set it is cleared and the chain of 124-byte records starting at index (signed halfword) self[0x2A4 + 6] (record k at self + 0x2A4 + 0xC + 124 * k, the next index is the signed halfword at +0xE, the chain ends at a negative one) runs the virtual slot 0x58 of every record.
 // Then p = self + 0x1D0: func_08AD1040(p), s5 = the byte p[0x79] (cleared before func_08AD2204(self)), func_08AD2438(self, 0; f12 = dt, f13 = (self[0x278] ? 1.0f : 0.0f) * p[0x70]); the bit set s4 = func_08AD6EBC(self[0x29C]) and func_08AD5EC8(self[0x29C]); for every index s1 >= 0 of s4 (func_08B2A868(s4, 0), then (s4, s1 + 1)): q = func_08C3DCC4(self[0x29C] + 8, s1), func_08AD28A8(self, q) and, when the byte q[0x21] is zero, the virtual slot 0x10 of q answers a float (f0) added squared to f20.
 // self[0x26C] = sqrt(f20); with s5 non-zero func_08AD11C4(self + 0x27C); self[0x27C] = self[0x26C]; func_08AD1374(self + 0x27C; f12 = dt); func_08AD665C(self[0x29C]; f12 = self[0x280] * self[0x264]), func_08AD5ED0(self[0x29C]), func_08AD2108(self) and the unlock.
@@ -1909,39 +1736,6 @@ void func_08B4FC34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out + 8u, word(rt, sum + 8u));
 }
 
-// func_08C46A5C(out, m, v): the product of the 4-float vector v with the 4x4 float matrix m, out[k] = (((v[0] * m[k] + 0.0f) + v[1] * m[4 + k]) + v[2] * m[8 + k]) + v[3] * m[12 + k] (m indexed in floats; the `+ 0.0f` turns -0.0 into +0.0). When out == v (a0 == a2) all four sums are computed before any store (the stores are out[0], out[1], out[3], out[2] at the end); otherwise each out[k] is stored right after its sum, in order, so that out == m also behaves as the original.
-// In the in-place arm v0 = the bits of out[0], v1 = the bits of out[1], a0 = the bits of out[3], a1 = the bits of out[2] stay behind (the asm reloads them from its spill slots); the other arm leaves them alone. The spills to the stack are not reproduced.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (out == v) {`
-void func_08C46A5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], v = ctx.gpr[6];
-    ctx.gpr[8] = out;  // t0 and a3 as the asm's first branch delay slots leave them
-    ctx.gpr[7] = m;
-    const auto sum = [&](std::uint32_t k, float b0, float b1, float b2, float b3) {
-        const float t0 = psp_mul(b0, float_at(rt, m + 4u * k));
-        const float t1 = psp_mul(b1, float_at(rt, m + 0x10u + 4u * k));
-        const float t2 = psp_mul(b2, float_at(rt, m + 0x20u + 4u * k));
-        const float t3 = psp_mul(b3, float_at(rt, m + 0x30u + 4u * k));
-        return (((t0 + 0.0f) + t1) + t2) + t3;
-    };
-    if (out == v) {
-        const float b0 = float_at(rt, out), b1 = float_at(rt, out + 4u), b2 = float_at(rt, out + 8u), b3 = float_at(rt, out + 0xCu);
-        const float r0 = sum(0u, b0, b1, b2, b3), r1 = sum(1u, b0, b1, b2, b3), r2 = sum(2u, b0, b1, b2, b3), r3 = sum(3u, b0, b1, b2, b3);
-        put_float(rt, out, r0);
-        put_float(rt, out + 4u, r1);
-        put_float(rt, out + 0xCu, r3);
-        put_float(rt, out + 8u, r2);
-        ctx.gpr[2] = std::bit_cast<std::uint32_t>(r0);
-        ctx.gpr[3] = std::bit_cast<std::uint32_t>(r1);
-        ctx.gpr[4] = std::bit_cast<std::uint32_t>(r3);
-        ctx.gpr[5] = std::bit_cast<std::uint32_t>(r2);
-        return;
-    }
-    for (std::uint32_t k = 0u; k != 4u; ++k) {
-        const float r = sum(k, float_at(rt, v), float_at(rt, v + 4u), float_at(rt, v + 8u), float_at(rt, v + 0xCu));
-        put_float(rt, out + 4u * k, r);
-    }
-}
-
 }  // namespace
 }  // namespace hot_batch_96
 }  // namespace gt::game
@@ -1952,7 +1746,6 @@ HOT96(0x0880E1E0u, func_0880E1E0, Word);
 HOT96(0x08813044u, func_08813044, Word);
 // HOT96(0x088616A8u, func_088616A8, Void);  // HOT96: 3000 dense race cases (16,430 calls) and 98 fast-gate cases, none changed memory
 // HOT96(0x0889B810u, func_0889B810, Word);  // HOT96: 3000 dense race cases (11,810 calls) and 87 fast-gate cases, none changed memory
-HOT96(0x0889E01Cu, func_0889E01C, Word);
 HOT96(0x088AA230u, func_088AA230, Void);
 HOT96(0x088AB884u, func_088AB884, Word);
 HOT96(0x088CB9B0u, func_088CB9B0, Word);
@@ -1967,14 +1760,11 @@ HOT96(0x08954898u, func_08954898, Word);
 // HOT96(0x0895B8C4u, func_0895B8C4, Word);  // HOT96: 3000 dense race cases (12,092 calls) and 83 fast-gate cases, none changed memory
 // HOT96(0x0895C140u, func_0895C140, Word);  // HOT96: 3000 dense race cases (12,088 calls) and 83 fast-gate cases, none changed memory
 HOT96(0x089AAD34u, func_089AAD34, Void);
-HOT96(0x089ACCA0u, func_089ACCA0, Void);
 HOT96(0x089F6748u, func_089F6748, Word);
 HOT96(0x08A07E28u, func_08A07E28, Word);
 HOT96(0x08A17104u, func_08A17104, Word);
 HOT96(0x08A18494u, func_08A18494, Word);
-HOT96(0x08A4D79Cu, func_08A4D79C, Void);
 HOT96(0x08AD2B50u, func_08AD2B50, Void);
 HOT96(0x08AD6EBCu, func_08AD6EBC, Word);
 HOT96(0x08B49F68u, func_08B49F68, Float);
 HOT96(0x08B4FC34u, func_08B4FC34, Void);
-HOT96(0x08C46A5Cu, func_08C46A5C, Void);

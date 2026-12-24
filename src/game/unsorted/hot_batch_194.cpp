@@ -845,20 +845,6 @@ void func_08ADE2B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = count;
 }
-void func_08ADEACC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
-    const u32 index = ctx.gpr[4];
-    if (index < 0x20u) {
-        ctx.gpr[2] = word(rt, 0x08D40674u + (index << 2) + 0x234u);
-        return;
-    }
-    if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-        call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90FE4u, 0x2D4u, 0x08C9101Cu, index, ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08AE1EE4 (a0 / a1 = two signed limits): both are clamped to [-0x1000, 0x1000] (the Allegrex signed min for the upper bound, -0x1000 when
 // below the lower one) and compared with the words at 0x08D40674 + 0x2C and + 0x30: when either differs both are stored (+0x30 first, then +0x2C)
 // and 0x08AE2088(0, the second limit) is called.
@@ -935,26 +921,6 @@ void func_08AEE8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CE0000u;
     if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
         call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xC0Cu, 0x08C924F8u, value});
-    }
-}
-void func_08AEF9CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    const u32 table = ctx.gpr[5];
-    ctx.gpr[6] = frame.at(4u);
-    ctx.gpr[5] = frame.at(0u);
-    call_here(rt, ctx, 0x08AEF8E4u);
-    ctx.fpr[0] = 0.0f;
-    const bool found = ctx.gpr[2] != 0u;
-    ctx.gpr[2] = word(rt, frame.at(0u));
-    if (found) {
-        const u32 column = word(rt, frame.at(4u));
-        const u32 indexed = ((ctx.gpr[2] << 5) + column) << 2;
-        const u32 address = ((indexed + table) << 1) + 0x08D41AD0u + 0xA4u;
-        const float converted = static_cast<float>(static_cast<s32>(signed_half(rt, address)));
-        ctx.fpr[1] = converted;
-        ctx.gpr[2] = 0x08CB0000u;
-        ctx.fpr[0] = converted * float_at(rt, 0x08CB615Cu);
     }
 }
 // 0x08AFAB80: calls 0x08B52CDC(self+0x2C, self[4], self[8]), 0x08B52CE4(self+0x2C, self[0x10], self[0x14], self[0x18], self[0x1C]) and
@@ -1111,12 +1077,10 @@ HOT194(0x08AD3638u, func_08AD3638, Word);
 HOT194(0x08AD3970u, func_08AD3970, Word);
 // HOT194(0x08AD6854u, func_08AD6854, Word);  // no comparable synthetic case yet
 HOT194(0x08ADE2B4u, func_08ADE2B4, Word);
-HOT194(0x08ADEACCu, func_08ADEACC, Word);
 HOT194(0x08AE1EE4u, func_08AE1EE4, Word);
 HOT194(0x08AE3604u, func_08AE3604, Word);
 HOT194(0x08AE8684u, func_08AE8684, Word);
 HOT194(0x08AEE8C0u, func_08AEE8C0, Word);
-HOT194(0x08AEF9CCu, func_08AEF9CC, Float);
 HOT194(0x08AFAB80u, func_08AFAB80, Word);
 // HOT194(0x08B0A9F4u, func_08B0A9F4, Word);  // no comparable synthetic case yet
 HOT194(0x08B3EE18u, func_08B3EE18, Word);

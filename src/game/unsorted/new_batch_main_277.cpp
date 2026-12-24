@@ -1350,79 +1350,6 @@ void func_08B82420(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// 0x08AEF714 (a0 = self, a1 = event, a2 = scope): with event 0 the node at scope + 0x48 picks the report: its word +0 is 1
-// and the drop is func_08AED98C, 2 and it is func_08AED9D0 (with word(node + 4) + scope[0x2C] as the fourth argument),
-// anything else clears bits 1, 4 and 0x10 of self[4] and answers the new byte. Those calls get (scope[0], scope[0x24],
-// scope[0x20], the low sum, scope[0x28], scope[0x40] when scope[0x38] is not negative else -1, scope[0x4C]) and their
-// answer is stored at self + 0x1C; a negative answer ends the function, otherwise the byte at self[4] is masked with 0xED
-// and that is the answer. With an event, a negative handle at self + 0x1C ends the function (v0 = event < 7), and events
-// 1..6 go through the table at 0x08C92574: 1 does nothing, 2 and 3 call func_08AEDAC4(handle) and set the handle to -1,
-// 4 runs func_08AEF1D0(self, scope), 5 stores (u16)scope at 0x08D41EF4 + 2*handle and runs func_08AEDBF8(handle, scope),
-// 6 runs func_08AEDC44(handle, scope).
-void func_08AEF714(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 event = ctx.gpr[5];
-    const u32 scope = ctx.gpr[6];
-    Saved saved(ctx, {16u});
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    if (event == 0u) {
-        const u32 node = word(rt, scope + 0x48u);
-        const u32 kind = word(rt, node);
-        if (kind != 1u && kind != 2u) {
-            const u32 flags = rt.memory().load8(self + 4u) & 0xEDu;
-            rt.memory().store8(self + 4u, static_cast<std::uint8_t>(flags));
-            ctx.gpr[2] = flags;
-            return;
-        }
-        const u32 limit = word(rt, scope + 0x38u);
-        const u32 high = static_cast<s32>(limit) < 0 ? 0xFFFFFFFFu : word(rt, scope + 0x40u);
-        const u32 sum = (kind == 2u ? word(rt, node + 4u) : word(rt, node + 8u)) + word(rt, scope + 0x2Cu);
-        const u32 answer = kind == 2u
-                               ? call_value(rt, ctx, 0x08AED9D0u,
-                                            {word(rt, scope), word(rt, scope + 0x24u), word(rt, scope + 0x20u),
-                                             word(rt, node + 8u), sum, word(rt, scope + 0x28u), high, word(rt, scope + 0x4Cu)})
-                               : call_value(rt, ctx, 0x08AED98Cu,
-                                            {word(rt, scope), word(rt, scope + 0x24u), word(rt, scope + 0x20u), sum,
-                                             word(rt, scope + 0x28u), high});
-        put(rt, self + 0x1Cu, answer);
-        if (static_cast<s32>(answer) < 0) {
-            ctx.gpr[2] = answer;
-            return;
-        }
-        const u32 flags = rt.memory().load8(self + 4u) & 0xEDu;
-        rt.memory().store8(self + 4u, static_cast<std::uint8_t>(flags));
-        ctx.gpr[2] = flags;
-        return;
-    }
-    const u32 handle = word(rt, self + 0x1Cu);
-    const u32 in_range = event < 7u ? 1u : 0u;
-    ctx.gpr[2] = in_range;
-    if (static_cast<s32>(handle) < 0) return;
-    if (in_range == 0u) return;
-    ctx.gpr[2] = 0x08C92574u + 4u * event;
-    switch (event) {
-    case 1u:
-        return;
-    case 2u:
-    case 3u:
-        call_value(rt, ctx, 0x08AEDAC4u, {handle});
-        put(rt, self + 0x1Cu, 0xFFFFFFFFu);
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    case 4u:
-        call_value(rt, ctx, 0x08AEF1D0u, {self, scope});
-        return;
-    case 5u:
-        rt.memory().store16(0x08D41AD0u + 0x424u + 2u * handle, static_cast<std::uint16_t>(scope));
-        call_value(rt, ctx, 0x08AEDBF8u, {handle, scope});
-        return;
-    default:
-        call_value(rt, ctx, 0x08AEDC44u, {handle, scope});
-        return;
-    }
-}
-
 // 0x08A3FE08 (a0 = destination record): copy-constructs the 0xED bytes at source + 0x18 (source = sp[0], built by
 // func_08A3F76C) into a0 + 0x18 after func_08A3F988 built sp[4], the record that receives them. Both are checked non-null
 // with func_08A5BB7C(0x08CADA50 / 0x08CADA84). The source's member +0x14 has its virtual slot 0x10 called and that answer
@@ -1468,7 +1395,6 @@ void func_0894419C(Runtime &rt, AllegrexContext &ctx) {
 MAIN196(0x08942548u, func_08942548, Word);
 MAIN196(0x08965ED4u, func_08965ED4, Word);
 MAIN196(0x08B82420u, func_08B82420, Word);
-MAIN196(0x08AEF714u, func_08AEF714, Word);
 MAIN196(0x0894419Cu, func_0894419C, Word);
 
 // ---- from main-session batch 197 (draft 3630eb6494b9e60c6d57b3a793e50534d30593b2) ----

@@ -218,36 +218,6 @@ void func_08AC7EDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08894CC8(self, value): writes value (a signed halfword) to the bit writer at self + 0x28 with func_08B1CA60(writer,
-// a1, 64-bit bits, count): the magnitude m is split into a size class k (k = 0 for m < 2; otherwise the smallest k with
-// m - (2 + 8 + ... + 2^(2k-1)) < 2^(2k+1)), written as k in 3 bits, the sign in 1 bit, then the remainder in 2k + 1 bits.
-void func_08894CC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t magnitude = sext16(ctx.gpr[5]);
-    std::uint32_t negative = 0u;
-    if (signed_of(magnitude) < 0) {
-        magnitude = sext16(0u - magnitude);
-        negative = 1u;
-    }
-    std::uint32_t width = 1u;
-    std::uint32_t size_class = 0u;
-    if (!(signed_of(magnitude) < 2)) {
-        std::uint32_t step = 2u;
-        for (;;) {
-            width += 2u;
-            magnitude = sext16(magnitude - step);
-            step = 1u << width;
-            if (signed_of(magnitude) < signed_of(step)) break;
-        }
-        ctx.gpr[5] = step;
-        size_class = static_cast<std::uint32_t>(signed_of(width) >> 1);
-    }
-    const std::uint32_t writer = ctx.gpr[4] + 0x28u;
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08B1CA60u, {writer, ctx.gpr[5], size_class, static_cast<std::uint32_t>(signed_of(size_class) >> 31), 3u});
-    call_set(rt, ctx, 0x08B1CA60u, {writer, ctx.gpr[5], negative, 0u, 1u});
-    tail_call(ctx, 0x08B1CA60u, {writer, ctx.gpr[5], magnitude, static_cast<std::uint32_t>(signed_of(magnitude) >> 31), width});
-}
-
 // func_089613A8(list, key, flag): in the circular list at list (next at +0, entries {key +8, flag byte +0xC}), the entry
 // with key gets its flag OR-ed with flag (stored as 0/1); when there is none a 0x10-byte node from func_08B35DA0 gets
 // {key, flag & 0xFF} and func_08B5C078(node, list) links it.
@@ -845,7 +815,6 @@ HOT110(0x088CF00Cu, func_088CF00C, Word);
 HOT110(0x088E1ADCu, func_088E1ADC, Word);
 HOT110(0x08C46CB0u, func_08C46CB0, Word);
 // HOT110(0x08AC7EDCu, func_08AC7EDC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT110(0x08894CC8u, func_08894CC8, Word);
 HOT110(0x089613A8u, func_089613A8, Word);
 // HOT110(0x08877354u, func_08877354, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT110(0x0888A878u, func_0888A878, Word);

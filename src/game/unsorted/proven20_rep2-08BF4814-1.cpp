@@ -143,52 +143,6 @@ s32 trunc_w_s(float value) {
 // +0x40 through func_08B35254; the member at +0xC gets its virtual 0 (a1 = the word at +8) and both slots are
 // cleared; the vtable 0x08CBF368 goes to +0 and the tail call func_08B64654(a0) ends it.
 
-// 0x08BF4814 (a0 = container with its end at +4, a1 = destination): the 0x28-byte records after the destination
-// are shifted down onto it ((end - a1 - 0x28) >> 3 low-product count), the container's end drops one record and the
-// record now at the end runs its virtual 0 (the destructor of the removed element). v0 = a1.
-void func_08BF4814(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 entry_s0 = ctx.gpr[16];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = destination; // the beq delay slot: addu s0, a1, zero (the epilogue restores the caller's s0)
-    u32 end = word(rt, self + 4u);
-    u32 source = destination + 0x28u;
-    // The registers the final jalr passes on: a1 (the source cursor), a2 (end), a3 (count, or the caller's a3).
-    u32 a1 = destination;
-    u32 a3 = ctx.gpr[7];
-    if (source != end) {
-        a1 = source; // the blez delay slot: addu a1, a0, zero
-        // v1 = (end - source) >> 3 (sra); mflo of v1 * -0x33333333 is its low 32 bits; blez skips a non-positive count.
-        const u32 count = sra(end - source, 3) * 0xCCCCCCCDu;
-        a3 = count;
-        if (static_cast<s32>(count) > 0) { // blez a3
-            u32 out = destination;
-            for (u32 i = 0u; i != count; ++i, source += 0x28u, out += 0x28u) {
-                put(rt, out + 4u, word(rt, source + 4u));
-                put(rt, out + 8u, word(rt, source + 8u));
-                for (u32 offset = 0xCu; offset <= 0x24u; offset += 4u) put(rt, out + offset, word(rt, source + offset));
-            }
-            a1 = source; // the loop's cursor (a1 += 0x28 per record)
-            end = word(rt, self + 4u); // lw a2, 0x4(t0) after the loop
-        }
-    }
-    const u32 last = end - 0x28u;
-    put(rt, self + 4u, last);
-    // lw v0, -0x28(a2); lw v1, 0(v0); jalr v1: the callee starts with v0 = the loaded word, v1 = the target.
-    const u32 vtable_entry = word(rt, last);
-    const u32 target = word(rt, vtable_entry);
-    ctx.gpr[2] = vtable_entry;
-    ctx.gpr[3] = target;
-    ctx.gpr[8] = self;
-    const GuestResult result = call_guest(rt, ctx, target, {last, a1, end, a3}, {});
-    ctx.gpr[2] = destination;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1; // a1 is caller-saved: the exit state is the callee's
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[16] = entry_s0; // the epilogue: lw s0, 0x0(sp)
-}
-
 // 0x08C3A1A4 (a0 = object, a1 = the output, a2 = a pointer to a base, a3 unused): two indexed lookups through the
 // size/pointer pairs at a0+0x14/+0x18 and a0+0x1C/+0x20 (an odd size selects the word at [at + pointer]), then
 // func_08C3141C builds a temporary at sp; the temporary is assigned to a1 when a1 is not sp and released with
@@ -281,4 +235,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p20::name, gt::ReturnKind::kind)
-NEW538(0x08BF4814u, func_08BF4814, Word);

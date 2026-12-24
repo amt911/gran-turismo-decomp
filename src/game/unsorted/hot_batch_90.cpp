@@ -687,66 +687,6 @@ void func_08C4A6B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ve
 void func_08C4A7CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve_scaled<2u, true>(rt, ctx, 84u, 0x3CF3CF3Du, 0x030C30C3u, 0x08C49E50u, 0x08C49E40u); }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-// func_08AF1FC0(this): this[0] = D_08CD7000 (the constant stored first), then a block b of 0x330 bytes from func_08B62344 is filled in: words 4, 8, 0xC, 0x10, 0x14 zero, 32 triples of zero words from b + 0x18 in steps of 0x14, -1 at +0x2AC, the bytes +0x310 = 0,
-// +0x311 = +0x312 = +0x313 = 1, D_08CB4AA8 at +0x320 and zero at the words +0x298..0x2A8 (not 0x2AC), +0x2B0..0x2BC and +0x314, +0x318, +0x31C; this[4] = b. Then the guarded static D_08D77278 (guard byte D_08D77270, acquire func_08B6441C, release func_08B64494): the first
-// use stores D_08CD7018 in it; this[8] = D_08D77278. v0 = D_08D77278's high half after the guard was already set (or its acquire refused), the release's v0 after the first use.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): none: coverage shows every branch outcome taken (guard already set, acquire granted and acquire refused included).
-void func_08AF1FC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[3] = self;
-    ctx.gpr[16] = self + 4u;
-    put(rt, self, 0x08CD7000u);
-    ctx.gpr[2] = 0x08CD7000u;
-    ctx.gpr[4] = 0x330u;
-    const std::uint32_t block = call_keep(rt, ctx, 0x08B62344u, {0x330u});
-    ctx.gpr[5] = block;
-    put(rt, block + 4u, 0u);
-    put(rt, block + 8u, 0u);
-    put(rt, block + 0xCu, 0u);
-    put(rt, block + 0x10u, 0u);
-    put(rt, block + 0x14u, 0u);
-    for (std::uint32_t index = 0u; index < 0x20u; ++index) {
-        put(rt, block + 0x18u + 0x14u * index, 0u);
-        put(rt, block + 0x1Cu + 0x14u * index, 0u);
-        put(rt, block + 0x20u + 0x14u * index, 0u);
-    }
-    put(rt, block + 0x2ACu, 0xFFFFFFFFu);
-    put8(rt, block + 0x313u, 1u);
-    put(rt, block + 0x320u, 0x08CB4AA8u);
-    for (const std::uint32_t offset : {0x298u, 0x29Cu, 0x2A0u, 0x2A4u, 0x2A8u, 0x2B0u, 0x2B4u, 0x2B8u, 0x2BCu}) put(rt, block + offset, 0u);
-    put8(rt, block + 0x310u, 0u);
-    put8(rt, block + 0x311u, 1u);
-    put8(rt, block + 0x312u, 1u);
-    put(rt, block + 0x31Cu, 0u);
-    put(rt, block + 0x318u, 0u);
-    put(rt, block + 0x314u, 0u);
-    put(rt, self + 4u, block);
-    constexpr std::uint32_t guard = 0x08D77270u, object = 0x08D77278u;
-    const std::uint32_t high = high_half(object);
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(byte_at(rt, guard)));
-    ctx.gpr[18] = guard;
-    bool first_use = false;
-    if (byte_at(rt, guard) == 0) {
-        ctx.gpr[4] = guard;
-        const std::uint32_t acquired = call_keep(rt, ctx, 0x08B6441Cu, {guard});
-        ctx.gpr[3] = high;
-        first_use = acquired != 0u;
-    }
-    ctx.gpr[17] = object;
-    if (first_use) {
-        ctx.gpr[2] = 0x08CD7018u;
-        put(rt, object, 0x08CD7018u);
-        ctx.gpr[4] = guard;
-        (void)call_keep(rt, ctx, 0x08B64494u, {guard});
-    } else {
-        ctx.gpr[2] = high;
-    }
-    put(rt, self + 8u, object);
-}
-
 // func_08BA9498(vector, destination, first): n = (vector[4] - first) >> 3 elements of 8 bytes (a word and a pointer to a reference-counted object, as in assign_counted: strong counter at +4, weak counter at +8) are moved down from `first` to `destination`: for each
 // element the word is copied; when the pointer differs from the destination's, the new object (non-null) has its strong counter incremented, the old one (non-null) has its strong counter decremented (when it was 1 the vtable word at offset 8 is called, then the weak counter is
 // decremented and when it was 1 the one at offset 0xC is), and the pointer is stored. Then func_08BA8F6C(destination end, vector[4], sp) and vector[4] -= (first - destination) rounded down to a multiple of 8; v0 = destination.
@@ -1125,53 +1065,6 @@ void func_0898A7A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B03A48(p): o = p[0] and four tables of o are reset when they are full, i.e. when the count word equals the number of elements between the table's begin and end: [o[0], o[4]) with 240-byte elements against o[0x10] (func_08C49A28(o, o[0], o[4])),
-// [o[0x44], o[0x48]) with 8-byte elements against o[0x54] (func_08C49B00(o + 0x44, ...)), [o[0x60], o[0x64]) with 84-byte elements against o[0x70] (func_08C49C28(o + 0x60, ...)) and [o[0x7C], o[0x80]) with 6-byte elements against o[0x8C] (a tail call
-// to func_08C49D08(o + 0x7C, ...)). The element counts are the arithmetic shift of the byte difference times the modular inverse of the odd part of the element size (shift 4 and 0xEEEEEEEF for 240 bytes, shift 3 alone for 8, shift 2 and 0x3CF3CF3D for 84, shift 1 and 0xAAAAAAAB for 6: a 32-bit mult, low word). A reset stores 0xFFFF in the halfwords
-// at group + 2 and group + 0 and 0 in the count word group + 4 (group = o + 0xC, o + 0x50, o + 0x6C and o + 0x88 for the four tables), then runs the callee.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the fourth table was never full (0x08B03B5C always branched to 0x08B03B88), so its reset and the tail call to func_08C49D08 (0x08B03B60-0x08B03B84) never ran; the first three tables took both outcomes in the single compared case.
-void func_08B03A48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t pointer = ctx.gpr[4];
-    bool tail = false;
-    std::uint32_t tail_object = 0u, tail_begin = 0u, tail_end = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[7] = 0xFFFFFFFFu;
-        const std::uint32_t object = word(rt, pointer);
-        ctx.gpr[16] = object;
-        const struct Stage {
-            std::uint32_t begin, group, shift, inverse, callee;
-        } stages[] = {{0x00u, 0x0Cu, 4u, 0xEEEEEEEFu, 0x08C49A28u}, {0x44u, 0x50u, 3u, 0u, 0x08C49B00u}, {0x60u, 0x6Cu, 2u, 0x3CF3CF3Du, 0x08C49C28u}, {0x7Cu, 0x88u, 1u, 0xAAAAAAABu, 0x08C49D08u}};
-        for (unsigned index = 0u; index < 4u; ++index) {
-            const Stage &stage = stages[index];
-            const std::uint32_t begin = word(rt, object + stage.begin), end = word(rt, object + stage.begin + 4u), counter = word(rt, object + stage.group + 4u);
-            std::uint32_t elements = static_cast<std::uint32_t>(signed_of(end - begin) >> stage.shift);
-            if (stage.inverse != 0u) elements *= stage.inverse;
-            ctx.gpr[2] = stage.inverse != 0u ? stage.inverse : elements;
-            ctx.gpr[3] = elements;
-            ctx.gpr[4] = object + (index == 0u ? 0u : stage.begin);  // the delay slot of the test (the first stage) or the first instruction of the stage
-            if (counter != elements) continue;
-            put16(rt, object + stage.group + 2u, 0xFFFFu);
-            put(rt, object + stage.group + 4u, 0u);
-            put16(rt, object + stage.group, 0xFFFFu);
-            const std::uint32_t reset_begin = word(rt, object + stage.begin), reset_end = word(rt, object + stage.begin + 4u);
-            ctx.gpr[5] = reset_begin;
-            ctx.gpr[6] = reset_end;
-            ctx.gpr[4] = object + stage.begin;
-            if (index == 3u) {
-                tail = true;
-                tail_object = object + stage.begin;
-                tail_begin = reset_begin;
-                tail_end = reset_end;
-                break;
-            }
-            (void)call_keep(rt, ctx, stage.callee, {object + stage.begin, reset_begin, reset_end});
-        }
-    }
-    if (tail) tail_call(ctx, 0x08C49D08u, {tail_object, tail_begin, tail_end});
-}
-
 }  // namespace
 }  // namespace hot_batch_90
 }  // namespace gt::game
@@ -1203,11 +1096,9 @@ HOT90(0x08C011A0u, func_08C011A0, Word);
 HOT90(0x08C0DEF8u, func_08C0DEF8, Word);
 HOT90(0x08C4A594u, func_08C4A594, Word);
 HOT90(0x08C4A6B0u, func_08C4A6B0, Word);
-HOT90(0x08AF1FC0u, func_08AF1FC0, Word);
 HOT90(0x08C4A7CCu, func_08C4A7CC, Word);
 // Not registered (no compared case changed memory: 3000 dense cases on the race route, 12231 calls, none wrote): HOT90(0x08BA9498u, func_08BA9498, Word);
 // Not registered (no compared case changed memory: dense runs compared every call (58 race, 4 dealer, 4 garage), none wrote): HOT90(0x08C070FCu, func_08C070FC, Word);
 HOT90(0x0898A5F8u, func_0898A5F8, Word);
 HOT90(0x0898A7A8u, func_0898A7A8, Word);
-HOT90(0x08B03A48u, func_08B03A48, Word);
 // Not registered (not comparable: all 21 cases of the fast gate stop on `kernel isolation (sleep would block)` (4 on the race route), nothing is compared): HOT90(0x08B48A74u, func_08B48A74, Word);

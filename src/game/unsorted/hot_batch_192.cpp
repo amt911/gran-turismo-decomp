@@ -300,22 +300,6 @@ void func_08BAC688(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         dest += 0x20u;
     } while (count != done);
 }
-// Clones the object at a0 into a new 0x20-byte block from 0x08B62344(0x20), with vtable 0x08CC0308; fields +4..+0x1C are copied. v0 = the new block.
-void func_08B9ED9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        ctx.gpr[16] = source;
-        ctx.gpr[4] = 0x20u;
-        call_here(rt, ctx, 0x08B62344u);
-        const u32 copy = ctx.gpr[2];
-        put(rt, copy, 0x08CC0308u);
-        for (u32 offset = 4u; offset <= 0x1Cu; offset += 4u) put(rt, copy + offset, word(rt, source + offset));
-        ctx.gpr[3] = word(rt, source + 4u);
-    }
-}
-
 void func_08B6543C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -435,34 +419,6 @@ void func_088EC13C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // floats in the frame (a1 = the frame), and the object's three floats (+0, +4, +8) get them. Otherwise the three words are zeroed.
 // Returns the object.
 void func_089176EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; G[2] = word(rt, G[5] + 4u); G[5] = frame.at(0u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x58u); call_here(rt, ctx, G[3]); ctx.fpr[1] = float_at(rt, frame.at(4u)); ctx.fpr[2] = float_at(rt, frame.at(8u)); ctx.fpr[0] = float_at(rt, frame.at(0u)); put_float(rt, G[16] + 4u, ctx.fpr[1]); put_float(rt, G[16], ctx.fpr[0]); put_float(rt, G[16] + 8u, ctx.fpr[2]); } else { put(rt, G[16], 0u); put(rt, G[16] + 4u, 0u); put(rt, G[16] + 8u, 0u); } G[2] = G[16]; } G[16] = s0; }
-// 0x08947AD8 (a0 = the object, leaf): f0 = min(1.0, b / ((s * k) / (c + (s * k + c)))), where s = (the float at +0x57C + the float at
-// +0x580) * (the signed half at +0x58E), k = 0x38DBC304, c = the float at 0x08CF2EA4 and b = the float at +0x534. The object's part is
-// the word at +8, left in v1.
-void func_08947AD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 part = word(rt, ctx.gpr[4] + 8u);
-    ctx.gpr[3] = part;
-    ctx.gpr[2] = sext(load16(part + 0x58Eu), 16u);
-    const float scale = static_cast<float>(static_cast<std::int32_t>(ctx.gpr[2]));
-    const float sum = float_at(rt, part + 0x57Cu) + float_at(rt, part + 0x580u);
-    const float k = std::bit_cast<float>(0x38DBC304u);
-    const float c = float_at(rt, 0x08CF2EA4u);
-    const float product = sum * scale * k;
-    const float sum_with_c = product + c;
-    const float denominator = c + sum_with_c;
-    float ratio = float_at(rt, part + 0x534u) / (product / denominator);
-    if (1.0f < ratio) ratio = 1.0f;
-    // the registers the asm leaves behind
-    ctx.gpr[2] = 0x08CF0000u;
-    ctx.gpr[1] = 0x38DBC304u;
-    ctx.fpr[1] = k;
-    ctx.fpr[2] = sum_with_c;
-    ctx.fpr[3] = denominator;
-    ctx.fpr[4] = 1.0f;
-    ctx.fpr[5] = float_at(rt, part + 0x534u);
-    ctx.gpr[1] = 0x3F800000u;
-    ctx.fpr[0] = ratio;
-}
-
 // 0x089B5D48 (a0 = the object, a1 = a limit): follows the object's chain from the word at +0x124 then +0xF4. For each object whose word
 // +0xE0 lacks bit 0x1000 the count (from 0) is checked against the limit: at the limit it stops, otherwise it counts and calls
 // 0x08968A38(object), whose non-zero result is the next object. Returns the last object (0 when the chain is empty).
@@ -798,8 +754,6 @@ void func_08BBAE34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = dst;
 }
-void func_08BE95AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); G[8] = frame.at(0u); G[5] = 0u; G[6] = 0u; G[7] = 0u; G[16] = G[4]; put_float(rt, frame.at(0x10u), ctx.fpr[12]); call_here(rt, ctx, 0x0896A35Cu); G[1] = 0xBF000000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[1] = float_at(rt, frame.at(0u)); G[4] = G[16]; G[6] = frame.at(0x10u); ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[0]; ctx.fpr[0] = float_at(rt, frame.at(0x10u)); G[5] = 0u; G[7] = 0u; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; G[8] = 0u; put_float(rt, frame.at(0x10u), ctx.fpr[1]); call_here(rt, ctx, 0x0896A9C4u); } G[16] = s0; }
-
 // Copies 0x70-byte records from a0 up to a1 (step 0x70) to the block at a2, 16 bytes at a time (loads, then stores), and
 // returns the advanced destination in v0. a2 = 0 skips the copy but the source still advances; a0 == a1 copies nothing (v0 = a2).
 void func_08C4B0D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[11] = G[5]; G[9] = G[6]; if (G[4] != G[5]) { G[8] = G[4]; for (;;) { if (G[9] != 0u) { G[6] = G[4]; G[7] = G[9]; G[10] = G[4] + 0x70u; do { G[2] = word(rt, G[6]); G[3] = word(rt, G[6] + 4u); G[4] = word(rt, G[6] + 8u); G[5] = word(rt, G[6] + 0xCu); put(rt, G[7], G[2]); G[6] += 0x10u; G[7] += 0x10u; put(rt, G[7] - 0xCu, G[3]); put(rt, G[7] - 8u, G[4]); put(rt, G[7] - 4u, G[5]); } while (G[6] != G[10]); } G[8] += 0x70u; if (G[8] == G[11]) { G[9] += 0x70u; break; } G[9] += 0x70u; G[4] = G[8]; } } G[2] = G[9]; }
@@ -833,7 +787,6 @@ HOT192(0x08BBA854u, func_08BBA854, Word);
 HOT192(0x08BBAEA0u, func_08BBAEA0, Word);
 HOT192(0x08BAC5ACu, func_08BAC5AC, Word);
 HOT192(0x08BAC688u, func_08BAC688, Word);
-HOT192(0x08B9ED9Cu, func_08B9ED9C, Word);
 HOT192(0x08B6543Cu, func_08B6543C, Word);
 HOT192(0x08B654BCu, func_08B654BC, Word);
 HOT192(0x08ACD4F0u, func_08ACD4F0, Word);
@@ -850,7 +803,6 @@ HOT192(0x088D4768u, func_088D4768, Word);
 // HOT192(0x088EC13Cu, func_088EC13C, Word);  // no comparable synthetic case yet
 // HOT192(0x089176ECu, func_089176EC, Word);  // no comparable synthetic case yet
 HOT192(0x088E5C1Cu, func_088E5C1C, Word);
-HOT192(0x08947AD8u, func_08947AD8, Float);
 HOT192(0x089B5D48u, func_089B5D48, Word);
 HOT192(0x089C1A1Cu, func_089C1A1C, Word);
 // HOT192(0x089C66F4u, func_089C66F4, Word);  // no comparable synthetic case yet
@@ -877,5 +829,4 @@ HOT192(0x08B1ABB0u, func_08B1ABB0, Word);
 HOT192(0x08B59210u, func_08B59210, Word);
 // HOT192(0x08BAC354u, func_08BAC354, Word);  // no comparable synthetic case yet
 HOT192(0x08BBAE34u, func_08BBAE34, Word);
-HOT192(0x08BE95ACu, func_08BE95AC, Word);
 // HOT192(0x08C4B0D0u, func_08C4B0D0, Word);  // no comparable synthetic case yet

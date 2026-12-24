@@ -733,140 +733,6 @@ void func_08892C28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = count_a;
 }
-//REG HOT116(0x08892C28u, func_08892C28, Word);
-// func_0896E9F4(self, other): the copy-assignment self = other after func_089BD1E0(self). Nothing more when other is 0. Copies
-// the 16 bytes at +0x70 (unless same), runs func_089B8BA0(self + 0x84), then for every node of other's chain (+0x90, next at +0x54)
-// func_08A77444(frame, node), func_08A0FD80(frame +4, frame) and func_089B8C6C(self + 0x84, frame word +4, self->+0x90),
-// destroying both frame objects; the ten floats at +0xA4..+0xC8; func_08B855E0(self + 0xCC, other + 0xCC); the bit fields of
-// the word at +0xE0 one at a time (bits 0-14, 16, 17, 18-20, 21-22, 23, 24, 25) and of +0xE4 (bits 0-1 copied, bit 2 set, bits
-// 3-4 cleared); when bit 17 is set and other has a block at +0xD0 it is copied to self's (created by func_08968FE4 when
-// missing; func_08A5BAD8 for the value object at +0x24); the floats +0xD4..+0xDC; func_0896890C(self); finally the 0x32 bytes at
-// the +0x80 blocks when both exist.
-void func_0896E9F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    call_set(rt, ctx, 0x089BD1E0u, {});
-    if (other == 0u) return;
-    const auto insert = [](std::uint32_t destination, std::uint32_t source, unsigned position, unsigned size) {
-        const std::uint32_t mask = ((1u << size) - 1u) << position;
-        return (destination & ~mask) | ((source << position) & mask);
-    };
-    const auto extract = [](std::uint32_t source, unsigned position, unsigned size) { return (source >> position) & ((1u << size) - 1u); };
-    const std::uint32_t inner = self + 0x70u;
-    const std::uint32_t other_inner = other + 0x70u;
-    if (inner != other_inner) {
-        const std::uint32_t a = word(rt, other_inner + 0xCu);
-        const std::uint32_t b = word(rt, other + 0x70u);
-        const std::uint32_t c = word(rt, other_inner + 4u);
-        const std::uint32_t d = word(rt, other_inner + 8u);
-        put(rt, inner + 0xCu, a);
-        put(rt, self + 0x70u, b);
-        put(rt, inner + 4u, c);
-        put(rt, inner + 8u, d);
-    }
-    const std::uint32_t list = self + 0x84u;
-    call_set(rt, ctx, 0x089B8BA0u, {list});
-    std::uint32_t node = word(rt, other + 0x90u);
-    const std::uint32_t extra = word(rt, list + 0xCu);
-    while (node != 0u) {
-        call_set(rt, ctx, 0x08A77444u, {frame.at(0u), node});
-        call_set(rt, ctx, 0x08A0FD80u, {frame.at(4u), frame.at(0u)});
-        call_set(rt, ctx, kDestroy, {frame.at(0u)});
-        call_set(rt, ctx, 0x089B8C6Cu, {list, word(rt, frame.at(4u)), extra});
-        call_set(rt, ctx, kDestroy, {frame.at(4u)});
-        node = word(rt, node + 0x54u);
-        ctx.gpr[2] = node;
-    }
-    for (std::uint32_t offset = 0xA4u; offset <= 0xC8u; offset += 4u) put(rt, self + offset, word(rt, other + offset));
-    call_set(rt, ctx, 0x08B855E0u, {self + 0xCCu, other + 0xCCu});
-    std::uint32_t flags = insert(word(rt, self + 0xE0u), word(rt, other + 0xE0u), 0u, 4u);
-    put(rt, self + 0xE0u, flags);
-    static constexpr unsigned kFields[][2] = {{4u, 4u}, {8u, 4u}, {12u, 1u}, {13u, 1u}, {14u, 1u}};
-    for (const auto &field : kFields) {
-        flags = insert(flags, extract(word(rt, other + 0xE0u), field[0], field[1]), field[0], field[1]);
-        put(rt, self + 0xE0u, flags);
-    }
-    flags = insert(flags, half_u(rt, other + 0xE2u), 16u, 1u);
-    put(rt, self + 0xE0u, flags);
-    flags = insert(flags, extract(word(rt, other + 0xE0u), 17u, 1u), 17u, 1u);
-    put(rt, self + 0xE0u, flags);
-    if ((flags & 0x20000u) != 0u) {
-        const std::uint32_t source = word(rt, other + 0xD0u);
-        if (source != 0u) {
-            std::uint32_t target = word(rt, self + 0xD0u);
-            if (target == 0u) {
-                target = call_set(rt, ctx, 0x08968FE4u, {});
-                put(rt, self + 0xD0u, target);
-            }
-            const std::uint32_t current = word(rt, other + 0xD0u);
-            if (target != current) {
-                const std::uint32_t a = word(rt, current);
-                const std::uint32_t b = word(rt, current + 4u);
-                const std::uint32_t c = word(rt, current + 8u);
-                const std::uint32_t d = word(rt, current + 0xCu);
-                put(rt, target, a);
-                put(rt, target + 4u, b);
-                put(rt, target + 8u, c);
-                put(rt, target + 0xCu, d);
-            }
-            if (target + 0x10u != current + 0x10u) {
-                const std::uint32_t a = word(rt, current + 0x1Cu);
-                const std::uint32_t b = word(rt, current + 0x10u);
-                const std::uint32_t c = word(rt, current + 0x14u);
-                const std::uint32_t d = word(rt, current + 0x18u);
-                put(rt, target + 0x1Cu, a);
-                put(rt, target + 0x10u, b);
-                put(rt, target + 0x14u, c);
-                put(rt, target + 0x18u, d);
-            }
-            put(rt, target + 0x20u, word(rt, current + 0x20u));
-            if (target + 0x24u != current + 0x24u) call_set(rt, ctx, kAssign, {target + 0x24u, word(rt, current + 0x24u)});
-            std::uint32_t tail = insert(word(rt, target + 0x28u), word(rt, current + 0x28u), 0u, 1u);
-            put(rt, target + 0x28u, tail);
-            tail = insert(tail, extract(word(rt, current + 0x28u), 1u, 1u), 1u, 1u);
-            put(rt, target + 0x28u, tail);
-            flags = word(rt, self + 0xE0u);
-        }
-    }
-    const std::uint32_t d4 = word(rt, other + 0xD4u);
-    const std::uint32_t d8 = word(rt, other + 0xD8u);
-    const std::uint32_t dc = word(rt, other + 0xDCu);
-    put(rt, self + 0xD4u, d4);
-    put(rt, self + 0xD8u, d8);
-    put(rt, self + 0xDCu, dc);
-    ctx.gpr[4] = self;
-    std::uint32_t second = word(rt, self + 0xE4u);
-    static constexpr unsigned kMoreFields[][2] = {{18u, 1u}, {19u, 1u}, {20u, 1u}};
-    for (const auto &field : kMoreFields) {
-        flags = insert(flags, extract(word(rt, other + 0xE0u), field[0], field[1]), field[0], field[1]);
-        put(rt, self + 0xE0u, flags);
-    }
-    second = insert(second, word(rt, other + 0xE4u), 0u, 1u);
-    put(rt, self + 0xE4u, second);
-    second = insert(second, extract(word(rt, other + 0xE4u), 1u, 1u), 1u, 1u);
-    second |= 4u;
-    second = insert(second, 0u, 3u, 2u);
-    put(rt, self + 0xE4u, second);
-    flags = insert(flags, extract(word(rt, other + 0xE0u), 21u, 2u), 21u, 2u);
-    put(rt, self + 0xE0u, flags);
-    flags = insert(flags, extract(word(rt, other + 0xE0u), 23u, 1u), 23u, 1u);
-    put(rt, self + 0xE0u, flags);
-    flags = insert(flags, byte_u(rt, other + 0xE3u), 24u, 1u);
-    put(rt, self + 0xE0u, flags);
-    flags = insert(flags, extract(word(rt, other + 0xE0u), 25u, 1u), 25u, 1u);
-    put(rt, self + 0xE0u, flags);
-    call_set(rt, ctx, 0x0896890Cu, {self});
-    const std::uint32_t target_block = word(rt, self + 0x80u);
-    if (target_block == 0u) return;
-    const std::uint32_t source_block = word(rt, other + 0x80u);
-    ctx.gpr[2] = source_block;
-    if (source_block == 0u) return;
-    for (std::uint32_t offset = 0u; offset < 0x30u; offset += 4u) put(rt, target_block + offset, word(rt, source_block + offset));
-    const std::uint32_t last = half_u(rt, source_block + 0x30u);
-    put16(rt, target_block + 0x30u, last);
-    ctx.gpr[2] = last;
-}
 //REG HOT116(0x0896E9F4u, func_0896E9F4, Word);
 // func_08A4AFB4(target, count, holder): nothing when count <= 0. With object = holder->+0 (checked against 0x08CAED38): its
 // virtual slot 0xC(frame +0x1C, object) fills a string, func_08B0CE58(frame +0x70) and func_08B10204(frame +0xB0, string, 1)
@@ -1719,116 +1585,6 @@ void func_08BBFAAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, vector + 4u, back);
     put(rt, vector, block);
 }
-//REG HOT116(0x08BBFAACu, func_08BBFAAC, Word);
-// func_08BC17C8(result, holder, key): a locked lookup of the string `key` in the circular list at holder->+0's +0x98
-// (nodes: next +0, string data pointer +8 compared by length then func_08B36170 over the shorter length, shared pointer
-// {object +0xC, control block +0x10}, flag byte +0x14). result = {found byte, object, control block}. A holder of 0
-// gives {1, 0, 0}. A match whose flag byte is set gives {0, 0, 0}; otherwise the shared pointer is copied (use count
-// incremented only when it was not zero, then again and released as the copy dies). No match: func_08BBE958 inserts a node
-// built from an empty string in the frame (the frame's temporary node list is torn down node by node through
-// func_08BBD1B8 and the virtual slot 4, its shared string released), the node's string (+8) gets func_08B957D8(+8, key),
-// its flag byte is set and result = {1, 0, 0}. func_08B34888(holder->+0 + 0x6C) locks first, func_08BBCFA0(holder) unlocks.
-void func_08BC17C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t holder = ctx.gpr[5];
-    const std::uint32_t key = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x80u);
-    const std::uint32_t owner = word(rt, holder);
-    if (owner == 0u) {
-        put8(rt, result, 1u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-        ctx.gpr[2] = result;
-        return;
-    }
-    call_set(rt, ctx, 0x08B34888u, {owner + 0x6Cu});
-    const std::uint32_t table = word(rt, holder);
-    const std::uint32_t sentinel = table + 0x98u;
-    std::uint32_t node = sentinel;
-    const std::uint32_t first = word(rt, table + 0x98u);
-    if (first != sentinel) {
-        const std::uint32_t text = word(rt, key);
-        node = first;
-        for (;;) {
-            const std::uint32_t node_text = word(rt, node + 8u);
-            const std::uint32_t node_length = word(rt, node_text - 0xCu);
-            put(rt, frame.at(4u), node_length);
-            const std::uint32_t key_length = word(rt, text - 0xCu);
-            put(rt, frame.at(8u), key_length);
-            const std::uint32_t shorter = key_length < node_length ? frame.at(8u) : frame.at(4u);
-            const std::uint32_t order = call_set(rt, ctx, 0x08B36170u, {word(rt, node + 8u), text, word(rt, shorter)});
-            if (order != 0u || node_length != key_length) node = word(rt, node);
-            else break;
-            if (sentinel == node) break;
-        }
-    }
-    if (sentinel == node) {
-        // No match: a node is inserted.
-        constexpr std::uint32_t kEmptyRep = 0x08D75298u;
-        const std::uint32_t pending = frame.at(0x1Cu);
-        put(rt, pending, kEmptyRep + 0xCu);
-        put(rt, pending + 4u, 0u);
-        put(rt, pending + 8u, 0u);
-        put8(rt, pending + 0xCu, 0u);
-        put(rt, pending + 0x10u, 0u);
-        put(rt, pending + 0x14u, 0u);
-        put(rt, pending + 0x18u, 0u);
-        const std::uint32_t inserted = call_set(rt, ctx, 0x08BBE958u, {sentinel, sentinel, pending});
-        std::uint32_t entry = word(rt, frame.at(0x2Cu));
-        ctx.gpr[2] = 0u;
-        while (entry != 0u) {
-            const std::uint32_t next = word(rt, entry + 4u);
-            put(rt, frame.at(0xCu), entry);
-            put(rt, frame.at(0x10u), ctx.gpr[2]);
-            ctx.gpr[4] = frame.at(0x2Cu);
-            ctx.gpr[5] = frame.at(0xCu);
-            call_keep(rt, ctx, 0x08BBD1B8u, {frame.at(0x2Cu), frame.at(0xCu)}, {});
-            put(rt, frame.at(0x14u), ctx.gpr[2]);
-            put(rt, frame.at(0x18u), ctx.gpr[3]);
-            put(rt, frame.at(0x40u), ctx.gpr[2]);
-            put(rt, frame.at(0x44u), ctx.gpr[3]);
-            call_virtual_v1(rt, ctx, entry, 4u, {entry});
-            ctx.gpr[2] = entry;
-            entry = next;
-        }
-        ctx.gpr[4] = frame.at(0x2Cu);
-        ctx.gpr[5] = frame.at(0xCu);
-        const std::uint32_t control = word(rt, frame.at(0x24u));
-        if (control != 0u) {
-            if (count_down(rt, ctx, control + 8u)) call_virtual_at(rt, ctx, control, 0xCu, {control});
-        }
-        release_string(rt, ctx, frame.at(0x1Cu), kEmptyRep, 0x08B93554u, frame.at(0u));
-        const std::uint32_t name = inserted + 8u;
-        call_set(rt, ctx, 0x08B957D8u, {name, key});
-        put8(rt, name + 0xCu, 1u);
-        put8(rt, result, 1u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-    } else if (byte_u(rt, node + 0x14u) != 0u) {
-        put8(rt, result, 0u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-    } else {
-        const std::uint32_t control = word(rt, node + 0x10u);
-        std::uint32_t shared = 0u;
-        std::uint32_t object = 0u;
-        if (control != 0u && word(rt, control + 4u) != 0u) {
-            shared = control;
-            const std::uint32_t uses = word(rt, control + 4u);
-            if (uses != 0u) put(rt, control + 4u, uses + 1u);
-            object = word(rt, node + 0xCu);
-        }
-        put(rt, result + 4u, object);
-        put8(rt, result, 0u);
-        put(rt, result + 8u, shared);
-        if (shared != 0u) {
-            count_up(rt, ctx, shared + 4u);
-            release_shared(rt, ctx, shared);
-        }
-    }
-    call_set(rt, ctx, 0x08BBCFA0u, {holder});
-    ctx.gpr[2] = result;
-}
 //REG HOT116(0x08BC17C8u, func_08BC17C8, Word);
 // func_08BDC338(vector, position, count, value): the libstdc++ vector<8-byte element>::insert(position, count, value) for an element
 // {word +0, shared-pointer control block +4}. Nothing when count == 0. With room: the value is copied to a frame element
@@ -2416,7 +2172,6 @@ HOT116(0x08888D58u, func_08888D58, Word);
 // HOT116(0x0888C750u, func_0888C750, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08892C28u, func_08892C28, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08A4AFB4u, func_08A4AFB4, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT116(0x0896E9F4u, func_0896E9F4, Word);
 HOT116(0x08AA3F44u, func_08AA3F44, Word);
 // HOT116(0x08AAADC8u, func_08AAADC8, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT116(0x08AB398Cu, func_08AB398C, Word);
@@ -2426,7 +2181,6 @@ HOT116(0x08B2CB18u, func_08B2CB18, Word);
 // HOT116(0x08BA996Cu, func_08BA996C, Word);  // batch 116: mismatched in the full gate (v0 on the in-place insert path: original 0, decompiled a pointer); to fix
 // HOT116(0x08BBFAACu, func_08BBFAAC, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08BDC338u, func_08BDC338, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT116(0x08BC17C8u, func_08BC17C8, Word);
 HOT116(0x08BDFB84u, func_08BDFB84, Word);
 HOT116(0x08BE6708u, func_08BE6708, Word);
 HOT116(0x08BE6DB8u, func_08BE6DB8, Word);

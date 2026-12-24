@@ -45,63 +45,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // 0x08BE5DC0 (a0 = container, a1 = destination, a2 = source): copes `count` 0x28-byte records from a2 into a1, where
 // count = (*(a0+4) - a2) / 0x28, then finishes the tail with 0x08BE593C; v0 = a1.
 
-// 0x08BECA44 (a0 = container, a1 = element buffer): drops the record at a1 by shifting the following 0x30-byte
-// records down one slot, then destroys the vacated last record through its virtual slot 0; v0 = a1.
-void func_08BECA44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = ctx.gpr[4];
-    const u32 buffer = ctx.gpr[5];
-    const u32 saved_s0 = ctx.gpr[16];  // the prologue's `sw s0, 0(sp)` / epilogue's load: s0 is caller-saved state here
-    GuestFrame frame(ctx, 0x10u);
-    u32 end = word(rt, container + 4u);  // a2: reads after the prologue's two spill stores
-    ctx.gpr[8] = container;              // t0 = a0, still the container at the destructor call
-    ctx.gpr[16] = buffer;                // s0 = a1 (the branch's delay slot); v0 returns it, the callee keeps it
-    // Registers the asm holds at the destructor call: a1 (buffer, or the write cursor after the shift), a2 (the end),
-    // a3 (the shift count; the entry value when no shift runs). The destructor reads a0; the asm still leaves the rest.
-    u32 cursor = buffer;          // a1
-    u32 count_arg = ctx.gpr[7];   // a3
-    if (buffer + 0x30u != end) {
-        const s32 difference = static_cast<s32>(end - (buffer + 0x30u));
-        const s32 count = static_cast<s32>(static_cast<u32>(difference >> 4) * 0xAAAAAAABu);
-        cursor = buffer + 0x2Cu;  // blez's delay slot: `addiu a1, a1, 0x2C`
-        count_arg = static_cast<u32>(count);
-        if (count > 0) {
-            u32 in = buffer + 0x5Cu;
-            u32 out = buffer + 0x2Cu;
-            s32 index = 0;
-            do {
-                put(rt, out - 0x28u, word(rt, in - 0x28u));
-                put(rt, out - 0x24u, word(rt, in - 0x24u));
-                put_float(rt, out - 0x20u, float_at(rt, in - 0x20u));
-                put_float(rt, out - 0x1Cu, float_at(rt, in - 0x1Cu));
-                put_float(rt, out - 0x18u, float_at(rt, in - 0x18u));
-                put_float(rt, out - 0x14u, float_at(rt, in - 0x14u));
-                put_float(rt, out - 0x10u, float_at(rt, in - 0x10u));
-                put_float(rt, out - 0xCu, float_at(rt, in - 0xCu));
-                put_float(rt, out - 0x8u, float_at(rt, in - 0x8u));
-                put_float(rt, out - 0x4u, float_at(rt, in - 0x4u));
-                put_float(rt, out, float_at(rt, in));
-                ++index;
-                in += 0x30u;
-                out += 0x30u;
-            } while (index != count);
-            cursor = out;
-            end = word(rt, container + 4u);  // `lw a2, 4(t0)`: the end re-read after the shift
-        }
-    }
-    put(rt, container + 4u, end - 0x30u);
-    const u32 record = end - 0x30u;
-    const u32 vtable = word(rt, record);
-    const u32 destructor = word(rt, vtable);
-    // `lw v0, -0x30(a2); lw v1, 0(v0); jalr v1`: the callee starts with v0 = the vtable and v1 = its own address.
-    ctx.gpr[2] = vtable;
-    ctx.gpr[3] = destructor;
-    const GuestResult result = call_guest(rt, ctx, destructor, {record, cursor, end, count_arg}, {});
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[2] = buffer;  // `addu v0, s0`: the asm returns s0, which the callee kept at a1
-    ctx.gpr[16] = saved_s0;
-}
-
 // 0x08BEDF34 (a0 = sentinel, a1 = an argument, a2 = another): walks the circular list at *(a0) (nodes followed at
 // +0) until it comes back to a0, and for every node whose +8 matches, allocates and copies it, then unlinks it.
 
@@ -203,6 +146,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p35::name, gt::ReturnKind::kind)
-NEW541(0x08BECA44u, func_08BECA44, Word);
 } // namespace new_batch_main_541_p35
 } // namespace gt::game

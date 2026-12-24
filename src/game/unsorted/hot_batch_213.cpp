@@ -269,61 +269,6 @@ void func_088756F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // one, its virtual +0x1C runs on it. Last, the string's representation loses a reference (0x08B60804); at zero or below
 // 0x08B93554 frees it. The representation's address is the value minus 0xC; 0x08D75298 is the shared empty one.
 void func_088798D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[16] = frame.at(4u); G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08AB85F0u); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[6] = G[2]; G[4] = G[17]; G[5] = 0u; call_here(rt, ctx, 0x088756F0u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x1Cu); call_here(rt, ctx, G[3]); } G[3] = word(rt, frame.at(4u)); G[2] = 0x08D75298u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u); } } G[16] = s0; G[17] = s1; }
-// Moves the vector at self+0x10 by the vector at self+0x34, scaled by a factor k: k is f12 relative to the pair at self+4 and
-// self+0x18 (0 when those are equal), and the value f12 goes to self+4. 0x08B4A560 gets k as its f12 and the 0x08B4AC0C call
-// gets self+8 as its a0 and a1 and self+0x2C as its a2; the scaled vector is stored at self+0x34 / self+0x38 first.
-// f20 is saved and restored; the tail call goes to 0x088AB798.
-void func_088AC5AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    const float f20 = ctx.fpr[20];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const std::uint32_t self = G[4];
-        const std::uint32_t member = self + 0x2Cu;
-        const float new_value = ctx.fpr[12];
-        G[16] = self;
-        G[17] = member;
-        G[4] = member;
-        ctx.fpr[2] = new_value;
-        ctx.fpr[20] = 0.0f;
-        ctx.fpr[1] = float_at(rt, self + 4u);
-        ctx.fpr[0] = float_at(rt, self + 0x18u);
-        ctx.fpr[0] = ctx.fpr[0] - ctx.fpr[1];
-        const bool degenerate = ctx.fpr[0] == ctx.fpr[20];
-        ctx.fpr[1] = ctx.fpr[12] - ctx.fpr[1];
-        if (!degenerate) ctx.fpr[20] = ctx.fpr[1] / ctx.fpr[0];
-        ctx.fpr[12] = ctx.fpr[20];
-        put_float(rt, self + 4u, new_value);
-        call_here(rt, ctx, 0x08B4A560u);
-        ctx.fpr[0] = float_at(rt, self + 0x34u);
-        ctx.fpr[1] = float_at(rt, self + 0x38u);
-        G[4] = self + 8u;
-        ctx.fpr[0] = psp_mul(ctx.fpr[20], ctx.fpr[0]);
-        ctx.fpr[1] = psp_mul(ctx.fpr[20], ctx.fpr[1]);
-        G[6] = member;
-        G[5] = G[4];
-        put_float(rt, self + 0x34u, ctx.fpr[0]);
-        put_float(rt, self + 0x38u, ctx.fpr[1]);
-        call_here(rt, ctx, 0x08B4AC0Cu);
-        G[4] = self;
-        ctx.fpr[0] = float_at(rt, self + 0x10u);
-        ctx.fpr[1] = float_at(rt, self + 0x14u);
-        ctx.fpr[2] = float_at(rt, self + 0x34u);
-        ctx.fpr[3] = float_at(rt, self + 0x38u);
-        G[5] = self + 4u;
-        ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[2];
-        ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[3];
-        G[6] = 1u;
-        put_float(rt, self + 0x10u, ctx.fpr[0]);
-        put_float(rt, self + 0x14u, ctx.fpr[1]);
-    }
-    G[16] = s0;
-    G[17] = s1;
-    ctx.fpr[20] = f20;
-    jump(ctx, 0x088AB798u);
-}
-
 // Compares a 64-bit value (high word at +0x3C, low word at +0x38 of the block at [a0+0x130]) with 1000 times the signed byte
 // at a1 + a0 + 0x78, and returns a nonzero difference only in the cases below; otherwise 0. The byte -1 and a zero 64-bit
 // value return 0 at once. For any other byte, 0x088D9C70 runs first (its v0 / v1 are the callee's low / high words), and the
@@ -358,96 +303,6 @@ void func_088DB208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = difference;
     ctx.gpr[3] = difference;
-}
-// Copies a 0x40-byte block (four 16-byte steps) inside the object at a0, but only when the word at a0 is not zero (otherwise
-// v0 = 0 and v1 = a0 + 8 and nothing else changes). The byte at +0x88 picks the direction: nonzero copies +8 to +0x48,
-// zero copies +0x48 to +8. Each step reads its 16 bytes before it writes them; word-wise when both addresses are
-// word-aligned, byte-wise otherwise (the same bytes either way). Afterwards v0..a1 hold the last step's words.
-void func_088EED18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = G[4];
-    G[2] = word(rt, self);
-    G[3] = self + 8u;
-    if (G[2] == 0u) return;
-    const bool flagged = load8(self + 0x88u) != 0u;
-    const std::uint32_t source = flagged ? self + 8u : self + 0x48u;
-    const std::uint32_t dest = flagged ? self + 0x48u : self + 8u;
-    const std::uint32_t end = source + 0x40u;
-    const bool aligned = ((source | dest) & 3u) == 0u;
-    const auto read_word = [&rt, aligned](std::uint32_t address) -> std::uint32_t {
-        if (aligned) return word(rt, address);
-        std::uint32_t value = 0u;
-        for (unsigned b = 0; b < 4u; ++b) value |= static_cast<std::uint32_t>(load8(address + b)) << (8u * b);
-        return value;
-    };
-    const auto write_word = [&rt, aligned](std::uint32_t address, std::uint32_t value) {
-        if (aligned) {
-            put(rt, address, value);
-            return;
-        }
-        for (unsigned b = 0; b < 4u; ++b) store8(address + b, value >> (8u * b));
-    };
-    std::uint32_t from = source;
-    std::uint32_t to = dest;
-    std::uint32_t words[4] = {0u, 0u, 0u, 0u};
-    do {
-        for (unsigned i = 0; i < 4u; ++i) words[i] = read_word(from + 4u * i);
-        for (unsigned i = 0; i < 4u; ++i) write_word(to + 4u * i, words[i]);
-        from += 0x10u;
-        to += 0x10u;
-    } while (from != end);
-    G[2] = words[0];
-    G[3] = words[1];
-    G[4] = words[2];
-    G[5] = words[3];
-    G[6] = to;
-    G[7] = from;
-    G[8] = end;
-}
-// Copies a 0x40-byte block (four 16-byte steps) between the object at a0 and the block its word +0 points to, but only when
-// that pointer is not zero (otherwise v1 = 0, a2 = 0 and nothing else changes). The byte at +0x88 picks the direction:
-// nonzero copies from the pointer to +8, zero copies from +8 to the pointer. Each step reads its 16 bytes before it writes
-// them; word-wise when both addresses are word-aligned, byte-wise otherwise (the same bytes either way). Afterwards
-// v0..a1 hold the last step's words.
-void func_088EEDD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = G[4];
-    G[3] = word(rt, self);
-    G[6] = G[3];
-    if (G[3] == 0u) return;
-    const std::uint32_t pointer = G[3];
-    const bool flagged = load8(self + 0x88u) != 0u;
-    const std::uint32_t source = flagged ? pointer : self + 8u;
-    const std::uint32_t dest = flagged ? self + 8u : pointer;
-    const std::uint32_t end = source + 0x40u;
-    const bool aligned = ((source | dest) & 3u) == 0u;
-    const auto read_word = [&rt, aligned](std::uint32_t address) -> std::uint32_t {
-        if (aligned) return word(rt, address);
-        std::uint32_t value = 0u;
-        for (unsigned b = 0; b < 4u; ++b) value |= static_cast<std::uint32_t>(load8(address + b)) << (8u * b);
-        return value;
-    };
-    const auto write_word = [&rt, aligned](std::uint32_t address, std::uint32_t value) {
-        if (aligned) {
-            put(rt, address, value);
-            return;
-        }
-        for (unsigned b = 0; b < 4u; ++b) store8(address + b, value >> (8u * b));
-    };
-    std::uint32_t from = source;
-    std::uint32_t to = dest;
-    std::uint32_t words[4] = {0u, 0u, 0u, 0u};
-    do {
-        for (unsigned i = 0; i < 4u; ++i) words[i] = read_word(from + 4u * i);
-        for (unsigned i = 0; i < 4u; ++i) write_word(to + 4u * i, words[i]);
-        from += 0x10u;
-        to += 0x10u;
-    } while (from != end);
-    G[2] = words[0];
-    G[3] = words[1];
-    G[4] = words[2];
-    G[5] = words[3];
-    G[6] = to;
-    G[7] = from;
-    G[8] = end;
 }
 void func_0893A55C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -603,36 +458,6 @@ void func_08B29798(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         length -= 0x40u;
     }
 }
-// Clears both out-words, then reads tokens through func_08B38A84 / func_08B38A14: a comma path stores the word at a1 into a2 and
-// calls func_08B388FC; a final token of 0x7D returns 5, anything else returns 0xE.
-void func_08B38B40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out_a = ctx.gpr[5];
-    const u32 out_b = ctx.gpr[6];
-    u32 result = 0xEu;
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, out_a, 0u);
-    put(rt, out_b, 0u);
-    if (call_set(rt, ctx, 0x08B38A84u, {self}) != 0u) {
-        const s32 token = static_cast<s32>(call_set(rt, ctx, 0x08B38A14u, {self}));
-        if (token != -1) {
-            ctx.gpr[5] = out_b;
-            bool proceed = true;
-            if (token == 0x2C) {
-                proceed = call_set(rt, ctx, 0x08B38A84u, {self, out_b}) != 0u;
-            } else {
-                put(rt, out_b, word(rt, out_a));
-                call_set(rt, ctx, 0x08B388FCu, {self, out_b});
-            }
-            if (proceed) {
-                const s32 kind = static_cast<s32>(call_set(rt, ctx, 0x08B38A14u, {self}));
-                if (kind == 0x7D) result = 5u;
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // Allocates a 0x28-byte object through func_08B35DA0 and copies the 0x20-byte record at a2 into it (the shared handle at
 // record+8 gets one more reference, word-by-word and the flags at +0x1C / +0xC), then func_08B5C078(object, a1) and returns the object.
 void func_08BBE958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -722,10 +547,7 @@ HOT213(0x088455D4u, func_088455D4, Word);
 HOT213(0x08866830u, func_08866830, Word);
 // HOT213(0x088756F0u, func_088756F0, Word);  // no comparable synthetic case yet
 // HOT213(0x088798D0u, func_088798D0, Word);  // no comparable synthetic case yet
-HOT213(0x088AC5ACu, func_088AC5AC, Word);
 HOT213(0x088DB208u, func_088DB208, Word);
-HOT213(0x088EED18u, func_088EED18, Word);
-HOT213(0x088EEDD8u, func_088EEDD8, Word);
 HOT213(0x0893A55Cu, func_0893A55C, Word);
 HOT213(0x089EBF78u, func_089EBF78, Word);
 HOT213(0x089EC038u, func_089EC038, Word);
@@ -739,7 +561,6 @@ HOT213(0x08A9ABA0u, func_08A9ABA0, Word);
 HOT213(0x08AEC800u, func_08AEC800, Word);
 HOT213(0x08B1E528u, func_08B1E528, Word);
 HOT213(0x08B29798u, func_08B29798, Word);
-HOT213(0x08B38B40u, func_08B38B40, Word);
 HOT213(0x08BBE958u, func_08BBE958, Word);
 HOT213(0x08BE7828u, func_08BE7828, Word);
 // HOT213(0x08C5518Cu, func_08C5518C, Word);  // no comparable synthetic case yet

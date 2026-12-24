@@ -245,125 +245,6 @@ inline std::uint32_t call_virtual_v1(psprecomp::Runtime &rt, psprecomp::Allegrex
     return call_set(rt, ctx, ctx.gpr[3], arguments);
 }
 
-// func_088103DC(owner, target, value, limit, flag): nothing when target == 0. Splits value into two digits (tens, ones: value
-// > 0 gives 9 / 9 from 100 up; value <= 0 gives 0 / 1 when flag is set, else value / 10 and value % 10) and clamps limit to
-// 99. func_089DDC94(target, owner, ...) gives the current mode; the wanted one is 4 when limit < 1, else 10. When different:
-// target->+0xE8 = 6, func_089DE054 and func_089DE1BC(target, mode), then func_0880E024(owner + 0x224, target, k, c) is
-// called with a running float sum in f12 (k = 0, 2, 4, 6, 8 for limit > 0, else 20.0 and then +20.0). Then
-// func_089DB078(target, slot, record floats) draws the records of table owner->+0x224 (record = base + ((digit - (int(f[+8])
-// - 1)) << 4) + 0x300, four floats): tens at slot 0 (or the constant record 0x08CE29F0), ones at slot 2, and for limit >= 10
-// the digits of limit at slots 6 and 8 (the last a tail call), for 1..9 the limit's record at 6 and the constant at 8.
-void func_088103DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t owner = ctx.gpr[4];
-    const std::uint32_t target = ctx.gpr[5];
-    const std::uint32_t value = ctx.gpr[6];
-    const std::uint32_t limit_in = ctx.gpr[7];
-    const std::uint32_t flag = ctx.gpr[8] & 0xFFu;
-    ctx.gpr[8] = flag;
-    ctx.gpr[5] = owner;
-    GuestFrame frame(ctx, 0x30u);
-    if (target == 0u) return;
-    std::int32_t tens;
-    std::int32_t ones;
-    if (signed_of(value) > 0) {
-        tens = 9;
-        ones = 9;
-        if (signed_of(value) < 100) {
-            tens = divide10(signed_of(value));
-            ones = signed_of(value) - tens * 10;
-        }
-    } else if (flag != 0u) {
-        tens = 0;
-        ones = 1;
-    } else {
-        tens = divide10(signed_of(value));
-        ones = signed_of(value) - tens * 10;
-    }
-    const std::int32_t limit = std::min(signed_of(limit_in), 99);
-    const std::uint32_t mode = limit < 1 ? 4u : 10u;
-    const std::uint32_t table = owner + 0x224u;
-    const std::uint32_t current = call_set(rt, ctx, 0x089DDC94u, {target, owner, value, limit_in, flag});
-    ctx.gpr[2] = 6u;
-    if (mode != current) {
-        put(rt, target + 0xE8u, 6u);
-        call_set(rt, ctx, 0x089DE054u, {target, mode});
-        call_set(rt, ctx, 0x089DE1BCu, {target, mode});
-        const float zero = 0.0f;
-        if (limit > 0) {
-            float result = call_setf(rt, ctx, 0x0880E024u, {table, target, 0u, 0x30u}, {zero, zero}).f0;
-            float sum = result + zero;
-            result = call_setf(rt, ctx, 0x0880E024u, {table, target, 2u, 0x30u}, {sum, zero}).f0;
-            sum = sum + result;
-            result = call_setf(rt, ctx, 0x0880E024u, {table, target, 4u, 0x2Fu}, {sum, zero}).f0;
-            sum = sum + result;
-            result = call_setf(rt, ctx, 0x0880E024u, {table, target, 6u, 0x30u}, {sum, zero}).f0;
-            const float total = sum + result;
-            call_setf(rt, ctx, 0x0880E024u, {table, target, 8u, 0x30u}, {total, zero});
-        } else {
-            const float twenty = std::bit_cast<float>(0x41A00000u);
-            const float result = call_setf(rt, ctx, 0x0880E024u, {table, target, 0u, 0x30u}, {twenty, zero}).f0;
-            call_setf(rt, ctx, 0x0880E024u, {table, target, 2u, 0x30u}, {result + twenty, zero});
-        }
-    }
-    // The pointer `base + ((digit - (int(base->+8) - 1)) << 4)`: the record is 0x300 further.
-    const auto digit_base = [&](std::int32_t digit, std::uint32_t &index) {
-        const std::uint32_t base = word(rt, table);
-        index = ctx.fpu_float_to_word(float_at(rt, base + 8u), 1u);
-        return base + (static_cast<std::uint32_t>(digit - static_cast<std::int32_t>(index - 1u)) << 4);
-    };
-    const auto draw = [&](std::uint32_t slot, std::uint32_t pointer, std::uint32_t record) {
-        const float f15 = float_at(rt, record + 0xCu);
-        const float f12 = float_at(rt, record);
-        const float f13 = float_at(rt, record + 4u);
-        const float f14 = float_at(rt, record + 8u);
-        call_setf(rt, ctx, 0x089DB078u, {target, slot, pointer}, {f12, f13, f14, f15});
-    };
-    std::uint32_t index = 0u;
-    std::uint32_t record = 0x08CE29F0u;
-    if (tens != 0) record = digit_base(tens, index) + 0x300u;
-    {
-        const float f15 = float_at(rt, record + 0xCu);
-        const float f12 = float_at(rt, record);
-        const float f13 = float_at(rt, record + 4u);
-        const float f14 = float_at(rt, record + 8u);
-        call_setf(rt, ctx, 0x089DB078u, {target, 0u}, {f12, f13, f14, f15});
-    }
-    std::uint32_t pointer = digit_base(ones, index);
-    draw(2u, pointer, pointer + 0x300u);
-    if (limit >= 10) {
-        const std::int32_t high = divide10(limit);
-        pointer = digit_base(high, index);
-        draw(6u, pointer, pointer + 0x300u);
-        const std::int32_t low = limit - high * 10;
-        pointer = digit_base(low, index);
-        record = pointer + 0x300u;
-        const float f15 = float_at(rt, record + 0xCu);
-        const float f12 = float_at(rt, record);
-        const float f13 = float_at(rt, record + 4u);
-        const float f14 = float_at(rt, record + 8u);
-        ctx.gpr[2] = record;
-        ctx.fpr[12] = f12;
-        ctx.fpr[13] = f13;
-        ctx.fpr[14] = f14;
-        ctx.fpr[15] = f15;
-        tail_call(ctx, 0x089DB078u, {target, 8u, index});
-        return;
-    }
-    if (limit <= 0) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    pointer = digit_base(limit, index);
-    draw(6u, pointer, pointer + 0x300u);
-    record = 0x08CE29F0u;
-    ctx.gpr[2] = record;
-    ctx.fpr[12] = float_at(rt, record);
-    ctx.fpr[13] = float_at(rt, record + 4u);
-    ctx.fpr[14] = float_at(rt, record + 8u);
-    ctx.fpr[15] = float_at(rt, record + 0xCu);
-    tail_call(ctx, 0x089DB078u, {target, 8u});
-}
-
 // func_08825C00(out, key, count, args): nothing for count <= 0. Two frame strings are built from literals
 // (func_08B85EB8, 0x08C87FC0 and 0x08C9A180). kind = how many leading args are strings: if func_08A76F20(args[0],
 // func_08A6BF34()) is 0 kind = 0; else args[0]'s virtual slot 0xC fills a string that goes to the first frame string, and
@@ -2720,7 +2601,6 @@ void func_08BE7DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // HOT117(0x08834670u, func_08834670, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT117(0x088541F0u, func_088541F0, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT117(0x088103DCu, func_088103DC, Word);
 HOT117(0x08825C00u, func_08825C00, Word);
 HOT117(0x088F3BC4u, func_088F3BC4, Word);
 // HOT117(0x0890F1C0u, func_0890F1C0, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

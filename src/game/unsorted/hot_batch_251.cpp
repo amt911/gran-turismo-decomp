@@ -98,45 +98,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08918FB0 (a0 = the object, a1 = a limit, f12 = a float; f0 = the wrapped value): 0x08907AA0(object's word +0x1F8) gives a count that caps the limit at
-// least 0; the index is count + (limit - count + 1) % count - 1 when count + 1 is below the limit, else the limit. The value is index * the block's float at
-// +0x14 plus f12. When it is below the table at the block's +0x24 plus 4 and above the block's +0x18 it is pulled back by 0x08907AA0(block)'s answer times
-// the block's +0x14 (re-reading the block), and when it is then still below the table's +4 it grows by the block's +0x14 — the same below-and-above test
-// without the first comparison leaves the value alone.
-void func_08918FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], limit = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {52u, 0x10u}, {31u, 0x8u}});
-    ctx.gpr[17] = self;
-    u32 index = static_cast<s32>(limit) > 0 ? limit : 0u;
-    ctx.gpr[16] = index;
-    ctx.fpr[20] = ctx.fpr[12];
-    u32 count = call_set(rt, ctx, 0x08907AA0u, {word(rt, self + 0x1F8u)});
-    if (count + 1u < index) {
-        divide(ctx, index - count + 1u, count);
-        index = count + ctx.hi - 1u;
-        ctx.gpr[16] = index;
-    }
-    u32 block = word(rt, self + 0x1F8u);
-    float value = psp_mul(static_cast<float>(static_cast<s32>(index)), float_at(rt, block + 0x14u)) + ctx.fpr[20];
-    u32 table = word(rt, block + 0x24u);
-    auto wrap = [&] {
-        const u32 now = call_set(rt, ctx, 0x08907AA0u, {block});
-        block = word(rt, self + 0x1F8u);
-        value -= psp_mul(static_cast<float>(static_cast<s32>(now)), float_at(rt, block + 0x14u));
-        table = word(rt, block + 0x24u);
-    };
-    bool check = false;
-    if (value < float_at(rt, table + 0x4u)) {
-        if (float_at(rt, block + 0x18u) < value) wrap();
-        check = true;
-    } else if (float_at(rt, block + 0x18u) < value) {
-        wrap();
-        check = true;
-    }
-    if (check && value < float_at(rt, table + 0x4u)) value += float_at(rt, block + 0x14u);
-    ctx.fpr[0] = value;
-}
 void func_08B01F0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x50u); G[2] = G[6] ^ 2u; put(rt, frame.at(0x20u), G[16]); G[3] = G[6] ^ 1u; G[16] = G[6]; G[12] = static_cast<std::int32_t>(G[7]) < static_cast<std::int32_t>(G[11]) ? 1u : 0u; put(rt, frame.at(0x40u), G[30]); if (G[2] != 0u) G[16] = G[3]; put(rt, frame.at(0x3Cu), G[23]); G[23] = G[10]; put(rt, frame.at(0x38u), G[22]); G[22] = G[9]; put(rt, frame.at(0x34u), G[21]); G[21] = G[8]; put(rt, frame.at(0x30u), G[20]); G[20] = G[7]; put(rt, frame.at(0x2Cu), G[19]); G[19] = G[11]; put(rt, frame.at(0x28u), G[18]); G[18] = G[5]; put(rt, frame.at(0x24u), G[17]); G[17] = G[4]; put(rt, frame.at(0x44u), G[31]); G[30] = word(rt, frame.at(0x50u)); G[2] = word(rt, frame.at(0x5Cu)); if (G[12] != 0u) { G[3] = word(rt, frame.at(0x54u)); put(rt, frame.at(0u), G[30]); put(rt, frame.at(4u), G[3]); G[3] = word(rt, frame.at(0x58u)); put(rt, frame.at(0xCu), G[2]); put(rt, frame.at(8u), G[3]); call_here(rt, ctx, 0x08B01D1Cu); goto out; } G[4] = G[2]; call_here(rt, ctx, 0x08C46D64u); G[5] = G[2]; G[4] = frame.at(0x14u); put(rt, frame.at(0x10u), G[2]); call_here(rt, ctx, 0x08BAE364u); G[2] = frame.at(0x14u); G[9] = word(rt, frame.at(0x54u)); G[10] = word(rt, frame.at(0x58u)); G[4] = G[17]; G[5] = G[18]; G[6] = G[16]; G[7] = G[19]; G[8] = G[30]; G[11] = G[20]; put(rt, frame.at(0u), G[21]); put(rt, frame.at(4u), G[22]); put(rt, frame.at(8u), G[23]); put(rt, frame.at(0xCu), G[2]); call_here(rt, ctx, 0x08B01D1Cu); out: G[30] = word(rt, frame.at(0x40u)); G[23] = word(rt, frame.at(0x3Cu)); G[22] = word(rt, frame.at(0x38u)); G[21] = word(rt, frame.at(0x34u)); G[20] = word(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x2Cu)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); } } }
 // 0x0884AD3C (a0 = a destination, a2 = a count, a3 = a source): 0x08847008 fills a slot (sp+4) whose owner (asserted non-zero) goes through
 // 0x08846E50 to a first value, which is released by 0x08A5B9EC; 0x088D5D54 then fills sp+8, sp+0xA, sp+0xC. A non-positive count releases the
@@ -160,7 +121,6 @@ void func_0892052C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT251(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_251::name, gt::ReturnKind::kind)
-HOT251(0x08918FB0u, func_08918FB0, Float);
 // HOT251(0x08B01F0Cu, func_08B01F0C, Word);  // no comparable synthetic case yet
 // HOT251(0x0884AD3Cu, func_0884AD3C, Word);  // no comparable synthetic case yet
 // HOT251(0x0884AE4Cu, func_0884AE4C, Word);  // no comparable synthetic case yet

@@ -112,39 +112,9 @@ void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
 
 // 08A26F3C: updates the object's cached value at +0x34 (a float scaled to an int, clamped to 999999) and calls its helpers.
 
-// 08BEC948: as 08C2A304, first call through t0 returns the object, the result is a float pair printed through a helper.
-void func_08BEC948(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 t0 = ctx.gpr[8];
-    const u32 sp = ctx.gpr[29];
-    const u32 s3 = call(rt, ctx, 0x08AA2A30u, {t0});
-    const u32 a1 = word(rt, self + 0x18u);
-    const u32 a2v = word(rt, self + 0x14u);
-    const u32 s0 = word(rt, a2);
-    const u32 this_adj = s0 + static_cast<u32>(static_cast<s32>(a1) >> 1);
-    const u32 target1 = (a1 & 1u) != 0u ? word(rt, word(rt, this_adj) + a2v) : a2v;
-    const u32 r1 = call(rt, ctx, target1, {this_adj, a1, a2v, target1});
-    const u32 flag = word(rt, self + 0x20u);
-    const u32 this2 = r1 + static_cast<u32>(static_cast<s32>(flag) >> 1);
-    const u32 off = word(rt, self + 0x1Cu);
-    const u32 target2 = (flag & 1u) != 0u ? word(rt, word(rt, this2) + off) : off;
-    // Only the registers the asm writes are passed: a2/a3 are whatever the previous callee left.
-    const u32 p = call(rt, ctx, target2, {this2, s3});
-    // The first float is stored before the second is read (p may overlap the stack pair).
-    put_float(rt, sp + 4u, float_at(rt, p));
-    put_float(rt, sp + 8u, float_at(rt, p + 4u));
-    call(rt, ctx, 0x08BE90D8u, {sp, sp + 4u});
-    if (out != sp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 } // namespace
 } // namespace new_batch_main_3465_p16
 } // namespace gt::game
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p16::name, gt::ReturnKind::kind)
-NEWMAIN3465(0x08BEC948u, func_08BEC948, Word);
 

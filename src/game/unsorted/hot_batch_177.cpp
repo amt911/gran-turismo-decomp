@@ -336,8 +336,6 @@ void func_089D72D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, self + 0x1Cu, float_at(rt, entry + 8u));
     ctx.gpr[2] = 0x08CDE8CCu;
 }
-void func_08A17B38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = G[5]; call_with(rt, ctx, 0x089670A0u, 0x10u); G[3] = G[2] - 2u < 2u ? 1u : 0u; G[2] = 2u; G[4] = 1u; if (G[3] == 0u) G[2] = 1u; }
-
 void func_08A23FD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     copy_from_member(rt, ctx, 0x68u);
@@ -466,8 +464,6 @@ void func_08B02FA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t second = signed_half(rt, ctx.gpr[6] + 0xEAu) * 6u;
     tail_call(ctx, 0x08B02F64u, {ctx.gpr[4], table + first, table + second});
 }
-void func_08B0F8F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[7] &= 0xFFu; G[8] = G[7]; G[7] = G[6]; G[6] = frame.at(0u); put(rt, frame.at(0u), 0u); put(rt, frame.at(4u), 0u); call_here(rt, ctx, 0x08B0F840u); }
-
 void func_08B1202C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x1840u); G[6] = G[5]; G[7] = 0u; G[5] = G[4]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08B26B74u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B24DB4u); }
 void func_08B169CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -633,7 +629,6 @@ HOT177(0x0899D0D0u, func_0899D0D0, Word);
 HOT177(0x089BA9B4u, func_089BA9B4, Word);
 HOT177(0x089BAADCu, func_089BAADC, Word);
 HOT177(0x089D72D0u, func_089D72D0, Word);
-HOT177(0x08A17B38u, func_08A17B38, Word);
 HOT177(0x08A23FD8u, func_08A23FD8, Word);
 HOT177(0x08A69608u, func_08A69608, Word);
 HOT177(0x08A24008u, func_08A24008, Word);
@@ -666,7 +661,6 @@ HOT177(0x08AF1460u, func_08AF1460, Word);
 HOT177(0x08AF4DC4u, func_08AF4DC4, Word);
 HOT177(0x08B02FA4u, func_08B02FA4, Word);
 // HOT177(0x08B1202Cu, func_08B1202C, Word);  // no comparable synthetic case yet
-HOT177(0x08B0F8F0u, func_08B0F8F0, Word);
 HOT177(0x08B169CCu, func_08B169CC, Word);
 HOT177(0x08B16A8Cu, func_08B16A8C, Word);
 HOT177(0x08B16ABCu, func_08B16ABC, Word);

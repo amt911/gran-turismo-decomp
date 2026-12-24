@@ -214,101 +214,6 @@ BoxExtents box_extents(Runtime &rt, u32 base, float origin_x, float origin_z) {
     return out;
 }
 
-// 0x088C41AC (a0 = box A, a1 = box B, a2 = an index, a3 = a flag byte, t0 = the result: a float at +0x44 and a byte at +0x51): when
-// |B.y - A.y| <= 5 (and, with the flag clear, B lies in front of A along A's direction at +0x40) clips the relative motion
-// (B - A at +0x64 / +0x6C) against the two boxes' x and z extents; a hit with t_enter <= t_exit stores a weight 0 / 2 / 1.5 / t_enter
-// in the result when it is larger than the one there and the index is not -1. v0: 3 (behind), -1 (past the first checks), else kept.
-void func_088C41AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 box_a = ctx.gpr[4];
-    const u32 box_b = ctx.gpr[5];
-    const u32 index = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    const u32 result = ctx.gpr[8];
-    const u32 matrix_a = box_a + 0x28u;
-    const u32 matrix_b = box_b + 0x28u;
-    const float dy = float_at(rt, matrix_b + 4u) - float_at(rt, matrix_a + 4u);
-    if (5.0f < std::fabs(dy)) return;
-    const float a_x = float_at(rt, matrix_a);
-    const float a_z = float_at(rt, matrix_a + 8u);
-    const float b_z = float_at(rt, matrix_b + 8u);
-    if (flag == 0u) {
-        const float dx = float_at(rt, box_b + 0x28u) - float_at(rt, box_a + 0x28u);
-        const float dz = b_z - a_z;
-        float dot = psp_mul(dx, float_at(rt, box_a + 0x40u));
-        dot = dot + psp_mul(dy, float_at(rt, box_a + 0x44u));
-        dot = dot + psp_mul(dz, float_at(rt, box_a + 0x48u));
-        if (dot <= 0.0f) {
-            ctx.gpr[2] = 3u;
-            return;
-        }
-    }
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    const BoxExtents a = box_extents(rt, matrix_a, a_x, a_z);
-    const BoxExtents b = box_extents(rt, matrix_b, float_at(rt, matrix_b), b_z);
-    const float dv = float_at(rt, box_b + 0x64u) - float_at(rt, box_a + 0x64u);
-    const float dw = float_at(rt, box_b + 0x6Cu) - float_at(rt, box_a + 0x6Cu);
-    constexpr float kMax = std::bit_cast<float>(0x7F7FFFFFu);
-    float t_enter = 0.0f;
-    float t_exit = kMax;
-    // x axis
-    if (dv < 0.0f) {
-        if (b.hi_x < a.lo_x) return;
-        if (a.hi_x < b.lo_x) {
-            t_enter = (a.hi_x - b.lo_x) / dv;
-            if (t_enter < 0.0f) t_enter = 0.0f;
-        }
-        if (a.lo_x < b.hi_x) {
-            t_exit = (a.lo_x - b.hi_x) / dv;
-            if (!(t_exit < kMax)) t_exit = kMax;
-        }
-    }
-    if (0.0f < dv) {
-        if (a.hi_x < b.lo_x) return;
-        if (b.hi_x < a.lo_x) {
-            const float q = (a.lo_x - b.hi_x) / dv;
-            t_enter = (q < t_enter) ? t_enter : q;
-        }
-        if (b.lo_x < a.hi_x) {
-            const float q = (a.hi_x - b.lo_x) / dv;
-            if (q < t_exit) t_exit = q;
-        }
-    }
-    // z axis
-    if (dw < 0.0f) {
-        if (b.hi_z < a.lo_z) return;
-        if (a.hi_z < b.lo_z) {
-            const float q = (a.hi_z - b.lo_z) / dw;
-            t_enter = (q < t_enter) ? t_enter : q;
-        }
-        if (a.lo_z < b.hi_z) {
-            const float q = (a.lo_z - b.hi_z) / dw;
-            if (q < t_exit) t_exit = q;
-        }
-    }
-    if (0.0f < dw) {
-        if (a.hi_z < b.lo_z) return;
-        if (b.hi_z < a.lo_z) {
-            const float q = (a.lo_z - b.hi_z) / dw;
-            t_enter = (q < t_enter) ? t_enter : q;
-        }
-        if (b.lo_z < a.hi_z) {
-            const float q = (a.hi_z - b.lo_z) / dw;
-            if (q < t_exit) t_exit = q;
-        }
-    }
-    if (t_exit < t_enter) return;
-    float weight = 0.0f;
-    if (t_enter < 3.0f) {
-        weight = 2.0f;
-        if (!(t_enter < 1.5f)) weight = 1.5f / t_enter;
-    }
-    if (float_at(rt, result + 0x44u) < weight) {
-        if (index != 0xFFFFFFFFu) rt.memory().store8(result + 0x51u, static_cast<std::uint8_t>(index));
-        put_float(rt, result + 0x44u, weight);
-    }
-}
-
 // ---- 0x0894C460: builds the output record (+0xCC.. timings, +0xC / +0x6C float tables, +0xD0, +0xDC, +0xE0) from the input ---------
 float cvt(s32 value) { return static_cast<float>(value); }
 float fconst(u32 bits) { return std::bit_cast<float>(bits); }
@@ -709,7 +614,6 @@ void func_08AA4C64(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW131(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_131::name, gt::ReturnKind::kind)
 NEW131(0x08C178B0u, func_08C178B0, Word);
-NEW131(0x088C41ACu, func_088C41AC, Word);
 NEW131(0x0894C460u, func_0894C460, Word);
 NEW131(0x088D9588u, func_088D9588, Word);
 NEW131(0x08AA4C64u, func_08AA4C64, Word);
