@@ -42,16 +42,6 @@ void func_08B10448(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Calls virtual slot 2 (+8) of `self`, then tail-calls virtual slot 5 (+0x14) of the same object.
-void func_08B10598(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_virtual(rt, ctx, self, 8u, {self});
-        tail_call(ctx, word(rt, word(rt, self) + 0x14u), {self});
-    }
-}
-
 // Calls virtual slot 6 (+0x18) of `self`, then tail-calls virtual slot 3 (+0xC) of the same object.
 void func_08B105D0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -121,7 +111,6 @@ void func_08B119F8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B0F164u, gt::game::st_08B0F164::func_08B0F164, gt::ReturnKind::Word);
 GT_DECOMP(0x08B10448u, gt::game::st_08B0F164::func_08B10448, gt::ReturnKind::Word);
-GT_DECOMP(0x08B10598u, gt::game::st_08B0F164::func_08B10598, gt::ReturnKind::Word);
 GT_DECOMP(0x08B105D0u, gt::game::st_08B0F164::func_08B105D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B10B38u, gt::game::st_08B0F164::func_08B10B38, gt::ReturnKind::Word);
 GT_DECOMP(0x08B113B4u, gt::game::st_08B0F164::func_08B113B4, gt::ReturnKind::Word);

@@ -806,6 +806,20 @@ void func_08B0DE3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[25] = target;
     jump(ctx, G[25]);
 }
+// Virtual call on self: slot 2 (`+0x8`) of its vtable with self, then a tail call to slot 5 (`+0x14`) of the same object (v0 = its vtable).
+void func_08B10598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
+    ctx.gpr[16] = ctx.gpr[4];
+    call_here(rt, ctx, word(rt, word(rt, ctx.gpr[4]) + 0x8u));
+    const u32 object = ctx.gpr[16];
+    const u32 vtable = word(rt, object);
+    ctx.gpr[2] = vtable;
+    ctx.gpr[4] = object;
+    ctx.gpr[25] = word(rt, vtable + 0x14u);
+    jump(ctx, ctx.gpr[25]);
+}
+
 void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08B343D0u); G[4] = 0u; G[5] = 0u; if (static_cast<std::int32_t>(G[3]) >= 0) { G[4] = G[2]; G[5] = G[3]; } G[2] = G[4]; G[3] = G[5]; }
 void func_08B13358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); G[4] += 0x4D8u; call_here(rt, ctx, 0x08B2EEB8u); G[4] = 0x08CB4B88u; G[5] = 0u; call_here(rt, ctx, 0x08B1D7F0u); G[4] = G[2]; } jump(ctx, 0x08C7B220u); }
 void func_08B19FF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = G[4] + 0x18u; G[3] = word(rt, G[4] + 0x18u); G[16] = G[4]; if (G[3] != 0u) { G[4] = word(rt, G[2] + 4u); call_here(rt, ctx, G[3]); } G[4] = G[16] + 0x10u; } G[16] = s0; jump(ctx, 0x08B19FECu); }
@@ -1442,6 +1456,7 @@ HOT179(0x08B0DE3Cu, func_08B0DE3C, Word);
 // HOT179(0x08B1213Cu, func_08B1213C, DoubleWord);  // no comparable synthetic case yet
 // HOT179(0x08B13358u, func_08B13358, Word);  // no comparable synthetic case yet
 // HOT179(0x08B19FF4u, func_08B19FF4, Word);  // no comparable synthetic case yet
+HOT179(0x08B10598u, func_08B10598, Word);
 HOT179(0x08B2C2E0u, func_08B2C2E0, Word);
 HOT179(0x08B2C4A4u, func_08B2C4A4, Word);
 HOT179(0x08B2F17Cu, func_08B2F17C, Word);
