@@ -304,66 +304,6 @@ void func_08ACF390(Runtime &rt, AllegrexContext &ctx) {
 // node of it, unless the bit range at +0x74 / +0x7C is empty, tests the bit (word(+0x7C + ..) index word(+0x7C + 4) - 1, signed, truncating) in the bit
 // array and, when it is set, runs the virtual +0x108 of the object at node + 8 (0x08A5BB7C(0x08CA2F7C) when that is null); the list is freed (0x083E9D64).
 
-// 0x08B952A8 (a0 = string object, a1 = chars, a2 = n): append of n chars (the rep header sits at -0xC: length, -8 capacity, -4 reference count): n == 0 returns
-// at once; a length above 0x3FFFFFFC - len calls 0x08356DDC(0x08C9F710); when the capacity is too small or the string is shared, 0x083911FC(a0, len + n) makes
-// room (an argument pointing into the old buffer is rebased); one char is stored directly, more go through 0x08375A88; then the new length and a 0 reference
-// count are stored and the terminator byte 0x08CBF760 closes the string. v0 = a0.
-void func_08B952A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 chars = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = chars;
-    ctx.gpr[17] = count;
-    ctx.gpr[19] = self;
-    if (count == 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    u32 rep = word(rt, self);
-    const u32 length = word(rt, rep - 0xCu);
-    u32 capacity;
-    if (0x3FFFFFFCu - length < count) {
-        capacity = call(rt, ctx, 0x08B5ADDCu, {0x08C9F710u});
-    } else {
-        capacity = word(rt, rep - 8u);
-    }
-    const u32 total = count + length;
-    ctx.gpr[18] = total;
-    bool in_place = false;
-    if (!(capacity < total)) {
-        const s32 shared = static_cast<s32>(word(rt, rep - 4u));
-        if (shared <= 0) in_place = true;
-    }
-    if (!in_place) {
-        if (chars < rep) {
-            call(rt, ctx, 0x08B951FCu, {self, total});
-            rep = word(rt, self);
-        } else if (!(rep + length < chars)) {
-            const u32 offset = chars - rep;
-            chars = offset;
-            call(rt, ctx, 0x08B951FCu, {self, total});
-            rep = word(rt, self);
-            chars = rep + offset;
-        } else {
-            call(rt, ctx, 0x08B951FCu, {self, total});
-            rep = word(rt, self);
-        }
-    }
-    const u32 end = rep + word(rt, rep - 0xCu);
-    if (count == 1u) {
-        rt.memory().store8(end, rt.memory().load8(chars));
-    } else {
-        call(rt, ctx, 0x08B79A88u, {end, chars, count});
-    }
-    rep = word(rt, self);
-    put(rt, rep - 4u, 0u);
-    put(rt, rep - 0xCu, total);
-    rt.memory().store8(rep + total, rt.memory().load8(0x08CBF760u));
-    ctx.gpr[2] = self;
-}
-
 // 0x0897AAB4, 0x089AEF20 (a2 = selector, a3 = pair of object pointers): a2 != 2 returns 2; otherwise a holder is made at sp+0xC (0x081C5C34; the
 // error call 0x08A5BB7C(holder_error) when it is null), each object of the pair (null: 0x08A5BB7C(object_error)) writes a string temporary through
 // its virtual +0xC (sp+8 for the first, sp+4 for the second), 0x081C4C70(holder, sp+8, sp+4) combines them and both temporaries are released
@@ -491,7 +431,6 @@ NEW58(0x08C2A444u, func_08C2A444, Word);
 NEW58(0x0890F90Cu, func_0890F90C, Word);
 NEW58(0x08C219C4u, func_08C219C4, Word);
 NEW58(0x08ACF390u, func_08ACF390, Word);
-NEW58(0x08B952A8u, func_08B952A8, Word);
 NEW58(0x0897AAB4u, func_0897AAB4, Word);
 NEW58(0x089AEF20u, func_089AEF20, Word);
 NEW58(0x08C4636Cu, func_08C4636C, Word);
