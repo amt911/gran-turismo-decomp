@@ -117,21 +117,6 @@ void func_08941978(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, count);
 }
 
-// Fills ten floats at 0x08CF2AB0 with i * 0.01f for i = 5, 10, ..., 45 and 1.0f for 50.
-void func_08944304(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 table = 0x08CF2AB0u;
-    u32 i = 5u;
-    do {
-        const float as_float = static_cast<float>(static_cast<s32>(i));
-        const bool below = static_cast<s32>(i) < 50;
-        const float value = below ? as_float * float_of(0x3C23D70Au) : 1.0f;
-        put_float(rt, table + (i - 5u) / 5u * 4u, value);
-        i += 5u;
-    } while (i != 0x37u);
-    give(ctx, static_cast<u32>(s32_at(rt, table + 0x28u)));
-    give_float(ctx, float_at(rt, table + 0x28u));
-}
-
 // (this, index, value): stores value at byte index of word(this+8)+0x53F and returns 1 when 0 < index < 7, else 0.
 void func_089448AC(Runtime &rt, AllegrexContext &ctx) {
     const s32 index = static_cast<s32>(argument(ctx, 1));
@@ -159,6 +144,5 @@ GT_DECOMP(0x08940290u, gt::game::st_0893AE44::func_08940290, gt::ReturnKind::Wor
 GT_DECOMP(0x0894052Cu, gt::game::st_0893AE44::func_0894052C, gt::ReturnKind::Word);
 GT_DECOMP(0x089416B8u, gt::game::st_0893AE44::func_089416B8, gt::ReturnKind::Float);
 GT_DECOMP(0x08941978u, gt::game::st_0893AE44::func_08941978, gt::ReturnKind::Word);
-GT_DECOMP(0x08944304u, gt::game::st_0893AE44::func_08944304, gt::ReturnKind::Word);
 GT_DECOMP(0x089448ACu, gt::game::st_0893AE44::func_089448AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08944AA0u, gt::game::st_0893AE44::func_08944AA0, gt::ReturnKind::Word);

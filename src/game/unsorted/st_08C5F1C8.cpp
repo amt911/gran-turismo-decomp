@@ -31,55 +31,6 @@ static void build_code_table_450(Runtime &rt, AllegrexContext &ctx, u32 facet, u
 
 } // namespace
 
-// Formats one field (a1 = {sink, byte}, a2 = locale holder, t0 = value, t1 / t2 = format letter and modifier) into a scratch
-// buffer and writes it to the sink. Returns the sink in v0 and, in v1, the word holding the failed flag.
-void func_08C5F1C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    const u32 value = argument(ctx, 4);
-    const u32 letter = static_cast<u32>(static_cast<s8>(argument(ctx, 5)));
-    const u32 modifier = static_cast<u32>(static_cast<s8>(argument(ctx, 6)));
-    GuestFrame frame(ctx, 0x160u);
-    const u32 format = frame.at(0u);
-    const u32 sink = word(rt, output);
-    const u32 failed_before = u8_at(rt, output + 4u);
-    const u32 facet = call(rt, ctx, 0x08B64C80u, {holder + 0x6Cu});
-    const u32 index = call(rt, ctx, 0x08B5C2B0u, {0x08D77478u});
-    const u32 container = word(rt, holder + 0x6Cu);
-    const u32 count = word(rt, container + 8u);
-    const u32 items = word(rt, container + 4u);
-    const u32 element = index < count ? word(rt, items + index * 4u) : 0u;
-    if (element == 0u) {
-        call(rt, ctx, 0x08B5A9FCu, {index});  // throws: no such element
-        return;
-    }
-    GuestFrame scratch(ctx, 0x90u);
-    const u32 buffer = scratch.at(0u);
-    if (s8_at(rt, facet + 0x1Cu) != 0) {
-        put8(rt, format, u8_at(rt, facet + 0x42u));
-    } else {
-        build_code_table_450(rt, ctx, facet, frame.at(0xCu), frame.at(0x10Cu));
-        put8(rt, format, call_virtual(rt, ctx, facet, 0x18u, {facet, 0x25u}));
-    }
-    if (modifier != 0u) {
-        put8(rt, format + 3u, 0u);
-        put8(rt, format + 1u, modifier);
-        put8(rt, format + 2u, letter);
-    } else {
-        put8(rt, format + 2u, 0u);
-        put8(rt, format + 1u, letter);
-    }
-    call(rt, ctx, 0x08B61010u, {element, buffer, 0x80u, format, value});
-    const u32 length = call(rt, ctx, guest::strlen, {buffer});
-    u32 failed = failed_before;
-    if (failed_before == 0u) {
-        const u32 written = call_virtual(rt, ctx, sink, 0x30u, {sink, buffer, length});
-        if (length != written) failed = 1u;
-    }
-    put8(rt, frame.at(8u), failed);
-    give_pair(ctx, sink, word(rt, frame.at(8u)));
-}
-
 // Writes a padded number: a0 = stream state, a1 = fill char, a2 = destination, a3 = digits, t0 = total width, t1 = digit
 // count, t2 = adjust flag. With flags 0x20 the fill goes after the digits, else before; with 0x10 a sign or "0x" stays first.
 void func_08C5F3E4(Runtime &rt, AllegrexContext &ctx) {
@@ -234,7 +185,6 @@ void func_08C71A4C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C5F1C8
 } // namespace gt::game
 
-GT_DECOMP(0x08C5F1C8u, gt::game::st_08C5F1C8::func_08C5F1C8, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C5F3E4u, gt::game::st_08C5F1C8::func_08C5F3E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6EDBCu, gt::game::st_08C5F1C8::func_08C6EDBC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6F4CCu, gt::game::st_08C5F1C8::func_08C6F4CC, gt::ReturnKind::Word);

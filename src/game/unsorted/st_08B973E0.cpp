@@ -120,16 +120,6 @@ void func_08B9EC60(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0xCu, wordC);
 }
 
-// Clones the 0x20-byte object at `source` into a new block from 0x08B62344(0x20) with vtable 0x08CC05F8; fields +4..+0x1C
-// are copied and the new block is returned in v0.
-void func_08B9ED30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 copy = call(rt, ctx, 0x08B62344u, {0x20u});
-    put(rt, copy, 0x08CC05F8u);
-    for (u32 offset = 4u; offset <= 0x1Cu; offset += 4u) put(rt, copy + offset, word(rt, source + offset));
-}
-
 // Clones the 0x20-byte object at `source` into a new block from 0x08B62344(0x20) with vtable 0x08CC0308; fields +4..+0x1C
 // are copied and the new block is returned in v0.
 void func_08B9ED9C(Runtime &rt, AllegrexContext &ctx) {
@@ -219,7 +209,6 @@ GT_DECOMP(0x08B99268u, gt::game::st_08B973E0::func_08B99268, gt::ReturnKind::Wor
 GT_DECOMP(0x08B99618u, gt::game::st_08B973E0::func_08B99618, gt::ReturnKind::Word);
 GT_DECOMP(0x08B9EB34u, gt::game::st_08B973E0::func_08B9EB34, gt::ReturnKind::Word);
 GT_DECOMP(0x08B9EC60u, gt::game::st_08B973E0::func_08B9EC60, gt::ReturnKind::Word);
-GT_DECOMP(0x08B9ED30u, gt::game::st_08B973E0::func_08B9ED30, gt::ReturnKind::Word);
 GT_DECOMP(0x08B9ED9Cu, gt::game::st_08B973E0::func_08B9ED9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B9EFE8u, gt::game::st_08B973E0::func_08B9EFE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B9F138u, gt::game::st_08B973E0::func_08B9F138, gt::ReturnKind::Word);

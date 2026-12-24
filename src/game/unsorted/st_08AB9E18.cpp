@@ -95,24 +95,6 @@ void func_08ABBAE0(Runtime &rt, AllegrexContext &ctx) {
     call_pointer(rt, ctx, target, {inner});
 }
 
-// object: if object and *object are set, calls the virtual slot +0x1C of *object with it; returns 0 when null.
-void func_08ABBB20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    if (object == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 inner = word(rt, object);
-    if (inner == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 vtable = word(rt, inner);
-    const u32 target = word(rt, vtable + 0x1Cu);
-    give(ctx, target);
-    call_pointer(rt, ctx, target, {inner});
-}
-
 // (holder, value): if *holder is an object, tail-calls its vtable slot +0x78 with (object, holder, value & 0xFF); otherwise returns untouched.
 void func_08ABBEF8(Runtime &rt, AllegrexContext &ctx) {
     const u32 holder = argument(ctx, 0);
@@ -138,5 +120,4 @@ GT_DECOMP(0x08ABB550u, gt::game::st_08AB9E18::func_08ABB550, gt::ReturnKind::Wor
 GT_DECOMP(0x08ABB5E4u, gt::game::st_08AB9E18::func_08ABB5E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABB678u, gt::game::st_08AB9E18::func_08ABB678, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABBAE0u, gt::game::st_08AB9E18::func_08ABBAE0, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABBB20u, gt::game::st_08AB9E18::func_08ABBB20, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABBEF8u, gt::game::st_08AB9E18::func_08ABBEF8, gt::ReturnKind::Word);

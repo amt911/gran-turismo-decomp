@@ -83,6 +83,57 @@ void copy_bytes(Runtime &rt, u32 destination, u32 from, u32 count) {
 // --- 0x08BC0DFC (340 bytes): assigns the reference at a1 to the member at +0x28 / +0x2C, incrementing the new one and
 // --- 0x08C2EB94 (340 bytes): sifts the value at sp+0x10 down the binary heap a0 between a1 and a2 using the comparator
 // --- 0x08847B38 (340 bytes): builds a 16-bit id table on the stack from the collection the constructor 0x08A98674 fills
+// object at t0 (its slot +8 picks the larger child, 0x08A5BAD8 moves it up), then builds the frame value through
+// 0x08A76ABC and inserts it with 0x08C2EA68 (t0 in its fifth argument), and releases it.
+void func_08C2EB94(Runtime &rt, AllegrexContext &ctx) {
+    const u32 array = ctx.gpr[4];
+    const u32 start = ctx.gpr[5];
+    const u32 end = ctx.gpr[6];
+    const u32 value = ctx.gpr[7];
+    const u32 comparator = ctx.gpr[8];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x50u);
+    ctx.gpr[30] = start;       // fp
+    ctx.gpr[22] = comparator;  // s6
+    ctx.gpr[21] = end;         // s5
+    ctx.gpr[20] = array;       // s4
+    ctx.gpr[16] = start;       // s0
+    put(rt, frame.at(0x10u), value);
+    u32 parent = start;
+    u32 child = start * 2u + 2u;
+    if (static_cast<s32>(child) < static_cast<s32>(end)) {
+        for (;;) {
+            const u32 right_slot = array + (child - 1u) * 4u;
+            const u32 left_slot = array + child * 4u;
+            u32 index;
+            u32 slot;
+            if (call_indirect(rt, ctx, word(rt, word(rt, comparator) + 8u),
+                              {comparator, left_slot, right_slot}) == 0u) {
+                index = child;
+                slot = left_slot;
+            } else {
+                index = child - 1u;
+                slot = right_slot;
+            }
+            const u32 target = array + parent * 4u;
+            parent = index;
+            if (target != slot) call(rt, ctx, 0x08A5BAD8u, {target, word(rt, slot)});
+            child = index * 2u + 2u;
+            if (!(static_cast<s32>(child) < static_cast<s32>(end))) break;
+        }
+    }
+    if (end == child) {
+        const u32 last = child - 1u;
+        const u32 slot = array + last * 4u;
+        const u32 target = array + parent * 4u;
+        parent = last;  // the beq's delay slot: the parent moves even when the slots already match
+        if (target != slot) call(rt, ctx, 0x08A5BAD8u, {target, word(rt, slot)});
+    }
+    call(rt, ctx, 0x08A76ABCu, {frame.at(0u), value});
+    call(rt, ctx, 0x08C2EA68u, {array, parent, start, frame.at(0u), comparator});
+    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
 // at fp+4 (each element's virtual +0x3C, byte-swapped inside halfwords), packs the source list through 0x08847008 /
 // 0x08846E50 and hands both to 0x088D4D48. v0 is the last release's.
 void func_08847B38(Runtime &rt, AllegrexContext &ctx) {
@@ -359,6 +410,7 @@ void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW973(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_973::name, gt::ReturnKind::kind)
+NEW973(0x08C2EB94u, func_08C2EB94, Word);
 NEW973(0x08847B38u, func_08847B38, Word);
 NEW973(0x08AF56D8u, func_08AF56D8, Word);
 NEW973(0x08C50F00u, func_08C50F00, Word);

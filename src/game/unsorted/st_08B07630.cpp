@@ -114,35 +114,6 @@ void func_08B09360(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, found);
 }
 
-// Under the heap lock on 0x08D473C0, reads the record at [a0]->0xD4: when byte +0x29 is set, asks 0x08B09530(record) and
-// 0x08B09530(a1); if both answer the same, clears byte +0x28, unlocks and answers 1, else unlocks and answers 0. When byte
-// +0x29 is clear, runs 0x08B09298(record, a1), sets +0x29 = 1, clears +0x28, unlocks and answers 1.
-void func_08B09C78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, guest::heap_lock, {0x08D473C0u});
-    const u32 record = word(rt, self) + 0xD4u;
-    if (u8_at(rt, record + 0x29u) != 0u) {
-        const u32 first = call(rt, ctx, 0x08B09530u, {record});
-        const u32 second = call(rt, ctx, 0x08B09530u, {key});
-        if (first == second) {
-            call(rt, ctx, guest::heap_unlock, {0x08D473C0u});
-            put8(rt, record + 0x28u, 0u);
-            give(ctx, 1u);
-        } else {
-            call(rt, ctx, guest::heap_unlock, {0x08D473C0u});
-            give(ctx, 0u);
-        }
-        return;
-    }
-    call(rt, ctx, 0x08B09298u, {record, key});
-    put8(rt, record + 0x29u, 1u);
-    call(rt, ctx, guest::heap_unlock, {0x08D473C0u});
-    put8(rt, record + 0x28u, 0u);
-    give(ctx, 1u);
-}
-
 // (record, callback): with a callback, calls it with each byte-swapped word at the start of the 0x10-byte entries from record+0x24;
 // the count is the byte-swapped word at record+0xC. v0 is the raw count word unless a callback changes it.
 void func_08B0B7DC(Runtime &rt, AllegrexContext &ctx) {
@@ -185,34 +156,10 @@ void func_08B16824(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B17AA8u, {second});
 }
 
-// Calls virtual +0xA0 of self, passes the result to 0x08B17A98, then calls virtual +0xB8 when record+0x7C is 8 else
-// virtual +0xBC (with that result as a1 and a2), stores its answer at record+0xA8 and tail-calls 0x08B17AA8 on the 0x08B17A98 result.
-void func_08B16B1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    u32 second;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 handle = call_virtual(rt, ctx, self, 0xA0u, {self});
-        second = call(rt, ctx, 0x08B17A98u, {handle});
-        const u32 kind = word(rt, record + 0x7Cu);
-        u32 answer;
-        if (kind == 8u) {
-            answer = call_virtual(rt, ctx, self, 0xB8u, {self, second, second});
-        } else {
-            answer = call_virtual(rt, ctx, self, 0xBCu, {self, second, second});
-        }
-        put(rt, record + 0xA8u, answer);
-    }
-    tail_call(ctx, 0x08B17AA8u, {second});
-}
-
 } // namespace st_08B07630
 } // namespace gt::game
 
 GT_DECOMP(0x08B07630u, gt::game::st_08B07630::func_08B07630, gt::ReturnKind::Word);
 GT_DECOMP(0x08B09360u, gt::game::st_08B07630::func_08B09360, gt::ReturnKind::Word);
-GT_DECOMP(0x08B09C78u, gt::game::st_08B07630::func_08B09C78, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0B7DCu, gt::game::st_08B07630::func_08B0B7DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B16824u, gt::game::st_08B07630::func_08B16824, gt::ReturnKind::Word);
-GT_DECOMP(0x08B16B1Cu, gt::game::st_08B07630::func_08B16B1C, gt::ReturnKind::Word);

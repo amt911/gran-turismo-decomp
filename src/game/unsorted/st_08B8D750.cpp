@@ -230,47 +230,6 @@ void func_08B93F38(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, node);
 }
 
-// Assigns the `count` bytes at `begin` to the string at `self`. A source outside its buffer, or a buffer whose word at -4 is
-// positive, is handed to 0x08B94540; otherwise the bytes are copied in place and self is returned.
-void func_08B945C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 begin = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    const u32 data = word(rt, self);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 length = word(rt, data - 0xCu);
-        if (0x3FFFFFFCu < count) call(rt, ctx, 0x08B5ADDCu, {0x08C9F6DCu});
-        const bool outside = begin < data || data + length < begin;
-        if (!outside && s32_at(rt, data - 4u) <= 0) {
-            const u32 offset = begin - data;
-            u32 target = data;
-            if (offset >= count) {
-                if (count == 1u) {
-                    put8(rt, data, u8_at(rt, begin));
-                } else {
-                    call(rt, ctx, guest::memcpy, {data, begin, count});
-                }
-                target = word(rt, self);
-            } else if (offset != 0u) {
-                if (count == 1u) {
-                    put8(rt, data, u8_at(rt, begin));
-                } else {
-                    call(rt, ctx, guest::memmove, {data, begin, count});
-                }
-                target = word(rt, self);
-            }
-            put(rt, target - 4u, 0u);
-            put(rt, target - 0xCu, count);
-            put8(rt, target + count, u8_at(rt, 0x08CBF760u));
-            give(ctx, self);
-            return;
-        }
-        give(ctx, outside ? 1u : word(rt, data - 4u));
-    }
-    tail_call(ctx, 0x08B94540u, {self, 0u, word(rt, data - 0xCu), begin, count});
-}
-
 } // namespace st_08B8D750
 } // namespace gt::game
 
@@ -285,4 +244,3 @@ GT_DECOMP(0x08B8FF64u, gt::game::st_08B8D750::func_08B8FF64, gt::ReturnKind::Wor
 GT_DECOMP(0x08B93734u, gt::game::st_08B8D750::func_08B93734, gt::ReturnKind::Word);
 GT_DECOMP(0x08B93BCCu, gt::game::st_08B8D750::func_08B93BCC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B93F38u, gt::game::st_08B8D750::func_08B93F38, gt::ReturnKind::Word);
-GT_DECOMP(0x08B945C4u, gt::game::st_08B8D750::func_08B945C4, gt::ReturnKind::Word);

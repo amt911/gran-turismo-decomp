@@ -201,22 +201,6 @@ void func_08936370(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08937D90u, {target, word(rt, frame.at(0xCu))});
 }
 
-// Computes 0x0893656C(this, a, b) and 0x08936578(this, a, b) and tail-calls 0x08936544(this, second, first, c).
-void func_08936584(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 a = argument(ctx, 2);
-    const u32 b = argument(ctx, 3);
-    const u32 c = argument(ctx, 4);
-    u32 first;
-    u32 second;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        first = call(rt, ctx, 0x0893656Cu, {self, 0u, a, b});
-        second = call(rt, ctx, 0x08936578u, {self, 0u, a, b});
-    }
-    tail_call(ctx, 0x08936544u, {self, second, first, c});
-}
-
 } // namespace st_08934120
 } // namespace gt::game
 
@@ -224,4 +208,3 @@ GT_DECOMP(0x08934480u, gt::game::st_08934120::func_08934480, gt::ReturnKind::Wor
 GT_DECOMP(0x08935098u, gt::game::st_08934120::func_08935098, gt::ReturnKind::Word);
 GT_DECOMP(0x089354CCu, gt::game::st_08934120::func_089354CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08936370u, gt::game::st_08934120::func_08936370, gt::ReturnKind::Word);
-GT_DECOMP(0x08936584u, gt::game::st_08934120::func_08936584, gt::ReturnKind::Word);

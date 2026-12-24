@@ -77,30 +77,6 @@ void func_08A424A0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {holder});
 }
 
-// Looks up in the list at self + 0x2C (self is argument 0): with *source (argument 2) zero through 0x08C1C5E0, otherwise
-// through 0x08C1C1A8 with a temporary string, after building a holder from source.
-void func_08A430A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 list = self + 0x2Cu;
-    const u32 first = word(rt, source);
-    give(ctx, first);
-    if (first == 0u) {
-        call(rt, ctx, 0x08C1C5E0u, {list});
-        return;
-    }
-    const u32 text = frame.at(0xCu);
-    call(rt, ctx, 0x08B88F44u, {text});
-    const u32 holder = frame.at(0x10u);
-    call(rt, ctx, 0x08A40C24u, {holder, source});
-    call(rt, ctx, 0x08C1C1A8u, {list, text});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    const u32 data = word(rt, text);
-    give(ctx, 0x08D74FD0u);  // the shared empty string
-    release_string_802(rt, ctx, data, frame.at(0x0u));
-}
-
 // Calls 0x08A43D34 with the fixed arguments (1, 0xFFFF).
 void func_08A43D84(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A43D34u, {1u, 0xFFFFu});
@@ -157,7 +133,6 @@ GT_DECOMP(0x08A40BECu, gt::game::st_08A40850::func_08A40BEC, gt::ReturnKind::Wor
 GT_DECOMP(0x08A42210u, gt::game::st_08A40850::func_08A42210, gt::ReturnKind::Word);
 GT_DECOMP(0x08A42364u, gt::game::st_08A40850::func_08A42364, gt::ReturnKind::Word);
 GT_DECOMP(0x08A424A0u, gt::game::st_08A40850::func_08A424A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A430A8u, gt::game::st_08A40850::func_08A430A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A43D84u, gt::game::st_08A40850::func_08A43D84, gt::ReturnKind::Word);
 GT_DECOMP(0x08A443D4u, gt::game::st_08A40850::func_08A443D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A44614u, gt::game::st_08A40850::func_08A44614, gt::ReturnKind::Word);

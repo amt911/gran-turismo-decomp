@@ -384,6 +384,63 @@ void func_08BECEAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B64E74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     convert_bytes(rt, ctx, 0x10u);
 }
+// As 08B16824 with the field test 0x8 (vtable +0xB8, else +0xBC). Calls the method at vtable +0xA0 of a0, then 0x08B17A98 on
+// its result; the result is stored at record a1 +0xA8. Tail calls 0x08B17AA8.
+void func_08B16B1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 record = ctx.gpr[5];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call_here(rt, ctx, word(rt, word(rt, self) + 0xA0u));
+        const u32 first = ctx.gpr[2];
+        ctx.gpr[4] = first;
+        call_here(rt, ctx, 0x08B17A98u);
+        const u32 second = ctx.gpr[2];
+        const u32 kind = word(rt, record + 0x7Cu);
+        ctx.gpr[5] = second;
+        ctx.gpr[6] = second;
+        ctx.gpr[4] = self;
+        if (kind == 0x8u) {
+            call_here(rt, ctx, word(rt, word(rt, self) + 0xB8u));
+        } else {
+            call_here(rt, ctx, word(rt, word(rt, self) + 0xBCu));
+        }
+        put(rt, record + 0xA8u, ctx.gpr[2]);
+        ctx.gpr[4] = first;
+    }
+    jump(ctx, 0x08B17AA8u);
+}
+
+// With a2 == 1: 0x08A82F70 fills the scratch slot (frame +0) with a handle; the object the cell in a3 points to gets its method
+// at vtable +0x40 called, then 0x08A82C24(handle, result, vtable). The scratch is released (0x08A5B9EC). Otherwise v0 = 1.
+void func_08A82FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    {
+        GuestFrame frame(ctx, 0x20u);
+        const u32 scratch = frame.at(0u);
+        const u32 cell = ctx.gpr[7];
+        ctx.gpr[2] = 1u;
+        ctx.gpr[4] = scratch;
+        if (ctx.gpr[6] == 1u) {
+            call_here(rt, ctx, 0x08A82F70u);
+            const u32 handle = word(rt, scratch);
+            ctx.gpr[4] = 0x08CB16C0u;
+            if (handle == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+            const u32 inner = word(rt, cell);
+            ctx.gpr[4] = 0x08CB168Cu;
+            if (inner == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+            const u32 vtable = word(rt, inner);
+            ctx.gpr[4] = inner;
+            call_here(rt, ctx, word(rt, vtable + 0x40u));
+            ctx.gpr[6] = ctx.gpr[2];
+            ctx.gpr[4] = handle;
+            ctx.gpr[7] = vtable;
+            call_here(rt, ctx, 0x08A82C24u);
+            ctx.gpr[4] = scratch;
+            call_here(rt, ctx, 0x08A5B9ECu);
+        }
+    }
+}
+
 void func_08B861C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     resize_word_vector(rt, ctx, 0x14u);
 }
@@ -1041,6 +1098,8 @@ HOT202(0x08C0F7E8u, func_08C0F7E8, Word);
 HOT202(0x08C2DCF8u, func_08C2DCF8, Word);
 HOT202(0x08BECEACu, func_08BECEAC, Word);
 HOT202(0x08B64E74u, func_08B64E74, Word);
+HOT202(0x08B16B1Cu, func_08B16B1C, Word);
+HOT202(0x08A82FB0u, func_08A82FB0, Word);
 HOT202(0x08B861C0u, func_08B861C0, Word);
 // HOT202(0x08A024C8u, func_08A024C8, Word);  // no comparable synthetic case yet
 HOT202(0x088781B4u, func_088781B4, Word);

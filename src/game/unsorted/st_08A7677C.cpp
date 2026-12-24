@@ -8,18 +8,6 @@ namespace st_08A7677C {
 
 using namespace gt::game::structured;
 
-// (self, arg): when the object at self + 8 exists, tail-calls its virtual +0x108(owner, arg, strlen(arg)).
-// Without one it returns with the registers unchanged.
-void func_08A7677C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 arg = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 owner = word(rt, self + 8u);
-    if (owner == 0u) return;
-    const u32 length = call(rt, ctx, guest::strlen, {arg});
-    tail_call(ctx, word(rt, word(rt, owner) + 0x108u), {owner, arg, length});
-}
-
 // Copies the tree/list at `src` into `dst`: releases dst's old +0x10 block, copies the +0xC field, and when src has a +0x10
 // node builds a new 0x240-byte block for dst whose +8 chain (0x08C2605C) gets its leftmost/rightmost links rebuilt.
 // Returns dst.
@@ -166,27 +154,6 @@ void func_08A80D88(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C28510u, {object, 0x08CF6F9Cu, frame.at(8u)});
 }
 
-// With a2 == 1: 0x08A82F70 fills the frame slot with a handle; the object *a3 gets its vtable +0x40 method called and
-// 0x08A82C24(handle, -, result, vtable) follows; the slot is released. Otherwise v0 = 1.
-void func_08A82FB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 2);
-    const u32 cell = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 scratch = frame.at(0u);
-    give(ctx, 1u);
-    if (mode == 1u) {
-        call(rt, ctx, 0x08A82F70u, {scratch});
-        const u32 handle = word(rt, scratch);
-        if (handle == 0u) call(rt, ctx, guest::null_object_check, {0x08CB16C0u});
-        const u32 inner = word(rt, cell);
-        if (inner == 0u) call(rt, ctx, guest::null_object_check, {0x08CB168Cu});
-        const u32 vtable = word(rt, inner);
-        const u32 result = call(rt, ctx, word(rt, vtable + 0x40u), {inner});
-        call(rt, ctx, 0x08A82C24u, {handle, 0u, result, vtable});
-        call(rt, ctx, guest::holder_destroy, {scratch});
-    }
-}
-
 // Builds a node at frame+4 through 0x08B85EB8, runs the virtual +0x108(self, frame+4), releases the node (0x08B60804
 // and maybe 0x08B8542C) unless it is the empty marker, calls 0x08A719AC, keeps the result in self+0x38 after
 // 0x08A5BA08 on it and 0x08A5B930 on the old one, then registers two callbacks (0x08B8850C, 0x08B87108).
@@ -214,9 +181,7 @@ void func_08A8964C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A7677C
 } // namespace gt::game
 
-GT_DECOMP(0x08A7677Cu, gt::game::st_08A7677C::func_08A7677C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A781D4u, gt::game::st_08A7677C::func_08A781D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7951Cu, gt::game::st_08A7677C::func_08A7951C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A80D88u, gt::game::st_08A7677C::func_08A80D88, gt::ReturnKind::Word);
-GT_DECOMP(0x08A82FB0u, gt::game::st_08A7677C::func_08A82FB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8964Cu, gt::game::st_08A7677C::func_08A8964C, gt::ReturnKind::Word);

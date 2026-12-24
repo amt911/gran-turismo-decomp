@@ -71,20 +71,6 @@ void func_089C1AD4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x089C1A1Cu, {object, object + 0x90u}, {float_at(rt, object + 0xA0u)});
 }
 
-// Moves the float at a0 toward the float at a1 by the fraction f12, and snaps it to the target when closer than 0.01.
-void func_089C1EAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value_address = argument(ctx, 0);
-    const u32 target_address = argument(ctx, 1);
-    const float fraction = float_argument(ctx, 0);
-    const float target = float_at(rt, target_address);
-    const float current = float_at(rt, value_address);
-    if (current == target) return;
-    const float moved = current + psp_mul(target - current, fraction);
-    put_float(rt, value_address, moved);
-    const float target_again = float_at(rt, target_address);
-    if (std::fabs(moved - target_again) < float_of(0x3C23D70Au)) put_float(rt, value_address, target_again);
-}
-
 // Asks 0x08C00754 for its record; when the record's word at +0x14 is zero, jumps to 0x08A10154 with the object (a0).
 void func_089C2CA8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -166,7 +152,6 @@ GT_DECOMP(0x089C10C8u, gt::game::st_089C10C8::func_089C10C8, gt::ReturnKind::Wor
 GT_DECOMP(0x089C151Cu, gt::game::st_089C10C8::func_089C151C, gt::ReturnKind::Word);
 GT_DECOMP(0x089C19DCu, gt::game::st_089C10C8::func_089C19DC, gt::ReturnKind::Word);
 GT_DECOMP(0x089C1AD4u, gt::game::st_089C10C8::func_089C1AD4, gt::ReturnKind::Word);
-GT_DECOMP(0x089C1EACu, gt::game::st_089C10C8::func_089C1EAC, gt::ReturnKind::Word);
 GT_DECOMP(0x089C2CA8u, gt::game::st_089C10C8::func_089C2CA8, gt::ReturnKind::Word);
 GT_DECOMP(0x089C2FA0u, gt::game::st_089C10C8::func_089C2FA0, gt::ReturnKind::Word);
 GT_DECOMP(0x089C37A4u, gt::game::st_089C10C8::func_089C37A4, gt::ReturnKind::Word);

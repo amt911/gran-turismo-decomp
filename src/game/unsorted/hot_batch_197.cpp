@@ -734,6 +734,39 @@ void func_08AD56AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     jump(ctx, 0x08AE06B8u);
 }
 
+// Builds a stack array of 4 * the count at 0x08D4069C bytes, fills it through 0x08ADE3A8, then runs
+// 0x08AEB82C and 0x08ADFD8C(array, count, a1).
+void func_08ADFEA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 s0 = G[16];
+    const u32 s1 = G[17];
+    const u32 s8 = G[30];
+    {
+        GuestFrame frame(ctx, 0x20u);
+        const u32 self = G[4];
+        const u32 second = G[5];
+        G[4] = self;
+        call_here(rt, ctx, 0x08AEB808u);
+        G[30] = G[29];
+        ctx.gpr[29] -= (word(rt, 0x08D4069Cu) * 4u + 0xFu) & ~0xFu;
+        const u32 array = G[29];
+        G[4] = array;
+        G[5] = self;
+        G[6] = 0u;
+        call_here(rt, ctx, 0x08ADE3A8u);
+        const u32 count = G[2];
+        G[4] = array;
+        call_here(rt, ctx, 0x08AEB82Cu);
+        G[4] = array;
+        G[5] = count;
+        G[6] = second;
+        call_here(rt, ctx, 0x08ADFD8Cu);
+        G[29] = G[30];
+    }
+    G[16] = s0;
+    G[17] = s1;
+    G[30] = s8;
+}
+
 // Stores the 16-bit value into the 16-bit table at a0: index a1 when it is a direct slot (a1-0xD < 0x18),
 // otherwise the entry at 2*a1 when a1-2 < 0xB and the entry differs, setting the slot's bit in a0[1];
 // v0 = the slot address (the entry's old value on the last path).
@@ -952,6 +985,7 @@ HOT197(0x08AB1C0Cu, func_08AB1C0C, Word);
 // HOT197(0x08AC7488u, func_08AC7488, Word);  // no comparable synthetic case yet
 HOT197(0x08AD3CFCu, func_08AD3CFC, Word);
 HOT197(0x08AD56ACu, func_08AD56AC, Word);
+HOT197(0x08ADFEA0u, func_08ADFEA0, Word);
 HOT197(0x08AE6920u, func_08AE6920, Word);
 // HOT197(0x08B26D94u, func_08B26D94, Word);  // no comparable synthetic case yet
 HOT197(0x08B27E00u, func_08B27E00, Word);

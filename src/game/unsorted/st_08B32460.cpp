@@ -117,27 +117,6 @@ void func_08B340D0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, kCounter, 0u);
 }
 
-// For each index below the count at object+0x10 (re-read after every call), tests the bit `index` in the
-// bitmap at *bits and calls 0x08B37C24(object, bits, index) when it is set.
-void func_08B37D8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 bits = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    s32 count = static_cast<s32>(word(rt, object + 0x10u));
-    for (s32 index = 0; index < count; ++index) {
-        const s32 adjust = index < 0 ? 7 : 0;
-        const s32 byte_offset = (index + adjust) >> 3;
-        const u32 byte = u8_at(rt, word(rt, bits) + static_cast<u32>(byte_offset));
-        const s32 shift = ((index + adjust) & 7) - adjust;
-        const bool set = ((static_cast<s32>(byte) >> (shift & 31)) & 1) != 0;
-        if (set) {
-            call(rt, ctx, 0x08B37C24u, {object, bits, static_cast<u32>(index)});
-            count = static_cast<s32>(word(rt, object + 0x10u));
-        }
-        give(ctx, static_cast<u32>(index) + 1u < static_cast<u32>(count) ? 1u : 0u);
-    }
-}
-
 // Destructor: installs the vtable 0x08CDA928 at self+0, destroys the members at self+0x1C and self+0x14 with
 // 0x08C50CCC, stores 0x08CDA8F8 at self+0xC, releases the shared object at self+0x10 (virtual slot 4 when
 // its count reaches zero), then installs the base vtable 0x08CD9428 at self+0 (v0 = that vtable).
@@ -168,5 +147,4 @@ GT_DECOMP(0x08B331E4u, gt::game::st_08B32460::func_08B331E4, gt::ReturnKind::Wor
 GT_DECOMP(0x08B33AF4u, gt::game::st_08B32460::func_08B33AF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B33B30u, gt::game::st_08B32460::func_08B33B30, gt::ReturnKind::Word);
 GT_DECOMP(0x08B340D0u, gt::game::st_08B32460::func_08B340D0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B37D8Cu, gt::game::st_08B32460::func_08B37D8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B38D70u, gt::game::st_08B32460::func_08B38D70, gt::ReturnKind::Word);

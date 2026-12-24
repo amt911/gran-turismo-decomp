@@ -140,30 +140,6 @@ void func_08A12150(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A120A4u, {out, source});
 }
 
-// (self = a holder): the virtual +0x20 gives an object; when it exists the holder's +0x20 is cleared, the object
-// released (0x08AF75A0) and, if the holder's byte +0x24 was set, freed and that byte cleared. v0 is 0 when nothing is
-// left to free, else the result of the last call.
-void func_08A1256C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call_virtual(rt, ctx, self, 0x20u, {self});
-    }
-    if (object == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, self + 0x20u, 0u);
-    call(rt, ctx, 0x08AF75A0u, {object});
-    if (u8_at(rt, self + 0x24u) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, guest::free, {object});
-    put8(rt, self + 0x24u, 0u);
-}
-
 // (self): locks the mutex at self + 0x10, reads the word at +0x1C0 (in the second call's delay slot, so before it),
 // unlocks and returns it.
 void func_08A135B8(Runtime &rt, AllegrexContext &ctx) {
@@ -266,7 +242,6 @@ GT_DECOMP(0x08A0F1B4u, gt::game::st_08A0F0BC::func_08A0F1B4, gt::ReturnKind::Wor
 GT_DECOMP(0x08A0F344u, gt::game::st_08A0F0BC::func_08A0F344, gt::ReturnKind::Word);
 GT_DECOMP(0x08A0F858u, gt::game::st_08A0F0BC::func_08A0F858, gt::ReturnKind::Word);
 GT_DECOMP(0x08A12150u, gt::game::st_08A0F0BC::func_08A12150, gt::ReturnKind::Void);
-GT_DECOMP(0x08A1256Cu, gt::game::st_08A0F0BC::func_08A1256C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A135B8u, gt::game::st_08A0F0BC::func_08A135B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A14D6Cu, gt::game::st_08A0F0BC::func_08A14D6C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A153C4u, gt::game::st_08A0F0BC::func_08A153C4, gt::ReturnKind::Word);

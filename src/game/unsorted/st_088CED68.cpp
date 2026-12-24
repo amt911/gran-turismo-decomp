@@ -43,19 +43,6 @@ void func_088CF2CC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, signed_of(sum) < signed_of(limit) ? sum : limit);
 }
 
-// Scales the float argument by 1/1000 then by 1/0.0167 and adds the scaled values at +0x154 into +0xCC and +0xD4.
-void func_088CF2E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float scaled = float_argument(ctx, 0) / 1000.0f;
-    const float rate = float_of(0x3C88AB7Cu);
-    const float increment = float_at(rt, self + 0x154u);
-    const float first = float_at(rt, self + 0xCCu);
-    const float second = float_at(rt, self + 0xD4u);
-    put_float(rt, self + 0xCCu, first + increment);
-    const float factor = scaled / rate;
-    put_float(rt, self + 0xD4u, second + increment * factor);
-}
-
 // Returns 1.0f when the float argument is at or below the float at a0+0x2C, 0.0f when it is at or above the one at
 // a0+0x30, else the linear fraction between the two bounds.
 void func_088CF4AC(Runtime &rt, AllegrexContext &ctx) {
@@ -94,35 +81,6 @@ void func_088CF4F8(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     give_float(ctx, value / limit);
-}
-
-// Updates the object at a0: saves the float at +0x13C to +0xE8, classifies 0x088CEF88's result over it into a mode at
-// +0xE0, stores 0x088CEF98's float at +0xEC + 4 * 0x088CF6D0(), and adds +0xD4 into +0xD0.
-void func_088CF6D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {20u, 0x10u}});
-    const float saved_value = float_at(rt, object + 0x13Cu);
-    const float ratio = call_float(rt, ctx, 0x088CEF88u, {object}) / saved_value;
-    put_float(rt, object + 0xE8u, saved_value);
-    if (ratio < float_of(0x3D4CCCCDu)) {
-        put(rt, object + 0xE0u, 0u);
-    } else if (ratio < float_of(0x3DCCCCCDu)) {
-        put(rt, object + 0xE0u, 1u);
-    } else if (ratio < float_of(0x3E19999Au)) {
-        put(rt, object + 0xE0u, 2u);
-    } else if (ratio < float_of(0x3E4CCCCDu)) {
-        put(rt, object + 0xE0u, 3u);
-    } else {
-        put(rt, object + 0xE0u, 4u);
-    }
-    const u32 offset = call(rt, ctx, 0x088CF6D0u, {object}) * 4u;
-    const float value = call_float(rt, ctx, 0x088CEF98u, {object});
-    const float first = float_at(rt, object + 0xD0u);
-    const float second = float_at(rt, object + 0xD4u);
-    put_float(rt, object + offset + 0xECu, value);
-    put(rt, object + 0xD4u, 0u);
-    put_float(rt, object + 0xD0u, first + second);
 }
 
 // Interpolates the float at a0+0x58 over the signed index at +0xC0 between the bounds at +0x4C/+0x4E (values +0x54/+0x58)
@@ -199,10 +157,8 @@ void func_088D07C0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088CED68u, gt::game::st_088CED68::func_088CED68, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF108u, gt::game::st_088CED68::func_088CF108, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF2CCu, gt::game::st_088CED68::func_088CF2CC, gt::ReturnKind::Word);
-GT_DECOMP(0x088CF2E0u, gt::game::st_088CED68::func_088CF2E0, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF4ACu, gt::game::st_088CED68::func_088CF4AC, gt::ReturnKind::Float);
 GT_DECOMP(0x088CF4F8u, gt::game::st_088CED68::func_088CF4F8, gt::ReturnKind::Float);
-GT_DECOMP(0x088CF6D8u, gt::game::st_088CED68::func_088CF6D8, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF8B0u, gt::game::st_088CED68::func_088CF8B0, gt::ReturnKind::Float);
 GT_DECOMP(0x088CFA54u, gt::game::st_088CED68::func_088CFA54, gt::ReturnKind::Word);
 GT_DECOMP(0x088D0590u, gt::game::st_088CED68::func_088D0590, gt::ReturnKind::Word);

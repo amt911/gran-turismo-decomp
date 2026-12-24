@@ -193,24 +193,6 @@ void func_08927A88(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// (a0-a3 passed through, f12 and f13 = two floats): 0x08927120(a0-a3, f12, f13) answers an object; its vtable slot +0x38
-// is tail-called with the object and the same two floats.
-void func_08927B84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg0 = argument(ctx, 0);
-    const u32 arg1 = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2);
-    const u32 arg3 = argument(ctx, 3);
-    const float first = float_argument(ctx, 0);
-    const float second = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{31u, 0x0u}});
-    put_float(rt, frame.at(0x10u), float_at(rt, frame.at(0x10u)));
-    put_float(rt, frame.at(0x14u), float_at(rt, frame.at(0x14u)));
-    const GuestResult found = call_full(rt, ctx, 0x08927120u, {arg0, arg1, arg2, arg3}, {first, second});
-    const u32 table = word(rt, found.v0);
-    tail_call(ctx, word(rt, table + 0x38u), {found.v0, found.a1});
-}
-
 } // namespace st_08920470
 } // namespace gt::game
 
@@ -222,4 +204,3 @@ GT_DECOMP(0x0892145Cu, gt::game::st_08920470::func_0892145C, gt::ReturnKind::Wor
 GT_DECOMP(0x08926D84u, gt::game::st_08920470::func_08926D84, gt::ReturnKind::Float);
 GT_DECOMP(0x089279E0u, gt::game::st_08920470::func_089279E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08927A88u, gt::game::st_08920470::func_08927A88, gt::ReturnKind::Word);
-GT_DECOMP(0x08927B84u, gt::game::st_08920470::func_08927B84, gt::ReturnKind::Word);

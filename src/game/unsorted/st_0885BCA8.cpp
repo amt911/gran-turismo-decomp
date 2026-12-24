@@ -83,46 +83,6 @@ void func_0885C88C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, value);
 }
 
-// Walks the records (0x188 bytes each) of the list at *(*holder (a0)); for each with a nonzero byte at +0x16 and an id
-// (+0x1C) other than -1: 0x0885EC80(holder->4, id, 0x0885D54C(record)) and for k = 0, 1 when 0x0885D56C(record, k) is nonzero,
-// 0x0885ED58(holder->4, id, k, answer). Returns the count when it is <= 0, else the last loop test (0).
-void func_0885D110(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = argument(ctx, 0);
-    const s32 count = static_cast<s32>(word(rt, word(rt, holder) + 4u));
-    if (count <= 0) {
-        give(ctx, static_cast<u32>(count));
-        return;
-    }
-    u32 offset = 0u;
-    for (s32 index = 0; index < static_cast<s32>(word(rt, word(rt, holder) + 4u)); ++index, offset += 0x188u) {
-        const u32 record = word(rt, word(rt, holder)) + offset;
-        if (u8_at(rt, record + 0x16u) == 0u) continue;
-        const u32 id = word(rt, record + 0x1Cu);
-        if (id == 0xFFFFFFFFu) continue;
-        const u32 value = call(rt, ctx, 0x0885D54Cu, {record});
-        call(rt, ctx, 0x0885EC80u, {word(rt, holder + 4u), id, value});
-        for (u32 k = 0u; k != 2u; ++k) {
-            const u32 answer = call(rt, ctx, 0x0885D56Cu, {record, k});
-            if (answer != 0u) call(rt, ctx, 0x0885ED58u, {word(rt, holder + 4u), id, k, answer});
-        }
-    }
-    give(ctx, 0u);
-}
-
-// Copies the string at source (a1) into self+4 (a0) with 0x08B7C830(self+4, source, 0x10) and clears the byte self+0x13; a
-// null source instead tail-calls guest::memset(self+4, 0, 0x11).
-void func_0885D480(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    if (source != 0u) {
-        call(rt, ctx, 0x08B7C830u, {self + 4u, source, 0x10u});
-        put8(rt, self + 0x13u, 0u);
-        return;
-    }
-    tail_call(ctx, guest::memset, {self + 4u, 0u, 0x11u});
-}
-
 // Returns guest::target(self + 0x50) when the byte at +0x16 is set and the one at +0x17 is clear, else 0.
 void func_0885D4CC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -158,7 +118,5 @@ GT_DECOMP(0x0885BE34u, gt::game::st_0885BCA8::func_0885BE34, gt::ReturnKind::Wor
 GT_DECOMP(0x0885BF5Cu, gt::game::st_0885BCA8::func_0885BF5C, gt::ReturnKind::Word);
 GT_DECOMP(0x0885C2C8u, gt::game::st_0885BCA8::func_0885C2C8, gt::ReturnKind::Word);
 GT_DECOMP(0x0885C88Cu, gt::game::st_0885BCA8::func_0885C88C, gt::ReturnKind::Word);
-GT_DECOMP(0x0885D110u, gt::game::st_0885BCA8::func_0885D110, gt::ReturnKind::Word);
-GT_DECOMP(0x0885D480u, gt::game::st_0885BCA8::func_0885D480, gt::ReturnKind::Word);
 GT_DECOMP_NESTED(0x0885D4CCu, gt::game::st_0885BCA8::func_0885D4CC, gt::ReturnKind::Word);
 GT_DECOMP(0x0885D52Cu, gt::game::st_0885BCA8::func_0885D52C, gt::ReturnKind::Word);

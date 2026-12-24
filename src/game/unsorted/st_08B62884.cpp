@@ -137,25 +137,6 @@ void func_08B6441C(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, 0u, 0u);
 }
 
-// size = a0. The allocator: n = size or 1; guest::malloc(n) answers the block; while it answers 0 the new-handler word at
-// 0x08D721B4 is called when set (otherwise v0 = 0) and the allocation retried.
-void func_08B644BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 size = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 count = size != 0u ? size : 1u;
-    u32 block = call(rt, ctx, guest::malloc, {count});
-    while (block == 0u) {
-        const u32 handler = word(rt, 0x08D721B4u);
-        if (handler == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        give(ctx, handler);
-        call_pointer(rt, ctx, handler);
-        block = call(rt, ctx, guest::malloc, {count});
-    }
-}
-
 // object = a0. The item [0x08B5C2B0(0x08D721D4) * 4 + object[0][1]] of the array (object[0] is a descriptor whose word 1 points
 // to the table). v0 = that item.
 void func_08B64C80(Runtime &rt, AllegrexContext &ctx) {
@@ -265,44 +246,6 @@ void func_08B67100(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, result);
 }
 
-// log2 of the float x = f12 in two steps: the exponent is split out of the bit pattern (a denormal is first scaled by the
-// constant at 0x08CB63FC, exponent offset -25) and 0x08B6AF7C gives the mantissa part; the answer is
-// mantissa * 0x08CB6400 + exponent * 0x08CB6404 + exponent * 0x08CB6408. Zero, negative values and inf/NaN take the
-// PSP's special-value paths.
-void func_08B6B238(Runtime &rt, AllegrexContext &ctx) {
-    const float x = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    u32 bits = bits_of(x);
-    if ((bits & 0x7FFFFFFFu) == 0u) {
-        give_float(ctx, float_at(rt, 0x08CB63F8u) / 0.0f);
-        return;
-    }
-    if (static_cast<s32>(bits) < 0) {
-        give_float(ctx, (x - x) / 0.0f);
-        return;
-    }
-    if (static_cast<s32>(0x7F7FFFFFu) < static_cast<s32>(bits)) {
-        give_float(ctx, x + x);
-        return;
-    }
-    u32 adjust = 0u;
-    if (static_cast<s32>(0x007FFFFFu) < static_cast<s32>(bits)) {
-        const float scaled = x * float_at(rt, 0x08CB63FCu);
-        bits = bits_of(scaled);
-        adjust = 0xFFFFFFE7u;
-    }
-    u32 exponent = adjust + static_cast<u32>(static_cast<s32>(bits) >> 23);
-    exponent -= 0x7Fu;
-    const u32 underflow = exponent >> 31;
-    const u32 mantissa_bits = (bits & 0x7FFFFFu) | ((0x7Fu - underflow) << 23);
-    exponent += underflow;
-    const float exponent_float = static_cast<float>(static_cast<s32>(exponent));
-    give_float(ctx, float_of(exponent));
-    const float mantissa = call_float(rt, ctx, 0x08B6AF7Cu, {}, {float_of(mantissa_bits), exponent_float});
-    give_float(ctx, exponent_float * float_at(rt, 0x08CB6400u) + mantissa * float_at(rt, 0x08CB6404u) +
-                         exponent_float * float_at(rt, 0x08CB6408u));
-}
-
 // (a0, a1): returns the pair v0 = a0, v1 = a3 = a1 & 0x7FFFFFFF.
 void func_08B6E268(Runtime &rt, AllegrexContext &ctx) {
     (void)rt;
@@ -325,11 +268,9 @@ GT_DECOMP(0x08B62884u, gt::game::st_08B62884::func_08B62884, gt::ReturnKind::Wor
 GT_DECOMP(0x08B62A04u, gt::game::st_08B62884::func_08B62A04, gt::ReturnKind::Word);
 GT_DECOMP(0x08B64344u, gt::game::st_08B62884::func_08B64344, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6441Cu, gt::game::st_08B62884::func_08B6441C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B644BCu, gt::game::st_08B62884::func_08B644BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B64C80u, gt::game::st_08B62884::func_08B64C80, gt::ReturnKind::Word);
 GT_DECOMP(0x08B64F08u, gt::game::st_08B62884::func_08B64F08, gt::ReturnKind::Word);
 GT_DECOMP(0x08B655C4u, gt::game::st_08B62884::func_08B655C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B67100u, gt::game::st_08B62884::func_08B67100, gt::ReturnKind::Float);
-GT_DECOMP(0x08B6B238u, gt::game::st_08B62884::func_08B6B238, gt::ReturnKind::Float);
 GT_DECOMP(0x08B6E268u, gt::game::st_08B62884::func_08B6E268, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08B6E27Cu, gt::game::st_08B62884::func_08B6E27C, gt::ReturnKind::Word);

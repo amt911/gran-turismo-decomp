@@ -89,17 +89,6 @@ void func_08C4C6A4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {object});
 }
 
-// Compares the word at +8 of the object at a0 with the value of record a1: 0x08B1AC1C(record + 0x14) when record + 0x14
-// differs from record + 4, else 0. Returns 1 when equal, else 0.
-void func_08C4F420(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0), record = argument(ctx, 1);
-    const u32 at_14 = word(rt, record + 0x14u);
-    const u32 at_4 = word(rt, record + 4u);
-    u32 value = 0u;
-    if (at_14 != at_4) value = call(rt, ctx, 0x08B1AC1Cu, {record + 0x14u});
-    give(ctx, (value ^ word(rt, object + 8u)) == 0u ? 1u : 0u);
-}
-
 // Reinitialises the object at a0: stores the 0x08CD93D8 vtable, calls 0x08C4F124(+8, +0xC, sp), frees +8 with guest::free
 // when set, then stores the 0x08CD9428 vtable and returns it.
 void func_08C4F9A8(Runtime &rt, AllegrexContext &ctx) {
@@ -224,7 +213,6 @@ GT_DECOMP(0x08C46A5Cu, gt::game::st_08C46A5C::func_08C46A5C, gt::ReturnKind::Voi
 GT_DECOMP(0x08C47150u, gt::game::st_08C46A5C::func_08C47150, gt::ReturnKind::Word);
 GT_DECOMP(0x08C471ACu, gt::game::st_08C46A5C::func_08C471AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4C6A4u, gt::game::st_08C46A5C::func_08C4C6A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C4F420u, gt::game::st_08C46A5C::func_08C4F420, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4F9A8u, gt::game::st_08C46A5C::func_08C4F9A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5068Cu, gt::game::st_08C46A5C::func_08C5068C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C506E8u, gt::game::st_08C46A5C::func_08C506E8, gt::ReturnKind::Word);

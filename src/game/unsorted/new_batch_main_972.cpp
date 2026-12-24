@@ -88,6 +88,56 @@ struct ScopedStackPointer {
 // differs, copying the smaller of the two runs (`movz a2, v0, v1` with v1 = existing < size).
 
 // --- 0898310C / 0898325C: a destructor: stores two vtable words, releases the members at 0x1F8, 0x1F4 and the object at
+// (a3 - a1) kept at the frame, the third is their cross product into this[0x20..0x28] (0x088996D8) normalized, then
+// this[0x10..0x18] = cross(third, first); the translation is a1 and w = 1.0f.
+void func_0889B0B0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 origin = ctx.gpr[5];
+    const u32 first_axis = ctx.gpr[6];
+    const u32 second_axis = ctx.gpr[7];
+    SavedRegisters saved(ctx);
+    SavedFloat20 saved_float(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 third = self + 0x20u;
+    ctx.gpr[18] = third;
+    ctx.gpr[17] = origin;
+    ctx.gpr[16] = self;
+    const float one = 1.0f;
+    ctx.fpr[20] = one;
+    const float ox = float_at(rt, origin);
+    const float oy = float_at(rt, origin + 4u);
+    const float oz = float_at(rt, origin + 8u);
+    const float ax = float_at(rt, first_axis) - ox;
+    const float ay = float_at(rt, first_axis + 4u) - oy;
+    const float az = float_at(rt, first_axis + 8u) - oz;
+    const float bx = float_at(rt, second_axis) - ox;
+    const float by = float_at(rt, second_axis + 4u) - oy;
+    const float bz = float_at(rt, second_axis + 8u) - oz;
+    put_float(rt, frame.at(0u), bx);
+    put_float(rt, frame.at(4u), by);
+    put_float(rt, frame.at(8u), bz);
+    const float scale = one / std::sqrt(psp_mul(ax, ax) + psp_mul(ay, ay) + psp_mul(az, az));
+    put_float(rt, self, psp_mul(ax, scale));
+    put_float(rt, self + 4u, psp_mul(ay, scale));
+    put_float(rt, self + 8u, psp_mul(az, scale));
+    call(rt, ctx, 0x088996D8u, {third, self, frame.at(0u)});
+    const float tx = float_at(rt, third);
+    const float ty = float_at(rt, third + 4u);
+    const float tz = float_at(rt, third + 8u);
+    const float tscale = one / std::sqrt(psp_mul(tx, tx) + psp_mul(ty, ty) + psp_mul(tz, tz));
+    put_float(rt, third, psp_mul(tx, tscale));
+    put_float(rt, third + 4u, psp_mul(ty, tscale));
+    put_float(rt, third + 8u, psp_mul(tz, tscale));
+    call(rt, ctx, 0x088996D8u, {self + 0x10u, third, self});
+    put(rt, self + 0xCu, 0u);
+    put(rt, self + 0x1Cu, 0u);
+    put(rt, self + 0x2Cu, 0u);
+    put_float(rt, self + 0x30u, float_at(rt, origin));
+    put_float(rt, self + 0x34u, float_at(rt, origin + 4u));
+    put_float(rt, self + 0x38u, float_at(rt, origin + 8u));
+    put_float(rt, self + 0x3Cu, one);
+}
+
 // 0x1E4, frees the blocks behind 0x1E0, 0x1D4, 0x1BC and 0x120 (each a reference-counted block with a 0xC-byte header,
 // released through 0x08B60804 / 0x08B8542C unless it is the shared empty block), then destroys the sub-objects at 0xF0
 // and `this`. The two bodies are byte-identical.
@@ -160,4 +210,5 @@ void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt,
 } // namespace gt::game
 
 #define NEW972(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_972::name, gt::ReturnKind::kind)
+NEW972(0x0889B0B0u, func_0889B0B0, Word);
 NEW972(0x0898325Cu, func_0898325C, Void);

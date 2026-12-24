@@ -146,49 +146,6 @@ void func_08938F88(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
-// reader (a0), packed (a1), destination (a2): the top two bits of *packed choose the path. Kind 1 tail-calls
-// memcpy(destination, packed+1, count); kinds 0 and 2 first fetch a length with 0x089396D8(reader, byte & 0x3F); kind 2
-// then unpacks count bits, copying the set ones from after the bit array; returns 0 (or 1 when count <= 0 and count&7),
-// 2 for any other kind.
-void func_089396F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 reader = argument(ctx, 0);
-    const u32 packed = argument(ctx, 1);
-    const u32 destination = argument(ctx, 2);
-    u32 tail_source = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 count = word(rt, word(rt, reader + 4u) + 0x18u);
-        const u32 header = u8_at(rt, packed);
-        const u32 kind = header >> 6;
-        const u32 masked = header & 0x3Fu;
-        if (kind == 1u) {
-            tail_source = packed + 1u;
-        } else if (kind == 0u) {
-            tail_source = call(rt, ctx, 0x089396D8u, {reader, masked});
-        } else if (kind == 2u) {
-            const u32 length = call(rt, ctx, 0x089396D8u, {reader, masked});
-            call(rt, ctx, guest::memcpy, {destination, length, count});
-            const s32 total = signed_of(count);
-            if (total > 0) {
-                u32 source = packed + 1u + (total >> 3) + ((total & 7) != 0 ? 1u : 0u);
-                for (s32 i = 0; i != total; ++i) {
-                    const u32 bit = (u8_at(rt, packed + 1u + (i >> 3)) >> (i & 7)) & 1u;
-                    if (bit != 0u) {
-                        put8(rt, destination + static_cast<u32>(i), u8_at(rt, source));
-                        source += 1u;
-                    }
-                }
-            }
-            give(ctx, total <= 0 ? static_cast<u32>(total & 7) : 0u);
-            return;
-        } else {
-            give(ctx, 2u);
-            return;
-        }
-    }
-    tail_call(ctx, 0x08B79A88u, {destination, tail_source, word(rt, word(rt, reader + 4u) + 0x18u)});
-}
-
 // self (a0), index (a1): when the info word at self+4 has kind 1 at +8, returns the second word of entry index in the
 // table at self+8; otherwise returns the word at +4 of the entry 0x08938EF0(self, index) gives.
 void func_08939898(Runtime &rt, AllegrexContext &ctx) {
@@ -257,7 +214,6 @@ GT_DECOMP(0x089385F4u, gt::game::st_08936748::func_089385F4, gt::ReturnKind::Wor
 GT_DECOMP(0x08938E68u, gt::game::st_08936748::func_08938E68, gt::ReturnKind::Word);
 GT_DECOMP(0x08938EACu, gt::game::st_08936748::func_08938EAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08938F88u, gt::game::st_08936748::func_08938F88, gt::ReturnKind::Word);
-GT_DECOMP(0x089396F8u, gt::game::st_08936748::func_089396F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08939898u, gt::game::st_08936748::func_08939898, gt::ReturnKind::Word);
 GT_DECOMP(0x089398DCu, gt::game::st_08936748::func_089398DC, gt::ReturnKind::Word);
 GT_DECOMP(0x0893AE60u, gt::game::st_08936748::func_0893AE60, gt::ReturnKind::Float);

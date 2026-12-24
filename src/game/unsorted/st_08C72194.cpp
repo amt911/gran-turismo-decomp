@@ -161,29 +161,6 @@ void func_08C7309C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, method, {self, static_cast<u32>(wanted) & 0xFFu, end, static_cast<u32>(wanted)});
 }
 
-// Searches the buffer (length at -0xC) for the range a2..a2+a3 via 0x08B8D5D8(base + a2, end, a1, a3 + a1); returns
-// the result minus base, or -1 when the length is too small or the result is the end with a3 non-zero.
-void func_08C735D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 offset = argument(ctx, 2);
-    const u32 size = argument(ctx, 3);
-    const u32 base = word(rt, slot);
-    const u32 length = word(rt, base - 0xCu);
-    const u32 end = base + length;
-    const u32 wanted = offset + size;
-    if (length < wanted) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    const u32 found = call(rt, ctx, 0x08B8D5D8u, {base + offset, end, value, size + value});
-    if (found == end && size != 0u) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    give(ctx, found - base);
-}
-
 // Stores the sign-extended byte a2 at a0 when a1 == 1; otherwise tail-calls memset(a0, value, a1). v0 = 1 when stored.
 void func_08C73790(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = argument(ctx, 0);
@@ -216,19 +193,6 @@ void func_08C73A28(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0xFFFFFFFFu);
 }
 
-// Locks the guard at self + 8 when its flag word is non-negative: tail-calls 0x08C74458(self, a1, 0) when the flag is
-// negative; otherwise increments the guard (unless self is the sentinel 0x08D77498) and returns self + 0xC.
-void func_08C7452C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flag = word(rt, self + 8u);
-    if (static_cast<s32>(flag) < 0) {
-        tail_call(ctx, 0x08C74458u, {self, argument(ctx, 1), 0u});
-        return;
-    }
-    if (self != 0x08D77498u) call(rt, ctx, 0x08B6085Cu, {self + 8u, 1u});
-    give(ctx, self + 0xCu);
-}
-
 } // namespace st_08C72194
 } // namespace gt::game
 
@@ -239,7 +203,5 @@ GT_DECOMP(0x08C72C84u, gt::game::st_08C72194::func_08C72C84, gt::ReturnKind::Wor
 GT_DECOMP(0x08C73010u, gt::game::st_08C72194::func_08C73010, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73070u, gt::game::st_08C72194::func_08C73070, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7309Cu, gt::game::st_08C72194::func_08C7309C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C735D0u, gt::game::st_08C72194::func_08C735D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73790u, gt::game::st_08C72194::func_08C73790, gt::ReturnKind::Void);
 GT_DECOMP(0x08C73A28u, gt::game::st_08C72194::func_08C73A28, gt::ReturnKind::Word);
-GT_DECOMP(0x08C7452Cu, gt::game::st_08C72194::func_08C7452C, gt::ReturnKind::Word);

@@ -361,35 +361,6 @@ void func_088FE99C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Binary search over the 0x28-byte entries of the table at word(self + 0x58) (keys at +0x24 relative to the first key,
-// f12 the key shifted by +0x14 when negative): returns the last index whose key is below f12, or 0 when fewer than two.
-void func_08900F94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    float x = float_argument(ctx, 0);
-    const u32 table = word(rt, self + 0x58u);
-    const float first_key = float_at(rt, table + 0x24u);
-    const s32 count = static_cast<s32>(word(rt, self + 0x54u));
-    x -= first_key;
-    if (x < 0.0f) x += float_at(rt, self + 0x14u);
-    if (count < 2) {
-        give(ctx, 0u);
-        return;
-    }
-    s32 high = count;
-    s32 low = 1;
-    do {
-        const s32 mid = (high + low) / 2;
-        float key = float_at(rt, table + 40u * static_cast<u32>(mid) + 0x24u) - first_key;
-        if (key < 0.0f) key += float_at(rt, self + 0x14u);
-        if (key < x) {
-            low = mid + 1;
-        } else {
-            high = mid;
-        }
-    } while (low < high);
-    give(ctx, static_cast<u32>(low - 1));
-}
-
 } // namespace st_088F7490
 } // namespace gt::game
 
@@ -403,4 +374,3 @@ GT_DECOMP(0x088FB728u, gt::game::st_088F7490::func_088FB728, gt::ReturnKind::Wor
 GT_DECOMP(0x088FBE28u, gt::game::st_088F7490::func_088FBE28, gt::ReturnKind::Word);
 GT_DECOMP(0x088FE5B4u, gt::game::st_088F7490::func_088FE5B4, gt::ReturnKind::Word);
 GT_DECOMP(0x088FE99Cu, gt::game::st_088F7490::func_088FE99C, gt::ReturnKind::Word);
-GT_DECOMP(0x08900F94u, gt::game::st_088F7490::func_08900F94, gt::ReturnKind::Word);

@@ -2415,6 +2415,7 @@ HOT116(0x08888D58u, func_08888D58, Word);
 // HOT116(0x0888C750u, func_0888C750, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08892C28u, func_08892C28, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08A4AFB4u, func_08A4AFB4, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
+HOT116(0x0896E9F4u, func_0896E9F4, Word);
 HOT116(0x08AA3F44u, func_08AA3F44, Word);
 // HOT116(0x08AAADC8u, func_08AAADC8, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT116(0x08AB398Cu, func_08AB398C, Word);

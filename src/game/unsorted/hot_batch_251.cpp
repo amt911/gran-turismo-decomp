@@ -138,6 +138,33 @@ void func_08918FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = value;
 }
 void func_08B01F0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x50u); G[2] = G[6] ^ 2u; put(rt, frame.at(0x20u), G[16]); G[3] = G[6] ^ 1u; G[16] = G[6]; G[12] = static_cast<std::int32_t>(G[7]) < static_cast<std::int32_t>(G[11]) ? 1u : 0u; put(rt, frame.at(0x40u), G[30]); if (G[2] != 0u) G[16] = G[3]; put(rt, frame.at(0x3Cu), G[23]); G[23] = G[10]; put(rt, frame.at(0x38u), G[22]); G[22] = G[9]; put(rt, frame.at(0x34u), G[21]); G[21] = G[8]; put(rt, frame.at(0x30u), G[20]); G[20] = G[7]; put(rt, frame.at(0x2Cu), G[19]); G[19] = G[11]; put(rt, frame.at(0x28u), G[18]); G[18] = G[5]; put(rt, frame.at(0x24u), G[17]); G[17] = G[4]; put(rt, frame.at(0x44u), G[31]); G[30] = word(rt, frame.at(0x50u)); G[2] = word(rt, frame.at(0x5Cu)); if (G[12] != 0u) { G[3] = word(rt, frame.at(0x54u)); put(rt, frame.at(0u), G[30]); put(rt, frame.at(4u), G[3]); G[3] = word(rt, frame.at(0x58u)); put(rt, frame.at(0xCu), G[2]); put(rt, frame.at(8u), G[3]); call_here(rt, ctx, 0x08B01D1Cu); goto out; } G[4] = G[2]; call_here(rt, ctx, 0x08C46D64u); G[5] = G[2]; G[4] = frame.at(0x14u); put(rt, frame.at(0x10u), G[2]); call_here(rt, ctx, 0x08BAE364u); G[2] = frame.at(0x14u); G[9] = word(rt, frame.at(0x54u)); G[10] = word(rt, frame.at(0x58u)); G[4] = G[17]; G[5] = G[18]; G[6] = G[16]; G[7] = G[19]; G[8] = G[30]; G[11] = G[20]; put(rt, frame.at(0u), G[21]); put(rt, frame.at(4u), G[22]); put(rt, frame.at(8u), G[23]); put(rt, frame.at(0xCu), G[2]); call_here(rt, ctx, 0x08B01D1Cu); out: G[30] = word(rt, frame.at(0x40u)); G[23] = word(rt, frame.at(0x3Cu)); G[22] = word(rt, frame.at(0x38u)); G[21] = word(rt, frame.at(0x34u)); G[20] = word(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x2Cu)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); } } }
+// 0x08C557CC (a0 = the object, a1 = a source stream; v0 = the object): the object's words +0 and +4 become -1 and +8..+0x1C zero; the source's
+// sub-object (a1 + word(word(a1) - 0xC)) must have none of bits 0 and 2 set at +0x14, else the object is returned as it is. Otherwise its stream at
+// +0x78 is asked (virtual +0x10) for eight words into sp + 0x20 with (itself, 0, 0, 1, 8) and the eight words go to the object's +0..+0x1C and to sp.
+void func_08C557CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4], source = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x50u);
+    SavedRegisters saved(rt, ctx, frame, {{17u, 0x44u}, {16u, 0x40u}, {31u, 0x48u}});
+    ctx.gpr[17] = source;
+    ctx.gpr[16] = object;
+    put(rt, object, 0xFFFFFFFFu);
+    put(rt, object + 0x4u, 0xFFFFFFFFu);
+    for (u32 offset = 0x8u; offset <= 0x1Cu; offset += 0x4u) put(rt, object + offset, 0u);
+    const u32 sub = source + word(rt, word(rt, source) - 0xCu);
+    if ((word(rt, sub + 0x14u) & 0x5u) != 0u) {
+        ctx.gpr[2] = object;
+        return;
+    }
+    const u32 stream = word(rt, sub + 0x78u);
+    call_set(rt, ctx, word(rt, word(rt, stream) + 0x10u), {frame.at(0x20u), stream, 0u, 0u, 0x1u, 0x8u});
+    for (u32 index = 0; index < 8u; ++index) {
+        const u32 value = word(rt, frame.at(0x20u + 0x4u * index));
+        put(rt, object + 0x4u * index, value);
+        put(rt, frame.at(0x4u * index), value);
+    }
+    ctx.gpr[2] = object;
+}
+
 // 0x0884AD3C (a0 = a destination, a2 = a count, a3 = a source): 0x08847008 fills a slot (sp+4) whose owner (asserted non-zero) goes through
 // 0x08846E50 to a first value, which is released by 0x08A5B9EC; 0x088D5D54 then fills sp+8, sp+0xA, sp+0xC. A non-positive count releases the
 // destination through 0x08A85B1C (its half at sp+8) and 0x08A5BAD8 / 0x08A5B9EC. A positive count takes the source's item (asserted non-zero)
@@ -161,6 +188,7 @@ void func_0892052C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT251(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_251::name, gt::ReturnKind::kind)
 HOT251(0x08918FB0u, func_08918FB0, Float);
+HOT251(0x08C557CCu, func_08C557CC, Word);
 // HOT251(0x08B01F0Cu, func_08B01F0C, Word);  // no comparable synthetic case yet
 // HOT251(0x0884AD3Cu, func_0884AD3C, Word);  // no comparable synthetic case yet
 // HOT251(0x0884AE4Cu, func_0884AE4C, Word);  // no comparable synthetic case yet

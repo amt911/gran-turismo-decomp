@@ -32,45 +32,6 @@ void func_08C74D38(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// String member (a0 = string, a1 = pointer to the string data, a2 = position, a3 = count): cuts count to what the string
-// has past position and tail-calls 0x08C74DD8(a0, data + position, min(count, rest), count); a position past the length throws.
-void func_08C74F24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 string = argument(ctx, 0);
-    const u32 data = word(rt, argument(ctx, 1));
-    const u32 position = argument(ctx, 2);
-    const u32 count = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 length = word(rt, data - 0xCu);
-    if (length < position) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB58A0u});
-        return;
-    }
-    const u32 rest = length - position;
-    const u32 taken = count < rest ? count : rest;
-    give(ctx, count < rest ? 1u : 0u);
-    tail_call(ctx, 0x08C74DD8u, {string, data + position, taken, count});
-}
-
-// String member (a0 = string, a1 = position, a2 = count, a3 unused, t0 = a signed byte): cuts count to what the string has
-// past position and tail-calls 0x08C74FAC(a0, position, min(count, rest), a3, (s32)(s8)t0); a position past the length throws.
-void func_08C75080(Runtime &rt, AllegrexContext &ctx) {
-    const u32 string = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    const u32 unused = argument(ctx, 3);
-    const u32 filler = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 4))));
-    GuestFrame frame(ctx, 0x10u);
-    const u32 length = word(rt, word(rt, string) - 0xCu);
-    if (length < position) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB58D8u});
-        return;
-    }
-    const u32 rest = length - position;
-    const u32 taken = count < rest ? count : rest;
-    give(ctx, count < rest ? 1u : 0u);
-    tail_call(ctx, 0x08C74FACu, {string, position, taken, unused, filler});
-}
-
 // String member (a0 = string, a1 = position, a2 = value, a3 = a signed byte): tail-calls 0x08C74FAC(a0, position, 0, value,
 // (s32)(s8)a3); a position past the length throws.
 void func_08C75118(Runtime &rt, AllegrexContext &ctx) {
@@ -206,8 +167,6 @@ void func_08C75C54(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C74D38u, gt::game::st_08C74D38::func_08C74D38, gt::ReturnKind::Word);
-GT_DECOMP(0x08C74F24u, gt::game::st_08C74D38::func_08C74F24, gt::ReturnKind::Word);
-GT_DECOMP(0x08C75080u, gt::game::st_08C74D38::func_08C75080, gt::ReturnKind::Word);
 GT_DECOMP(0x08C75118u, gt::game::st_08C74D38::func_08C75118, gt::ReturnKind::Word);
 GT_DECOMP(0x08C75158u, gt::game::st_08C74D38::func_08C75158, gt::ReturnKind::Word);
 GT_DECOMP(0x08C751B0u, gt::game::st_08C74D38::func_08C751B0, gt::ReturnKind::Word);

@@ -40,61 +40,6 @@ static void drop_vector_r188(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 
 
 } // namespace
 
-// Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that
-// sorts before its top, and heap-sorts it.
-void func_08B8BC08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x90u);
-    // Exact division by 24 (shift, then the inverse of 3): a span that is no multiple wraps, it does not round.
-    const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 3) * 0xAAAAAAABu);
-    // The third argument of the final call: the capacity end of the last temporary made. With no temporary it is still
-    // the caller's s0, read back from the slot where the prologue saves it.
-    const Saved saved(rt, ctx, frame, {{16u, 0x60u}});
-    u32 last_capacity = word(rt, frame.at(0x60u));
-    put(rt, frame.at(0x50u), middle);
-    put(rt, frame.at(0x54u), last);
-    if (count >= 2) {
-        const s32 parent = (count - 2) / 2;
-        for (s32 index = parent;; --index) {
-            const u32 record = first + static_cast<u32>(index) * 24u;
-            const u32 high = word(rt, record + 4u), low = word(rt, record);
-            put(rt, frame.at(0x24u), high);
-            put(rt, frame.at(0x20u), low);
-            last_capacity = copy_vector_r188(rt, ctx, frame.at(0x28u), record + 8u, frame.at(5u));
-            call(rt, ctx, 0x08B8B7B4u,
-                 {first, static_cast<u32>(index), static_cast<u32>(count), frame.at(0x20u), last_capacity});
-            drop_vector_r188(rt, ctx, frame.at(0x28u), frame.at(4u));
-            if (index == 0) break;
-        }
-    }
-    for (u32 record = middle; record < last; record += 0x18u) {
-        if (call(rt, ctx, 0x08B8A72Cu,
-                 {word(rt, record + 8u), word(rt, record + 0xCu), word(rt, first + 8u), word(rt, first + 0xCu)}) == 0u) {
-            continue;
-        }
-        // Keep the record, move the top of the heap into its place and sift the kept one in from the top.
-        const u32 high = word(rt, record + 4u), low = word(rt, record);
-        put(rt, frame.at(0x3Cu), high);
-        put(rt, frame.at(0x38u), low);
-        copy_vector_r188(rt, ctx, frame.at(0x40u), record + 8u, frame.at(3u));
-        const u32 top_low = word(rt, first), top_high = word(rt, first + 4u);
-        put(rt, record, top_low);
-        put(rt, record + 4u, top_high);
-        if (record != first) call(rt, ctx, 0x08B8AD88u, {record + 8u, first + 8u, top_low, top_high});
-        const u32 kept_high = word(rt, frame.at(0x3Cu)), kept_low = word(rt, frame.at(0x38u));
-        put(rt, frame.at(0xCu), kept_high);
-        put(rt, frame.at(8u), kept_low);
-        last_capacity = copy_vector_r188(rt, ctx, frame.at(0x10u), frame.at(0x40u), frame.at(2u));
-        call(rt, ctx, 0x08B8B7B4u, {first, 0u, static_cast<u32>(count), frame.at(8u), last_capacity});
-        drop_vector_r188(rt, ctx, frame.at(0x10u), frame.at(1u));
-        drop_vector_r188(rt, ctx, frame.at(0x40u), frame.at(0u));
-    }
-    give(ctx, 0u);  // the failed `record < last` test
-    call(rt, ctx, 0x08B8B9E8u, {first, middle, last_capacity});
-}
-
 // reserve(vector, count) for 16-byte elements (begin, end, capacity end): moves the elements to a new block of `count` if the
 // capacity is smaller. More than 0x0FFFFFFF elements raises the length error.
 void func_08B904D8(Runtime &rt, AllegrexContext &ctx) {
@@ -132,38 +77,6 @@ void func_08B904D8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 4u, block + used * 16u);
     put(rt, self, block);
     give(ctx, block + used * 16u);
-}
-
-// Allocates a string representation for `length` characters (argument 0), given the old capacity (argument 1): the capacity
-// at least doubles when it grows, and large blocks are rounded up to whole pages. Returns the block.
-void func_08B93B20(Runtime &rt, AllegrexContext &ctx) {
-    u32 length = argument(ctx, 0);
-    u32 wanted = length;
-    u32 old_capacity = argument(ctx, 1);
-    u32 max_length = 0x3FFFFFFCu;
-    GuestFrame frame(ctx, 0x10u);
-    if (max_length < length) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08C9F670u, old_capacity, max_length});  // throws
-        // Should it return, the original goes on with whatever it left in the argument registers.
-        wanted = argument(ctx, 0);
-        old_capacity = argument(ctx, 1);
-        max_length = argument(ctx, 2);
-    }
-    if (old_capacity < wanted && wanted < old_capacity * 2u) length = old_capacity * 2u;
-    const u32 size = length + 0x1Du;
-    u32 request = length + 0xDu;
-    if (size >= 0x1001u && old_capacity < length) {
-        length += 0x1000u - (size & 0xFFFu);
-        request = length + 0xDu;
-        if (max_length < length) {
-            length = max_length;
-            request = 0x40000009u;
-        }
-    }
-    u32 block = 0u;
-    give(ctx, 0u);
-    if (request != 0u) block = call(rt, ctx, guest::malloc, {request});
-    put(rt, block + 4u, length);
 }
 
 // Looks up the string at [argument 1] in the binary tree of the container (argument 0: header node at +4, root at +8; node
@@ -208,53 +121,6 @@ void func_08B93D94(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Appends `count` characters at `chars` to the string (argument 0; length at text-0xC, capacity -8, shares -4), making room
-// first when it is too small or shared. `chars` may point into the string itself. Returns the string.
-void func_08B952A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 string = argument(ctx, 0);
-    u32 chars = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    if (count != 0u) {
-        u32 text = word(rt, string);
-        u32 length = word(rt, text - 0xCu);
-        u32 added = count;
-        u32 capacity;
-        if (0x3FFFFFFCu - length < count) {
-            capacity = call(rt, ctx, 0x08B5ADDCu, {0x08C9F710u, length, count});  // throws
-            // Should it return, the original goes on with whatever it left in v1, a1 and a2.
-            text = given_high(ctx);
-            length = argument(ctx, 1);
-            added = argument(ctx, 2);
-        } else {
-            capacity = word(rt, text - 8u);
-        }
-        const u32 total = added + length;
-        if (capacity < total || s32_at(rt, text - 4u) > 0) {
-            if (chars < text || text + length < chars) {
-                call(rt, ctx, 0x08B951FCu, {string, total});
-                text = word(rt, string);
-            } else {
-                const u32 offset = chars - text;
-                call(rt, ctx, 0x08B951FCu, {string, total});
-                text = word(rt, string);
-                chars = text + offset;
-            }
-        }
-        const u32 end = text + word(rt, text - 0xCu);
-        if (count == 1u) {
-            put8(rt, end, u8_at(rt, chars));
-        } else {
-            call(rt, ctx, guest::memcpy, {end, chars, count});
-        }
-        text = word(rt, string);
-        put(rt, text - 4u, 0u);
-        put(rt, text - 0xCu, total);
-        put8(rt, text + total, u8_at(rt, 0x08CBF760u));
-    }
-    give(ctx, string);
-}
-
 // Formats (list, format, up to six variadic words) into a temporary, makes a string of it and appends that string to the
 // list (cursor at +4, end at +8), then releases the temporary.
 void func_08B96B54(Runtime &rt, AllegrexContext &ctx) {
@@ -290,9 +156,6 @@ void func_08B96B54(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B8BC08
 } // namespace gt::game
 
-GT_DECOMP(0x08B8BC08u, gt::game::st_08B8BC08::func_08B8BC08, gt::ReturnKind::Word);
 GT_DECOMP(0x08B904D8u, gt::game::st_08B8BC08::func_08B904D8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B93B20u, gt::game::st_08B8BC08::func_08B93B20, gt::ReturnKind::Word);
 GT_DECOMP(0x08B93D94u, gt::game::st_08B8BC08::func_08B93D94, gt::ReturnKind::Word);
-GT_DECOMP(0x08B952A8u, gt::game::st_08B8BC08::func_08B952A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B96B54u, gt::game::st_08B8BC08::func_08B96B54, gt::ReturnKind::Word);

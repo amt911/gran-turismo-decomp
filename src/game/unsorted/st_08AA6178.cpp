@@ -152,35 +152,6 @@ void func_08AA97D4(Runtime &rt, AllegrexContext &ctx) {
     if (freed != 0u) call(rt, ctx, 0x08A5BC54u, {freed, words << 2, 4u});
 }
 
-// `self` (argument 0) and `ref` (argument 1, a pointer to an object): with a null *ref tail-calls 0x08AAAB6C(self,
-// word(0x08CDF804)). Otherwise gets r = (*ref)->vtable[0xEC](*ref), s3 = 0x08AA9AC8(self, r), calls *ref's vtable +0xEC
-// again (reporting a null *ref through 0x08A5BB7C with 0x08CB30B8), hands that to 0x08AAAB6C(self, r2), and tail-calls
-// s3->vtable[8](s3, self, ref).
-void func_08AAACF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 ref = argument(ctx, 1);
-    u32 target, handler;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 first = word(rt, ref);
-        if (first == 0u) {
-            give(ctx, 0u);
-            tail_call(ctx, 0x08AAAB6Cu, {self, word(rt, 0x08CDF804u)});
-        }
-        const u32 value = call_virtual(rt, ctx, first, 0xECu, {first});
-        handler = call(rt, ctx, 0x08AA9AC8u, {self, value});
-        const u32 second = word(rt, ref);
-        give(ctx, 0x08CB30B8u);
-        if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-        const u32 again = call_virtual(rt, ctx, second, 0xECu, {second});
-        (void)call(rt, ctx, 0x08AAAB6Cu, {self, again});
-        const u32 table = word(rt, handler);
-        give(ctx, table);
-        target = word(rt, table + 8u);
-    }
-    tail_call(ctx, target, {handler, self, ref});
-}
-
 // `self` (argument 0), variadic (a3 is the alignment word, t2/t3 are the caller's last two words): 0x08B70F28 formats
 // the float argument as a 64-bit value, 0x08B3767C writes "%s/%s/rtext.rt2" into a stack buffer with it, 0x08B35F60
 // measures the text and 0x08BEED1C(self, text, length) applies it; returns self.
@@ -246,7 +217,6 @@ GT_DECOMP(0x08AA8E00u, gt::game::st_08AA6178::func_08AA8E00, gt::ReturnKind::Wor
 GT_DECOMP(0x08AA9070u, gt::game::st_08AA6178::func_08AA9070, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA961Cu, gt::game::st_08AA6178::func_08AA961C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA97D4u, gt::game::st_08AA6178::func_08AA97D4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AAACF4u, gt::game::st_08AA6178::func_08AAACF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAB9D8u, gt::game::st_08AA6178::func_08AAB9D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAC6BCu, gt::game::st_08AA6178::func_08AAC6BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAD510u, gt::game::st_08AA6178::func_08AAD510, gt::ReturnKind::Word);

@@ -633,6 +633,113 @@ void finish_extra_block(Runtime &rt, AllegrexContext &ctx, u32 block, float valu
     call(rt, ctx, 0x08B06978u, {block, s3, t0, a1_arg});
 }
 
+// 0x08BC728C (out = a0, pair = a1: pair[0] = the object, pair[1] = its counted block, key = a2: *key = a string, value = a3, extra = t0): under the lock
+// object + 0x6C (func_08B34888 / func_08B34B24) the circular list at object + 0x98 is searched for a node whose string (node[2]) equals *key
+// (func_08B36170 compare of the shorter length, then the lengths). Not found (or a null object) -> out = {0, 0}; found with value == 0 -> the node is erased
+// (func_08BBFE68) and out = {0, 0}; found with a value -> func_08B2CB18(object + 8, value, extra) answers a handle that goes into node[3], a new 0x18-byte counted
+// block (vtable 0x08CC52B8: handle, object, counted block) is built and replaces node[4] (weak count at +8), and out = {handle, block}.
+// Every counted-block reference taken is released the way the original does (four references taken, three released here, the temporaries left to
+// func_08B8E380). func_08BBCFA0(pair) closes every path. v0 = out.
+void func_08BC728C(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x50u);
+    const u32 out = ctx.gpr[4];
+    const u32 pair = ctx.gpr[5];
+    const u32 key = ctx.gpr[6];
+    const u32 value = ctx.gpr[7];
+    const u32 extra = ctx.gpr[8];
+    put(rt, frame.at(0x10), pair);
+    const u32 holder = word(rt, pair);
+    if (holder == 0u) {
+        put(rt, out, 0u);
+        put(rt, out + 4u, 0u);
+        ctx.gpr[2] = out;
+        return;
+    }
+    call(rt, ctx, 0x08B34888u, {holder + 0x6Cu});
+    const u32 object = word(rt, pair);
+    const u32 head = object + 0x98u;
+    u32 node = head;
+    const u32 first = word(rt, head);
+    if (first != head) {
+        const u32 key_data = word(rt, key);
+        node = first;
+        for (;;) {
+            const u32 node_length = word(rt, word(rt, node + 8u) - 0xCu);
+            const u32 key_length = word(rt, key_data - 0xCu);
+            const u32 limit = key_length < node_length ? key_length : node_length;
+            const u32 compared = call(rt, ctx, 0x08B36170u, {word(rt, node + 8u), key_data, limit});
+            if (compared == 0u && node_length == key_length) break;
+            node = word(rt, node);
+            if (node == head) break;
+        }
+    }
+    if (node == head) {
+        put(rt, out, 0u);
+    } else if (value == 0u) {
+        call(rt, ctx, 0x08BBFE68u, {head, node});
+        put(rt, out, 0u);
+    } else {
+        const u32 lock = object + 0x6Cu;
+        call(rt, ctx, 0x08B34888u, {lock});
+        const u32 handle = call(rt, ctx, 0x08B2CB18u, {object + 8u, value, extra});
+        call(rt, ctx, 0x08B34B24u, {lock});
+        const u32 target = word(rt, pair);
+        const u32 counted = word(rt, pair + 4u);
+        if (counted != 0u) count_up(rt, ctx, counted + 4u);
+        put(rt, frame.at(8), handle);
+        if (counted != 0u) {
+            count_up(rt, ctx, counted + 4u);
+            count_up(rt, ctx, counted + 4u);
+        }
+        const u32 block = call(rt, ctx, 0x08B62344u, {0x18u});
+        put(rt, block + 4u, 1u);
+        put(rt, block, 0x08CC52B8u);
+        put(rt, block + 8u, 1u);
+        put(rt, block + 0xCu, handle);
+        put(rt, block + 0x10u, target);
+        put(rt, block + 0x14u, counted);
+        if (counted != 0u) count_up(rt, ctx, counted + 4u);
+        put(rt, frame.at(0xC), block);
+        if (counted != 0u) release_shared(rt, ctx, counted);
+        ctx.gpr[2] = word(rt, frame.at(0xC));
+        if (ctx.gpr[2] == 0u) {
+            const u32 target_lock = target + 0x6Cu;
+            const u32 target_list = target + 8u;
+            call(rt, ctx, 0x08B34888u, {target_lock});
+            call(rt, ctx, 0x08B2CE7Cu, {target_list, handle});
+            const u32 answer = call(rt, ctx, 0x08B2D1A8u, {target_list});
+            if (answer == word(rt, target + 0x68u)) call(rt, ctx, 0x08B34CA0u, {target_lock});
+            call(rt, ctx, 0x08B34B24u, {target_lock});
+            call(rt, ctx, 0x08BBEA18u, {target + 0x98u, target_list});
+        }
+        ctx.gpr[5] = handle;
+        if (counted != 0u) release_shared(rt, ctx, counted);
+        call(rt, ctx, 0x08B8E380u, {frame.at(0xC), handle, handle});
+        if (counted != 0u) release_shared(rt, ctx, counted);
+        put(rt, node + 0xCu, word(rt, frame.at(8)));
+        const u32 made = word(rt, frame.at(0xC));
+        const u32 slot = node + 0x10u;
+        if (made != 0u) count_up(rt, ctx, made + 8u);
+        const u32 old = word(rt, slot);
+        if (old != 0u && count_down(rt, ctx, old + 8u)) call_virtual_full(rt, ctx, old, 0xCu, {old});
+        put(rt, slot, made);
+        put(rt, out, word(rt, frame.at(8)));
+        const u32 result_block = word(rt, frame.at(0xC));
+        put(rt, out + 4u, result_block);
+        if (result_block != 0u) {
+            count_up(rt, ctx, result_block + 4u);
+            const u32 again = word(rt, frame.at(0xC));
+            if (again != 0u) release_shared(rt, ctx, again);
+        }
+        call(rt, ctx, 0x08BBCFA0u, {word(rt, frame.at(0x10))});
+        ctx.gpr[2] = out;
+        return;
+    }
+    put(rt, out + 4u, 0u);
+    call(rt, ctx, 0x08BBCFA0u, {word(rt, frame.at(0x10))});
+    ctx.gpr[2] = out;
+}
+
 // 0x08867268 (this = a0): nothing (v0 untouched) when this[0x5AC] (the owner) is 0. func_088DB4F8(owner) runs; with this[0x9C] set, func_088CE914(this + 0x45D4)
 // decides: zero (or this[0x9C] == 0) frees the shared block record K = 0x08CE2E0C ([0] = block, [1] = size) after func_0890B5F0(this[0x98]) when that is
 // set (v0 = 0 when K[1] is 0, else the last call's), non-zero is the work path. The work path first makes K hold a fresh 0x42000-byte block (func_08B59ADC of
@@ -780,6 +887,7 @@ void func_08867268(Runtime &rt, AllegrexContext &ctx) {
 NEWM129(0x088B3428u, func_088B3428, Word);
 NEWM129(0x089861BCu, func_089861BC, Word);
 NEWM129(0x08948D04u, func_08948D04, Float);
+NEWM129(0x08BC728Cu, func_08BC728C, Word);
 NEWM129(0x08867268u, func_08867268, Word);
 
 // ===== merged from draft batch 184 (mergedrafts.sh) =====

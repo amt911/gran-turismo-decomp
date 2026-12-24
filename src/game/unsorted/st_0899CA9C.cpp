@@ -192,67 +192,6 @@ void func_089A4284(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, found ? 1u : 0u);
 }
 
-// Fills the holder `out` with the value object for `text` of `owner` and returns `out`: a1 owner, a2 text, a3 and t0 two
-// byte flags stored at +0x10 / +0x11 of the object, t1 whether to look it up first and register it afterwards.
-void func_089A50A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 text = argument(ctx, 2);
-    const u32 flag_a = argument(ctx, 3) & 0xFFu;
-    const u32 flag_b = argument(ctx, 4) & 0xFFu;
-    u32 cached = argument(ctx, 5) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    call(rt, ctx, 0x089E4C14u, {out, 0x08CF6ED8u});
-    if (cached != 0u) {
-        if (call(rt, ctx, 0x089A41A8u, {owner, out, text}) != 0u || call(rt, ctx, 0x089A4284u, {owner, out, text}) != 0u) {
-            give(ctx, out);
-            return;
-        }
-    }
-    u32 saved_state = 0u;
-    if ((word(rt, owner + 0x138u) & 2u) != 0u) saved_state = call(rt, ctx, 0x08B3544Cu, {0xFFFFFFF0u});
-
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CA4EF8u, frame.at(1u)});
-    const u32 chars = word(rt, text);
-    const u32 other = word(rt, frame.at(4u));
-    const u32 length = word(rt, chars - 0xCu);
-    const u32 other_length = word(rt, other - 0xCu);
-    u32 difference = length - other_length;
-    const u32 order = call(rt, ctx, guest::memcmp, {chars, other, other_length < length ? other_length : length});
-    if (order != 0u) difference = order;
-    release_string_567(rt, ctx, other, frame.at(0u));
-
-    u32 temporary;
-    if (difference == 0u) {
-        temporary = frame.at(0x10u);
-        call(rt, ctx, 0x089F52BCu, {temporary, owner});
-    } else {
-        temporary = frame.at(0xCu);
-        call(rt, ctx, 0x089E4C2Cu, {temporary, owner});
-    }
-    if (out != temporary) call(rt, ctx, guest::holder_reset, {out, word(rt, temporary)});
-    call(rt, ctx, guest::holder_destroy, {temporary});
-
-    u32 object = word(rt, out);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA4F08u});
-    put8(rt, object + 0x10u, flag_a);
-    object = word(rt, out);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA4F08u});
-    put8(rt, object + 0x11u, flag_b);
-    object = word(rt, out);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA4F08u});
-    if (call_virtual(rt, ctx, object, 0x18u, {object, text}) == 0u) {
-        const u32 fallback = frame.at(8u);
-        call(rt, ctx, 0x089E4C14u, {fallback, 0x08CF6ED8u});
-        if (out != fallback) call(rt, ctx, guest::holder_reset, {out, word(rt, fallback)});
-        call(rt, ctx, guest::holder_destroy, {fallback});
-        cached = 0u;
-    }
-    if ((word(rt, owner + 0x138u) & 2u) != 0u) call(rt, ctx, 0x08B3544Cu, {saved_state});
-    if (cached != 0u) call(rt, ctx, 0x089A4EFCu, {owner, text, out});
-    give(ctx, out);
-}
-
 // When the flags at self+0x138 allow it (bytes a2 zero, a3 and t0 non-zero, 0x089A4250 zero), makes a holder for `self`,
 // offers `target` (a1) to its virtual +0x18 and, if accepted, runs 0x089A54A0. Early exits return 1.
 void func_089A5614(Runtime &rt, AllegrexContext &ctx) {
@@ -357,7 +296,6 @@ GT_DECOMP(0x089A0DB4u, gt::game::st_0899CA9C::func_089A0DB4, gt::ReturnKind::Flo
 GT_DECOMP(0x089A2074u, gt::game::st_0899CA9C::func_089A2074, gt::ReturnKind::Word);
 GT_DECOMP(0x089A4070u, gt::game::st_0899CA9C::func_089A4070, gt::ReturnKind::Word);
 GT_DECOMP(0x089A4284u, gt::game::st_0899CA9C::func_089A4284, gt::ReturnKind::Word);
-GT_DECOMP(0x089A50A0u, gt::game::st_0899CA9C::func_089A50A0, gt::ReturnKind::Word);
 GT_DECOMP(0x089A5614u, gt::game::st_0899CA9C::func_089A5614, gt::ReturnKind::Word);
 GT_DECOMP(0x089A5AB0u, gt::game::st_0899CA9C::func_089A5AB0, gt::ReturnKind::Word);
 GT_DECOMP(0x089A5DD0u, gt::game::st_0899CA9C::func_089A5DD0, gt::ReturnKind::Word);

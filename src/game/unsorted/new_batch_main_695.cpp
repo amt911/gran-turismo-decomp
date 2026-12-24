@@ -170,6 +170,54 @@ void append_character(Runtime &rt, AllegrexContext &ctx, u32 out, u32 character)
 // ---- 0x0886DB78 ----
 // ---- 0x08BC12AC ----
 // ---- 0x089F1850 ----
+// a0 = the string being built, a1 = an object whose slot 0xC hands out the source text. Every byte of the source is
+// appended: the control bytes 7..0xD as their two-character escapes (0x08CB04D0 + 4 * (byte - 7)), the printable
+// ASCII range as itself, and anything else formatted by 0x08B3767C into the frame then appended. A closing
+// 0x08CB04CC (two bytes, count 1) ends the work, the object at sp + 4 is released, and v0 = the string.
+void func_08A6A6F0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    SavedS0 saved0(ctx);
+    SavedS1 saved1(ctx);
+    SavedS2 saved2(ctx);
+    SavedS3 saved3(ctx);
+    SavedS4 saved4(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    ctx.gpr[17] = out;  // s1
+    ctx.gpr[20] = 0x08CB04CCu;  // s4, the closing two-character string
+    call_target(rt, ctx, word(rt, word(rt, source) + 0xCu), {frame.at(4u)});
+    const u32 text = word(rt, frame.at(4u));  // s2
+    call(rt, ctx, 0x08B85EB8u, {out, 0x08CB04CCu, frame.at(1u)});
+    u32 cursor = text;
+    u32 byte = rt.memory().load8(cursor);
+    while (byte != 0u) {
+        const s32 character = static_cast<std::int8_t>(byte);
+        const u32 escaped = static_cast<u32>(character - 7);
+        if (escaped < 7u) {
+            call(rt, ctx, 0x08BEED1Cu, {out, 0x08CB04D0u + 4u * escaped, 2u});
+        } else if (static_cast<u32>(character - 0x20) < 0x5Fu) {
+            append_character(rt, ctx, out, static_cast<u32>(character));
+        } else {
+            call(rt, ctx, 0x08B3767Cu, {frame.at(8u), 0xAu, 0x08CB04ECu});
+            const u32 length = call(rt, ctx, 0x08B35F60u, {frame.at(8u)});
+            call(rt, ctx, 0x08BEED1Cu, {out, frame.at(8u), length});
+        }
+        ++cursor;
+        byte = rt.memory().load8(cursor);
+    }
+    call(rt, ctx, 0x08BEED1Cu, {out, 0x08CB04CCu, 1u});
+    // The source object's release: its shared block is below the 0x08D74FD0 sentinel here, so the reference count
+    // at -4 decides whether 0x08B8542C deallocates it.
+    const u32 object = word(rt, frame.at(4u));
+    const u32 block = object - 0xCu;
+    if (block != 0x08D74FD0u) {
+        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {object - 4u, 0xFFFFFFFFu})) <= 0) {
+            call(rt, ctx, 0x08B8542Cu, {block, frame.at(0u)});
+        }
+    }
+    ctx.gpr[2] = out;
+}
+
 // One-time registration (a0 == 1 and a1 == 0xFFFF): two registry calls, then ten 0x08C0B44C(descriptor, name,
 // {word, word}, this) rows in order; v0 ends as the last row's result. The early exits keep the asm's v0: 1 for
 // a0 != 1, 0xFFFF for a1 != 0xFFFF.
@@ -212,4 +260,5 @@ void func_089F1850(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW695(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_695::name, gt::ReturnKind::kind)
+NEW695(0x08A6A6F0u, func_08A6A6F0, Word);
 NEW695(0x089F1850u, func_089F1850, Word);

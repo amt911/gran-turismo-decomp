@@ -89,6 +89,30 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // a plain scan; a longer one scans for the first character and, when the rest fails, retries from the position after that
 // match. v0 = the position found, or last.
 
+// 0x088D57A0 (a0 = a pointer to the destination pointer, a1 = the source): copies 0x60 bytes from a1 to the block
+// word(a0), 0x20 bytes from a1 + 0x60 to block + 0x60, then the two bytes a1 + 0x80; 0x088EF51C(block + 0x82) and
+// 0x088D4800() finish. v0 = a1 + 0x90 (what 0x088D4800 answers past the source).
+void func_088D57A0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 holder = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = source;  // s0
+    u32 destination = word(rt, holder);
+    for (u32 offset = 0u; offset != 0x60u; offset += 4u) {
+        put(rt, destination + offset, word(rt, source + offset));
+    }
+    destination = word(rt, holder);
+    for (u32 offset = 0u; offset != 0x80u - 0x60u; offset += 4u) {
+        put(rt, destination + 0x60u + offset, word(rt, source + 0x60u + offset));
+    }
+    put_byte(rt, destination + 0x80u, byte_at(rt, source + 0x80u));
+    put_byte(rt, destination + (0x80u + 1u), byte_at(rt, source + (0x80u + 1u)));
+    call(rt, ctx, 0x088EF51Cu, {word(rt, holder) + 0x82u});
+    const u32 length = call(rt, ctx, 0x088D4800u, {});
+    ctx.gpr[2] = source + length;
+}
+
 // 0x08C4B5C8 (a0 = this, a1 = a 3-float vector, a2 = a 3x3 matrix): the matrix times the vector, row after row
 // (`v0 * m[r0] + v1 * m[r1] + v2 * m[r2]`, the first product added to zero), stored into this. The original has two copies
 // because this may be the matrix itself: when it is, every element is read before the stores and v0/v1 end as the first
@@ -209,5 +233,6 @@ void func_08ABEF54(Runtime &rt, AllegrexContext &ctx) { destroy_entry_array(rt, 
 } // namespace gt::game
 
 #define NEW975(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_975::name, gt::ReturnKind::kind)
+NEW975(0x088D57A0u, func_088D57A0, Word);
 NEW975(0x08ABEF54u, func_08ABEF54, Word);
 NEW975(0x08C4B5C8u, func_08C4B5C8, Word);

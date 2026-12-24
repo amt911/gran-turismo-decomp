@@ -88,45 +88,6 @@ void func_0892BC60(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B22550u, {object});
 }
 
-// For the keys 0x19 and 0x1A of `source`: unless 0x0892F95C answers -1 (64 bits), expands the value into a record, keeps its
-// two 24-byte halves and fills three 0xC0-byte entries at index * 0x240 of the owner's table (+4 for 0x19, +8 for 0x1A).
-void func_0892C4B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 index = argument(ctx, 2);
-    const u32 option = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x190u);
-    const u32 upper_half = frame.at(0x30u);
-    const u32 lower_half = frame.at(0x18u);
-    const u32 first_buffer = frame.at(0xC8u);
-    const u32 second_buffer = frame.at(0u);
-
-    const u64 first = call_wide(rt, ctx, 0x0892F95Cu, {source, 0x19u, option, option});
-    if (first != ~u64{0}) {
-        const u32 context = call(rt, ctx, 0x089363FCu);
-        call(rt, ctx, 0x08936584u,
-             {context, 0u, static_cast<u32>(first), static_cast<u32>(first >> 32), frame.at(0x48u)});
-        const u32 entries = word(rt, owner + 4u) + index * 0x240u;
-        for (u32 offset = 0u; offset != 24u; offset += 4u) {
-            put(rt, upper_half + offset, word(rt, frame.at(0x50u) + offset));
-            put(rt, lower_half + offset, word(rt, frame.at(0x68u) + offset));
-        }
-        fill_entries_752(rt, ctx, entries, upper_half, lower_half, first_buffer, second_buffer);
-    }
-
-    const u64 second = call_wide(rt, ctx, 0x0892F95Cu, {source, 0x1Au, option});
-    if (second == ~u64{0}) return;
-    const u32 context = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x08936584u,
-         {context, 0u, static_cast<u32>(second), static_cast<u32>(second >> 32), frame.at(0x88u)});
-    const u32 entries = word(rt, owner + 8u) + index * 0x240u;
-    for (u32 offset = 0u; offset != 24u; offset += 4u) {
-        put(rt, lower_half + offset, word(rt, frame.at(0x90u) + offset));
-        put(rt, upper_half + offset, word(rt, frame.at(0xA8u) + offset));
-    }
-    fill_entries_752(rt, ctx, entries, lower_half, upper_half, first_buffer, second_buffer);
-}
-
 // Tail call to 0x08B20968 on the object at 0x08CF2958 with the argument.
 void func_0892C8B8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B20968u, {0x08CF2958u, argument(ctx, 0)});
@@ -180,7 +141,6 @@ GT_DECOMP(0x0892A958u, gt::game::st_0892A924::func_0892A958, gt::ReturnKind::Wor
 GT_DECOMP(0x0892B240u, gt::game::st_0892A924::func_0892B240, gt::ReturnKind::Word);
 GT_DECOMP(0x0892BB9Cu, gt::game::st_0892A924::func_0892BB9C, gt::ReturnKind::Void);
 GT_DECOMP(0x0892BC60u, gt::game::st_0892A924::func_0892BC60, gt::ReturnKind::Word);
-GT_DECOMP(0x0892C4B8u, gt::game::st_0892A924::func_0892C4B8, gt::ReturnKind::Word);
 GT_DECOMP(0x0892C8B8u, gt::game::st_0892A924::func_0892C8B8, gt::ReturnKind::Word);
 GT_DECOMP(0x0892C9E4u, gt::game::st_0892A924::func_0892C9E4, gt::ReturnKind::Word);
 GT_DECOMP(0x0892F7F8u, gt::game::st_0892A924::func_0892F7F8, gt::ReturnKind::Word);

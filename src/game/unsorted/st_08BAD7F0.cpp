@@ -144,20 +144,6 @@ void func_08BB3AE4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, begin + static_cast<u32>(index) * 4u);
 }
 
-// Allocates a 0x14-byte object (0x08B62344), sets its vtable to 0x08CC3D88, copies the words at +0x10, +4, +8 and +0xC
-// of source into it and returns it.
-void func_08BB9A54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, object, 0x08CC3D88u);
-    put(rt, object + 0x10u, word(rt, source + 0x10u));
-    put(rt, object + 4u, word(rt, source + 4u));
-    put(rt, object + 8u, word(rt, source + 8u));
-    put(rt, object + 0xCu, word(rt, source + 0xCu));
-    give(ctx, object);
-}
-
 // Allocates an 8-byte object (0x08B62344) with vtable 0x08CC3CC8 and a copy of the float at +4 of self; returns it.
 void func_08BB9AA8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -199,6 +185,5 @@ GT_DECOMP(0x08BAFD74u, gt::game::st_08BAD7F0::func_08BAFD74, gt::ReturnKind::Wor
 GT_DECOMP(0x08BB017Cu, gt::game::st_08BAD7F0::func_08BB017C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB0860u, gt::game::st_08BAD7F0::func_08BB0860, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB3AE4u, gt::game::st_08BAD7F0::func_08BB3AE4, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB9A54u, gt::game::st_08BAD7F0::func_08BB9A54, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB9AA8u, gt::game::st_08BAD7F0::func_08BB9AA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB9B04u, gt::game::st_08BAD7F0::func_08BB9B04, gt::ReturnKind::Word);

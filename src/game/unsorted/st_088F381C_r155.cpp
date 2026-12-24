@@ -19,111 +19,6 @@ static bool mask_bit_r155(Runtime &rt, u32 base, s32 index) {
 
 } // namespace
 
-// Builds the rotated square of the item `params[3]` around the point in `params`, tests its corners against a plane and
-// draws it whole (0x088F3254) or cut into two parts. a0 = the object, a1 = the parameters (x, y, z, item index).
-void func_088F381C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 params = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x160u);
-    const u32 sine = frame.at(0x0u), cosine = frame.at(0x4u);
-    const u32 plane = frame.at(0x8u);      // four floats: normal and distance
-    const u32 corners = frame.at(0x68u);   // four points of three floats
-    const u32 cuts = frame.at(0x98u);      // four points of three floats
-    const u32 near_side = frame.at(0x18u), far_side = frame.at(0x2Cu);
-    const u32 vertices = frame.at(0xC8u), extra = frame.at(0x40u);
-
-    const u32 item = word(rt, self + 4u) + word(rt, params + 0xCu) * 0x40u;
-    const u32 material = call(rt, ctx, 0x088F3084u, {self, params});
-    put(rt, frame.at(0x11Cu), material);
-
-    const float angle = float_at(rt, item + 0x14u);
-    const float half_size = float_at(rt, item + 8u);
-    const float size = half_size + half_size;
-    call_full(rt, ctx, 0x08B580F0u, {sine, cosine}, {angle});
-
-    const float first = psp_mul(float_at(rt, item + 8u), float_at(rt, sine));
-    const float x = float_at(rt, params);
-    const float y = float_at(rt, params + 4u);
-    const float z = float_at(rt, params + 8u);
-    const float second_factor = float_at(rt, cosine);
-    put_float(rt, sine, first);
-    const float second = psp_mul(float_at(rt, item + 8u), second_factor);
-    const float sum = first + second;
-    const float difference = second - first;
-    put_float(rt, cosine, second);
-
-    put_float(rt, corners, difference + x);
-    put_float(rt, corners + 4u, sum + y);
-    put_float(rt, corners + 8u, z);
-    put_float(rt, corners + 0xCu, x - sum);
-    put_float(rt, corners + 0x10u, difference + y);
-    put_float(rt, corners + 0x14u, z);
-    put_float(rt, corners + 0x18u, x - difference);
-    put_float(rt, corners + 0x1Cu, y - sum);
-    put_float(rt, corners + 0x20u, z);
-    put_float(rt, corners + 0x24u, sum + x);
-    put_float(rt, corners + 0x28u, y - difference);
-    put_float(rt, corners + 0x2Cu, z);
-
-    call(rt, ctx, 0x08B569A0u);
-    call(rt, ctx, 0x08B568DCu, {word(rt, self + 0x1B0u)});
-    call(rt, ctx, 0x08B5A7F0u, {plane, item + 0x30u});
-    call(rt, ctx, 0x08B56940u);
-
-    const float distance = float_at(rt, plane + 0xCu);
-    const u32 kind = u8_at(rt, item + 2u) >> 6;
-    put(rt, self + 0x1ACu, plane);
-    put(rt, self + 0x1A4u, 0x08C8A220u + kind * 0x20u);
-    put(rt, self + 0x1A8u, corners);
-
-    u32 behind = 0u;  // one bit per corner behind the plane
-    const bool test_corners = !(distance < 0.0f);
-    if (test_corners) {
-        for (u32 i = 0u; i != 4u; ++i) {
-            const u32 corner = corners + i * 0xCu;
-            const float side = psp_mul(float_at(rt, corner), float_at(rt, plane)) +
-                               psp_mul(float_at(rt, corner + 4u), float_at(rt, plane + 4u)) +
-                               psp_mul(float_at(rt, corner + 8u), float_at(rt, plane + 8u)) +
-                               float_at(rt, plane + 0xCu);
-            if (side < 0.0f) {
-                behind |= 1u << i;
-                call(rt, ctx, 0x088F32A4u, {self, cuts + i * 0xCu, corner});
-            }
-        }
-    }
-
-    if (!test_corners || behind == 0u || behind == 0xFu) {
-        call(rt, ctx, 0x088F3254u, {self, corners, material, kind});
-        return;
-    }
-
-    const u32 edges = behind << 4;
-    u32 near_edge = 0xFFFFFFFFu, far_edge = 0xFFFFFFFFu;
-    for (u32 i = 0u; i != 4u; ++i) {
-        const u32 mask = 0x33u << i;
-        const u32 hit = edges & mask;
-        if (hit == 0u || hit == (mask & 0xF0u)) continue;
-        if (hit == 0x10u << i) {
-            const float t = call_float(rt, ctx, 0x088F3304u, {self, far_side, i});
-            far_edge = i;
-            call(rt, ctx, 0x088F3400u, {self, far_side, cuts + i * 0xCu}, {psp_mul(size, t)});
-        } else {
-            const float t = call_float(rt, ctx, 0x088F3304u, {self, near_side, i});
-            near_edge = i;
-            call(rt, ctx, 0x088F3400u, {self, near_side, cuts + 0xCu + i * 0xCu}, {psp_mul(size, 1.0f - t)});
-        }
-    }
-
-    const u32 behind_count =
-        call(rt, ctx, 0x088F3484u, {self, near_edge, far_edge, vertices, extra, near_side, far_side, cuts});
-    call(rt, ctx, 0x088F3564u, {self, behind_count, vertices, extra});
-    call(rt, ctx, 0x088F2F90u, {self, vertices, extra, material, word(rt, item + 4u), behind_count});
-    const u32 front_count =
-        call(rt, ctx, 0x088F3484u, {self, far_edge, near_edge, vertices, extra, far_side, near_side, corners});
-    call(rt, ctx, 0x088F3564u, {self, front_count, vertices, extra});
-    call(rt, ctx, 0x088F2F90u, {self, vertices, extra, material, material, front_count});
-}
-
 // Asks the two objects of each of the four slots of a0 (virtual +0x24) and returns how many answered yes; the first a2
 // of them are stored in the array a1, when there is one.
 void func_088F8BAC(Runtime &rt, AllegrexContext &ctx) {
@@ -282,7 +177,6 @@ void func_088FA60C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088F381C_r155
 } // namespace gt::game
 
-GT_DECOMP(0x088F381Cu, gt::game::st_088F381C_r155::func_088F381C, gt::ReturnKind::Word);
 GT_DECOMP(0x088F8BACu, gt::game::st_088F381C_r155::func_088F8BAC, gt::ReturnKind::Word);
 GT_DECOMP(0x088F8EE8u, gt::game::st_088F381C_r155::func_088F8EE8, gt::ReturnKind::Word);
 GT_DECOMP(0x088FA60Cu, gt::game::st_088F381C_r155::func_088FA60C, gt::ReturnKind::Word);

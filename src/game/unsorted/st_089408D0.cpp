@@ -155,64 +155,8 @@ void func_089419D8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, second_byte);
 }
 
-// A signed limit for the object (a0): a magnitude from the state's (+8) speed, capped by twice a curve value of the record
-// that 0x0894268C picks, with the sign of the state's float +0x520.
-void func_089481FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 state = word(rt, object + 8u);
-    const u32 table = word(rt, object + 0xCu);
-    const float input = float_at(rt, state + 0x520u);
-    const float speed = float_at(rt, state + 0x6C4u);
-    const float response = call_float(rt, ctx, 0x08B49F68u, {object}, {input});
-    float magnitude = speed * response;
-    magnitude = magnitude / float_at(rt, table + 0x18u);
-    magnitude = magnitude * float_at(rt, state + 0x6C4u);
-    if (magnitude < 0.0f) magnitude = -magnitude;
-
-    const u32 side = 0.0f < float_at(rt, state + 0x520u) ? 1u : 0u;
-    const u32 wheel = call(rt, ctx, 0x08955300u, {object, side});
-    const u32 target = call(rt, ctx, 0x0894268Cu, {table, side, u8_at(rt, wheel + 0xE9u)});
-    float slip = float_at(rt, state + 0x520u) * 1.5f;
-    if (slip < 0.0f) slip = -slip;
-    const float curve = call_float(rt, ctx, 0x089467ACu, {target + 0x6Cu}, {slip});
-    float bound = curve * float_at(rt, target);
-    bound = bound + bound;
-    if (bound < 0.0f) bound = -bound;
-    if (bound < magnitude) magnitude = bound;
-    if (float_at(rt, state + 0x520u) < 0.0f) magnitude = -magnitude;
-    give_float(ctx, magnitude);
-}
-
-// Moves a damped spring (position +0x594, speed +0x598 of the car at a0 + 8) towards the s16 at +0x58E; a1 (a byte) selects
-// the soft constants, zero the stiff ones. The time step comes from 0x0895549C.
-void func_08949DE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 soft = argument(ctx, 1) & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 car = word(rt, object + 8u);
-    const float target = static_cast<float>(s16_at(rt, car + 0x58Eu));
-    const u32 position = car + 0x594u;
-    const u32 speed = car + 0x598u;
-    float stiffness = 100.0f, damping = 20.0f;
-    if (soft == 0u) {
-        stiffness = 1000.0f;
-        damping = 50.0f;
-    }
-    const float offset = target - float_at(rt, position);
-    const float drag = damping * float_at(rt, speed);
-    const float acceleration = stiffness * offset - drag;
-    const float step = call_float(rt, ctx, 0x0895549Cu, {object, soft});
-    const float new_speed = float_at(rt, speed) + acceleration * step;
-    put_float(rt, speed, new_speed);
-    const float moved = step * new_speed;
-    put_float(rt, position, float_at(rt, position) + moved);
-}
-
 } // namespace st_089408D0
 } // namespace gt::game
 
 GT_DECOMP(0x089408D0u, gt::game::st_089408D0::func_089408D0, gt::ReturnKind::Word);
 GT_DECOMP(0x089419D8u, gt::game::st_089408D0::func_089419D8, gt::ReturnKind::Word);
-GT_DECOMP(0x089481FCu, gt::game::st_089408D0::func_089481FC, gt::ReturnKind::Float);
-GT_DECOMP(0x08949DE0u, gt::game::st_089408D0::func_08949DE0, gt::ReturnKind::Word);

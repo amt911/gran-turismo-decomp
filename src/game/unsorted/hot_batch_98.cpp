@@ -390,6 +390,89 @@ void func_08AE78E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     finish();
 }
 
+// func_088E8A84(self, a1 = owner): a1 != 0 attaches: while self[0x11] is set, func_08B2E2B8(2000) is called up to 0x1388 times; then if self[4] != 0 and self[0x2C4] != 0 the answer is 0 (busy); otherwise self[0x2C4] = 1, self[0xC] = a1. a1 == 0 detaches: self[0x2C4] = 0, self[0xC] = 0, the old owner's slot 0xD0 is called, self[0x10] = 0, func_088E7EBC(self, -1), self[0x12] = 0, func_088E8A44(self, 9), self[0x1FC] = -1.
+// Both then reset the state block (self[0x13..0x22], [0x2A0..0x2D8], the three words at 0x2A4, func_088D1A90(self + 0x30)) and, with a record r = self[0x2E4] != 0 and self[0x1C] == 0, clear r[3], r[0x36], r[1], set r[0x3D] = -1, r[0x3E] = 0 and give the slot s = func_088E7EA0(self) the value (a1 != 0) plus a counter r[0x3F]; r[0x14] = (a1 != 0). v0 = 1.
+void func_088E8A84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t owner = ctx.gpr[5];
+    std::uint32_t attached;
+    if (owner != 0u) {
+        if (byte_u(rt, self + 0x11u) != 0u) {
+            std::uint32_t tries = 1u;
+            do {
+                (void)call_set(rt, ctx, 0x08B2E2B8u, {0x7D0u});
+                ++tries;
+            } while (byte_u(rt, self + 0x11u) != 0u && tries != 0x1389u);
+        }
+        if (word(rt, self + 4u) != 0u && word(rt, self + 0x2C4u) != 0u) {
+            ctx.gpr[2] = 0u;
+            ctx.gpr[3] = 0u;
+            return;
+        }
+        attached = 1u;
+        put(rt, self + 0x2C4u, 1u);
+        put(rt, self + 0xCu, owner);
+    } else {
+        const std::uint32_t old = word(rt, self + 0xCu);
+        put(rt, self + 0x2C4u, 0u);
+        put(rt, self + 0xCu, 0u);
+        if (old != 0u) (void)call_set_v0(rt, ctx, slot_of(rt, old, 0xD0u), {old});
+        put8(rt, self + 0x10u, 0u);
+        (void)call_set(rt, ctx, 0x088E7EBCu, {self, 0xFFFFFFFFu});
+        put8(rt, self + 0x12u, 0u);
+        (void)call_set(rt, ctx, 0x088E8A44u, {self, 9u});
+        put(rt, self + 0x1FCu, 0xFFFFFFFFu);
+        attached = 0u;
+    }
+    put8(rt, self + 0x15u, 1u);
+    put(rt, self + 0x2D8u, 0xFFFFFFFFu);
+    put(rt, self + 0x2DCu, 0xFFFFFFFFu);
+    put8(rt, self + 0x13u, 0u);
+    put8(rt, self + 0x14u, 0u);
+    put8(rt, self + 0x2B7u, 0u);
+    put8(rt, self + 0x22u, 0u);
+    put8(rt, self + 0x2A2u, 0u);
+    put16(rt, self + 0x20u, 0xFFFFFFFFu);
+    (void)call_set(rt, ctx, 0x088D1A90u, {self + 0x30u});
+    put(rt, self + 0x2BCu, 0xFFFFFFFFu);
+    put8(rt, self + 0x2A0u, 0xFFFFFFFFu);
+    put8(rt, self + 0x18u, 0u);
+    put(rt, self + 0x2C0u, 0u);
+    put8(rt, self + 0x2A1u, 0u);
+    for (std::uint32_t i = 0u; i != 3u; ++i) put(rt, self + 0x2A4u + 4u * i, 0u);
+    ctx.gpr[3] = 1u;
+    ctx.gpr[4] = 3u;
+    std::uint32_t flag = 1u;
+    const std::uint32_t record = word(rt, self + 0x2E4u);
+    if (record != 0u) {
+        (void)call_set(rt, ctx, 0x088E7EA0u, {self});
+        const std::uint32_t slot = ctx.gpr[2];
+        if (word(rt, self + 0x1Cu) == 0u) {
+            put8(rt, record + 3u, 0u);
+            put8(rt, word(rt, self + 0x2E4u) + 0x36u, 0u);
+            put8(rt, word(rt, self + 0x2E4u) + 1u, 0u);
+            put8(rt, word(rt, self + 0x2E4u) + 0x3Du, 0xFFFFFFFFu);
+            put8(rt, word(rt, self + 0x2E4u) + 0x3Eu, 0u);
+            if (word(rt, self + 0xCu) == 0u) {
+                put(rt, slot, attached);
+            } else {
+                const std::uint32_t counter = word(rt, self + 0x2E4u) + 0x3Fu;
+                put8(rt, counter, byte_u(rt, counter) + 1u);
+                put8(rt, slot + 4u, byte_u(rt, word(rt, self + 0x2E4u) + 0x3Fu));
+                put(rt, slot, attached);
+            }
+            put(rt, word(rt, self + 0x2E4u) + 0x14u, attached);
+        }
+        flag = 1u;
+    }
+    put8(rt, self + 0x2B4u, flag);
+    put(rt, self + 0x2D0u, 0u);
+    put(rt, self + 0x2D4u, 0u);
+    ctx.gpr[2] = 1u;
+    ctx.gpr[3] = 1u;
+}
+
 // func_08B13DC8(position = a0, buffer = a1, length = a2): XORs `length` bytes of the buffer with the 256-byte keystream table at 0x08C92BC0, starting at table index position & 0xFF and wrapping at 256. The original works in three stages (a head up to the next 64-byte table boundary, whole 64-byte blocks as word or lwr/lwl xors, a byte tail) and issues `cache 0x1E` hints (a no-op in the host); the effect on memory is the same as the byte loop below.
 // A zero length is not handled by the original (its do-while loops run on), so it is not reproduced. No callee-saved register or return value is set (v0 / v1 are whatever the last stage leaves).
 void func_08B13DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2035,6 +2118,7 @@ void func_08881A68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT98(0x089C5FE0u, func_089C5FE0, Word);
 HOT98(0x08AE3DB4u, func_08AE3DB4, Word);
 HOT98(0x08AE78E8u, func_08AE78E8, Word);
+HOT98(0x088E8A84u, func_088E8A84, Word);
 HOT98(0x08B13DC8u, func_08B13DC8, Void);
 HOT98(0x0894A15Cu, func_0894A15C, Word);
 HOT98(0x0880E6ECu, func_0880E6EC, Word);

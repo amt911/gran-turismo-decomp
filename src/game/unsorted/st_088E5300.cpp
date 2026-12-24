@@ -176,18 +176,6 @@ void func_088E77D0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, word(rt, table + 0x78u), {next, index, difference, 0u});
 }
 
-// Calls 0x088D390C(owner->+0x61C, &first, &second, 6) with floats f12 = a2's float and f13 = 0, then
-// 0x088E7894(self, a1, &first, &second) with float f12 = the f13 argument.
-void func_088E798C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const float weight = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 owner = word(rt, self);
-    call(rt, ctx, 0x088D390Cu, {word(rt, owner + 0x61Cu), frame.at(0u), frame.at(0xCu), 6u}, {weight, 0.0f});
-    call(rt, ctx, 0x088E7894u, {self, value, frame.at(0u), frame.at(0xCu)}, {weight});
-}
-
 } // namespace st_088E5300
 } // namespace gt::game
 
@@ -200,4 +188,3 @@ GT_DECOMP(0x088E6B84u, gt::game::st_088E5300::func_088E6B84, gt::ReturnKind::Wor
 GT_DECOMP(0x088E6F94u, gt::game::st_088E5300::func_088E6F94, gt::ReturnKind::Word);
 GT_DECOMP(0x088E7790u, gt::game::st_088E5300::func_088E7790, gt::ReturnKind::Word);
 GT_DECOMP(0x088E77D0u, gt::game::st_088E5300::func_088E77D0, gt::ReturnKind::Word);
-GT_DECOMP(0x088E798Cu, gt::game::st_088E5300::func_088E798C, gt::ReturnKind::Word);

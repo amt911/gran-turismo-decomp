@@ -41,138 +41,9 @@ static u32 peek_stream_r194(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 p
 
 } // namespace
 
-// The table walk of 0x08C50034 over a ring: (object, count, source, visitor, bounds {limit, span}); index and table value at
-// or past `limit` are moved up by `span` before visitor(object, position, target).
-void func_08C501E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 visitor = argument(ctx, 3);
-    const u32 bounds = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 limit = word(rt, bounds);
-    const u32 span = word(rt, bounds + 4u);
-    const u32 linear_count = count < limit ? count : count - span;
-    const u32 size = linear_count - 1u;
-    put(rt, frame.at(0x10u), object);
-    put(rt, frame.at(0x14u), source);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    u32 bytes = 0u;
-    u32 table = 0u;
-    if (size != 0u) {
-        bytes = size * 2u;
-        table = call(rt, ctx, guest::malloc, {bytes});
-    }
-    put(rt, frame.at(0xCu), table + bytes);
-    put(rt, frame.at(4u), table);
-    put(rt, frame.at(8u), table);
-    put16(rt, frame.at(2u), 0u);
-    call(rt, ctx, 0x08C4FD44u, {table, size, frame.at(2u), frame.at(1u)});
-    table = word(rt, frame.at(4u));
-    put(rt, frame.at(8u), bytes + table);
-    if (size != 0u) {
-        // One entry per round, from the last entry down: 0x08B1EF70(source, rounds) gives the multiplier, the entry gets
-        // the low halfword of multiplier * rounds as a float (rounded toward zero).
-        u32 entry_offset = size * 2u - 2u;
-        u32 rounds = size;
-        for (u32 index = 1u; index != size + 1u; ++index, entry_offset -= 2u) {
-            const u32 entry = entry_offset + table;
-            const float multiplier = call_float(rt, ctx, 0x08B1EF70u, {source, rounds});
-            const float product = psp_mul(multiplier, static_cast<float>(static_cast<s32>(rounds)));
-            --rounds;
-            put16(rt, entry, static_cast<u32>(gt::trunc_word(product)));
-        }
-    }
-    const u32 linear = linear_count;
-    if (linear < 2u) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08C4FC40u, {word(rt, frame.at(4u)), word(rt, frame.at(8u)), frame.at(0u)});
-        if (word(rt, frame.at(4u)) != 0u) call(rt, ctx, guest::free, {word(rt, frame.at(4u))});
-        return;
-    }
-    give(ctx, 0u);
-    u32 entry = word(rt, frame.at(4u));
-    for (u32 index = 1u; index != linear; ++index, entry += 2u) {
-        const u32 value = u16_at(rt, entry);
-        const u32 wrapped_index = index < limit ? index : index + span;
-        const u32 wrapped_value = value < limit ? value : value + span;
-        call(rt, ctx, visitor, {object, wrapped_index, wrapped_value});
-    }
-    call(rt, ctx, 0x08C4FC40u, {word(rt, frame.at(4u)), word(rt, frame.at(8u)), frame.at(0u)});
-    if (word(rt, frame.at(4u)) != 0u) call(rt, ctx, guest::free, {word(rt, frame.at(4u))});
-}
-
-// Reads a signed 16-bit value from the stream in argument 0 into the halfword at argument 1, through the virtual at +0xC of
-// the base's member at +0x84. Errors and out of range values go to the base's state bits. Returns the stream.
-void func_08C58450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
-    if (u8_at(rt, frame.at(0u)) == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    const u32 stream_table = word(rt, stream);
-    put(rt, frame.at(4u), 0u);
-    const u32 base_offset = word(rt, stream_table - 0xCu);
-    const u32 base = stream + base_offset;
-    const u32 parser = word(rt, base + 0x84u);
-    if (parser == 0u) {
-        give(ctx, base_offset);
-        call(rt, ctx, 0x08B5A9FCu, {0u});  // does not come back
-        return;
-    }
-    const u32 buffer = word(rt, base + 0x78u);
-    const u32 parser_table = word(rt, parser);
-    put(rt, frame.at(0x1Cu), buffer);
-    put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), 0u);
-    const u32 method = word(rt, parser_table + 0xCu);
-    const GuestResult parsed = call_full(rt, ctx, method,
-                                         {parser, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u)});
-    put(rt, frame.at(0xCu), parsed.v0);
-    put(rt, frame.at(0x10u), parsed.v1);
-    put(rt, frame.at(0x30u), parsed.v0);
-    put(rt, frame.at(0x34u), parsed.v1);
-    u32 errors = word(rt, frame.at(4u));
-    if ((errors & 4u) == 0u) {
-        const s32 value = s32_at(rt, frame.at(8u));
-        if (value < -0x8000 || value > 0x7FFF) {
-            errors |= 4u;
-        } else {
-            put16(rt, destination, static_cast<u32>(value));
-            if (errors == 0u) {
-                give(ctx, stream);
-                return;
-            }
-        }
-    } else {
-        errors |= 4u;
-    }
-    put(rt, frame.at(4u), errors);
-    if (errors != 0u) {
-        const u32 state_base = stream + word(rt, word(rt, stream) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {state_base, word(rt, state_base + 0x14u) | errors, errors});
-    }
-    give(ctx, stream);
-}
-
-// Calls virtual +0x1C of the object (a0) on a copy of the record at a1; a2, the signed byte a3, a4, a5 and a6 go on.
-void func_08C59D38(Runtime &rt, AllegrexContext &ctx) {
-    call_record_method_r194(rt, ctx, 0x1Cu);
-}
-
 // Calls virtual +0x20 of the object (a0) on a copy of the record at a1; a2, the signed byte a3, a4, a5 and a6 go on.
 void func_08C59D8C(Runtime &rt, AllegrexContext &ctx) {
     call_record_method_r194(rt, ctx, 0x20u);
-}
-
-// Calls virtual +0x24 of the object (a0) on a copy of the record at a1; a2, the signed byte a3, a4, a5 and a6 go on.
-void func_08C59DE0(Runtime &rt, AllegrexContext &ctx) {
-    call_record_method_r194(rt, ctx, 0x24u);
 }
 
 // Parses from the stream range [*a1, *a2) with the facet of the locale in a3 (flags at t0, value at t1); returns the new
@@ -250,9 +121,5 @@ void func_08C61010(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C501E0
 } // namespace gt::game
 
-GT_DECOMP(0x08C501E0u, gt::game::st_08C501E0::func_08C501E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C58450u, gt::game::st_08C501E0::func_08C58450, gt::ReturnKind::Word);
-GT_DECOMP(0x08C59D38u, gt::game::st_08C501E0::func_08C59D38, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C59D8Cu, gt::game::st_08C501E0::func_08C59D8C, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C59DE0u, gt::game::st_08C501E0::func_08C59DE0, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C61010u, gt::game::st_08C501E0::func_08C61010, gt::ReturnKind::DoubleWord);

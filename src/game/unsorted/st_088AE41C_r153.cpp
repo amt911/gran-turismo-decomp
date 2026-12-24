@@ -132,60 +132,6 @@ void func_088AE41C(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, std::sqrt(squared));
 }
 
-// Redraws the text object a0: retires every plain ASCII character record, links each character with every later equal one, then
-// draws the plain ASCII records again. Returns 0.
-void func_088B243C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
-                                     {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-    const u32 last_at = frame.at(0x0u), records_at = frame.at(0x4u);
-    const u32 text = object + 0x310u;
-    call(rt, ctx, 0x088B3DE8u, {text, object});
-    u32 length = u16_at(rt, text + 0x10u);
-    u32 records = word(rt, object + 0x2DCu);
-
-    put(rt, records_at, object + 0x2DCu);
-
-    u32 record = records;
-    for (u32 i = 0u; i < length; ++i, record += 0x400u) {
-        if (s8_at(rt, word(rt, text) + i) >= 0) {
-            call(rt, ctx, 0x088B4740u, {record, length});
-            length = u16_at(rt, text + 0x10u);
-        }
-    }
-
-    const u32 total = length;
-    records = word(rt, word(rt, records_at));
-    if (total != 0u && total - 1u != 0u) {
-        put(rt, last_at, total - 1u);
-        for (u32 i = 0u; i < word(rt, last_at); ++i) {
-            if (s8_at(rt, word(rt, text) + i) < 0) continue;
-            const u32 start = records + i * 0x400u;
-            for (u32 j = i + 1u; j != total; ++j) {
-                const u32 characters = word(rt, text);
-                const s32 wanted = s8_at(rt, characters + i);
-                const s32 found = s8_at(rt, characters + j);
-                if (wanted == found) {
-                    call(rt, ctx, 0x088B476Cu,
-                         {start, records + j * 0x400u, static_cast<u32>(found), static_cast<u32>(wanted)});
-                }
-            }
-        }
-        records = word(rt, word(rt, records_at));
-        length = u16_at(rt, text + 0x10u);
-    }
-
-    record = records;
-    for (u32 i = 0u; i < length; ++i, record += 0x400u) {
-        if (s8_at(rt, word(rt, text) + i) >= 0) {
-            call(rt, ctx, 0x088B45BCu, {record, length});
-            length = u16_at(rt, text + 0x10u);
-        }
-    }
-    give(ctx, 0u);
-}
-
 // Fills entry a3 (40 bytes each) of object a0 with a placement for mode a1 / word a2 (f12 = scale, f13 = height); t2,
 // when not null, may adjust it. t0 and t1 are stored in the entry and returned.
 void func_088CC988(Runtime &rt, AllegrexContext &ctx) {
@@ -268,5 +214,4 @@ void func_088CC988(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088AE41Cu, gt::game::st_088AE41C_r153::func_088AE41C, gt::ReturnKind::Word);
-GT_DECOMP(0x088B243Cu, gt::game::st_088AE41C_r153::func_088B243C, gt::ReturnKind::Word);
 GT_DECOMP(0x088CC988u, gt::game::st_088AE41C_r153::func_088CC988, gt::ReturnKind::Word);

@@ -199,31 +199,6 @@ void func_08BFD3F0(Runtime &rt, AllegrexContext &ctx) {
 // self+0x1C/+0x20 on its answer + (adjust >> 1) into the temporary at sp+4; builds a string from that temporary at sp+8
 // (0x08BE9EEC), assigns it to `out` (holder_reset when different), destroys the string and releases the temporary.
 // a0 = self, a1 = out, a2 = holder.
-void func_08C037D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, holder);
-    const u32 adjust = word(rt, self + 0x18u);
-    const u32 function = word(rt, self + 0x14u);
-    const u32 receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 answer = call_pointer(rt, ctx, member_function_664(rt, receiver, adjust, function), {receiver, function, object});
-    const u32 second_adjust = word(rt, self + 0x20u);
-    const u32 second_function = word(rt, self + 0x1Cu);
-    const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    call_pointer(rt, ctx, member_function_664(rt, second_receiver, second_adjust, second_function),
-                 {frame.at(4u), second_receiver, answer});
-    call(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
-    if (output != frame.at(8u)) call(rt, ctx, guest::holder_reset, {output, word(rt, frame.at(8u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(8u)});
-    release_string_664(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-}
-
-// Calls the member at self+0x14/+0x18 on holder[0] + (adjust >> 1) with (receiver, function, holder[0]), then the member at
-// self+0x1C/+0x20 on its answer + (adjust >> 1) into the temporary at sp+4; builds a string from that temporary at sp+8
-// (0x08BE9EEC), assigns it to `out` (holder_reset when different), destroys the string and releases the temporary.
-// a0 = self, a1 = out, a2 = holder.
 void func_08C05DAC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     const u32 output = argument(ctx, 1);
@@ -313,7 +288,6 @@ GT_DECOMP(0x08BF9C34u, gt::game::st_08BF9C34::func_08BF9C34, gt::ReturnKind::Wor
 GT_DECOMP(0x08BF9DBCu, gt::game::st_08BF9C34::func_08BF9DBC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFC0C4u, gt::game::st_08BF9C34::func_08BFC0C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFD3F0u, gt::game::st_08BF9C34::func_08BFD3F0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C037D0u, gt::game::st_08BF9C34::func_08C037D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C05DACu, gt::game::st_08BF9C34::func_08C05DAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C06104u, gt::game::st_08BF9C34::func_08C06104, gt::ReturnKind::Word);
 GT_DECOMP(0x08C064C8u, gt::game::st_08BF9C34::func_08C064C8, gt::ReturnKind::Word);

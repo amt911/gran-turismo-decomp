@@ -157,22 +157,6 @@ void func_08AD7E28(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, entry + 8u, result);
 }
 
-// a0 = self, a1 = table, a2 = index (8-byte entries), a3 = argument: copies entry words +0xC and +0x10 to self+0x28 and
-// self+0x24, runs 0x08AD7CA0(self + 4, entry) and 0x08AD7CA0(self + 0x14, entry), then tail-calls 0x08AD8308(self, a3).
-void func_08AD8334(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 table = argument(ctx, 1);
-    const u32 entry = table + argument(ctx, 2) * 8u;
-    const u32 argument_value = argument(ctx, 3);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self + 0x28u, word(rt, entry + 0xCu));
-        put(rt, self + 0x24u, word(rt, entry + 0x10u));
-        for (u32 i = 0u; i < 2u; ++i) call(rt, ctx, 0x08AD7CA0u, {self + 4u + i * 0x10u, entry});
-    }
-    tail_call(ctx, 0x08AD8308u, {self, argument_value});
-}
-
 } // namespace st_08ACA438
 } // namespace gt::game
 
@@ -180,4 +164,3 @@ GT_DECOMP(0x08ACA438u, gt::game::st_08ACA438::func_08ACA438, gt::ReturnKind::Wor
 GT_DECOMP(0x08ACE898u, gt::game::st_08ACA438::func_08ACE898, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD0C9Cu, gt::game::st_08ACA438::func_08AD0C9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD7E28u, gt::game::st_08ACA438::func_08AD7E28, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD8334u, gt::game::st_08ACA438::func_08AD8334, gt::ReturnKind::Word);

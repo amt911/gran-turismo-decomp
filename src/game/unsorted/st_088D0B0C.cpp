@@ -164,41 +164,6 @@ void func_088D5028(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, destination + size);
 }
 
-// (self, destination): size = 0x088D4800(self); when size > 0x82 memset(destination, 0, size); copies 0x60 bytes, then
-// (after re-reading *(self)) 0x20 bytes and two bytes from *(self) to destination; v0 = destination + size.
-void func_088D53FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 size = call(rt, ctx, 0x088D4800u, {self});
-    if (signed_of(size - 0x82u) > 0) call(rt, ctx, guest::memset, {destination, 0u, size});
-    u32 source = word(rt, self);
-    copy_bytes_535(rt, destination, source, 0x60u);
-    source = word(rt, self);
-    copy_bytes_535(rt, destination + 0x60u, source + 0x60u, 0x20u);
-    put8(rt, destination + 0x80u, u8_at(rt, source + 0x80u));
-    put8(rt, destination + 0x81u, u8_at(rt, source + 0x81u));
-    give(ctx, destination + size);
-}
-
-// (holder, source): copies 0x60 bytes, then (after re-reading *holder) 0x20 bytes and two bytes from source to *holder,
-// then (after re-reading *holder) 0x90 bytes and four bytes; v0 = source + 0x088D47EC().
-void func_088D5588(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    copy_bytes_535(rt, word(rt, holder), source, 0x60u);
-    u32 destination = word(rt, holder);
-    copy_bytes_535(rt, destination + 0x60u, source + 0x60u, 0x20u);
-    put8(rt, destination + 0x80u, u8_at(rt, source + 0x80u));
-    put8(rt, destination + 0x81u, u8_at(rt, source + 0x81u));
-    destination = word(rt, holder);
-    copy_bytes_535(rt, destination + 0x82u, source + 0x82u, 0x90u);
-    put(rt, destination + 0x112u, word(rt, source + 0x112u));
-    const u32 size = call(rt, ctx, 0x088D47ECu);
-    give(ctx, source + size);
-}
-
 } // namespace st_088D0B0C
 } // namespace gt::game
 
@@ -208,5 +173,3 @@ GT_DECOMP(0x088D2C30u, gt::game::st_088D0B0C::func_088D2C30, gt::ReturnKind::Wor
 GT_DECOMP(0x088D2C8Cu, gt::game::st_088D0B0C::func_088D2C8C, gt::ReturnKind::Float);
 GT_DECOMP(0x088D45D8u, gt::game::st_088D0B0C::func_088D45D8, gt::ReturnKind::Word);
 GT_DECOMP(0x088D5028u, gt::game::st_088D0B0C::func_088D5028, gt::ReturnKind::Word);
-GT_DECOMP(0x088D53FCu, gt::game::st_088D0B0C::func_088D53FC, gt::ReturnKind::Word);
-GT_DECOMP(0x088D5588u, gt::game::st_088D0B0C::func_088D5588, gt::ReturnKind::Word);

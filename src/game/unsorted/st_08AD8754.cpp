@@ -112,32 +112,6 @@ void func_08ADB3E8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, linked);
 }
 
-// Two-level table lookup in the object 0x08ADB278(a0, 0x08C90E78) gives back: `row` indexes the table at object+0x34 (count
-// at +0x38), whose offset leads into the data at object[0x14]; `column` indexes that one (count at +4). v0 = the entry or 0.
-void func_08ADBFE0(Runtime &rt, AllegrexContext &ctx) {
-    const s32 row = signed_of(argument(ctx, 1));
-    const s32 column = signed_of(argument(ctx, 2));
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08ADB278u, {argument(ctx, 0), 0x08C90E78u});
-    if (object == 0u) return;
-    give(ctx, 0u);
-    const u32 table = word(rt, object + 0x34u);
-    if (table == 0u || row < 0) return;
-    if (signed_of(word(rt, object + 0x38u) - 1u) < row) return;
-    const u32 slot = table + static_cast<u32>(row) * 4u;
-    const u32 offset = word(rt, slot + 8u);
-    if (offset == 0u) return;
-    const u32 base = word(rt, object + 0x14u);
-    const u32 second = base + offset;
-    if (column < 0) {
-        give(ctx, slot);  // the asm leaves the row slot's address in v0 here
-        return;
-    }
-    if (signed_of(word(rt, second + 4u) - 1u) < column) return;
-    const u32 inner = word(rt, second + 8u + static_cast<u32>(column) * 4u);
-    if (inner != 0u) give(ctx, base + inner);
-}
-
 } // namespace st_08AD8754
 } // namespace gt::game
 
@@ -145,4 +119,3 @@ GT_DECOMP(0x08AD8754u, gt::game::st_08AD8754::func_08AD8754, gt::ReturnKind::Wor
 GT_DECOMP(0x08AD8F88u, gt::game::st_08AD8754::func_08AD8F88, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADA778u, gt::game::st_08AD8754::func_08ADA778, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADB3E8u, gt::game::st_08AD8754::func_08ADB3E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADBFE0u, gt::game::st_08AD8754::func_08ADBFE0, gt::ReturnKind::Word);

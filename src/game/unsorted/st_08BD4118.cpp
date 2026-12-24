@@ -119,52 +119,6 @@ void func_08BD837C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, out);
 }
 
-// Sorts 8-byte records [begin, middle) and [middle, end) (a0, a1, a2, a3 = byte flag): sifts the left part down with 0x08BDA87C,
-// insertion-inserts each right record comparing keys with 0x08B35FD8, then calls 0x08BDA9C8(begin, middle, cursor).
-void func_08BDAA80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = argument(ctx, 0), middle = argument(ctx, 1), end = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 span = middle - begin;
-    const s32 count = signed_of(span) >> 3;
-    put8(rt, frame.at(0x10u), argument(ctx, 3));
-    if (signed_of(span) >= 16) {
-        const s32 half = (count - 2) / 2;
-        u32 record = begin + static_cast<u32>(half) * 8u;
-        for (u32 index = 0u;; ++index) {
-            const u32 low = word(rt, record);
-            const u32 high = word(rt, record + 4u);
-            put(rt, frame.at(8u), low);
-            put(rt, frame.at(0xCu), high);
-            record -= 8u;
-            (void)call(rt, ctx, 0x08BDA87Cu,
-                       {begin, static_cast<u32>(half) - index, static_cast<u32>(count), frame.at(8u), record + 8u});
-            if (static_cast<u32>(half) == index) break;
-        }
-    }
-    u32 cursor = given(ctx);
-    if (middle < end) {
-        cursor = middle;
-        u32 probe = word(rt, cursor);
-        for (;;) {
-            const u32 head = word(rt, begin);
-            const s32 order = signed_of(call(rt, ctx, 0x08B35FD8u, {probe, head}));
-            if (order < 0) {
-                const u32 head_high = word(rt, begin + 4u);
-                const u32 probe_high = word(rt, cursor + 4u);
-                put(rt, cursor, head);
-                put(rt, cursor + 4u, head_high);
-                put(rt, frame.at(4u), probe_high);
-                put(rt, frame.at(0u), probe);
-                (void)call(rt, ctx, 0x08BDA87Cu, {begin, 0u, static_cast<u32>(count), frame.at(0u), cursor});
-            }
-            cursor += 8u;
-            if (cursor >= end) break;
-            probe = word(rt, cursor);
-        }
-    }
-    (void)call(rt, ctx, 0x08BDA9C8u, {begin, middle, cursor});
-}
-
 // Sifts a heap push (a0 = base of 8-byte (low, signed high) entries, a1 = hole, a2 = top, t0/t1 = value): entries smaller than the
 // value move down while the hole stays above the top, the value is stored in the hole and its address returned in v0.
 void func_08BDB598(Runtime &rt, AllegrexContext &ctx) {
@@ -226,6 +180,5 @@ void func_08BDD028(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08BD4118u, gt::game::st_08BD4118::func_08BD4118, gt::ReturnKind::Word);
 GT_DECOMP_NESTED(0x08BD67B8u, gt::game::st_08BD4118::func_08BD67B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD837Cu, gt::game::st_08BD4118::func_08BD837C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDAA80u, gt::game::st_08BD4118::func_08BDAA80, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDB598u, gt::game::st_08BD4118::func_08BDB598, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDD028u, gt::game::st_08BD4118::func_08BDD028, gt::ReturnKind::Word);

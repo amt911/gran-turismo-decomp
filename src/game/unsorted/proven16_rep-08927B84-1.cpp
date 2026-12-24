@@ -175,8 +175,39 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 // 0x08A5BC14(0x14) (an allocator: 0x08B2B4D8(0x10, 0x14)) answers an object, 0x08A66C34(object, a0) builds it, and the
 // object itself is returned.
 
+// (f12 and f13 = two floats; a0-a3 go to the lookup unchanged.) 0x08927120(a0-a3, f12, f13) answers an object; its
+// vtable slot 0x38=(object, f12, f13) finishes as a tail call, with the same two floats (kept in f20/f21 over the
+// lookup). v0 at the jump is the lookup's result; the jump's v1 is the object's vtable word.
+void func_08927B84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
+    const float first = ctx.fpr[12];
+    const float second = ctx.fpr[13];
+    const float saved_f20 = ctx.fpr[20];
+    const float saved_f21 = ctx.fpr[21];
+    // The prologue saves ra, $f20 and $f21 on the stack before the call (sw/swc1 at sp+0, +0x10, +0x14).
+    put(rt, frame.at(0u), ctx.gpr[31]);
+    put_float(rt, frame.at(0x10u), saved_f20);
+    put_float(rt, frame.at(0x14u), saved_f21);
+    ctx.fpr[20] = first;
+    ctx.fpr[21] = second;
+    const GuestResult found = call_guest(rt, ctx, 0x08927120u,
+                                         {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {first, second});
+    ctx.gpr[2] = found.v0;
+    ctx.fpr[0] = found.f0;
+    ctx.fpr[20] = saved_f20;
+    ctx.fpr[21] = saved_f21;
+    const u32 table = word(rt, found.v0);
+    const u32 target = word(rt, table + 0x38u);
+    ctx.gpr[3] = table;
+    ctx.gpr[25] = target;
+    ctx.fpr[12] = first;
+    ctx.fpr[13] = second;
+    // The delay slot of `jr $t9` is the frame pop; $a0 = v0 and $a1 is the callee's $a1 as it left it.
+    tail_call(ctx, target, {found.v0, found.a1});
+}
+
 } // namespace
 } // namespace new_batch_main_172_p16
 } // namespace gt::game
 
 #define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172_p16::name, gt::ReturnKind::kind)
+NEW172(0x08927B84u, func_08927B84, Word);

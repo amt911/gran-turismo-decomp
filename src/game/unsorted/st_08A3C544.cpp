@@ -76,46 +76,8 @@ void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
     if (call(rt, ctx, 0x08B327ACu, {0x08D69170u, 1u}) == 0u) give(ctx, 0u);
 }
 
-// Forwards to 0x08B01D1C with eight register and four stack arguments; when group (a3) >= other group (t3) the two ends are
-// passed swapped, with the side flipped (unless it is 2) and a vector built from the fourth stack word.
-void func_08B01F0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 side = argument(ctx, 2);
-    const u32 group = argument(ctx, 3);
-    const u32 first_word = argument(ctx, 4);
-    const u32 second_word = argument(ctx, 5);
-    const u32 position = argument(ctx, 6);
-    const u32 other_group = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 other_first_word = word(rt, frame.at(0x50u));
-    const u32 other_second_word = word(rt, frame.at(0x54u));
-    const u32 other_position = word(rt, frame.at(0x58u));
-    const u32 source = word(rt, frame.at(0x5Cu));
-    if (signed_of(group) < signed_of(other_group)) {
-        put(rt, frame.at(0u), other_first_word);
-        put(rt, frame.at(4u), other_second_word);
-        put(rt, frame.at(8u), other_position);
-        put(rt, frame.at(0xCu), source);
-        call(rt, ctx, 0x08B01D1Cu,
-             {container, out, side, group, first_word, second_word, position, other_group});
-    } else {
-        const u32 converted = call(rt, ctx, 0x08C46D64u, {source});
-        put(rt, frame.at(0x10u), converted);
-        call(rt, ctx, 0x08BAE364u, {frame.at(0x14u), converted});
-        const u32 swapped_side = side != 2u ? side ^ 1u : side;
-        put(rt, frame.at(0u), first_word);
-        put(rt, frame.at(4u), second_word);
-        put(rt, frame.at(8u), position);
-        put(rt, frame.at(0xCu), frame.at(0x14u));
-        call(rt, ctx, 0x08B01D1Cu,
-             {container, out, swapped_side, other_group, other_first_word, other_second_word, other_position, group});
-    }
-}
-
 } // namespace st_08A3C544
 } // namespace gt::game
 
 GT_DECOMP(0x08A9CB38u, gt::game::st_08A3C544::func_08A9CB38, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACBFF0u, gt::game::st_08A3C544::func_08ACBFF0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B01F0Cu, gt::game::st_08A3C544::func_08B01F0C, gt::ReturnKind::Word);

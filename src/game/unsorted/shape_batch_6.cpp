@@ -1159,6 +1159,39 @@ void func_088A3EF0(Runtime &rt, AllegrexContext &ctx) {
     if (object != 0u) gt::tail_call(ctx, 0x08955AD0u, {});
 }
 
+// func_088A3F70 with other constants:
+void func_088A8F70(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
+    ctx.fpr[0] = 0.0f;
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) gt::tail_call(ctx, 0x0895596Cu, {});
+}
+
+void func_088A8F90(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
+    ctx.fpr[0] = 0.0f;
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) gt::tail_call(ctx, 0x08955960u, {});
+}
+
+void func_088A902C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
+    ctx.fpr[0] = 0.0f;
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) gt::tail_call(ctx, 0x08955334u, {});
+}
+
+void func_088A93F0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
+    ctx.fpr[0] = 0.0f;
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) gt::tail_call(ctx, 0x08946688u, {});
+}
+
 // Element `a1` of the table at +4 (field 0x1C), or 0 without a table.
 void func_088CE088(Runtime &rt, AllegrexContext &ctx) {
     const u32 table = word(rt, ctx.gpr[4] + 0x4u);
@@ -1816,6 +1849,10 @@ SHAPE6(0x0887B740u, func_0887B740, Word);
 SHAPE6(0x0888B960u, func_0888B960, Word);
 SHAPE6(0x08896C88u, func_08896C88, Word);
 SHAPE6(0x088A3EF0u, func_088A3EF0, Word);
+SHAPE6(0x088A8F70u, func_088A8F70, Float);
+SHAPE6(0x088A8F90u, func_088A8F90, Float);
+SHAPE6(0x088A902Cu, func_088A902C, Float);
+SHAPE6(0x088A93F0u, func_088A93F0, Float);
 SHAPE6(0x088CE088u, func_088CE088, Word);
 SHAPE6(0x088CE0A8u, func_088CE0A8, Word);
 SHAPE6(0x088CE2A0u, func_088CE2A0, DoubleWord);

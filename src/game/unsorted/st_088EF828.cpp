@@ -265,59 +265,6 @@ void func_088F6AE4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, vec + 0x14u, out_14);
 }
 
-// a0 = vector, a1 / a2 = push records, a3 = scale pointer, t0 = table, f12 = scale, f13 = step: clears y, shrinks the
-// horizontal (x, z) by the limit [a3] * f12 * [t0+0x10] * f13, pushes it along the records, and returns 1 when the
-// vector is at rest or reset to zero, else 0.
-void func_088F6C78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 push_a = argument(ctx, 1);
-    const u32 push_b = argument(ctx, 2);
-    const u32 scale_pointer = argument(ctx, 3);
-    const u32 table = argument(ctx, 4);
-    const float scale = float_argument(ctx, 0);
-    const float step = float_argument(ctx, 1);
-    const float x = float_at(rt, vector);
-    const float z = float_at(rt, vector + 8u);
-    const float gain = float_at(rt, scale_pointer);
-    const float limit = (gain * scale) * float_at(rt, table + 0x10u);
-    put_float(rt, vector + 4u, 0.0f);
-    const float length = std::sqrt(x * x + z * z);
-    if (length == 0.0f) {
-        give(ctx, 1u);
-        return;
-    }
-    const float threshold = limit * step;
-    if (length < threshold) {
-        put_float(rt, vector, 0.0f);
-        put_float(rt, vector + 8u, 0.0f);
-        give(ctx, 1u);
-        return;
-    }
-    float shrunk_x = x - step * ((limit * x) / length);
-    float shrunk_z = z - step * ((limit * z) / length);
-    float square_x = 0.0f;
-    float square_z = 0.0f;
-    if (x * shrunk_x < 0.0f) shrunk_x = 0.0f;
-    else square_x = shrunk_x * shrunk_x;
-    if (z * shrunk_z < 0.0f) shrunk_z = 0.0f;
-    else square_z = shrunk_z * shrunk_z;
-    if (std::sqrt(square_x + square_z) < threshold) {
-        give(ctx, 1u);
-        put_float(rt, vector, 0.0f);
-        put_float(rt, vector + 8u, 0.0f);
-        put_float(rt, vector + 4u, 0.0f);
-        return;
-    }
-    give(ctx, 0u);
-    put_float(rt, vector, shrunk_x);
-    put_float(rt, vector + 8u, shrunk_z);
-    const float ratio = float_at(rt, push_b + 0xCu) / float_at(rt, push_b + 8u);
-    const float base_x = gain * float_at(rt, table + 0x14u) + ratio * float_at(rt, push_a);
-    put_float(rt, vector, shrunk_x + step * base_x);
-    const float base_z = gain * float_at(rt, table + 0x18u) + ratio * float_at(rt, push_a + 8u);
-    put_float(rt, vector + 8u, shrunk_z + step * base_z);
-}
-
 } // namespace st_088EF828
 } // namespace gt::game
 
@@ -332,4 +279,3 @@ GT_DECOMP(0x088F3304u, gt::game::st_088EF828::func_088F3304, gt::ReturnKind::Wor
 GT_DECOMP(0x088F553Cu, gt::game::st_088EF828::func_088F553C, gt::ReturnKind::Void);
 GT_DECOMP(0x088F5670u, gt::game::st_088EF828::func_088F5670, gt::ReturnKind::Word);
 GT_DECOMP(0x088F6AE4u, gt::game::st_088EF828::func_088F6AE4, gt::ReturnKind::Word);
-GT_DECOMP(0x088F6C78u, gt::game::st_088EF828::func_088F6C78, gt::ReturnKind::Word);

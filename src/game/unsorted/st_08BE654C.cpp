@@ -83,35 +83,6 @@ void func_08BE6B5C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, dest);
 }
 
-// Calls 0x089D76A8 on a scratch object in the frame, then takes the record at index of the vector at self+0xA8 (40-byte records).
-// Below the record count (count / 5) it goes to 0x08BE5DC0, otherwise index minus the count goes to 0x08BE6DB8. The scratch object
-// gets the vtable 0x08CCE6E0 and 0x089D6684 destroys it; that call's result is returned.
-void func_08BE7134(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    const u32 container = self + 0xA8u;
-    const u32 vtable = 0x08CCE6E0u;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 temporary = frame.at(0u);
-    call(rt, ctx, 0x089D76A8u, {temporary, index});
-    const u32 begin = word(rt, self + 0xA8u);
-    const u32 end = word(rt, container + 4u);
-    const u32 count = static_cast<u32>(signed_of(end - begin) >> 3);
-    const u32 limit = count / 5u;
-    const u32 element = begin + index * 40u;
-    put(rt, temporary, vtable);
-    put(rt, frame.at(0x20u), 0u);
-    put(rt, frame.at(0x24u), 0u);
-    if (index < limit) {
-        call(rt, ctx, 0x08BE5DC0u, {container, element, end, temporary});
-    } else {
-        call(rt, ctx, 0x08BE6DB8u, {container, end, index - limit, temporary});
-    }
-    give(ctx, vtable);
-    put(rt, temporary, vtable);
-    call(rt, ctx, 0x089D6684u, {temporary});
-}
-
 // Sets the vtable 0x08CCBA90 at self (a0) and destroys the members at self+0x3C and self+0x38. Then 0x08B856B0 reads the range at
 // self+0x2C..+0x34 into a frame buffer, the storage from its begin (size: the range rounded down to words) goes to 0x08A5BC54
 // when begin is not null, and 0x08974124(self) ends the function.
@@ -232,14 +203,6 @@ void func_08BE9218(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// Calls 0x0896A35C with the second argument, zeros, self as its fourth and self+4 as its fifth argument, then returns self.
-void func_08BE93EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    call(rt, ctx, 0x0896A35Cu, {value, 0u, 0u, self, self + 4u});
-    give(ctx, self);
-}
-
 // Calls 0x0896A35C on self (a0) with the second argument, self+4 and two zeros, then returns self.
 void func_08BE9428(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -292,13 +255,11 @@ void func_08BEBECC(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08BE654Cu, gt::game::st_08BE654C::func_08BE654C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE6B5Cu, gt::game::st_08BE654C::func_08BE6B5C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE7134u, gt::game::st_08BE654C::func_08BE7134, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE75C4u, gt::game::st_08BE654C::func_08BE75C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE81A0u, gt::game::st_08BE654C::func_08BE81A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE84CCu, gt::game::st_08BE654C::func_08BE84CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE8A4Cu, gt::game::st_08BE654C::func_08BE8A4C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE9218u, gt::game::st_08BE654C::func_08BE9218, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE93ECu, gt::game::st_08BE654C::func_08BE93EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE9428u, gt::game::st_08BE654C::func_08BE9428, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE95ACu, gt::game::st_08BE654C::func_08BE95AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEBECCu, gt::game::st_08BE654C::func_08BEBECC, gt::ReturnKind::Word);

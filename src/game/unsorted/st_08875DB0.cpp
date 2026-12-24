@@ -75,57 +75,6 @@ void func_0887AB44(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Object method (a0 = self): unless bit 30 of +0x24 is set, copies +0x18/+0x1C/+0x20 to +0xC/+0x10/+0x14 and, for a
-// positive count at +0xC, fills each 0x38-byte record at +0x2C with 0x0887B980 and sets the bit. With a positive
-// count and no object at +0, builds one (0x08B62344(0x64), 0x088A31B4) and calls its virtual +8 and +0x68. Without
-// an object at +4, builds one (0x08B62344(0x44), 0x088982C4, 0x08898664) and tail-calls its virtual +0x14.
-void func_0887BB3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    u32 count;
-    if (((word(rt, self + 0x24u) >> 30) & 1u) == 0u) {
-        const u32 low = word(rt, self + 0x1Cu);
-        const u32 high = word(rt, self + 0x20u);
-        count = word(rt, self + 0x18u);
-        put(rt, self + 0x10u, low);
-        put(rt, self + 0x14u, high);
-        put(rt, self + 0xCu, count);
-        if (signed_of(count) > 0) {
-            u32 slot = self + 0x2Cu;
-            for (s32 index = 0; index < signed_of(count); ++index) {
-                call(rt, ctx, 0x0887B980u, {slot, word(rt, self + 0x10u), word(rt, self + 0x14u)});
-                slot += 0x38u;
-            }
-            put(rt, self + 0x24u, word(rt, self + 0x24u) | 0x40000000u);
-            count = word(rt, self + 0xCu);
-        }
-    } else {
-        count = word(rt, self + 0xCu);
-    }
-    if (signed_of(count) > 0 && word(rt, self) == 0u) {
-        const u32 made = call(rt, ctx, 0x08B62344u, {0x64u});
-        call(rt, ctx, 0x088A31B4u, {made, word(rt, self + 0xCu)});
-        put(rt, self, made);
-        call_virtual(rt, ctx, made, 8u, {made});
-        const u32 owner = word(rt, self);
-        call_virtual(rt, ctx, owner, 0x68u, {owner, 0u, 0u});
-    }
-    const u32 pending = word(rt, self + 4u);
-    if (pending != 0u) {
-        give(ctx, pending);
-        return;
-    }
-    const u32 made = call(rt, ctx, 0x08B62344u, {0x44u});
-    call(rt, ctx, 0x088982C4u, {made});
-    const u32 owner = word(rt, self);
-    put(rt, self + 4u, made);
-    call(rt, ctx, 0x08898664u, {made, word(rt, owner + 0x54u)});
-    const u32 last = word(rt, self + 4u);
-    const u32 target = word(rt, word(rt, last) + 0x14u);
-    give(ctx, target);
-    tail_call(ctx, target, {last, 0u, 0u, 0u});
-}
-
 // Constructor of a shared pointer: a new 0x60-byte block at +0 and its control block at +4, then stores in the block
 // (+0x50) the 64-bit value 0x088854A8 gives for `value` on the owner's list. Returns the object.
 void func_0887FA54(Runtime &rt, AllegrexContext &ctx) {
@@ -184,6 +133,5 @@ void func_08882928(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08875DB0u, gt::game::st_08875DB0::func_08875DB0, gt::ReturnKind::Word);
 GT_DECOMP(0x0887AB44u, gt::game::st_08875DB0::func_0887AB44, gt::ReturnKind::Word);
-GT_DECOMP(0x0887BB3Cu, gt::game::st_08875DB0::func_0887BB3C, gt::ReturnKind::Word);
 GT_DECOMP(0x0887FA54u, gt::game::st_08875DB0::func_0887FA54, gt::ReturnKind::Word);
 GT_DECOMP(0x08882928u, gt::game::st_08875DB0::func_08882928, gt::ReturnKind::Word);

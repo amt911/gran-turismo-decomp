@@ -26,23 +26,6 @@ static float psp_div_557(float a, float b) {
 
 } // namespace
 
-// Writes the setup record's derived values: *flag = word 0x08D6950C; *a = 50 or (flag clear) 80 times a level 2..4 from
-// the +0xC record's float +0x1360; *b = 100 * byte +0x140C; *c = 1000 * byte +0x140D; returns *c.
-void func_0893C320(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = word(rt, argument(ctx, 0) + 0xCu);
-    const u32 flag = word(rt, 0x08D6950Cu);
-    put(rt, argument(ctx, 1), flag);
-    const float scaled = psp_mul(float_at(rt, record + 4960u), float_of(0x3F8CCCCDu)) / float_of(0x41B1C71Du);
-    s32 level = trunc_word(scaled) + 1;
-    if (level >= 4) level = 4;
-    if (level < 2) level = 2;
-    put(rt, argument(ctx, 2), flag != 0u ? static_cast<u32>(level) * 50u : static_cast<u32>(level) * 80u);
-    put(rt, argument(ctx, 3), u8_at(rt, record + 5132u) * 100u);
-    const u32 value = u8_at(rt, record + 5133u) * 1000u;
-    put(rt, argument(ctx, 4), value);
-    give(ctx, value);
-}
-
 // The three axes (x, y, z, three floats each) of the rotation by the angles *a, *b, *c (sin / cos from 0x08B498AC).
 void func_0893C3E4(Runtime &rt, AllegrexContext &ctx) {
     const u32 x_axis = argument(ctx, 0), y_axis = argument(ctx, 1), z_axis = argument(ctx, 2);
@@ -102,17 +85,6 @@ void func_0893C80C(Runtime &rt, AllegrexContext &ctx) {
     const u32 offset = call(rt, ctx, 0x08955300u, {self, argument(ctx, 1), index});
     const float sum = base + float_at(rt, scaled_index + offset);
     give_float(ctx, sum + float_at(rt, slot + 0x34u) * scale);
-}
-
-// Fills a 12-byte transform from 0x0893C780(self, 0): the record's +0x10, +0x18 + 0.5 and -(+0x14) (record = word(self + 8)).
-void func_0893E0A4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}});
-    const u32 record = word(rt, argument(ctx, 0) + 8u);
-    const u32 buffer = call(rt, ctx, 0x0893C780u, {argument(ctx, 0), 0u});
-    put_float(rt, buffer, float_at(rt, record + 0x10u));
-    put_float(rt, buffer + 8u, -float_at(rt, record + 0x14u));
-    put_float(rt, buffer + 4u, float_at(rt, record + 0x18u) + float_of(0x3F000000u));
 }
 
 // Resets the record at word(self + 8) + 0x778 when 0x0893ECA4(self) is non-zero, and when it still is and the class byte
@@ -200,11 +172,9 @@ void func_08941510(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0893B6EC
 } // namespace gt::game
 
-GT_DECOMP(0x0893C320u, gt::game::st_0893B6EC::func_0893C320, gt::ReturnKind::Word);
 GT_DECOMP(0x0893C3E4u, gt::game::st_0893B6EC::func_0893C3E4, gt::ReturnKind::Void);
 GT_DECOMP(0x0893C6A8u, gt::game::st_0893B6EC::func_0893C6A8, gt::ReturnKind::Float);
 GT_DECOMP(0x0893C80Cu, gt::game::st_0893B6EC::func_0893C80C, gt::ReturnKind::Float);
-GT_DECOMP(0x0893E0A4u, gt::game::st_0893B6EC::func_0893E0A4, gt::ReturnKind::Word);
 GT_DECOMP(0x0893EEC4u, gt::game::st_0893B6EC::func_0893EEC4, gt::ReturnKind::Word);
 GT_DECOMP(0x089405ACu, gt::game::st_0893B6EC::func_089405AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08941510u, gt::game::st_0893B6EC::func_08941510, gt::ReturnKind::Void);

@@ -110,31 +110,6 @@ void func_08AF5830(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Fills the result (a0): 0x08AF56D8(sp, source + 0x40, offsets + 0xC, source[+0xC]) gives four floats copied to
-// +0..+0xC; the three floats at offsets go to +0x10..+0x18 and the byte at +0x1C is cleared.
-void func_08AF5CE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 offsets = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08AF56D8u, {frame.at(0u), source + 0x40u, offsets + 0xCu, u8_at(rt, source + 0xCu)});
-    const float w = float_at(rt, frame.at(0u));
-    const float x = float_at(rt, frame.at(4u));
-    const float y = float_at(rt, frame.at(8u));
-    const float z = float_at(rt, frame.at(0xCu));
-    put_float(rt, result, w);
-    put_float(rt, result + 4u, x);
-    put_float(rt, result + 8u, y);
-    put_float(rt, result + 0xCu, z);
-    const float second = float_at(rt, offsets + 4u);
-    const float third = float_at(rt, offsets + 8u);
-    const float first = float_at(rt, offsets);
-    put_float(rt, result + 0x10u, first);
-    put_float(rt, result + 0x14u, second);
-    put_float(rt, result + 0x18u, third);
-    put8(rt, result + 0x1Cu, 0u);
-}
-
 // When object[+0x9C] is set: builds the optional whole vector (a3, default 0/0/0/1) at sp + 0xC and the optional part
 // vector (t0, default 0/0/0) at sp, then calls 0x08AF5D60(object, u16[+0x8C], whole, part, a1, a2). v0 = flag if clear.
 void func_08AF61A4(Runtime &rt, AllegrexContext &ctx) {
@@ -202,6 +177,5 @@ GT_DECOMP(0x08AF4504u, gt::game::st_08AF4294::func_08AF4504, gt::ReturnKind::Wor
 GT_DECOMP(0x08AF4580u, gt::game::st_08AF4294::func_08AF4580, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF569Cu, gt::game::st_08AF4294::func_08AF569C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF5830u, gt::game::st_08AF4294::func_08AF5830, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF5CE4u, gt::game::st_08AF4294::func_08AF5CE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF61A4u, gt::game::st_08AF4294::func_08AF61A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF639Cu, gt::game::st_08AF4294::func_08AF639C, gt::ReturnKind::Word);

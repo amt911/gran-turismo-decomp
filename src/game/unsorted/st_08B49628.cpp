@@ -49,34 +49,10 @@ void func_08B4B4A0(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, out + 0xCu, float_at(rt, input + 0xCu));
 }
 
-// Product of the two quaternions (four floats each, the scalar last) at `left` and `right`, written to `out`.
-void func_08B4B7B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 left = argument(ctx, 1);
-    const u32 right = argument(ctx, 2);
-    const float left_x = float_at(rt, left), left_y = float_at(rt, left + 4u);
-    const float left_z = float_at(rt, left + 8u), left_w = float_at(rt, left + 0xCu);
-    const float right_x = float_at(rt, right), right_y = float_at(rt, right + 4u);
-    const float right_z = float_at(rt, right + 8u), right_w = float_at(rt, right + 0xCu);
-    const float x = psp_mul(right_w, left_x) + psp_mul(left_w, right_x) - psp_mul(right_y, left_z) + psp_mul(left_y, right_z);
-    const float y = psp_mul(right_w, left_y) + psp_mul(left_w, right_y) + psp_mul(right_x, left_z) - psp_mul(left_x, right_z);
-    const float z = psp_mul(left_x, right_y) - psp_mul(right_x, left_y) + psp_mul(right_w, left_z) + psp_mul(left_w, right_z);
-    const float w = psp_mul(right_w, left_w) - psp_mul(left_x, right_x) - psp_mul(right_y, left_y) - psp_mul(left_z, right_z);
-    put_float(rt, out + 0xCu, w);
-    put_float(rt, out, x);
-    put_float(rt, out + 4u, y);
-    put_float(rt, out + 8u, z);
-}
-
 // 0x08B4B7B4(object, other, object): multiplies `object` in place by `other` on its left.
 void func_08B4B864(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     tail_call(ctx, 0x08B4B7B4u, {object, argument(ctx, 1), object});
-}
-
-// Rotates the three-float vector `input` by the quaternion's matrix into `out`.
-void func_08B4B86C(Runtime &rt, AllegrexContext &ctx) {
-    rotate_by_quaternion_864(rt, argument(ctx, 0), argument(ctx, 1), argument(ctx, 2));
 }
 
 // 0x08B4BA68(object, source, source).
@@ -196,9 +172,7 @@ void func_08B4FE74(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B49628u, gt::game::st_08B49628::func_08B49628, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4B4A0u, gt::game::st_08B49628::func_08B4B4A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B4B7B4u, gt::game::st_08B49628::func_08B4B7B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4B864u, gt::game::st_08B49628::func_08B4B864, gt::ReturnKind::Word);
-GT_DECOMP(0x08B4B86Cu, gt::game::st_08B49628::func_08B4B86C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4BAA8u, gt::game::st_08B49628::func_08B4BAA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4BAF8u, gt::game::st_08B49628::func_08B4BAF8, gt::ReturnKind::Void);
 GT_DECOMP(0x08B4D080u, gt::game::st_08B49628::func_08B4D080, gt::ReturnKind::Void);

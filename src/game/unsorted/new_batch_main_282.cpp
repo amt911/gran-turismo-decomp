@@ -457,6 +457,117 @@ struct SavedRegs {
 // per entry of 088D9F80(self): 088E8184 and 088E8CC0 on *(self+0xC0)+0x2F8*i, clears +0x2D0/+0x2D4 and stamps the index. Finally
 // 088F89AC(*(self+0x14C)) when set, 088D9BBC(self, 0, 0), and a memset of *(self+0x644) with 0x340 zeros as a tail call.
 
+// 0x08AE5878 (a0 = object, a1 = index): asks the object's +0x34 handler twice (first answer = `first`, second = `second`).
+// When `first` lies inside the object's +0x88 / +0x89 signed-byte range the pair is packed into one opcode word
+// ((index | 0xB0) << 16 | first << 8 | second) and sent through the object's +0x10 -> +0x10 -> +0x8 chain; then, and also for a
+// `first` below +0x88, `first` selects a 0..0x7F action (table 0x08C916EC) that writes one of the object's input bit fields or
+// forwards the request to 08AE85E8 / 08AE3678 / 08AE3708. Returns 1, or 0 when 08AE3708 reports no change.
+void func_08AE5878(Runtime &rt, AllegrexContext &ctx) {
+    const u32 index = ctx.gpr[5];
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x60u);
+    SavedRegs saved(ctx);
+    ctx.gpr[19] = index;
+    ctx.gpr[16] = self;
+
+    const u32 first = call_pointer(rt, ctx, word(rt, self + 0x34u), {self});
+    ctx.gpr[17] = first;
+    const u32 second = call_pointer(rt, ctx, word(rt, self + 0x34u), {self});
+    ctx.gpr[18] = second;
+
+    if (signed_of(first) >= signed_byte(rt, self + 0x88u)) {
+        if (!(signed_byte(rt, self + 0x89u) < signed_of(first))) {
+            const u32 holder = word(rt, self + 0x10u);
+            const u32 node = word(rt, holder + 0x10u);
+            const u32 packed = ((index | 0xB0u) << 16) | (first << 8) | second;
+            call_set(rt, ctx, 0x08AE0CD8u, {word(rt, node + 0x8u), packed});
+        }
+    }
+
+    ctx.gpr[3] = 1u;
+    if (!(first < 0x80u)) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+
+    const u32 id = static_cast<u32>(signed_half(rt, self + 0x1Au));
+    const u32 input = self + index + 0x5Cu;
+    // 08AE85E8(id, &block): three or four words of the block, the fourth left untouched when `with_second` is false.
+    const auto send = [&](u32 code, u32 extra, bool with_second) {
+        put(rt, frame.at(0x0u), code);
+        put(rt, frame.at(0x4u), index);
+        put(rt, frame.at(0x8u), extra);
+        if (with_second) put(rt, frame.at(0xCu), second);
+        call_set(rt, ctx, 0x08AE85E8u, {id, frame.at(0x0u)});
+        ctx.gpr[3] = 1u;
+    };
+    const u32 bit = 1u << (index & 31u);
+
+    switch (first) {
+    case 0:
+        send(0xDu, 0u, true);
+        break;
+    case 6:
+        put8(rt, input, second);
+        break;
+    case 7:
+        send(0xDu, 2u, true);
+        break;
+    case 10:
+        send(0xDu, 4u, true);
+        break;
+    case 11:
+        send(0xDu, 3u, true);
+        break;
+    case 64: {
+        const u32 flags = rt.memory().load16(self + 0x58u);
+        if (signed_of(second) < 0x40) {
+            if (((flags >> (index & 31u)) & 1u) != 0u) send(7u, 0u, false);
+            put16(rt, self + 0x58u, flags & ~bit);
+        } else {
+            put16(rt, self + 0x58u, flags | bit);
+        }
+        break;
+    }
+    case 96:
+        put8(rt, input, rt.memory().load8(input) + 1u);
+        break;
+    case 97:
+        put8(rt, input, rt.memory().load8(input) - 1u);
+        break;
+    case 99:
+        if (second == 0x16u) {
+            const u32 holder = word(rt, self + 0x10u);
+            const u32 node = word(rt, holder + 0x10u);
+            call_set(rt, ctx, 0x08AE0CD8u, {word(rt, node + 0x8u), rt.memory().load8(input)});
+        } else if (signed_of(second) < 0x17) {
+            if (second == 0x14u) call_set(rt, ctx, 0x08AE3678u, {self, rt.memory().load8(input)});
+        } else if (second == 0x1Eu) {
+            const u32 changed = call_set(rt, ctx, 0x08AE3708u, {self});
+            ctx.gpr[3] = changed == 0u ? 0u : 1u;
+        }
+        break;
+    case 120:
+        send(0xAu, 0u, false);
+        break;
+    case 121:
+        send(0xEu, 0u, false);
+        break;
+    case 123:
+        send(7u, 0u, false);
+        break;
+    case 126:
+        put16(rt, self + 0x56u, rt.memory().load16(self + 0x56u) | bit);
+        break;
+    case 127:
+        put16(rt, self + 0x56u, rt.memory().load16(self + 0x56u) & ~bit);
+        break;
+    default:
+        break;
+    }
+    ctx.gpr[2] = ctx.gpr[3];
+}
+
 // 0x08B30284 (a0 = object, a1 = a 0x48-byte configuration block): under the object's +0x8FC lock, brings the object's stream
 // up to date and loads one 0x44-described resource. The two byte counters at +0x4 / +0xC gate an early return; the type at
 // config+0 selects one of three per-type tables (1 -> 0x08B315F4, 2 -> 0x08B30DA0, 0 -> 0x08B30F78), 08C7AEA8 opens it with
@@ -468,6 +579,7 @@ struct SavedRegs {
 } // namespace gt::game
 
 #define MAIN225(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_225::name, gt::ReturnKind::kind)
+MAIN225(0x08AE5878u, func_08AE5878, Word);
 
 // ---- from main-session batch 226 (draft 897d049be6278361298b6a1e89aec351b92940d4) ----
 // New batch main-226 (draft, unverified): eight functions the recompiler emitted that nothing in src/ defines yet.

@@ -173,22 +173,6 @@ void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
     release_block(rt, ctx, word(rt, frame.at(4u)));
 }
 
-// (holder, vector): calls 0x08AF2724(*holder) for a vector and returns their dot product in f0 (0 when the result is null).
-void func_08AF2758(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 vector = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 other = call(rt, ctx, 0x08AF2724u, {word(rt, holder)});
-    float dot = 0.0f;
-    if (other != 0u) {
-        const float product0 = psp_mul(float_at(rt, vector), float_at(rt, other));
-        const float product1 = psp_mul(float_at(rt, vector + 4u), float_at(rt, other + 4u));
-        dot = product0 + product1;
-        dot = dot + psp_mul(float_at(rt, vector + 8u), float_at(rt, other + 8u));
-    }
-    give_float(ctx, dot);
-}
-
 } // namespace st_08AEED10
 } // namespace gt::game
 
@@ -199,4 +183,3 @@ GT_DECOMP(0x08AEF1D0u, gt::game::st_08AEED10::func_08AEF1D0, gt::ReturnKind::Wor
 GT_DECOMP(0x08AEF874u, gt::game::st_08AEED10::func_08AEF874, gt::ReturnKind::Void);
 GT_DECOMP(0x08AF1124u, gt::game::st_08AEED10::func_08AF1124, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF1B78u, gt::game::st_08AEED10::func_08AF1B78, gt::ReturnKind::Void);
-GT_DECOMP(0x08AF2758u, gt::game::st_08AEED10::func_08AF2758, gt::ReturnKind::Float);

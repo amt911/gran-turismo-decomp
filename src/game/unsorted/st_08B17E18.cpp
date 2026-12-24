@@ -205,32 +205,6 @@ void func_08B1B420(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, (year & 0xFFFFu) | ((packed & 0xFFFFu) << 16));
 }
 
-// Compares the two lists `first` (a0) and `second` (a1): 0x08B1F4E8/0x08B1F6D8 prepare the second, then the loop walks
-// both through 0x08B1F67C and 0x08B1F4F4, and 0x08B1F5DC reports; returns the last 0x08B1F5DC result.
-void func_08B1F1C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 size = call(rt, ctx, 0x08B1F4E8u, {second});
-    call(rt, ctx, 0x08B1F6D8u, {second, 0u, size});
-    for (;;) {
-        const u32 p = call(rt, ctx, 0x08B1F67Cu, {first, frame.at(0u)});
-        const u32 q = call(rt, ctx, 0x08B1F67Cu, {p, frame.at(4u)});
-        const u32 slot = word(rt, frame.at(0u));
-        if ((call(rt, ctx, 0x08B1F4F4u, {first, p, slot}) & 0xFFu) == 0u) continue;
-        if (q != 0u) {
-            call(rt, ctx, 0x08B1F5DCu, {first, p, q, slot, slot + 1u});
-            continue;
-        }
-        const u32 slot4 = word(rt, frame.at(4u));
-        const u32 done = call(rt, ctx, 0x08B1F5DCu, {p, 0u, second, slot4, slot4 + 1u});
-        if ((done & 0xFFu) == 0u) continue;
-        const u32 last_slot = word(rt, frame.at(0u));
-        call(rt, ctx, 0x08B1F5DCu, {first, p, second, last_slot, last_slot + 1u});
-        break;
-    }
-}
-
 } // namespace st_08B17E18
 } // namespace gt::game
 
@@ -239,4 +213,3 @@ GT_DECOMP(0x08B17E84u, gt::game::st_08B17E18::func_08B17E84, gt::ReturnKind::Voi
 GT_DECOMP(0x08B18534u, gt::game::st_08B17E18::func_08B18534, gt::ReturnKind::Word);
 GT_DECOMP(0x08B19030u, gt::game::st_08B17E18::func_08B19030, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1B420u, gt::game::st_08B17E18::func_08B1B420, gt::ReturnKind::Word);
-GT_DECOMP(0x08B1F1C4u, gt::game::st_08B17E18::func_08B1F1C4, gt::ReturnKind::Word);

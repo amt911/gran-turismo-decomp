@@ -268,24 +268,6 @@ void func_088972BC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, source + 0xC0u);
 }
 
-// Destructor: stores vtable 0x08CC20A8, releases the objects at +0x38 and +0x30 through their slot +4 and clears both slots,
-// calls 0x088F897C(self) and tail-calls 0x08B64654(self).
-void func_0889844C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CC20A8u);
-        const u32 first = word(rt, self + 0x38u);
-        if (first != 0u) call_virtual(rt, ctx, first, 4u, {first});
-        put(rt, self + 0x38u, 0u);
-        const u32 second = word(rt, self + 0x30u);
-        if (second != 0u) call_virtual(rt, ctx, second, 4u, {second});
-        call(rt, ctx, 0x088F897Cu, {self});
-        put(rt, self + 0x30u, 0u);
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // Returns 0 unless self+0x40 (object) and self+0x34 are set; else tail-calls object's virtual +0x34 with (object,
 // 0x0894D934(self+0x34), 0x0894CF58(self+0x34, a1)) and f12 passed on.
 void func_0889868C(Runtime &rt, AllegrexContext &ctx) {
@@ -323,5 +305,4 @@ GT_DECOMP(0x08896454u, gt::game::st_08893DD0::func_08896454, gt::ReturnKind::Voi
 GT_DECOMP(0x08896970u, gt::game::st_08893DD0::func_08896970, gt::ReturnKind::Word);
 GT_DECOMP(0x08896CD8u, gt::game::st_08893DD0::func_08896CD8, gt::ReturnKind::Word);
 GT_DECOMP(0x088972BCu, gt::game::st_08893DD0::func_088972BC, gt::ReturnKind::Word);
-GT_DECOMP(0x0889844Cu, gt::game::st_08893DD0::func_0889844C, gt::ReturnKind::Word);
 GT_DECOMP(0x0889868Cu, gt::game::st_08893DD0::func_0889868C, gt::ReturnKind::Word);

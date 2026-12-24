@@ -20,35 +20,6 @@ void func_088824B8(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, object + 0x16F8u, float_of(word(rt, frame.at(0x10u))));
 }
 
-// func_08884EF8(self): clears the halfword count at self+0x7A, then for each non-null word of the array at 0x08C89A10 asks
-// word(self+0x48) virtual slot 0x30 for an s32 and, when non-negative, stores it as a halfword in the array self+0x7C and increments the count.
-void func_08884EF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    u32 owner = word(rt, self + 0x48u);
-    put16(rt, self + 0x7Au, 0u);
-    if (owner == 0u) return;
-    u32 value = word(rt, 0x08C89A10u);
-    put(rt, frame.at(4u), word(rt, 0x08C89A14u));
-    put(rt, frame.at(0u), value);
-    if (value != 0u) {
-        u32 cursor = frame.at(4u);
-        do {
-            owner = word(rt, self + 0x48u);
-            const s32 result = signed_of(call_virtual(rt, ctx, owner, 0x30u, {owner, value}));
-            if (result >= 0) {
-                const u32 count = u16_at(rt, self + 0x7Au);
-                const u32 slot = self + (static_cast<u32>(static_cast<s32>(static_cast<s16>(count))) * 2u) + 0x7Cu;
-                put16(rt, slot, static_cast<u32>(result));
-                put16(rt, self + 0x7Au, count + 1u);
-            }
-            value = word(rt, cursor);
-            cursor += 4u;
-        } while (value != 0u);
-        give(ctx, value);
-    }
-}
-
 // func_08884FE4(self): stores 1.0f at self+0x170 and returns it in f0.
 void func_08884FE4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -122,7 +93,6 @@ void func_0888B29C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088824B8u, gt::game::st_088824B8::func_088824B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08884EF8u, gt::game::st_088824B8::func_08884EF8, gt::ReturnKind::Word);
 GT_DECOMP(0x08884FE4u, gt::game::st_088824B8::func_08884FE4, gt::ReturnKind::Word);
 GT_DECOMP(0x088854A8u, gt::game::st_088824B8::func_088854A8, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08886E88u, gt::game::st_088824B8::func_08886E88, gt::ReturnKind::Float);

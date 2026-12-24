@@ -114,46 +114,6 @@ void func_0885F66C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target, {found, extra});
 }
 
-// For two 0x30-byte records from a2: applies the count from 0x088D698C, and for a used record sets it up (bytes t1, sign of
-// t0) and passes it to 0x0885DF24 with a3 and a flag (t2 or from the table). Tail-calls 0x088F8A84(a0->[0x5B4], a1, t0 >= 0).
-void func_0885F938(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    u32 record = argument(ctx, 2);
-    const u32 value = argument(ctx, 3);
-    const s32 count_input = static_cast<s32>(argument(ctx, 4));
-    const u32 first_flag = argument(ctx, 5) & 0xFFu;
-    const u32 second_flag = argument(ctx, 6) & 0xFFu;
-    const s32 negative = count_input < 0 ? 1 : 0;
-    const u32 count = negative != 0 ? 0u : static_cast<u32>(count_input);
-    u32 final_count = 0u;
-    {
-        GuestFrame frame(ctx, 0x40u);
-        put(rt, frame.at(4u), value);
-        put(rt, frame.at(0u), count);
-        u32 entry = self + index * 0x50u + 0x4120u;
-        for (u32 i = 0u; i != 2u; ++i) {
-            const u32 found = call(rt, ctx, 0x088D698Cu, {word(rt, self + 0x5ACu)});
-            if (static_cast<s32>(found) > 0) call(rt, ctx, 0x08897130u, {record, found});
-            if (call(rt, ctx, 0x088977D4u, {record}) != 0xFFFFFFFFu) {
-                call(rt, ctx, 0x0889715Cu, {record, first_flag});
-                call(rt, ctx, 0x088975B4u, {record, static_cast<u32>(negative)});
-                if (call(rt, ctx, 0x088D4D9Cu, {word(rt, self + 0x5ACu) + 4u}) == 1u) {
-                    if (index == 2u) call(rt, ctx, 0x088975B4u, {record, 1u});
-                }
-                const s32 selection = s8_at(rt, entry + 4u);
-                u32 flag = second_flag;
-                if (selection != -1) flag = u8_at(rt, self + static_cast<u32>(selection) * 0x50u + 0x4138u);
-                call(rt, ctx, 0x0885DF24u, {self, index, word(rt, frame.at(4u)), record, i, flag});
-            }
-            ++entry;
-            record += 0x30u;
-        }
-        final_count = word(rt, frame.at(0u));
-    }
-    tail_call(ctx, 0x088F8A84u, {word(rt, self + 0x5B4u), index, final_count});
-}
-
 // Rebuilds the request/part records for entry `index` of engine a0 from `source` (a2) under `mode` (a3): fills the
 // request with 0x08866510, merges the source, copies or resolves the entry, rebuilds/registers it, stores the entry
 // through 0x088A26E0 and reports to the 0x0888A9B8 informer when allowed. Returns the stored value (0 if none).
@@ -259,5 +219,4 @@ void func_08860C80(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x0884100Cu, gt::game::st_0884100C::func_0884100C, gt::ReturnKind::Word);
 GT_DECOMP(0x0885C250u, gt::game::st_0884100C::func_0885C250, gt::ReturnKind::Word);
 GT_DECOMP(0x0885F66Cu, gt::game::st_0884100C::func_0885F66C, gt::ReturnKind::Word);
-GT_DECOMP(0x0885F938u, gt::game::st_0884100C::func_0885F938, gt::ReturnKind::Word);
 GT_DECOMP(0x08860C80u, gt::game::st_0884100C::func_08860C80, gt::ReturnKind::Word);

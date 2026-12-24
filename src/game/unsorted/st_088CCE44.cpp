@@ -151,23 +151,6 @@ void func_088CF7DC(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, object + 0xDCu, static_cast<float>(count) / divisor);
 }
 
-// If word[+0xC0] < word[+0x64] (signed) leaves v0 = 1, else calls 0x088CF978 then 0x088CF2CC(self, word[+0xB4], its
-// result), stores that at +0xB4 and adds the float +0xD4 into +0xD0; always clears +0xD4 and +0xB8.
-void func_088CF9C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    if (s32_at(rt, object + 0xC0u) < s32_at(rt, object + 0x64u)) {
-        give(ctx, 1u);
-    } else {
-        call(rt, ctx, 0x088CF978u);
-        const u32 result = call(rt, ctx, 0x088CF2CCu, {object, word(rt, object + 0xB4u), given(ctx)});
-        put(rt, object + 0xB4u, result);
-        put_float(rt, object + 0xD0u, float_at(rt, object + 0xD0u) + float_at(rt, object + 0xD4u));
-    }
-    put(rt, object + 0xD4u, 0u);
-    put(rt, object + 0xB8u, 0u);
-}
-
 // Looks up an entry through 0x088DA788(word[self], word[self + 0x10]); when its +0x14 and +0x18 words match and entry[0]
 // is not below entry[+0xC], asks the handle of word[+0xC] for a distance and returns 1 when it is positive, else 0.
 void func_088CFCD4(Runtime &rt, AllegrexContext &ctx) {
@@ -247,7 +230,6 @@ GT_DECOMP(0x088CEDC4u, gt::game::st_088CCE44::func_088CEDC4, gt::ReturnKind::Wor
 GT_DECOMP(0x088CEF14u, gt::game::st_088CCE44::func_088CEF14, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF328u, gt::game::st_088CCE44::func_088CF328, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF7DCu, gt::game::st_088CCE44::func_088CF7DC, gt::ReturnKind::Word);
-GT_DECOMP(0x088CF9C4u, gt::game::st_088CCE44::func_088CF9C4, gt::ReturnKind::Word);
 GT_DECOMP(0x088CFCD4u, gt::game::st_088CCE44::func_088CFCD4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D0674u, gt::game::st_088CCE44::func_088D0674, gt::ReturnKind::Word);
 GT_DECOMP(0x088D06ACu, gt::game::st_088CCE44::func_088D06AC, gt::ReturnKind::Word);

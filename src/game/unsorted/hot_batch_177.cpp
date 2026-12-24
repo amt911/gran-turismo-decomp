@@ -243,6 +243,8 @@ void func_088F7528(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, self + 0xFCu, stored);
     ctx.gpr[2] = stored;
 }
+void func_0890010C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[1] = 0x3F800000u; ctx.fpr[1] = 1.0f; ctx.fpr[15] = ctx.fpr[1] - ctx.fpr[15]; ctx.fpr[12] = ctx.fpr[1] - ctx.fpr[12]; ctx.fpr[13] = ctx.fpr[1] - ctx.fpr[13]; ctx.fpr[12] = psp_mul(ctx.fpr[12], ctx.fpr[15]); ctx.fpr[0] = ctx.fpr[1] - ctx.fpr[13]; ctx.fpr[1] = ctx.fpr[1] - ctx.fpr[12]; ctx.fpr[13] = psp_mul(ctx.fpr[13], ctx.fpr[1]); ctx.fpr[13] = psp_mul(ctx.fpr[13], ctx.fpr[14]); ctx.fpr[0] = ctx.fpr[13] + ctx.fpr[0]; }
+
 void func_08909B30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = word(rt, G[5]); call_here(rt, ctx, 0x08AF26F0u); G[5] = G[2]; G[4] = G[16]; } G[16] = s0; jump(ctx, 0x08909AF0u); }
 // 0x08911214: initialises the node at a0 (kind 7, float 1.0 at +0xC, three zeroed words at +0x10); v0 = 7.
 void func_08911214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -619,6 +621,7 @@ HOT177(0x088C95D0u, func_088C95D0, Word);
 HOT177(0x088C9600u, func_088C9600, Word);
 HOT177(0x088F7528u, func_088F7528, Word);
 // HOT177(0x08909B30u, func_08909B30, Word);  // no comparable synthetic case yet
+HOT177(0x0890010Cu, func_0890010C, Float);
 HOT177(0x08911214u, func_08911214, Word);
 HOT177(0x089116A0u, func_089116A0, Word);
 // HOT177(0x08918340u, func_08918340, Word);  // no comparable synthetic case yet

@@ -8,80 +8,6 @@ namespace st_08B73D9C {
 
 using namespace gt::game::structured;
 
-// Copies each non-null field of the holder's block table into the scene's (306 entries, sizes in the byte table 0x08D72BB4).
-// a0 = scene, a1 = holder. Returns 0 if the scene's +0x74 is set, else **holder+0x74 - scene+0x4CC + holder+0x4E4.
-void func_08B73D9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 scene = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sizes = 0x08D72BB4u;
-    const u32 sizes_end = 0x08D72CE6u;
-    if (word(rt, holder + 0x74u) == 0u) {
-        const u32 kind = u8_at(rt, sizes + 0x1Du);
-        const u32 value = word(rt, holder + 0x4CCu);
-        if (kind != 4u) {
-            give(ctx, 4u);
-            call(rt, ctx, 0x08B77B04u, {value});
-            return;
-        }
-        put(rt, frame.at(0u), value);
-        put(rt, holder + 0x74u, frame.at(0u));
-    }
-    u32 target = scene;
-    u32 source = holder;
-    for (u32 size = sizes; size != sizes_end; ++size) {
-        const u32 from = word(rt, source);
-        const u32 to = word(rt, target);
-        if (from != 0u && to != 0u && to != from) call(rt, ctx, guest::memcpy, {to, from, u8_at(rt, size)});
-        target += 4u;
-        source += 4u;
-    }
-    if (word(rt, scene + 0x74u) != 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 kind = u8_at(rt, sizes + 0x1Du);
-    const u32 field = word(rt, holder + 0x74u);
-    if (kind != 4u) {
-        give(ctx, 4u);
-        call(rt, ctx, 0x08B77B04u, {field});
-        return;
-    }
-    const u32 offset = word(rt, field) - word(rt, scene + 0x4CCu);
-    give(ctx, offset + word(rt, holder + 0x4E4u));
-}
-
-// Runs rounds of 0x08B7394C / 0x08B75204 on the target (a1) until the round's mode or the optional callback ends it.
-// a0 = source. Returns 2 on failure or a callback answer other than 7 or 8.
-void func_08B7564C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 0);
-    const u32 target = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x9F0u);
-    for (;;) {
-        const u32 failed = call(rt, ctx, 0x08B7394Cu, {target, frame.at(0u)});
-        const u32 current = word(rt, target + 0x4D0u);
-        const u32 mode = current != word(rt, source + 0x10u) ? 0u : 4u;
-        if (failed != 0u) {
-            give(ctx, 2u);
-            return;
-        }
-        const u32 callback = word(rt, frame.at(0x9B0u));
-        give(ctx, callback);
-        if (callback != 0u) {
-            const u32 answer = call_pointer(rt, ctx, callback,
-                                            {1u, mode | 2u, word(rt, source), word(rt, source + 4u), source, target});
-            if (answer == 7u) return;
-            give(ctx, 2u);
-            if (answer != 8u) return;
-        }
-        if (mode != 0u) {
-            call(rt, ctx, 0x08B77B04u, {target});
-            return;
-        }
-        call(rt, ctx, 0x08B75204u, {target, frame.at(0u)});
-    }
-}
-
 // Reads a format string (a0): needs 'z' at +9, skips the header, then walks the operators after the 'z'.
 // 'P' follows a reference, 'L' skips a byte, 'R' returns the byte at the position; anything else returns 0.
 void func_08B75F68(Runtime &rt, AllegrexContext &ctx) {
@@ -436,8 +362,6 @@ void func_08B7A13C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B73D9C
 } // namespace gt::game
 
-GT_DECOMP(0x08B73D9Cu, gt::game::st_08B73D9C::func_08B73D9C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B7564Cu, gt::game::st_08B73D9C::func_08B7564C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B75F68u, gt::game::st_08B73D9C::func_08B75F68, gt::ReturnKind::Word);
 GT_DECOMP(0x08B76940u, gt::game::st_08B73D9C::func_08B76940, gt::ReturnKind::Word);
 GT_DECOMP(0x08B77A54u, gt::game::st_08B73D9C::func_08B77A54, gt::ReturnKind::Word);

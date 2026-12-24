@@ -830,11 +830,95 @@ void func_08B2A0EC(Runtime &rt, AllegrexContext &ctx) {
 // 64-bit modulo of 0x08B6FBA4, and a positive count that lands inside the range moves it by that many range lengths.
 constexpr u32 kModulo64 = 0x08B6FBA4u;
 
+void func_08ADCF48(Runtime &rt, AllegrexContext &ctx) {
+    const u32 record = ctx.gpr[4];
+    const u32 value_lo = ctx.gpr[6];
+    const u32 value_hi = ctx.gpr[7];
+    const u32 flags = ctx.gpr[8];
+    const u32 ceiling = word(rt, record + 0x20u);
+    u32 base = word(rt, record + 0x24u);  // the asm's load order: +0x20, +0x24, then +0x28 in the branch's delay slot
+    u32 limit = word(rt, record + 0x28u);
+    SavedCalleeSaved saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    if ((flags & 0x10u) != 0u) {
+        base = 0u;
+        limit = ceiling;
+    }
+    if ((flags & 0x20u) != 0u) {
+        base = 0xFFFFFFFFu;
+        limit = 0xFFFFFFFFu;
+    }
+    const s32 ceiling_high = static_cast<s32>(ceiling) >> 31;
+    const s32 value_high = static_cast<s32>(value_hi);
+    // The ceiling clamp (the shared tail of both range shapes): the accumulator, or the ceiling word when it is above it.
+    const auto capped = [&]() -> u32 {
+        if (value_high > ceiling_high) return ceiling;
+        if (value_high < ceiling_high) return value_lo;
+        return ceiling < value_lo ? ceiling : value_lo;
+    };
+    if (static_cast<s32>(~(limit | base)) >= 0) {  // either bound has bit 31 set: not a forward interval
+        ctx.gpr[2] = capped();
+        return;
+    }
+    if (!(static_cast<s32>(base) < static_cast<s32>(limit))) {
+        ctx.gpr[2] = capped();
+        return;
+    }
+    const s32 limit_high = static_cast<s32>(limit) >> 31;
+    const u32 length = limit - base;
+    if (value_high < limit_high) {
+        ctx.gpr[2] = value_lo;
+        return;
+    }
+    if (value_high == limit_high && value_lo < limit) {
+        ctx.gpr[2] = value_lo;
+        return;
+    }
+    const s32 base_high = static_cast<s32>(base) >> 31;
+    // The step count's modulo path: base + ((value - base) % length), the 64-bit signed remainder of 0x08B6FBA4.
+    const auto rebased = [&]() -> u32 {
+        const u32 difference_lo = value_lo - base;
+        const u32 borrow = value_lo < base ? 1u : 0u;
+        const u32 difference_hi = value_hi - static_cast<u32>(base_high) - borrow;
+        const u32 remainder = call(rt, ctx, kModulo64,
+                                   {difference_lo, difference_hi, length, static_cast<u32>(static_cast<s32>(length) >> 31)});
+        return base + remainder;
+    };
+    // The wrapped path: limit + low(value_lo - length * steps).
+    const auto unrolled = [&](s32 steps) -> u32 {
+        const s64 product = static_cast<s64>(static_cast<s32>(length)) * steps;
+        return limit + (value_lo - static_cast<u32>(product));
+    };
+    const s32 steps = static_cast<std::int8_t>(rt.memory().load8(record + 0xAu));
+    if (steps == 0) {
+        ctx.gpr[2] = rebased();
+        return;
+    }
+    if (steps < 0) {
+        ctx.gpr[2] = unrolled(steps + 1);
+        return;
+    }
+    const s64 product = static_cast<s64>(static_cast<s32>(length)) * steps;
+    const u32 sum_lo = limit + static_cast<u32>(product);
+    const u32 carry = sum_lo < static_cast<u32>(product) ? 1u : 0u;
+    const u32 sum_hi = static_cast<u32>(limit_high) + static_cast<u32>(static_cast<u64>(product) >> 32u) + carry;
+    if (value_high < static_cast<s32>(sum_hi)) {
+        ctx.gpr[2] = rebased();
+        return;
+    }
+    if (value_high != static_cast<s32>(sum_hi) || value_lo >= sum_lo) {
+        ctx.gpr[2] = unrolled(steps + 1);
+        return;
+    }
+    ctx.gpr[2] = rebased();
+}
+
 } // namespace
 } // namespace new_batch_main_443
 } // namespace gt::game
 
 #define NEW443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_443::name, gt::ReturnKind::kind)
+NEW443(0x08ADCF48u, func_08ADCF48, Word);
 NEW443(0x08B2A0ECu, func_08B2A0EC, Word);
 
 // ---- from main-session batch 444 (draft e497f4c2bd35f02220287fbf3cb1b965220ef271) ----
@@ -1172,6 +1256,58 @@ private:
 // loads this's word +0x10 into v0 before it tests it, so a zero there returns 0, not the previous call's answer.
 
 // --- 0x08891F04 -----------------------------------------------------------------------------------------------------
+// a0 = this. Nothing when its word 0 is clear (v0 = 0); otherwise 0x088F8BAC(word +0x94, 0, 0) and
+// 0x0888F53C(this + 8, word 0, word +4) answer a count, 0x0888FBF8(this + 8, words +0x8C..+0x9C, count, -1 when the byte
+// +0x10 is clear else 0) runs, a buffer of ((count * 4) + 0x1E) with its low four bits cleared is taken from the stack
+// (below the fixed frame, sp only restored by `sp = fp` at the end) and filled by 0x088F8BAC(word +0x94, buffer, count);
+// for every entry, 0x08890C5C(this + 8, index) and 0x08890B20(this + 8, index) answer two objects that
+// 0x08896040(entry, first answer, second answer) gets. Then the object at word +0x94 gets its virtual +0x1C, this's byte
+// +0xA0 becomes 1 and 0x088910B8(this + 0x14) runs. v0 = 1 (0 when there was nothing to do).
+//
+// Gate detail of the earlier draft: `s0: original 0x08D691D8, decompiled 0x08D691D9`. In the loop the first answer goes
+// to s0 in the *second* call's delay slot (`addu s0, v0` at 0x08892008) and is the third argument, while a2 is the
+// second answer: 0x08896040(entry, first answer, second answer). The draft passed the second answer twice.
+void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    ctx.gpr[30] = ctx.gpr[29];  // fp = sp
+    ctx.gpr[18] = self;
+    u32 result = 0u;            // v1, the answer
+    if (word(rt, self) != 0u) {
+        call_set(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), 0u, 0u});
+        const u32 count = call_set(rt, ctx, 0x0888F53Cu, {self + 8u, word(rt, self), word(rt, self + 4u)});
+        ctx.gpr[22] = count;
+        ctx.gpr[21] = self + 8u;
+        const u32 last = byte_at(rt, self + 0x10u) != 0u ? 0u : 0xFFFFFFFFu;
+        call_set(rt, ctx, 0x0888FBF8u, {self + 8u, word(rt, self + 0x8Cu), word(rt, self + 0x90u), word(rt, self + 0x94u),
+                                    word(rt, self + 0x98u), word(rt, self + 0x9Cu), count, last});
+        const u32 size = ((count << 2) + 0x1Eu) & ~15u;
+        // The original lowers sp by `size` here and restores it with `sp = fp` at the very end.
+        GuestFrame array(ctx, size);
+        const u32 base = array.at(0u);
+        call_set(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), base, count});
+        if (static_cast<s32>(count) > 0) {
+            u32 element = base;  // s3
+            for (u32 index = 0u; index != count; ++index) {
+                const u32 entry = word(rt, element);  // s1
+                ctx.gpr[19] = element;
+                const u32 first = call_set(rt, ctx, 0x08890C5Cu, {self + 8u, index});  // s0, in the next call's delay
+                ctx.gpr[16] = first;
+                const u32 second = call_set(rt, ctx, 0x08890B20u, {self + 8u, index});
+                call_set(rt, ctx, 0x08896040u, {entry, first, second});
+                element += 4u;
+            }
+        }
+        const u32 listener = word(rt, self + 0x94u);
+        call_virtual(rt, ctx, listener, 0x1Cu, {listener});
+        put_byte(rt, self + 0xA0u, 1u);
+        call_set(rt, ctx, 0x088910B8u, {self + 0x14u});
+        result = 1u;
+    }
+    ctx.gpr[2] = result;
+}
+
 // --- 0x08AF5164 -----------------------------------------------------------------------------------------------------
 // a0 = this, a1 = a flag kept as a byte. With this's byte +0x426 set and the flag clear, the views at this + 0x1A8 and
 // this + 0x27C get their virtual +0x14 (v0 = the vtable word first for the first one, the slot in v1). With the byte
@@ -1339,6 +1475,7 @@ void update_through_vtable(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 argu
 } // namespace gt::game
 
 #define MAIN445(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_445::name, gt::ReturnKind::kind)
+MAIN445(0x08891F04u, func_08891F04, Word);
 // 0x08A9C340 stays unregistered: the routes reach this one-time setup and registering it un-verifies ~390 callees
 // (docs/FINDINGS.md, "Registering a one-shot boot function can silently un-verify what it calls"; hot_batch_310 holds an
 // older unregistered register-level version of the same address that this body replaces). Gate it with GT_DECOMP_ONLY.

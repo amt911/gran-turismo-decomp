@@ -8,27 +8,6 @@ namespace st_088D57A0 {
 
 using namespace gt::game::structured;
 
-// (holder, source): copies 0x60 bytes from source to *holder, re-reads *holder and copies 0x20 bytes from source + 0x60 and the
-// two bytes at source + 0x80; 0x088EF51C(*holder + 0x82) runs and 0x088D4800() answers the length; v0 = source + length.
-void func_088D57A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    u32 destination = word(rt, holder);
-    for (u32 offset = 0u; offset < 0x60u; offset += 4u) {
-        put(rt, destination + offset, word(rt, source + offset));
-    }
-    destination = word(rt, holder);
-    for (u32 offset = 0u; offset < 0x20u; offset += 4u) {
-        put(rt, destination + 0x60u + offset, word(rt, source + 0x60u + offset));
-    }
-    put8(rt, destination + 0x80u, u8_at(rt, source + 0x80u));
-    put8(rt, destination + 0x81u, u8_at(rt, source + 0x81u));
-    call(rt, ctx, 0x088EF51Cu, {word(rt, holder) + 0x82u});
-    const u32 length = call(rt, ctx, 0x088D4800u);
-    give(ctx, source + length);
-}
-
 // (holder, first, second): 0x089312DC(bswap(word(*holder + 0x2C)), bswap(word(*holder + 0x28))) runs and its answer is the fourth
 // argument of the tail call 0x08B3767C(first, second, 0x08CA0AAC, answer).
 void func_088D5FDC(Runtime &rt, AllegrexContext &ctx) {
@@ -239,7 +218,6 @@ void func_088D9BBC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088D57A0
 } // namespace gt::game
 
-GT_DECOMP(0x088D57A0u, gt::game::st_088D57A0::func_088D57A0, gt::ReturnKind::Word);
 GT_DECOMP(0x088D5FDCu, gt::game::st_088D57A0::func_088D5FDC, gt::ReturnKind::Word);
 GT_DECOMP(0x088D6048u, gt::game::st_088D57A0::func_088D6048, gt::ReturnKind::Word);
 GT_DECOMP(0x088D60B4u, gt::game::st_088D57A0::func_088D60B4, gt::ReturnKind::Word);

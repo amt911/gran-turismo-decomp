@@ -37,43 +37,6 @@ void func_089A8D3C(Runtime &rt, AllegrexContext &ctx) {
     call_virtual(rt, ctx, target, 0xCu, {target, object, aux});
 }
 
-// Updates the two floats of `object` (a0) at +0xE4 / +0xE8 from a 4-float record at +0xA0 (or the result of 0x089A3130(a1),
-// or filled ext_y 0x08969B98 when non-zero), moved halfway to the previous record; passes the new pair through 0x089A8A78 under
-// the lock at 0x08CF4A2C.
-void func_089AAB80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 aux = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x089AA48Cu, {object});
-    if (aux != 0u) call(rt, ctx, 0x089A3130u, {aux});
-    const u32 result = given(ctx);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    const u32 record = object + 0xA0u;
-    if (result != 0u) {
-        call(rt, ctx, 0x08969B98u, {result, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu)});
-    } else if (frame.at(0x10u) != record) {
-        put_float(rt, frame.at(0x1Cu), float_at(rt, record + 0xCu));
-        put_float(rt, frame.at(0x10u), float_at(rt, record));
-        put_float(rt, frame.at(0x14u), float_at(rt, record + 4u));
-        put_float(rt, frame.at(0x18u), float_at(rt, record + 8u));
-    }
-    const float half = float_of(0x3F000000u);
-    const float y_new = float_at(rt, frame.at(0x14u)) + float_at(rt, frame.at(0x1Cu)) * half;
-    const float x_new = float_at(rt, frame.at(0x10u)) + float_at(rt, frame.at(0x18u)) * half;
-    put_float(rt, frame.at(4u), y_new);
-    put_float(rt, frame.at(0u), x_new);
-    call(rt, ctx, 0x089A8A78u, {object, frame.at(0u), frame.at(4u)});
-    call(rt, ctx, guest::heap_lock, {0x08CF4A2Cu});
-    const float fy = float_at(rt, frame.at(4u));
-    const float fx = float_at(rt, frame.at(0u));
-    put_float(rt, object + 0xE8u, fy);
-    put_float(rt, object + 0xE4u, fx);
-    call(rt, ctx, guest::heap_unlock, {0x08CF4A2Cu});
-}
-
 // When `mode` (ratio_x) is zero, fills a handle at sp+0 with 0x089AB370(sp, a1, 0), reports a null handle via
 // 0x08A5BB7C(0x08CA50C4), calls 0x0897BB68(handle->+0x14) and releases the handle with 0x08A5B9EC(sp); v0 is untouched when
 // ratio_x is non-zero.
@@ -346,7 +309,6 @@ void func_089B0044(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089A7120u, gt::game::st_089A7120::func_089A7120, gt::ReturnKind::Word);
 GT_DECOMP(0x089A8D3Cu, gt::game::st_089A7120::func_089A8D3C, gt::ReturnKind::Word);
-GT_DECOMP(0x089AAB80u, gt::game::st_089A7120::func_089AAB80, gt::ReturnKind::Word);
 GT_DECOMP(0x089AB5D8u, gt::game::st_089A7120::func_089AB5D8, gt::ReturnKind::Word);
 GT_DECOMP(0x089AC0A0u, gt::game::st_089A7120::func_089AC0A0, gt::ReturnKind::Word);
 GT_DECOMP(0x089AC618u, gt::game::st_089A7120::func_089AC618, gt::ReturnKind::Word);

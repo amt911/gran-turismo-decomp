@@ -35,105 +35,6 @@ void func_089A9300(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089A91D4u, {0u, 0xFFFFu});
 }
 
-// Moves current toward target by at most step: returns target when |target - current| < snap, otherwise adds or
-// subtracts step depending on which side current is (small differences of the wrong side snap to target).
-void func_089A94EC(Runtime &rt, AllegrexContext &ctx) {
-    const float target = float_argument(ctx, 0);
-    const float initial = float_argument(ctx, 1);
-    float current = initial;
-    const float snap = float_argument(ctx, 2);
-    const float step = float_argument(ctx, 3);
-    const float diff = target - initial;
-    const float delta = diff * step;
-    if (std::fabs(diff) < snap) {
-        const float grown = snap * step;
-        if (0.0f < diff)
-            current = current + grown;
-        else
-            current = current - grown;
-        if (std::fabs(target - current) <= grown) current = target;
-        give_float(ctx, current);
-        return;
-    }
-    const float small = float_of(0x3C23D70Au);
-    const float magnitude = std::fabs(delta);
-    if (magnitude < small) current = target;
-    else current = current + delta;
-    give_float(ctx, current);
-}
-
-// Updates self's position channels (x at +0x7C, y at +0x88, z at +0x94) toward targets at +0xE4/+0xE8/+0xEC by a step
-// from dt (60 per second, scaled by 0x3E666667), under the mutex 0x08CF4A2C; flags at +0xC0, +0xFC, +0xFD, +0xFA must be set
-// and +0x6D clear. z only moves once x and y have both arrived, and then sets +0xFB.
-void func_089AA708(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float dt = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x089A8920u, {self});
-    give(ctx, word(rt, self + 0xC0u));
-    if (given(ctx) == 0u) return;
-    give(ctx, u8_at(rt, self + 0xFCu));
-    if (given(ctx) == 0u) return;
-    give(ctx, u8_at(rt, self + 0xFDu));
-    if (given(ctx) == 0u) return;
-    give(ctx, u8_at(rt, self + 0x6Du));
-    if (given(ctx) != 0u) return;
-    give(ctx, u8_at(rt, self + 0xFAu));
-    if (given(ctx) == 0u) return;
-
-    const u32 lock = 0x08CF4A2Cu;
-    call(rt, ctx, 0x08B344E0u, {lock});
-    const u32 x_channel = self + 0x74u;
-    const u32 y_channel = self + 0x80u;
-    const float target_x = float_at(rt, self + 0xE4u);
-    const float current_x = float_at(rt, x_channel + 8u);
-    const float one = 1.0f;
-    const float step = psp_mul(psp_mul(dt, 60.0f), float_of(0x3E666667u));
-    const float target_y = float_at(rt, self + 0xE8u);
-    const float current_y = float_at(rt, y_channel + 8u);
-    const float d1 = std::fabs(target_x - current_x);
-    const float d2 = std::fabs(target_y - current_y);
-
-    if (d1 < one) {
-        put_float(rt, x_channel + 8u, target_x);
-        put(rt, self + 0x74u, 0u);
-        put(rt, x_channel + 4u, 0u);
-    } else {
-        const float moved = call_float(rt, ctx, 0x089A94ECu, {}, {target_x, current_x, 8.0f, step});
-        put_float(rt, x_channel + 8u, moved);
-        put(rt, self + 0x74u, 0u);
-        put(rt, x_channel + 4u, 0u);
-    }
-
-    if (d2 < one) {
-        put(rt, y_channel, 0u);
-        put_float(rt, y_channel + 8u, target_y);
-        put(rt, y_channel + 4u, 0u);
-    } else {
-        const float moved = call_float(rt, ctx, 0x089A94ECu, {}, {target_y, current_y, 8.0f, step});
-        put_float(rt, y_channel + 8u, moved);
-        put(rt, y_channel, 0u);
-        put(rt, y_channel + 4u, 0u);
-    }
-
-    if (d1 < one && d2 < one) {
-        const u32 z_channel = self + 0x8Cu;
-        const float target_z = float_at(rt, self + 0xECu);
-        const float current_z = float_at(rt, z_channel + 8u);
-        if (std::fabs(target_z - current_z) < one) {
-            put_float(rt, z_channel + 8u, target_z);
-            put(rt, z_channel + 4u, 0u);
-            put(rt, self + 0x8Cu, 0u);
-            put8(rt, self + 0xFAu, 0u);
-        } else {
-            call(rt, ctx, 0x08B29034u, {z_channel}, {target_z, step});
-        }
-        give(ctx, 1u);
-        put8(rt, self + 0xFBu, 1u);
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 // Under the mutex 0x08CF4A2C: copies f12 / f13 into the object's floats at +0xE4 / +0xE8 when the byte flags +0xF8 /
 // +0xF9 are zero, calls 0x089A8A78(object, +0xE4, +0xE8), resets the channels at +0x74 / +0x80 for the zero flags, and
 // writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
@@ -299,8 +200,6 @@ GT_DECOMP(0x089A6F84u, gt::game::st_089A6F84::func_089A6F84, gt::ReturnKind::Wor
 GT_DECOMP(0x089A890Cu, gt::game::st_089A6F84::func_089A890C, gt::ReturnKind::Word);
 GT_DECOMP(0x089A92F4u, gt::game::st_089A6F84::func_089A92F4, gt::ReturnKind::Word);
 GT_DECOMP(0x089A9300u, gt::game::st_089A6F84::func_089A9300, gt::ReturnKind::Word);
-GT_DECOMP(0x089A94ECu, gt::game::st_089A6F84::func_089A94EC, gt::ReturnKind::Float);
-GT_DECOMP(0x089AA708u, gt::game::st_089A6F84::func_089AA708, gt::ReturnKind::Word);
 GT_DECOMP(0x089AA9BCu, gt::game::st_089A6F84::func_089AA9BC, gt::ReturnKind::Word);
 GT_DECOMP(0x089AAA94u, gt::game::st_089A6F84::func_089AAA94, gt::ReturnKind::Word);
 GT_DECOMP(0x089ADF28u, gt::game::st_089A6F84::func_089ADF28, gt::ReturnKind::Word);

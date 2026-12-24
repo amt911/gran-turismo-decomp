@@ -294,29 +294,6 @@ void func_08C54D80(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C54CFCu, {object, flags | argument(ctx, 1)});
 }
 
-// The signed byte setting a1 of the object a0, cached in the table at a0+0x7C (+0x11D); when it is 0 the table's virtual
-// +0x20 is asked with the default a2 and an answer other than the default is cached.
-void func_08C54DE4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 selector = static_cast<u32>(static_cast<s8>(argument(ctx, 1)));
-    const u32 fallback = static_cast<u32>(static_cast<s8>(argument(ctx, 2)));
-    const u32 table = word(rt, argument(ctx, 0) + 0x7Cu);
-    if (table == 0u) {
-        give(ctx, selector);
-        call(rt, ctx, 0x08B5A9FCu, {table, argument(ctx, 1), fallback});
-        return;
-    }
-    const u32 slot = table + (selector & 0xFFu);
-    const s32 stored = s8_at(rt, slot + 0x11Du);
-    if (stored != 0) {
-        give(ctx, static_cast<u32>(stored));
-        return;
-    }
-    const u32 answer = call_virtual(rt, ctx, table, 0x20u, {table, selector, fallback});
-    if (answer != fallback) put8(rt, slot + 0x11Du, answer);
-    give(ctx, static_cast<u32>(static_cast<s8>(answer)));
-}
-
 // Constructor of the object a0: base constructor on the part at +0xC, the vtables (two of them placed by the offsets
 // stored before the tables listed at 0x08CDB0E0) and cleared fields. v0 is left as the address 0x08CDB10C.
 void func_08C550E4(Runtime &rt, AllegrexContext &ctx) {
@@ -362,5 +339,4 @@ GT_DECOMP(0x08C548C4u, gt::game::st_08C4D7D4::func_08C548C4, gt::ReturnKind::Wor
 GT_DECOMP(0x08C54AFCu, gt::game::st_08C4D7D4::func_08C54AFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C54B74u, gt::game::st_08C4D7D4::func_08C54B74, gt::ReturnKind::Word);
 GT_DECOMP(0x08C54D80u, gt::game::st_08C4D7D4::func_08C54D80, gt::ReturnKind::Word);
-GT_DECOMP(0x08C54DE4u, gt::game::st_08C4D7D4::func_08C54DE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C550E4u, gt::game::st_08C4D7D4::func_08C550E4, gt::ReturnKind::Word);

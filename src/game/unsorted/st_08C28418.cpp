@@ -235,44 +235,6 @@ void func_08C2E1DC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Heap sift of holders: in `array` of `length`, moves the hole at index `start` down to a leaf, taking the child the
-// comparator object (fifth argument, virtual +8) picks, then 0x08C2EA68 pushes a copy of `value` up from there.
-void func_08C2EB94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 array = argument(ctx, 0);
-    const u32 start = argument(ctx, 1);
-    const u32 length = argument(ctx, 2);
-    const u32 value = argument(ctx, 3);
-    const u32 comparator = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x50u);
-    u32 hole = start;
-    u32 right = start * 2u + 2u;
-    while (signed_of(right) < signed_of(length)) {
-        const u32 left = right - 1u;
-        u32 child_slot = array + left * 4u;
-        const u32 right_slot = array + right * 4u;
-        u32 child = right;
-        if (call_virtual(rt, ctx, comparator, 8u, {comparator, right_slot, child_slot}) != 0u) {
-            child = left;
-        } else {
-            child_slot = right_slot;
-        }
-        const u32 hole_slot = array + hole * 4u;
-        hole = child;
-        if (hole_slot != child_slot) call(rt, ctx, guest::holder_reset, {hole_slot, word(rt, child_slot)});
-        right = child * 2u + 2u;
-    }
-    if (length == right) {
-        const u32 left = right - 1u;
-        const u32 left_slot = array + left * 4u;
-        const u32 hole_slot = array + hole * 4u;
-        if (hole_slot != left_slot) call(rt, ctx, guest::holder_reset, {hole_slot, word(rt, left_slot)});
-        hole = left;
-    }
-    call(rt, ctx, 0x08A76ABCu, {frame.at(0u), value});
-    call(rt, ctx, 0x08C2EA68u, {array, hole, start, frame.at(0u), comparator});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 } // namespace st_08C28418
 } // namespace gt::game
 
@@ -287,4 +249,3 @@ GT_DECOMP(0x08C2C2F0u, gt::game::st_08C28418::func_08C2C2F0, gt::ReturnKind::Wor
 GT_DECOMP(0x08C2C3F0u, gt::game::st_08C28418::func_08C2C3F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2E0ACu, gt::game::st_08C28418::func_08C2E0AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2E1DCu, gt::game::st_08C28418::func_08C2E1DC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2EB94u, gt::game::st_08C28418::func_08C2EB94, gt::ReturnKind::Word);

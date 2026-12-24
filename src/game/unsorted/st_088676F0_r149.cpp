@@ -72,21 +72,6 @@ void func_088676F0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// (self): when 0x0886A9A0(self, 5) is non-zero, resets member(+0x70)+0x14 through 0x0886F884 and 0x0886AA0C(self, 5);
-// then tail-calls 0x08871568(member(+0x70), 0.0, 0.0, 0.0).
-void func_0886E088(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (call(rt, ctx, 0x0886A9A0u, {self, 5u}) != 0u) {
-            call(rt, ctx, 0x0886F884u, {word(rt, self + 0x70u) + 0x14u});
-            call(rt, ctx, 0x0886AA0Cu, {self, 5u});
-        }
-    }
-    call_full(rt, ctx, 0x08871568u, {word(rt, self + 0x70u)}, {0.0f, 0.0f, 0.0f});
-    tail_call(ctx, 0x08871568u, {word(rt, self + 0x70u)});
-}
-
 // Rotates the object at self+0xC by three angles in degrees (f13, then f14, then f12) and puts back its four floats at +0x30.
 void func_0887051C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -115,30 +100,6 @@ void func_0887051C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, target);
 }
 
-// Passes three sums of floats of the object at self+0xC, each converted by 0x08B70F28, to 0x08B96B54 on the output (a1) under
-// the keys 0x08C9F858, 0x08C9F868 and 0x08C9F878.
-void func_08871614(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    u32 low = 0u;
-    u32 high = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 source = word(rt, self + 0xCu);
-        const float x = float_at(rt, source + 4u) + float_at(rt, source + 0x1Cu);
-        const float y = float_at(rt, source + 0x28u) + float_at(rt, source + 0x40u);
-        const float z = float_at(rt, source + 0x4Cu) + float_at(rt, source + 0x64u);
-        const GuestResult first = call_full(rt, ctx, 0x08B70F28u, {}, {x});
-        call(rt, ctx, 0x08B96B54u, {output, 0x08C9F858u, first.v0, first.v1});
-        const GuestResult second = call_full(rt, ctx, 0x08B70F28u, {}, {y});
-        call(rt, ctx, 0x08B96B54u, {output, 0x08C9F868u, second.v0, second.v1});
-        const GuestResult third = call_full(rt, ctx, 0x08B70F28u, {}, {z});
-        low = third.v0;
-        high = third.v1;
-    }
-    tail_call(ctx, 0x08B96B54u, {output, 0x08C9F878u, low, high});
-}
-
 // Resets `self` (a0): sets the vtable 0x08CBFA98, calls 0x088740A8(self[0xC]), calls virtual slot 0 with
 // (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the vtable 0x08CBF428.
 void func_088742C8(Runtime &rt, AllegrexContext &ctx) {
@@ -161,7 +122,5 @@ void func_088742C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088676F0u, gt::game::st_088676F0_r149::func_088676F0, gt::ReturnKind::Void);
-GT_DECOMP(0x0886E088u, gt::game::st_088676F0_r149::func_0886E088, gt::ReturnKind::Word);
 GT_DECOMP(0x0887051Cu, gt::game::st_088676F0_r149::func_0887051C, gt::ReturnKind::Word);
-GT_DECOMP(0x08871614u, gt::game::st_088676F0_r149::func_08871614, gt::ReturnKind::Word);
 GT_DECOMP(0x088742C8u, gt::game::st_088676F0_r149::func_088742C8, gt::ReturnKind::Word);

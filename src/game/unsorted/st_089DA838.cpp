@@ -28,51 +28,6 @@ void func_089DA838(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, (x + y) + z);
 }
 
-// (slot, name, record): resizes the slot's vector of 32-byte elements to one, copies the record into its first element
-// and inserts (name, slot) into the registry's tree.
-void func_089FAFD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 record = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 offset = slot * 12u;
-    const u32 elements = word(rt, call(rt, ctx, 0x089F9BFCu)) + offset;
-    put(rt, frame.at(0x30u), 0xFFFFFFFFu);
-    put_float(rt, frame.at(0x20u), 1.0f);
-    put_float(rt, frame.at(0x2Cu), 1.0f);
-    put_float(rt, frame.at(0x28u), 1.0f);
-    put_float(rt, frame.at(0x24u), 1.0f);
-    const u32 end = word(rt, elements + 4u), begin = word(rt, elements);
-    const u32 count = static_cast<u32>(signed_of(end - begin) >> 5);
-    if (count >= 2u) {
-        call(rt, ctx, 0x08C0DBBCu, {elements, begin + 0x20u, end, frame.at(0x20u)});
-    } else {
-        call(rt, ctx, 0x08C0E3B8u, {elements, end, 1u - count, frame.at(0x20u)});
-    }
-    const u32 table = word(rt, call(rt, ctx, 0x089F9BFCu));
-    const u32 element = word(rt, table + offset);
-    call(rt, ctx, 0x0896418Cu, {frame.at(0x40u), record});
-    put(rt, frame.at(0x50u), word(rt, record + 0x10u));
-    if (element != frame.at(0x40u)) {
-        call(rt, ctx, 0x089641C4u, {element, frame.at(0x40u)});
-        put(rt, element + 0x10u, word(rt, frame.at(0x50u)));
-    }
-    const u32 tree = call(rt, ctx, 0x089F9E54u);
-    call(rt, ctx, 0x08B88F44u, {frame.at(0xCu), name});
-    put(rt, frame.at(0x10u), slot);
-    const u32 node = call(rt, ctx, 0x08C0DEF8u, {tree, frame.at(0xCu)});
-    put(rt, frame.at(0x64u), slot);
-    put(rt, frame.at(4u), node);
-    put(rt, frame.at(0x60u), node);
-    const u32 text = word(rt, frame.at(0xCu));
-    put8(rt, frame.at(8u), u8_at(rt, frame.at(0x64u)));
-    give(ctx, 0x08D74FD0u);
-    if (text - 0xCu != 0x08D74FD0u) {
-        const s32 references = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-        if (references <= 0) call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
-    }
-}
-
 // (size): resizes the vector of 12-byte elements of 0x089F9BFC to `size`, destroys the temporary the resize filled and
 // empties the registry's tree. Returns the tree's header node.
 void func_089FB3A4(Runtime &rt, AllegrexContext &ctx) {
@@ -106,5 +61,4 @@ void func_089FB3A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089DA838u, gt::game::st_089DA838::func_089DA838, gt::ReturnKind::Float);
-GT_DECOMP(0x089FAFD4u, gt::game::st_089DA838::func_089FAFD4, gt::ReturnKind::Word);
 GT_DECOMP(0x089FB3A4u, gt::game::st_089DA838::func_089FB3A4, gt::ReturnKind::Word);

@@ -50,61 +50,6 @@ void func_08C31FB4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, method, {destination, second, first});
 }
 
-// Unique insert into a tree keyed by (word at key+4, string at key+0). a0 = tree, a1 = key record.
-// Returns the node found or created, and in v1 the stack word holding the "inserted" flag byte.
-void func_08C34ABC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    u32 node = word(rt, tree + 8u);
-    u32 parent = tree + 4u;
-    u32 order = 0u;
-    bool less = true;
-    if (node != 0u) {
-        order = word(rt, key + 4u);
-        while (true) {
-            const u32 node_order = word(rt, node + 0x14u);
-            if (order < node_order) {
-                less = true;
-            } else if (node_order < order) {
-                less = false;
-            } else {
-                const u32 key_string = word(rt, key);
-                const u32 key_length = word(rt, key_string - 0xCu);
-                const u32 node_length = word(rt, word(rt, node + 0x10u) - 0xCu);
-                less = compare_strings_669(rt, ctx, key_string, word(rt, node + 0x10u), key_length, node_length) < 0;
-            }
-            const u32 child = word(rt, node + (less ? 8u : 0xCu));
-            if (child == 0u) break;
-            node = child;
-        }
-        parent = node;
-    }
-    // A key that went left may equal the predecessor, unless the parent is the leftmost node.
-    bool insert = less && parent == word(rt, tree + 0xCu);
-    if (!insert) {
-        if (less) node = call(rt, ctx, 0x08B5F174u, {parent});
-        const u32 node_order = word(rt, node + 0x14u);
-        const u32 key_order = word(rt, key + 4u);
-        if (node_order < key_order) {
-            insert = true;
-        } else if (!(key_order < node_order)) {
-            const u32 node_string_first = word(rt, node + 0x10u);
-            const u32 key_string = word(rt, key);
-            const u32 node_length = word(rt, node_string_first - 0xCu);
-            const u32 key_length = word(rt, key_string - 0xCu);
-            insert = compare_strings_669(rt, ctx, word(rt, node + 0x10u), key_string, node_length, key_length) < 0;
-        }
-    }
-    if (insert) {
-        node = call(rt, ctx, 0x08C34990u, {tree, 0u, parent, key});
-        put8(rt, frame.at(0xCu), 1u);
-    } else {
-        put8(rt, frame.at(0xCu), 0u);
-    }
-    give_pair(ctx, node, word(rt, frame.at(0xCu)));
-}
-
 // Heap sift-down over 12-byte elements { value, string holder, flag byte }, then 0x08C35F34 sifts a copy of *a3 up.
 // a0 = heap array, a1 = hole index, a2 = element count, a3 = the element being placed.
 void func_08C36114(Runtime &rt, AllegrexContext &ctx) {
@@ -363,7 +308,6 @@ void func_08C3D0C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C31FB4u, gt::game::st_08C31FB4::func_08C31FB4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C34ABCu, gt::game::st_08C31FB4::func_08C34ABC, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C36114u, gt::game::st_08C31FB4::func_08C36114, gt::ReturnKind::Word);
 GT_DECOMP(0x08C37320u, gt::game::st_08C31FB4::func_08C37320, gt::ReturnKind::Word);
 GT_DECOMP(0x08C38048u, gt::game::st_08C31FB4::func_08C38048, gt::ReturnKind::Word);

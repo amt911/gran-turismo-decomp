@@ -185,6 +185,20 @@ void func_08A9411C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
+// When func_08891568(self, a1) says so: on the object *self + 0x14, func_08891D60(it, 1), func_08891D28(it, a1 & 0xFF)
+// and a tail jump to func_08891984(it).
+void func_08891E08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t flag = ctx.gpr[5] & 0xFFu;
+    const std::uint32_t ok = call_set(rt, ctx, 0x08891568u, {}).v0;
+    ctx.gpr[5] = 1u;
+    if (ok == 0u) return;
+    call_set(rt, ctx, 0x08891D60u, {word(rt, self) + 0x14u, 1u});
+    call_set(rt, ctx, 0x08891D28u, {word(rt, self) + 0x14u, flag});
+    tail_call(ctx, 0x08891984u, {word(rt, self) + 0x14u});
+}
+
 // Locals at +4 (built by func_08A9411C(it, a1)), +0xC (func_08AA9960(it, &+4)) and +8 (a string from func_08A76AAC with
 // self at +0); func_08AAB0B4(&+0xC, &+8), then the locals are torn down in reverse.
 void func_08A773B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -462,6 +476,7 @@ HOT135(0x08B2BC5Cu, func_08B2BC5C, Word);
 HOT135(0x08A44CCCu, func_08A44CCC, Word);
 HOT135(0x08A93D24u, func_08A93D24, Word);
 HOT135(0x08A9411Cu, func_08A9411C, Word);
+HOT135(0x08891E08u, func_08891E08, Word);
 HOT135(0x08A773B8u, func_08A773B8, Word);
 HOT135(0x08C325E0u, func_08C325E0, Word);
 HOT135(0x08C32350u, func_08C32350, Word);

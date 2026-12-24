@@ -29,21 +29,6 @@ void func_08C73C98(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C73C00u, {argument(ctx, 0), table, argument(ctx, 2), offset});
 }
 
-// a0 = string data pointer, a1 = position, a2 = count, a3 = helper argument: returns 0 when 0x3FFFFFFC - (length - position)
-// is not below count, else calls the length-error helper 0x08B5ADDC(a3).
-void func_08C73EFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 length = word(rt, data - 0xCu);
-    const u32 remaining = length - argument(ctx, 1);
-    const bool too_long = 0x3FFFFFFCu - remaining < argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    if (too_long) {
-        call(rt, ctx, 0x08B5ADDCu, {argument(ctx, 3)});
-        return;
-    }
-    give(ctx, 0u);
-}
-
 // Writes to *out (a0) the table pointer of a1 moved by the offset word 12 bytes before that table; returns out in v0 and the address in v1.
 void func_08C73F4C(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = argument(ctx, 0);
@@ -82,6 +67,5 @@ void func_08C79828(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08C73B34u, gt::game::st_08C73B34::func_08C73B34, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73BF4u, gt::game::st_08C73B34::func_08C73BF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73C98u, gt::game::st_08C73B34::func_08C73C98, gt::ReturnKind::Word);
-GT_DECOMP(0x08C73EFCu, gt::game::st_08C73B34::func_08C73EFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73F4Cu, gt::game::st_08C73B34::func_08C73F4C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C79828u, gt::game::st_08C73B34::func_08C79828, gt::ReturnKind::Word);

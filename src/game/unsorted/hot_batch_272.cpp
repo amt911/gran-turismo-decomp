@@ -91,6 +91,40 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
+// 0x08B1F1C4 (a0 = the first list, a1 = the second): 0x08B1F4E8(a1) gives a2 for 0x08B1F6D8(a1, 0, a2). Then a loop: two
+// 0x08B1F67C calls walk the frame's out slots (sp+0, sp+4) into p and q; 0x08B1F4F4(first, p, [sp+0]) tests the low byte. A zero
+// test restarts the loop; otherwise 0x08B1F5DC is called with p and q (or with the sp+4 slot), and a zero result restarts the loop
+// too; a non-zero one ends it after the last 0x08B1F5DC. Returns the last call's v0.
+void func_08B1F1C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4], second = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {18u, 0x18u}, {20u, 0x20u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x24u}});
+    ctx.gpr[19] = first;
+    ctx.gpr[18] = second;
+    const u32 pair = call_set(rt, ctx, 0x08B1F4E8u, {second});
+    call_set(rt, ctx, 0x08B1F6D8u, {second, 0u, pair});
+    ctx.gpr[20] = frame.at(4u);
+    for (;;) {
+        const u32 p = call_set(rt, ctx, 0x08B1F67Cu, {first, frame.at(0u)});
+        ctx.gpr[17] = p;
+        const u32 q = call_set(rt, ctx, 0x08B1F67Cu, {p, frame.at(4u)});
+        ctx.gpr[16] = q;
+        const u32 tested = call_set(rt, ctx, 0x08B1F4F4u, {first, p, word(rt, frame.at(0u))});
+        if ((tested & 0xFFu) == 0u) continue;
+        if (q != 0u) {
+            call_set(rt, ctx, 0x08B1F5DCu, {first, p, q, word(rt, frame.at(0u)), word(rt, frame.at(0u)) + 1u});
+            continue;
+        }
+        const u32 slot4 = word(rt, frame.at(4u));
+        const u32 done = call_set(rt, ctx, 0x08B1F5DCu, {p, 0u, second, slot4, slot4 + 1u});
+        ctx.gpr[7] = word(rt, frame.at(0u));
+        if ((done & 0xFFu) == 0u) continue;
+        const u32 slot0 = word(rt, frame.at(0u));
+        call_set(rt, ctx, 0x08B1F5DCu, {first, p, second, slot0, slot0 + 1u});
+        break;
+    }
+}
+
 // 0x08B27780 (a0 = the object): the halfword at +0x44 is the 0x08B26EB8 result (0x11E, 0xF) + 1, raised to 0x101 when below it; the
 // halfword at +0x4C is the result (0x1E, 0xF) + 1, raised to 1 when not above 0. Both are followed by 0x08B276BC. Then 0x08B276B4,
 // and 0x08B26EB8(word(+0x50), 0x13, 7). A scan from the table byte 0x08CE0C76 down (12 steps at most) looks for a non-zero word at
@@ -135,6 +169,7 @@ void func_088E7894(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT272(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_272::name, gt::ReturnKind::kind)
+HOT272(0x08B1F1C4u, func_08B1F1C4, Word);
 // HOT272(0x08B27780u, func_08B27780, Word);  // no comparable synthetic case yet
 // HOT272(0x08B2C62Cu, func_08B2C62C, Word);  // no comparable synthetic case yet
 // HOT272(0x08BBF9B8u, func_08BBF9B8, Word);  // no comparable synthetic case yet

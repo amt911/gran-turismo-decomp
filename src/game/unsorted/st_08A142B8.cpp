@@ -100,84 +100,6 @@ void func_08A15D54(Runtime &rt, AllegrexContext &ctx) {
     else call(rt, ctx, 0x08A15BA8u, {self, arg1, arg2, 1u});
 }
 
-// Lays out the rectangle of self from the attributes of obj: six callees fill frame slots (two float pairs, four integers,
-// two floats, four flag bytes), ex/ey are computed from the self bounds, x/w and y/h are chosen by the flag bytes, and
-// 0x08A17014(self, obj, x, y, w, h) is called with f12..f15; its result is returned.
-void func_08A17104(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 obj = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x0896A35Cu, {obj, frame.at(4u), frame.at(8u), 0u, 0u});
-    call(rt, ctx, 0x0896B7ACu, {obj, frame.at(0xCu), frame.at(0x10u)});
-    call(rt, ctx, 0x08966B20u, {obj, frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u)});
-    const auto integer = [&](u32 offset) { return s32_at(rt, frame.at(offset)); };
-    const auto as_float = [](s32 value) { return static_cast<float>(value); };
-    const float x0 = float_at(rt, self), x1 = float_at(rt, self + 4u);
-    const float y0 = float_at(rt, self + 8u), y1 = float_at(rt, self + 0xCu);
-    const float ex = (x1 - x0) - ((as_float(integer(0x14u)) + float_at(rt, frame.at(0xCu))) + as_float(integer(0x18u)));
-    const float ey = (y1 - y0) - ((as_float(integer(0x1Cu)) + float_at(rt, frame.at(0x10u))) + as_float(integer(0x20u)));
-    call(rt, ctx, 0x08967380u, {obj, frame.at(0x24u), frame.at(0x28u)});
-    call(rt, ctx, 0x0896726Cu, {obj, frame.at(0u), frame.at(1u)});
-    call(rt, ctx, 0x089672C8u, {obj, frame.at(2u), frame.at(3u)});
-    call(rt, ctx, 0x089670A0u, {obj});
-    const u32 b0 = u8_at(rt, frame.at(0u)), b1 = u8_at(rt, frame.at(1u));
-    const u32 b2 = u8_at(rt, frame.at(2u)), b3 = u8_at(rt, frame.at(3u));
-    float x, y, w, h;
-    if (b0 != 0u) {
-        if (b2 != 0u) {
-            const float lo = float_at(rt, self), hi = float_at(rt, self + 4u);
-            const s32 total = signed_of(word(rt, frame.at(0x14u)) + word(rt, frame.at(0x18u)));
-            w = (hi - lo) - as_float(total);
-            x = lo + as_float(integer(0x14u));
-        } else {
-            const float step = psp_mul(ex, float_at(rt, frame.at(0x24u)));
-            x = (float_at(rt, self) + step) + as_float(integer(0x14u));
-            w = float_at(rt, frame.at(0xCu));
-        }
-    } else if (0.0f < ex) {
-        float position = float_at(rt, frame.at(4u));
-        const float floor_x = float_at(rt, self) + as_float(integer(0x14u));
-        w = float_at(rt, frame.at(0xCu));
-        if (position < floor_x) {
-            position = floor_x;
-        } else {
-            const float ceiling_x = (float_at(rt, self + 4u) - as_float(integer(0x18u))) - w;
-            if (ceiling_x < position) position = ceiling_x;
-        }
-        x = position;
-    } else {
-        x = float_at(rt, self) + as_float(integer(0x14u));
-        w = float_at(rt, frame.at(0xCu));
-    }
-    if (b1 != 0u) {
-        if (b3 != 0u) {
-            const float lo = float_at(rt, self + 8u), hi = float_at(rt, self + 0xCu);
-            const s32 total = signed_of(word(rt, frame.at(0x1Cu)) + word(rt, frame.at(0x20u)));
-            h = (hi - lo) - as_float(total);
-            y = lo + as_float(integer(0x1Cu));
-        } else {
-            const float step = psp_mul(ey, float_at(rt, frame.at(0x28u)));
-            y = (float_at(rt, self + 8u) + step) + as_float(integer(0x1Cu));
-            h = float_at(rt, frame.at(0x10u));
-        }
-    } else if (0.0f < ey) {
-        float position = float_at(rt, frame.at(8u));
-        const float floor_y = float_at(rt, self + 8u) + as_float(integer(0x1Cu));
-        h = float_at(rt, frame.at(0x10u));
-        if (position < floor_y) {
-            position = floor_y;
-        } else {
-            const float ceiling_y = (float_at(rt, self + 0xCu) - as_float(integer(0x20u))) - h;
-            if (ceiling_y < position) position = ceiling_y;
-        }
-        y = position;
-    } else {
-        y = float_at(rt, self + 8u) + as_float(integer(0x1Cu));
-        h = float_at(rt, frame.at(0x10u));
-    }
-    call(rt, ctx, 0x08A17014u, {self, obj}, {x, y, w, h});
-}
-
 // Tail call to 0x08A174CC with a0 = 0 and a1 = 0xFFFF.
 void func_08A1759C(Runtime &rt, AllegrexContext &ctx) {
     (void)rt;
@@ -236,7 +158,6 @@ GT_DECOMP(0x08A14650u, gt::game::st_08A142B8::func_08A14650, gt::ReturnKind::Wor
 GT_DECOMP(0x08A14B08u, gt::game::st_08A142B8::func_08A14B08, gt::ReturnKind::Word);
 GT_DECOMP(0x08A15BA8u, gt::game::st_08A142B8::func_08A15BA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A15D54u, gt::game::st_08A142B8::func_08A15D54, gt::ReturnKind::Word);
-GT_DECOMP(0x08A17104u, gt::game::st_08A142B8::func_08A17104, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1759Cu, gt::game::st_08A142B8::func_08A1759C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A175A8u, gt::game::st_08A142B8::func_08A175A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A17A28u, gt::game::st_08A142B8::func_08A17A28, gt::ReturnKind::Word);

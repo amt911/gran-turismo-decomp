@@ -24,54 +24,6 @@ void func_089C66F4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// Destructor part: stores the vtable 0x08CCD338, releases the member at this+0x240 through its first virtual unless it is
-// the inline object at this+0x4D0, destroys this+0x208, then tail-calls 0x08978B04(this).
-void func_089C69FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CCD338u);
-        const u32 member = self + 0x240u;
-        if (member != 0u && member != self + 0x4D0u) {
-            const u32 object = word(rt, member);
-            call_virtual(rt, ctx, object, 0u, {member});
-        }
-        call(rt, ctx, 0x08B22AF0u, {self + 0x208u});
-    }
-    tail_call(ctx, 0x08978B04u, {self});
-}
-
-// Copies a 0xEC-byte record filled by 0x08B32FDC from the frame into a second stack buffer, then formats it with the
-// virtual +0x10 of the global 0x08D691B4 and the returned formatter, and hands the text (or the empty string 0x08C8CC2C)
-// to 0x08B85EB8(object, text, buf). Returns `object`.
-void func_089C6BD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x210u);
-    u32 from = frame.at(0x110u);
-    const u32 source_end = frame.at(0x1F8u);
-    call(rt, ctx, 0x08B32FDCu, {from, 0x08D691B4u});
-    u32 to = frame.at(0x22u);
-    do {
-        const u32 first = u16_at(rt, from), second = u16_at(rt, from + 0x2u);
-        const u32 third = u16_at(rt, from + 0x4u);
-        const u32 last = u16_at(rt, from + 0x6u);
-        put16(rt, to, first);
-        put16(rt, to + 0x2u, second);
-        put16(rt, to + 0x4u, third);
-        put16(rt, to + 0x6u, last);
-        from += 0x8u;
-        to += 0x8u;
-    } while (from != source_end);
-    put16(rt, to, u16_at(rt, from));
-    put16(rt, to + 0x2u, u16_at(rt, from + 0x2u));
-    put8(rt, to + 0x4u, u8_at(rt, from + 0x4u));
-    const u32 half = u16_at(rt, frame.at(0x24u));
-    call_virtual(rt, ctx, 0x08D691B4u, 0x10u, {0x08D691B4u, half});
-    const u32 text = call_pointer(rt, ctx, given(ctx), {half, frame.at(0x1u), 0x20u});
-    call(rt, ctx, 0x08B85EB8u, {object, text != 0u ? text : 0x08C8CC2Cu, frame.at(0u)});
-    give(ctx, object);
-}
-
 // Serializes the object word at *argument into a string, feeds it to the formatter at object+0x40 and to the virtual +0x108
 // of the slot sp+0x10, then reports through 0x089C79F0(object, 0x21, word, tail) and frees the temporary strings.
 void func_089C7CD4(Runtime &rt, AllegrexContext &ctx) {
@@ -250,8 +202,6 @@ void func_089CD6AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089C66F4u, gt::game::st_089C5FE0::func_089C66F4, gt::ReturnKind::Word);
-GT_DECOMP(0x089C69FCu, gt::game::st_089C5FE0::func_089C69FC, gt::ReturnKind::Word);
-GT_DECOMP(0x089C6BD8u, gt::game::st_089C5FE0::func_089C6BD8, gt::ReturnKind::Word);
 GT_DECOMP(0x089C7CD4u, gt::game::st_089C5FE0::func_089C7CD4, gt::ReturnKind::Word);
 GT_DECOMP(0x089C970Cu, gt::game::st_089C5FE0::func_089C970C, gt::ReturnKind::Word);
 GT_DECOMP(0x089CBA20u, gt::game::st_089C5FE0::func_089CBA20, gt::ReturnKind::Word);

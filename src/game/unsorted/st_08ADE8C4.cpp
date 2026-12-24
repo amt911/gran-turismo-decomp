@@ -8,63 +8,6 @@ namespace st_08ADE8C4 {
 
 using namespace gt::game::structured;
 
-// Steps the listed active entries by dt (f12): runs their table's +0xC callback, counts ticks and time, and advances the
-// state byte +0xE9 or releases the entry through 0x08ADE0E4.
-void func_08ADE8C4(Runtime &rt, AllegrexContext &ctx) {
-    const float dt = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08AEB808u);
-    constexpr u32 table = 0x08D40674u;
-    GuestFrame list(ctx, (word(rt, table + 0x28u) * 4u + 0xFu) & ~0xFu);
-    const u32 entries = list.at(0u);
-    const s32 count = signed_of(call(rt, ctx, 0x08ADE268u, {entries}));
-    call(rt, ctx, 0x08AEB82Cu);
-
-    for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(rt, entries + static_cast<u32>(i) * 4u);
-        if ((s8_at(rt, entry + 0x8Fu) & 1) == 0) {
-            give(ctx, 0u);
-            continue;
-        }
-        const u32 callback = word(rt, word(rt, entry + 0x90u) + 0xCu);
-        if (callback != 0u) call_pointer(rt, ctx, callback, {entry}, {dt});
-        const u32 flags = word(rt, entry + 0xCu);
-        if ((flags & 0x100u) != 0u) {
-            const u32 ticks = word(rt, entry + 0xECu);
-            put(rt, entry + 0xF0u, 0u);
-            put(rt, entry + 0xECu, ticks + 1u);
-        }
-        const s32 kind = s16_at(rt, entry + 0xEAu);
-        if (kind >= 0) {
-            const u32 kinds = word(rt, table + 0x24u);
-            const s32 ticks = s32_at(rt, entry + 0xECu);
-            const s32 limit = s32_at(rt, kinds + static_cast<u32>(kind) * 0x100u + 0xECu);
-            if (ticks < limit) put_float(rt, entry + 0xF0u, float_at(rt, entry + 0xF0u) + dt);
-        }
-        if ((flags & 0x10u) != 0u && (u8_at(rt, entry + 0x11u) & 1u) == 0u) {
-            give(ctx, 0u);
-            call(rt, ctx, 0x08ADE0E4u, {entry, 0u});
-            continue;
-        }
-        const u32 stage = u8_at(rt, entry + 0xE9u);
-        const s32 signed_stage = static_cast<s8>(stage);
-        if (signed_stage <= 0 || !(float_at(rt, entry + 0x34u) <= float_at(rt, entry + 0x30u))) {
-            give(ctx, static_cast<u32>(signed_stage));
-            put(rt, entry + 0xFCu, 0u);
-        } else if (signed_stage < 2) {
-            give(ctx, stage + 1u);
-            put8(rt, entry + 0xE9u, stage + 1u);
-            put(rt, entry + 0xFCu, 0u);
-        } else {
-            give(ctx, 0u);
-            call(rt, ctx, 0x08ADE0E4u, {entry, 0u});
-            continue;
-        }
-        put16(rt, entry + 0x70u, 0u);
-        put8(rt, entry + 0x8Eu, 0u);
-    }
-}
-
 // Lists entries through 0x08ADE2B4 (mode 1) into a stack array and passes it to 0x08ADF794 with a0 and the float in f12.
 void func_08ADFB98(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = argument(ctx, 0);
@@ -76,19 +19,6 @@ void func_08ADFB98(Runtime &rt, AllegrexContext &ctx) {
     const u32 count = call(rt, ctx, 0x08ADE2B4u, {entries, 1u});
     call(rt, ctx, 0x08AEB82Cu);
     call(rt, ctx, 0x08ADF794u, {entries, count, value}, {amount});
-}
-
-// Lists the entries matching a0 through 0x08ADE3A8 into a stack array and passes it to 0x08ADFD8C with a1.
-void func_08ADFEA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08AEB808u);
-    GuestFrame list(ctx, (word(rt, 0x08D4069Cu) * 4u + 0xFu) & ~0xFu);
-    const u32 entries = list.at(0u);
-    const u32 count = call(rt, ctx, 0x08ADE3A8u, {entries, key, 0u});
-    call(rt, ctx, 0x08AEB82Cu);
-    call(rt, ctx, 0x08ADFD8Cu, {entries, count, value});
 }
 
 // Sets the level of every entry matching a0: a1 is clamped to +-0x80, converted by 0x08ADFC5C and applied over f12.
@@ -167,27 +97,9 @@ void func_08AE9CD8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, entry));
 }
 
-// (self, mode, a2, a3): object = 0x08B0A5F0(self, mode ^ 2); when non-null, answers its virtual +0xF0(object, mode == 2 ? a2 : -1, a3)
-// (also left in v1), else 0.
-void func_08B0A6E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 1) ^ 2u;
-    const u32 third = argument(ctx, 3);
-    const u32 middle = mode == 0u ? argument(ctx, 2) : 0xFFFFFFFFu;
-    u32 answer = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = call(rt, ctx, 0x08B0A5F0u, {argument(ctx, 0), mode});
-        if (object != 0u) answer = call_virtual(rt, ctx, object, 0xF0u, {object, middle, third});
-    }
-    give_pair(ctx, answer, answer);
-}
-
 } // namespace st_08ADE8C4
 } // namespace gt::game
 
-GT_DECOMP(0x08ADE8C4u, gt::game::st_08ADE8C4::func_08ADE8C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADFB98u, gt::game::st_08ADE8C4::func_08ADFB98, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADFEA0u, gt::game::st_08ADE8C4::func_08ADFEA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE10E8u, gt::game::st_08ADE8C4::func_08AE10E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE9CD8u, gt::game::st_08ADE8C4::func_08AE9CD8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0A6E0u, gt::game::st_08ADE8C4::func_08B0A6E0, gt::ReturnKind::Word);

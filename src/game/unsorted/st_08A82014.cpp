@@ -86,16 +86,6 @@ void func_08A84ED4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A84DF0u, {word(rt, 0x08CFF500u)});
 }
 
-// Sets the vtable at self+0 to 0x08CBEA58, calls virtual slot +4 of the object at self+0x14 when it is set, then tail-calls
-// 0x08A780B0(self).
-void func_08A85278(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = word(rt, self + 0x14u);
-    put(rt, self, 0x08CBEA58u);
-    if (object != 0u) call_virtual(rt, ctx, object, 4u, {object});
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 } // namespace st_08A82014
 } // namespace gt::game
 
@@ -108,4 +98,3 @@ GT_DECOMP(0x08A84560u, gt::game::st_08A82014::func_08A84560, gt::ReturnKind::Wor
 GT_DECOMP(0x08A84C80u, gt::game::st_08A82014::func_08A84C80, gt::ReturnKind::Word);
 GT_DECOMP(0x08A84DE4u, gt::game::st_08A82014::func_08A84DE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A84ED4u, gt::game::st_08A82014::func_08A84ED4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A85278u, gt::game::st_08A82014::func_08A85278, gt::ReturnKind::Word);

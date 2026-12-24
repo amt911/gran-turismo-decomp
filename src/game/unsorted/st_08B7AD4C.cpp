@@ -239,18 +239,6 @@ void func_08B83F40(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C7B050u, {0x08D74100u, a, b, c, d, e});
 }
 
-// Forwards to 0x08C7B020(0x08D74100, a0, a1, a2, a3, t0, t1, t2) when the module at 0x08D740F8 is up, else returns 0x80420100.
-void func_08B840F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg0 = argument(ctx, 0), arg1 = argument(ctx, 1), arg2 = argument(ctx, 2), arg3 = argument(ctx, 3);
-    const u32 arg4 = argument(ctx, 4), arg5 = argument(ctx, 5), arg6 = argument(ctx, 6);
-    GuestFrame frame(ctx, 0x10u);
-    if (word(rt, 0x08D740F8u) == 0u) {
-        give(ctx, 0x80420100u);
-        return;
-    }
-    call(rt, ctx, 0x08C7B020u, {0x08D74100u, arg0, arg1, arg2, arg3, arg4, arg5, arg6});
-}
-
 // Forwards to 0x08C7B090(0x08D74100, a0, a1, a2, a3, t0, t1, t2) when the module at 0x08D740F8 is up, else returns 0x80420100.
 void func_08B84164(Runtime &rt, AllegrexContext &ctx) {
     const u32 arg0 = argument(ctx, 0), arg1 = argument(ctx, 1), arg2 = argument(ctx, 2), arg3 = argument(ctx, 3);
@@ -316,7 +304,6 @@ GT_DECOMP(0x08B81378u, gt::game::st_08B7AD4C::func_08B81378, gt::ReturnKind::Wor
 GT_DECOMP(0x08B81F40u, gt::game::st_08B7AD4C::func_08B81F40, gt::ReturnKind::Word);
 GT_DECOMP(0x08B83B24u, gt::game::st_08B7AD4C::func_08B83B24, gt::ReturnKind::Word);
 GT_DECOMP(0x08B83F40u, gt::game::st_08B7AD4C::func_08B83F40, gt::ReturnKind::Word);
-GT_DECOMP(0x08B840F8u, gt::game::st_08B7AD4C::func_08B840F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B84164u, gt::game::st_08B7AD4C::func_08B84164, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8509Cu, gt::game::st_08B7AD4C::func_08B8509C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B85200u, gt::game::st_08B7AD4C::func_08B85200, gt::ReturnKind::Word);

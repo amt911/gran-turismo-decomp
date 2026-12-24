@@ -94,6 +94,26 @@ void handle_indexed_record(Runtime &rt, AllegrexContext &ctx, u32 first_call) {
 // 0x0880A7C4 (a0 = this): 0x08A5BC20(0xF0, 4) answers a block, 0x0880A574 is called with it, and the block is stored in a local that
 // 0x08969190(this, &local) receives. v0 = that last call's result.
 
+// 0x089C69FC (a0 = this): the vtable word 0x08CCD338 is stored; the object at this + 0x240, unless it is the one at this + 0x4D0, is
+// released through its vtable's first virtual (called with this + 0x240); 0x08B22AF0(this + 0x208) runs and 0x08978B04(this) finishes.
+void func_089C69FC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;
+        put(rt, self, 0x08CCD338u);
+        const u32 member = self + 0x240u;
+        ctx.gpr[2] = 0x08CCD338u;
+        if (member != 0u && member != self + 0x4D0u) {
+            const u32 function = word(rt, word(rt, self + 0x240u));
+            call_indirect(rt, ctx, function, {member});
+        }
+        call(rt, ctx, 0x08B22AF0u, {self + 0x208u});
+    }
+    tail_call(ctx, 0x08978B04u, {self});
+}
+
 // A held helper object at `self + offset` (the object's address is the word at +4 of the slot, a value is the word at +0): released through the
 // first virtual of its vtable, called with the helper and the value, and both words cleared. The shape of many destructors.
 void release_held(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset) {
@@ -143,3 +163,4 @@ void release_with_two_vtables_then_tail(Runtime &rt, AllegrexContext &ctx, u32 f
 } // namespace gt::game
 
 #define NEW8(address, name, kind) GT_DECOMP(address, gt::game::new_batch_8_p7::name, gt::ReturnKind::kind)
+NEW8(0x089C69FCu, func_089C69FC, Word);

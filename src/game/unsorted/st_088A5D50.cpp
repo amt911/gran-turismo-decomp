@@ -27,45 +27,6 @@ void func_088A5D50(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// `holder` (a0) points to the owner word; takes the level record owner+0x38+384*(s8)(owner+8) through 0x08932558 and
-// tail-calls 0x08930A9C(low, owner, a1, a2) with the pair it returned.
-void func_088A60E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 arg_a1 = argument(ctx, 1);
-    const u32 arg_a2 = argument(ctx, 2);
-    const u32 owner = word(rt, holder);
-    const s32 level = s8_at(rt, owner + 8u);
-    const u32 record = owner + static_cast<u32>(level) * 384u + 0x38u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        call(rt, ctx, 0x08932558u, {record});
-        const u32 low = given(ctx);
-        give_pair(ctx, low, given_high(ctx));
-        tail_call(ctx, 0x08930A9Cu, {low, owner, arg_a1, arg_a2});
-    }
-}
-
-// `record` (a0), `buffer` (a1): clears `size` bytes of buffer (0x088A5740 gives the size, 0x08B36018 the memset), copies
-// 0x30 bytes of record+4 and the 0x180-byte block record+0x30+384*(s8)(record+8) after it; returns buffer+size.
-void func_088A693C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    const u32 buffer = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    const u32 size = call(rt, ctx, 0x088A5740u, {record});
-    call(rt, ctx, guest::memset, {buffer, 0u, size});
-    for (u32 offset = 0u; offset < 0x30u; offset += 4u) {
-        put(rt, buffer + offset, word(rt, record + 4u + offset));
-    }
-    const s32 level = s8_at(rt, record + 8u);
-    const u32 block = record + static_cast<u32>(level) * 384u + 0x30u;
-    for (u32 offset = 0u; offset < 0x180u; offset += 4u) {
-        put(rt, buffer + 0x30u + offset, word(rt, block + 8u + offset));
-    }
-    give(ctx, buffer + size);
-}
-
 // `object` (a0): calls 0x08AF569C(object); returns -1 when it gives 0, else (found - word(object+0x9C)) >> 7 (signed).
 void func_088A7C20(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -254,8 +215,6 @@ void func_088A95A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088A5D50u, gt::game::st_088A5D50::func_088A5D50, gt::ReturnKind::Word);
-GT_DECOMP(0x088A60E8u, gt::game::st_088A5D50::func_088A60E8, gt::ReturnKind::Word);
-GT_DECOMP(0x088A693Cu, gt::game::st_088A5D50::func_088A693C, gt::ReturnKind::Word);
 GT_DECOMP(0x088A7C20u, gt::game::st_088A5D50::func_088A7C20, gt::ReturnKind::Word);
 GT_DECOMP(0x088A7C78u, gt::game::st_088A5D50::func_088A7C78, gt::ReturnKind::Word);
 GT_DECOMP(0x088A7F1Cu, gt::game::st_088A5D50::func_088A7F1C, gt::ReturnKind::Word);

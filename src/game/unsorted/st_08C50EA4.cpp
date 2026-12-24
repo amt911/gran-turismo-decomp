@@ -105,33 +105,6 @@ void func_08C55554(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target, {argument(ctx, 0), target});
 }
 
-// (a0 = object, a1 = source stream; v0 = object): the object's words +0 and +4 become -1 and +8..+0x1C zero; the source's
-// sub-object (a1 + word(word(a1) - 0xC)) must have none of bits 0 and 2 set at +0x14, else the object is returned as it is.
-// Otherwise its stream at +0x78 is asked (virtual +0x10) for eight words into sp + 0x20 with (sp + 0x20, stream, 0, 0, 1, 8)
-// and those eight words go to the object's +0..+0x1C and to sp.
-void func_08C557CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    Saved saved(rt, ctx, frame, {{17u, 0x44u}, {16u, 0x40u}, {31u, 0x48u}});
-    put(rt, object, 0xFFFFFFFFu);
-    put(rt, object + 4u, 0xFFFFFFFFu);
-    for (u32 offset = 8u; offset <= 0x1Cu; offset += 4u) put(rt, object + offset, 0u);
-    const u32 sub = source + word(rt, word(rt, source) - 0xCu);
-    if ((word(rt, sub + 0x14u) & 5u) != 0u) {
-        give(ctx, object);
-        return;
-    }
-    const u32 stream = word(rt, sub + 0x78u);
-    call_pointer(rt, ctx, word(rt, word(rt, stream) + 0x10u), {frame.at(0x20u), stream, 0u, 0u, 1u, 8u});
-    for (u32 index = 0u; index < 8u; ++index) {
-        const u32 value = word(rt, frame.at(0x20u + 4u * index));
-        put(rt, object + 4u * index, value);
-        put(rt, frame.at(4u * index), value);
-    }
-    give(ctx, object);
-}
-
 // Constructor: vtable 0x08CDB174 at self, 0x08CDB088 at self + 8, self + 4 cleared, self + 8 built (0x08B6543C), then the
 // caller tail-calls 0x08B64654(self).
 void func_08C55D88(Runtime &rt, AllegrexContext &ctx) {
@@ -187,39 +160,6 @@ void func_08C56804(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08C54CFCu, {mark, word(rt, mark + 0x14u) | 1u});
     }
     give(ctx, object);
-}
-
-// (a0 = object, a1 = destination, a2 = limit): calls 0x08C55FDC(frame byte, object, 1); when its byte is set, the object's
-// source (begin..end bytes, or the virtual at +0x1C when empty) gives a count, and the virtual at +0x20 copies min(limit, count)
-// into the destination; a count of -1 sets bit 1 of the block's flags via 0x08C54CFC. Returns the object's word at +4.
-void func_08C5693C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 limit = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    put(rt, frame.at(0x10u), limit);
-    put(rt, object + 4u, 0u);
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), object, 1u});
-    if (u8_at(rt, frame.at(0u)) != 0u) {
-        const u32 base = object + word(rt, word(rt, object) - 0xCu);
-        const u32 source = word(rt, base + 0x78u);
-        const u32 count = word(rt, source + 0xCu) - word(rt, source + 8u);
-        u32 available = count;
-        if (count == 0u) available = call_pointer(rt, ctx, word(rt, word(rt, source) + 0x1Cu), {source});
-        put(rt, frame.at(4u), available);
-        if (static_cast<s32>(available) > 0) {
-            const u32 now = object + word(rt, word(rt, object) - 0xCu);
-            const u32 stream = word(rt, now + 0x78u);
-            const u32 amount = static_cast<s32>(limit) < static_cast<s32>(available) ? limit : available;
-            const u32 copied = call_pointer(rt, ctx, word(rt, word(rt, stream) + 0x20u), {stream, destination, amount});
-            put(rt, object + 4u, copied);
-        } else if (available == 0xFFFFFFFFu) {
-            const u32 block = object + word(rt, word(rt, object) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {block, word(rt, block + 0x14u) | 2u});
-        }
-    }
-    give(ctx, word(rt, object + 4u));
 }
 
 // (a0 = object; v0 = the object): the object's word +4 is cleared and 0x08C55FDC(sp, object, 1) is asked; when its byte at sp is
@@ -278,9 +218,7 @@ GT_DECOMP(0x08C546DCu, gt::game::st_08C50EA4::func_08C546DC, gt::ReturnKind::Wor
 GT_DECOMP(0x08C54728u, gt::game::st_08C50EA4::func_08C54728, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5477Cu, gt::game::st_08C50EA4::func_08C5477C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C55554u, gt::game::st_08C50EA4::func_08C55554, gt::ReturnKind::Word);
-GT_DECOMP(0x08C557CCu, gt::game::st_08C50EA4::func_08C557CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C55D88u, gt::game::st_08C50EA4::func_08C55D88, gt::ReturnKind::Word);
 GT_DECOMP(0x08C56804u, gt::game::st_08C50EA4::func_08C56804, gt::ReturnKind::Word);
-GT_DECOMP(0x08C5693Cu, gt::game::st_08C50EA4::func_08C5693C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C56CB4u, gt::game::st_08C50EA4::func_08C56CB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C57034u, gt::game::st_08C50EA4::func_08C57034, gt::ReturnKind::Word);

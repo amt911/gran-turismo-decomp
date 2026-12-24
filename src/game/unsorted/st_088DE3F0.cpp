@@ -86,113 +86,6 @@ void func_088DF394(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, value);
 }
 
-// Resets self's state: clears its flags, stores 0x088D5DF8(self + 4) at +0x59C, fills the -1 tables, calls
-// 0x088DC1B8(self, 3), resets the object at +0x130 and each entry from 0x088D9F80, then ends with
-// memset(*(self + 0x644), 0, 0x340) as a tail call.
-void func_088DF790(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 sub = self + 4u;
-    {
-    GuestFrame frame(ctx, 0x30u);
-    put8(rt, self + 0x5BDu, 0u);
-    put(rt, self + 0xC4u, 0u);
-    put8(rt, self + 0x5BEu, 0u);
-    put8(rt, self + 0x5BFu, 0u);
-    put(rt, self + 0x5C4u, 0u);
-    const u32 created = call(rt, ctx, 0x088D5DF8u, {sub});
-    put(rt, self + 0x59Cu, created);
-    put(rt, self + 0xA8u, 0u);
-    put(rt, self + 0xACu, 0u);
-    put(rt, self + 0xA4u, 0u);
-    put(rt, self + 0xA0u, 0x1Eu);
-    put8(rt, self + 0x27u, 1u);
-    put(rt, self + 0x5A0u, 0u);
-    put8(rt, self + 0x5C0u, 0u);
-    put(rt, self + 0x5A4u, 0u);
-    put(rt, self + 0x5A8u, 0u);
-    put(rt, self + 0x5ACu, 0u);
-    put8(rt, self + 0x1Cu, 0u);
-    put8(rt, self + 0x1Du, 0u);
-    put8(rt, self + 0x22u, 0u);
-    put8(rt, self + 0x23u, 0u);
-    put(rt, self + 0x98u, 0u);
-    put8(rt, self + 0x5C1u, 0u);
-    put8(rt, self + 0x5BAu, 0u);
-    put(rt, self + 0x144u, 0u);
-    put8(rt, self + 0x1Fu, 0u);
-    put8(rt, self + 0x5B9u, 0u);
-    put8(rt, self + 0x5B6u, 0u);
-    put8(rt, self + 0x5BBu, 0u);
-    put(rt, self + 0x5B0u, 0u);
-    put8(rt, self + 0x24u, 1u);
-    put8(rt, self + 0x25u, 1u);
-    put8(rt, self + 0x28u, 0u);
-    for (u32 index = 0u; index < 4u; ++index) {
-        put(rt, word(rt, self + 0x77Cu) + index * 0x38u + 0x20u, 0xFFFFFFFFu);
-        put(rt, word(rt, self + 0x780u) + index * 8u, 0xFFFFFFFFu);
-    }
-    call(rt, ctx, 0x088DC1B8u, {self, 3u});
-
-    put(rt, self + 0x38u, 0u);
-    put(rt, self + 0x3Cu, 0u);
-    put8(rt, self + 0x44u, 0u);
-    put8(rt, self + 0x45u, 0u);
-    put8(rt, self + 0x50u, 0u);
-    call(rt, ctx, 0x088D1F30u, {word(rt, self + 0x618u)});
-
-    const u32 table = word(rt, self + 0x130u);
-    put(rt, table + 0x2Cu, 0u);
-    put(rt, table + 0x28u, 0u);
-    put(rt, table + 0x3Cu, 0u);
-    put(rt, table + 0x38u, 0u);
-    put(rt, table + 0x44u, 0u);
-    put(rt, table + 0x40u, 0u);
-    put16(rt, table + 0x8u, 1u);
-    put16(rt, table + 0xAu, 5u);
-    put(rt, table + 0x48u, 0u);
-    put(rt, table + 0x4Cu, 0u);
-    put(rt, table + 0x14u, 0u);
-    put8(rt, table + 0xFu, 0u);
-    put8(rt, table + 0x18u, 0u);
-    put8(rt, table + 0x19u, 0u);
-
-    const u32 holder = word(rt, self + 0x130u);
-    const u64 made = call_wide(rt, ctx, 0x088D5E80u, {sub});
-    put(rt, holder + 0x20u, static_cast<u32>(made));
-    put(rt, holder + 0x24u, static_cast<u32>(made >> 32));
-    put8(rt, self + 0x624u, 0u);
-    call(rt, ctx, 0x088DE24Cu, {self, 1u, 0u});
-
-    u32 index = 0u;
-    u32 offset = 0u;
-    for (;;) {
-        const s32 count = signed_of(call(rt, ctx, 0x088D9F80u, {self}));
-        if (!(signed_of(index) < count)) break;
-        const u32 entry = word(rt, self + 0xC0u) + offset;
-        call(rt, ctx, 0x088E8184u, {entry});
-        put(rt, entry + 0x2D0u, 0u);
-        put(rt, entry + 0x2D4u, 0u);
-        put8(rt, entry + 0x2B4u, 1u);
-        call(rt, ctx, 0x088E8CC0u, {entry});
-        const u32 slot = self + index * 8u;
-        put(rt, slot + 0x50u, 0u);
-        put(rt, slot + 0x54u, 0u);
-        const u32 state = word(rt, self + 0x130u);
-        put8(rt, state + index + 0x50u, 0xFFu);
-        put8(rt, state + index + 0x54u, index);
-        put8(rt, state + index + 0x58u, 0u);
-        put(rt, word(rt, self + 0x12Cu) + index * 4u, 0xFFFFFFFFu);
-        offset += 0x2F8u;
-        ++index;
-    }
-
-    if (word(rt, self + 0x14Cu) != 0u) call(rt, ctx, 0x088F89ACu, {word(rt, self + 0x14Cu)});
-    call(rt, ctx, 0x088D9BBCu, {self, 0u, 0u});
-    put(rt, self + 0x638u, 0u);
-    }
-    tail_call(ctx, 0x08B36018u, {word(rt, self + 0x644u), 0u, 0x340u});
-}
-
 // Sets self up for a key: 0x088D4824(self + 4, arg1), 0x088DF790(self), 0x088D5028(self + 4, *(self + 0x130) + 0x5C),
 // then checks 0x088D4C9C(self + 4) (returning 0 early on 0x088DC1F0 == 0 or 0x088E4EF8 == 0), drives the handler at
 // self + 0x148, updates self's state, sets up the race-type objects and returns 0x088DC32C(self, flag, 1).
@@ -269,5 +162,4 @@ void func_088DFB68(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088DE3F0u, gt::game::st_088DE3F0::func_088DE3F0, gt::ReturnKind::Word);
 GT_DECOMP(0x088DE874u, gt::game::st_088DE3F0::func_088DE874, gt::ReturnKind::Word);
 GT_DECOMP(0x088DF394u, gt::game::st_088DE3F0::func_088DF394, gt::ReturnKind::Word);
-GT_DECOMP(0x088DF790u, gt::game::st_088DE3F0::func_088DF790, gt::ReturnKind::Word);
 GT_DECOMP(0x088DFB68u, gt::game::st_088DE3F0::func_088DFB68, gt::ReturnKind::Word);

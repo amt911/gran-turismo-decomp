@@ -43,35 +43,6 @@ void func_08C73F80(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, block + 0xCu);
 }
 
-// Compares a substring of the string a0 points to (offset a1, at most a2 bytes) with one of the string a3 points to (offset t0,
-// at most t1 bytes): memcmp of the common part, else the difference of the two lengths. An offset past the end calls 0x08B5AEDC.
-void func_08C74068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 left_offset = argument(ctx, 1);
-    const u32 left_limit = argument(ctx, 2);
-    const u32 right_offset = argument(ctx, 4);
-    const u32 right_limit = argument(ctx, 5);
-    const u32 left = word(rt, argument(ctx, 0));
-    GuestFrame frame(ctx, 0x20u);
-    const u32 left_length = word(rt, left - 0xCu);
-    if (left_length < left_offset) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});
-        return;
-    }
-    const u32 right = word(rt, argument(ctx, 3));
-    const u32 right_length = word(rt, right - 0xCu);
-    if (right_length < right_offset) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});
-        return;
-    }
-    const u32 left_room = left_length - left_offset;
-    const u32 right_room = right_length - right_offset;
-    const u32 left_count = left_limit < left_room ? left_limit : left_room;
-    const u32 right_count = right_limit < right_room ? right_limit : right_room;
-    const u32 common = right_count < left_count ? right_count : left_count;
-    const u32 order = call(rt, ctx, guest::memcmp, {left + left_offset, right + right_offset, common, right});
-    give(ctx, order != 0u ? order : left_count - right_count);
-}
-
 // Stores in *a0 the result of 0x08C746F0(a1, a2 as a signed byte, a3).
 void func_08C747B4(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = argument(ctx, 0);
@@ -142,7 +113,6 @@ void func_08C74A04(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08C73368u, gt::game::st_08C73368::func_08C73368, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73830u, gt::game::st_08C73368::func_08C73830, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73F80u, gt::game::st_08C73368::func_08C73F80, gt::ReturnKind::Word);
-GT_DECOMP(0x08C74068u, gt::game::st_08C73368::func_08C74068, gt::ReturnKind::Word);
 GT_DECOMP(0x08C747B4u, gt::game::st_08C73368::func_08C747B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C747E8u, gt::game::st_08C73368::func_08C747E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7481Cu, gt::game::st_08C73368::func_08C7481C, gt::ReturnKind::Word);

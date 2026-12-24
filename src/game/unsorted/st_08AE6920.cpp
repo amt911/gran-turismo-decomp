@@ -52,31 +52,6 @@ void func_08AE753C(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, flag, value);
 }
 
-// a0 = record of 12-byte entries from +0x1A, a1 = float array, f12 = scale: for the four entries whose halfword +6 is
-// set, adds scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the float at a1 and stores its fractional part.
-void func_08AE87F8(Runtime &rt, AllegrexContext &ctx) {
-    const float scale = float_argument(ctx, 0);
-    const float k1 = float_at(rt, 0x08CB6140u);
-    const float k2 = float_at(rt, 0x08CB6144u);
-    u32 record = argument(ctx, 0) + 0x1Au;
-    u32 slot = argument(ctx, 1);
-    for (s32 i = 3; i >= 0; --i) {
-        give(ctx, 0u);
-        if (s16_at(rt, record + 6u) != 0) {
-            const float numerator = static_cast<float>(s16_at(rt, record + 8u));
-            const u32 divisor = static_cast<u32>(s16_at(rt, record + 0xAu));
-            const float scaled = psp_mul(psp_mul(psp_mul(scale, numerator), k1), k2);
-            const float term = scaled / static_cast<float>(s16_at(rt, record + 0xAu));
-            const float total = float_at(rt, slot) + term;
-            const float whole = static_cast<float>(static_cast<s32>(total));  // trunc.w.s then cvt.s.w
-            put_float(rt, slot, total - whole);
-            give(ctx, divisor);
-        }
-        record += 0xCu;
-        slot += 4u;
-    }
-}
-
 // a0 = object: walks the chain from object+0x1C while the link's word +8 is not negative; each node is ORed with the
 // object's flags (+0xC, mask 0x160) and its halfword +0x5C takes the object's +0x10 halfword +0x70.
 void func_08AE91CC(Runtime &rt, AllegrexContext &ctx) {
@@ -155,7 +130,6 @@ void func_08AEB8C8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08AE74F4u, gt::game::st_08AE6920::func_08AE74F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE753Cu, gt::game::st_08AE6920::func_08AE753C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE87F8u, gt::game::st_08AE6920::func_08AE87F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE91CCu, gt::game::st_08AE6920::func_08AE91CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE9EB8u, gt::game::st_08AE6920::func_08AE9EB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE9ED8u, gt::game::st_08AE6920::func_08AE9ED8, gt::ReturnKind::DoubleWord);

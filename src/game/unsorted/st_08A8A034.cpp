@@ -122,24 +122,6 @@ void func_08A9DD70(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A9C340u, {made});
 }
 
-// Dispatches on the second argument: 0 calls 0x08B77D5C(0); 1 calls the object at *second's vtable slot 0x3C and passes its result to 0x08B77D5C.
-// v0 is 1 unless the last call left another value.
-void func_08AA0CAC(Runtime &rt, AllegrexContext &ctx) {
-    u32 mode = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (mode == 0u) {
-        call(rt, ctx, 0x08B77D5Cu, {0u});
-        mode = argument(ctx, 1);  // the original tests the register as the callee left it
-    }
-    give(ctx, 1u);
-    if (mode == 1u) {
-        const u32 object = word(rt, argument(ctx, 2));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB28D0u});
-        const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-        call(rt, ctx, 0x08B77D5Cu, {result});
-    }
-}
-
 } // namespace st_08A8A034
 } // namespace gt::game
 
@@ -148,4 +130,3 @@ GT_DECOMP(0x08A8C628u, gt::game::st_08A8A034::func_08A8C628, gt::ReturnKind::Wor
 GT_DECOMP(0x08A907CCu, gt::game::st_08A8A034::func_08A907CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9A048u, gt::game::st_08A8A034::func_08A9A048, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9DD70u, gt::game::st_08A8A034::func_08A9DD70, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA0CACu, gt::game::st_08A8A034::func_08AA0CAC, gt::ReturnKind::Word);
