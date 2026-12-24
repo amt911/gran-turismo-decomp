@@ -344,6 +344,76 @@ void func_088EAD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store8(object + 0x588u, 1u);
 }
 
+// 0x08818F28 (a0, a1, a2 = a count, a3 = a record; v0 = 0x08818210's): a2 is compared with 7 as signed; a2 < 7 leaves at once
+// (a2 = 1), otherwise a2 = 0 and the body runs. 0x08817FCC(sp + 0x18) makes a name (0x08A5BB7C(0x08C98D6C) when null),
+// 0x08817A54(name) is its id, kept at sp + 0x24, and the name is released (0x08A5B9EC(sp + 0x18)).
+// The record's targets at +0, +4, +8, +0xC, +0x10, +0x14, +0x18 are each asserted when null (0x08A5BB7C(0x08C98D34)) and
+// called through their vtable: +0x50 (v0 and v1 kept), +0x4C (v0 to sp + 0x20), +0x50 (v0 and v1 kept), +0xC(sp + 0x14, target)
+// which writes a text to sp + 0x14. 0x08B20A54(0x08CE2A9C, text, 0) gives a value kept on the stack; unless the header
+// text - 0xC is the empty 0x08D74FD0, 0x08B60804(text - 4, -1) runs and, if it is not positive, 0x08B8542C(header, sp + 0x10).
+// Then +0x44 of the +0x10 target (kept), +0x44 of the +0x14 target (0 when null), +0x3C of the +0x18 target.
+// 0x08818210 gets the id, its word, the +0x50 results with their v1, word(sp + 0x20) & 0xFF, t1 unchanged, the +0x50 result
+// of the +8 target with its v1, and on the stack: the text result, the +0x44 results and the +0x3C result.
+void func_08818F28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x60u);
+    SavedRegisters saved(rt, ctx, frame,
+                         {{31u, 0x54u}, {30u, 0x50u}, {23u, 0x4Cu}, {22u, 0x48u}, {21u, 0x44u}, {20u, 0x40u}, {19u, 0x3Cu}, {18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
+    const u32 record = ctx.gpr[7];
+    const bool short_count = static_cast<s32>(ctx.gpr[6]) < 7;
+    ctx.gpr[6] = short_count ? 1u : 0u;
+    if (short_count) return;
+
+    call_set(rt, ctx, 0x08817FCCu, {frame.at(0x18u)});
+    const u32 name = word(rt, frame.at(0x18u));
+    if (name == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D6Cu});
+    const u32 id = call_set(rt, ctx, 0x08817A54u, {name});
+    put(rt, frame.at(0x24u), id);
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
+
+    const u32 t0 = word(rt, record + 0x0u);
+    if (t0 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
+    const u32 r0 = call_indirect(rt, ctx, word(rt, word(rt, t0) + 0x50u), {t0});
+    const u32 r0_v1 = ctx.gpr[3];
+
+    const u32 t4 = word(rt, record + 0x4u);
+    if (t4 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
+    const u32 r4 = call_indirect(rt, ctx, word(rt, word(rt, t4) + 0x4Cu), {t4});
+    put(rt, frame.at(0x20u), r4);
+
+    const u32 t8 = word(rt, record + 0x8u);
+    if (t8 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
+    const u32 r8 = call_indirect(rt, ctx, word(rt, word(rt, t8) + 0x50u), {t8});
+    const u32 r8_v1 = ctx.gpr[3];
+
+    const u32 tc = word(rt, record + 0xCu);
+    if (tc == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
+    call_indirect(rt, ctx, word(rt, word(rt, tc) + 0xCu), {frame.at(0x14u), tc});
+    const u32 text_result = call_set(rt, ctx, 0x08B20A54u, {0x08CE2A9Cu, word(rt, frame.at(0x14u)), 0u});
+    const u32 text = word(rt, frame.at(0x14u));
+    const u32 header = text - 0xCu;
+    if (header != 0x08D74FD0u) {
+        const u32 left = call_set(rt, ctx, 0x08B60804u, {text - 0x4u, 0xFFFFFFFFu});
+        if (static_cast<s32>(left) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0x10u)});
+    }
+
+    const u32 t10 = word(rt, record + 0x10u);
+    if (t10 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
+    const u32 r10 = call_indirect(rt, ctx, word(rt, word(rt, t10) + 0x44u), {t10});
+    u32 r14 = 0u;
+    const u32 t14 = word(rt, record + 0x14u);
+    if (t14 != 0u) r14 = call_indirect(rt, ctx, word(rt, word(rt, t14) + 0x44u), {t14});
+
+    const u32 t18 = word(rt, record + 0x18u);
+    if (t18 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
+    const u32 r18 = call_indirect(rt, ctx, word(rt, word(rt, t18) + 0x3Cu), {t18});
+
+    put(rt, frame.at(0x0u), text_result);
+    put(rt, frame.at(0x4u), r10);
+    put(rt, frame.at(0x8u), r14);
+    put(rt, frame.at(0xCu), r18);
+    call_set(rt, ctx, 0x08818210u, {id, word(rt, id), r0, r0_v1, r4 & 0xFFu, ctx.gpr[9], r8, r8_v1});
+}
+
 // 0x08A30AC8 (a0 = the object; v0 = a0): 0x08A69B3C(sp, 0x08CAC870) formats a name, a 0x38-byte object is made
 // (0x08A5BC20(0x38, 4), 0x08A7E914(it, sp)) and registered on a0 with 0x08A76AB4(a0, sp + 4) after the name is freed
 // (0x08A69D68(sp)). Then word(a0) (asserted with 0x08A5BB7C(name 0x08CAC884)) gets ten handlers, each with its own name:
@@ -638,6 +708,7 @@ HOT316(0x08A8E85Cu, func_08A8E85C, Word);
 HOT316(0x08A8E640u, func_08A8E640, Word);
 // HOT316(0x08AA15C0u, func_08AA15C0, Word);  // no comparable synthetic case yet
 HOT316(0x088EAD68u, func_088EAD68, Word);
+HOT316(0x08818F28u, func_08818F28, Word);
 HOT316(0x08A30AC8u, func_08A30AC8, Word);
 // HOT316(0x08A14D94u, func_08A14D94, Word);  // no comparable synthetic case yet
 HOT316(0x089B7A08u, func_089B7A08, Word);
