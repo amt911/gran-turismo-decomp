@@ -8,65 +8,6 @@ namespace st_089344D8 {
 
 using namespace gt::game::structured;
 
-// Resolves the record in a0 through 0x089363FC / 0x08936584 / 0x089368DC and compares its words with the resolved copy.
-// Answers 0 when the key is all-ones, the lookup fails or a later field differs, 1 when the pair at +0x18 / +0x1C differs,
-// else 1 when byte +0x15E is nonzero.
-void func_089344D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x100u);
-
-    const u32 reader = call(rt, ctx, 0x089363FCu, {record});
-    call(rt, ctx, 0x08936584u, {reader, 0u, word(rt, record), word(rt, record + 4u), frame.at(0u)});
-    const u32 key_lo = word(rt, frame.at(0u));
-    const u32 key_hi = word(rt, frame.at(4u));
-    if (key_lo == 0xFFFFFFFFu && key_hi == 0xFFFFFFFFu) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 lookup_reader = call(rt, ctx, 0x089363FCu, {});
-    if (call(rt, ctx, 0x089368DCu, {lookup_reader, 0u, key_lo, key_hi}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 copy_reader = call(rt, ctx, 0x089363FCu, {});
-    call(rt, ctx, 0x08936584u, {copy_reader, 0u, word(rt, frame.at(0u)), word(rt, frame.at(4u)), frame.at(0x20u)});
-
-    if (word(rt, record + 0x18u) != word(rt, frame.at(0x20u)) || word(rt, record + 0x1Cu) != word(rt, frame.at(0x24u))) {
-        give(ctx, 1u);
-        return;
-    }
-    static const u32 kPairs[][2] = {
-        {0x20u, 0x28u},   {0x24u, 0x2Cu},   {0x28u, 0x48u},   {0x2Cu, 0x4Cu},   {0x30u, 0x78u},   {0x34u, 0x7Cu},
-        {0x38u, 0x68u},   {0x3Cu, 0x6Cu},   {0x40u, 0x70u},   {0x44u, 0x74u},   {0x48u, 0x30u},   {0x4Cu, 0x34u},
-        {0x50u, 0xD8u},   {0x54u, 0xDCu},   {0x68u, 0x60u},   {0x6Cu, 0x64u},   {0x70u, 0x58u},   {0x74u, 0x5Cu},
-        {0x78u, 0x50u},   {0x7Cu, 0x54u},   {0x80u, 0x90u},   {0x84u, 0x94u},   {0x88u, 0x98u},   {0x8Cu, 0x9Cu},
-        {0x90u, 0xA0u},   {0x94u, 0xA4u},   {0x98u, 0xA8u},   {0x9Cu, 0xACu},   {0xA0u, 0x80u},   {0xA4u, 0x84u},
-        {0xA8u, 0x88u},   {0xACu, 0x8Cu},   {0xB0u, 0xC8u},   {0xB4u, 0xCCu},   {0xB8u, 0xC0u},   {0xBCu, 0xC4u},
-        {0xC0u, 0xD0u},   {0xC4u, 0xD4u},   {0xC8u, 0xB8u},   {0xCCu, 0xBCu},   {0xD0u, 0xB0u},   {0xD4u, 0xB4u},
-        {0xD8u, 0x38u},   {0xDCu, 0x3Cu},   {0xE0u, 0x40u},   {0xE4u, 0x44u},
-    };
-    for (const auto &pair : kPairs) {
-        if (word(rt, record + pair[0]) != word(rt, frame.at(pair[1]))) {
-            give(ctx, 1u);
-            return;
-        }
-    }
-    u32 previous = word(rt, record + 0xF0u);
-    if (previous != 0xFFFFFFFFu) {
-        give(ctx, 1u);
-        return;
-    }
-    for (const u32 offset : {0xF4u, 0xF8u, 0xFCu, 0x100u, 0x104u}) {
-        const u32 value = word(rt, record + offset);
-        if (value != previous) {
-            give(ctx, 1u);
-            return;
-        }
-        previous = value;
-    }
-    give(ctx, u8_at(rt, record + 0x15Eu) != 0u ? 1u : 0u);
-}
-
 // Raises the level kept at state + 0x740 (state = word at owner + 8): owner, mode (a1), byte stored with it (a2), input f12.
 // Mode -1 does nothing (v0 = -1). Modes 0 / 1 give input / 10000, mode 2 gives |input / 50| (at least 0.2), others 0.
 // The clamp keeps the level in [0, 1] (below 0.2 it becomes 0); in mode 0 the owner's first word through 0x0894D050 halves it.
@@ -132,24 +73,8 @@ void func_0893C2C0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// (object, index): float at the record (word(object+0xC)) for half-index index>>1: -f(+0x10) - (f(+0x318) - f(+0x330)) + f(+0xC).
-void func_0893C91C(Runtime &rt, AllegrexContext &ctx) {
-    const s32 index = static_cast<s32>(argument(ctx, 1)) >> 1;
-    const u32 base = word(rt, argument(ctx, 0) + 0xCu);
-    const u32 scaled = static_cast<u32>(index) * 4u;
-    const u32 row = base + scaled;
-    const u32 offset = static_cast<u32>(index) * 0x74u + 0x360u;
-    const u32 record = base + offset;
-    give(ctx, offset);
-    const float first = -float_at(rt, record + 0x10u);
-    const float second = float_at(rt, row + 0x318u) - float_at(rt, row + 0x330u);
-    give_float(ctx, (first - second) + float_at(rt, record + 0xCu));
-}
-
 } // namespace st_089344D8
 } // namespace gt::game
 
-GT_DECOMP(0x089344D8u, gt::game::st_089344D8::func_089344D8, gt::ReturnKind::Word);
 GT_DECOMP(0x0893B6ECu, gt::game::st_089344D8::func_0893B6EC, gt::ReturnKind::Word);
 GT_DECOMP(0x0893C2C0u, gt::game::st_089344D8::func_0893C2C0, gt::ReturnKind::Word);
-GT_DECOMP(0x0893C91Cu, gt::game::st_089344D8::func_0893C91C, gt::ReturnKind::Float);

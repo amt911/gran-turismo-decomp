@@ -49,57 +49,6 @@ void func_08C735D0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, found - base);
 }
 
-// a0 = string object (data pointer at +0), a1 = position, a2 = count, a3 = helper argument: returns 0 when
-// 0x3FFFFFFC - (length - position) is not below count, else calls the length-error helper 0x08B5ADDC(a3) (v0 = a3).
-void func_08C73EFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 length = word(rt, data - 0xCu);
-    const u32 remaining = length - argument(ctx, 1);
-    const bool too_long = 0x3FFFFFFCu - remaining < argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{31u, 0x0u}});
-    give(ctx, 0u);
-    if (too_long) {
-        give(ctx, argument(ctx, 3));
-        call(rt, ctx, 0x08B5ADDCu, {argument(ctx, 3)});
-    }
-}
-
-// Compares a substring of the string a0 points to (offset a1, at most a2 bytes) with one of the string a3 points to
-// (offset t0, at most t1 bytes): memcmp (0x08B36170) of the common part, else the difference of the two lengths.
-// An offset past the end calls 0x08B5AEDC with the text at 0x08CB5830.
-void func_08C74068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 left_offset = argument(ctx, 1);
-    const u32 left_limit = argument(ctx, 2);
-    const u32 right_offset = argument(ctx, 4);
-    const u32 right_limit = argument(ctx, 5);
-    const u32 left = word(rt, argument(ctx, 0));
-    GuestFrame frame(ctx, 0x20u);
-    Saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 left_length = word(rt, left - 0xCu);
-    if (left_length < left_offset) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});
-        return;
-    }
-    const u32 right = word(rt, argument(ctx, 3));
-    const u32 right_length = word(rt, right - 0xCu);
-    if (right_length < right_offset) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});
-        return;
-    }
-    const u32 left_room = left_length - left_offset;
-    const u32 right_room = right_length - right_offset;
-    put(rt, frame.at(0x0u), left_limit);
-    put(rt, frame.at(0x4u), right_limit);
-    const u32 left_count = left_limit < left_room ? left_limit : left_room;
-    const u32 right_count = right_limit < right_room ? right_limit : right_room;
-    put(rt, frame.at(0x0u), left_count);
-    put(rt, frame.at(0x4u), right_count);
-    const u32 common = right_count < left_count ? right_count : left_count;
-    const u32 order = call(rt, ctx, 0x08B36170u, {left + left_offset, right + right_offset, common});
-    give(ctx, order != 0u ? order : left_count - right_count);
-}
-
 // Locks the guard at self + 8 when its flag word is non-negative: tail-calls 0x08C74458(self, a1, 0) when the flag is
 // negative; otherwise increments the guard (unless self is the sentinel 0x08D77498) and returns self + 0xC.
 void func_08C7452C(Runtime &rt, AllegrexContext &ctx) {
@@ -115,33 +64,9 @@ void func_08C7452C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self + 0xCu);
 }
 
-// String member (a0 = string, a1 = pointer to the string data, a2 = position, a3 = count): cuts count to what the
-// string has past position and tail-calls 0x08C74DD8(a0, data + position, min(count, rest), count); a position past
-// the length throws (0x08B5AEDC with the text at 0x08CB58A0).
-void func_08C74F24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 string = argument(ctx, 0);
-    const u32 data = word(rt, argument(ctx, 1));
-    const u32 position = argument(ctx, 2);
-    const u32 count = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{31u, 0x0u}});
-    const u32 length = word(rt, data - 0xCu);
-    if (length < position) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB58A0u});
-        return;
-    }
-    const u32 rest = length - position;
-    const u32 taken = count < rest ? count : rest;
-    give(ctx, count < rest ? 1u : 0u);
-    tail_call(ctx, 0x08C74DD8u, {string, data + position, taken, count});
-}
-
 } // namespace st_08C7359C
 } // namespace gt::game
 
 GT_DECOMP(0x08C7359Cu, gt::game::st_08C7359C::func_08C7359C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C735D0u, gt::game::st_08C7359C::func_08C735D0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C73EFCu, gt::game::st_08C7359C::func_08C73EFC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C74068u, gt::game::st_08C7359C::func_08C74068, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7452Cu, gt::game::st_08C7359C::func_08C7452C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C74F24u, gt::game::st_08C7359C::func_08C74F24, gt::ReturnKind::Word);

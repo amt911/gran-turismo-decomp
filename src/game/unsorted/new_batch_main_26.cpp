@@ -280,6 +280,10 @@ void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg
 // at 0x08B49D7C and blended with the weights in the tables at 0x08CF2A28..0x08CF2A40 when the byte at 0x08CF2A48 is set.
 // v0 = f0 = the mapped value.
 
+void func_08902C00(Runtime &rt, AllegrexContext &ctx) {
+    measure_gap(rt, ctx, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]);
+}
+
 void func_08905000(Runtime &rt, AllegrexContext &ctx) {
     measure_gap(rt, ctx, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]);
 }
@@ -357,5 +361,6 @@ void func_08977B14(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW26(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_26::name, gt::ReturnKind::kind)
 NEW26(0x08876850u, func_08876850, Word);
+NEW26(0x08902C00u, func_08902C00, Word);
 NEW26(0x08905000u, func_08905000, Word);
 NEW26(0x08977B14u, func_08977B14, Void);

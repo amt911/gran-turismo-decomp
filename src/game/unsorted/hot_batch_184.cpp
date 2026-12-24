@@ -397,6 +397,30 @@ void func_0880AE0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_088B160C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CC3050u; G[3] = 5u; G[7] = word(rt, G[4]); put(rt, frame.at(8u), G[5]); G[8] = G[4]; G[6] = frame.at(0u); put(rt, frame.at(4u), 5u); G[4] = G[7]; put(rt, frame.at(0u), G[2]); G[3] = word(rt, G[7]); G[2] = word(rt, G[3] + 0x30u); G[5] = word(rt, G[8] + 4u); call_here(rt, ctx, G[2]); }
 void func_088CF4AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[1] = float_at(rt, G[4] + 0x2Cu); G[1] = 0x3F800000u; ctx.fpr[2] = 1.0f; if (!(ctx.fpr[12] <= ctx.fpr[1])) { ctx.fpr[0] = float_at(rt, G[4] + 0x30u); ctx.fpr[2] = 0.0f; const bool past = ctx.fpr[0] <= ctx.fpr[12]; ctx.fpr[1] = ctx.fpr[0] - ctx.fpr[1]; ctx.fpr[12] = ctx.fpr[0] - ctx.fpr[12]; if (!past) { ctx.fpr[0] = 1.0f; ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[1]; ctx.fpr[2] = psp_mul(ctx.fpr[12], ctx.fpr[0]); } } ctx.fpr[0] = ctx.fpr[2]; }
 
+// 0 when word(a0 + 0xC0) < word(a0 + 0x64) (signed); otherwise word(a0 + 0xB8) as a float times the float result of
+// 0x088CF8B0, truncated toward zero. f20 is the caller's and comes back unchanged.
+void func_088CF978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const float saved_f20 = ctx.fpr[20];
+    u32 result = 0u;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        put(rt, frame.at(0x10u), bits_of(saved_f20));
+        const u32 self = ctx.gpr[4];
+        const bool below = static_cast<s32>(word(rt, self + 0xC0u)) < static_cast<s32>(word(rt, self + 0x64u));
+        ctx.gpr[6] = 0u;
+        if (!below) {
+            ctx.fpr[0] = float_at(rt, self + 0xB8u);
+            ctx.fpr[20] = static_cast<float>(static_cast<s32>(bits_of(ctx.fpr[0])));
+            call_here(rt, ctx, 0x088CF8B0u);
+            ctx.fpr[20] = psp_mul(ctx.fpr[20], ctx.fpr[0]);
+            result = static_cast<u32>(trunc_w_s(ctx.fpr[20]));
+        }
+        ctx.gpr[6] = result;
+        ctx.gpr[2] = result;
+    }
+    ctx.fpr[20] = saved_f20;
+}
+
 // (count at +0x40 minus start at +0x38) / 59.94 as a float, truncated toward zero; -1 when the count is 0.
 void func_088DADB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -417,6 +441,24 @@ void func_088DADB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = whole;
     ctx.fpr[0] = std::bit_cast<float>(whole);
 }
+// Float of the record at word(a0 + 0xC): the rows at a half-index (a1 >> 1) and its 0x360-offset record, as
+// -f(0x10) - (f(0x318) - f(0x330)) + f(0xC).
+void func_0893C91C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 index = sra(ctx.gpr[5], 1u);
+    const u32 scaled = index << 2;
+    const u32 record_offset = (((index << 5) - scaled + index) << 2) + 0x360u;
+    const u32 base = word(rt, ctx.gpr[4] + 0xCu);
+    const u32 a = base + scaled;
+    const u32 b = base + record_offset;
+    const float first = -float_at(rt, b + 0x10u);
+    const float second = float_at(rt, a + 0x318u) - float_at(rt, a + 0x330u);
+    ctx.fpr[0] = (first - second) + float_at(rt, b + 0xCu);
+    ctx.gpr[5] = index;
+    ctx.gpr[6] = a;
+    ctx.gpr[3] = b;
+    ctx.gpr[2] = record_offset;
+}
+
 // Copies the eight words of the block at a1 (+0x00..+0x1C) to fields +0x4D0..+0x4EC of the block at word(a0 + 8), and clears
 // its word at +0x72C. Returns the block in v0.
 void func_08945E80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1088,6 +1130,7 @@ HOT184(0x088A444Cu, func_088A444C, Word);
 HOT184(0x088A7398u, func_088A7398, Word);
 // HOT184(0x088B160Cu, func_088B160C, Word);  // no comparable synthetic case yet
 HOT184(0x088CF4ACu, func_088CF4AC, Float);
+HOT184(0x088CF978u, func_088CF978, Word);
 HOT184(0x088D0A14u, func_088D0A14, Word);
 HOT184(0x088D0D78u, func_088D0D78, Word);
 HOT184(0x088D435Cu, func_088D435C, Word);
@@ -1104,6 +1147,7 @@ HOT184(0x0890B06Cu, func_0890B06C, Word);
 HOT184(0x08925F98u, func_08925F98, Word);
 HOT184(0x08926250u, func_08926250, Word);
 HOT184(0x08938638u, func_08938638, Word);
+HOT184(0x0893C91Cu, func_0893C91C, Float);
 HOT184(0x08945E80u, func_08945E80, Word);
 HOT184(0x08966370u, func_08966370, Word);
 HOT184(0x08966434u, func_08966434, Word);

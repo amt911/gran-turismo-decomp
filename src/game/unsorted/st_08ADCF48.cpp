@@ -78,81 +78,6 @@ void func_08ADCF48(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, unrolled(steps + 1));
 }
 
-// Steps the listed active entries by dt (f12): runs their table's +0xC callback, counts ticks and time, and advances the
-// state byte +0xE9 or releases the entry through 0x08ADE0E4.
-void func_08ADE8C4(Runtime &rt, AllegrexContext &ctx) {
-    const float dt = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    // The prologue's saves stay visible to the calls once the list below lowers sp.
-    const Saved saved(rt, ctx, frame, {{30u, 0x20u}, {31u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {19u, 0x1Cu}, {18u, 0x18u}});
-    put_float(rt, frame.at(0x30u), float_argument(ctx, 8));  // the caller's f20
-    call(rt, ctx, 0x08AEB808u);
-    constexpr u32 table = 0x08D40674u;
-    GuestFrame list(ctx, (word(rt, table + 0x28u) * 4u + 0xFu) & ~0xFu);
-    const u32 entries = list.at(0u);
-    const s32 count = signed_of(call(rt, ctx, 0x08ADE268u, {entries}));
-    call(rt, ctx, 0x08AEB82Cu);
-
-    for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(rt, entries + static_cast<u32>(i) * 4u);
-        if ((s8_at(rt, entry + 0x8Fu) & 1) == 0) {
-            give(ctx, 0u);
-            continue;
-        }
-        const u32 callback = word(rt, word(rt, entry + 0x90u) + 0xCu);
-        if (callback != 0u) call_pointer(rt, ctx, callback, {entry}, {dt});
-        const u32 flags = word(rt, entry + 0xCu);
-        if ((flags & 0x100u) != 0u) {
-            const u32 ticks = word(rt, entry + 0xECu);
-            put(rt, entry + 0xF0u, 0u);
-            put(rt, entry + 0xECu, ticks + 1u);
-        }
-        const s32 kind = s16_at(rt, entry + 0xEAu);
-        if (kind >= 0) {
-            const u32 kinds = word(rt, table + 0x24u);
-            const s32 ticks = s32_at(rt, entry + 0xECu);
-            const s32 limit = s32_at(rt, kinds + static_cast<u32>(kind) * 0x100u + 0xECu);
-            if (ticks < limit) put_float(rt, entry + 0xF0u, float_at(rt, entry + 0xF0u) + dt);
-        }
-        if ((flags & 0x10u) != 0u && (u8_at(rt, entry + 0x11u) & 1u) == 0u) {
-            give(ctx, 0u);
-            call(rt, ctx, 0x08ADE0E4u, {entry, 0u});
-            continue;
-        }
-        const u32 stage = u8_at(rt, entry + 0xE9u);
-        const s32 signed_stage = static_cast<s8>(stage);
-        if (signed_stage <= 0 || !(float_at(rt, entry + 0x34u) <= float_at(rt, entry + 0x30u))) {
-            give(ctx, static_cast<u32>(signed_stage));
-            put(rt, entry + 0xFCu, 0u);
-        } else if (signed_stage < 2) {
-            give(ctx, stage + 1u);
-            put8(rt, entry + 0xE9u, stage + 1u);
-            put(rt, entry + 0xFCu, 0u);
-        } else {
-            give(ctx, 0u);
-            call(rt, ctx, 0x08ADE0E4u, {entry, 0u});
-            continue;
-        }
-        put16(rt, entry + 0x70u, 0u);
-        put8(rt, entry + 0x8Eu, 0u);
-    }
-}
-
-// Lists the entries matching a0 through 0x08ADE3A8 into a stack array and passes it to 0x08ADFD8C with a1.
-void func_08ADFEA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    // The prologue's saves stay visible to the calls once the list below lowers sp.
-    const Saved saved(rt, ctx, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
-    call(rt, ctx, 0x08AEB808u);
-    GuestFrame list(ctx, (word(rt, 0x08D4069Cu) * 4u + 0xFu) & ~0xFu);
-    const u32 entries = list.at(0u);
-    const u32 count = call(rt, ctx, 0x08ADE3A8u, {entries, key, 0u});
-    call(rt, ctx, 0x08AEB82Cu);
-    call(rt, ctx, 0x08ADFD8Cu, {entries, count, value});
-}
-
 // Handles input action a1 on the object a0: queries the object's +0x34 handler twice and dispatches the first answer,
 // writing one of the object's bit fields or calling 0x08AE85E8 / 0x08AE3678 / 0x08AE3708.
 // Returns 1, or 0 when 0x08AE3708 reports no change.
@@ -251,6 +176,4 @@ void func_08AE5878(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08ADCF48u, gt::game::st_08ADCF48::func_08ADCF48, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADE8C4u, gt::game::st_08ADCF48::func_08ADE8C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADFEA0u, gt::game::st_08ADCF48::func_08ADFEA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5878u, gt::game::st_08ADCF48::func_08AE5878, gt::ReturnKind::Word);

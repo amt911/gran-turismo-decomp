@@ -152,35 +152,6 @@ void func_088CF2E0(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, self + 0xD4u, second + increment * scaled);
 }
 
-// Updates the object at a0: saves the float at +0x13C to +0xE8, classifies 0x088CEF88's result over it into a mode at
-// +0xE0, stores 0x088CEF98's float at +0xEC + 4 * 0x088CF6D0(), and adds +0xD4 into +0xD0.
-void func_088CF6D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {20u, 0x10u}});
-    const float saved_value = float_at(rt, object + 0x13Cu);
-    const float ratio = call_float(rt, ctx, 0x088CEF88u, {object}) / saved_value;
-    put_float(rt, object + 0xE8u, saved_value);
-    if (ratio < float_of(0x3D4CCCCDu)) {
-        put(rt, object + 0xE0u, 0u);
-    } else if (ratio < float_of(0x3DCCCCCDu)) {
-        put(rt, object + 0xE0u, 1u);
-    } else if (ratio < float_of(0x3E19999Au)) {
-        put(rt, object + 0xE0u, 2u);
-    } else if (ratio < float_of(0x3E4CCCCDu)) {
-        put(rt, object + 0xE0u, 3u);
-    } else {
-        put(rt, object + 0xE0u, 4u);
-    }
-    const u32 index = call(rt, ctx, 0x088CF6D0u, {object});
-    const float value = call_float(rt, ctx, 0x088CEF98u, {object});
-    const float first = float_at(rt, object + 0xD0u);
-    const float second = float_at(rt, object + 0xD4u);
-    put_float(rt, object + 0xECu + index * 4u, value);
-    put(rt, object + 0xD4u, 0u);
-    put_float(rt, object + 0xD0u, first + second);
-}
-
 // If word[+0xC0] < word[+0x64] (signed) leaves v0 = 1, else calls 0x088CF978 then 0x088CF2CC(self, word[+0xB4], its
 // result), stores that at +0xB4 and adds the float +0xD4 into +0xD0; always clears +0xD4 and +0xB8.
 void func_088CF9C4(Runtime &rt, AllegrexContext &ctx) {
@@ -215,30 +186,10 @@ void func_088D53FC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, destination + size);
 }
 
-// (holder, source): copies 0x60 bytes, then (after re-reading *holder) 0x20 bytes and two bytes from source to *holder,
-// then (after re-reading *holder) 0x90 bytes and four bytes; v0 = source + 0x088D47EC().
-void func_088D5588(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    copy_bytes_r276(rt, word(rt, holder), source, 0x60u);
-    u32 destination = word(rt, holder);
-    copy_bytes_r276(rt, destination + 0x60u, source + 0x60u, 0x20u);
-    put8(rt, destination + 0x80u, u8_at(rt, source + 0x80u));
-    put8(rt, destination + 0x81u, u8_at(rt, source + 0x81u));
-    destination = word(rt, holder);
-    copy_bytes_r276(rt, destination + 0x82u, source + 0x82u, 0x90u);
-    put(rt, destination + 0x112u, word(rt, source + 0x112u));
-    const u32 size = call(rt, ctx, 0x088D47ECu);
-    give(ctx, source + size);
-}
-
 } // namespace st_088CA2BC
 } // namespace gt::game
 
 GT_DECOMP(0x088CA2BCu, gt::game::st_088CA2BC::func_088CA2BC, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x088CF2E0u, gt::game::st_088CA2BC::func_088CF2E0, gt::ReturnKind::Word);
-GT_DECOMP(0x088CF6D8u, gt::game::st_088CA2BC::func_088CF6D8, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF9C4u, gt::game::st_088CA2BC::func_088CF9C4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D53FCu, gt::game::st_088CA2BC::func_088D53FC, gt::ReturnKind::Word);
-GT_DECOMP(0x088D5588u, gt::game::st_088CA2BC::func_088D5588, gt::ReturnKind::Word);

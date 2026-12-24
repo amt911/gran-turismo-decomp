@@ -97,46 +97,6 @@ void func_089DCD6C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Grows the rectangle at bounds (a0: x, y, width, height) to contain the box each node of the list at owner (a1) + 0xF4
-// reports through 0x0896A35C; returns bounds.
-void func_08A00D00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 bounds = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, bounds, 0u);
-    put(rt, bounds + 4u, 0u);
-    put(rt, bounds + 8u, 0u);
-    put(rt, bounds + 0xCu, 0u);
-    u32 node = word(rt, owner + 0xF4u);
-    while (node != 0u) {
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        put(rt, frame.at(8u), 0u);
-        put(rt, frame.at(0xCu), 0u);
-        call(rt, ctx, 0x0896A35Cu, {node, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu)});
-        const float box_x = float_at(rt, frame.at(0u));
-        const float box_y = float_at(rt, frame.at(4u));
-        const float box_width = float_at(rt, frame.at(8u));
-        const float box_height = float_at(rt, frame.at(0xCu));
-        const float x = float_at(rt, bounds);
-        const float left = x < box_x ? x : box_x;
-        const float box_right = box_x + box_width;
-        const float box_bottom = box_y + box_height;
-        const float y = float_at(rt, bounds + 4u);
-        const float top = y < box_y ? y : box_y;
-        float right = x + float_at(rt, bounds + 8u);
-        if (right < box_right) right = box_right;
-        float bottom = y + float_at(rt, bounds + 0xCu);
-        if (bottom < box_bottom) bottom = box_bottom;
-        put_float(rt, bounds, left);
-        put_float(rt, bounds + 8u, right - left);
-        put_float(rt, bounds + 4u, top);
-        put_float(rt, bounds + 0xCu, bottom - top);
-        node = call(rt, ctx, 0x08968A38u, {node});
-    }
-    give(ctx, bounds);
-}
-
 // If object (a0) passes 0x08965CE8 and child (a2) passes 0x08966168, only 0x08968CCC(child, a1) and 0x0896A8F8(child) run;
 // otherwise a qualifying child first gets its position (0x0896B7AC) applied through 0x0896A9C4.
 void func_08A01B7C(Runtime &rt, AllegrexContext &ctx) {
@@ -234,6 +194,5 @@ void func_08A15DA8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089DBCE8u, gt::game::st_089DBCE8_r343::func_089DBCE8, gt::ReturnKind::Word);
 GT_DECOMP(0x089DCD6Cu, gt::game::st_089DBCE8_r343::func_089DCD6C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A00D00u, gt::game::st_089DBCE8_r343::func_08A00D00, gt::ReturnKind::Word);
 GT_DECOMP(0x08A01B7Cu, gt::game::st_089DBCE8_r343::func_08A01B7C, gt::ReturnKind::Void);
 GT_DECOMP(0x08A15DA8u, gt::game::st_089DBCE8_r343::func_08A15DA8, gt::ReturnKind::Word);

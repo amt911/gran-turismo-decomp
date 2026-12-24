@@ -57,66 +57,7 @@ void func_08C69534(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, word(rt, frame.at(0xCu)), word(rt, frame.at(0x10u)));
 }
 
-// Stream insertion of the value a1 into the stream a0 through the facet at ios+0x80 (virtual +0x24), inside a sentry. Returns the stream.
-void func_08C71D00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
-                                          {21u, 0x44u}, {31u, 0x48u}});
-    const u32 sentry = frame.at(0x10u);
-    call(rt, ctx, 0x08C70314u, {sentry, stream});
-    if (u8_at(rt, sentry) != 0u) {
-        const u32 ios = stream + word(rt, word(rt, stream) - 0xCu);
-        const u32 facet = word(rt, ios + 0x80u);
-        if (facet == 0u) {
-            // no facet: 0x08B5A9FC raises, 0x08B62198 allocates the exception, then 0x08B62260 when the stream's state
-            // has bit 0 clear, the badbit at +0x14 is set and 0x08B75710 rethrows.
-            call(rt, ctx, 0x08B5A9FCu);
-            call(rt, ctx, 0x08B62198u);
-            const u32 state_object = stream + word(rt, word(rt, stream) - 0xCu);
-            const u32 bad = word(rt, state_object + 0x14u) | 1u;
-            const bool already_bad = (word(rt, state_object + 0x10u) & 1u) != 0u;
-            put(rt, state_object + 0x14u, bad);
-            if (!already_bad) call(rt, ctx, 0x08B62260u);
-            call(rt, ctx, 0x08B75710u, {stream});
-            call(rt, ctx, 0x08B6250Cu);
-        } else {
-            const u32 position = word(rt, ios + 0x78u);
-            if (u8_at(rt, ios + 0x75u) == 0u) {
-                put8(rt, ios + 0x74u, call(rt, ctx, 0x08C5477Cu, {ios, 0x20u}));
-                put8(rt, ios + 0x75u, 1u);
-            }
-            const u32 selector = static_cast<u32>(s8_at(rt, ios + 0x74u));
-            const u32 scratch = frame.at(0x08u);
-            put8(rt, scratch + 4u, position < 1u ? 1u : 0u);
-            put(rt, scratch, position);
-            const u32 answer = call_virtual(rt, ctx, facet, 0x24u, {facet, scratch, ios, selector, value});
-            const u32 flag = given_high(ctx);
-            put(rt, frame.at(0x20u), answer);
-            put(rt, frame.at(0x24u), flag);
-            put8(rt, frame.at(4u), flag & 0xFFu);
-            if ((flag & 0xFFu) != 0u) {
-                const u32 state_object = stream + word(rt, word(rt, stream) - 0xCu);
-                call(rt, ctx, 0x08C54CFCu, {state_object, word(rt, state_object + 0x14u) | 1u});
-            }
-        }
-    }
-    const u32 handle = word(rt, frame.at(0x14u));
-    const u32 head = handle + word(rt, word(rt, handle) - 0xCu);
-    if ((word(rt, head + 0xCu) & 0x2000u) != 0u && call(rt, ctx, 0x08B62318u) == 0u) {
-        const u32 slot_object = word(rt, head + 0x78u);
-        if (slot_object == 0u || call_virtual(rt, ctx, slot_object, 0x18u, {slot_object}) == 0xFFFFFFFFu) {
-            const u32 base = word(rt, frame.at(0x14u));
-            const u32 state_object = base + word(rt, word(rt, base) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {state_object, word(rt, state_object + 0x14u) | 1u});
-        }
-    }
-    give(ctx, stream);
-}
-
 } // namespace st_08C65F04
 } // namespace gt::game
 
 GT_DECOMP(0x08C69534u, gt::game::st_08C65F04::func_08C69534, gt::ReturnKind::Word);
-GT_DECOMP(0x08C71D00u, gt::game::st_08C65F04::func_08C71D00, gt::ReturnKind::Word);

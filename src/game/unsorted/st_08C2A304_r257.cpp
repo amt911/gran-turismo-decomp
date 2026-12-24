@@ -132,50 +132,6 @@ void func_08C356C8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {copy_holder});
 }
 
-// Reserves room for `count` 16-bit elements in the vector {begin, end, capacity end}: moves them to a new block and frees the old one.
-// A negative count goes to the length error 0x08B5ADDC.
-void func_08C4A4AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    u32 source = vector;
-    u32 count = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (signed_of(count) < 0) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08CB4AECu});
-        source = argument(ctx, 0);
-        count = argument(ctx, 1);
-    }
-    const u32 capacity_end = word(rt, source + 8u);
-    const u32 begin = word(rt, source);
-    if (!(static_cast<u32>(signed_of(capacity_end - begin) >> 1) < count)) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 end = word(rt, source + 4u);
-    const s32 size = signed_of(end - begin) >> 1;
-    u32 block = 0u;
-    u32 bytes = 0u;
-    if (count != 0u) {
-        bytes = count * 2u;
-        block = call(rt, ctx, guest::malloc, {bytes});
-    } else {
-        give(ctx, end - begin);
-    }
-    call(rt, ctx, 0x08C499C0u, {begin, end, block, frame.at(0u)});
-    const u32 old_begin = word(rt, vector);
-    const u32 old_end = word(rt, vector + 4u);
-    call(rt, ctx, 0x08C499B0u, {old_begin, old_end, frame.at(1u)});
-    const u32 old_block = word(rt, vector);
-    if (old_block != 0u) {
-        give(ctx, static_cast<u32>(size) * 2u);
-        call(rt, ctx, guest::free, {old_block});
-    }
-    const u32 new_end = block + static_cast<u32>(size) * 2u;
-    put(rt, vector + 8u, block + bytes);
-    put(rt, vector + 4u, new_end);
-    put(rt, vector, block);
-    give(ctx, new_end);
-}
-
 // Copies count 4-byte elements (two halfwords each) from source to destination; skips stores when destination is null.
 // v0 is the first halfword of the last element copied (untouched when nothing is copied).
 void func_08C4ADF0(Runtime &rt, AllegrexContext &ctx) {
@@ -194,57 +150,10 @@ void func_08C4ADF0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// reserve(vector {begin, end, capacity end}, wanted) for 16-byte elements: moves them to new storage when the capacity is
-// below `wanted`; more than 0x0FFFFFFF elements raises the length error.
-void func_08C4F32C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    u32 source = vector;
-    u32 wanted = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (0x0FFFFFFFu < wanted) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08CB538Cu});
-        source = argument(ctx, 0);
-        wanted = argument(ctx, 1);
-    }
-    const u32 capacity_end = word(rt, source + 8u);
-    const u32 begin = word(rt, source);
-    const u32 capacity = static_cast<u32>(signed_of(capacity_end - begin) >> 4);
-    if (!(capacity < wanted)) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 end = word(rt, source + 4u);
-    const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
-    u32 storage = 0u;
-    u32 bytes = 0u;
-    if (wanted != 0u) {
-        bytes = wanted * 16u;
-        storage = call(rt, ctx, guest::malloc, {bytes});
-    } else {
-        give(ctx, end - begin);
-    }
-    call(rt, ctx, 0x08C4F268u, {begin, end, storage, frame.at(0u)});
-    const u32 old_begin = word(rt, vector);
-    const u32 old_end = word(rt, vector + 4u);
-    call(rt, ctx, 0x08C4F218u, {old_begin, old_end, frame.at(1u)});
-    const u32 old_storage = word(rt, vector);
-    if (old_storage != 0u) {
-        give(ctx, size * 16u);
-        call(rt, ctx, guest::free, {old_storage});
-    }
-    const u32 new_end = storage + size * 16u;
-    put(rt, vector + 8u, storage + bytes);
-    put(rt, vector + 4u, new_end);
-    put(rt, vector, storage);
-    give(ctx, new_end);
-}
-
 } // namespace st_08C2A304_r257
 } // namespace gt::game
 
 GT_DECOMP(0x08C2A304u, gt::game::st_08C2A304_r257::func_08C2A304, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2B09Cu, gt::game::st_08C2A304_r257::func_08C2B09C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C356C8u, gt::game::st_08C2A304_r257::func_08C356C8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C4A4ACu, gt::game::st_08C2A304_r257::func_08C4A4AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4ADF0u, gt::game::st_08C2A304_r257::func_08C4ADF0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C4F32Cu, gt::game::st_08C2A304_r257::func_08C4F32C, gt::ReturnKind::Word);

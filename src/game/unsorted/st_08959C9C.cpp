@@ -102,46 +102,7 @@ void func_0895E6A8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Fills the float block at object from the bytes and halfwords of record: [4] = byte1 * 0.01 * deg, [8] = byte2 * 100,
-// [0xC] = byte3, [0x14] = half4 * 1000, [0x18] = half6 * 1000, [0x20] = a3, [0x1C] = 0; 0x08946734(object + 0x24, 2,
-// object + 0x14, object + 0x1C, 0, 0); [0x10] = 1 / a3, [0x34] = a2 + a3, [0x30] = 0, [0x38] = byte8 / 100, [0x3C] = byte9
-// / 100; 0x08946734(object + 0x40, 2, object + 0x30, object + 0x38, 0, 0); [0x4C] = byteA * deg / 100, [0x50] = byteB *
-// deg / 100; tail-calls 0x08946734(object + 0x54, 2, object + 0x30, object + 0x4C, 0, 0).
-void func_0895EEF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2);
-    const u32 arg3 = argument(ctx, 3);
-    const float thousand = float_of(0x447A0000u);
-    const float degrees = float_of(0x3C8EFA35u);
-    const float hundred = 100.0f;
-    const auto as_float = [](u32 value) { return static_cast<float>(static_cast<s32>(value)); };
-    const float f22 = as_float(arg3);
-    const float inverse = 1.0f / f22;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        put_float(rt, object + 4u, psp_mul(psp_mul(as_float(u8_at(rt, record + 1u)), float_of(0x3C23D70Au)), degrees));
-        put_float(rt, object + 8u, psp_mul(as_float(u8_at(rt, record + 2u)), hundred));
-        put_float(rt, object + 0xCu, as_float(u8_at(rt, record + 3u)));
-        put(rt, object + 0x1Cu, 0u);
-        put_float(rt, object + 0x14u, psp_mul(as_float(static_cast<u32>(s16_at(rt, record + 4u))), thousand));
-        put_float(rt, object + 0x20u, f22);
-        put_float(rt, object + 0x18u, psp_mul(as_float(static_cast<u32>(s16_at(rt, record + 6u))), thousand));
-        call(rt, ctx, 0x08946734u, {object + 0x24u, 2u, object + 0x14u, object + 0x1Cu, 0u, 0u});
-        put(rt, object + 0x30u, 0u);
-        put_float(rt, object + 0x34u, as_float(arg3 + arg2));
-        put_float(rt, object + 0x10u, inverse);
-        put_float(rt, object + 0x38u, as_float(u8_at(rt, record + 8u)) / hundred);
-        put_float(rt, object + 0x3Cu, as_float(u8_at(rt, record + 9u)) / hundred);
-        call(rt, ctx, 0x08946734u, {object + 0x40u, 2u, object + 0x30u, object + 0x38u, 0u, 0u});
-        put_float(rt, object + 0x4Cu, psp_mul(as_float(u8_at(rt, record + 0xAu)), degrees) / hundred);
-        put_float(rt, object + 0x50u, psp_mul(as_float(u8_at(rt, record + 0xBu)), degrees) / hundred);
-        tail_call(ctx, 0x08946734u, {object + 0x54u, 2u, object + 0x30u, object + 0x4Cu, 0u, 0u});
-    }
-}
-
 } // namespace st_08959C9C
 } // namespace gt::game
 
 GT_DECOMP(0x0895E6A8u, gt::game::st_08959C9C::func_0895E6A8, gt::ReturnKind::Word);
-GT_DECOMP(0x0895EEF8u, gt::game::st_08959C9C::func_0895EEF8, gt::ReturnKind::Word);

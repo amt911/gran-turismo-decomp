@@ -239,6 +239,62 @@ u32 clone_nodes(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy)
 // zero. A byte 4 at table + 0x1D instead makes a1's + 0x74 point at a1 + 0x4CC (first case) or reports through
 // 0x08B77B04. v0 = a0 (zero) on the plain path.
 
+// 0x089396F8 (a0 = a reader, a1 = a packed bit source, a2 = the byte destination): the top two bits of the byte at a1
+// pick the path. Kind 1 ends in a jump to 0x08B79A88(destination, a1 + 1, word(reader's + 4's + 0x18)); kinds 0 and 2
+// first ask 0x089396D8(reader, byte & 0x3F) for a value and pass it on the same way. Kind 2 then unpacks that many bits
+// of a1 + 1, copying the bytes at a1 + 1 + ceil(count / 8) whose bit is set, and answers 0 (or (count & 7) != 0 when
+// count <= 0); any other kind answers 2.
+void func_089396F8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 reader = ctx.gpr[4];
+    const u32 packed = ctx.gpr[5];
+    const u32 destination = ctx.gpr[6];
+    u32 tail_target = 0u;
+    u32 tail_arguments[3] = {0u, 0u, 0u};
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        const u32 count = word(rt, word(rt, reader + 4u) + 0x18u);
+        const u32 header = rt.memory().load8(packed);
+        const u32 kind = header >> 6;
+        const u32 masked = header & 0x3Fu;
+        ctx.gpr[18] = packed + 1u;
+        ctx.gpr[17] = destination;
+        ctx.gpr[16] = count;
+        if (kind == 1u) {
+            tail_target = 0x08B79A88u;
+            tail_arguments[0] = destination;
+            tail_arguments[1] = packed + 1u;
+            tail_arguments[2] = count;
+        } else if (kind == 0u) {
+            tail_target = 0x08B79A88u;
+            tail_arguments[0] = destination;
+            tail_arguments[1] = call(rt, ctx, 0x089396D8u, {reader, masked});
+            tail_arguments[2] = count;
+        } else if (kind == 2u) {
+            const u32 lead = call(rt, ctx, 0x089396D8u, {reader, masked});
+            call(rt, ctx, 0x08B79A88u, {destination, lead, count});
+            if (static_cast<s32>(count) > 0) {
+                u32 source = packed + 1u + (count >> 3) + ((count & 7u) != 0u ? 1u : 0u);
+                for (u32 i = 0u; i != count; ++i) {
+                    const u32 bit = (rt.memory().load8(packed + 1u + (i >> 3)) >> (i & 7u)) & 1u;
+                    if (bit != 0u) {
+                        rt.memory().store8(destination + i, rt.memory().load8(source));
+                        source += 1u;
+                    }
+                }
+                ctx.gpr[2] = 0u;
+            } else {
+                ctx.gpr[2] = (count & 7u) != 0u ? 1u : 0u;
+            }
+            return;
+        } else {
+            ctx.gpr[2] = 2u;
+            return;
+        }
+    }
+    tail_call(ctx, tail_target, {tail_arguments[0], tail_arguments[1], tail_arguments[2]});
+}
+
 // 0x08BC97C8, 0x08BD2378 and 0x08BD5108 (a0 = this, the vtable word differs): this's word + 0x10 is released with
 // 0x08B34888; while its word + 0x2C is zero, 0x08B34B24 runs, the object at word(holder + 0x38) is released through its
 // first virtual with word(holder + 0x34) and both words cleared, then 0x08B28BE0 and 0x08B64654; otherwise the count at
@@ -505,3 +561,4 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p40::name, gt::ReturnKind::kind)
+NEW20(0x089396F8, func_089396F8, Word);

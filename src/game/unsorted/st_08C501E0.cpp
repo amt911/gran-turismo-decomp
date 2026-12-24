@@ -69,31 +69,6 @@ void func_08C501E0(Runtime &rt, AllegrexContext &ctx) {
     if (word(rt, frame.at(4u)) != 0u) call(rt, ctx, guest::free, {word(rt, frame.at(4u))});
 }
 
-// The signed byte setting a1 of the object a0, cached in the table at a0+0x7C (+0x11D); when it is 0 the table's virtual
-// +0x20 is asked with the default a2 and an answer other than the default is cached.
-void func_08C54DE4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 selector = static_cast<u32>(static_cast<s8>(argument(ctx, 1)));
-    const u32 fallback = static_cast<u32>(static_cast<s8>(argument(ctx, 2)));
-    const u32 table = word(rt, argument(ctx, 0) + 0x7Cu);
-    if (table == 0u) {
-        give(ctx, selector);
-        call(rt, ctx, 0x08B5A9FCu, {table, argument(ctx, 1), fallback});
-        // Should the raise come back, the code runs on into the next function.
-        call(rt, ctx, 0x08C54E74u, {argument(ctx, 0), argument(ctx, 1)});
-        return;
-    }
-    const u32 slot = table + (selector & 0xFFu);
-    const s32 stored = s8_at(rt, slot + 0x11Du);
-    if (stored != 0) {
-        give(ctx, static_cast<u32>(stored));
-        return;
-    }
-    const u32 answer = call_virtual(rt, ctx, table, 0x20u, {table, selector, fallback});
-    if (answer != fallback) put8(rt, slot + 0x11Du, answer);
-    give(ctx, static_cast<u32>(static_cast<s8>(answer)));
-}
-
 // (a0 = object, a1 = source stream; v0 = object): the object's words +0 and +4 become -1 and +8..+0x1C zero; unless bit 0 or 2
 // is set at +0x14 of the source's sub-object, its stream at +0x78 (virtual +0x10) gives eight words for the object and sp.
 void func_08C557CC(Runtime &rt, AllegrexContext &ctx) {
@@ -158,76 +133,6 @@ void func_08C5693C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, object + 4u));
 }
 
-// Reads a signed 16-bit value from the stream in argument 0 into the halfword at argument 1, through the virtual at +0xC of
-// the base's member at +0x84. Errors and out of range values go to the base's state bits. Returns the stream.
-void func_08C58450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
-    if (u8_at(rt, frame.at(0u)) == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    const u32 stream_table = word(rt, stream);
-    put(rt, frame.at(4u), 0u);
-    const u32 base_offset = word(rt, stream_table - 0xCu);
-    const u32 base = stream + base_offset;
-    const u32 parser = word(rt, base + 0x84u);
-    u32 errors = 0u;
-    if (parser == 0u) {
-        // No parser: 0x08B5A9FC raises; what follows is the catch handler, which sets the badbit.
-        give(ctx, base_offset);
-        call(rt, ctx, 0x08B5A9FCu, {0u});
-        call(rt, ctx, 0x08B62198u);
-        const u32 ios = stream + word(rt, word(rt, stream) - 0xCu);
-        const u32 bad = word(rt, ios + 0x14u) | 1u;
-        const bool rethrow = (word(rt, ios + 0x10u) & 1u) != 0u;
-        put(rt, ios + 0x14u, bad);
-        if (rethrow) {
-            call(rt, ctx, 0x08B6250Cu);
-            const u32 exception = argument(ctx, 0);
-            call(rt, ctx, 0x08B62260u);
-            call(rt, ctx, 0x08B75710u, {exception});
-            // Should the rethrow come back, the code runs on into the next function.
-            call(rt, ctx, 0x08C585C4u, {argument(ctx, 0), argument(ctx, 1)});
-            return;
-        }
-        call(rt, ctx, 0x08B62260u);
-        errors = word(rt, frame.at(4u));
-    } else {
-        const u32 buffer = word(rt, base + 0x78u);
-        const u32 parser_table = word(rt, parser);
-        put(rt, frame.at(0x1Cu), buffer);
-        put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x14u), 0u);
-        const u32 method = word(rt, parser_table + 0xCu);
-        const GuestResult parsed = call_full(rt, ctx, method,
-                                             {parser, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u)});
-        errors = word(rt, frame.at(4u));
-        put(rt, frame.at(0xCu), parsed.v0);
-        put(rt, frame.at(0x10u), parsed.v1);
-        put(rt, frame.at(0x30u), parsed.v0);
-        put(rt, frame.at(0x34u), parsed.v1);
-        bool failed = (errors & 4u) != 0u;
-        if (!failed) {
-            const s32 value = s32_at(rt, frame.at(8u));
-            failed = value < -0x8000 || value > 0x7FFF;
-            if (!failed) put16(rt, destination, static_cast<u32>(value));
-        }
-        if (failed) {
-            errors |= 4u;
-            put(rt, frame.at(4u), errors);
-        }
-    }
-    if (errors != 0u) {
-        const u32 state_base = stream + word(rt, word(rt, stream) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {state_base, word(rt, state_base + 0x14u) | errors, errors});
-    }
-    give(ctx, stream);
-}
-
 // Calls virtual +0x1C of the object (a0) on a copy of the record at a1; a2, the signed byte a3, a4 and a5 go on, with the
 // object's table and the record's first word after them.
 void func_08C59D38(Runtime &rt, AllegrexContext &ctx) {
@@ -255,8 +160,6 @@ void func_08C59D38(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C501E0u, gt::game::st_08C501E0::func_08C501E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C54DE4u, gt::game::st_08C501E0::func_08C54DE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C557CCu, gt::game::st_08C501E0::func_08C557CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5693Cu, gt::game::st_08C501E0::func_08C5693C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C58450u, gt::game::st_08C501E0::func_08C58450, gt::ReturnKind::Word);
 GT_DECOMP(0x08C59D38u, gt::game::st_08C501E0::func_08C59D38, gt::ReturnKind::DoubleWord);

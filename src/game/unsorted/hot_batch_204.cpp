@@ -264,6 +264,32 @@ void func_088E5DC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0u;
 }
+// 0x08907874 (a0 = a table whose first word is the entry count, f12 = a key): binary-searches the lowest of the count
+// 8-byte entries whose +4 float is not below f12, then interpolates between the floats at +8, +0xC and +0x10 around that
+// entry into f0; v0 ends at count - 1 and a0 at count - 2.
+void func_08907874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 table = ctx.gpr[4];
+    const s32 count = static_cast<s32>(word(rt, table));
+    s32 low = 0;
+    s32 high = count;
+    while (low < high) {
+        const s32 middle = (high + low) >> 1;
+        if (ctx.fpr[12] < float_at(rt, table + static_cast<u32>(middle) * 8u + 4u)) high = middle;
+        else low = middle + 1;
+    }
+    s32 nearest = low - 1;
+    if (!(nearest < count - 1)) nearest = count - 2;
+    ctx.gpr[2] = static_cast<u32>(count) - 1u;
+    ctx.gpr[4] = static_cast<u32>(count) - 2u;
+    const u32 base = table + static_cast<u32>(nearest) * 8u;
+    const u32 next = base + 8u;
+    const float below = float_at(rt, base + 4u);
+    const float first = float_at(rt, next);
+    const float above = float_at(rt, next + 4u);
+    const float last = float_at(rt, next + 8u);
+    ctx.fpr[0] = first + (last - first) * (ctx.fpr[12] - below) / (above - below);
+}
+
 // 0x0892B558 (a0 = a record): clears the frame bytes +0x16..+0x1F and +3, has 0x08948B54(sp) fill the frame, then copies the
 // eight bytes at sp + 0x16 to the record's +0x16, the frame bytes +0x1E and +0x1F to +0x1E and +0x1F and the frame byte +3 to
 // +3; v0 ends at the record + 0x16.
@@ -776,6 +802,7 @@ HOT204(0x088A15B0u, func_088A15B0, Word);
 // HOT204(0x088A5DB8u, func_088A5DB8, Word);  // no comparable synthetic case yet
 HOT204(0x088B2DB0u, func_088B2DB0, Word);
 HOT204(0x088E5DC4u, func_088E5DC4, Word);
+HOT204(0x08907874u, func_08907874, Float);
 HOT204(0x0892B558u, func_0892B558, Word);
 HOT204(0x08930C0Cu, func_08930C0C, Word);
 HOT204(0x08936D20u, func_08936D20, Word);

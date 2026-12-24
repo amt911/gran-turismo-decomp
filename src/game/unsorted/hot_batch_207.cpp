@@ -611,6 +611,53 @@ void func_088FE470(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         G[2] = 0u;
     }
 }
+// Binary search over the 0x28-byte entries of the table at word(a0+0x58) (key float at +0x24, relative to the first key).
+// f12 is shifted by the float at +0x14 when negative; a key that is negative is shifted the same way. The search runs for
+// the first entry whose key is not below f12. Fewer than two entries: v0 = 0. Otherwise v0 = the last low index - 1.
+void func_08900F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = G[4];
+    const u32 table = word(rt, self + 0x58u);
+    G[8] = table;
+    const s32 count = static_cast<s32>(word(rt, self + 0x54u));
+    G[6] = static_cast<u32>(count);
+    ctx.fpr[1] = 0.0f;
+    ctx.fpr[2] = float_at(rt, table + 0x24u);
+    float x = ctx.fpr[12] - ctx.fpr[2];
+    if (x < ctx.fpr[1]) {
+        ctx.fpr[0] = float_at(rt, self + 0x14u);
+        x += ctx.fpr[0];
+    }
+    if (count < 2) {
+        G[2] = 0u;
+        G[3] = 0u;
+    } else {
+        s32 high = count;
+        s32 low = 1;
+        s32 mid = 0;
+        ctx.fpr[3] = ctx.fpr[1];
+        do {
+            mid = (high + low) / 2;
+            ctx.fpr[0] = float_at(rt, table + 40u * static_cast<u32>(mid) + 0x24u);
+            ctx.fpr[1] = ctx.fpr[0] - ctx.fpr[2];
+            if (ctx.fpr[1] < ctx.fpr[3]) {
+                ctx.fpr[0] = float_at(rt, self + 0x14u);
+                ctx.fpr[1] += ctx.fpr[0];
+            }
+            if (ctx.fpr[1] < x) {
+                low = mid + 1;
+            } else {
+                high = mid;
+            }
+        } while (low < high);
+        G[2] = static_cast<u32>(low - 1);
+        G[3] = G[2];
+        G[5] = static_cast<u32>(mid);
+        G[6] = static_cast<u32>(high);
+        G[7] = static_cast<u32>(low);
+    }
+    ctx.fpr[12] = x;
+}
+
 // Releases a member of the object at a0 (a1 passed on): 0x0894CFF8 gives the info of a0; unless its tag at word(+8)+3
 // is 4 and the owner at +0x1C is set, the owner's virtual +8 runs with a0 = owner, a1 = a1, a2 = a 13-word block at
 // sp (word 0 = -1, the rest 0). Then 0x089593DC runs on a0 and a1.
@@ -999,6 +1046,7 @@ HOT207(0x088CBBC8u, func_088CBBC8, Word);
 HOT207(0x088F3564u, func_088F3564, Word);
 HOT207(0x088FE470u, func_088FE470, Word);
 // HOT207(0x08958D50u, func_08958D50, Word);  // no comparable synthetic case yet
+HOT207(0x08900F94u, func_08900F94, Word);
 HOT207(0x0898D484u, func_0898D484, Word);
 HOT207(0x08A38B2Cu, func_08A38B2C, Word);
 // HOT207(0x08A99728u, func_08A99728, Word);  // no comparable synthetic case yet

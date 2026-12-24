@@ -296,6 +296,43 @@ void func_08A2AB38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08B8D8B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     construct_string(rt, ctx, 0x08D74FD0u, 0x08C9C3A0u, 0x08B8543Cu, 0x08CB7430u);
 }
+// Makes a 0x400-byte object (0x08B62344 allocates it): vtable 0x08CBFF58 at +0 and a copy of the 0x3FC-byte block at a2 from
+// +4. The object replaces the pointer at *a1; an old object there is released by a tail call to its vtable +4.
+void func_08B9C078(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    bool tail = false;
+    u32 target = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 source = ctx.gpr[6];
+        const u32 slot = ctx.gpr[5];
+        ctx.gpr[4] = 0x400u;
+        call_here(rt, ctx, 0x08B62344u);
+        const u32 block = ctx.gpr[2];
+        put(rt, block, 0x08CBFF58u);
+        const u32 copy = block + 4u;
+        for (u32 offset = 0u; offset < 0x3F0u; offset += 4u) put(rt, copy + offset, word(rt, source + offset));
+        const u32 copy_end = copy + 0x3F0u;
+        put(rt, copy_end + 4u, word(rt, source + 0x3F0u + 4u));
+        ctx.gpr[2] = word(rt, source + 0x3F0u + 8u);
+        put(rt, copy_end + 8u, ctx.gpr[2]);
+        put(rt, copy_end, word(rt, source + 0x3F0u));
+        const u32 old = word(rt, slot);
+        put(rt, slot, block);
+        ctx.gpr[3] = word(rt, source + 0x3F0u);
+        ctx.gpr[4] = old;
+        ctx.gpr[5] = word(rt, source + 0x3F0u - 4u);
+        ctx.gpr[6] = copy_end;
+        ctx.gpr[7] = source + 0x3F0u;
+        ctx.gpr[8] = block;
+        if (old != 0u) {
+            ctx.gpr[2] = word(rt, old);
+            target = word(rt, ctx.gpr[2] + 4u);
+            tail = true;
+        }
+    }
+    if (tail) jump(ctx, target);
+}
+
 // Releases the handles of the 8-byte table from a0 up to a1 (each entry's handle pointer at +4). A handle's first count
 // (+4) drops by one; at 1 its vtable +8 runs on it, then its second count (+8) drops; at 1 its vtable +0xC runs.
 void func_08BA76B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_range(rt, ctx); }
@@ -697,6 +734,7 @@ HOT211(0x08971948u, func_08971948, Word);
 // HOT211(0x08978B04u, func_08978B04, Word);  // no comparable synthetic case yet
 // HOT211(0x08A2AB38u, func_08A2AB38, Word);  // no comparable synthetic case yet
 HOT211(0x08B8D8B4u, func_08B8D8B4, Word);
+HOT211(0x08B9C078u, func_08B9C078, Word);
 HOT211(0x08BA76B8u, func_08BA76B8, Word);
 HOT211(0x08BA7C74u, func_08BA7C74, Word);
 // HOT211(0x08BF0570u, func_08BF0570, Word);  // no comparable synthetic case yet

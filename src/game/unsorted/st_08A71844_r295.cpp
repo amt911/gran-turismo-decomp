@@ -50,28 +50,6 @@ void func_08A7677C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target, {owner, arg, length});
 }
 
-// With a2 == 1: 0x08A82F70 fills the frame slot with a handle; the object *a3 gets its vtable +0x40 method called and
-// 0x08A82C24(handle, -, result, vtable) follows; the slot is released. Otherwise v0 = 1.
-void func_08A82FB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 2);
-    const u32 cell = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 scratch = frame.at(0u);
-    give(ctx, 1u);
-    if (mode == 1u) {
-        call(rt, ctx, 0x08A82F70u, {scratch});
-        const u32 handle = word(rt, scratch);
-        if (handle == 0u) call(rt, ctx, guest::null_object_check, {0x08CB16C0u});
-        const u32 inner = word(rt, cell);
-        if (inner == 0u) call(rt, ctx, guest::null_object_check, {0x08CB168Cu});
-        const u32 vtable = word(rt, inner);
-        const u32 target = word(rt, vtable + 0x40u);
-        const u32 result = call(rt, ctx, target, {inner});
-        call(rt, ctx, 0x08A82C24u, {handle, 0u, result, vtable});
-        call(rt, ctx, guest::holder_destroy, {scratch});
-    }
-}
-
 // Sets the vtable at self+0 to 0x08CBEA58, calls virtual slot +4 of the object at self+0x14 when it is set, then tail-calls
 // 0x08A780B0(self) after closing its frame.
 void func_08A85278(Runtime &rt, AllegrexContext &ctx) {
@@ -83,24 +61,6 @@ void func_08A85278(Runtime &rt, AllegrexContext &ctx) {
         if (object != 0u) call_virtual(rt, ctx, object, 4u, {object});
     }
     tail_call(ctx, 0x08A780B0u, {self});
-}
-
-// Dispatches on the second argument: 0 calls 0x08B77D5C(0); 1 calls the object at *third's vtable slot 0x3C and passes
-// its result to 0x08B77D5C. v0 is 1 unless the last call left another value.
-void func_08AA0CAC(Runtime &rt, AllegrexContext &ctx) {
-    u32 mode = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (mode == 0u) {
-        call(rt, ctx, 0x08B77D5Cu, {0u});
-        mode = argument(ctx, 1);  // the original tests the register as the callee left it
-    }
-    give(ctx, 1u);
-    if (mode == 1u) {
-        const u32 object = word(rt, argument(ctx, 2));
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB28D0u});
-        const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-        call(rt, ctx, 0x08B77D5Cu, {result});
-    }
 }
 
 // `self` (argument 0) and `ref` (argument 1, a pointer to an object): with a null *ref tail-calls 0x08AAAB6C(self,
@@ -137,7 +97,5 @@ void func_08AAACF4(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A71844u, gt::game::st_08A71844_r295::func_08A71844, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7677Cu, gt::game::st_08A71844_r295::func_08A7677C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A82FB0u, gt::game::st_08A71844_r295::func_08A82FB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A85278u, gt::game::st_08A71844_r295::func_08A85278, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA0CACu, gt::game::st_08A71844_r295::func_08AA0CAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAACF4u, gt::game::st_08A71844_r295::func_08AAACF4, gt::ReturnKind::Word);

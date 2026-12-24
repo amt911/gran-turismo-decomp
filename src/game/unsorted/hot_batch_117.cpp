@@ -1056,6 +1056,174 @@ void func_0894106C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)kept_a;
 }
 
+// func_08946130(self): float bookkeeping over the state block s = self->+8 (and the block self->+0xC). A 3-term dot product
+// of s +0x6CC.. with s +0x4C.. / +0x58.. gives (x, y) stored at s +0x6C4 / +0x6C8; r = func_08B49D7C(x*x + y*y) is stored
+// at +0x6DC and, when r < 0.2778, +0x6DC = 0 and +0x6D8 = s +0x704; otherwise +0x6D8 = func_08B4A430(-s +0x6CC, s +0x6D0).
+// The byte s +0x74E counts down (above 1), or while it is 1 and s +0x6F8 lies within +-pi/2 it is cleared when the angle
+// func_0893C60C(s + 0x704, s + 0x6D8) (folded to pi/2) is below 0.1745 or s +0x6DC is 0. Then for the four records
+// func_08955300(self, i): +0x2C / +0x30 are set from s +0x6C8 / +0x6C4 and the block's floats times s +0x6F8; func_0894A5BC;
+// s +0x714 = s +0x6C4, the phase s2 +0x724 advances by s2 +0x714 * func_0895549C() modulo 8e7; s +0x714 = |s +0x714|;
+// func_08945DB0. With byte +0x270 of the second block 3, s2 +0x53C non-zero and s2 +0x6C4 within +-0.2778 nothing more is
+// done (v0 = the frame). Otherwise the four records without byte +0x53 get +0x34 = cross product with func_089554A8(i)
+// and mark frame words by i / 2, and two floats +0x5FC.. of s2 are set from the pair sums, halved, times a table entry.
+void func_08946130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x50u);
+    const std::uint32_t state = word(rt, self + 8u);
+    float f3 = 0.0f;
+    float f4 = 0.0f;
+    for (std::uint32_t index = 0u; index < 3u; ++index) {
+        float f0 = float_at(rt, state + 0x6CCu + index * 4u);
+        float f1 = float_at(rt, state + 0x4Cu + index * 4u);
+        const float f2 = float_at(rt, state + 0x58u + index * 4u);
+        f1 = psp_mul(f0, f1);
+        f0 = psp_mul(f0, f2);
+        f3 = f3 + f1;
+        f4 = f4 + f0;
+    }
+    float f0 = psp_mul(f3, f3);
+    float f12 = psp_mul(f4, f4);
+    put_float(rt, state + 0x6C4u, f3);
+    f12 = f0 + f12;
+    put_float(rt, state + 0x6C8u, f4);
+    f0 = call_setf(rt, ctx, 0x08B49D7Cu, {}, {f12}).f0;
+    put_float(rt, state + 0x6DCu, f0);
+    if (f0 < bits_to_float(0x3E8E38E4u)) {
+        f0 = float_at(rt, state + 0x704u);
+        put(rt, state + 0x6DCu, 0u);
+        put_float(rt, state + 0x6D8u, f0);
+    } else {
+        f12 = float_at(rt, state + 0x6CCu);
+        const float f13 = float_at(rt, state + 0x6D0u);
+        f0 = call_setf(rt, ctx, 0x08B4A430u, {}, {-f12, f13}).f0;
+        put_float(rt, state + 0x6D8u, f0);
+    }
+    const std::uint32_t timer = byte_u(rt, state + 0x74Eu);
+    if (timer >= 2u) {
+        put8(rt, state + 0x74Eu, timer - 1u);
+    } else if (timer != 0u) {
+        float f1 = float_at(rt, state + 0x6F8u);
+        const float half_pi = bits_to_float(0x3FC90FDBu);
+        if (bits_to_float(0xBFC90FDBu) < f1 && f1 < half_pi) {
+            f0 = float_at(rt, state + 0x6DCu);
+            if (f0 == 0.0f) {
+                put8(rt, state + 0x74Eu, 0u);
+            } else {
+                f0 = call_setf(rt, ctx, 0x0893C60Cu, {state + 0x704u, state + 0x6D8u}, {}).f0;
+                f1 = f0;
+                if (f0 < 0.0f) f1 = -f0;
+                if (half_pi < f1) {
+                    f1 = bits_to_float(0x40490FDBu) - f1;
+                    if (f1 < 0.0f) f1 = -f1;
+                }
+                if (f1 < bits_to_float(0x3E32B8C2u)) put8(rt, state + 0x74Eu, 0u);
+            }
+        }
+    }
+    const std::uint32_t block = word(rt, self + 8u);
+    std::uint32_t source = word(rt, self + 0xCu);
+    const float scale = float_at(rt, block + 0x6F8u);
+    for (std::uint32_t index = 0u; index < 4u; ++index) {
+        const std::uint32_t record = call_set(rt, ctx, 0x08955300u, {self, index});
+        float a = float_at(rt, source + 0x40u);
+        float b = float_at(rt, block + 0x6C8u);
+        a = psp_mul(a, scale);
+        b = b - a;
+        put_float(rt, record + 0x2Cu, b);
+        a = float_at(rt, source + 0x30u);
+        b = float_at(rt, block + 0x6C4u);
+        source += 4u;
+        a = psp_mul(scale, a);
+        a = a + b;
+        put_float(rt, record + 0x30u, a);
+    }
+    call_set(rt, ctx, 0x0894A5BCu, {self});
+    f0 = float_at(rt, state + 0x6C4u);
+    put_float(rt, state + 0x714u, f0);
+    const std::uint32_t second_block = word(rt, self + 8u);
+    const float phase_step = float_at(rt, second_block + 0x714u);
+    if (phase_step < 0.0f) {
+        f0 = float_at(rt, state + 0x714u);
+    } else {
+        f0 = call_setf(rt, ctx, 0x0895549Cu, {self}, {}).f0;
+        f0 = psp_mul(phase_step, f0);
+        const float phase = float_at(rt, second_block + 0x724u);
+        const float period = bits_to_float(0x4C989680u);  // 8e7
+        f0 = f0 + phase;
+        put_float(rt, second_block + 0x724u, f0);
+        if (period <= f0) {
+            f0 = f0 - period;
+            put_float(rt, second_block + 0x724u, f0);
+        }
+        f0 = float_at(rt, state + 0x714u);
+    }
+    const float zero = 0.0f;
+    if (f0 < zero) put_float(rt, state + 0x714u, -f0);
+    call_set(rt, ctx, 0x08945DB0u, {self});
+    const std::uint32_t pair = word(rt, self + 0xCu);
+    const std::uint32_t kind = byte_u(rt, pair + 0x270u);
+    const std::uint32_t second = word(rt, self + 8u);
+    if (kind == 3u) {
+        ctx.gpr[2] = frame.at(0u);
+        const float held = float_at(rt, second + 0x53Cu);
+        if (!(held == zero)) {
+            const float lean = float_at(rt, second + 0x6C4u);
+            if (bits_to_float(0xBE8E38E4u) < lean && lean < bits_to_float(0x3E8E38E4u)) return;
+        }
+    }
+    put(rt, frame.at(0u), 0u);
+    put(rt, frame.at(4u), 0u);
+    for (std::uint32_t index = 0u; index < 4u; ++index) {
+        const std::uint32_t record = call_set(rt, ctx, 0x08955300u, {self, index});
+        if (byte_u(rt, record + 0x53u) == 0u) {
+            const std::uint32_t vector = call_set(rt, ctx, 0x089554A8u, {self, index});
+            float f1 = float_at(rt, vector);
+            float f0b = float_at(rt, vector + 4u);
+            const float f2 = float_at(rt, record + 0x30u);
+            const float f3b = float_at(rt, record + 0x2Cu);
+            f0b = psp_mul(f0b, f2);
+            f1 = psp_mul(f1, f3b);
+            f0b = f0b - f1;
+            put_float(rt, record + 0x34u, f0b);
+            put(rt, frame.at((index >> 1) << 2), 1u);
+        }
+    }
+    const std::uint32_t table = pair + 0x270u;
+    std::uint32_t entry = pair + 0x320u;
+    std::uint32_t target = second;
+    const float half = bits_to_float(0x3F000000u);
+    for (std::uint32_t index = 0u; index < 2u; ++index, target += 4u) {
+        std::uint32_t a1 = index << 1;
+        std::uint32_t s0 = a1 ^ 1u;
+        if ((s0 ^ 0x7Fu) == 0u) s0 = a1;
+        const std::uint32_t flag = word(rt, frame.at(index * 4u));
+        ctx.gpr[2] = flag;
+        if (flag == 0u) {
+            ctx.gpr[2] = byte_u(rt, table + index + 0x14u);
+            if (ctx.gpr[2] != 0u) {
+                entry += 4u;
+                continue;
+            }
+        }
+        const std::uint32_t first = call_set(rt, ctx, 0x08955300u, {self, a1});
+        float f20 = float_at(rt, first + 0x34u);
+        const std::uint32_t other = call_set(rt, ctx, 0x08955300u, {self, s0});
+        float f0b = float_at(rt, other + 0x34u);
+        ctx.gpr[2] = byte_u(rt, table + 4u);
+        float f1 = float_at(rt, entry);
+        f20 = f20 + f0b;
+        f0b = psp_mul(f20, half);
+        if (ctx.gpr[2] != 0u) {
+            ctx.gpr[2] = byte_u(rt, table + 2u);
+            ctx.gpr[2] = (ctx.gpr[2] << 2) + table;
+            f1 = float_at(rt, ctx.gpr[2] + 0xB0u);
+        }
+        f0b = psp_mul(f1, f0b);
+        put_float(rt, target + 0x5FCu, f0b);
+        entry += 4u;
+    }
+}
+
 // func_08948D04(self, input) -> float: a float formula over self's fields. t = input->+0 + func_08947A30(self + 0x270)
 // (func_08949A08() runs first); a = ((self->+0x1400 - 0.4) * 0.4 + 0.4), b = (self->+0x1404 + +0x1408) * 0.5 - a,
 // c = (self->+0x1350 + +0x1354) * 0.5, scaled by (d^2 / 36000 + 0.85, at least 1) when d = halfword +0x13E0 - 1050 is
@@ -2559,6 +2727,7 @@ HOT117(0x088F3BC4u, func_088F3BC4, Word);
 HOT117(0x08921F70u, func_08921F70, Word);
 // HOT117(0x0894106Cu, func_0894106C, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT117(0x08948D04u, func_08948D04, Float);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
+HOT117(0x08946130u, func_08946130, Word);
 HOT117(0x08957478u, func_08957478, Word);
 // HOT117(0x08963418u, func_08963418, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT117(0x0897BC08u, func_0897BC08, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

@@ -93,6 +93,27 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
+// Twelve checks on the object in a0, called in order with the object: answers 1 only when every one answers nonzero;
+// the first 0 ends the sequence and answers 0.
+void func_08934238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    ctx.gpr[16] = object;
+    static constexpr u32 checks[] = {0x089338C4u, 0x089339D4u, 0x08933A64u, 0x08933B0Cu, 0x08933BB4u, 0x08933C5Cu,
+                                     0x08933EB0u, 0x08933FB8u, 0x08934090u, 0x089324DCu, 0x08934120u, 0x089341A0u};
+    bool all = true;
+    for (const u32 check : checks) {
+        ctx.gpr[3] = 0u;
+        if (call_set(rt, ctx, check, {object}) == 0u) {
+            all = false;
+            break;
+        }
+    }
+    ctx.gpr[2] = all ? 1u : 0u;
+    ctx.gpr[3] = ctx.gpr[2];
+}
+
 // With a positive count (a2): 0x088248E4 fills a temporary at sp+4 and the record it points to gives the handle (+0x14).
 // The object in the slot at a3 gives the first value (its vtable's +0x3C method, called with the object), then 0x0885C2C0
 // and 0x0885C164 work on handle and value, 0x08A97A6C runs on the temporary, and 0x08A5BAD8 / 0x08A5B9EC finish it.
@@ -227,6 +248,7 @@ void func_08C7A14C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT237(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_237::name, gt::ReturnKind::kind)
+HOT237(0x08934238u, func_08934238, Word);
 HOT237(0x08827AB4u, func_08827AB4, Word);
 HOT237(0x0882A954u, func_0882A954, Word);
 // HOT237(0x08936FACu, func_08936FAC, Word);  // no comparable synthetic case yet

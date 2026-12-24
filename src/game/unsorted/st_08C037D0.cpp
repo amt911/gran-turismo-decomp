@@ -99,52 +99,6 @@ void func_08C111CC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, frame.at(0u)));
 }
 
-// vector<char>::insert(vector, position, pointer to the byte): vector is {begin, end, capacity end}. With room the tail
-// moves up by one in place; without it the buffer is doubled, copied around the new byte and the old one freed.
-void func_08C24AEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    u32 end = word(rt, vector + 4u);
-    if (end != word(rt, vector + 8u)) {
-        u32 old_end = 0u;
-        if (end != 0u) {
-            put8(rt, end, u8_at(rt, end - 1u));
-            end = word(rt, vector + 4u);
-            old_end = end;
-        }
-        put(rt, vector + 4u, end + 1u);
-        const u32 count = old_end - 1u - position;
-        const u32 byte = u8_at(rt, source);
-        call(rt, ctx, guest::memmove, {old_end - count, position, count});
-        put8(rt, position, byte);
-        return;
-    }
-    u32 size = end - word(rt, vector);
-    if (size == 0xFFFFFFFFu) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08CB09FCu});
-        size = argument(ctx, 0);  // the original goes on with whatever the callee left in that register
-    }
-    u32 bytes = 1u;
-    if (size != 0u) {
-        bytes = size << 1;
-        if (bytes < size) bytes = 0xFFFFFFFFu;
-    }
-    const u32 buffer = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    const u32 gap = call(rt, ctx, 0x08C24A38u, {word(rt, vector), position, buffer, frame.at(2u)});
-    if (gap != 0u) put8(rt, gap, u8_at(rt, source));
-    const u32 new_end = call(rt, ctx, 0x08C24A38u, {position, word(rt, vector + 4u), gap + 1u, frame.at(1u)});
-    call(rt, ctx, 0x08C24A18u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
-    const u32 old_buffer = word(rt, vector);
-    const u32 old_capacity_end = word(rt, vector + 8u);
-    if (old_buffer != 0u) call(rt, ctx, 0x08A5BC54u, {old_buffer, old_capacity_end - old_buffer, 4u});
-    give(ctx, buffer + bytes);
-    put(rt, vector + 8u, buffer + bytes);
-    put(rt, vector + 4u, new_end);
-    put(rt, vector, buffer);
-}
-
 // Heap sift of holders: in `array` of `length`, moves the hole at index `start` down to a leaf, taking the child the
 // comparator object (fifth argument, virtual +8) picks, then 0x08C2EA68 pushes a copy of `value` up from there.
 void func_08C2EB94(Runtime &rt, AllegrexContext &ctx) {
@@ -266,7 +220,6 @@ void func_08C4F420(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C037D0u, gt::game::st_08C037D0::func_08C037D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C111CCu, gt::game::st_08C037D0::func_08C111CC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C24AECu, gt::game::st_08C037D0::func_08C24AEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2EB94u, gt::game::st_08C037D0::func_08C2EB94, gt::ReturnKind::Word);
 GT_DECOMP(0x08C34ABCu, gt::game::st_08C037D0::func_08C34ABC, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C4F420u, gt::game::st_08C037D0::func_08C4F420, gt::ReturnKind::Word);

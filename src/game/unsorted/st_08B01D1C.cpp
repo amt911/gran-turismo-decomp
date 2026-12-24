@@ -8,76 +8,6 @@ namespace st_08B01D1C {
 
 using namespace gt::game::structured;
 
-// (container, out, key, group, t0, t1, position, kind; on the stack two words and two more vectors): gets or creates the group's
-// entry in *out, then finds or builds the element for the key in it and writes its three vectors. Returns the element or 0.
-void func_08B01D1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 key = argument(ctx, 2);
-    const u32 group = argument(ctx, 3);
-    const u32 first_word = argument(ctx, 4);
-    const u32 second_word = argument(ctx, 5);
-    const u32 position = argument(ctx, 6);
-    const u32 kind = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x40u);
-    u32 entry = word(rt, out);
-    const u32 first_vector = frame.at(0x48u);
-    put(rt, frame.at(0u), key);
-    const u32 second_vector = frame.at(0x4Cu);
-    if (entry == 0u) {
-        entry = call(rt, ctx, 0x08B01804u, {container, group, kind});
-        put(rt, out, entry);
-        if (entry != 0u) {
-            if ((u16_at(rt, entry) & 1u) == 0u) {
-                call(rt, ctx, 0x08B01154u, {entry, container});
-                entry = word(rt, out);
-            }
-        } else {
-            entry = call(rt, ctx, 0x08B01934u, {container, group, kind});
-            put(rt, out, entry);
-            if (entry == 0u) {
-                give(ctx, 0u);
-                return;
-            }
-            const u32 base = word(rt, container) + group * 240u;
-            put16(rt, entry + 6u, u16_at(rt, base + 0xECu));
-            const s32 entry_index = signed_of(word(rt, out) - word(rt, container + 0x44u)) >> 3;
-            put16(rt, base + 0xECu, static_cast<u32>(entry_index));
-            entry = word(rt, out);
-        }
-    }
-    u32 element = call(rt, ctx, 0x08B011F0u,
-                       {entry, container, word(rt, frame.at(0u)), first_word, second_word, word(rt, frame.at(0x40u)),
-                        word(rt, frame.at(0x44u))});
-    if (element == 0u) {
-        element = call(rt, ctx, 0x08B01B2Cu,
-                       {container, word(rt, frame.at(0u)), first_word, second_word, word(rt, frame.at(0x40u)),
-                        word(rt, frame.at(0x44u))});
-        if (element == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        // The new element goes at the head of the entry's chain.
-        const u32 head_entry = word(rt, out);
-        put16(rt, element + 0x52u, u16_at(rt, head_entry + 4u));
-        const u32 pool = word(rt, container + 0x60u);
-        const u32 offset = static_cast<u32>(signed_of(element - pool) >> 2);
-        put16(rt, head_entry + 4u, static_cast<u32>(signed_of(offset) / 21));
-    }
-    put8(rt, element + 0x51u, 1u);
-    // Copy the three vectors: first_vector/second_vector go to +0xC/+0x18, the position to +0.
-    put(rt, element + 0xCu, word(rt, first_vector));
-    put(rt, element + 0x10u, word(rt, first_vector + 4u));
-    put(rt, element + 0x14u, word(rt, first_vector + 8u));
-    put(rt, element + 0x18u, word(rt, second_vector));
-    put(rt, element + 0x1Cu, word(rt, second_vector + 4u));
-    put(rt, element + 0x20u, word(rt, second_vector + 8u));
-    put(rt, element + 0u, word(rt, position));
-    put(rt, element + 4u, word(rt, position + 4u));
-    put(rt, element + 8u, word(rt, position + 8u));
-    give(ctx, element);
-}
-
 // (self): tail-calls the virtual method at slot +0x20 of `self` with self; v0 keeps self's table for the jump.
 void func_08B40148(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -89,5 +19,4 @@ void func_08B40148(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B01D1C
 } // namespace gt::game
 
-GT_DECOMP(0x08B01D1Cu, gt::game::st_08B01D1C::func_08B01D1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B40148u, gt::game::st_08B01D1C::func_08B40148, gt::ReturnKind::Word);

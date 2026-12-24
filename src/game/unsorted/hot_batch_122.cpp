@@ -438,6 +438,205 @@ void func_08957C3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 
 
+// func_08945664(car, control): traction control (constants = car+8, state = car+0xC, drivetrain = state+0x270).
+// constants+0x731 takes func_08945630(control); with no active state there (or when func_089557BC(car) says so, or
+// +0x5F9 is clear) it only tail-calls func_08945654(constants). Otherwise the driven wheels (by drivetrain+0: 1 front,
+// 0 and 5-7 rear, else all) give the largest slip speed (func_08B49CC8 of the wheel speed against the target in byte
+// 0x08CDE508+0x167 when allowed, else the contact velocity of func_089554A8), the lowest grip ratio +0x3C (with its tyre
+// +0x164 and wheel +0x38 terms) and the load-weighted torque sum; these, the throttle +0x534, the boost bytes
+// 0x08CDE508+0x190.. and the controller's gains (+0x20 .. +0x2C) give a cut factor that scales +0x534. Above 100 km/h
+// the factor drives a spring filter (+0x570 / +0x574) instead and +0x534 follows it when lower. +0x731 becomes 2 when
+// the cut engages.
+void func_08945664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t car = ctx.gpr[4];
+    const std::uint32_t control = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x60u);
+    const auto f = [&](std::uint32_t address) { return float_at(rt, address); };
+    const std::uint32_t constants = word(rt, car + 8u);
+    const std::uint32_t active = call_set(rt, ctx, 0x08945630u, {control});
+    const std::uint32_t state = word(rt, car + 0xCu);
+    const std::int32_t kind = signed_of(sext8(byte_u(rt, constants + 3u)));
+    put8(rt, constants + 0x731u, active);
+    const std::uint32_t drivetrain = state + 0x270u;
+    const bool assisted = kind == 2 || byte_u(rt, constants + 0xEu) != 0u;
+    const std::uint32_t opponent = call_set(rt, ctx, 0x0894D050u, {word(rt, car)});
+    std::uint32_t follower = 0u;
+    std::uint32_t lead = 0u;
+    if (!assisted) {
+        if (signed_of(call_set(rt, ctx, 0x089445D8u, {car, 1u})) > 0) {
+            follower = call_set(rt, ctx, 0x089444F8u, {car, 1u, 0u, 0u});
+            if (follower == 0u) put8(rt, constants + 0x731u, 0u);
+        }
+        lead = opponent;
+    }
+    bool manual;
+    if (byte_u(rt, constants + 0x5F8u) == 0u) {
+        manual = true;
+    } else {
+        manual = opponent == 0u && byte_u(rt, constants + 0x69Du) == 4u;
+    }
+    const auto finish = [&] { tail_call(ctx, 0x08945654u, {constants}); };
+    // func_08945654 keeps v0: each exit leaves the asm's v0 in place first
+    ctx.gpr[2] = byte_u(rt, constants + 0x731u);
+    if (ctx.gpr[2] == 0u && !manual) return finish();
+    if (call_set(rt, ctx, 0x089557BCu, {car}) != 0u) {
+        ctx.gpr[2] = lead;  // the branch's delay slot
+        return finish();
+    }
+    const bool limit_slip = lead == 0u && !manual && !assisted;
+    ctx.gpr[2] = lead;
+    if (f(constants + 0x57Cu) <= 0.0f) return;
+    const std::uint32_t enabled = byte_u(rt, constants + 0x5F9u);
+    ctx.gpr[2] = enabled;
+    if (enabled == 0u) return finish();
+    if (!(0.0f < f(constants + 0x534u))) return;
+    float grip = 1.0f;
+    float tyre = 1.0f;
+    float wheel_term = 1.0f;
+    float slip = 0.0f;
+    float torque = 0.0f;
+    for (std::uint32_t index = 0u; index < 4u; ++index) {
+        const std::uint32_t layout = byte_u(rt, drivetrain);
+        bool driven;
+        if (layout == 1u) {
+            driven = index < 2u;
+        } else if (layout == 0u || layout - 5u <= 2u) {
+            driven = index >= 2u;
+        } else {
+            driven = true;
+        }
+        if (!driven) continue;
+        const std::uint32_t wheel = call_set(rt, ctx, 0x08955300u, {car, index});
+        const std::uint32_t tyre_state = call_set(rt, ctx, 0x0894268Cu, {state, index, byte_u(rt, wheel + 0xE9u)});
+        const float ratio = f(wheel + 0x3Cu);
+        bool loaded;
+        if (limit_slip) {
+            float speed;
+            if (byte_u(rt, tyre_state + 0x251u) == 0u) {
+                const float factor = call_setf(rt, ctx, 0x08B49CC8u, {car}, {f(wheel + 0x24u)}).f0;
+                speed = psp_mul(factor, psp_mul(static_cast<float>(signed_of(byte_u(rt, 0x08CDE508u + 0x167u))),
+                                                std::bit_cast<float>(0x3E8E38E4u)));
+            } else {
+                const std::uint32_t velocity = call_set(rt, ctx, 0x089554A8u, {car, index});
+                speed = psp_mul(f(velocity + 0x10u), f(wheel + 0x2Cu)) + psp_mul(f(velocity + 0xCu), f(wheel + 0x30u));
+            }
+            if (speed < 0.0f) speed = -speed;
+            loaded = 0.0f < f(wheel + 0x54u);
+            if (loaded && slip < speed) slip = speed;
+        } else {
+            loaded = 0.0f < f(wheel + 0x54u);
+        }
+        if (loaded && ratio < grip) {
+            grip = ratio;
+            tyre = f(tyre_state + 0x164u);
+            wheel_term = f(wheel + 0x38u);
+        }
+        torque = torque + psp_mul(f(wheel + 0x58u), f(drivetrain + (index >> 1) * 4u + 0xA8u));
+    }
+    if (!manual) tyre = psp_mul(tyre, f(control + 0x2Cu));
+    constexpr std::uint32_t kRace = 0x08CDE508u;
+    if (byte_u(rt, kRace + 0x190u) != 0u) {
+        const float unit = std::bit_cast<float>(0x4031C71Du);
+        const float speed = f(constants + 0x6C4u);
+        const float start = psp_mul(static_cast<float>(signed_of(byte_u(rt, kRace + 0x191u))), unit);
+        if (start < speed) {
+            const float end = psp_mul(static_cast<float>(signed_of(byte_u(rt, kRace + 0x192u))), unit);
+            float boost = psp_mul(static_cast<float>(signed_of(byte_u(rt, kRace + 0x193u))), std::bit_cast<float>(0x3C23D70Au));
+            if (speed < end) boost = psp_mul(boost, (speed - start) / (end - start));
+            tyre = psp_mul(tyre, boost + 1.0f);
+        }
+    }
+    const std::uint32_t gear_side = byte_u(rt, constants + 0x5F8u);
+    float drive = psp_mul(f(constants + 0x6ACu), f(drivetrain + byte_u(rt, drivetrain + 2u) * 4u + 0xA8u)) + torque;
+    if (gear_side == 0u) drive = -drive;
+    float force = drive / f(drivetrain + gear_side * 4u + 0x58u);
+    if (call_set(rt, ctx, 0x0895BBC4u, {drivetrain}) != 0u && byte_u(rt, constants + 0x5F8u) != 0u) {
+        force = drive / psp_mul(f(drivetrain + 0x5Cu), f(constants + 0x5F0u));
+    }
+    const float limit = f(constants + 0x57Cu);
+    const float demand = force / limit;
+    const float gain = psp_mul(manual ? 3.0f : f(control + 0x20u), wheel_term);
+    float cut;
+    if (lead != 0u) {
+        const std::uint32_t rpm = half_u(rt, state + 0x23Cu);
+        const std::int32_t excess =
+            signed_of((rpm + half_u(rt, drivetrain + 0x36u)) >> 1) - signed_of(sext16(half_u(rt, constants + 0x58Eu)));
+        cut = psp_mul(psp_mul(f(control + 0x20u), 5.0f), static_cast<float>(excess)) / static_cast<float>(signed_of(rpm));
+    } else {
+        cut = demand + psp_mul(gain, grip - tyre);
+    }
+    if (cut < 0.0f) {
+        cut = 0.0f;
+    } else if (1.0f < cut) {
+        cut = 1.0f;
+    }
+    const float reserve = f(constants + 0x580u);
+    const float floor = reserve / (limit + reserve);
+    const float span = 1.0f - floor;
+    float factor = floor + psp_mul(cut, span);
+    std::uint32_t v0 = limit_slip ? 1u : 0u;
+    if (limit_slip) {
+        const float threshold = f(control + 0x28u);
+        float capped = 1.0f;
+        if (threshold < slip) {
+            float scale;
+            if (follower != 0u) {
+                scale = 1.0f - psp_mul(slip - threshold, call_setf(rt, ctx, 0x0894F1A0u, {follower}, {}).f0);
+            } else {
+                scale = 1.0f - psp_mul(slip - threshold, f(control + 0x24u));
+            }
+            if (scale < 0.0f) scale = 0.0f;
+            v0 = 0x08CF0000u;
+            float part = psp_mul(scale, span);
+            if (word(rt, 0x08CF2EA0u) != 0u) {
+                scale = psp_mul(scale, psp_mul(demand, f(0x08CF2E9Cu)));
+                if (1.0f < scale) scale = 1.0f;
+                part = psp_mul(scale, span);
+            }
+            capped = floor + part;
+        }
+        if (capped < factor) factor = capped;
+    }
+    if (f(constants + 0x6C4u) < std::bit_cast<float>(0x41DE38E4u)) {
+        ctx.gpr[2] = v0;
+        if (factor < 1.0f) {
+            ctx.gpr[2] = byte_u(rt, constants + 0x731u);
+            if (ctx.gpr[2] != 0u) {
+                ctx.gpr[2] = 2u;
+                put8(rt, constants + 0x731u, 2u);
+            }
+        }
+        put_float(rt, constants + 0x534u, psp_mul(factor, f(constants + 0x534u)));
+        return finish();
+    }
+    const float throttle = f(constants + 0x534u);
+    float position = f(constants + 0x570u);
+    float velocity = f(constants + 0x574u);
+    const float sixtieth = std::bit_cast<float>(0x3C88AB7Cu);
+    velocity = velocity + psp_mul(psp_mul(psp_mul(psp_mul(factor, throttle), 1.1f) - position, 500.0f) + psp_mul(velocity, -50.0f), sixtieth);
+    put_float(rt, constants + 0x574u, velocity);
+    position = position + psp_mul(velocity, sixtieth);
+    put_float(rt, constants + 0x570u, position);
+    if (throttle < position) {
+        put_float(rt, constants + 0x570u, throttle);
+        put(rt, constants + 0x574u, 0u);
+    } else if (position < 0.0f) {
+        put_float(rt, constants + 0x574u, 0.0f);
+        put_float(rt, constants + 0x570u, 0.0f);
+    }
+    const float filtered = f(constants + 0x570u);
+    if (filtered < throttle) {
+        if (byte_u(rt, constants + 0x731u) == 0u) {
+            v0 = 0u;
+        } else {
+            v0 = 2u;
+            put8(rt, constants + 0x731u, 2u);
+        }
+        put_float(rt, constants + 0x534u, f(constants + 0x570u));
+    }
+    ctx.gpr[2] = v0;
+}
+
 // func_08946EC0(car): brake assist and wheel drive force (constants = car+8, state = car+0xC, settings = car->0 +
 // 0x64). While func_0895EA38 / func_0895EA44 of the settings enable it (and constants+0xC bit 0x10 is clear), each
 // wheel's slip +0xB4 (EA38) or +0xB0 (EA44) is mapped through the settings' piecewise thresholds to a grip factor
@@ -1027,6 +1226,7 @@ void func_0895FFBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT122(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_122::name, gt::ReturnKind::kind)
 HOT122(0x0893D9ACu, func_0893D9AC, Word);
 HOT122(0x08957C3Cu, func_08957C3C, Word);
+HOT122(0x08945664u, func_08945664, Word);
 HOT122(0x08946EC0u, func_08946EC0, Word);
 HOT122(0x0893E0FCu, func_0893E0FC, Word);
 HOT122(0x0895FFBCu, func_0895FFBC, Word);

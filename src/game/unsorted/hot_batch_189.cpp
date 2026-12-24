@@ -607,6 +607,29 @@ void func_08A89DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(0u), allocated);
     call_set(rt, ctx, 0x08A76AB4u, {self, frame.at(0u)});
 }
+// 0x08AA0CAC: a1 == 0 calls 0x08B77D5C(0). a1 == 1 takes the object at word(a2) (0x08A5BB7C with 0x08CB28D0 when it is null),
+// calls its vtable entry +0x3C on it, then passes that result to 0x08B77D5C. v0 is 1 unless the last call left another value.
+void func_08AA0CAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
+    if (G[5] == 0u) {
+        G[4] = 0u;
+        call_here(rt, ctx, 0x08B77D5Cu);
+    }
+    G[2] = 1u;
+    if (G[5] == 1u) {
+        const u32 object = word(rt, G[6]);
+        if (object == 0u) {
+            G[4] = 0x08CB28D0u;
+            call_here(rt, ctx, 0x08A5BB7Cu);
+        }
+        G[4] = object;
+        call_here(rt, ctx, word(rt, word(rt, object) + 0x3Cu));
+        G[4] = G[2];
+        call_here(rt, ctx, 0x08B77D5Cu);
+    }
+}
+
 // 0x08AA6178: calls 0x08AA5E90(a0, word(word(a1) - 0xC)), then tail-jumps to 0x08AA5D2C with a0 = the original a0, a1 = word(a1)
 // and a2 = word(word(a1) - 0xC) when that a2 is non-zero. Otherwise it returns with v0 = 0.
 // 0x08A89DA8: allocates a 0x18-byte object filled with 4 (0x08A5BC20), builds it with 0x08A89D64(allocated, second), then hands it to
@@ -1193,6 +1216,7 @@ HOT189(0x08A6B5E0u, func_08A6B5E0, Word);
 HOT189(0x08A7107Cu, func_08A7107C, Word);
 HOT189(0x08A89DA8u, func_08A89DA8, Word);
 // HOT189(0x08AA6178u, func_08AA6178, Word);  // no comparable synthetic case yet
+HOT189(0x08AA0CACu, func_08AA0CAC, Word);
 HOT189(0x08AB836Cu, func_08AB836C, Word);
 // HOT189(0x08AC7428u, func_08AC7428, Word);  // no comparable synthetic case yet
 HOT189(0x08AD8D54u, func_08AD8D54, Word);

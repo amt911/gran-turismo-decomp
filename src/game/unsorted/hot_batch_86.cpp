@@ -89,6 +89,31 @@ inline void drop_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     (void)call_keep(rt, ctx, function, {object, argument});
 }
 
+// func_08882DC0(this): this[0] = D_08CC1460, func_08882854(this[0xC], this[8]); the object o = this[0x10], when set, has its vtable slot 0 called with (o, this[0xC]); this[0xC] = this[0x10] = 0; this[0] = D_08CBF428.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object this[0x10] is never null (the `beqz v1` at 0x08882DF4 would skip its release).
+void func_08882DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegs saved(ctx);
+    ctx.gpr[2] = 0x08CC1460u;
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = self + 0xCu;
+    const std::uint32_t member = word(rt, self + 0xCu);
+    const std::uint32_t other = word(rt, self + 8u);
+    ctx.gpr[4] = member;
+    ctx.gpr[5] = other;
+    put(rt, self, 0x08CC1460u);
+    (void)call_keep(rt, ctx, 0x08882854u, {member, other});
+    const std::uint32_t object = word(rt, self + 0x10u);
+    if (object != 0u) {
+        drop_holder(rt, ctx, self + 0x10u, self + 0xCu);
+        put(rt, self + 0xCu, 0u);
+        put(rt, self + 0x10u, 0u);
+    }
+    ctx.gpr[2] = 0x08CBF428u;
+    put(rt, self, 0x08CBF428u);
+}
+
 // func_088733F4(this): this[0xC] = D_08CBFA2C, this[0] = D_08CBFA00; the object o = this[0x60], when set, has its vtable slot 0 called with (o, this[0x5C]); this[0x60] = this[0x5C] = 0; this[0xC] = D_08CD7310, func_08AF484C(this + 0xC); this[0] = D_08CBF428.
 // Not registered: compared 0 in the fast gate.
 void func_088733F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2300,6 +2325,7 @@ void func_08827F50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Not registered (compared 0 in the fast gate): HOT86(0x0889844Cu, func_0889844C, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08C34270u, func_08C34270, Word);
 // Not registered (no compared case changed memory in 22097 calls' samples): HOT86(0x08872E18u, func_08872E18, Word);
+HOT86(0x08882DC0u, func_08882DC0, Word);
 HOT86(0x089E18BCu, func_089E18BC, Word);
 HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (its one call per menu route destroys the whole member tree: its cases swallow the compared calls of ~56 already decompiled descendants and of the destructors of this batch, so it is left recompiled to keep them compared): HOT86(0x0880BEF8u, func_0880BEF8, Word);

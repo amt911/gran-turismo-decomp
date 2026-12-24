@@ -76,7 +76,83 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 value) {
     if (weak == 1u) call_slot(rt, ctx, value, 0x0Cu);
 }
 
+void func_08963814(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    const u32 owner = ctx.gpr[5];
+    const u32 request = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x40u);
+    const u32 size = word(rt, request);
+    const u32 name = word(rt, request + 4u);
+    put(rt, out, 0u);
+    put(rt, out + 4u, 0u);
+    put(rt, out + 8u, 0u);
+    put(rt, out + 12u, 0u);
+    if (size != 0u) {
+        call(rt, ctx, kPoolOwner, {owner});
+        call(rt, ctx, kAllocate, {frame.at(0x10u), ctx.gpr[2], size, 0x80u});
+        const u32 pointer = word(rt, frame.at(0x10u));
+        u32 holder = word(rt, frame.at(0x14u));
+        ctx.gpr[2] = pointer;
+        put(rt, out, pointer);
+        if (holder != word(rt, out + 4u)) {
+            retain(rt, ctx, holder);
+            release(rt, ctx, word(rt, out + 4u));
+            put(rt, out + 4u, holder);
+            holder = word(rt, frame.at(0x14u));
+        }
+        release(rt, ctx, holder);
+    }
+    if (name == 0u) return;
+    call(rt, ctx, kHolderAt8, {owner});
+    const u32 second = ctx.gpr[2];
+    const u32 manager = word(rt, second);
+    if (manager == 0u) {
+        put(rt, frame.at(0x00u), 0u);
+        put(rt, frame.at(0x04u), 0u);
+    } else {
+        call(rt, ctx, kAllocateText, {manager, name, 0x80u});
+        const u32 text = ctx.gpr[2];
+        const u32 holder = word(rt, second + 4u);
+        const u32 base = word(rt, second);
+        retain(rt, ctx, holder);
+        put(rt, frame.at(0x00u), text);
+        retain(rt, ctx, holder);
+        retain(rt, ctx, holder);
+        call(rt, ctx, kOperatorNew, {0x18u});
+        const u32 block = ctx.gpr[2];
+        put(rt, block + 4u, 1u);
+        put(rt, block, kControlVtable);
+        put(rt, block + 8u, 1u);
+        put(rt, block + 12u, text);
+        put(rt, block + 16u, base);
+        put(rt, block + 20u, holder);
+        retain(rt, ctx, holder);
+        put(rt, frame.at(0x04u), block);
+        release(rt, ctx, holder);
+        ctx.gpr[2] = word(rt, frame.at(0x04u));
+        if (ctx.gpr[2] == 0u) call(rt, ctx, kFreeText, {base, text});
+        release(rt, ctx, holder);
+        call(rt, ctx, kLink, {frame.at(0x04u), text, text});
+        release(rt, ctx, holder);
+    }
+    const u32 base = word(rt, second);
+    ctx.gpr[2] = base;
+    call(rt, ctx, kCreate, {frame.at(0x08u), frame.at(0x00u), name, base == 0u ? 0u : base + 8u});
+    release(rt, ctx, word(rt, frame.at(0x04u)));
+    const u32 created = word(rt, frame.at(0x08u));
+    ctx.gpr[2] = created;
+    const u32 created_holder = word(rt, frame.at(0x0Cu));
+    put(rt, out + 8u, created);
+    if (created_holder != word(rt, out + 12u)) {
+        retain(rt, ctx, created_holder);
+        release(rt, ctx, word(rt, out + 12u));
+        put(rt, out + 12u, created_holder);
+    }
+    release(rt, ctx, word(rt, frame.at(0x0Cu)));
+}
+
 } // namespace
 } // namespace big_08963814
 } // namespace gt::game
+GT_DECOMP(0x08963814u, gt::game::big_08963814::func_08963814, gt::ReturnKind::Word);
 

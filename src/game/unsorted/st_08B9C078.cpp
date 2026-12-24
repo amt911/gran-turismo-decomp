@@ -8,36 +8,6 @@ namespace st_08B9C078 {
 
 using namespace gt::game::structured;
 
-// Allocates a 0x400-byte object (0x08B62344) with vtable 0x08CBFF58 and copies the 0x3FC bytes at `source` (a2) to
-// its +4; stores it at *slot (a1) and, when an old object was there, tail-calls its vtable +4 with it.
-void func_08B9C078(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x400u});
-    put(rt, block, 0x08CBFF58u);
-    const u32 copy = block + 4u;
-    for (u32 offset = 0u; offset < 0x3F0u; offset += 16u) {
-        put(rt, copy + offset, word(rt, source + offset));
-        put(rt, copy + offset + 4u, word(rt, source + offset + 4u));
-        put(rt, copy + offset + 8u, word(rt, source + offset + 8u));
-        put(rt, copy + offset + 0xCu, word(rt, source + offset + 0xCu));
-    }
-    const u32 tail = word(rt, source + 0x3F4u);
-    const u32 end = word(rt, source + 0x3F8u);
-    const u32 head = word(rt, source + 0x3F0u);
-    put(rt, copy + 0x3F4u, tail);
-    put(rt, copy + 0x3F8u, end);
-    put(rt, copy + 0x3F0u, head);
-    give(ctx, end);  // the last load of v0 before the slot is tested
-    const u32 old = word(rt, slot);
-    put(rt, slot, block);
-    if (old != 0u) {
-        const u32 table = word(rt, old);
-        tail_call(ctx, word(rt, table + 4u), {old});
-    }
-}
-
 // Returns the cached word at self+0x94; when it is zero, tail-calls the virtual method at slot +0x20 of self.
 void func_08BA5EEC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -94,7 +64,6 @@ void func_08BADF04(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B9C078
 } // namespace gt::game
 
-GT_DECOMP(0x08B9C078u, gt::game::st_08B9C078::func_08B9C078, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA5EECu, gt::game::st_08B9C078::func_08BA5EEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA7D2Cu, gt::game::st_08B9C078::func_08BA7D2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BADF04u, gt::game::st_08B9C078::func_08BADF04, gt::ReturnKind::Word);

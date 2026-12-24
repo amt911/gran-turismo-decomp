@@ -8,74 +8,6 @@ namespace st_089A50A0 {
 
 using namespace gt::game::structured;
 
-// Fills the holder `out` with the value object for `text` of `owner` and returns `out`: a1 owner, a2 text, a3 and t0 two
-// byte flags stored at +0x10 / +0x11 of the object, t1 whether to look it up first and register it afterwards.
-void func_089A50A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 text = argument(ctx, 2);
-    const u32 flag_a = argument(ctx, 3) & 0xFFu;
-    const u32 flag_b = argument(ctx, 4) & 0xFFu;
-    u32 cached = argument(ctx, 5) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    call(rt, ctx, 0x089E4C14u, {out, 0x08CF6ED8u});
-    if (cached != 0u) {
-        if (call(rt, ctx, 0x089A41A8u, {owner, out, text}) != 0u || call(rt, ctx, 0x089A4284u, {owner, out, text}) != 0u) {
-            give(ctx, out);
-            return;
-        }
-    }
-    u32 saved_state = 0u;
-    if ((word(rt, owner + 0x138u) & 2u) != 0u) {
-        put(rt, frame.at(0x20u), 0u);
-        saved_state = call(rt, ctx, 0x08B3544Cu, {0xFFFFFFF0u});
-        put(rt, frame.at(0x20u), saved_state);
-    }
-
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CA4EF8u, frame.at(1u)});
-    const u32 chars = word(rt, text);
-    const u32 other = word(rt, frame.at(4u));
-    const u32 length = word(rt, chars - 0xCu);
-    const u32 other_length = word(rt, other - 0xCu);
-    u32 difference = length - other_length;
-    const u32 order = call(rt, ctx, 0x08B36170u, {chars, other, other_length < length ? other_length : length});
-    if (order != 0u) difference = order;
-    const u32 other_header = other - 0xCu;
-    if (other_header != 0x08D74FD0u && call(rt, ctx, 0x08B60804u, {other - 4u, 0xFFFFFFFFu}) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {other_header, 0u});
-    }
-
-    u32 temporary;
-    if (difference == 0u) {
-        temporary = frame.at(0x10u);
-        call(rt, ctx, 0x089F52BCu, {temporary, owner});
-    } else {
-        temporary = frame.at(0xCu);
-        call(rt, ctx, 0x089E4C2Cu, {temporary, owner});
-    }
-    if (out != temporary) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, temporary)});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-
-    u32 object = word(rt, out);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4F08u});
-    put8(rt, object + 0x10u, flag_a);
-    object = word(rt, out);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4F08u});
-    put8(rt, object + 0x11u, flag_b);
-    object = word(rt, out);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4F08u});
-    if (call_virtual(rt, ctx, object, 0x18u, {object, text}) == 0u) {
-        const u32 fallback = frame.at(8u);
-        call(rt, ctx, 0x089E4C14u, {fallback, 0x08CF6ED8u});
-        if (out != fallback) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, fallback)});
-        call(rt, ctx, 0x08A5B9ECu, {fallback});
-        cached = 0u;
-    }
-    if ((word(rt, owner + 0x138u) & 2u) != 0u) call(rt, ctx, 0x08B3544Cu, {saved_state});
-    if (cached != 0u) call(rt, ctx, 0x089A4EFCu, {owner, text, out});
-    give(ctx, out);
-}
-
 // Moves current toward target by at most step: returns target when |target - current| < snap, otherwise adds or
 // subtracts step depending on which side current is (small differences of the wrong side snap to target).
 void func_089A94EC(Runtime &rt, AllegrexContext &ctx) {
@@ -101,50 +33,6 @@ void func_089A94EC(Runtime &rt, AllegrexContext &ctx) {
         current = current - grown;
     if (std::fabs(target - current) <= grown) current = target;
     give_float(ctx, current);
-}
-
-// Object (argument 0), rows of 8-byte entries (1), row count (2), a value for 0x08B4AC54 (3), a holder (4), a scale (float 0): draws the
-// count - 1 strips between adjacent rows with 0x089A9E58, between virtual +0x150 and virtual +0x154.
-void func_089AA1C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 rows = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    const u32 value = argument(ctx, 3);
-    const u32 holder = argument(ctx, 4);
-    const float scale = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x80u);
-    u32 block = 0u;
-    const u32 resource = word(rt, holder);
-    if (resource != 0u) {
-        call(rt, ctx, 0x089E4BC4u, {resource, frame.at(0x10u), 0u});
-        put8(rt, self + 0x118u, 1u);
-        block = frame.at(0x10u);
-        put(rt, frame.at(0x30u), block);
-        put(rt, self + 0x11Cu, word(rt, holder));
-    }
-    const s32 strips = signed_of(count - 1u);
-    call_virtual(rt, ctx, self, 0x150u, {self});
-    if (strips > 0) {
-        u32 row = rows;
-        s32 index = 0;
-        do {
-            for (u32 column = 0u; column != 2u; ++column) {
-                if (index != 0 && column == 0u) {
-                    // The first edge of this strip is the second edge of the previous one.
-                    const float x = float_at(rt, frame.at(8u));
-                    const float y = float_at(rt, frame.at(0xCu));
-                    put_float(rt, frame.at(0u), x);
-                    put_float(rt, frame.at(4u), y);
-                } else {
-                    call(rt, ctx, 0x08B4AC54u, {frame.at(column * 8u), row + column * 8u, value});
-                }
-            }
-            call(rt, ctx, 0x089A9E58u, {self, frame.at(0u), block}, {scale});
-            ++index;
-            row += 8u;
-        } while (index != strips);
-    }
-    call_virtual(rt, ctx, self, 0x154u, {self});
 }
 
 // Updates self's position channels (x at +0x7C, y at +0x88, z at +0x94) toward targets at +0xE4/+0xE8/+0xEC by a step
@@ -251,8 +139,6 @@ void func_089B30F8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089A50A0
 } // namespace gt::game
 
-GT_DECOMP(0x089A50A0u, gt::game::st_089A50A0::func_089A50A0, gt::ReturnKind::Word);
 GT_DECOMP(0x089A94ECu, gt::game::st_089A50A0::func_089A94EC, gt::ReturnKind::Float);
-GT_DECOMP(0x089AA1C0u, gt::game::st_089A50A0::func_089AA1C0, gt::ReturnKind::Word);
 GT_DECOMP(0x089AA708u, gt::game::st_089A50A0::func_089AA708, gt::ReturnKind::Word);
 GT_DECOMP(0x089B30F8u, gt::game::st_089A50A0::func_089B30F8, gt::ReturnKind::Word);

@@ -1581,6 +1581,20 @@ void func_088A8F08(Runtime &rt, AllegrexContext &ctx) {
     if (object != 0u) gt::tail_call(ctx, 0x089559D0u, {});
 }
 
+// Passes the float at +0x34 to the object at +0xC, or answers 0.0 without one.
+void func_088A9060(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 object = word(rt, self + 0xCu);
+    ctx.gpr[2] = object;
+    ctx.gpr[3] = self;
+    ctx.gpr[4] = object;
+    ctx.fpr[0] = 0.0f;
+    if (object != 0u) {
+        ctx.fpr[12] = float_at(rt, self + 0x34u);
+        gt::tail_call(ctx, 0x08957930u, {});
+    }
+}
+
 // Forwards to the object held by +8 with the word at +4, or answers 0.0.
 void func_088A96D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1854,4 +1868,5 @@ SHAPE6(0x08896204u, func_08896204, Word);
 SHAPE6(0x088A365Cu, func_088A365C, Word);
 SHAPE6(0x088A3680u, func_088A3680, Word);
 SHAPE6(0x088A8F08u, func_088A8F08, Float);
+SHAPE6(0x088A9060u, func_088A9060, Float);
 SHAPE6(0x088A96D8u, func_088A96D8, Float);

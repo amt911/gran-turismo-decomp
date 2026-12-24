@@ -8,55 +8,6 @@ namespace st_089396F8 {
 
 using namespace gt::game::structured;
 
-// reader (a0), packed (a1), destination (a2): the top two bits of *packed choose the path. Kind 1 tail-calls
-// memcpy(destination, packed+1, count); kinds 0 and 2 first fetch a length with 0x089396D8(reader, byte & 0x3F); kind 2
-// then unpacks count bits, copying the set ones from after the bit array. Any other kind leaves v0 at 2 (the failed
-// `kind == 2` test); kind 2 leaves v0 at the last byte loaded (0 if count <= 0, else the last bit byte).
-void func_089396F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 reader = argument(ctx, 0);
-    const u32 packed = argument(ctx, 1);
-    const u32 destination = argument(ctx, 2);
-    u32 tail_source = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 count = word(rt, word(rt, reader + 4u) + 0x18u);
-        const u32 header = u8_at(rt, packed);
-        const u32 kind = header >> 6;
-        const u32 masked = header & 0x3Fu;
-        if (kind == 1u) {
-            tail_source = packed + 1u;
-        } else if (kind == 0u) {
-            tail_source = call(rt, ctx, 0x089396D8u, {reader, masked});
-        } else if (kind == 2u) {
-            const u32 length = call(rt, ctx, 0x089396D8u, {reader, masked});
-            call(rt, ctx, guest::memcpy, {destination, length, count});
-            const s32 total = signed_of(count);
-            // v0 is the last byte the loop loaded (slti at the loop tail, or the bit byte); when count <= 0 the
-            // blez leaves v0 at sltu(0, count & 7).
-            u32 last_loaded = (count & 7u) != 0u ? 1u : 0u;
-            if (total > 0) {
-                u32 source = packed + 1u + (total >> 3) + ((total & 7) != 0 ? 1u : 0u);
-                for (s32 i = 0; i != total; ++i) {
-                    const u32 bit_byte = u8_at(rt, packed + 1u + (i >> 3));
-                    last_loaded = bit_byte;
-                    if (((bit_byte >> (i & 7)) & 1u) != 0u) {
-                        put8(rt, destination + static_cast<u32>(i), u8_at(rt, source));
-                        source += 1u;
-                    }
-                    last_loaded = static_cast<u32>(i + 1 < 0 ? 1 : 0);
-                }
-            }
-            give(ctx, last_loaded);
-            return;
-        } else {
-            // bnez jumps to the epilogue with v0 = 2 from the failed `kind == 2` test.
-            give(ctx, 2u);
-            return;
-        }
-    }
-    tail_call(ctx, 0x08B79A88u, {destination, tail_source, word(rt, word(rt, reader + 4u) + 0x18u)});
-}
-
 // Writes the setup record's derived values: *flag = word 0x08D6950C; *a = 50 or (flag clear) 80 times a level 2..4 from
 // the +0xC record's float +0x1360; *b = 100 * byte +0x140C; *c = 1000 * byte +0x140D; returns *c.
 void func_0893C320(Runtime &rt, AllegrexContext &ctx) {
@@ -137,7 +88,6 @@ void func_08944304(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089396F8
 } // namespace gt::game
 
-GT_DECOMP(0x089396F8u, gt::game::st_089396F8::func_089396F8, gt::ReturnKind::Word);
 GT_DECOMP(0x0893C320u, gt::game::st_089396F8::func_0893C320, gt::ReturnKind::Word);
 GT_DECOMP(0x0893E0A4u, gt::game::st_089396F8::func_0893E0A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08941784u, gt::game::st_089396F8::func_08941784, gt::ReturnKind::Word);

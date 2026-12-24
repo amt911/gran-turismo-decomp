@@ -277,33 +277,9 @@ void func_08AED688(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, found + 4u));
 }
 
-// (object, x, y): looks up the record for object; when its flag +0xC has 0x80, scales x and y by 0x16A2 / 4096, clamps each
-// to -0x1000..0x1000 and stores them at +0x42 (x) and +0x40 (y).
-void func_08AEDB60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 input_x = argument(ctx, 1);
-    const u32 input_y = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = call(rt, ctx, 0x08AEDA20u, {object, 0x08C92358u, input_y});
-    if (record == 0u) return;
-    s32 x = signed_of(input_x);
-    s32 y = signed_of(input_y);
-    const u32 flags = word(rt, record + 0xCu) & 0x80u;
-    if (flags != 0u) {
-        x = static_cast<s32>(input_x * 0x16A2u) >> 12;
-        y = static_cast<s32>(input_y * 0x16A2u) >> 12;
-    }
-    if (x < -0x1000) x = -0x1000; else if (x > 0x1000) x = 0x1000;
-    if (y < -0x1000) y = -0x1000; else if (y > 0x1000) y = 0x1000;
-    put16(rt, record + 0x42u, static_cast<u32>(x));
-    put16(rt, record + 0x40u, static_cast<u32>(y));
-    give(ctx, flags);  // v0 ends as the masked flag test on every path
-}
-
 } // namespace st_08AE70C0
 } // namespace gt::game
 
 GT_DECOMP(0x08AE70C0u, gt::game::st_08AE70C0::func_08AE70C0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE87F8u, gt::game::st_08AE70C0::func_08AE87F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AED688u, gt::game::st_08AE70C0::func_08AED688, gt::ReturnKind::Word);
-GT_DECOMP(0x08AEDB60u, gt::game::st_08AE70C0::func_08AEDB60, gt::ReturnKind::Word);

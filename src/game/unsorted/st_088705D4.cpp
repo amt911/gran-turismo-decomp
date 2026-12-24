@@ -65,41 +65,6 @@ void func_08875F1C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08875DB0u, {self, entries + (remaining - 1u) * 8u + 4u});
 }
 
-// Script command (a0 = the object, its word +0 the target; a1 = the script arguments; a2, a3 = two bytes): reads five values
-// from the arguments and, when there are any, makes a 0x7C-byte object from them and attaches it to the target.
-void func_08876188(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 flag = argument(ctx, 2) & 0xFFu;
-    const u32 mode = argument(ctx, 3) & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    put(rt, frame.at(0x20u), mode);
-    const u32 values = frame.at(4u);
-    call(rt, ctx, 0x08AB85F0u, {values, argument(ctx, 1)});
-    const u32 first = call(rt, ctx, 0x08AB856Cu, {values});
-    const u32 second = call(rt, ctx, 0x08AB856Cu, {values});
-    const u32 third = call(rt, ctx, 0x08AB856Cu, {values});
-    const u32 third_item = call(rt, ctx, 0x088755B4u, {object, third});
-    const u32 fourth = call(rt, ctx, 0x08AB856Cu, {values});
-    const u32 fourth_item = call(rt, ctx, 0x08875584u, {object, fourth});
-    const u32 fifth = call(rt, ctx, 0x08AB856Cu, {values});
-    if (s32_at(rt, frame.at(0xCu)) > 0) {
-        const u32 target = word(rt, object);
-        const u32 made = call(rt, ctx, 0x08B62344u, {0x7Cu});
-        call(rt, ctx, 0x0887F4FCu, {made, second, target});
-        call(rt, ctx, 0x08875418u, {object, made, third_item, fourth_item, fifth});
-        call(rt, ctx, 0x0887EE40u, {made, first, flag, mode});
-        call(rt, ctx, 0x0886ADECu, {made, 1u});
-        call(rt, ctx, 0x0886B2E8u, {word(rt, object), made});
-    }
-    const u32 holder = word(rt, values);
-    give(ctx, 0x08D75298u);  // the shared empty text
-    if (holder - 0xCu != 0x08D75298u) {
-        if (call(rt, ctx, 0x08B60804u, {holder - 0x4u, 0xFFFFFFFFu}) <= 0) {
-            call(rt, ctx, 0x08B93554u, {holder - 0xCu, frame.at(0x0u)});
-        }
-    }
-}
-
 // Destructor of the object at a0: destroys the three sub-objects at +0x40..+0x48 (virtual slot 0x2C, then cleared), sets the
 // vtable pair at +0x54/+0x58 to 0x08CC2590/0x08CC26B4, destroys the four sub-objects at +0x118..+0xDC and four at +0xC0..+0x6C
 // (virtual slot 0), resets the vtable pair, then drops the shared block at +0x50 (virtual slot 8, then slot 0xC tail-called).
@@ -148,5 +113,4 @@ void func_088829A0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08875F1Cu, gt::game::st_088705D4::func_08875F1C, gt::ReturnKind::Word);
-GT_DECOMP(0x08876188u, gt::game::st_088705D4::func_08876188, gt::ReturnKind::Word);
 GT_DECOMP(0x088829A0u, gt::game::st_088705D4::func_088829A0, gt::ReturnKind::Word);
