@@ -17,7 +17,7 @@ void func_088A1940(Runtime &rt, AllegrexContext &ctx) {
 // Tail call to 0x088A258C with the object stored at this+0x3C and a2 cleared to 0.
 void func_088A26D4(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, argument(ctx, 0) + 0x3Cu);
-    tail_call(ctx, 0x088A258Cu, {object, 0u, 0u});
+    tail_call(ctx, 0x088A258Cu, {object, argument(ctx, 1), argument(ctx, 2)});
 }
 
 // Calls 0x088A26E0 with this, a1 and a pointer to a small struct on the stack: a2 (count?) at +4, zero bytes at +8/+9 and 0 at +0.

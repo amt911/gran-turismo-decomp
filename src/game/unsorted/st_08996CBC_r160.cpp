@@ -158,7 +158,7 @@ void func_089D8474(Runtime &rt, AllegrexContext &ctx) {
     const u32 reversed = u8_at(rt, self + 0x8Cu);
     const u32 entry_at = word(rt, vtable + 0x1D4u);
     if (reversed != 0u) {
-        const u32 count = call_pointer(rt, ctx, word(rt, vtable + 0x1C8u), {self, 0u});
+        const u32 count = call_pointer(rt, ctx, word(rt, vtable + 0x1C8u), {self, index});
         index = count - index - 1u;
     }
     const u32 entry = call_pointer(rt, ctx, entry_at, {self, index});

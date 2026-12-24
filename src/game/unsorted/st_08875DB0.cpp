@@ -56,7 +56,7 @@ void func_0887AB44(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 object = word(rt, holder);
     if (object == 0u) return;
-    call_virtual(rt, ctx, object, 0x14u, {object, 0u, 0u, 0u});
+    call_virtual(rt, ctx, object, 0x14u, {object, argument(ctx, 1), 0u, 0u});
     const u32 again = word(rt, holder);
     call_virtual(rt, ctx, again, 0x18u, {again, 0u, 0u, 0u}, {float_of(0x3C888889u)});
     if (signed_of(word(rt, holder + 0xCu)) <= 0) return;

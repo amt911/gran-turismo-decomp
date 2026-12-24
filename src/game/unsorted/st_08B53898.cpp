@@ -136,8 +136,8 @@ void func_08B59118(Runtime &rt, AllegrexContext &ctx) {
     u32 entry = 0x08CE0E54u;
     u32 shift = clz(bits);
     do {
-        const u32 handler = word(rt, entry - 4u);
-        entry -= 4u;
+        entry -= shift * 4u + 4u;  // one entry back per bit, the clear ones above included
+        const u32 handler = word(rt, entry);
         bits = (bits << shift) << 1;
         call(rt, ctx, handler, {object, handler});
         shift = clz(bits);

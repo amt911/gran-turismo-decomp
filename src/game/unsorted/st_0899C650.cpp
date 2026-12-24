@@ -108,7 +108,7 @@ void func_089A0120(Runtime &rt, AllegrexContext &ctx) {
     u32 result = 0u;
     if ((flags & 8u) != 0u) {
         put(rt, owner + 0x13Cu, flags | 0x10u);
-        call(rt, ctx, 0x0899FD68u, {owner, 0u, 0u, 0u});
+        call(rt, ctx, 0x0899FD68u, {owner, argument(ctx, 1), argument(ctx, 2), 0u});
         result = 2u;
     }
     give(ctx, result);

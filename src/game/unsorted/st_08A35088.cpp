@@ -183,7 +183,7 @@ void func_08A3A348(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, existing);
         return;
     }
-    const u32 handle = call(rt, ctx, 0x08ABC990u, {member, 0u, word(rt, self + 0x1Cu), u8_at(rt, self + 0x24u)},
+    const u32 handle = call(rt, ctx, 0x08ABC990u, {member, argument(ctx, 1), word(rt, self + 0x1Cu), u8_at(rt, self + 0x24u)},
                             {float_at(rt, self + 0x20u)});
     put(rt, self + 0x18u, handle);
     put8(rt, self + 0x2Cu, 0u);
