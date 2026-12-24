@@ -8,39 +8,6 @@ namespace st_08C219C4 {
 
 using namespace gt::game::structured;
 
-// Reserves room for a1 words in the vector a0 {begin, end, capacity end}: more than 0x3FFFFFFF reports through 0x08B5ADDC;
-// when the capacity is smaller it moves the elements to a new block, destroys and frees the old one and stores the new pointers.
-void func_08C219C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    u32 header = vector;
-    u32 count = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (0x3FFFFFFFu < count) {
-        // The original goes on with a0 and a1 as the report leaves them.
-        count = call_full(rt, ctx, 0x08B5ADDCu, {0x08CB02C0u}).a1;
-        header = argument(ctx, 0);
-    }
-    const u32 limit = word(rt, header + 8u);
-    const u32 begin = word(rt, header);
-    const u32 capacity = static_cast<u32>(signed_of(limit - begin) >> 2);
-    give(ctx, capacity < count ? 1u : 0u);
-    if (!(capacity < count)) return;
-    const u32 end = word(rt, header + 4u);
-    const u32 bytes = count * 4u;
-    const u32 size_words = static_cast<u32>(signed_of(end - begin) >> 2);
-    const u32 fresh = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    call(rt, ctx, 0x08B856F4u, {begin, end, fresh, frame.at(0x0u)});
-    call(rt, ctx, 0x08B856B0u, {word(rt, vector), word(rt, vector + 4u), frame.at(0x1u)});
-    const u32 old = word(rt, vector);
-    const u32 old_words = static_cast<u32>(signed_of(word(rt, vector + 8u) - old) >> 2);
-    if (old != 0u) call(rt, ctx, 0x08A5BC54u, {old, old_words * 4u, 4u});
-    const u32 new_end = fresh + size_words * 4u;
-    put(rt, vector + 8u, fresh + bytes);
-    put(rt, vector + 4u, new_end);
-    put(rt, vector, fresh);
-    give(ctx, new_end);
-}
-
 // Red-black tree insert with a position hint (a1) of value (a2) into tree (a0): compares through the comparator
 // at (tree->0)->0x2C, links after the rightmost or checks the hint on either side, else 0x08C28AC0. Returns the node.
 void func_08C28D70(Runtime &rt, AllegrexContext &ctx) {
@@ -215,7 +182,6 @@ void func_08C33AE8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C219C4
 } // namespace gt::game
 
-GT_DECOMP(0x08C219C4u, gt::game::st_08C219C4::func_08C219C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C28D70u, gt::game::st_08C219C4::func_08C28D70, gt::ReturnKind::Word);
 GT_DECOMP(0x08C29CA4u, gt::game::st_08C219C4::func_08C29CA4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2F2E4u, gt::game::st_08C219C4::func_08C2F2E4, gt::ReturnKind::Word);

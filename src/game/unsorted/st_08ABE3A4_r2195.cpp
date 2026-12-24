@@ -8,57 +8,6 @@ namespace st_08ABE3A4_r2195 {
 
 using namespace gt::game::structured;
 
-// Formats a number (a0, a1 = its two words; a3 = decimals) into the buffer (t0, size t1), then rewrites it with a '.' before the
-// decimals and, when a group size (a2) is given, a ',' between groups; the text is built backwards on the stack and copied back.
-void func_08ABE3A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 low = argument(ctx, 0);
-    const u32 high = argument(ctx, 1);
-    const s32 group = signed_of(argument(ctx, 2));
-    const s32 decimals = signed_of(argument(ctx, 3));
-    const u32 buffer = argument(ctx, 4);
-    const u32 size = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xA0u);
-    // The buffer can reach into this frame, so the saved registers must be where the original keeps them.
-    const Saved saved(rt, ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
-    call(rt, ctx, 0x08B3767Cu, {buffer, size, 0x08CB467Cu, static_cast<u32>(decimals), low, high});
-    const s32 length = signed_of(call(rt, ctx, 0x08B35F60u, {buffer}));
-    put8(rt, frame.at(0x7Fu), 0u);
-    s32 position = 0x7E;
-    if (length > 0) {
-        u32 source = buffer + static_cast<u32>(length) - 1u;
-        s32 index = 1 - decimals;
-        s32 copied = 0;
-        do {
-            put8(rt, frame.at(static_cast<u32>(position)), u8_at(rt, source));
-            ++copied;
-            s32 next = position - 1;
-            if (copied < length && s8_at(rt, source - 1u) != '-') {
-                if (decimals != 0 && decimals == copied) {
-                    put8(rt, frame.at(static_cast<u32>(next)), '.');
-                    next = position - 2;
-                } else if (group != 0 && remainder(index, group) == 0) {
-                    put8(rt, frame.at(static_cast<u32>(next)), ',');
-                    next = position - 2;
-                }
-            }
-            position = next;
-            --source;
-            ++index;
-        } while (length != copied);
-    }
-    // Not more digits than decimals: pad with zeros and put "0." in front.
-    if (decimals >= length) {
-        for (s32 zeros = decimals - length; zeros > 0; --zeros) {
-            put8(rt, frame.at(static_cast<u32>(position)), '0');
-            --position;
-        }
-        put8(rt, frame.at(static_cast<u32>(position - 1)), '0');
-        put8(rt, frame.at(static_cast<u32>(position)), '.');
-        position -= 2;
-    }
-    call(rt, ctx, 0x08B7C830u, {buffer, frame.at(static_cast<u32>(position + 1)), size});
-}
-
 // Takes the first free 0x60B0-byte entry (byte +0x38 clear) from the 0x08D41AD0 table, initialises it from the arguments
 // (owner, param_1, mode, param_3, t0-t3, stack_arg) and the mode's flag pair, and answers its +4 word; an unknown mode or
 // a full table reports through 0x08AD83B8 and answers -1.
@@ -162,5 +111,4 @@ void func_08AED688(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08ABE3A4_r2195
 } // namespace gt::game
 
-GT_DECOMP(0x08ABE3A4u, gt::game::st_08ABE3A4_r2195::func_08ABE3A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AED688u, gt::game::st_08ABE3A4_r2195::func_08AED688, gt::ReturnKind::Word);
