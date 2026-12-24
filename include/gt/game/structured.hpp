@@ -157,6 +157,26 @@ public:
         for (const auto &[reg, offset] : slots) put(rt, frame.at(offset), ctx.gpr[reg]);
     }
 };
+// The s-registers of the original where a callee can see them: a few callees keep their caller's s0-s8 in a frame that is read
+// later. set(n, value) puts in sN (8: s8) what the original holds there; the end of the scope gives every one its value back.
+class VisibleRegisters {
+  public:
+    explicit VisibleRegisters(AllegrexContext &ctx) : ctx_(ctx) {
+        for (unsigned n = 0u; n < 9u; ++n) callers_[n] = ctx.gpr[number(n)];
+    }
+    ~VisibleRegisters() {
+        for (unsigned n = 0u; n < 9u; ++n) ctx_.gpr[number(n)] = callers_[n];
+    }
+    VisibleRegisters(const VisibleRegisters &) = delete;
+    VisibleRegisters &operator=(const VisibleRegisters &) = delete;
+    void set(unsigned n, u32 value) { ctx_.gpr[number(n)] = value; }
+
+  private:
+    static unsigned number(unsigned n) { return n < 8u ? 16u + n : 30u; }
+    AllegrexContext &ctx_;
+    u32 callers_[9];
+};
+
 // The FPU multiply: infinity times zero is the PSP's NaN.
 using hot::psp_mul;
 
