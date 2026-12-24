@@ -91,24 +91,7 @@ void func_08C61010(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, buffer, current);
 }
 
-// a0 = string object (character data pointer at +0), a1 = position: returns the address of the character at the position,
-// or calls the out-of-range thrower 0x08B5AEDC with the text at 0x08CB581C when the position is not below the length.
-void func_08C7359C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 position = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved callers(rt, ctx, frame, {{31u, 0x0u}});
-    if (position < word(rt, data - 0xCu)) {
-        give(ctx, data + position);
-        return;
-    }
-    give(ctx, 0u);
-    call(rt, ctx, 0x08B5AEDCu, {0x08CB581Cu});
-    call(rt, ctx, 0x08C735D0u);  // no epilogue: falls into the next function
-}
-
 } // namespace st_08C61010
 } // namespace gt::game
 
 GT_DECOMP(0x08C61010u, gt::game::st_08C61010::func_08C61010, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C7359Cu, gt::game::st_08C61010::func_08C7359C, gt::ReturnKind::Word);
