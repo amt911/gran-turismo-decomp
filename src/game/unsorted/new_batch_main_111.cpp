@@ -277,61 +277,6 @@ void func_089DBCE8(Runtime &rt, AllegrexContext &ctx) {
     call_keep(rt, ctx, 0x0896BC0Cu, {self});
 }
 
-// 0x08A58394 (a0 = self, a1 = an owner): 0x08A76ACC(self), vtable 0x08CB7730 at self (the delay slot of the next call),
-// 0x08A52A98(self + 0x14, owner), the virtual at +0x120 of the object [owner] answers a value, 0x08A5BC20(0x18, 4) allocates a
-// block (the delay slot keeps the virtual's answer in s0), 0x08A56018(block, 0, answer, 0, 0) builds it and the *block* (the
-// allocation's v0, copied into s1 in the delay slot) goes into the frame; 0x08A5BAB8(self + 0x18, &slot) and self + 0x1C = 0.
-void func_08A58394(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;         // s2
-    ctx.gpr[19] = self + 0x18u; // s3
-    ctx.gpr[16] = owner;        // s0
-    call_keep(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CB7730u);
-    call_keep(rt, ctx, 0x08A52A98u, {self + 0x14u, owner});
-    const u32 object = word(rt, owner);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x120u), {object});
-    ctx.gpr[16] = ctx.gpr[2];  // s0 = the virtual's answer (the delay slot of the allocation call)
-    const u32 answer = ctx.gpr[2];
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call_keep(rt, ctx, 0x08A56018u, {block, 0u, answer, 0u, 0u});
-    ctx.gpr[17] = block;  // s1 (the delay slot sees the allocation's v0)
-    put(rt, frame.at(0u), block);
-    call_keep(rt, ctx, 0x08A5BAB8u, {self + 0x18u, frame.at(0u)});
-    put(rt, self + 0x1Cu, 0u);
-}
-
-// func_08A58394 with other constants:
-void func_08A582D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;         // s2
-    ctx.gpr[19] = self + 0x18u; // s3
-    ctx.gpr[16] = owner;        // s0
-    call_keep(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CB7730u);
-    call_keep(rt, ctx, 0x08A52A98u, {self + 0x14u, owner});
-    const u32 object = word(rt, owner);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x120u), {object});
-    ctx.gpr[16] = ctx.gpr[2];  // s0 = the virtual's answer (the delay slot of the allocation call)
-    const u32 answer = ctx.gpr[2];
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call_keep(rt, ctx, 0x08A56018u, {block, 0u, answer, 0u, 0u});
-    ctx.gpr[17] = block;  // s1 (the delay slot sees the allocation's v0)
-    put(rt, frame.at(0u), block);
-    call_keep(rt, ctx, 0x08A5BAB8u, {self + 0x18u, frame.at(0u)});
-    put(rt, self + 0x1Cu, 0u);
-}
-
 // 0x08AD17C4 (a0 = this, a1 = four floats): the four floats fill the four rows of a local 4x4 matrix; each row goes to 0x08B4A6A0
 // with f12 = its component * -2 (f20 holds -2 and is restored at the end); the diagonal terms get 1 added, the three top-right terms
 // and the bottom row's first three are zeroed, and the result (also copied to this + 0x40) goes to 0x08B4E994(this, this + 0x40,
@@ -415,6 +360,4 @@ NEW111(0x089D0A5Cu, func_089D0A5C, Word);
 NEW111(0x089DBCE8u, func_089DBCE8, Word);
 NEW111(0x089F88A0u, func_089F88A0, Word);
 NEW111(0x089FFE38u, func_089FFE38, Word);
-NEW111(0x08A58394u, func_08A58394, Word);
-NEW111(0x08A582D0u, func_08A582D0, Word);
 NEW111(0x08AD17C4u, func_08AD17C4, Word);

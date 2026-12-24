@@ -881,29 +881,6 @@ namespace {
 void func_08C66D44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[10] = G[8]; G[7] = sext(G[7] % 0x100u, 8u); G[11] = G[9]; G[8] = 0x4Cu; G[2] = load8(G[5] + 4u); G[3] = word(rt, G[5]); G[5] = frame.at(8u); store8(frame.at(0xCu), G[2]); put(rt, frame.at(8u), G[3]); call_here(rt, ctx, 0x08C66844u); G[16] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[16]; G[17] = word(rt, frame.at(4u)); G[3] = G[17]; } G[16] = s0; G[17] = s1; }
 // 0x08C6843C: the same as 0x08C66D44 (see record_call) with the callee 0x08C67F3C and t0 = 0.
 void func_08C6843C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[10] = G[8]; G[7] = sext(G[7] % 0x100u, 8u); G[11] = G[9]; G[8] = 0u; G[2] = load8(G[5] + 4u); G[3] = word(rt, G[5]); G[5] = frame.at(8u); store8(frame.at(0xCu), G[2]); put(rt, frame.at(8u), G[3]); call_here(rt, ctx, 0x08C67F3Cu); G[16] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[16]; G[17] = word(rt, frame.at(4u)); G[3] = G[17]; } G[16] = s0; G[17] = s1; }
-// 0x08C74B00 (a0 = an object, a1 = an argument): unless the object is 0x08D77498 (then v0 = that address and the call is skipped),
-// calls 0x08B60804 on (object + 8, -1); if its result is positive it is returned, else the object and a1 are tail-called into 0x08C74884.
-void func_08C74B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[2] = 0x08D77498u;
-        ctx.gpr[16] = object;
-        ctx.gpr[4] = object + 8u;
-        ctx.gpr[17] = argument;
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        if (object != 0x08D77498u) {
-            call_here(rt, ctx, 0x08B60804u);
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = argument;
-            tail = static_cast<s32>(ctx.gpr[2]) <= 0;
-        }
-    }
-    if (tail) jump(ctx, 0x08C74884u);
-}
 // 0x08C7978C (a0 = this, a1 = a source object with two base sub-objects): this+0 gets the source's first vtable word and the word at
 // (source + 0xC) is stored at this + (that vtable's word at -0xC), then 0x08C786B4 is called on (this + 8, that word). Then the same for
 // the source's second vtable (+4) and word (+8), with this+4 cleared.
@@ -994,6 +971,5 @@ HOT191(0x08BAC3C0u, func_08BAC3C0, Word);
 HOT191(0x08C4F62Cu, func_08C4F62C, Word);
 // HOT191(0x08C66D44u, func_08C66D44, DoubleWord);  // no comparable synthetic case yet
 // HOT191(0x08C6843Cu, func_08C6843C, DoubleWord);  // no comparable synthetic case yet
-HOT191(0x08C74B00u, func_08C74B00, Word);
 // HOT191(0x08C7978Cu, func_08C7978C, Word);  // no comparable synthetic case yet
 // HOT191(0x08C7A688u, func_08C7A688, Word);  // no comparable synthetic case yet

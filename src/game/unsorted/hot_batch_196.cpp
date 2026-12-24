@@ -214,34 +214,6 @@ void func_08939178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08D74FD0, calls func_08B60804(head - 4, -1) and, when it returns <= 0, func_08B8542C(entry, frame). Then func_089ECC78
 // and func_08B64654 on the object.
 void func_08986058(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[3] = 0x08CCE1A8u; G[16] = G[4]; G[5] = 0xFFFFFFFFu; G[2] = word(rt, G[4] + 0x30u); G[4] = G[2] - 4u; G[17] = G[2] - 0xCu; G[2] = 0x08D74FD0u; put(rt, G[16], G[3]); if (G[17] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[16]; call_here(rt, ctx, 0x089ECC78u); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } G[16] = s0; G[17] = s1; }
-void func_089C4590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        G[16] = self;
-        call_here(rt, ctx, 0x089B0EACu);
-        put(rt, self, 0x08CCD190u);
-        put(rt, self + 0x180u, 0xFFFFFFFFu);
-        G[4] = self + 0x188u;
-        put(rt, self + 0x184u, 2u);
-        call_here(rt, ctx, 0x08AFB4B4u);
-        put(rt, self + 0x25Cu, 0u);
-        // Two floats at 0x08CDE760 / 0x08CDE764 truncated to whole numbers (trunc.w.s), converted back and stored at +0xC and +8 of the
-        // object at the word 0x08CF68E8 (cvt.s.w goes through the integers).
-        ctx.fpr[2] = float_at(rt, 0x08CDE760u);
-        ctx.fpr[3] = float_at(rt, 0x08CDE764u);
-        ctx.fpr[0] = std::bit_cast<float>(trunc_w_s(ctx.fpr[2]));
-        ctx.fpr[1] = std::bit_cast<float>(trunc_w_s(ctx.fpr[3]));
-        ctx.fpr[2] = static_cast<float>(trunc_w_s(ctx.fpr[2]));
-        ctx.fpr[3] = static_cast<float>(trunc_w_s(ctx.fpr[3]));
-        G[2] = high_half(0x08CF68E8u);
-        G[3] = word(rt, 0x08CF68E8u);
-        put_float(rt, G[3] + 0xCu, ctx.fpr[2]);
-        put_float(rt, G[3] + 8u, ctx.fpr[3]);
-    }
-    G[16] = saved_s0;
-}
 // 0x08A4D308 (a0 = an object): releases the member at +0x98 (0x08B61FC0 when set), has 0x08A5058C drop the one at +0x78, frees that
 // member (its +0x14 passed with its +8 word to 0x08C1CC2C, then 0x08B64654), clears +0x78 and has 0x08B2EE2C release 0x08CF68F0;
 // tail-calls 0x08A50AB0(a0).
@@ -439,7 +411,6 @@ HOT196(0x088A6628u, func_088A6628, Word);
 // HOT196(0x08927A0Cu, func_08927A0C, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 HOT196(0x08939178u, func_08939178, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet
-HOT196(0x089C4590u, func_089C4590, Word);
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet
 HOT196(0x08A75ED8u, func_08A75ED8, Word);
 // HOT196(0x08ACC070u, func_08ACC070, Word);  // no comparable synthetic case yet

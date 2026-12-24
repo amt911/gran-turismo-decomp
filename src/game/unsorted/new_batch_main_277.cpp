@@ -1049,49 +1049,6 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 // +0x12C by 0x08BEEA84 (the flag each one writes sits at sp + 3, + 2, + 1 and + 0), each released through 0x08A5BC54 with
 // 4-byte elements for the latter two; 0x08A0DD40(this) finishes.
 
-// 0x08C64BB4 (a0 unused, a1 and a2 = two word pairs, a3 = a byte flag, t0, t1, t2): the pairs' words go to the block at
-// sp + 0x14 / sp + 0x1C, sp + 8 gets the empty marker 0x08D774A4 and 0x08C637BC (flag set) or 0x08C61C54 (clear) is called
-// with (a0, sp + 0x1C, sp + 0x14, t0, t1, sp + 8); its (v0, v1) go over the blocks at sp + 0x1C and sp + 0x30. Then
-// word(sp + 8) is kept, 0x08B5C230() answers the word stored at sp + 4, 0x08B61A80(kept, t2, t1, sp + 4) runs and the pair
-// at sp + 0x1C is copied to sp + 0xC: unless word(sp + 8) - 0xC is still the marker, 0x08B60804(word(sp + 8) - 4, -1) and,
-// when that answers <= 0, 0x08C74884(word(sp + 8) - 0xC, sp) release it. v0 / v1 are the pair at sp + 0xC / sp + 0x10.
-void func_08C64BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(ctx);
-    const u32 own_a0 = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    ctx.gpr[21] = 0x08D77498u;
-    ctx.gpr[20] = ctx.gpr[10];
-    ctx.gpr[17] = ctx.gpr[9];
-    put(rt, frame.at(0x1Cu), word(rt, first));
-    put(rt, frame.at(0x20u), word(rt, first + 4u));
-    put(rt, frame.at(0x14u), word(rt, second));
-    put(rt, frame.at(0x18u), word(rt, second + 4u));
-    put(rt, frame.at(8u), ctx.gpr[21] + 0xCu);  // the marker block + 0xC
-    const u32 convert = flag != 0u ? 0x08C637BCu : 0x08C61C54u;
-    const GuestResult pair =
-        call_result(rt, ctx, convert, {own_a0, frame.at(0x1Cu), frame.at(0x14u), ctx.gpr[8], ctx.gpr[9], frame.at(8u)});
-    put(rt, frame.at(0x1Cu), pair.v0);
-    put(rt, frame.at(0x20u), pair.v1);
-    put(rt, frame.at(0x30u), pair.v0);
-    put(rt, frame.at(0x34u), pair.v1);
-    const u32 kept = word(rt, frame.at(8u));
-    ctx.gpr[16] = kept;
-    const u32 answer = call(rt, ctx, 0x08B5C230u, {});
-    put(rt, frame.at(4u), answer);
-    call(rt, ctx, 0x08B61A80u, {kept, ctx.gpr[20], ctx.gpr[17], frame.at(4u)});
-    const u32 holder = word(rt, frame.at(8u));
-    put(rt, frame.at(0xCu), word(rt, frame.at(0x1Cu)));
-    put(rt, frame.at(0x10u), word(rt, frame.at(0x20u)));
-    if (holder - 0xCu != 0x08D77498u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08C74884u, {holder - 0xCu, frame.at(0u)});
-    }
-    ctx.gpr[2] = word(rt, frame.at(0xCu));
-    ctx.gpr[3] = word(rt, frame.at(0x10u));
-}
-
 
 
 } // namespace
@@ -1099,7 +1056,6 @@ void func_08C64BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195::name, gt::ReturnKind::kind)
-NEW195(0x08C64BB4u, func_08C64BB4, DoubleWord);
 
 // ---- from main-session batch 196 (draft 6a8432d484ec434210ffeae8580f1f294163a339) ----
 // New batch main 196 (main session): functions the recompiler emitted that no src/ file defines or registers, written by
@@ -1220,59 +1176,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
 // entry is marked 3 at +0x2C8, func_088D9C24(record[1], index, +0x90, +0x94) fills the pair at +0x2D0 / +0x2D4, the byte
 // +0x2B4 is cleared and func_08B3457C(state) runs. A non-null record[1][0x14C] gets func_088F8A20(that, index); the
 // function ends with a tail call of func_08B3457C(record[1] + 0xF0).
-
-// 0x08942548 (a0 = object, a1 = mode): objects a0 + k*0x268 carry a float at +8 that the function scales. Mode 0 walks
-// slots 0..2, mode 1 slots 3..5, any other mode slots 0..5 (the loop bound and the start index both come from the mode
-// switch). A slot whose float is exactly 0 is left alone; otherwise the float is put through the call pair
-// func_08946C58(object, 2*(i/3), 0.5 * float(object + 0x13D0 + 4*(i/3)) + float(object + 0x3A4 + 116*(i/3))) and
-// func_089467AC(slot + 0x22C, result) and the product with the slot's old float goes back to +8. Finally the byte at
-// +0x13E2 becomes 1 unless the floats at +0x4B0 and +0xBE8 are equal (0 then). v0 is whatever the last call returned on
-// the last body iteration, or i >> 31 when the last iteration skipped the body, or 1 on the not-equal end.
-void func_08942548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    Saved saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x30u);
-    u32 first = 0u;
-    u32 count = 3u;
-    if (mode != 0u) {
-        first = 3u;
-        count = 6u;
-        if (mode != 1u) first = 0u;
-    }
-    ctx.gpr[18] = object;
-    ctx.gpr[19] = count;
-    ctx.gpr[17] = first;
-    ctx.gpr[20] = first;
-    ctx.gpr[16] = object + first * 0x268u + 0x4A0u;
-    u32 result = 0x268u;
-    u32 index = first;
-    u32 slot = object + first * 0x268u + 0x4A0u;
-    while (index != count) {
-        const float stored = float_at(rt, slot + 8u);
-        result = static_cast<u32>(static_cast<s32>(index) >> 31);
-        if (stored != 0.0f) {
-            const s32 group = static_cast<s32>(index) / 3;
-            float argument = psp_mul(float_at(rt, object + 0x13D0u + static_cast<u32>(group) * 4u), 0.5f);
-            argument = argument + float_at(rt, object + 0x3A4u + static_cast<u32>(group) * 116u);
-            const GuestResult mixed = call_full(rt, ctx, 0x08946C58u, {object, static_cast<u32>(group) * 2u}, {argument});
-            const float before = float_at(rt, slot + 8u);  // read before the second call, as the original does
-            const GuestResult scaled = call_full(rt, ctx, 0x089467ACu, {slot + 0x22Cu}, {mixed.f0});
-            result = scaled.v0;
-            put_float(rt, slot + 8u, psp_mul(before, scaled.f0));
-        }
-        index += 1u;
-        slot += 0x268u;
-    }
-    const bool equal = float_at(rt, object + 0x4B0u) == float_at(rt, object + 0xBE8u);
-    rt.memory().store8(object + 0x13E2u, 0u);
-    if (equal) {
-        ctx.gpr[2] = result;
-    } else {
-        rt.memory().store8(object + 0x13E2u, 1u);
-        ctx.gpr[2] = 1u;
-    }
-}
 
 // 0x08B2A0EC (a0, a1, a2 = float outputs, $f12 = phase, $f13 = weight, $f14 = amplitude): a three-way blend whose branch
 // is trunc(phase * 6) mod 6, with phase wrapped into [0, 1] first. A zero weight stores the amplitude in all three
@@ -1509,7 +1412,6 @@ void func_0894419C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN196(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_196::name, gt::ReturnKind::kind)
-MAIN196(0x08942548u, func_08942548, Word);
 MAIN196(0x08965ED4u, func_08965ED4, Word);
 MAIN196(0x08B82420u, func_08B82420, Word);
 MAIN196(0x08AEF714u, func_08AEF714, Word);

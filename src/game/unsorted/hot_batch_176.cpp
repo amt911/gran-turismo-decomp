@@ -240,9 +240,6 @@ void func_08BDDA74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         dest += 2u;
     }
 }
-void func_08BE94E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[6] = frame.at(0u); G[5] = 0u; G[7] = 0u; G[8] = 0u; put(rt, frame.at(0u), bits_of(ctx.fpr[12])); call_here(rt, ctx, 0x0896A9C4u); }
-void func_08BE9510(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[5] = frame.at(0u); G[6] = 0u; G[7] = 0u; G[8] = 0u; put(rt, frame.at(0u), bits_of(ctx.fpr[12])); call_here(rt, ctx, 0x0896A9C4u); }
-void func_08BE9684(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[8] = frame.at(0u); G[5] = 0u; G[6] = 0u; G[7] = 0u; put(rt, frame.at(0u), bits_of(ctx.fpr[12])); call_here(rt, ctx, 0x0896A9C4u); }
 void func_08BE96B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[7] = frame.at(0u); G[5] = 0u; G[6] = 0u; G[8] = 0u; put(rt, frame.at(0u), bits_of(ctx.fpr[12])); call_here(rt, ctx, 0x0896A9C4u); }
 void func_08BE96DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[5] = 0u; G[16] = G[4]; call_here(rt, ctx, 0x08B88F44u); G[2] = G[16]; } G[16] = s0; }
 // 0x08BF0DA0: copies 8-byte elements from a2 into [a0, a1), advancing 8 bytes at a time;
@@ -366,9 +363,6 @@ HOT176(0x08B8E87Cu, func_08B8E87C, Word);
 HOT176(0x08B92974u, func_08B92974, Word);
 HOT176(0x08BDDA10u, func_08BDDA10, Word);
 HOT176(0x08BDDA74u, func_08BDDA74, Word);
-HOT176(0x08BE94E4u, func_08BE94E4, Word);
-HOT176(0x08BE9510u, func_08BE9510, Word);
-HOT176(0x08BE9684u, func_08BE9684, Word);
 HOT176(0x08BE96B0u, func_08BE96B0, Word);
 // HOT176(0x08BE96DCu, func_08BE96DC, Word);  // no comparable synthetic case yet
 HOT176(0x08BF0DA0u, func_08BF0DA0, Word);

@@ -604,15 +604,6 @@ void func_08BE7828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // place the copied fields in the destination, the destination's own vtable is written, and func_08C54A7C runs on the base
 // found through the new vtable (a1 = the caller's a2).
 void func_08C5518C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; { GuestFrame frame(ctx, 0x20u); G[2] = G[5]; G[21] = G[2] + 8u; G[19] = G[2] + 4u; G[18] = G[2] + 0xCu; G[17] = G[2] + 0x10u; G[16] = G[4]; G[20] = G[16] + 8u; G[3] = word(rt, G[5] + 4u); G[10] = word(rt, G[5]); G[5] = word(rt, G[5] + 0xCu); G[4] = word(rt, G[3] - 0xCu); put(rt, G[16] + 4u, 0u); G[4] = G[16] + G[4]; G[3] = word(rt, G[5] - 0xCu); G[7] = word(rt, G[10] - 0xCu); G[5] = word(rt, G[2] + 8u); G[8] = word(rt, G[2] + 0x10u); G[9] = word(rt, G[2] + 0x14u); G[3] = G[20] + G[3]; G[7] = G[16] + G[7]; put(rt, G[4], G[5]); G[5] = G[6]; put(rt, G[3], G[8]); put(rt, G[16], G[10]); put(rt, G[7], G[9]); G[3] = word(rt, G[16]); G[6] = word(rt, G[2] + 0x18u); G[4] = word(rt, G[3] - 0xCu); put(rt, G[16] + 8u, G[6]); G[4] = G[16] + G[4]; call_here(rt, ctx, 0x08C54A7Cu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; }
-// Checks that room (0x3FFFFFFC minus the object's displacement, minus a2) covers a3, else reports through func_08B5ADDC. Otherwise
-// func_08C74B68 runs, and for a3 != 0 a byte (a3 == 1, stored at word(self) + a1) or func_08B36018 fills the run with the byte
-// of t0 (sign-extended). Returns self.
-// Writes `length` bytes of `value` (t0, sign-extended from a byte) at the buffer of object a0 plus position a1. The room left is
-// 0x3FFFFFFC minus (the buffer's size word at -0xC minus a2); when the length (a3) exceeds it, calls 0x08B5ADDC. A non-zero length
-// first calls 0x08C74B68, then stores one byte directly or calls 0x08B36018(destination, value, length) for longer runs.
-// Returns the object (a0).
-void func_08C74FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = sext(G[8], 8); G[18] = G[5]; G[17] = G[4]; G[2] = word(rt, G[4]); G[3] = word(rt, G[2] - 0xCu); G[2] = 0x3FFFFFFCu; G[3] -= G[6]; G[2] -= G[3]; G[2] = G[2] < G[7] ? 1u : 0u; G[16] = G[7]; if (G[2] != 0u) { G[4] = 0x08CB58B8u; call_here(rt, ctx, 0x08B5ADDCu); } else { call_here(rt, ctx, 0x08C74B68u); G[2] = 1u; if (G[16] != 0u) { G[3] = word(rt, G[17]); G[5] = sext(G[19], 8); G[4] = G[3] + G[18]; if (G[16] == G[2]) store8(G[4], G[5]); else { G[6] = G[16]; call_here(rt, ctx, 0x08B36018u); } } G[2] = G[17]; } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-
 #undef G
 #undef load8
 #undef load16
@@ -665,4 +656,3 @@ HOT213(0x08B29798u, func_08B29798, Word);
 HOT213(0x08BBE958u, func_08BBE958, Word);
 HOT213(0x08BE7828u, func_08BE7828, Word);
 // HOT213(0x08C5518Cu, func_08C5518C, Word);  // no comparable synthetic case yet
-HOT213(0x08C74FACu, func_08C74FAC, Word);

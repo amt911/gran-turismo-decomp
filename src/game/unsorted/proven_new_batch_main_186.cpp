@@ -127,36 +127,6 @@ void func_0887F704(Runtime &rt, AllegrexContext &ctx) {
 // 0x23 descriptor carrying the key at +8 goes to func_088936A4 at the reporter. Then the entry is looked up again
 // and its virtual +0x1C is called with (entry, 0).
 
-// 0x088A1A3C (a0 = an object with an s16 index table at +0x10, a record base at +8 and a second table at +0x4C;
-// a1 = an index into the s16 table, a2 = a value, a3 = a byte flag): the entry's s16 (at least 0) picks record
-// `count` — base + count * 0x430 + 8 — which takes the value through func_088A5814 (flag set) or func_088A6C48,
-// and the second table's count * 0x690 element goes to func_088A6068 with that record. v0 = the record.
-void func_088A1A3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5] << 1;
-    const u32 value = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    const s32 entry = signed_half(rt, word(rt, self + 0x10u) + index);
-    const u32 count = static_cast<u32>(entry > 0 ? entry : 0);
-    const u32 record = word(rt, self + 8u) + count * kRecordStride + 8u;
-    // The original holds count, record and self in s0-s2 across the calls; the callees spill them.
-    const u32 saved[3] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18]};
-    ctx.gpr[16] = count;
-    ctx.gpr[17] = record;
-    ctx.gpr[18] = self;
-    if (flag != 0u) {
-        call(rt, ctx, 0x088A5814u, {record, value});
-    } else {
-        call(rt, ctx, 0x088A6C48u, {record, value});
-    }
-    call(rt, ctx, 0x088A6068u, {record, word(rt, self + 0x4Cu) + count * kElementStride});
-    ctx.gpr[16] = saved[0];
-    ctx.gpr[17] = saved[1];
-    ctx.gpr[18] = saved[2];
-    ctx.gpr[2] = record;
-}
-
 // 0x088E7A04 (a0 = an object with the world at +0, a1 = a value): func_088D414C(sp, [world] + 0x620, value, 2)
 // fills the frame; a clear byte at sp + 0x20 takes func_088E798C(a0, value, sp), else func_088E7894(a0, value, sp,
 // sp + 0xC) with two zero floats. Then [world] + 0x14C's func_088F8D58(value) answer has its virtual +0x1C and
@@ -359,6 +329,5 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186::name, gt::ReturnKind::kind)
 NEW186(0x0887F704u, func_0887F704, Word);
-NEW186(0x088A1A3Cu, func_088A1A3C, Word);
 NEW186(0x08978B04u, func_08978B04, Word);
 NEW186(0x08978BBCu, func_08978BBC, Word);

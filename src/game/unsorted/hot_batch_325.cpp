@@ -833,76 +833,6 @@ void func_08B308FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ru
 void func_08B413F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_midpoint_value(rt, ctx); }
 void func_08C42530(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_element_by_string(rt, ctx); }
 void func_08899BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_up_screen_state(rt, ctx); }
-// 0x088D0B0C (a0 = the object (floats +0 / +4 / +0x28, words +0xC / +0x14 / +0x18, bytes +0x24 / +0x27), a1 = a, a2 = the context; v0 = as the asm leaves it): a step of an animation clock. 0x088FAC80(frame, context, a, f12 = float(object + 0))
-// fills a vector; its second float must not be negative (else nothing happens) and becomes the float at +0. 0x088FB000(context) and the floats +4 / +0 feed 0x088FB144(context, f12, f13, f14), whose integer answer n advances
-// the count at +0x18 (for n > 0 only when 0x088FB028(context) - 10.0 is not above float(+4); n == 0 leaves it): the new count updates float(+0x28) through 0x088FB17C and, above the
-// stored one at +0x14 (when byte +0x27 is clear), is stored there with byte +0x24 = 1 and +0xC = 0. Finally, while float(+0) is above float(+0xC), 0x088FB100(context, 0, f12 = float(+0), f13 = float(+4)) above 0
-// with +0x14 == +0x18 stores float(+0) at +0xC.
-void func_088D0B0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 context = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {16u, 0x10u}, {31u, 0x1Cu}, {17u, 0x14u}, {52u, 0x20u}});
-    ctx.gpr[18] = context;
-    ctx.gpr[16] = object;
-    const auto call_floats = [&](u32 target, std::initializer_list<u32> arguments, std::initializer_list<float> floats) {
-        const GuestResult done = call_guest(rt, ctx, target, arguments, floats);
-        ctx.gpr[2] = done.v0;
-        ctx.gpr[3] = done.v1;
-        ctx.fpr[0] = done.f0;
-        return done.f0;
-    };
-    call_floats(0x088FAC80u, {frame.at(0u), context, first}, {float_at(rt, object)});
-    const float f1 = float_at(rt, frame.at(4u));
-    if (f1 < 0.0f) return;
-    put_float(rt, object, f1);
-    const float clock = call_floats(0x088FB000u, {context}, {});
-    call_floats(0x088FB144u, {context}, {clock, float_at(rt, object + 4u), float_at(rt, object)});
-    const s32 steps = static_cast<s32>(ctx.gpr[2]);
-    ctx.gpr[17] = static_cast<u32>(steps);
-    bool advance = false;
-    if (steps > 0) {
-        const float f20 = float_at(rt, object + 4u);
-        ctx.fpr[20] = f20;
-        const float level = call_floats(0x088FB028u, {context}, {});
-        advance = (level - 10.0f) <= f20;
-    } else if (steps < 0) {
-        advance = true;
-    }
-    if (advance) {
-        const u32 count = static_cast<u32>(steps) + word(rt, object + 0x18u);
-        ctx.gpr[2] = count;
-        put(rt, object + 0x18u, count);
-        const float clock_again = call_floats(0x088FB000u, {context}, {});
-        const float value = call_floats(0x088FB17Cu, {context}, {clock_again, float_at(rt, object + 4u), float_at(rt, object)});
-        const u32 current = word(rt, object + 0x18u);
-        const u32 stored = word(rt, object + 0x14u);
-        ctx.gpr[3] = current;
-        put_float(rt, object + 0x28u, value);
-        const bool greater = static_cast<s32>(stored) < static_cast<s32>(current);
-        ctx.gpr[2] = greater ? 1u : 0u;
-        if (greater) {
-            ctx.gpr[2] = load8(object + 0x27u);
-            if (ctx.gpr[2] == 0u) {
-                put(rt, object + 0x14u, current);
-                ctx.gpr[2] = 1u;
-                store8(object + 0x24u, 1u);
-            }
-            put(rt, object + 0xCu, 0u);
-        }
-    }
-    const float limit = float_at(rt, object);
-    if (limit <= float_at(rt, object + 0xCu)) return;
-    const float f0 = call_floats(0x088FB100u, {context, 0u}, {limit, float_at(rt, object + 4u)});
-    if (f0 <= 0.0f) return;
-    const u32 older = word(rt, object + 0x14u);
-    const u32 newer = word(rt, object + 0x18u);
-    ctx.gpr[3] = older;
-    ctx.gpr[2] = newer;
-    if (older != newer) return;
-    put_float(rt, object + 0xCu, float_at(rt, object));
-}
 void func_0897AD70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_text_from_handle(rt, ctx); }
 
 #undef G
@@ -931,5 +861,4 @@ HOT325(0x08B308FCu, func_08B308FC, Word);
 HOT325(0x08B413F0u, func_08B413F0, Word);
 HOT325(0x08C42530u, func_08C42530, Word);
 HOT325(0x08899BE4u, func_08899BE4, Word);
-HOT325(0x088D0B0Cu, func_088D0B0C, Word);
 HOT325(0x0897AD70u, func_0897AD70, Word);

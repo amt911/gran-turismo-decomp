@@ -916,29 +916,6 @@ void func_08A88948(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08A94B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4] + 0x14u); G[16] = word(rt, G[6]); G[4] = 0x08CB211Cu; G[17] = G[2] + G[5]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); store8(G[17], G[2]); } G[16] = s0; G[17] = s1; }
 void func_08AA91A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[7]; G[16] = G[6]; G[18] = word(rt, G[4] + 4u); G[4] = 0x08CB30B0u; if (G[18] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[18]; G[6] = G[16]; G[7] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08C31374u); }
-// 0x08AD1040: sums the float triples at a0+0x40 and a0+0x4C (the sums go to f15..f17), then calls 0x08B509EC with f0 = the float at a0+0x60 stored at sp+0.
-void func_08AD1040(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = self + 0x40u;
-    const u32 second = self + 0x4Cu;
-    ctx.gpr[5] = self + 0x58u;
-    ctx.fpr[14] = float_at(rt, first + 8u);
-    ctx.fpr[13] = float_at(rt, first + 4u);
-    ctx.fpr[12] = float_at(rt, self + 0x40u);
-    ctx.fpr[17] = float_at(rt, second + 8u);
-    ctx.fpr[15] = float_at(rt, self + 0x4Cu);
-    ctx.fpr[16] = float_at(rt, second + 4u);
-    ctx.fpr[17] = ctx.fpr[14] + ctx.fpr[17];
-    ctx.fpr[15] = ctx.fpr[12] + ctx.fpr[15];
-    ctx.fpr[16] = ctx.fpr[13] + ctx.fpr[16];
-    ctx.fpr[18] = float_at(rt, self + 0x58u);
-    ctx.fpr[19] = float_at(rt, ctx.gpr[5] + 4u);
-    ctx.fpr[0] = float_at(rt, ctx.gpr[5] + 8u);
-    ctx.gpr[3] = second;
-    put_float(rt, frame.at(0u), ctx.fpr[0]);
-    call_here(rt, ctx, 0x08B509ECu);
-}
 // 0x08AEF958 (a0 = ?, f0 =): 0x08AEF8E4(a0, sp, sp + 4) fills two words; f0 is 0.0 unless it returned non-zero and the first word is 1, in which
 // case 0x08B842AC(sp + 4)'s word, shifted right 16 (arithmetic) and converted to float, is multiplied by the float at 0x08CB6158.
 void func_08AEF958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1284,7 +1261,6 @@ HOT187(0x08ABBBB8u, func_08ABBBB8, Word);
 HOT187(0x08AC2A8Cu, func_08AC2A8C, Word);
 HOT187(0x08ACC2BCu, func_08ACC2BC, Word);
 HOT187(0x08ACC4ACu, func_08ACC4AC, Word);
-HOT187(0x08AD1040u, func_08AD1040, Word);
 HOT187(0x08AE3CD8u, func_08AE3CD8, Word);
 HOT187(0x08AE75C0u, func_08AE75C0, Word);
 HOT187(0x08AEBCB8u, func_08AEBCB8, Word);

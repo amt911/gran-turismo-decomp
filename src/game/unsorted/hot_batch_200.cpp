@@ -448,42 +448,6 @@ void func_089FA398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08A3F458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[6]); G[18] = G[4]; G[4] = 0x08CADA48u; G[17] = G[5] + 0x14u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08B21590u); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[18]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A76ABCu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_08B10EF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; bool tail = false; { G[3] = 0x08D40000u; G[2] = load8(0x08D47494u); GuestFrame frame(ctx, 0x10u); if (G[2] != 0u) tail = true; else { G[2] = 1u; store8(0x08D47494u, G[2]); call_here(rt, ctx, 0x08B17924u); G[16] = word(rt, 0x08D77350u); G[2] = 0x08D40000u; while (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x08B10E58u); G[16] = word(rt, G[16]); G[2] = 0x08D40000u; } G[16] = word(rt, 0x08D47460u); while (G[16] != 0u) { G[4] = word(rt, G[16]); call_here(rt, ctx, 0x08B10598u); G[2] = word(rt, G[16] + 8u); G[16] = G[2]; } } } G[16] = s0; if (tail) jump(ctx, 0x08B2E064u); }
 void func_08B14E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x50u); G[5] = G[6]; G[16] = G[4]; G[6] = G[7]; G[4] = frame.at(0u); G[7] = G[8]; G[8] = G[9] & 0xFFu; call_here(rt, ctx, 0x08B18534u); G[7] = frame.at(0u); G[6] = G[16]; G[8] = frame.at(0x30u); do { G[2] = word(rt, G[7]); G[3] = word(rt, G[7] + 4u); G[4] = word(rt, G[7] + 8u); G[5] = word(rt, G[7] + 0xCu); put(rt, G[6], G[2]); G[7] += 0x10u; G[6] += 0x10u; put(rt, G[6] - 0xCu, G[3]); put(rt, G[6] - 8u, G[4]); put(rt, G[6] - 4u, G[5]); } while (G[7] != G[8]); G[2] = word(rt, G[7] + 8u); G[3] = word(rt, G[7]); G[4] = word(rt, G[7] + 4u); put(rt, G[6] + 8u, G[2]); G[2] = G[16]; put(rt, G[6], G[3]); put(rt, G[6] + 4u, G[4]); } G[16] = s0; }
-// 0x08B416B0: only when t0 == 12: walks the `count` records at a0+0x454 (a flag byte at +0x400, a key at +0x200),
-// finds the first whose flag is set and whose key is the signed halfword at a3+8, then stores a3's other halfword
-// (+0xA) at +0x16 of the object that record points to.
-void func_08B416B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    G[2] = 0xCu;
-    const u32 base = G[4] + 0x454u;
-    if (G[8] != 0xCu) return;
-    const u32 count = word(rt, base + 0x480u);
-    const u32 key = sext(load16(G[7] + 8u), 16);
-    if (count == 0u) return;
-    const u32 halfwords = G[7];
-    u32 flags = base;
-    u32 keys = base;
-    for (u32 index = 0u;; ++index) {
-        G[2] = load8(flags + 0x400u);
-        flags += 1u;
-        bool match = false;
-        if (G[2] != 0u) {
-            G[2] = word(rt, keys + 0x200u);
-            match = key == G[2];
-        }
-        if (match) {
-            G[2] = index << 2;
-            if (static_cast<s32>(index) < 0) return;
-            G[2] = word(rt, base + G[2]);
-            if (G[2] == 0u) return;
-            const u32 object = word(rt, G[2]);
-            if (object == 0u) return;
-            G[2] = sext(load16(halfwords + 0xAu), 16);
-            store16(object + 0x16u, G[2]);
-            return;
-        }
-        keys += 4u;
-        if (count == index + 1u) return;
-    }
-}
 // 0x08B87CAC: a0 = object: installs the vtable 0x08CB88A8 and, unless the record at *(a0+0x44) is the sentinel
 // 0x08D74FD0, releases it through 0x08B60804(record-4, -1) and 0x08B8542C(record, &frame) when that answers
 // non-positive; then frees the lists at +0x2C and +0x14 and calls 0x08A780B0(self).
@@ -612,7 +576,6 @@ HOT200(0x08A7BD0Cu, func_08A7BD0C, Word);
 // HOT200(0x08A3F458u, func_08A3F458, Word);  // no comparable synthetic case yet
 // HOT200(0x08B10EF0u, func_08B10EF0, Word);  // no comparable synthetic case yet
 // HOT200(0x08B14E34u, func_08B14E34, Word);  // no comparable synthetic case yet
-HOT200(0x08B416B0u, func_08B416B0, Word);
 // HOT200(0x08B87CACu, func_08B87CAC, Word);  // no comparable synthetic case yet
 HOT200(0x08B97820u, func_08B97820, Word);
 // HOT200(0x08C2C4E0u, func_08C2C4E0, Word);  // no comparable synthetic case yet

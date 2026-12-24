@@ -503,37 +503,6 @@ void func_088EEC88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store8(self + 0x88u, flag);
 }
 void func_088FB5D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[7] = G[5]; G[3] = G[6]; G[6] = frame.at(8u); G[16] = G[4]; G[2] = word(rt, G[5] + 4u); G[5] = G[2]; if (G[2] != 0u) { ctx.fpr[0] = float_at(rt, G[3] + 4u); ctx.fpr[1] = float_at(rt, G[3]); put_float(rt, frame.at(0xCu), ctx.fpr[0]); put_float(rt, frame.at(8u), ctx.fpr[1]); call_here(rt, ctx, 0x08902884u); } else { G[2] = word(rt, G[7]); G[6] = frame.at(0u); G[5] = G[2]; if (G[2] != 0u) { ctx.fpr[0] = float_at(rt, G[3] + 4u); ctx.fpr[1] = float_at(rt, G[3]); put_float(rt, frame.at(4u), ctx.fpr[0]); put_float(rt, frame.at(0u), ctx.fpr[1]); call_here(rt, ctx, 0x08904A8Cu); } else { put(rt, G[4], 0u); put(rt, G[4] + 4u, 0u); put(rt, G[4] + 8u, 0u); } } G[2] = G[16]; } G[16] = s0; }
-// Reads the pair at self+0xE0/+0xE4 and passes it through 0x089363FC and 0x089368DC; when that check is nonzero, 0x08936584
-// fills two bytes of the frame, 0x089324EC runs with them and its byte goes to self+0x14E. Returns 1 when stored, else 0.
-void func_08934090(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = word(rt, self + 0xE0u);
-    const u32 second = word(rt, self + 0xE4u);
-    call_here(rt, ctx, 0x089363FCu);
-    G[4] = G[2];
-    G[6] = first;
-    G[7] = second;
-    call_here(rt, ctx, 0x089368DCu);
-    u32 result = 0u;
-    if (G[2] != 0u) {
-        call_here(rt, ctx, 0x089363FCu);
-        G[4] = G[2];
-        G[6] = first;
-        G[7] = second;
-        G[8] = frame.at(0u);
-        call_here(rt, ctx, 0x08936584u);
-        G[6] = load8(frame.at(7u));
-        G[7] = load8(frame.at(8u));
-        G[4] = self;
-        G[5] = 1u;
-        call_here(rt, ctx, 0x089324ECu);
-        store8(self + 0x14Eu, G[2]);
-        result = 1u;
-    }
-    G[2] = result;
-    G[3] = result;
-}
 // Float table lookup: the entry for a1 >> 1 at a0 holds floats at +0x1384 (first) and +0x28 (second). When first is nonzero,
 // second -= first * (1 - 0x08B499B8(0x08B4A430(a1-float, first))). Returns second, negated when a1 is even.
 void func_0893D064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -758,7 +727,6 @@ HOT201(0x0886A5C8u, func_0886A5C8, Word);
 // HOT201(0x08875CD0u, func_08875CD0, Word);  // no comparable synthetic case yet
 HOT201(0x088EEC88u, func_088EEC88, Word);
 // HOT201(0x088FB5D8u, func_088FB5D8, Word);  // no comparable synthetic case yet
-HOT201(0x08934090u, func_08934090, Word);
 HOT201(0x0893D064u, func_0893D064, Float);
 // HOT201(0x089ABA7Cu, func_089ABA7C, Word);  // no comparable synthetic case yet
 // HOT201(0x089B3F78u, func_089B3F78, Word);  // no comparable synthetic case yet

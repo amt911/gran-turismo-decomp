@@ -52,88 +52,6 @@ float mul_fs_first(float a, float b) {
     return a * b;
 }
 
-void func_089128E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    const s32 count = static_cast<std::int8_t>(ctx.gpr[7]);
-    const u32 table = ctx.gpr[8];
-    const float scale = ctx.fpr[12];
-    ctx.gpr[7] = static_cast<u32>(count);
-    u32 object;
-    u32 best = 0u;
-    float largest = 0.0f;
-    u32 tail_target;
-    float tail_f12 = scale;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[4] = owner;
-        if (count > 0) {
-            for (s32 index = 0; index < count; ++index) {
-                const float value = float_at(rt, self + 4u + static_cast<u32>(index) * 4u);
-                if (largest < value) {
-                    largest = value;
-                    best = static_cast<u32>(index);
-                }
-            }
-            ctx.gpr[2] = self + static_cast<u32>(count) * 4u;
-            ctx.gpr[3] = static_cast<u32>(count);
-            ctx.fpr[0] = 0.0f;
-            if (0.0f < largest) {
-                const u32 current = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(self))));
-                ctx.gpr[2] = best << 2;
-                if (current != best) {
-                    ctx.gpr[2] = (best << 2) + table;
-                    rt.memory().store8(self, static_cast<std::uint8_t>(best));
-                    ctx.gpr[5] = owner;
-                    ctx.gpr[6] = holder;
-                    ctx.gpr[7] = static_cast<u32>(count);
-                    const GuestResult init = call_guest(rt, ctx, 0x08911F48u,
-                                                        {owner, holder, word(rt, (best << 2) + table), static_cast<u32>(count)},
-                                                        {scale});
-                    ctx.gpr[2] = init.v0;
-                    ctx.gpr[3] = init.v1;
-                    ctx.fpr[0] = init.f0;
-                }
-            }
-        }
-        object = word(rt, holder);
-        ctx.fpr[12] = largest;
-        if (object == 0u) return;
-
-        const u32 first_table = word(rt, object);
-        const u32 first = word(rt, first_table + 0x48u);
-        ctx.gpr[2] = first_table;
-        ctx.gpr[3] = first;
-        ctx.gpr[4] = object;
-        const GuestResult one = call_guest(rt, ctx, first, {object}, {largest});
-        ctx.gpr[2] = one.v0;
-        ctx.gpr[3] = one.v1;
-        ctx.fpr[0] = one.f0;
-
-        const float scaled = mul_fs_first(float_at(rt, (best << 2) + self + 0x18u), scale);
-        const u32 second_table = word(rt, object);
-        const u32 second = word(rt, second_table + 0x44u);
-        ctx.gpr[2] = second;
-        ctx.gpr[3] = second_table;
-        ctx.gpr[4] = object;
-        ctx.fpr[12] = scaled;
-        tail_f12 = scaled;
-        const GuestResult two = call_guest(rt, ctx, second, {object}, {scaled});
-        ctx.gpr[2] = two.v0;
-        ctx.gpr[3] = two.v1;
-        ctx.fpr[0] = two.f0;
-
-        const u32 third_table = word(rt, object);
-        ctx.gpr[3] = third_table;
-        ctx.gpr[4] = object;
-        tail_target = word(rt, third_table + 0x50u);
-        ctx.gpr[25] = tail_target;
-    }
-    ctx.fpr[12] = tail_f12;
-    { const GuestResult t = call_guest(rt, ctx, tail_target, {object}, {tail_f12}); ctx.gpr[2]=t.v0; ctx.gpr[3]=t.v1; ctx.fpr[0]=t.f0; }
-}
-
 // Whether `point` lies, on all three axes, inside the box `centre` +- `extent` after moving it into the object's frame.
 
 // Builds a 0x18-byte node holding a copy of the name and of the word array of a temporary, links it into the list at
@@ -203,4 +121,3 @@ void append_node(Runtime &rt, AllegrexContext &ctx, u32 list_offset) {
 } // namespace gt::game
 
 #define NEW3572(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3572_s4::name, gt::ReturnKind::kind)
-NEW3572(0x089128E8u, func_089128E8, Word);

@@ -90,57 +90,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x088BCA94 (a0 = the object): the per-frame step of a timer-like state. A non-zero byte at *(object+0x14) takes only the flags
-// halfword of the second object (object+0x24); otherwise the value at second+0x28 is raised towards the float at table+0x530 by the
-// float at table+0x4F4 (both from object+8) while the state byte at +0x12 allows it, then the timer at +0x38 counts down and bit 3 of
-// the flags sets the float at +0x30 to 1.0. v0 = flags & 8.
-void func_088BCA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 cursor = word(rt, object + 0x14u);
-    const u32 table = word(rt, object + 0x8u);
-    const u32 self = word(rt, object + 0x24u);
-    const float step = float_at(rt, table + 0x4F4u);
-    u32 flags = 0u;
-    if (load8(cursor) != 0u) {
-        flags = load16(self + 0x2u);
-    } else {
-        const u32 state = load8(self + 0x12u) - 1u;
-        const u32 moving = (state & 0xFFu) < 2u ? 1u : 0u;
-        u32 gate = 0u;
-        if (moving != 0u) gate = sext(load8(self + 0x96u), 8) != 0u ? 1u : 0u;
-        float level = float_at(rt, self + 0x28u);
-        if (gate == 0u) {
-            flags = load16(self + 0x2u);
-            put_float(rt, self + 0x28u, level);
-        } else {
-            const float cap = float_at(rt, table + 0x530u);
-            const bool below = cap < level;
-            flags = load16(self + 0x2u);
-            if (below) {
-                ctx.fpr[0] = step + cap;
-                if (!(level < ctx.fpr[0])) level = ctx.fpr[0];
-                put_float(rt, self + 0x28u, level);
-            } else if ((flags & 0x100u) != 0u) {
-                put_float(rt, self + 0x28u, level);
-            } else {
-                ctx.gpr[1] = 0xC0000000u;
-                ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[1]);
-                ctx.fpr[0] = step * ctx.fpr[0];
-                ctx.fpr[0] = cap + ctx.fpr[0];
-                if (!(ctx.fpr[0] < level)) level = ctx.fpr[0];
-                put_float(rt, self + 0x28u, level);
-            }
-        }
-    }
-    const u32 timer = sext(load16(self + 0x38u), 16);
-    if (static_cast<s32>(timer) > 0) store16(self + 0x38u, timer - 1u);
-    ctx.gpr[2] = flags & 8u;
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[1] = 0x3F800000u;
-        ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[1]);
-        put_float(rt, self + 0x30u, ctx.fpr[0]);
-    }
-}
 void func_08AA5E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 writer = ctx.gpr[4];
     const u32 value = ctx.gpr[5];
@@ -237,7 +186,6 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT269(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_269::name, gt::ReturnKind::kind)
-HOT269(0x088BCA94u, func_088BCA94, Word);
 HOT269(0x08AA5E90u, func_08AA5E90, Word);
 HOT269(0x08B663B4u, func_08B663B4, Float);
 // HOT269(0x08850B84u, func_08850B84, Word);  // no comparable synthetic case yet

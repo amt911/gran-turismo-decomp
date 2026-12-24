@@ -313,28 +313,6 @@ private:
 // 0x088FE6BC(object) and 0x088FE308(object) run and 0x08B28DC4(object + 0x10) finishes; then the helper at +4 is
 // released through its first virtual (with *object) and both words cleared.
 
-// 0x08927A0C (a0 = this, a1 = a value): 0x08927120() answers an object whose slot 0x24 answers a number, which
-// 0x08B4E734(value, number) receives; f12 becomes pi / 2 and, when the byte at this + 0x2107 is set, 0x08B4F47C(value)
-// finishes.
-void func_08927A0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = value;
-    const u32 object = call_keep(rt, ctx, 0x08927120u, {self, value});
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x24u);
-    const u32 answer = call_keep(rt, ctx, word(rt, table + 0x24u), {object});
-    call_set(rt, ctx, 0x08B4E734u, {value, answer});
-    ctx.fpr[12] = std::bit_cast<float>(0x3FC90FDBu);
-    const u32 flag = byte_u(rt, self + 0x2107u);
-    ctx.gpr[2] = flag;  // the lbu overwrites v0 on both paths
-    if (flag != 0u) tail_call(ctx, 0x08B4F47Cu, {value});
-}
-
 // 0x08986058 (a0 = object): stores vtable 0x08CCE1A8, releases the string at +0x30 unless it is the shared empty
 // representation 0x08D74FD0 (0x08B60804(data - 4, -1); at zero or below also 0x08B8542C(data - 0xC, sp)), then
 // 0x089ECC78(object) and 0x08B64654(object).
@@ -416,7 +394,6 @@ void func_08927A0C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p10::name, gt::ReturnKind::kind)
-NEW16(0x08927A0Cu, func_08927A0C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

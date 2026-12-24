@@ -73,39 +73,6 @@ void jal_089C0450(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
     ctx.fpr[0] = result.f0;
 }
 
-// 0x089C0450 (a0 = output, a2 = selector, a3 = pointer to the source object): selector > 0 stores the result of the
-// source's virtual slot 0x3C at +0x248 of the object the temporary at sp+8 holds; otherwise builds the output from
-// that object's +0x248.
-void func_089C0450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        jal_089C0450(rt, ctx, 0x089BEE4Cu, {sp + 8u});
-        const u32 object = word(rt, sp + 8u);
-        if (object == 0u) jal_089C0450(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u});
-        const u32 node = word(rt, source);
-        if (node == 0u) jal_089C0450(rt, ctx, 0x08A5BB7Cu, {0x08CA5E6Cu});
-        const u32 vtable = word(rt, node);
-        ctx.gpr[3] = vtable;
-        const u32 value = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {node});
-        put(rt, object + 0x22Cu + 0x1Cu, value);
-        jal_089C0450(rt, ctx, 0x08A5B9ECu, {sp + 8u});
-    } else {
-        jal_089C0450(rt, ctx, 0x089BEE4Cu, {sp});
-        const u32 object = word(rt, sp);
-        if (object == 0u) jal_089C0450(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u});
-        const u32 value = word(rt, object + 0x248u);
-        jal_089C0450(rt, ctx, 0x08A85B1Cu, {sp + 4u, value});
-        const u32 text = word(rt, sp + 4u);
-        ctx.gpr[5] = text;
-        if (out != sp + 4u) jal_089C0450(rt, ctx, 0x08A5BAD8u, {out, text});
-        jal_089C0450(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-        jal_089C0450(rt, ctx, 0x08A5B9ECu, {sp});
-    }
-}
-
 // 0x08A083F0 (a0 = output, a2 = selector, a3 = pointer to the source object): selector > 0 takes the source's
 // virtual slot 0x3C, else -1; the temporary at sp+4 then answers through its virtual slot 0x1B0 with that value and
 // the result is turned into the output by 0x08A87EEC.
@@ -189,6 +156,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p14::name, gt::ReturnKind::kind)
-NEW541(0x089C0450u, func_089C0450, Void);
 } // namespace new_batch_main_541_p14
 } // namespace gt::game

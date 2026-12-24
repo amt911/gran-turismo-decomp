@@ -60,116 +60,6 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 counted) {
     vcall(rt, ctx, counted, 0xCu, {counted});
 }
 
-// 0x08BE27C4 (a0 = object): makes a shared copy of itself at sp+8 ({pointer, count}), calls the virtual at +0xC, then by the state
-// word at +4: 0x4A runs the update (lookup 0x089624EC, a 0x18-byte counted block built around the result, swap of the pair at
-// +0x64 and state 0x5C), 0x5C calls the function pointer at +0x54, 0 runs the setup; the copy's count is released last.
-void func_08BE27C4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 pair = frame.at(8u);
-    const u32 slot0 = frame.at(0u);
-    const u32 slot4 = frame.at(4u);
-    call(rt, ctx, 0x08BE13DCu, {pair, self});
-    vcall(rt, ctx, self, 0xCu, {self, 0u});
-    const u32 state = word(rt, self + 4u);
-    ctx.gpr[3] = state;
-    if (state == 0x4Au) {
-        const u32 owner = word(rt, self + 8u);
-        ctx.gpr[2] = owner;
-        const u32 flag = word(rt, owner + 0xA8u);
-        ctx.gpr[3] = flag;
-        if (flag != 0u) {
-            ctx.gpr[2] = owner + 0xA8u;
-        } else {
-            const u32 fresh = word(rt, owner + 0xB8u);
-            ctx.gpr[2] = fresh;
-            const u32 pair_out = self + 0x64u;
-            put(rt, self + 0x60u, fresh);
-            const u32 found = call(rt, ctx, 0x089624ECu, {self + 0x40u});
-            const u32 object = word(rt, found);
-            u32 value = word(rt, self + 0x60u);  // s4
-            const u32 extra = word(rt, self + 0x5Cu);
-            if (object == 0u) {
-                put(rt, slot0, 0u);
-                put(rt, slot4, 0u);
-            } else {
-                const u32 lock = object + 0x6Cu;
-                call(rt, ctx, 0x08B34888u, {lock});
-                value = call(rt, ctx, 0x08B2CB18u, {object + 8u, value, extra});
-                call(rt, ctx, 0x08B34B24u, {lock});
-                const u32 counter = word(rt, found + 4u);
-                const u32 object_now = word(rt, found);  // s3, reloaded after the calls
-                if (counter != 0u) atomic_inc(rt, ctx, counter + 4u);
-                put(rt, slot0, value);
-                if (counter != 0u) {
-                    atomic_inc(rt, ctx, counter + 4u);
-                    atomic_inc(rt, ctx, counter + 4u);
-                }
-                const u32 block = call(rt, ctx, 0x08B62344u, {0x18u});
-                put(rt, block + 4u, 1u);
-                put(rt, block + 0u, 0x08CC2F90u);
-                put(rt, block + 8u, 1u);
-                put(rt, block + 0xCu, value);
-                put(rt, block + 0x10u, object_now);
-                put(rt, block + 0x14u, counter);
-                ctx.gpr[3] = 1u;
-                ctx.gpr[2] = 0x08CC2F90u;
-                if (counter != 0u) atomic_inc(rt, ctx, counter + 4u);
-                put(rt, slot4, block);
-                release(rt, ctx, counter);
-                ctx.gpr[2] = word(rt, slot4);
-                if (ctx.gpr[2] == 0u) {
-                    const u32 sync = object_now + 0x6Cu;
-                    const u32 inner = object_now + 8u;
-                    call(rt, ctx, 0x08B34888u, {sync});
-                    call(rt, ctx, 0x08B2CE7Cu, {inner, value});
-                    const u32 measured = call(rt, ctx, 0x08B2D1A8u, {inner});
-                    if (measured == word(rt, object_now + 0x68u)) call(rt, ctx, 0x08B34CA0u, {sync});
-                    call(rt, ctx, 0x08B34B24u, {sync});
-                }
-                release(rt, ctx, counter);
-                call(rt, ctx, 0x08B8E380u, {slot4, value, value});
-                release(rt, ctx, counter);
-            }
-            // the pair at +0x64: {value, counted copy of the block}, the old count released
-            ctx.gpr[2] = word(rt, slot0);
-            const u32 current = word(rt, pair_out + 4u);
-            u32 block_now = word(rt, slot4);
-            put(rt, pair_out, ctx.gpr[2]);
-            if (block_now != current) {
-                if (block_now != 0u) atomic_inc(rt, ctx, block_now + 4u);
-                const u32 old_count = word(rt, pair_out + 4u);
-                release(rt, ctx, old_count);
-                put(rt, pair_out + 4u, block_now);
-                block_now = word(rt, slot4);
-            }
-            release(rt, ctx, block_now);
-            ctx.gpr[2] = 0x5Cu;
-            put(rt, self + 4u, 0x5Cu);
-            call(rt, ctx, 0x08AC0448u, {self, word(rt, self + 0x64u), word(rt, self + 0x60u), pair});
-        }
-    } else if (state == 0x5Cu) {
-        ctx.gpr[2] = 0x5Cu;
-        const u32 owner = word(rt, self + 8u);
-        ctx.gpr[2] = owner;
-        const u32 flag = word(rt, owner + 0xA8u);
-        ctx.gpr[3] = flag;
-        if (flag == 0u) call(rt, ctx, word(rt, self + 0x54u), {self + 0x64u, word(rt, self + 0x58u)});
-    } else if (state != 0u) {
-        ctx.gpr[2] = 0x5Cu;
-    } else {
-        ctx.gpr[2] = 0x5Cu;
-        call(rt, ctx, 0x08AC04B4u, {self, 0u, word(rt, self + 0x50u), 1u, 0u});
-        const u32 table = word(rt, self);
-        ctx.gpr[3] = table;
-        put(rt, self + 4u, 0x4Au);
-        call(rt, ctx, word(rt, table + 0xCu), {self, pair});
-        const u32 owner = word(rt, self + 8u);
-        vcall(rt, ctx, owner, 8u, {owner});
-    }
-    release(rt, ctx, word(rt, frame.at(0xCu)));
-}
-
 // Copies `count` words guest to guest, one lwc1/swc1 (bit-exact) at a time.
 void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
     for (u32 i = 0; i < count; ++i) put(rt, destination + 4u * i, word(rt, source + 4u * i));
@@ -818,7 +708,6 @@ void func_08AA4C64(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW131(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_131::name, gt::ReturnKind::kind)
-NEW131(0x08BE27C4u, func_08BE27C4, Word);
 NEW131(0x08C178B0u, func_08C178B0, Word);
 NEW131(0x088C41ACu, func_088C41AC, Word);
 NEW131(0x0894C460u, func_0894C460, Word);

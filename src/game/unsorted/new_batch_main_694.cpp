@@ -87,41 +87,6 @@ s32 signed_quotient(s32 value, s32 divisor) { return divisor == 0 ? 0 : value / 
 // by (a2 - a1) rounded down to 0x20. v0 = a1. ----
 
 // ---- 0x08C78868: a0 = self. -1 unless self+0x2C has bit 3 set and the monitor at self+0x24 (0x08B61534) answers
-// non-zero. The delta is word(self+0xC) - word(self+8). The object at self+0x90 (null: 0x08B5A9FC, no return) runs
-// its virtual vtable+0x14; a negative answer returns the delta. Then 0x08B61A08(self+0x24) is divided by the
-// object's virtual vtable+0x20 (the object is reloaded first, as the asm does) and delta + quotient is v0. ----
-void func_08C78868(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    if ((word(rt, self + 0x2Cu) & 8u) == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    ctx.gpr[18] = 0xFFFFFFFFu;
-    const u32 monitor = self + 0x24u;
-    if (call(rt, ctx, 0x08B61534u, {monitor}) == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 delta = word(rt, self + 0xCu) - word(rt, self + 0x8u);
-    ctx.gpr[18] = delta;
-    const u32 object = word(rt, self + 0x90u);
-    if (object == 0u) {
-        (void)call(rt, ctx, 0x08B5A9FCu, {0u});
-        return;
-    }
-    if (static_cast<s32>(call_indirect(rt, ctx, word(rt, word(rt, object) + 0x14u), {object})) < 0) {
-        ctx.gpr[2] = delta;
-        return;
-    }
-    const u32 amount = call(rt, ctx, 0x08B61A08u, {monitor});
-    const u32 target = word(rt, self + 0x90u);
-    const u32 divisor = call_indirect(rt, ctx, word(rt, word(rt, target) + 0x20u), {target});
-    ctx.gpr[2] = delta + static_cast<u32>(signed_quotient(static_cast<s32>(amount), static_cast<s32>(divisor)));
-}
-
 // ---- 0x08C581D0: a0 = self, a1 = an output word. 0x08C55FDC fills the scratch at sp+0 (a1 = self, a2 = 0); when
 // its first byte is set, the base sub-object (self + word(word(self) - 0xC)) must have a handler at +0x84 (else
 // 0x08B5A9FC, no return). The handler's virtual vtable+0xC runs with (handler, sp+0x1C, sp+0x14, base, sp+4, sp+8)
@@ -175,4 +140,3 @@ void func_08C78868(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW694(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_694::name, gt::ReturnKind::kind)
-NEW694(0x08C78868u, func_08C78868, Word);

@@ -125,57 +125,6 @@ u32 emit_ge_words(Runtime &rt, std::initializer_list<u32> words) {
     return cursor;
 }
 
-// 0x08B57598: write one packed vertex command (mode picks the format), or answer the jump table entry.
-void func_08B57598(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[4];
-    const u32 format = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    if (mode == 2u) { ctx.gpr[2] = 2u; return; }
-    if (format >= 12u) { ctx.gpr[2] = 0u; return; }
-    switch (format) {
-    case 0u: {
-        const u32 value = call(rt, ctx, 0x08B57F14u, {argument});
-        ctx.gpr[2] = emit_ge_words(rt, {0x55000000u | low24(value)});
-        return;
-    }
-    case 1u: {
-        const u32 value = call(rt, ctx, 0x08B57F14u, {argument});
-        ctx.gpr[2] = emit_ge_words(rt, {0x56000000u | low24(value),
-                                        0x58000000u | low8(value >> 24)});
-        return;
-    }
-    case 2u: {
-        const u32 value = call(rt, ctx, 0x08B57F14u, {argument});
-        ctx.gpr[2] = emit_ge_words(rt, {0x55000000u | low24(value),
-                                        0x56000000u | low24(value),
-                                        0x58000000u | low8(value >> 24)});
-        return;
-    }
-    case 3u: {
-        const u32 value = call(rt, ctx, 0x08B57F14u, {argument});
-        ctx.gpr[2] = emit_ge_words(rt, {0x54000000u | low24(value)});
-        return;
-    }
-    case 4u: {
-        const u32 value = call(rt, ctx, 0x08B57F14u, {argument});
-        ctx.gpr[2] = emit_ge_words(rt, {0x57000000u | low24(value)});
-        return;
-    }
-    case 11u: {
-        const float converted = static_cast<float>(static_cast<s32>(word(rt, argument)));
-        const u32 bits = std::bit_cast<u32>(converted);
-        const u32 command = 0x5B000000u | low24(bits >> 8);
-        emit_ge_words(rt, {command});
-        ctx.gpr[2] = command;
-        return;
-    }
-    default:
-        ctx.gpr[2] = 0x08C956F8u + (format << 2);
-        return;
-    }
-}
-
 // 0x088845A0: destructor — three slots at +0x40, two arrays of subobjects, then the intrusive pointer at +0x50.
 
 // 0x0890B7AC: destructor — one intrusive pointer at +0x100, five owned members at +0x28..+0x8, then +0x4.
@@ -433,7 +382,6 @@ void func_08A9C998(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1597(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1597::name, gt::ReturnKind::kind)
 NEW1597(0x08B82B54u, func_08B82B54, Word);
-NEW1597(0x08B57598u, func_08B57598, Word);
 NEW1597(0x0890B7ACu, func_0890B7AC, Word);
 NEW1597(0x08982D24u, func_08982D24, Word);
 NEW1597(0x08987DC0u, func_08987DC0, Word);

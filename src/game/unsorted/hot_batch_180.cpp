@@ -342,7 +342,6 @@ void func_0893A02C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B64654u, {self});
 }
-void func_0898D8D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = 0u; if (G[5] == 0u) return; if (static_cast<std::int32_t>(G[5]) >= 0) { call_here(rt, ctx, 0x0898D8A0u); return; } G[5] = 0u - G[5]; call_here(rt, ctx, 0x0898D854u); }
 // 0x0899D06C: f1 = max(self->[0x124], f12); f0 = min(self->[0x128], f1) stored at +0x120; the flag word +0x13C gets bits 0x60.
 void func_0899D06C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -982,7 +981,6 @@ HOT180(0x08930074u, func_08930074, Word);
 HOT180(0x08931BFCu, func_08931BFC, Word);
 HOT180(0x08938FCCu, func_08938FCC, Word);
 HOT180(0x0893A02Cu, func_0893A02C, Word);
-HOT180(0x0898D8D4u, func_0898D8D4, Word);
 HOT180(0x0899D06Cu, func_0899D06C, Word);
 HOT180(0x0899D108u, func_0899D108, Word);
 HOT180(0x089AB3B0u, func_089AB3B0, Word);

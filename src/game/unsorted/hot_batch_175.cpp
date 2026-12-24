@@ -311,8 +311,6 @@ void func_0891A9E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_with_member(rt, ctx, 0x0891A9B4u, 0x1F8u);
 }
-void func_089277BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x089277B4u); G[4] = G[2]; G[3] = word(rt, G[2]); G[2] = word(rt, G[3] + 8u); G[25] = G[2]; } jump(ctx, G[25]); }
-
 // 0x089281B8: copy the four floats at source + 0x20F4 to dest; f0 ends as the fourth, f1 as the third.
 void func_089281B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 dest = ctx.gpr[4];
@@ -547,7 +545,6 @@ void func_08AE3C58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (found != 0u) value = word(rt, found + 0xCu);
     ctx.gpr[2] = value;
 }
-void func_08AF7C8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = (G[4] << 4) + 0x08D471C4u; G[2] = high_half(0x08D471C0u); put(rt, G[4] + 0xCu, G[8]); put(rt, G[4], G[5]); put(rt, G[4] + 4u, G[6]); put(rt, G[4] + 8u, G[7]); put(rt, 0x08D471C0u, 0u); }
 // 0x08AFABF4: build a record at a1: pointer self + 0x2C, zeroes at +4/+8, and the integer interpretations of the
 // words at self + 8/+4 (taken as ints, converted to float) at +0x10/+0x0C.
 void func_08AFABF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -657,7 +654,6 @@ HOT175(0x0891A898u, func_0891A898, Word);
 HOT175(0x0891A8C4u, func_0891A8C4, Word);
 HOT175(0x0891A9B4u, func_0891A9B4, Word);
 HOT175(0x0891A9E0u, func_0891A9E0, Word);
-HOT175(0x089277BCu, func_089277BC, Word);
 HOT175(0x089281B8u, func_089281B8, Word);
 HOT175(0x0892A92Cu, func_0892A92C, Word);
 HOT175(0x0896147Cu, func_0896147C, Word);
@@ -694,7 +690,6 @@ HOT175(0x08AD0FACu, func_08AD0FAC, Word);
 HOT175(0x08AD0F80u, func_08AD0F80, Word);
 HOT175(0x08AD8308u, func_08AD8308, Word);
 HOT175(0x08AE3C58u, func_08AE3C58, Word);
-HOT175(0x08AF7C8Cu, func_08AF7C8C, Word);
 HOT175(0x08AFABF4u, func_08AFABF4, Word);
 HOT175(0x08B09264u, func_08B09264, Word);
 HOT175(0x08B09538u, func_08B09538, Word);

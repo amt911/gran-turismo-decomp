@@ -523,44 +523,6 @@ void func_08879A18(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Runs the two hooks of a pair-of-elements operation (first called, second tail called).
-void func_088A1444(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 table = ctx.gpr[6];
-    const float amount = ctx.fpr[12];
-    u32 hook;
-    u32 data = 0u;
-    {
-        gt::GuestFrame frame(ctx, 0x20u);
-        const u32 ids = word(rt, table + 0x10u);
-        const u32 base = word(rt, table + 8u);
-        const u32 first_offset = static_cast<u32>(signed_half(rt, first * 2u + ids)) * 0x430u;
-        const u32 second_id = second * 2u + ids;
-        u32 other = 0u;
-        if (second != 0xFFFFFFFFu) other = base + static_cast<u32>(signed_half(rt, second_id)) * 0x430u;
-        const u32 element = base + first_offset;
-        const u32 before = word(rt, table + 0x24u);
-        ctx.gpr[2] = before;
-        if (before != 0u) {
-            const u32 user = word(rt, table + 0x28u);
-            ctx.fpr[12] = amount;
-            call_indirect(rt, ctx, before, {first, second, element, other, user, base}, {amount});
-        } else {
-            ctx.gpr[6] = element;
-            ctx.gpr[7] = other;
-            ctx.gpr[8] = second_id;
-        }
-        hook = word(rt, table + 0x2Cu);
-        if (hook != 0u) data = word(rt, table + 0x30u);
-    }
-    ctx.fpr[12] = amount;
-    if (hook != 0u) {
-        ctx.gpr[25] = hook;
-        gt::tail_call(ctx, hook, {first, second, data});
-    }
-}
-
 // Like func_089756C0 for the pair at +0x20, with the neighbour types swapped.
 void func_089755D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -845,7 +807,6 @@ SHAPE17(0x08C13628u, func_08C13628, Word);
 SHAPE17(0x08C32088u, func_08C32088, Word);
 SHAPE17(0x08835218u, func_08835218, Word);
 SHAPE17(0x08879A18u, func_08879A18, Word);
-SHAPE17(0x088A1444u, func_088A1444, Word);
 SHAPE17(0x089755D8u, func_089755D8, Word);
 SHAPE17(0x089976ACu, func_089976AC, Word);
 SHAPE17(0x08BBB540u, func_08BBB540, Word);

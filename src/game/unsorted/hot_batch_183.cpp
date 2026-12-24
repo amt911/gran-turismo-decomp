@@ -947,8 +947,6 @@ void func_08AE68D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0x3E8u;
     ctx.gpr[3] = 0xFFFFFFFFu;
 }
-void func_08AE6E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[3] = word(rt, G[16] + 4u); for (;;) { G[2] = static_cast<std::int32_t>(word(rt, G[3] + 8u)) < 0 ? 1u : 0u; if (G[2] != 0u) G[3] = 0u; G[4] = G[3]; if (G[3] == 0u) break; call_here(rt, ctx, 0x08AE6DCCu); G[3] = word(rt, G[16] + 4u); } } G[16] = s0; }
-
 // 0x08AEB808(self), then the counter at +0x3C is decremented when it was above zero, then 0x08AEB82C.
 void func_08AEFD48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1259,7 +1257,6 @@ HOT183(0x08ABB250u, func_08ABB250, Word);
 // HOT183(0x08ACD86Cu, func_08ACD86C, Word);  // no comparable synthetic case yet
 HOT183(0x08AD2060u, func_08AD2060, Word);
 HOT183(0x08AE68D8u, func_08AE68D8, Word);
-HOT183(0x08AE6E4Cu, func_08AE6E4C, Word);
 HOT183(0x08AEFD48u, func_08AEFD48, Word);
 HOT183(0x08B084A8u, func_08B084A8, Word);
 // HOT183(0x08B094ACu, func_08B094AC, Word);  // no comparable synthetic case yet

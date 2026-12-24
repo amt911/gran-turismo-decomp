@@ -625,33 +625,6 @@ void func_088FC630(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (target != 0u) tail_call(ctx, target, {counted});
 }
-// A cached float triple at self + 4 / + 8 / + 0xC: when it differs from (f12, f13, f14) the three are stored and the key
-// 0x08909B60(*self) caches at self + 0x10 (0 when nothing answered, and 0 when *self is null). v0 = 0 unless a key was read.
-// The record at a0 holds a child pointer at +0 and three floats at +4/+8/+C. When the child is set and the floats differ from
-// f12/f13/f14, they are stored and 0x08909B60(child) runs; its word result is stored at +0x10. Returns 0 when the floats match.
-void func_08909A5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const float x = ctx.fpr[12];
-        const float y = ctx.fpr[13];
-        const float z = ctx.fpr[14];
-        const u32 child = word(rt, self);
-        if (child != 0u) {
-            ctx.gpr[2] = 0u;
-            const bool same = float_at(rt, self + 4u) == x && float_at(rt, self + 8u) == y && float_at(rt, self + 0xCu) == z;
-            if (!same) {
-                put_float(rt, self + 4u, x);
-                put_float(rt, self + 8u, y);
-                put_float(rt, self + 0xCu, z);
-                ctx.gpr[4] = child;
-                call_here(rt, ctx, 0x08909B60u);
-                ctx.gpr[2] = word(rt, ctx.gpr[2]);
-                put(rt, self + 0x10u, ctx.gpr[2]);
-            }
-        }
-    }
-}
 // 0x08938684(self) answers a starting index; from the one before it backwards, the elements of *(self + 4) (0x8-byte stride,
 // key at +0x10, count at +8) are compared with a1 and the scan stops at the first one that differs, when the index leaves the
 // table, or after start + 1 steps. v0 = the index it stopped on, or -1 when nothing started the scan.
@@ -916,35 +889,6 @@ void func_08B3ED84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_args(rt, ctx, 0x08B3E744u, {table + 0x18u * slot});
     ctx.gpr[2] = slot;
 }
-// Only when a0 is an object with t0 == 0xC: 08B3F098 on its +0x8DC member; when that returns nonzero, the object's virtual
-// slot +0x8C is called (this, 0), its result and v1 are stored at the returned record (+0x30, +0x34), and 08B40950 runs on
-// (this, record, 0x2711, a zeroed 3-word out-block, 0xC, 1). Otherwise v0 = 0 (or 0xC for the early exit).
-void func_08B4135C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[4] = self + 0x8DCu;
-    if (ctx.gpr[8] != 0xCu) {
-        ctx.gpr[2] = 0xCu;
-        ctx.gpr[6] = ctx.gpr[10];
-        ctx.gpr[7] = ctx.gpr[11];
-        return;
-    }
-    GuestFrame frame(ctx, 0x20u);
-    const u32 record = call_args(rt, ctx, 0x08B3F098u, {});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0u;
-    if (record != 0u) {
-        const u32 vtable = word(rt, self);
-        const u32 target = word(rt, vtable + 0x8Cu);
-        ctx.gpr[3] = vtable;  // a virtual that sets no v1 leaves the vtable there, and it is stored
-        const u32 result = call_virtual(rt, ctx, target, {self, 0u});
-        put(rt, record + 0x30u, result);
-        put(rt, record + 0x34u, ctx.gpr[3]);
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        put(rt, frame.at(8u), 0u);
-        call_args(rt, ctx, 0x08B40950u, {self, record, 0x2711u, frame.at(0u), 0xCu, 1u});
-    }
-}
 // Links the object at a0 to the pair (a1, a2) when a2 is set: a1 and a2 are stored at +0x30 and +0x34, unless the second check
 // (0x08B35FD8 on a2 with 0x08C96E5C) answers nonzero after the first (0x08B35FD8 on a2 with 0x08CB5E98) did too, which stores
 // nothing and returns 0. Otherwise v0 is 0x08CB5E98.
@@ -1119,7 +1063,6 @@ HOT202(0x088E6864u, func_088E6864, Word);
 HOT202(0x088E68F8u, func_088E68F8, Word);
 HOT202(0x088F65E4u, func_088F65E4, Word);
 HOT202(0x088FC630u, func_088FC630, Word);
-HOT202(0x08909A5Cu, func_08909A5C, Word);
 HOT202(0x089386DCu, func_089386DC, Word);
 HOT202(0x0893D0F4u, func_0893D0F4, Word);
 // HOT202(0x089BA264u, func_089BA264, Word);  // no comparable synthetic case yet
@@ -1139,7 +1082,6 @@ HOT202(0x08B12C14u, func_08B12C14, Word);
 HOT202(0x08B17604u, func_08B17604, Word);
 // HOT202(0x08B3433Cu, func_08B3433C, Word);  // no comparable synthetic case yet
 HOT202(0x08B3ED84u, func_08B3ED84, Word);
-HOT202(0x08B4135Cu, func_08B4135C, Word);
 HOT202(0x08B796E8u, func_08B796E8, Word);
 HOT202(0x08B8A72Cu, func_08B8A72C, Word);
 // HOT202(0x08BD3088u, func_08BD3088, Word);  // no comparable synthetic case yet

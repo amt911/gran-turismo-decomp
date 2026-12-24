@@ -627,81 +627,6 @@ void func_08C23158(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {b});
     call_set(rt, ctx, kDestroy, {a});
 }
-// func_08A535A4(self, key, third, count, extra): nothing (returns self->+0x54) when that word is not negative. Otherwise
-// value object v = frame +0x10 (func_08A52A98); a non-negative `count` first makes a 0x44-byte block (func_08A5BC20,
-// func_08A5B70C(block, v, count)) assigned into v through func_08A52AB0. A 0x18-byte node (func_08A5BC20, func_08A5B828,
-// vtable 0x08CD1F48, v copied to +0xC, extra at +0x10, -1 at +0x14) is put in a handle at frame +0x14; the map at
-// self + 0x38 looks `key` up (func_08C1D288): a found entry (not the end self + 0x3C) has its +0x14 handle's node copied
-// (checked) into the new node's +0x14, else func_08C1D250 gives the lower bound which, unless it holds a key not above
-// `key`, is followed by a func_08C1D530 insert of the pair; the handle is assigned to the entry's +0x14.
-void func_08A535A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const std::uint32_t third = ctx.gpr[6];
-    const std::uint32_t count = ctx.gpr[7];
-    const std::uint32_t extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x60u);
-    const std::uint32_t flag = word(rt, self + 0x54u);
-    if (signed_of(flag) >= 0) {
-        ctx.gpr[2] = flag;
-        return;
-    }
-    const std::uint32_t value = frame.at(0x10u);
-    const std::uint32_t handle = frame.at(0x14u);
-    call_set(rt, ctx, 0x08A52A98u, {value, third});
-    if (signed_of(count) >= 0) {
-        const std::uint32_t memory = call_set(rt, ctx, 0x08A5BC20u, {0x44u, 4u});
-        call_set(rt, ctx, 0x08A5B70Cu, {memory, value, count});
-        const std::uint32_t pointer = frame.at(8u);
-        const std::uint32_t temporary = frame.at(0xCu);
-        put(rt, pointer, memory);
-        call_set(rt, ctx, 0x08A52AB0u, {temporary, pointer});
-        if (value != temporary) call_set(rt, ctx, kAssign, {value, word(rt, temporary)});
-        call_set(rt, ctx, kDestroy, {temporary});
-    }
-    const std::uint32_t node = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call_set(rt, ctx, 0x08A5B828u, {node});
-    put(rt, node, 0x08CD1F48u);
-    call_set(rt, ctx, 0x08A52A98u, {node + 0xCu, value});
-    put(rt, node + 0x10u, extra);
-    put(rt, node + 0x14u, 0xFFFFFFFFu);
-    const std::uint32_t map = self + 0x38u;
-    const std::uint32_t map_end = self + 0x3Cu;
-    put(rt, frame.at(4u), node);
-    call_set(rt, ctx, 0x08A5BAB8u, {handle, frame.at(4u)});
-    const std::uint32_t entry = call_set(rt, ctx, 0x08C1D288u, {map, key});
-    if (map_end != entry) {
-        const std::uint32_t slot = entry + 0x14u;
-        const std::uint32_t copy = frame.at(0x18u);
-        call_set(rt, ctx, 0x08A590CCu, {copy, slot});
-        const std::uint32_t target = checked(rt, ctx, word(rt, handle), 0x08CAF594u);
-        const std::uint32_t source = checked(rt, ctx, word(rt, copy), 0x08CAF594u);
-        put(rt, target + 0x14u, word(rt, source + 0x14u));
-        if (slot != handle) call_set(rt, ctx, kAssign, {slot, word(rt, handle)});
-        call_set(rt, ctx, kDestroy, {copy});
-    } else {
-        const std::uint32_t holder = checked(rt, ctx, word(rt, handle), 0x08CAF594u);
-        put(rt, holder + 0x14u, word(rt, map + 0x14u));
-        const std::uint32_t lower = call_set(rt, ctx, 0x08C1D250u, {map, key});
-        std::uint32_t result = lower;
-        if (map_end == lower || word(rt, key) < word(rt, lower + 0x10u)) {
-            const std::uint32_t empty = frame.at(0u);
-            const std::uint32_t inserted = frame.at(0x1Cu);
-            const std::uint32_t text = frame.at(0x20u);
-            call_set(rt, ctx, 0x08A5BAB8u, {empty, 0x08CF6ED8u});
-            call_set(rt, ctx, 0x08A6972Cu, {inserted, key});
-            call_set(rt, ctx, 0x08A590CCu, {text, empty});
-            result = call_set(rt, ctx, 0x08C1D530u, {map, lower, inserted});
-            call_set(rt, ctx, kDestroy, {text});
-            call_set(rt, ctx, 0x08A69D68u, {inserted});
-            call_set(rt, ctx, kDestroy, {empty});
-        }
-        const std::uint32_t slot = result + 0x14u;
-        if (slot != handle) call_set(rt, ctx, kAssign, {slot, word(rt, handle)});
-    }
-    call_set(rt, ctx, kDestroy, {handle});
-    call_set(rt, ctx, kDestroy, {value});
-}
 // func_089A50A0(out, owner, text, flag_a, flag_b, flag_c): returns `out`. Builds the value object in `out`
 // (func_089E4C14(out, 0x08CF6ED8)); when flag_c is set and func_089A41A8 / func_089A4284(owner, out, text) give non-zero it
 // returns at once. With owner->+0x138 & 2 a block func_08B3544C(-0x10) is kept at frame +0x20. A string
@@ -1642,7 +1567,6 @@ HOT113(0x08845CB0u, func_08845CB0, Word);
 // HOT113(0x0888BD14u, func_0888BD14, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT113(0x08B71720u, func_08B71720, Word);
 HOT113(0x08C23158u, func_08C23158, Word);
-HOT113(0x08A535A4u, func_08A535A4, Word);
 HOT113(0x089A50A0u, func_089A50A0, Word);
 HOT113(0x0888AF70u, func_0888AF70, Word);
 // HOT113(0x08A14D6Cu, func_08A14D6C, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

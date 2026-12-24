@@ -658,76 +658,6 @@ void func_08ADE8C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08A1F174(a0, argc, args): argc <= 0 returns. o = args[0] (null: func_08A5BB7C(D_08CAA480)); when func_08A76F20(o, func_08A80ED0()) is non-zero the record holder sp is built by func_08A6BA34(sp, args) and must answer both func_08A6BE64(sp, D_08CAA624) and func_08A6BE64(sp, D_08CAA62C); then the holder sp + 4 is built by func_08A76AAC(sp + 4, D_08CF6ED8) and
-// set from func_08A6BBE8(sp, D_08CAA62C) (func_08A5BAD8 unless it is the same); its object (null: func_08A5BB7C(D_08CAA480)) answers q = the virtual slot 0xDC (object, 0) and a non-zero q goes to func_08B59ADC(q); the holder sp + 8 is built by func_08A76AAC(sp + 8, D_08CF6ED8) and set from func_08A6BBE8(sp, D_08CAA624); its object's virtual slot 0xDC (object, 0)
-// answers r and a non-zero r goes to func_08AF75A0(r) and func_08B35254(r). sp + 8, sp + 4 and sp are destroyed with func_08A5B9EC.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(argc) <= 0) [the early return]`; `if (s0 == 0u) [the call it guards]`; `if (known == 0u) [the early return]`; `if (first != 0u)`; `if (second != 0u)`; `if (p4 != source) [the call it guards]`; `if (object == 0u) [the call it guards]`; `if (q != 0u) [the call it guards]`; `if (p8 != other)`; `if (r != 0u)`
-void func_08A1F174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t argc = ctx.gpr[5], args = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const std::uint32_t p0 = frame.at(0u), p4 = frame.at(4u), p8 = frame.at(8u);
-    ctx.gpr[17] = args;
-    if (signed_of(argc) <= 0) return;
-    std::uint32_t s0 = word(rt, args);
-    ctx.gpr[16] = s0;
-    if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
-    const std::uint32_t key = call_set(rt, ctx, 0x08A80ED0u, {});
-    ctx.gpr[5] = key;
-    const std::uint32_t known = call_set(rt, ctx, 0x08A76F20u, {s0, key});
-    if (known == 0u) return;
-    ctx.gpr[5] = args;
-    ctx.gpr[4] = p0;
-    (void)call_set(rt, ctx, 0x08A6BA34u, {p0, args});
-    ctx.gpr[4] = p0;
-    const std::uint32_t first = call_set(rt, ctx, 0x08A6BE64u, {p0, 0x08CAA624u});
-    if (first != 0u) {
-        ctx.gpr[4] = p0;
-        const std::uint32_t second = call_set(rt, ctx, 0x08A6BE64u, {p0, 0x08CAA62Cu});
-        ctx.gpr[19] = p4;  // the delay slot of the beqz
-        if (second != 0u) {
-            ctx.gpr[5] = 0x08CF6ED8u;
-            (void)call_set(rt, ctx, 0x08A76AACu, {p4, 0x08CF6ED8u});
-            ctx.gpr[4] = p0;
-            const std::uint32_t source = call_set(rt, ctx, 0x08A6BBE8u, {p0, 0x08CAA62Cu});
-            ctx.gpr[5] = word(rt, source);  // the delay slot of the bnel
-            if (p4 != source) (void)call_set(rt, ctx, 0x08A5BAD8u, {p4, word(rt, source)});
-            const auto virtual_call = [&](std::uint32_t holder_address) {
-                const std::uint32_t object = word(rt, holder_address);
-                ctx.gpr[16] = object;
-                if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
-                ctx.gpr[3] = word(rt, object);
-                ctx.gpr[4] = object;
-                ctx.gpr[5] = 0u;  // the delay slot of the jalr
-                return call_set_v0(rt, ctx, slot_of(rt, object, 0xDCu), {object, 0u});
-            };
-            const std::uint32_t q = virtual_call(p4);
-            ctx.gpr[18] = p8;  // the delay slot of the beqz
-            if (q != 0u) (void)call_set(rt, ctx, 0x08B59ADCu, {q});
-            ctx.gpr[18] = p8;
-            ctx.gpr[5] = 0x08CF6ED8u;
-            (void)call_set(rt, ctx, 0x08A76AACu, {p8, 0x08CF6ED8u});
-            ctx.gpr[4] = p0;
-            const std::uint32_t other = call_set(rt, ctx, 0x08A6BBE8u, {p0, 0x08CAA624u});
-            ctx.gpr[16] = word(rt, p8);
-            if (p8 != other) {
-                ctx.gpr[5] = word(rt, other);
-                (void)call_set(rt, ctx, 0x08A5BAD8u, {p8, word(rt, other)});
-            }
-            const std::uint32_t r = virtual_call(p8);
-            ctx.gpr[16] = r;  // the delay slot of the beqz
-            if (r != 0u) {
-                (void)call_set(rt, ctx, 0x08AF75A0u, {r});
-                ctx.gpr[4] = r;
-                (void)call_set(rt, ctx, 0x08B35254u, {r});
-            }
-            (void)call_set(rt, ctx, 0x08A5B9ECu, {p8});
-            (void)call_set(rt, ctx, 0x08A5B9ECu, {p4});
-        }
-    }
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {p0});
-}
-
 // func_0882F7A0(out, key, argc, args): (argc <= 0 returns) the flags f1, f2, f3 are the truthiness of the virtual slot 0x3C of args[1], args[2], args[3] (each read only when argc is large enough, each null checked with func_08A5BB7C(D_08C9A2B4); 0 otherwise); the holder sp + 8 is built by func_088297A8(sp + 8, key) and its object (null: func_08A5BB7C(D_08C9A2F8))
 // gives n = func_088294D0(object); sp + 8 is destroyed. With args[0] non-zero the holder sp is built by func_08847008(sp, args) and its object (null: func_08A5BB7C(D_08C9A30C)) gives a1 = func_08846E50(object); r = func_08861CB0(n, a1, f1, f2, f3, 0) and the holder sp + 4 = func_08A97A6C(sp + 4, r) is copied to `out` with func_08A5BAD8 (unless it is the same) and destroyed,
 // and sp is destroyed when it was built.
@@ -1499,7 +1429,6 @@ inline void assign_counted_pointer(psprecomp::Runtime &rt, psprecomp::AllegrexCo
 // Not registered (every case stops on the import stub 0x08C7B168 (sceUtility::0x2A2B3DE0) (not comparable), compared 0): HOT92(0x08ACECFCu, func_08ACECFC, Word);
 HOT92(0x089FAFD4u, func_089FAFD4, Word);
 HOT92(0x08ADE8C4u, func_08ADE8C4, Word);
-HOT92(0x08A1F174u, func_08A1F174, Word);
 // Not registered (its only case stops on 'kernel isolation (sleep would block)' (not comparable), compared 0): HOT92(0x0882F7A0u, func_0882F7A0, Word);
 // Not registered (15 compared cases in the fast gate and 3,000 dense ones on the race route, all equal, none changed memory (func_08BB24B0, the same function again, did)): HOT92(0x08BB2340u, func_08BB2340, Word);
 HOT92(0x08BB24B0u, func_08BB24B0, Word);

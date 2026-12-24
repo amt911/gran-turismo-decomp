@@ -206,42 +206,6 @@ void func_089D5690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, a + 0x30u) == word(rt, b + 0x30u) ? 1u : 0u;
 }
 
-// func_0890778C(header = a0): when the byte-swapped word 0 is 0x4743616D (v0 = that constant otherwise): s2 = header - swap(header[4]); header[4] = swap(header); header[0x14] = swap(swap(header[0x14]) + s2); then for i below swap(header[0x10]) (re-read each time) func_08907634(swap(header[0x14]) + i * 0x20, s2); header[0x1C] = swap(swap(header[0x1C]) + s2); then the same for i below swap(header[0x18]) with swap(header[0x1C]). v0 = 0 at the end (the last loop test).
-// Branches the routes do not take (checked against the asm by hand): the magic-mismatch return and the body of the second loop (header[0x18] was zero in the compared case).
-void func_0890778C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const auto swap = [](std::uint32_t value) { return __builtin_bswap32(value); };
-    const std::uint32_t header = ctx.gpr[4];
-    ctx.gpr[2] = 0x4743616Du;
-    if (swap(word(rt, header)) != 0x4743616Du) return;
-    const std::uint32_t base = header - swap(word(rt, header + 4u));
-    put(rt, header + 4u, swap(header));
-    put(rt, header + 0x14u, swap(swap(word(rt, header + 0x14u)) + base));
-    std::uint32_t index = 0u;
-    while (true) {
-        const std::uint32_t scaled = index << 5;
-        const bool more = index < swap(word(rt, header + 0x10u));
-        ctx.gpr[2] = more ? 1u : 0u;
-        ctx.gpr[3] = scaled;
-        ctx.gpr[5] = base;
-        if (!more) break;
-        ++index;
-        (void)call_set(rt, ctx, 0x08907634u, {scaled + swap(word(rt, header + 0x14u)), base});
-    }
-    put(rt, header + 0x1Cu, swap(swap(word(rt, header + 0x1Cu)) + base));
-    index = 0u;
-    while (true) {
-        const std::uint32_t scaled = index << 5;
-        const bool more = index < swap(word(rt, header + 0x18u));
-        ctx.gpr[2] = more ? 1u : 0u;
-        ctx.gpr[3] = scaled;
-        ctx.gpr[5] = base;
-        if (!more) break;
-        ++index;
-        (void)call_set(rt, ctx, 0x08907634u, {scaled + swap(word(rt, header + 0x1Cu)), base});
-    }
-}
-
 // A counted-pointer slot assigned: when `replacement` differs from `previous` (the value read before), its count at +4 goes up (v1 = the address, v0 = 1), the block that was in the slot (when not null) is counted down at +4 (not 1: done) and, if that reached zero, destroyed through virtual slot 8 and counted down at +8 (reaching zero: virtual slot 0xC), then the slot gets the replacement.
 inline void assign_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t replacement, std::uint32_t previous) {
     if (replacement == previous) return;
@@ -705,60 +669,6 @@ void func_08BDABCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (small) return;
         if (word(rt, frame.at(0x14u)) == limit) return tail_call(ctx, 0x08BDAA80u, {first, last, last, split});
     }
-}
-
-// func_088D1BD0(object = a0, vector = a1, a2, source = a3, t0, f12 = step): vector[1] += 3.0f; r = func_088FBA1C(source, vector, sp + 0xC) (the frame words at +0xC / +0x10 start as 0 / -1); when r >= 0 object[0] and object[1] = r (0.0f when r is not above zero), g = func_088FAFD8(source), and when func_088FB100(source, 0, f12 = object[0], f13 = g) is above zero the four words +0x10 .. +0x1C are 1. With step != 0: n = trunc(step / func_088FB028(source)) + (step > 0) goes to the four words, otherwise nothing (step == 0 leaves them); with byte t0 == 1 the four words are zeroed. Then v = func_088FB1B4(source, f12 = object[0]) goes to object[0x30] and [0x2C], func_088D201C(a2) to [0x70] and the four words +0x184 .. +0x190 become 0x481907FF (v0).
-// Branches the routes do not take (checked against the asm by hand): step != 0 (the func_088FB028 division and the count) and mode == 1 (the four words zeroed); r < 0 (the object[0] block skipped).
-void func_088D1BD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50);
-    const std::uint32_t object = ctx.gpr[4], vector = ctx.gpr[5], a2 = ctx.gpr[6], source = ctx.gpr[7];
-    const std::uint32_t mode = ctx.gpr[8] & 0xFFu;
-    const float step = ctx.fpr[12];
-    put_float(rt, vector + 4u, float_at(rt, vector + 4u) + std::bit_cast<float>(0x40400000u));
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    put(rt, frame.at(0xCu), 0u);
-    const float r = call_setf(rt, ctx, 0x088FBA1Cu, {source, vector, frame.at(0xCu)}, {}).f0;
-    if (0.0f <= r) {
-        const float clipped = (0.0f < r) ? r : 0.0f;
-        put_float(rt, object, clipped);
-        put_float(rt, object + 4u, clipped);
-        const float f20 = float_at(rt, object);
-        const float g = call_setf(rt, ctx, 0x088FAFD8u, {source}, {}).f0;
-        const float h = call_setf(rt, ctx, 0x088FB100u, {source, 0u}, {f20, g}).f0;
-        ctx.gpr[2] = 1u;
-        if (0.0f < h) {
-            put(rt, object + 0x1Cu, 1u);
-            put(rt, object + 0x10u, 1u);
-            put(rt, object + 0x14u, 1u);
-            put(rt, object + 0x18u, 1u);
-        }
-    }
-    ctx.gpr[2] = 1u;
-    if (!(step == 0.0f)) {
-        const float scale = call_setf(rt, ctx, 0x088FB028u, {source}, {}).f0;
-        const float quotient = step / scale;
-        std::uint32_t count = ctx.fpu_float_to_word(quotient, 1u);
-        ctx.gpr[2] = count;
-        if (0.0f < step) ++count;
-        put(rt, object + 0x10u, count);
-        put(rt, object + 0x1Cu, count);
-        put(rt, object + 0x18u, count);
-        put(rt, object + 0x14u, count);
-        ctx.gpr[2] = 1u;
-    }
-    if (mode == 1u) {
-        put(rt, object + 0x1Cu, 0u);
-        put(rt, object + 0x18u, 0u);
-        put(rt, object + 0x14u, 0u);
-        put(rt, object + 0x10u, 0u);
-    }
-    const GuestResult made = call_setf(rt, ctx, 0x088FB1B4u, {source}, {float_at(rt, object)});
-    put(rt, object + 0x30u, made.v0);
-    put(rt, object + 0x2Cu, made.v0);
-    const std::uint32_t third = call_set(rt, ctx, 0x088D201Cu, {a2});
-    put(rt, object + 0x70u, third);
-    for (std::uint32_t i = 0u; i < 4u; ++i) put(rt, object + 0x184u + 4u * i, 0x481907FFu);
-    ctx.gpr[2] = 0x481907FFu;
 }
 
 // func_0895F7C0(group = a0): n = group[8] entries, reached through func_0894CF40(group, i) (an entry is "present" when its word +8 is not zero), func_0894CFB8(group, i) (a block whose float at +0x67C is a weight) and func_0894CFF8(group, i). With n > 0 every present entry's weight is set to 0; when func_0894D040(group) answers non-zero (and n > 0) every present entry i is paired with the later present entries j: when func_08955774 answers zero for both blocks, their byte +0xC bit 4 agree and the distance sqrt((d0 * d0 + d1 * d1) + d2 * d2) of the float triples at +0x10 of their words +8 is at most 200.0f, func_0895F4EC(block, other) is called for each block whose word +8 has a signed byte +3 other than 4. Then every present entry's weight is clamped down to 1.0f. v0 is the last callee's.
@@ -1321,7 +1231,6 @@ HOT102(0x08C4CADCu, func_08C4CADC, Word);
 // HOT102(0x0888879Cu, func_0888879C, Word);  // HOT102: writes memory but no compared case changed it (18 sampled cases and a dense race run of 3,000 cases, all equal, none with the first block counted down: every holder[4] was empty)
 // HOT102(0x08BD74BCu, func_08BD74BC, Word);  // HOT102: compared 0 in every run: all 10 cases not comparable (the member function it calls reaches a blocking import)
 HOT102(0x089D5690u, func_089D5690, Word);
-HOT102(0x0890778Cu, func_0890778C, Word);
 HOT102(0x088AAAE8u, func_088AAAE8, Word);
 HOT102(0x088AAC74u, func_088AAC74, Word);
 // HOT102(0x08B6C020u, func_08B6C020, Float);  // HOT102: compared 0 in every run: the routes never call it (calls 0 on all five)
@@ -1333,7 +1242,6 @@ HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
 HOT102(0x0895EEF8u, func_0895EEF8, Word);
 HOT102(0x08BDABCCu, func_08BDABCC, Word);
-HOT102(0x088D1BD0u, func_088D1BD0, Word);
 HOT102(0x0895F7C0u, func_0895F7C0, Word);
 HOT102(0x08A77940u, func_08A77940, Word);
 HOT102(0x089101F0u, func_089101F0, Word);

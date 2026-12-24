@@ -190,30 +190,6 @@ u32 release_block(Runtime &rt, AllegrexContext &ctx, u32 address) {
 // 0x089ECE50 (a0 = self): a destructor - stores the vtable word, runs 0x089EC798, frees the vector at +0x14 through
 // 0x08C0A850/0x08A5BC54, releases +0x10 and the two blocks at +8 and +4 and finishes with 0x08B64654.
 
-// 0x08A7531C (a0 = output string, a1 = the object): builds the string at sp+4 through 0x08AAB5DC/0x08AABA8C with three literals,
-// the text of 0x08A5D454 and the word at +4 of the object at +0x14, then 0x08B88F44 writes it to the output. v0 = the output.
-void func_08A7531C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 local = frame.at(4u);
-    ctx.gpr[16] = local;
-    ctx.gpr[18] = out;
-    ctx.gpr[17] = object;
-    call(rt, ctx, 0x08AAB5DCu, {local});
-    // The second and fourth appends go to the local stream itself, not to the previous append's answer.
-    call(rt, ctx, 0x08AABA8Cu, {local, 0x08CB0D5Cu});
-    u32 text = call(rt, ctx, 0x08AABA8Cu, {local, call(rt, ctx, 0x08A5D454u, {object})});
-    call(rt, ctx, 0x08AABA8Cu, {text, 0x08CB0D70u});
-    text = call(rt, ctx, 0x08AABA8Cu, {local, 0x08CB0D74u});
-    text = call(rt, ctx, 0x08AABA8Cu, {text, word(rt, word(rt, object + 0x14u) + 4u)});
-    text = call(rt, ctx, 0x08AABA8Cu, {text, 0x08CB0D78u});
-    call(rt, ctx, 0x08B88F44u, {out, call(rt, ctx, 0x08AAB540u, {local})});
-    release_block(rt, ctx, local);
-    ctx.gpr[2] = out;
-}
-
 // 0x08B27780 (a0 = self): clamps three settings of the objects at +0x40, +0x48 and +0x50 (0x08B26EB8 with their ranges), stores
 // the clamped halves at +0x44, +0x4C and +0x54 (the last from the byte table at 0x08CE0C76 indexed by its +0x50 object), and
 // runs 0x08B276BC/0x08B276B4. v0 = 1 when the last setting was below 4.
@@ -301,6 +277,5 @@ void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_disp
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19::name, gt::ReturnKind::kind)
-NEW19(0x08A7531Cu, func_08A7531C, Word);
 NEW19(0x08BD74BCu, func_08BD74BC, Word);
 NEW19(0x08BD787Cu, func_08BD787C, Word);
