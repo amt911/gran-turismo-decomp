@@ -232,6 +232,37 @@ void func_08B7B9AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = dest;
 }
 
+// func_08B8543C(wanted, old): the string representation allocator (basic_string::_Rep::_S_create): more than 0x3FFFFFFC characters throw (func_08B5ADDC(D_08C97B8C)); when old < wanted
+// the capacity grows to twice old if that is more; sizes of a page or more (0x1001 with the header) that grow beyond old are rounded up to a page boundary (capped at 0x3FFFFFFC, size 0x40000009).
+// func_08A5BC20(size + 0xD, 4) allocates and the capacity is stored at +4. v0 = the block.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a wanted size above 0x3FFFFFFC (the throw through func_08B5ADDC) and every size of a page or more (padded >= 0x1001 with old below the capacity: the page rounding and its cap at 0x3FFFFFFC with the size 0x40000009); the routes only allocate small blocks.
+void func_08B8543C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t wanted = ctx.gpr[4], old = ctx.gpr[5];
+    constexpr std::uint32_t kLimit = 0x3FFFFFFCu;
+    GuestFrame frame(ctx, 0x10u);
+    std::uint32_t capacity = wanted;
+    ctx.gpr[6] = kLimit;
+    if (kLimit < wanted) (void)call_keep(rt, ctx, 0x08B5ADDCu, {0x08C97B8Cu});
+    std::uint32_t size = capacity + 0xDu;
+    std::uint32_t padded = capacity + 0x1Du;
+    if (old < ctx.gpr[4]) {
+        const std::uint32_t doubled = old << 1;
+        if (ctx.gpr[4] < doubled) capacity = doubled;
+        padded = capacity + 0x1Du;
+        size = capacity + 0xDu;
+    }
+    if (!(padded < 0x1001u) && old < capacity) {
+        capacity += 0x1000u - (padded & 0xFFFu);
+        size = capacity + 0xDu;
+        if (kLimit < capacity) {
+            capacity = kLimit;
+            size = 0x40000009u;
+        }
+    }
+    const std::uint32_t block = call_keep(rt, ctx, 0x08A5BC20u, {size, 4u});
+    put(rt, block + 4u, capacity);
+}
+
 // func_08B34CA0(queue): interrupts are suspended (import sceKernelCpuSuspendIntr, flags kept). When the word queue[8] is set and the current thread func_08B2E6DC() is the owner queue[6]:
 // the words queue[2] (head) and queue[3] (tail) are cleared; a non-null head is linked after the last node queue[5] (queue[4] = head when there was none) and queue[5] = the old tail.
 // The interrupts resume with a tail call to sceKernelCpuResumeIntr(flags).
@@ -642,6 +673,7 @@ HOT82(0x08C21048u, func_08C21048, Word);
 HOT82(0x08B7B9ACu, func_08B7B9AC, Word);
 // Not registered (no compared case changed memory (the copies were already equal), so the gate cannot see its stores): HOT82(0x08BE834Cu, func_08BE834C, Word);
 // Not registered (setjmp stores ra, which inside a harness case is the case sentinel: the later longjmp would return to it and stop the run): HOT82(0x08B7B2E4u, func_08B7B2E4, Word);
+HOT82(0x08B8543Cu, func_08B8543C, Word);
 HOT82(0x08B34CA0u, func_08B34CA0, Word);
 HOT82(0x08C297C8u, func_08C297C8, Word);
 HOT82(0x08B2432Cu, func_08B2432C, Word);
