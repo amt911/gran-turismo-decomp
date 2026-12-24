@@ -10,7 +10,8 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def run_verdict(tmp_path: Path, env_extra: dict[str, str], fail_fetches: int = 0, scope: str = "synthetic",
-                keep_scope: bool = False, gate_has_only: bool = True, keep_pytest: bool = False) -> list[str]:
+                keep_scope: bool = False, gate_has_only: bool = True, keep_pytest: bool = False,
+                left: dict[str, str] | None = None, written: dict[str, str] | None = None, printed: list[str] | None = None) -> list[str]:
     tree = tmp_path / "tree"
     bindir = tmp_path / "bin"
     bindir.mkdir()
@@ -49,11 +50,22 @@ def run_verdict(tmp_path: Path, env_extra: dict[str, str], fail_fetches: int = 0
         stub.write_text(f'#!/bin/sh\ncase "$*" in *verdict_scope*) echo "scope $*" >> {calls}; echo "{scope}";; esac\nexit 0\n')
         stub.chmod(0o755)
     (tree / "game_files" / "UCES01245-GAMEDAT").mkdir(parents=True)
+    # logs an earlier verdict of the same PR left (`left`), and those this run's synthetic groups write (`written`)
+    analysis = tree / "recomp" / "analysis"
+    analysis.mkdir(parents=True)
+    for name, text in (left or {}).items():
+        (analysis / name).write_text(text)
+    for name, text in (written or {}).items():
+        (tmp_path / name).write_text(text)
+        with (bindir / "taskset").open("a") as stub:
+            stub.write(f'case "$*" in *"decomp_gate synth "*) cp {tmp_path / name} {analysis / name};; esac\n')
     # The caller's own GT_GATE_CPUS / GT_SYNTH_CPUS / GT_VERDICT_SCOPE must not leak in (the runners export them: verdicts
     # 580 and 846).
     base = {k: v for k, v in os.environ.items() if k not in ("GT_GATE_CPUS", "GT_SYNTH_CPUS", "GT_VERDICT_SCOPE", "GT_SYNTH_JOBS", "GT_VERIFY_SYNTH_GROUPS")}
     env = dict(base, PATH=f"{bindir}:{os.environ['PATH']}", GT_VERIFY_TREE=str(tree), **env_extra)
-    subprocess.run(["bash", str(REPO / "tools" / "verdict.sh"), "main", "t"], env=env, cwd=tree, capture_output=True, timeout=60)
+    run = subprocess.run(["bash", str(REPO / "tools" / "verdict.sh"), "main", "t"], env=env, cwd=tree, capture_output=True, text=True, timeout=60)
+    if printed is not None:
+        printed += run.stdout.splitlines()
     lines = calls.read_text().splitlines() if calls.exists() else []
     gates = [line for line in lines if line.startswith("taskset") and (keep_pytest or ".venv/bin/pytest" not in line)]
     return gates + [line for line in lines if keep_scope and line.startswith("scope ")]
@@ -177,3 +189,24 @@ def test_full_scope_gate_waits_for_the_synthetic_groups(tmp_path):
     groups to the lock cap beside the gate)."""
     lines = [line for line in run_verdict(tmp_path, {}, scope="synthetic") if "decomp_gate" in line]
     assert [("full" in line) for line in lines] == [False] * 11 + [True]
+
+
+OLD = "[decomp] gt::game::func_08B10598 @0x08B10598: compared 3, equal 1, mismatched 2, not comparable 1\n"
+NEW = "[decomp] gt::game::func_0893CF04 @0x0893CF04: compared 3, equal 2, mismatched 1, not comparable 13\n"
+
+
+def test_a_synthetic_group_counts_its_own_scenes_only(tmp_path):
+    """The scene `challenge` and the route `challenge_pass` share a prefix: verdict 1617 reported a mismatch of the route."""
+    printed: list[str] = []
+    run_verdict(tmp_path, {"GT_VERIFY_SYNTH_GROUPS": "garage,challenge challenge"}, printed=printed,
+                written={"gt_diff_vt_challenge_challenge.log": NEW, "gt_diff_vt_garage_challenge.log": NEW, "gt_diff_vt_challenge_pass.log": OLD})
+    assert [line.strip() for line in printed if line.startswith("mismatched:")] == ["mismatched: @0x0893CF04"] * 2
+
+
+def test_logs_of_an_earlier_verdict_of_the_pr_are_gone(tmp_path):
+    """A group that never starts must not be reported with the log the PR's earlier verdict left."""
+    printed: list[str] = []
+    run_verdict(tmp_path, {"GT_VERIFY_SYNTH_GROUPS": "challenge"}, printed=printed,
+                left={"gt_diff_vt_challenge_challenge.log": OLD + "[decomp] synthetic: 5 functions in 3 s\n", "gt_diff_vt2_race.log": OLD})
+    assert [line.strip() for line in printed if line.startswith(("mismatched:", "[decomp]"))] == ["mismatched:"]
+    assert (tmp_path / "tree/recomp/analysis/gt_diff_vt2_race.log").exists()  # another PR's logs stay
