@@ -169,25 +169,6 @@ void func_088CA2BC(Runtime &rt, AllegrexContext &ctx) {
     reload_floats_r2179(rt, ctx, frame);
 }
 
-// Dispatches on the mode (a1): 0 calls 0x08B77D5C(0); 1 calls the object at *a2's vtable slot 0x3C and passes its
-// result to 0x08B77D5C. v0 is 1 unless the last call left another value.
-void func_08AA0CAC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const SavedRegisters_r2179 saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    if (argument(ctx, 1) == 0u) call(rt, ctx, 0x08B77D5Cu, {0u});
-    give(ctx, 1u);
-    if (argument(ctx, 1) != 1u) {
-        saved.restore_all();
-        return;
-    }
-    const u32 object = word(rt, argument(ctx, 2));
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB28D0u});
-    const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    call(rt, ctx, 0x08B77D5Cu, {result});
-    saved.restore(16u);
-    leave_return_address_r2179(ctx, 0x08AA0D00u);
-}
-
 // Measures every candidate pair of object (+0x1C0 byte pairs, count in bits 25-29 of +0x1FC) against the two
 // position sources and keeps the nearest one. a1 = target object, t0 = distance output, t1 = vector output,
 // t2 = other float output. v0 = chosen pair index or -1.
@@ -334,6 +315,5 @@ void func_08B08B60(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088CA2BCu, gt::game::st_088CA2BC_r2179::func_088CA2BC, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08AA0CACu, gt::game::st_088CA2BC_r2179::func_08AA0CAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B036F8u, gt::game::st_088CA2BC_r2179::func_08B036F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B08B60u, gt::game::st_088CA2BC_r2179::func_08B08B60, gt::ReturnKind::Word);

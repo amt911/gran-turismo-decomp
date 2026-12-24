@@ -17,88 +17,6 @@ void func_08BE9428(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// Merges the sorted 8-byte elements [first, middle) and [middle, last) (lengths len1, len2) using buffer: a half that fits is
-// parked and merged (0x08BF9DBC / 0x08BF9C34), else both are cut, the middle rotated and each side merged by recursion.
-void func_08BFA3E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    const s32 len1 = signed_of(argument(ctx, 3));
-    const s32 len2 = signed_of(argument(ctx, 4));
-    const u32 buffer = argument(ctx, 5);
-    const u32 size = argument(ctx, 6);
-    const u32 extra = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(4u), last);
-    if (len2 < len1) {
-        if (signed_of(size) < len2) {
-            u32 first_cut, second_cut, new_middle;
-            s32 left1, left2;
-            if (len1 != 0) {
-                left1 = len1 / 2;
-                first_cut = first + left1 * 8u;
-                second_cut = call(rt, ctx, 0x08BFA370u, {middle, last, first_cut});
-                left2 = signed_of(second_cut - middle) >> 3;
-            } else {
-                left2 = len2 / 2;
-                second_cut = middle + left2 * 8u;
-                first_cut = call(rt, ctx, 0x08BFA300u, {first, middle, second_cut});
-                left1 = signed_of(first_cut - first) >> 3;
-            }
-            put(rt, frame.at(0u), second_cut);
-            new_middle = call(rt, ctx, 0x08BFA134u,
-                              {first_cut, middle, second_cut, static_cast<u32>(len1 - left1), static_cast<u32>(left2), buffer, size});
-            const u32 moved = call(rt, ctx, 0x08BFA3E0u,
-                                   {first, first_cut, new_middle, static_cast<u32>(left1), static_cast<u32>(left2), buffer, size, new_middle});
-            put(rt, frame.at(0u), second_cut);
-            tail_call(ctx, 0x08BFA3E0u,
-                      {moved, second_cut, last, static_cast<u32>(len1 - left1), static_cast<u32>(len2 - left2), buffer, size, moved});
-            return;
-        }
-        u32 parked_end = buffer;
-        const s32 count = signed_of(last - middle) >> 3;
-        for (s32 i = 0; i < count; ++i, parked_end += 8u) {
-            const u32 low = word(rt, middle + i * 8u), high = word(rt, middle + i * 8u + 4u);
-            put(rt, parked_end, low);
-            put(rt, parked_end + 4u, high);
-        }
-        tail_call(ctx, 0x08BF9C34u, {first, middle, buffer, parked_end, last, buffer, size, extra});
-        return;
-    }
-    if (signed_of(size) >= len1) {
-        u32 parked_end = buffer;
-        const s32 count = signed_of(middle - first) >> 3;
-        for (s32 i = 0; i < count; ++i, parked_end += 8u) {
-            const u32 low = word(rt, first + i * 8u), high = word(rt, first + i * 8u + 4u);
-            put(rt, parked_end, low);
-            put(rt, parked_end + 4u, high);
-        }
-        tail_call(ctx, 0x08BF9DBCu, {buffer, parked_end, middle, last, first, buffer, size, extra});
-        return;
-    }
-    u32 first_cut, second_cut, new_middle;
-    s32 left1, left2;
-    if (len1 != 0) {
-        left1 = len1 / 2;
-        first_cut = first + left1 * 8u;
-        second_cut = call(rt, ctx, 0x08BFA370u, {middle, last, first_cut});
-        left2 = signed_of(second_cut - middle) >> 3;
-    } else {
-        left2 = len2 / 2;
-        second_cut = middle + left2 * 8u;
-        first_cut = call(rt, ctx, 0x08BFA300u, {first, middle, second_cut});
-        left1 = signed_of(first_cut - first) >> 3;
-    }
-    put(rt, frame.at(0u), second_cut);
-    new_middle = call(rt, ctx, 0x08BFA134u,
-                      {first_cut, middle, second_cut, static_cast<u32>(len1 - left1), static_cast<u32>(left2), buffer, size});
-    const u32 moved = call(rt, ctx, 0x08BFA3E0u,
-                           {first, first_cut, new_middle, static_cast<u32>(left1), static_cast<u32>(left2), buffer, size, new_middle});
-    put(rt, frame.at(0u), second_cut);
-    tail_call(ctx, 0x08BFA3E0u,
-              {moved, second_cut, last, static_cast<u32>(len1 - left1), static_cast<u32>(len2 - left2), buffer, size, moved});
-}
-
 // Evaluates two floats (0x08AA2898 on t0 and t0+4), calls the member at self+0x14/+0x18 on holder[0] + (adjust >> 1), then
 // tail-calls the member at self+0x1C/+0x20 on its answer + (adjust >> 1) with (that pointer, object, float1, float2).
 // a0 = self, a1 = ? (unused), a2 = holder, t0 = source.
@@ -136,5 +54,4 @@ void func_08BFC0C4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BE9428u, gt::game::st_08BE9428::func_08BE9428, gt::ReturnKind::Word);
-GT_DECOMP(0x08BFA3E0u, gt::game::st_08BE9428::func_08BFA3E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFC0C4u, gt::game::st_08BE9428::func_08BFC0C4, gt::ReturnKind::Word);

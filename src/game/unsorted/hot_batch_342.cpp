@@ -58,6 +58,19 @@ constexpr u32 kNodeTable = 0x60u;
 constexpr u32 kNodeSize = 84u;
 constexpr u32 kNodeNext = 0x52u;
 
+// 0x08B33AF4: polls 0x08B2DE00 (a0 as passed the first time, 100000 afterwards) and calls 0x08B2E2B8 while it answers non-zero.
+void func_08B33AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    ctx.gpr[16] = 0x10000u;
+    u32 busy = call(rt, ctx, 0x08B2DE00u);
+    ctx.gpr[4] = 100000u;
+    while (busy != 0u) {
+        call(rt, ctx, 0x08B2E2B8u);
+        busy = call(rt, ctx, 0x08B2DE00u);
+    }
+}
+
 // 0x08C47208 / 0x08C47338: the search over an array of words that unrolls by four: the first element in [a0, a1) equal to the
 // word a2 points at (its address), else a1. A range of less than four elements is looked at by its element count, so a count
 // of 0 or less answers a1 without reading a2.
@@ -242,6 +255,7 @@ void func_089F63BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT342(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_342::name, gt::ReturnKind::kind)
+HOT342(0x08B33AF4u, func_08B33AF4, Word);
 HOT342(0x08C47208u, func_08C47208, Word);
 HOT342(0x08C47338u, func_08C47338, Word);
 HOT342(0x08B94A58u, func_08B94A58, Word);

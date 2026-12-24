@@ -557,6 +557,50 @@ void func_08B0C8D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // words at +0x30..+0x40 cleared. A non-zero a1 gives a second allocation from the same pool, stored at +0x40. Returns the object
 // (null when the allocation fails; the stores then go to the null object's fields as the original does).
 void func_08B48398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[20] = G[4]; G[6] = 0x10u; G[19] = G[5]; G[5] = 0x44u; G[4] = word(rt, G[4] + 0x28u); call_here(rt, ctx, 0x08B2CB18u); G[17] = G[2] + 4u; G[16] = G[2]; G[4] = G[17]; G[18] = G[2] + 0x1Au; if (G[2] != 0u) { call_here(rt, ctx, 0x08B3FA98u); G[4] = G[18]; call_here(rt, ctx, 0x08B3FA98u); G[4] = G[17]; put(rt, G[16], 0u); call_here(rt, ctx, 0x08B3F838u); G[4] = G[18]; call_here(rt, ctx, 0x08B3F838u); store8(G[16] + 0x30u, 0u); store8(G[16] + 0x31u, 0u); store8(G[16] + 0x32u, 0u); put(rt, G[16] + 0x34u, 0u); put(rt, G[16] + 0x38u, 0u); put(rt, G[16] + 0x3Cu, 0u); put(rt, G[16] + 0x40u, 0u); } G[5] = G[19]; G[6] = 0x10u; if (G[19] != 0u) { G[4] = word(rt, G[20] + 0x28u); call_here(rt, ctx, 0x08B2CB18u); put(rt, G[16] + 0x40u, G[2]); } G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
+// 0x08B7564C: a 0x9F0-byte frame. Each round calls 0x08B7394C(target, slot) and sets the mode from the words at target + 0x4D0 and
+// source + 0x10: 4 when they are equal, else 0. A non-null stack argument (frame + 0x9B0) is then called with (1, mode | 2, *source,
+// source[+4], source, target): an answer of 7 returns 7, 8 goes on, anything else returns 2. A zero mode runs 0x08B75204(target, slot)
+// and the next round; a non-zero mode ends with 0x08B77B04(target). Returns 2 when the first call answers non-zero.
+void func_08B7564C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 source = ctx.gpr[4];
+    const u32 target = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x9F0u);
+    for (;;) {
+        ctx.gpr[4] = target;
+        ctx.gpr[5] = frame.at(0u);
+        call_here(rt, ctx, 0x08B7394Cu);
+        const u32 difference = word(rt, target + 0x4D0u) ^ word(rt, source + 0x10u);
+        ctx.gpr[3] = difference;
+        ctx.gpr[4] = word(rt, source + 0x10u);
+        const u32 mode = difference != 0u ? 0u : 4u;
+        if (ctx.gpr[2] != 0u) {
+            ctx.gpr[2] = 2u;
+            break;
+        }
+        const u32 callback = word(rt, frame.at(0x9B0u));
+        if (callback != 0u) {
+            ctx.gpr[4] = 1u;
+            ctx.gpr[5] = mode | 2u;
+            ctx.gpr[6] = word(rt, source);
+            ctx.gpr[7] = word(rt, source + 4u);
+            ctx.gpr[8] = source;
+            ctx.gpr[9] = target;
+            call_here(rt, ctx, callback);
+            const u32 answer = ctx.gpr[2];
+            if (answer == 7u) break;
+            ctx.gpr[2] = 2u;
+            if (answer != 8u) break;
+        }
+        ctx.gpr[4] = target;
+        if (mode != 0u) {
+            call_here(rt, ctx, 0x08B77B04u);
+            break;
+        }
+        ctx.gpr[5] = frame.at(0u);
+        call_here(rt, ctx, 0x08B75204u);
+    }
+}
+
 // 0x08BE8588: the same copy of 0x40-byte entries as 0x08BE8408 (see copy_entry_range), returning the destination after the last one.
 void func_08BE8588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_entry_range(rt, ctx); }
 // 0x08C4F268: copies the records [a0, a1) (0x10 bytes: a byte buffer and its count at +4, flag bytes at +8 and +9, a word at +0xC)
@@ -657,6 +701,7 @@ HOT214(0x08A347FCu, func_08A347FC, Word);
 HOT214(0x08AC20A4u, func_08AC20A4, Word);
 // HOT214(0x08B0C8D8u, func_08B0C8D8, Word);  // no comparable synthetic case yet
 // HOT214(0x08B48398u, func_08B48398, Word);  // no comparable synthetic case yet
+HOT214(0x08B7564Cu, func_08B7564C, Word);
 HOT214(0x08BE8588u, func_08BE8588, Word);
 // HOT214(0x08C4F268u, func_08C4F268, Word);  // no comparable synthetic case yet
 HOT214(0x08C746F0u, func_08C746F0, Word);

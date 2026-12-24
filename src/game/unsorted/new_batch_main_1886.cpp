@@ -175,6 +175,52 @@ void func_08B66D54(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A5B9EC(temp). 0x08A983E8(sp, sp + 0x28) then moves into the object (0x08A5BAD8 when they differ) and the three locals
 // are released. v0 = the last release's answer.
 
+// 0x08B73D9C (a0 = a scene, a1 = a holder): with word(a1 + 0x74) zero, a byte 4 at 0x08D72BB4 + 0x1D makes a1's +0x74
+// point at a scratch word holding word(a1 + 0x4CC) (else 0x08B77B04 aborts with that word). The 306 bytes of 0x08D72BB4 are
+// then walked four words at a time against the words at a0 and word(a1 + 0x74); a pair of non-zero, different words goes to
+// 0x08B79A88(left, right, byte). When word(a0 + 0x74) is zero the answer is
+// (word(word(a1 + 0x74)) - word(a0 + 0x4CC)) + word(a1 + 0x4E4) (0x08B77B04 again when that table byte is not 4); when it
+// is not, v0 = 0.
+void func_08B73D9C(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 scene = ctx.gpr[4];
+    const u32 holder = ctx.gpr[5];
+    ctx.gpr[21] = scene;
+    ctx.gpr[20] = holder;
+    ctx.gpr[22] = 0x08D72BB4u;
+    if (word(rt, holder + 0x74u) == 0u) {
+        if (rt.memory().load8(0x08D72BB4u + 0x1Du) != 4u) {
+            call(rt, ctx, 0x08B77B04u, {word(rt, holder + 0x4CCu)});
+            return;
+        }
+        put(rt, frame.at(0u), word(rt, holder + 0x4CCu));
+        put(rt, holder + 0x74u, frame.at(0u));
+    }
+    u32 left = scene;
+    u32 right = holder;
+    u32 table = 0x08D72BB4u;
+    do {
+        const u32 argument1 = word(rt, right);
+        const u32 argument0 = word(rt, left);
+        if (argument1 != 0u && argument0 != 0u && argument0 != argument1)
+            call(rt, ctx, 0x08B79A88u, {argument0, argument1, rt.memory().load8(table)});
+        table += 1u;
+        left += 4u;
+        right += 4u;
+    } while (table != 0x08D72CE6u);
+    if (word(rt, scene + 0x74u) != 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (rt.memory().load8(0x08D72BB4u + 0x1Du) != 4u) {
+        call(rt, ctx, 0x08B77B04u, {word(rt, holder + 0x74u)});
+        return;
+    }
+    const u32 answer = (word(rt, word(rt, holder + 0x74u)) - word(rt, scene + 0x4CCu)) + word(rt, holder + 0x4E4u);
+    ctx.gpr[2] = answer;
+}
+
 // 0x08BD48FC switches on the word at +0x10: 3 hands the float at +0x18 with (a1, this) to 0x08AF2978 and returns; anything
 // but 2 goes to 0x08AF213C(this). For 2 it reads the table held at word(this + 4) (word +0x30 entries, u16 +0x10 of
 // 0x30-byte records), asks 0x089063A8 whether the key matches one record (the signed byte at +0x14 when the word at +0x0C is
@@ -231,4 +277,5 @@ void func_08BD48FC(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1624(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1886::name, gt::ReturnKind::kind)
 NEW1624(0x08B66D54u, func_08B66D54, Float);
+NEW1624(0x08B73D9Cu, func_08B73D9C, Word);
 NEW1624(0x08BD48FCu, func_08BD48FC, Word);

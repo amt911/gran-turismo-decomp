@@ -124,40 +124,6 @@ void func_08C1FC90(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, storage + bytes);
 }
 
-// Reserves room for a1 words in the vector a0 {begin, end, capacity end}: more than 0x3FFFFFFF reports through 0x08B5ADDC;
-// when the capacity is smaller it moves the elements to a new block, destroys and frees the old one and stores the new pointers.
-void func_08C219C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    u32 header = vector;
-    u32 count = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (0x3FFFFFFFu < count) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08CB02C0u});
-        // The original goes on with a0 and a1 as the report leaves them.
-        header = argument(ctx, 0);
-        count = argument(ctx, 1);
-    }
-    const u32 limit = word(rt, header + 8u);
-    const u32 begin = word(rt, header);
-    const u32 capacity = static_cast<u32>(signed_of(limit - begin) >> 2);
-    give(ctx, capacity < count ? 1u : 0u);
-    if (!(capacity < count)) return;
-    const u32 end = word(rt, header + 4u);
-    const u32 bytes = count * 4u;
-    const u32 size_words = static_cast<u32>(signed_of(end - begin) >> 2);
-    const u32 fresh = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    call(rt, ctx, 0x08B856F4u, {begin, end, fresh, frame.at(0x0u)});
-    call(rt, ctx, 0x08B856B0u, {word(rt, vector), word(rt, vector + 4u), frame.at(0x1u)});
-    const u32 old = word(rt, vector);
-    const u32 old_words = static_cast<u32>(signed_of(word(rt, vector + 8u) - old) >> 2);
-    if (old != 0u) call(rt, ctx, 0x08A5BC54u, {old, old_words * 4u, 4u});
-    const u32 new_end = fresh + size_words * 4u;
-    put(rt, vector + 8u, fresh + bytes);
-    put(rt, vector + 4u, new_end);
-    put(rt, vector, fresh);
-    give(ctx, new_end);
-}
-
 // Builds a 0x24-byte object for `owner` (second argument), copies into it the two words of `range` (third) and of `pair`
 // (fourth), wraps it in a holder and hands that holder to the first argument.
 void func_08C28418(Runtime &rt, AllegrexContext &ctx) {
@@ -189,5 +155,4 @@ void func_08C28418(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C05DACu, gt::game::st_08C05DAC::func_08C05DAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1FC90u, gt::game::st_08C05DAC::func_08C1FC90, gt::ReturnKind::Word);
-GT_DECOMP(0x08C219C4u, gt::game::st_08C05DAC::func_08C219C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C28418u, gt::game::st_08C05DAC::func_08C28418, gt::ReturnKind::Word);
