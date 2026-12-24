@@ -8,32 +8,6 @@ namespace st_08C75C94 {
 
 using namespace gt::game::structured;
 
-// Clamps `count` to what is left of the string at *a3 past `position` (t0) and tail calls 0x08C75FF8(a0, a1, a2, data, length).
-// A position past the end goes to the error report 0x08B5AEDC, which is taken not to return.
-void func_08C762D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 position = argument(ctx, 4);
-    const u32 count = argument(ctx, 5);
-    u32 data = 0u;
-    u32 length = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const Saved callers(rt, ctx, frame, {{31u, 0x0u}});
-        const u32 text = word(rt, argument(ctx, 3));
-        const u32 size = word(rt, text - 0xCu);
-        if (size < position) {
-            give(ctx, 1u);  // the `size < position` test
-            call(rt, ctx, 0x08B5AEDCu, {0x08CB58D8u});
-            return;
-        }
-        const u32 remaining = size - position;
-        const bool fits = count < remaining;
-        data = text + position;
-        length = fits ? count : remaining;
-        give(ctx, fits ? 1u : 0u);
-    }
-    tail_call(ctx, 0x08C75FF8u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), data, length, count, position});
-}
-
 // File buffer open(buffer = a0, name = a1, mode = a2): returns the buffer, or 0 when already open, when the open fails or
 // when the seek to the end asked by mode bit 1 fails (the file is then closed again).
 void func_08C7835C(Runtime &rt, AllegrexContext &ctx) {
@@ -88,5 +62,4 @@ void func_08C7835C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C75C94
 } // namespace gt::game
 
-GT_DECOMP(0x08C762D4u, gt::game::st_08C75C94::func_08C762D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7835Cu, gt::game::st_08C75C94::func_08C7835C, gt::ReturnKind::Word);

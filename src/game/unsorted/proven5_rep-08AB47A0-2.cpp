@@ -61,8 +61,29 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x089D6070: calls 0x089D5DF4(sp) (a pair of words at sp); with the first word as a pointer, calls 0x08A85B1C(sp+4, word(s0+0x2C) & 0xF),
 // 0x08A5BAD8(a0, word(sp+4)) when a0 != sp+4, then 0x08A5B9EC(sp+4) and 0x08A5B9EC(sp).
+// 0x08AB47A0: writes the vtable 0x08CD4A58 to *a0; when the object at a0+0x24 is not 0x08D74FD0 it runs 0x08B60804 and, if that
+// is <= 0, 0x08B8542C; then calls 0x08B1E9F0 (a0+0x14) and tail-returns the result of 0x08A780B0 (a0).
+void func_08AB47A0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const u32 v0 = word(rt, self + 0x24u);
+    const u32 s1 = v0 - 0xCu;
+    put(rt, self, 0x08CD4A58u);
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    if (s1 != 0x08D74FD0u) {
+        const s32 r = static_cast<s32>(call(rt, ctx, 0x08B60804u, {v0 - 4u, 0xFFFFFFFFu}));
+        // delay slot of the bgtz: a1 = sp on both of its outcomes.
+        ctx.gpr[5] = ctx.gpr[29];
+        if (r <= 0) call(rt, ctx, 0x08B8542Cu, {s1, ctx.gpr[29]});
+    }
+    // a1 is -1 (block skipped), sp, or what 0x08B8542C left; the last call gets what 0x08B1E9F0 left.
+    call(rt, ctx, 0x08B1E9F0u, {self + 0x14u, ctx.gpr[5]});
+    call(rt, ctx, 0x08A780B0u, {self, ctx.gpr[5]});
+}
+
 } // namespace
 } // namespace new_batch_main_3457_p5
 } // namespace gt::game
 
 #define NEW_MAIN_3457(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3457_p5::name, gt::ReturnKind::kind)
+NEW_MAIN_3457(0x08AB47A0u, func_08AB47A0, Word);

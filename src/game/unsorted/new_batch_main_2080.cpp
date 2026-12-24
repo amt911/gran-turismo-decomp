@@ -129,9 +129,34 @@ void func_08AB62EC(Runtime &rt, AllegrexContext &ctx) {
 // bytes = ((word(this+0x18) - begin) >> 2) << 2 (signed shift); if begin != 0 call 0x08A5BC54(begin, bytes, 4);
 // then call 0x08A780B0(this).
 
+// 0x089333A0 (a0 = this): when this+0xB0 == -1 and this+0xB4 == -1 the answer is -1 (a0); otherwise
+// 0x089363FC(-1) gives r, 0x08936584(r, a1, this+0xB0, this+0xB4) with t0 = &local, and v0 = the local's byte at +2.
+void func_089333A0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 a1 = ctx.gpr[5];
+    SavedRegs saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[16] = self;
+    const u32 b0 = word(rt, self + 0xB0u);
+    ctx.gpr[4] = 0xFFFFFFFFu;  // delay slot of the bne: a0 = -1 on every path
+    if (b0 == 0xFFFFFFFFu) {
+        const u32 b4 = word(rt, self + 0xB4u);
+        if (b4 == b0) {
+            ctx.gpr[2] = ctx.gpr[4];
+            return;
+        }
+    }
+    const u32 r = call(rt, ctx, 0x089363FCu, {0xFFFFFFFFu});
+    const u32 b4 = word(rt, self + 0xB4u);
+    ctx.gpr[8] = frame.at(0u);  // t0: the output slot
+    call(rt, ctx, 0x08936584u, {r, a1, b0, b4});
+    ctx.gpr[2] = rt.memory().load8(frame.at(2u));
+}
+
 }  // namespace new_batch_main_2080
 }  // namespace gt::game
 
 #define NEW2080(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2080::name, gt::ReturnKind::kind)
 NEW2080(0x08AB59A8u, func_08AB59A8, Word);
 NEW2080(0x08AB62ECu, func_08AB62EC, Word);
+NEW2080(0x089333A0u, func_089333A0, Word);

@@ -70,21 +70,6 @@ void func_08AD3A14(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0xFFFFFFFFu);
 }
 
-// Decrements the global counter at 0x08D404D0; when it reaches zero, frees the pointer at 0x08D404CC and clears it.
-void func_08AD3B00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = word(rt, 0x08D404D0u) - 1u;
-    put(rt, 0x08D404D0u, count);
-    if (count == 0u) {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 pointer = word(rt, 0x08D404CCu);
-        call(rt, ctx, guest::free, {pointer});
-        put(rt, 0x08D404CCu, 0u);
-        give(ctx, count);
-        return;
-    }
-    give(ctx, count);
-}
-
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD393C(context, a0); returns 0 without a context.
 void func_08AD3B5C(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = argument(ctx, 0);
@@ -126,7 +111,6 @@ GT_DECOMP(0x08AD35B0u, gt::game::st_08AD07B8::func_08AD35B0, gt::ReturnKind::Wor
 GT_DECOMP(0x08AD35BCu, gt::game::st_08AD07B8::func_08AD35BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD39E4u, gt::game::st_08AD07B8::func_08AD39E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD3A14u, gt::game::st_08AD07B8::func_08AD3A14, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD3B00u, gt::game::st_08AD07B8::func_08AD3B00, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD3B5Cu, gt::game::st_08AD07B8::func_08AD3B5C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD3B80u, gt::game::st_08AD07B8::func_08AD3B80, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD3C14u, gt::game::st_08AD07B8::func_08AD3C14, gt::ReturnKind::Word);

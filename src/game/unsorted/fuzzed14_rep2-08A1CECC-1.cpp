@@ -208,6 +208,94 @@ void destroy_with_vectors(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C250A0, the old range destroyed (0x08C24F04) and freed (0x08A5BC54); otherwise the elements are copied over this one's and
 // the rest is constructed (0x08C250A0) or the surplus destroyed (0x08C24F98). End pointer = begin + count * 4. v0 = this.
 
+// 0x08A1CECC (a0 = this, a1, a2 = parameter block, a3, t0 = result slot pointer, t1 = flag): initialises a session object: 0x08A1CDBC(this + 8),
+// three strings of the block copied into this + 0x44 / +0x54 / +0x6C (0x08B7C830, 0xD / 0x14 / 0xD bytes), a1 / a3 stored at
+// +0x38 / +0x68, a 16-byte constant (0x08C8E450) copied to +0x5E4, two block words at +0x7C / +0x80, zero at +0x5F4; then
+// 0x08ACB5B4(this, this + 8), 0x08ACB1BC(this) until it answers zero and 0x08A1CB1C(this). The result slot gets 0 or the word at
+// +0x84 (the flag selects when it must equal 0x7530 or the mode bits at +0x3C must be 1; mode 14 otherwise).
+// v0 = 0, the 0x08A1CB1C answer or 14.
+void func_08A1CECC(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x40u);
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 block = ctx.gpr[6];
+    const u32 third = ctx.gpr[7];
+    const u32 slot = ctx.gpr[8];
+    const u32 flag = ctx.gpr[9] & 0xFFu;
+    const u32 inner = self + 8u;
+    // The callees see the saved registers as the asm sets them; they are restored on exit.
+    constexpr unsigned kSaved[9] = {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 30u};
+    u32 saved[9];
+    for (unsigned index = 0u; index < 9u; ++index) saved[index] = ctx.gpr[kSaved[index]];
+    const u32 text_a = word(rt, block);
+    const u32 text_b = word(rt, block + 4u);
+    const u32 text_c = word(rt, block + 8u);
+    // The asm spills the slot (t0) and the masked flag (t1) to the frame and reads them back after the calls.
+    put(rt, frame.at(0u), slot);
+    put(rt, frame.at(4u), flag);
+    const u32 extra_b = word(rt, block + 0x10u);
+    const u32 extra_a = word(rt, block + 0xCu);
+    ctx.gpr[9] = flag;
+    ctx.gpr[16] = first;
+    ctx.gpr[17] = text_a;
+    ctx.gpr[18] = text_b;
+    ctx.gpr[19] = third;
+    ctx.gpr[20] = text_c;
+    ctx.gpr[21] = extra_a;
+    ctx.gpr[22] = extra_b;
+    ctx.gpr[23] = self;
+    ctx.gpr[30] = inner;
+    call(rt, ctx, 0x08A1CDBCu, {inner});
+    put(rt, inner + 0x30u, first);
+    call(rt, ctx, 0x08B7C830u, {self + 0x44u, text_a, 0xDu});
+    call(rt, ctx, 0x08B7C830u, {self + 0x54u, text_b, 0x14u});
+    put(rt, inner + 0x60u, third);
+    call(rt, ctx, 0x08B7C830u, {self + 0x6Cu, text_c, 0xDu});
+    // lwl/lwr and swl/swr of the 16-byte constant: the third and fourth words are completed after the first stores.
+    constexpr u32 kConstant = 0x08C8E450u;
+    const u32 target = self + 0x5E4u;
+    const u32 word_0 = word(rt, kConstant);
+    const u32 word_1 = word(rt, kConstant + 4u);
+    const auto put_unaligned = [&rt](u32 address, u32 value) {
+        for (u32 index = 0u; index < 4u; ++index) put_byte(rt, address + index, value >> (index * 8u));
+    };
+    put_unaligned(target, word_0);
+    const u32 word_2 = word(rt, kConstant + 8u);
+    // swl of the second word (its upper bytes), then the last load, then swr (the lower bytes).
+    const u32 split = (target + 7u) & ~3u;
+    for (u32 index = 0u; index < 4u; ++index) {
+        if (target + 4u + index >= split) put_byte(rt, target + 4u + index, word_1 >> (index * 8u));
+    }
+    const u32 word_3 = word(rt, kConstant + 0xCu);
+    put_unaligned(target + 4u, word_1);
+    put_unaligned(target + 8u, word_2);
+    put(rt, inner + 0x74u, extra_a);
+    put(rt, inner + 0x78u, extra_b);
+    put(rt, inner + 0x5ECu, 0u);
+    put_unaligned(target + 0xCu, word_3);
+    ctx.gpr[2] = target;
+    ctx.gpr[3] = kConstant;
+    call(rt, ctx, 0x08ACB5B4u, {self, inner, word_0, word_1, word_3, word_2});
+    while (call(rt, ctx, 0x08ACB1BCu, {self}) != 0u) {
+    }
+    u32 status = call(rt, ctx, 0x08A1CB1Cu, {self});
+    if (status != 0u) {
+        put(rt, word(rt, frame.at(0u)), 0u);
+    } else {
+        const u32 flag_again = word(rt, frame.at(4u));
+        const u32 answer = word(rt, inner + 0x7Cu);
+        if (flag_again != 0u && answer != 0x7530u && (word(rt, inner + 0x34u) & 3u) != 1u) {
+            status = 0xEu;
+            put(rt, word(rt, frame.at(0u)), 0u);
+        } else {
+            put(rt, word(rt, frame.at(0u)), answer);
+        }
+    }
+    for (unsigned index = 0u; index < 9u; ++index) ctx.gpr[kSaved[index]] = saved[index];
+    ctx.gpr[2] = status;
+    ctx.gpr[3] = status;
+}
+
 // Releases a counted string whose text starts at `text` (header 0xC bytes before it): unless it is the shared empty string, 0x08B60804
 // (text - 4, -1) counts it down and a count that is not positive frees it with 0x08B8542C(header, slot).
 void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
@@ -559,3 +647,4 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_f14::name, gt::ReturnKind::kind)
+NEW_MAIN60(0x08A1CECCu, func_08A1CECC, Word);

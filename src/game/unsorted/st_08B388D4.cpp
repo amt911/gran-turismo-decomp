@@ -16,81 +16,6 @@ void func_08B388D4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0xEu);
 }
 
-// Parses a value through 0x08B38A84/0x08B38A14 into the out-word at a1, cleared along with a2 first; returns 5 for a
-// closing 0x7D token, 0xE otherwise.
-void func_08B38B40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out_a = argument(ctx, 1);
-    const u32 out_b = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, out_a, 0u);
-    put(rt, out_b, 0u);
-    if (call(rt, ctx, 0x08B38A84u, {self}) == 0u) {
-        give(ctx, 0xEu);
-        return;
-    }
-    const u32 token = call(rt, ctx, 0x08B38A14u, {self});
-    if (token == 0xFFFFFFFFu) {
-        give(ctx, 0xEu);
-        return;
-    }
-    if (token == 0x2Cu) {
-        if (call(rt, ctx, 0x08B38A84u, {self}) == 0u) {
-            give(ctx, 0xEu);
-            return;
-        }
-    } else {
-        const u32 value = word(rt, out_a);
-        call(rt, ctx, 0x08B388FCu, {self, value, out_b});
-    }
-    const u32 kind = call(rt, ctx, 0x08B38A14u, {self});
-    if (kind == 0xFFFFFFFFu) {
-        give(ctx, 0xEu);
-        return;
-    }
-    give(ctx, kind == 0x7Du ? 5u : 0xEu);
-}
-
-// Initialises the object at a0: writes vtables 0x08CDA928 then 0x08CDA8E8, table 0x08CDA908, zero fields; +0x10 takes
-// the word at a1+4 (retained when non-null). Returns 0x08CDA8E8.
-void func_08B39424(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    put(rt, self, 0x08CDA928u);
-    put(rt, self + 4u, 0u);
-    put16(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0x08CDA8F8u);
-    const u32 member = word(rt, source + 4u);
-    put(rt, self + 0x10u, member);
-    if (member != 0u) retain_block(rt, ctx, member);
-    put(rt, self + 0xCu, 0x08CDA8E8u);
-    put(rt, self + 0x14u, 0x08CDA908u);
-    put(rt, self + 0x18u, 0u);
-    put(rt, self + 0x1Cu, 0x08CDA908u);
-    put(rt, self + 0x20u, 0u);
-    give(ctx, 0x08CDA8E8u);
-}
-
-// Same initialisation as 0x08B39424 for the object at a0: vtables 0x08CDA928 then 0x08CDA8E8, table 0x08CDA908, zero
-// fields; +0x10 takes the word at a1+4 (retained when non-null). Returns 0x08CDA8E8.
-void func_08B39484(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    put(rt, self, 0x08CDA928u);
-    put(rt, self + 4u, 0u);
-    put16(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0x08CDA8F8u);
-    const u32 member = word(rt, source + 4u);
-    put(rt, self + 0x10u, member);
-    if (member != 0u) retain_block(rt, ctx, member);
-    put(rt, self + 0xCu, 0x08CDA8E8u);
-    put(rt, self + 0x14u, 0x08CDA908u);
-    put(rt, self + 0x18u, 0u);
-    put(rt, self + 0x1Cu, 0x08CDA908u);
-    put(rt, self + 0x20u, 0u);
-    give(ctx, 0x08CDA8E8u);
-}
-
 // Copies the argument registers a1-t3 into a block on the frame (sp+0x24), stores the block address at sp, and forwards
 // to 0x08B3A6AC(a0, block).
 void func_08B3A3D0(Runtime &rt, AllegrexContext &ctx) {
@@ -248,9 +173,6 @@ void func_08B3F75C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B388D4u, gt::game::st_08B388D4::func_08B388D4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B38B40u, gt::game::st_08B388D4::func_08B38B40, gt::ReturnKind::Word);
-GT_DECOMP(0x08B39424u, gt::game::st_08B388D4::func_08B39424, gt::ReturnKind::Word);
-GT_DECOMP(0x08B39484u, gt::game::st_08B388D4::func_08B39484, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3A3D0u, gt::game::st_08B388D4::func_08B3A3D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3A410u, gt::game::st_08B388D4::func_08B3A410, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3E06Cu, gt::game::st_08B388D4::func_08B3E06C, gt::ReturnKind::Word);

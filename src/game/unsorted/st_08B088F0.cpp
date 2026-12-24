@@ -76,32 +76,6 @@ void func_08B088F0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, last0);
 }
 
-// Copies structure a1 into a0: scalar fields, the part at +0x10 via 0x08B09298, the word +0x40, 0xA0 bytes from +0x44,
-// 0xC0 bytes from +0xE4 and the word +0x1A8; returns that last word.
-void func_08B08B60(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    put8(rt, destination + 8u, u8_at(rt, source + 8u));
-    put(rt, destination, word(rt, source));
-    put(rt, destination + 4u, word(rt, source + 4u));
-    put8(rt, destination + 9u, u8_at(rt, source + 9u));
-    put8(rt, destination + 0xAu, u8_at(rt, source + 0xAu));
-    put(rt, destination + 0xCu, word(rt, source + 0xCu));
-    put8(rt, destination + 0x38u, static_cast<u32>(s8_at(rt, source + 0x38u)));
-    put8(rt, destination + 0x39u, static_cast<u32>(s8_at(rt, source + 0x39u)));
-    put8(rt, destination + 0x3Au, static_cast<u32>(s8_at(rt, source + 0x3Au)));
-    put16(rt, destination + 0x1A4u, u16_at(rt, source + 0x1A4u));
-    put16(rt, destination + 0x3Cu, static_cast<u32>(s16_at(rt, source + 0x3Cu)));
-    call(rt, ctx, 0x08B09298u, {destination + 0x10u, source + 0x10u});
-    put(rt, destination + 0x40u, word(rt, source + 0x40u));
-    copy_chunks_626(rt, destination + 0x44u, source + 0x44u, 0xA0u);
-    copy_chunks_626(rt, destination + 0xE4u, source + 0xE4u, 0xC0u);
-    const u32 last = word(rt, source + 0x1A8u);
-    put(rt, destination + 0x1A8u, last);
-    give(ctx, last);
-}
-
 // Allocates a 0x1AC-byte block with 0x08B62344, initialises block+0x10 with 0x08B09F98, stores it at *this and tail-calls 0x08B08AE0(this).
 void func_08B09220(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -248,7 +222,6 @@ void func_08B0B154(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B088F0u, gt::game::st_08B088F0::func_08B088F0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B08B60u, gt::game::st_08B088F0::func_08B08B60, gt::ReturnKind::Word);
 GT_DECOMP(0x08B09220u, gt::game::st_08B088F0::func_08B09220, gt::ReturnKind::Word);
 GT_DECOMP(0x08B09298u, gt::game::st_08B088F0::func_08B09298, gt::ReturnKind::Word);
 GT_DECOMP(0x08B093D4u, gt::game::st_08B088F0::func_08B093D4, gt::ReturnKind::Word);

@@ -8,20 +8,6 @@ namespace st_08893DD0 {
 
 using namespace gt::game::structured;
 
-// Copies the record at *holder (a 32-byte header holding the row count at +4 and the rows at +8) to out, and returns the
-// address after the copied rows. holder is the holder object, out the destination buffer.
-void func_08893DD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 container = word(rt, holder);
-    const u32 rows = out + 4u;
-    put(rt, out, word(rt, container + 4u));
-    call(rt, ctx, 0x08B79A88u, {rows, word(rt, container + 8u), word(rt, container + 4u) * 32u});
-    const u32 row_count = word(rt, word(rt, holder) + 4u);
-    give(ctx, rows + row_count * 32u);
-}
-
 // Copies the 0x24 bytes at src to the block word(object) points at (unaligned if either is), then returns src plus
 // 0x08894020(word(dst+0x18), word(dst+0x1C), src+0x20, dst+0x20). object holds the destination block pointer.
 void func_08894264(Runtime &rt, AllegrexContext &ctx) {
@@ -251,23 +237,6 @@ void func_08896CD8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// Calls 0x08896D94(object+8), copies the 0xB8 bytes at a1 into the block word(object) points at (0x8C bytes, then the
-// remaining chunks) and returns a1 + 0xC0.
-void func_088972BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08896D94u, {object + 8u});
-    const u32 dst = word(rt, object);
-    for (u32 offset = 0u; offset < 0x8Cu; offset += 4u) put(rt, dst + offset, unaligned_word(rt, source + offset));
-    for (u32 offset = 0x8Cu; offset < 0x9Cu; offset += 4u) put(rt, dst + offset, unaligned_word(rt, source + offset));
-    put(rt, dst + 0x9Cu, unaligned_word(rt, source + 0x9Cu));
-    for (u32 offset = 0xA0u; offset < 0xB0u; offset += 4u) put(rt, dst + offset, unaligned_word(rt, source + offset));
-    put(rt, dst + 0xB0u, unaligned_word(rt, source + 0xB0u));
-    put(rt, dst + 0xB4u, unaligned_word(rt, source + 0xB4u));
-    give(ctx, source + 0xC0u);
-}
-
 // Returns 0 unless self+0x40 (object) and self+0x34 are set; else tail-calls object's virtual +0x34 with (object,
 // 0x0894D934(self+0x34), 0x0894CF58(self+0x34, a1)) and f12 passed on.
 void func_0889868C(Runtime &rt, AllegrexContext &ctx) {
@@ -295,7 +264,6 @@ void func_0889868C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08893DD0
 } // namespace gt::game
 
-GT_DECOMP(0x08893DD0u, gt::game::st_08893DD0::func_08893DD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08894264u, gt::game::st_08893DD0::func_08894264, gt::ReturnKind::Word);
 GT_DECOMP(0x08894E24u, gt::game::st_08893DD0::func_08894E24, gt::ReturnKind::Word);
 GT_DECOMP(0x088950E0u, gt::game::st_08893DD0::func_088950E0, gt::ReturnKind::Word);
@@ -304,5 +272,4 @@ GT_DECOMP(0x088963F0u, gt::game::st_08893DD0::func_088963F0, gt::ReturnKind::Wor
 GT_DECOMP(0x08896454u, gt::game::st_08893DD0::func_08896454, gt::ReturnKind::Void);
 GT_DECOMP(0x08896970u, gt::game::st_08893DD0::func_08896970, gt::ReturnKind::Word);
 GT_DECOMP(0x08896CD8u, gt::game::st_08893DD0::func_08896CD8, gt::ReturnKind::Word);
-GT_DECOMP(0x088972BCu, gt::game::st_08893DD0::func_088972BC, gt::ReturnKind::Word);
 GT_DECOMP(0x0889868Cu, gt::game::st_08893DD0::func_0889868C, gt::ReturnKind::Word);

@@ -42,76 +42,6 @@ void func_08C1C0A4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, node);
 }
 
-// Inserts a copy of the 0xC-byte value at position in the vector {begin, end, capacity end}, doubling the storage when full.
-void func_08C1FC90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    u32 end = word(rt, vector + 4u);
-    if (end != word(rt, vector + 8u)) {
-        if (end != 0u) {
-            const u32 third = word(rt, end - 4u);
-            const u32 second = word(rt, end - 8u);
-            const u32 first = word(rt, end - 0xCu);
-            put(rt, end + 8u, third);
-            put(rt, end, first);
-            put(rt, end + 4u, second);
-            end = word(rt, vector + 4u);
-        }
-        const u32 last = end - 0xCu;
-        const s32 moves = signed_of(last - position) / 12;
-        put(rt, vector + 4u, end + 0xCu);
-        const u32 third = word(rt, value + 8u);
-        const u32 first = word(rt, value);
-        const u32 second = word(rt, value + 4u);
-        u32 destination = last;
-        for (s32 i = 0; i < moves; ++i) {
-            const u32 source = destination - 0xCu;
-            const u32 moved_first = word(rt, source);
-            const u32 moved_second = word(rt, source + 4u);
-            const u32 moved_third = word(rt, source + 8u);
-            put(rt, destination, moved_first);
-            put(rt, destination + 4u, moved_second);
-            put(rt, destination + 8u, moved_third);
-            destination = source;
-        }
-        put(rt, position + 4u, second);
-        put(rt, position, first);
-        put(rt, position + 8u, third);
-        give(ctx, first);
-        return;
-    }
-
-    u32 size = static_cast<u32>(signed_of(end - word(rt, vector)) / 12);
-    give(ctx, size);
-    if (size == 0x15555555u) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08CB026Cu});
-        size = given(ctx);
-    }
-    const u32 capacity = size == 0u ? 1u : size * 2u;
-    const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 12u;
-    const u32 storage = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    const u32 slot = call(rt, ctx, 0x08C1FC50u, {word(rt, vector), position, storage, frame.at(2u)});
-    if (slot != 0u) {
-        const u32 third = word(rt, value + 8u);
-        const u32 first = word(rt, value);
-        const u32 second = word(rt, value + 4u);
-        put(rt, slot + 8u, third);
-        put(rt, slot, first);
-        put(rt, slot + 4u, second);
-    }
-    const u32 new_end = call(rt, ctx, 0x08C1FC50u, {position, word(rt, vector + 4u), slot + 0xCu, frame.at(1u)});
-    call(rt, ctx, 0x08C1FC40u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
-    const u32 begin = word(rt, vector);
-    const s32 words = signed_of(word(rt, vector + 8u) - begin) >> 2;
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(words) * 4u, 4u});
-    put(rt, vector + 8u, storage + bytes);
-    put(rt, vector + 4u, new_end);
-    put(rt, vector, storage);
-    give(ctx, storage + bytes);
-}
-
 // Inserts a new node with the text of `holder` next to `node` in the list of `owner` and returns it. `left` is forced by
 // `force`, by the end node, or by the text comparing lower. Arguments: owner, force, node, holder.
 void func_08C2FC7C(Runtime &rt, AllegrexContext &ctx) {
@@ -216,7 +146,6 @@ void func_08C34990(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C1C0A4u, gt::game::st_08C111CC::func_08C1C0A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C1FC90u, gt::game::st_08C111CC::func_08C1FC90, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2FC7Cu, gt::game::st_08C111CC::func_08C2FC7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C339E8u, gt::game::st_08C111CC::func_08C339E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C34990u, gt::game::st_08C111CC::func_08C34990, gt::ReturnKind::Word);

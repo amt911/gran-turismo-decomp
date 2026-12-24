@@ -224,6 +224,25 @@ void func_08BDE2F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = count;
 }
 
+void func_08BDE5B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x50u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
+    const u32 count = ctx.gpr[5];
+    put(rt, frame.at(0x10u), count);
+    if (count == 0u) return;
+    u32 record = ctx.gpr[4];
+    const u32 source = ctx.gpr[6];
+    ctx.gpr[20] = source;
+    u32 step = 0u;
+    do {
+        step += 1u;
+        ctx.gpr[30] = step;
+        if (record != 0u) fill_record(rt, ctx, frame, record, source);
+        record += 0x1Cu;
+    } while (word(rt, frame.at(0x10u)) != step);
+    ctx.gpr[2] = count;
+}
+
 // 0x08BDE18C (a0 = the source records, a1 = their end, a2 = the destination records; v0 = the destination after the walk): walks the
 // source from a0 to a1 in steps of 0x1C and fills the destination record of each step (fill_record; null destinations skipped). Equal
 // bounds return a2 at once.
@@ -369,6 +388,7 @@ HOT317(0x0883E3E0u, func_0883E3E0, Word);
 // HOT317(0x08BDE44Cu, func_08BDE44C, Word);  // no comparable synthetic case yet
 // HOT317(0x08BDEAD8u, func_08BDEAD8, Word);  // no comparable synthetic case yet
 HOT317(0x08BDE2F0u, func_08BDE2F0, Word);
+HOT317(0x08BDE5B0u, func_08BDE5B0, Word);
 HOT317(0x08C295D0u, func_08C295D0, Word);
 // HOT317(0x08860FF8u, func_08860FF8, Word);  // no comparable synthetic case yet
 // HOT317(0x08A50400u, func_08A50400, Word);  // no comparable synthetic case yet

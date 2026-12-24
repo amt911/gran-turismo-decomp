@@ -586,6 +586,28 @@ void func_08AE1A50(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AD8D54u, {found + 0x3Cu, 4u, slot + found});
 }
 
+// In state 3: resets eight entries, frees the handle and moves to state 1.
+void func_08B826A0(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    if (word(rt, 0x08D72E4Cu) != 3u) {
+        ctx.gpr[2] = 0x80440004u;
+        return;
+    }
+    ctx.gpr[5] = 3u;
+    for (s32 index = 0; index < 8; ++index) call(rt, ctx, 0x08B82DD4u, {static_cast<u32>(index)});
+    const u32 handle = word(rt, 0x08D740E8u);
+    put(rt, 0x08D72E50u, 1u);
+    call(rt, ctx, 0x08C7A9A0u, {handle, 1u});
+    call(rt, ctx, 0x08C7A9D8u, {word(rt, 0x08D740D4u), 0u});
+    call(rt, ctx, 0x08C7AAA0u, {word(rt, 0x08D740D4u)});
+    const u32 last = word(rt, 0x08D740E8u);
+    put(rt, 0x08D72E50u, 0u);
+    put(rt, 0x08D72E4Cu, 1u);
+    call(rt, ctx, 0x08C7A9C8u, {last});
+    put(rt, 0x08D740E8u, 0xFFFFFFFFu);
+    ctx.gpr[2] = 0u;
+}
+
 // Fills a nine-byte preset for mode 1 or 2, clears it otherwise; true when the mode is not 0.
 void func_0895EA94(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[4];
@@ -888,6 +910,7 @@ SHAPE42(0x08B4DDD4u, func_08B4DDD4, Void);
 SHAPE42(0x08B4DF34u, func_08B4DF34, Float);
 SHAPE42(0x08AE0180u, func_08AE0180, Word);
 SHAPE42(0x08AE1FC4u, func_08AE1FC4, Word);
+SHAPE42(0x08B826A0u, func_08B826A0, Word);
 SHAPE42(0x0895EA94u, func_0895EA94, Word);
 SHAPE42(0x08A89C9Cu, func_08A89C9C, Void);
 SHAPE42(0x08A6BA54u, func_08A6BA54, Word);

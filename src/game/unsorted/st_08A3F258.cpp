@@ -8,18 +8,6 @@ namespace st_08A3F258 {
 
 using namespace gt::game::structured;
 
-// With a positive count (a1), takes the object from the holder a2 (0x08A5BB7C checks it for null with 0x08CADA48), asks its
-// virtual +0x3C and tail-calls 0x08B21404 with the answer. Otherwise nothing happens and v0 is unchanged.
-void func_08A3F258(Runtime &rt, AllegrexContext &ctx) {
-    if (signed_of(argument(ctx, 1)) > 0) {
-        const u32 holder = argument(ctx, 2);
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CADA48u});
-        const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-        tail_call(ctx, 0x08B21404u, {result});
-    }
-}
-
 // Cast to the class 0x08A3F1AC: resets the holder `out` (a0) to the shared empty holder (0x08CF6ED8) and tail-calls the cast
 // with the source holder `source` (a1).
 void func_08A3F684(Runtime &rt, AllegrexContext &ctx) {
@@ -183,22 +171,9 @@ void func_08A4455C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// With a positive count (a1), takes the object in the holder a2 (0x08A5BB7C checks it with 0x08CAED38), asks its virtual
-// +0x3C and tail-calls 0x08B49858(0x08D69524, answer). Otherwise v0 is unchanged.
-void func_08A4A2EC(Runtime &rt, AllegrexContext &ctx) {
-    if (signed_of(argument(ctx, 1)) > 0) {
-        const u32 holder = argument(ctx, 2);
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAED38u});
-        const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-        tail_call(ctx, 0x08B49858u, {0x08D69524u, result});
-    }
-}
-
 } // namespace st_08A3F258
 } // namespace gt::game
 
-GT_DECOMP(0x08A3F258u, gt::game::st_08A3F258::func_08A3F258, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3F684u, gt::game::st_08A3F258::func_08A3F684, gt::ReturnKind::Void);
 GT_DECOMP(0x08A3F76Cu, gt::game::st_08A3F258::func_08A3F76C, gt::ReturnKind::Void);
 GT_DECOMP(0x08A40FB0u, gt::game::st_08A3F258::func_08A40FB0, gt::ReturnKind::Word);
@@ -207,4 +182,3 @@ GT_DECOMP(0x08A41348u, gt::game::st_08A3F258::func_08A41348, gt::ReturnKind::Wor
 GT_DECOMP(0x08A43180u, gt::game::st_08A3F258::func_08A43180, gt::ReturnKind::Word);
 GT_DECOMP(0x08A43F60u, gt::game::st_08A3F258::func_08A43F60, gt::ReturnKind::Void);
 GT_DECOMP(0x08A4455Cu, gt::game::st_08A3F258::func_08A4455C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4A2ECu, gt::game::st_08A3F258::func_08A4A2EC, gt::ReturnKind::Word);

@@ -78,53 +78,6 @@ void func_08B01D1C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, element);
 }
 
-// a0 = pointer to an object o: resets each of o's four tables that is full (its count word equals the number of
-// elements between begin and end: 240-byte elements at [o+0, o+4) against o+0x10, 8-byte at [o+0x44, o+0x48) against
-// o+0x54, 84-byte at [o+0x60, o+0x64) against o+0x70 and 6-byte at [o+0x7C, o+0x80) against o+0x8C), writing 0xFFFF in
-// the halfwords at group + 2 and group + 0 and 0 in the count at group + 4 (groups at o+0xC, o+0x50, o+0x6C, o+0x88),
-// then runs the table's callee: 0x08C49A28, 0x08C49B00, 0x08C49C28, and 0x08C49D08 as a tail call for the last.
-void func_08B03A48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pointer = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = word(rt, pointer);
-        const s32 first_begin = signed_of(word(rt, object) - word(rt, object + 4u));
-        const u32 first_count = static_cast<u32>(first_begin >> 4) * 0xEEEEEEEFu;
-        if (word(rt, object + 0x10u) == first_count) {
-            put16(rt, object + 0xEu, 0xFFFFu);
-            put(rt, object + 0x10u, 0u);
-            put16(rt, object + 0xCu, 0xFFFFu);
-            call(rt, ctx, 0x08C49A28u, {object, word(rt, object), word(rt, object + 4u)});
-        }
-        const s32 second_begin = signed_of(word(rt, object + 0x44u) - word(rt, object + 0x48u));
-        if (word(rt, object + 0x54u) == static_cast<u32>(second_begin >> 3)) {
-            put16(rt, object + 0x52u, 0xFFFFu);
-            put(rt, object + 0x54u, 0u);
-            put16(rt, object + 0x50u, 0xFFFFu);
-            call(rt, ctx, 0x08C49B00u, {object + 0x44u, word(rt, object + 0x44u), word(rt, object + 0x48u)});
-        }
-        const s32 third_begin = signed_of(word(rt, object + 0x60u) - word(rt, object + 0x64u));
-        const u32 third_count = static_cast<u32>(third_begin >> 2) * 0x3CF3CF3Du;
-        if (word(rt, object + 0x70u) == third_count) {
-            put16(rt, object + 0x6Eu, 0xFFFFu);
-            put(rt, object + 0x70u, 0u);
-            put16(rt, object + 0x6Cu, 0xFFFFu);
-            call(rt, ctx, 0x08C49C28u, {object + 0x60u, word(rt, object + 0x60u), word(rt, object + 0x64u)});
-        }
-        const s32 fourth_begin = signed_of(word(rt, object + 0x7Cu) - word(rt, object + 0x80u));
-        const u32 fourth_count = static_cast<u32>(fourth_begin >> 1) * 0xAAAAAAABu;
-        if (word(rt, object + 0x8Cu) == fourth_count) {
-            put16(rt, object + 0x8Au, 0xFFFFu);
-            put(rt, object + 0x8Cu, 0u);
-            put16(rt, object + 0x88u, 0xFFFFu);
-            give(ctx, fourth_count);  // v0 still holds the count multiplier 0xAAAAAAAB
-            tail_call(ctx, 0x08C49D08u, {object + 0x7Cu, word(rt, object + 0x7Cu), word(rt, object + 0x80u)});
-            return;
-        }
-        give(ctx, 0xAAAAAAABu);  // the failed fourth test leaves the multiplier in v0
-    }
-}
-
 // (self): tail-calls the virtual method at slot +0x20 of `self` with self; v0 keeps self's table for the jump.
 void func_08B40148(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -137,5 +90,4 @@ void func_08B40148(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B01D1Cu, gt::game::st_08B01D1C::func_08B01D1C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B03A48u, gt::game::st_08B01D1C::func_08B03A48, gt::ReturnKind::Word);
 GT_DECOMP(0x08B40148u, gt::game::st_08B01D1C::func_08B40148, gt::ReturnKind::Word);

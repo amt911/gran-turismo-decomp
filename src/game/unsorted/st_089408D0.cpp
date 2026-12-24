@@ -8,65 +8,6 @@ namespace st_089408D0 {
 
 using namespace gt::game::structured;
 
-// Runs the record pipeline on the owner (argument 0) with the record (argument 1), the block bytes (arguments 2-5), the
-// reset kind (argument 6) and a flag byte (argument 7). Returns the answer of 0x089426C4.
-void func_089408D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 arg2 = argument(ctx, 2);
-    const u32 arg3 = argument(ctx, 3);
-    const u32 arg4 = argument(ctx, 4);
-    const u32 arg5 = argument(ctx, 5);
-    const u32 arg6 = argument(ctx, 6);
-    const u32 flag = argument(ctx, 7) & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    const u32 owner_c = word(rt, owner + 0xCu);
-    const u32 block = word(rt, owner + 8u);
-    const u32 object = word(rt, owner);
-    put(rt, frame.at(0x10u), flag);
-    put(rt, frame.at(0xCu), owner_c);
-    if (arg6 != 0u) {
-        call(rt, ctx, 0x08945E80u, {owner, arg6, arg2, arg3, arg4, arg5, arg6, flag});
-        give(ctx, 0x7Fu);
-    } else {
-        const u32 answer = call(rt, ctx, 0x08945ECCu, {owner, arg6, arg2, arg3, arg4, arg5, arg6, flag});
-        call(rt, ctx, 0x089582F8u, {answer});
-        give(ctx, 0x7Fu);
-    }
-    put8(rt, block + 1u, given(ctx));
-    call(rt, ctx, 0x0894052Cu, {owner, arg5});
-    put8(rt, block, arg4);
-    put8(rt, block + 2u, arg3);
-    put8(rt, block + 3u, arg2);
-    put8(rt, block + 0xEu, 0u);
-    call(rt, ctx, 0x08944484u, {owner});
-    call(rt, ctx, 0x08940328u, {owner, arg5, record});
-    const u32 index = u8_at(rt, record + 0x1FFu);
-    const u32 saved_byte = u8_at(rt, record + 0x1F5u);
-    const u32 entry_b = index * 192u + record;
-    const u32 entry_c = (index + 3u) * 192u + record;
-    const u32 saved_b = u8_at(rt, entry_b + 0x279u);
-    const u32 saved_c = u8_at(rt, entry_c + 0x279u);
-    put(rt, frame.at(0x8u), saved_byte);
-    put(rt, frame.at(0x0u), saved_b);
-    put(rt, frame.at(0x4u), saved_c);
-    if (call(rt, ctx, 0x0894D050u, {object, (index + 3u) * 192u, index * 64u}) == 2u) {
-        put8(rt, record + 0x1F5u, index);
-        put8(rt, entry_b + 0x279u, u8_at(rt, entry_b + 0x283u));
-        put8(rt, entry_c + 0x279u, u8_at(rt, entry_c + 0x283u));
-    }
-    const u32 result = call(rt, ctx, 0x089426C4u,
-                            {owner_c, record, static_cast<u32>(s8_at(rt, block + 3u)), 0u, flag, object + 0xE0u, arg6});
-    call(rt, ctx, 0x08940290u, {owner, arg5});
-    if (call(rt, ctx, 0x0894D050u, {object}) == 2u) {
-        put8(rt, record + 0x1F5u, saved_byte);
-        put8(rt, entry_b + 0x279u, saved_b);
-        put8(rt, entry_c + 0x279u, saved_c);
-    }
-    call(rt, ctx, 0x08940218u, {owner, arg5, 1u});
-    give(ctx, result);
-}
-
 // Fills the section output (a0) from the packed record (a1), the percentage byte (a2), the mode (a3) and the config object
 // (arg4); f12 is a scale. Writes the height, two vector pairs and the scalar parameters, and returns byte +2 of the record.
 void func_089419D8(Runtime &rt, AllegrexContext &ctx) {
@@ -158,5 +99,4 @@ void func_089419D8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089408D0
 } // namespace gt::game
 
-GT_DECOMP(0x089408D0u, gt::game::st_089408D0::func_089408D0, gt::ReturnKind::Word);
 GT_DECOMP(0x089419D8u, gt::game::st_089408D0::func_089419D8, gt::ReturnKind::Word);

@@ -151,17 +151,6 @@ void func_08B0F840(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, record);
 }
 
-// (record, a1, a2, a3 = mode byte): calls 0x08B0F840 with a zero 2-word value, `a3 & 0xFF` as t0 and no ranges (a3 = the frame
-// pointer, which holds two zero words there).
-void func_08B0F8F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 3) & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{31u, 0x10u}});
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    call(rt, ctx, 0x08B0F840u, {argument(ctx, 0), argument(ctx, 1), frame.at(0u), frame.at(0u), mode});
-}
-
 } // namespace st_08B0DE3C
 } // namespace gt::game
 
@@ -172,4 +161,3 @@ GT_DECOMP(0x08B0E920u, gt::game::st_08B0DE3C::func_08B0E920, gt::ReturnKind::Wor
 GT_DECOMP(0x08B0EE34u, gt::game::st_08B0DE3C::func_08B0EE34, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0F608u, gt::game::st_08B0DE3C::func_08B0F608, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0F840u, gt::game::st_08B0DE3C::func_08B0F840, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0F8F0u, gt::game::st_08B0DE3C::func_08B0F8F0, gt::ReturnKind::Word);

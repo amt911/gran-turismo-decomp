@@ -205,109 +205,6 @@ void func_089E0188(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089E00E4u, {object, stored_column + 1u, argument(ctx, 2), object, row});
 }
 
-// Draws the object's textured quad: (object, sprite, texture, quad_argument, blend_argument; float x, float y). When the
-// texture differs from the object's measured one at +0x210, the quad is rescaled and recentred to match.
-void func_089E0768(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 sprite = argument(ctx, 1);
-    const u32 texture = argument(ctx, 2);
-    const u32 quad_argument = argument(ctx, 3);
-    const u32 blend_argument = argument(ctx, 4);
-    const float x = float_argument(ctx, 0);
-    const float y = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x80u);
-
-    // The four texture corners, in texels of this texture, as an array on the stack.
-    const float width = float_at(rt, texture + 0x18u);
-    const float height = float_at(rt, texture + 0x1Cu);
-    for (u32 corner = 0u; corner < 4u; ++corner) {
-        const float u = float_at(rt, object + 0x1E8u + corner * 8u);
-        const float v = float_at(rt, object + 0x1ECu + corner * 8u);
-        put_float(rt, frame.at(corner * 8u), psp_mul(width, u));
-        put_float(rt, frame.at(corner * 8u + 4u), psp_mul(height, v));
-    }
-
-    const float saved_state = call_float(rt, ctx, 0x089A8BF4u, {sprite});
-    u32 measured = word(rt, object + 0x210u);
-    float shift_x = 0.0f, shift_y = 0.0f;
-    float scale_x = 1.0f, scale_y = 1.0f;
-    give(ctx, measured);
-    if (measured != 0u && measured != texture) {
-        call(rt, ctx, 0x089A8C0Cu, {sprite}, {psp_mul(saved_state, saved_state)});
-        measured = word(rt, object + 0x210u);
-        const s32 texture_width = s16_at(rt, texture + 0x12u);
-        u32 previous = measured;
-        if (measured == 0u) {
-            call(rt, ctx, guest::null_object_check, {0x08CA779Cu});
-            measured = word(rt, object + 0x210u);
-        }
-        const s32 width_difference = texture_width - s16_at(rt, previous + 0x12u);
-        const s32 texture_height = s16_at(rt, texture + 0x14u);
-        shift_x = static_cast<float>(width_difference) * 0.5f;
-        previous = measured;
-        if (measured == 0u) {
-            call(rt, ctx, guest::null_object_check, {0x08CA779Cu});
-            measured = word(rt, object + 0x210u);
-        }
-        const s32 height_difference = texture_height - s16_at(rt, previous + 0x14u);
-        const float new_width = static_cast<float>(s16_at(rt, texture + 0x12u));
-        shift_y = static_cast<float>(height_difference) * 0.5f;
-        previous = measured;
-        if (measured == 0u) {
-            call(rt, ctx, guest::null_object_check, {0x08CA779Cu});
-            measured = word(rt, object + 0x210u);
-        }
-        const s32 old_width = s16_at(rt, previous + 0x12u);
-        const float new_height = static_cast<float>(s16_at(rt, texture + 0x14u));
-        scale_x = new_width / static_cast<float>(old_width);
-        // This last check does not read the object again.
-        if (measured == 0u) call(rt, ctx, guest::null_object_check, {0x08CA779Cu});
-        scale_y = new_height / static_cast<float>(s16_at(rt, measured + 0x14u));
-    }
-
-    float size_x = call_float(rt, ctx, 0x089A8B68u, {sprite});
-    float size_y = call_float(rt, ctx, 0x089A8B80u, {sprite});
-    const float epsilon = float_of(0x34000000u);
-    const float move_x = x - shift_x;
-    const float move_y = y - shift_y;
-    bool moved = false;
-    if (epsilon <= std::fabs(move_x) || epsilon <= std::fabs(move_y)) {
-        const u32 transform = call(rt, ctx, 0x089A8B20u, {sprite});
-        size_x = psp_mul(size_x, scale_x);
-        size_y = psp_mul(size_y, scale_y);
-        call(rt, ctx, 0x089C3DA8u, {transform}, {move_x, move_y});
-        moved = true;
-    }
-
-    call_virtual(rt, ctx, sprite, 0x110u, {sprite, blend_argument});
-    put8(rt, sprite + 0x118u, 1u);
-    put8(rt, sprite + 0x150u, bit_field(word(rt, object + 0x1B0u), 7u, 1u));
-    put8(rt, sprite + 0x151u, bit_field(word(rt, object + 0x1B0u), 8u, 1u));
-    put8(rt, sprite + 0x152u, bit_field(word(rt, object + 0x1B0u), 9u, 1u));
-    call(rt, ctx, 0x089641C4u, {sprite + 0x160u, object + 0x1C0u});
-    put_float(rt, sprite + 0x170u, float_at(rt, object + 0x1E0u));
-    const float field_1E4 = float_at(rt, object + 0x1E4u);
-    put(rt, sprite + 0x11Cu, texture);
-    put_float(rt, sprite + 0x174u, field_1E4);
-
-    if ((word(rt, object + 0x1A0u) & 0x20u) != 0u) {
-        const u32 first = call(rt, ctx, 0x08A06FA8u, {object}, {size_x});
-        const u32 second = call(rt, ctx, 0x08A06FB0u, {object});
-        const u32 third = call(rt, ctx, 0x08A06FB8u, {object});
-        call(rt, ctx, 0x089ACCA0u, {sprite, first, second, third, frame.at(0u)}, {size_x, size_y});
-    } else {
-        call(rt, ctx, 0x089A9654u, {sprite, frame.at(0u), quad_argument},
-             {size_x, size_y, float_at(rt, object + 0x11Cu)});
-    }
-    call(rt, ctx, 0x089A8C24u, {sprite});
-    call_virtual(rt, ctx, sprite, 0x114u, {sprite});
-    if (moved) {
-        const u32 transform = call(rt, ctx, 0x089A8B20u, {sprite}, {saved_state});
-        call(rt, ctx, 0x089C3DA8u, {transform}, {shift_x - x, shift_y - y});
-    }
-    call(rt, ctx, 0x089A8C0Cu, {sprite}, {saved_state});
-}
-
 // Destructor: restores the vtables, destroys the six holders from +0x220 down to +0x20C, releases the strings at +0x1AC,
 // +0x1A8 and +0x1A4, then runs the base destructor 0x08A08B2C.
 void func_089E2548(Runtime &rt, AllegrexContext &ctx) {
@@ -356,7 +253,6 @@ GT_DECOMP(0x089DA4E0u, gt::game::st_089D842C::func_089DA4E0, gt::ReturnKind::Flo
 GT_DECOMP(0x089DA994u, gt::game::st_089D842C::func_089DA994, gt::ReturnKind::Word);
 GT_DECOMP(0x089DE7D4u, gt::game::st_089D842C::func_089DE7D4, gt::ReturnKind::Word);
 GT_DECOMP(0x089E0188u, gt::game::st_089D842C::func_089E0188, gt::ReturnKind::Word);
-GT_DECOMP(0x089E0768u, gt::game::st_089D842C::func_089E0768, gt::ReturnKind::Word);
 GT_DECOMP(0x089E2548u, gt::game::st_089D842C::func_089E2548, gt::ReturnKind::Word);
 GT_DECOMP(0x089E4B34u, gt::game::st_089D842C::func_089E4B34, gt::ReturnKind::Word);
 GT_DECOMP(0x089E4E3Cu, gt::game::st_089D842C::func_089E4E3C, gt::ReturnKind::Float);

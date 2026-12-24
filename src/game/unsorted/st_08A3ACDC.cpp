@@ -34,57 +34,6 @@ void func_08A3B8B8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A3B5CCu, {word(rt, 0x08CF67A0u)});
 }
 
-// Builds a value object from a1 (holder) and reports it for a script (a2 = argc, a3 = argv): optional float from argv[2]
-// (argc 3), byte from argv[1] (argc 2 or 3), and the text from argv[0] stored with 0x08A3A520; releases both.
-void func_08A3C930(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self_ref = argument(ctx, 1);
-    const u32 argc = argument(ctx, 2);
-    const u32 argv = argument(ctx, 3);
-    const u32 cast_out = frame.at(0xCu);
-    const u32 text_out = frame.at(0x4u);
-    const u32 text_copy = frame.at(0x8u);
-    put(rt, text_copy, 0x08D74FDCu);
-    call(rt, ctx, 0x08A3A9D0u, {cast_out, self_ref});
-    u32 object = word(rt, cast_out);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD544u});
-    u32 flag = call(rt, ctx, 0x08A3A318u, {object});
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD544u});
-    float value = call_float(rt, ctx, 0x08A3A320u, {object});
-    u32 text = 0u;
-    if (argc == 3u) {
-        const u32 arg2 = word(rt, argv + 8u);
-        if (arg2 == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD518u});
-        value = call_float(rt, ctx, word(rt, word(rt, arg2) + 0x54u), {arg2});
-    }
-    if (argc == 2u || argc == 3u) {
-        const u32 arg1 = word(rt, argv + 4u);
-        if (arg1 == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD518u});
-        flag = call(rt, ctx, word(rt, word(rt, arg1) + 0x30u), {arg1}) & 0xFFu;
-    }
-    if (argc == 1u || argc == 2u || argc == 3u) {
-        text = word(rt, argv);
-        if (text == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD518u});
-        const u32 method = word(rt, word(rt, text) + 0xCu);
-        call(rt, ctx, method, {text_out, text});
-        call(rt, ctx, 0x08B855E0u, {text_copy, text_out});
-        const u32 header = word(rt, text_out);
-        const u32 block = header - 0xCu;
-        if (block != 0x08D74FD0u && signed_of(call(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {block, frame.at(0x1u)});
-        }
-        const u32 target = word(rt, cast_out);
-        if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD544u});
-        call(rt, ctx, 0x08A3A520u, {target, word(rt, text_copy), flag}, {value});
-    }
-    call(rt, ctx, guest::holder_destroy, {cast_out});
-    const u32 header = word(rt, text_copy);
-    const u32 block = header - 0xCu;
-    if (block != 0x08D74FD0u && signed_of(call(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {block, frame.at(0x0u)});
-    }
-}
-
 // Tail call to 0x08A3CBE4(1, 0xFFFF).
 void func_08A3CC34(Runtime &rt, AllegrexContext &ctx) {
     (void)rt;
@@ -160,7 +109,6 @@ void func_08A40640(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A3ACDCu, gt::game::st_08A3ACDC::func_08A3ACDC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3B8B8u, gt::game::st_08A3ACDC::func_08A3B8B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A3C930u, gt::game::st_08A3ACDC::func_08A3C930, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3CC34u, gt::game::st_08A3ACDC::func_08A3CC34, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3D388u, gt::game::st_08A3ACDC::func_08A3D388, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3D7D8u, gt::game::st_08A3ACDC::func_08A3D7D8, gt::ReturnKind::Word);

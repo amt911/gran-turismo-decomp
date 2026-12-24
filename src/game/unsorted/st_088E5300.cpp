@@ -141,41 +141,6 @@ void func_088E7790(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0xCu, argument(ctx, 4));
 }
 
-// When word(self + 0x10) equals a1: sets +0x14 = 0xB4, calls 0x08917E80(owner->+0x5C8, 0xB, 2, 0) and
-// 0x088DA788(owner, word(self + 0x10)), records a delta in a table and tail-calls the virtual +0x78 of
-// word(self + 8) with (a1 = a2, a2 = delta, a3 = 0). Else returns word(self + 0x10).
-void func_088E77D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 wanted = argument(ctx, 1);
-    const u32 index = argument(ctx, 2);
-    u32 next;
-    u32 difference;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (word(rt, self + 0x10u) != wanted) {
-            give(ctx, word(rt, self + 0x10u));
-            return;
-        }
-        put(rt, self + 0x14u, 0xB4u);
-        const u32 owner = word(rt, self);
-        call(rt, ctx, 0x08917E80u, {word(rt, owner + 0x5C8u), 0xBu, 2u, 0u});
-        const u32 found = call(rt, ctx, 0x088DA788u, {owner, word(rt, self + 0x10u)});
-        const u32 slot_index = word(rt, self + 0x1Cu);
-        const u32 slot = self + 4u * slot_index;
-        const u32 mark = word(rt, found + 0x74u);
-        difference = mark - word(rt, self + 0x24u);
-        put(rt, self + 0x28u, difference);
-        put(rt, slot + 0x30u, difference);
-        put(rt, self + 0x1Cu, slot_index + 1u);
-        put(rt, self + 0x24u, mark);
-        put8(rt, word(rt, word(rt, self) + 0x618u), 0u);
-        next = word(rt, self + 8u);
-        difference = word(rt, self + 0x28u);
-    }
-    const u32 table = word(rt, next);
-    tail_call(ctx, word(rt, table + 0x78u), {next, index, difference, 0u});
-}
-
 } // namespace st_088E5300
 } // namespace gt::game
 
@@ -187,4 +152,3 @@ GT_DECOMP(0x088E6A9Cu, gt::game::st_088E5300::func_088E6A9C, gt::ReturnKind::Wor
 GT_DECOMP(0x088E6B84u, gt::game::st_088E5300::func_088E6B84, gt::ReturnKind::Word);
 GT_DECOMP(0x088E6F94u, gt::game::st_088E5300::func_088E6F94, gt::ReturnKind::Word);
 GT_DECOMP(0x088E7790u, gt::game::st_088E5300::func_088E7790, gt::ReturnKind::Word);
-GT_DECOMP(0x088E77D0u, gt::game::st_088E5300::func_088E77D0, gt::ReturnKind::Word);

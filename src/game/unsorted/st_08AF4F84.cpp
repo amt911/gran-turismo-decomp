@@ -38,14 +38,6 @@ void func_08AF6FE0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, flag);
 }
 
-// If 0x08AF6D14(self) holds, tail-calls 0x08AF7504(self); otherwise returns its result (0).
-void func_08AF75A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holds = call(rt, ctx, 0x08AF6D14u, {self});
-    give(ctx, holds);
-    if (holds != 0u) tail_call(ctx, 0x08AF7504u, {self});
-}
-
 // Returns 0 when the float argument is above the threshold at 0x08CE0A14, 1 when above half of it, 2 when above a quarter, else 3.
 void func_08AF826C(Runtime &rt, AllegrexContext &ctx) {
     const float value = float_argument(ctx, 0);
@@ -108,7 +100,6 @@ void func_08AFB324(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08AF4F84u, gt::game::st_08AF4F84::func_08AF4F84, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF6CE8u, gt::game::st_08AF4F84::func_08AF6CE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF6FE0u, gt::game::st_08AF4F84::func_08AF6FE0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF75A0u, gt::game::st_08AF4F84::func_08AF75A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF826Cu, gt::game::st_08AF4F84::func_08AF826C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8858u, gt::game::st_08AF4F84::func_08AF8858, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF96B4u, gt::game::st_08AF4F84::func_08AF96B4, gt::ReturnKind::Word);

@@ -18,54 +18,6 @@ void func_08BC34DC(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, object + 4u, u8_at(rt, self + 4u));
 }
 
-// Allocates a 0x14-byte holder (vtable 0x08CC4D00) copying the three words and byte at source (a2), swaps it into *slot (a1),
-// and destroys the old holder through vtable slot 4 (tail call); returns the new holder when there was none.
-void func_08BC3CE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, object, 0x08CC4D00u);
-    put(rt, object + 4u, word(rt, source));
-    put(rt, object + 8u, word(rt, source + 4u));
-    put(rt, object + 0xCu, word(rt, source + 8u));
-    put8(rt, object + 0x10u, u8_at(rt, source + 0xCu));
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        give(ctx, object);
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    give(ctx, vtable);
-    const u32 destroy = word(rt, vtable + 4u);
-    tail_call(ctx, destroy, {old, vtable});
-}
-
-// Allocates a 0x14-byte holder (vtable 0x08CC4458) copying the four words at source (a2), swaps it into *slot (a1),
-// and destroys the old holder through vtable slot 4 (tail call); returns the new holder when there was none.
-void func_08BC3F18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, object, 0x08CC4458u);
-    put(rt, object + 4u, word(rt, source));
-    put(rt, object + 8u, word(rt, source + 4u));
-    put(rt, object + 0xCu, word(rt, source + 8u));
-    put(rt, object + 0x10u, word(rt, source + 0xCu));
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        give(ctx, object);
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    give(ctx, vtable);
-    const u32 destroy = word(rt, vtable + 4u);
-    tail_call(ctx, destroy, {old, vtable});
-}
-
 // Allocates an 8-byte block (0x08B62344), zeroes the block and the object's words and byte +8, calls
 // 0x08BC4F64(self, block, 0), sets the byte at +8 to 1 and returns self.
 void func_08BC4FB8(Runtime &rt, AllegrexContext &ctx) {
@@ -202,7 +154,5 @@ void func_08BC7948(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BC34DCu, gt::game::st_08BC34DC::func_08BC34DC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BC3CE8u, gt::game::st_08BC34DC::func_08BC3CE8, gt::ReturnKind::Word);
-GT_DECOMP(0x08BC3F18u, gt::game::st_08BC34DC::func_08BC3F18, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC4FB8u, gt::game::st_08BC34DC::func_08BC4FB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC7948u, gt::game::st_08BC34DC::func_08BC7948, gt::ReturnKind::Word);

@@ -123,6 +123,22 @@ void func_08B3EA88(Runtime &rt, AllegrexContext &ctx) {
 // the destination. A null destination skips its first record (the asm tests the destination at the loop head only once) and
 // writes from 0x70 on; v0 = a2 + records * 0x70.
 
+// 0x08C47150 (a0 = container with an end pointer at +4, a1 = an element): when the container's end is not a1 + 4, the range
+// [a1 + 4, end) is moved down over a1 (0x08B79BAC), then the end shrinks by one element; v0 = a1.
+void func_08C47150(Runtime &rt, AllegrexContext &ctx) {
+    const u32 container = ctx.gpr[4];
+    const u32 element = ctx.gpr[5];
+    SavedRegisters saved(ctx, 3u);  // s0, s1
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = element;
+    ctx.gpr[17] = container;
+    const u32 next = element + 4u;
+    const u32 end = word(rt, container + 4u);
+    if (end != next) call(rt, ctx, 0x08B79BACu, {element, next, end - next});
+    put(rt, container + 4u, word(rt, container + 4u) - 4u);
+    ctx.gpr[2] = element;
+}
+
 // A table lookup by key: 0x08B5C2B0(key) answers an index; `self` holds the entries at +4 and the count at +8. The entry is
 // answered when the index is in range and set, otherwise 0x08B5A9FC throws (the original has no code after it).
 void facet(Runtime &rt, AllegrexContext &ctx, u32 key) {
@@ -191,6 +207,22 @@ void func_088824F8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, self + 0xCu);
     ctx.gpr[3] = word(rt, self + 0xCu);  // v1 = the handler, as the third store's `lw v1, 0xC(a2)` leaves it
     put_float(rt, word(rt, self + 0xCu) + 0xFD0u, ctx.fpr[0]);
+}
+
+// 0x08893DD0 (a0 = holder, a1 = an output record): the count at word(*a0) + 4 is stored at a1 and that many 32-byte rows of
+// word(*a0) + 8 are copied after it (0x08B79A88); v0 = a1 + 4 + count * 32.
+void func_08893DD0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 out = ctx.gpr[5];
+    SavedRegisters saved(ctx, 3u);  // s0, s1
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = out + 4u;
+    const u32 container = word(rt, self);
+    put(rt, out, word(rt, container + 4u));
+    call(rt, ctx, 0x08B79A88u, {out + 4u, word(rt, container + 8u), word(rt, container + 4u) << 5});
+    const u32 row_count = word(rt, word(rt, self) + 4u);
+    ctx.gpr[2] = out + 4u + (row_count << 5);
 }
 
 // 0x088BBCF8 (a0 unused, a1 = an object, a2 = an output float or 0): 0x088BBC40(a1) decides; when it answers, an output is asked
@@ -452,12 +484,14 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13::name, gt::ReturnKind::kind)
 NEW13(0x08B3EA88u, func_08B3EA88, DoubleWord);
+NEW13(0x08C47150u, func_08C47150, Word);
 NEW13(0x08C5AC7Cu, func_08C5AC7C, Word);
 NEW13(0x08C5AD90u, func_08C5AD90, Word);
 NEW13(0x08C5ADECu, func_08C5ADEC, Word);
 NEW13(0x0883D8C8u, func_0883D8C8, Word);
 NEW13(0x0883F8E8u, func_0883F8E8, Word);
 NEW13(0x088824F8u, func_088824F8, Word);
+NEW13(0x08893DD0u, func_08893DD0, Word);
 NEW13(0x088BBD58u, func_088BBD58, Float);
 NEW13(0x08C4B568u, func_08C4B568, Word);
 NEW13(0x08C4B800u, func_08C4B800, Word);

@@ -206,8 +206,88 @@ void destroy_runs(Runtime &rt, AllegrexContext &ctx, u32 self) {
 // +0x20 / +0x24 / +0x28 / +0x38, a byte at +7, a halfword at +8 / +0xA / +0xC / +0xE, a signed byte step at +2, or a
 // bit of the byte at +0 together with the 16-bit counter at +4. Many selectors are no-ops (0, 10, 15..22, 35) and leave
 // v0 alone. v0 = the value written.
+// a0 = owner, a1 = a table of pointers, a2 = the mode (0 and 1 are handled; anything else returns v0 = 1), a3 = a slot
+// that holds the object. Mode 1 asks a3's object through slot 0x7C for a count, allocates count*4 bytes, fills the
+// temporary arrays at sp+4 / sp+8, walks the elements through slot 0x84 and finally hands the base, the count and the
+// caller's two first arguments to the second object's slot 0xCC, then frees the array. Mode 0 (or a count of 0) only
+// calls that slot with two null arguments. v0 is the last call's.
+void func_08A7951C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 owner = ctx.gpr[4];
+    const u32 table = ctx.gpr[5];
+    const u32 mode = ctx.gpr[6];
+    const u32 holder = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x50u);
+    const u32 array = frame.at(4u);
+    const u32 spare = frame.at(8u);
+
+    if (mode == 0u) goto empty;
+    if (mode != 1u) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    {
+        u32 object = word(rt, holder);
+        if (object == 0u) {
+            call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
+            object = word(rt, holder);
+        }
+        const u32 count = call_slot(rt, ctx, word(rt, word(rt, object) + 0x7Cu), {object}).v0;
+        if (count == 0u) goto empty;
+        const u32 bytes = count << 2;
+        put(rt, frame.at(0x0Cu), 0u);
+        put(rt, frame.at(0x10u), 0u);
+        put(rt, frame.at(0x14u), 0u);
+        const u32 base = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+        put(rt, frame.at(0x14u), base + bytes);
+        put(rt, frame.at(0x0Cu), base);
+        put(rt, frame.at(0x10u), base);
+        call(rt, ctx, 0x08A76AA0u, {array});
+        call(rt, ctx, 0x08B85AF4u, {base, count, array, frame.at(1u)});
+        call(rt, ctx, 0x08A5B9ECu, {array});
+        const u32 begin = word(rt, frame.at(0x0Cu));
+        put(rt, frame.at(0x10u), begin + bytes);
+        u32 cursor = begin;
+        for (u32 index = 0u; index != count; ++index) {
+            const u32 element = cursor + (index << 2);
+            u32 current = word(rt, holder);
+            if (current == 0u) {
+                call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
+                current = word(rt, holder);
+            }
+            call_slot(rt, ctx, word(rt, word(rt, current) + 0x84u), {spare, current, index});
+            if (element != spare) call(rt, ctx, 0x08A5BAD8u, {element, word(rt, spare)});
+            call(rt, ctx, 0x08A5B9ECu, {spare});
+            cursor = word(rt, frame.at(0x0Cu));
+        }
+        u32 target_object = word(rt, table);
+        if (target_object == 0u) {
+            call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
+            target_object = word(rt, table);
+        }
+        call_slot(rt, ctx, word(rt, word(rt, target_object) + 0xCCu),
+                  {target_object, owner, count, begin});
+        call(rt, ctx, 0x08B856B0u, {begin, word(rt, frame.at(0x10u)), frame.at(0u)});
+        const u32 start = word(rt, frame.at(0x0Cu));
+        const s32 elements = static_cast<s32>(word(rt, frame.at(0x14u)) - start) >> 2;
+        if (start == 0u) return;
+        call(rt, ctx, 0x08A5BC54u, {start, static_cast<u32>(elements) << 2, 4u});
+        return;
+    }
+
+empty:
+    {
+        u32 object = word(rt, table);
+        if (object == 0u) {
+            call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
+            object = word(rt, table);
+        }
+        call_slot(rt, ctx, word(rt, word(rt, object) + 0xCCu), {object, owner, 0u, 0u});
+    }
+}
+
 } // namespace
 } // namespace new_batch_main_984
 } // namespace gt::game
 
 #define NEW984(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_984::name, gt::ReturnKind::kind)
+NEW984(0x08A7951Cu, func_08A7951C, Word);

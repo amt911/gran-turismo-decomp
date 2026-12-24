@@ -44,17 +44,6 @@ void func_088F74DC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, next, {});
 }
 
-// Copies the two words at `from` (any alignment) to self + 0x24 and self + 0x28; v0 = from + 8.
-void func_088F9420(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 from = argument(ctx, 1);
-    const u32 low = unaligned_word(rt, from);
-    const u32 high = unaligned_word(rt, from + 4u);
-    put_unaligned(rt, self + 0x24u, low);
-    put_unaligned(rt, self + 0x28u, high);
-    give(ctx, from + 8u);
-}
-
 // Builds a record at self: vtables, a 0x4C-byte sub-record (0x08B62344) cleared and initialised with the owner stored at
 // sub-record + 0x10, and the lazily initialised global 0x08D76148 stored at self + 0xC; v0 = the sub-record.
 void func_088F9B68(Runtime &rt, AllegrexContext &ctx) {
@@ -366,7 +355,6 @@ void func_088FE99C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x088F7490u, gt::game::st_088F7490::func_088F7490, gt::ReturnKind::Word);
 GT_DECOMP(0x088F74DCu, gt::game::st_088F7490::func_088F74DC, gt::ReturnKind::Word);
-GT_DECOMP(0x088F9420u, gt::game::st_088F7490::func_088F9420, gt::ReturnKind::Word);
 GT_DECOMP(0x088F9B68u, gt::game::st_088F7490::func_088F9B68, gt::ReturnKind::Word);
 GT_DECOMP(0x088F9F00u, gt::game::st_088F7490::func_088F9F00, gt::ReturnKind::Word);
 GT_DECOMP(0x088FA8ACu, gt::game::st_088F7490::func_088FA8AC, gt::ReturnKind::Word);

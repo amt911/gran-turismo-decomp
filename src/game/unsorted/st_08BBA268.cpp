@@ -230,99 +230,6 @@ void func_08BBF8CC(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Locked lookup of the string `key` in the circular list at +0x98 of *holder: result = {flag byte, object, control
-// block} with a new reference; a missing key gets a node inserted and flagged. Returns `result`.
-void func_08BC17C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    const u32 key = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x80u);
-    const u32 owner = word(rt, holder);
-    if (owner == 0u) {
-        put8(rt, result, 1u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-        give(ctx, result);
-        return;
-    }
-    call(rt, ctx, 0x08B34888u, {owner + 0x6Cu});
-    const u32 table = word(rt, holder);
-    const u32 sentinel = table + 0x98u;
-    u32 node = word(rt, table + 0x98u);
-    if (node != sentinel) {
-        const u32 key_text = word(rt, key);
-        do {
-            const u32 node_length = word(rt, word(rt, node + 8u) - 0xCu);
-            const u32 key_length = word(rt, key_text - 0xCu);
-            const u32 shorter = key_length < node_length ? key_length : node_length;
-            const u32 order = call(rt, ctx, guest::memcmp, {word(rt, node + 8u), key_text, shorter});
-            if (order == 0u && node_length == key_length) break;
-            node = word(rt, node);
-        } while (node != sentinel);
-    }
-
-    if (node == sentinel) {
-        constexpr u32 empty_rep = 0x08D75298u;
-        // The value to insert: {string, shared object, control block, flag, list head, tail, count}.
-        const u32 value = frame.at(0x1Cu);
-        put(rt, value, empty_rep + 0xCu);
-        put(rt, value + 4u, 0u);
-        put(rt, value + 8u, 0u);
-        put8(rt, value + 0xCu, 0u);
-        put(rt, value + 0x10u, 0u);
-        put(rt, value + 0x14u, 0u);
-        put(rt, value + 0x18u, 0u);
-        const u32 inserted = call(rt, ctx, 0x08BBE958u, {sentinel, sentinel, value});
-
-        // The temporary's list is popped node by node, each destroyed through its virtual slot 4.
-        const u32 list = frame.at(0x2Cu);
-        const u32 pair = frame.at(0xCu);
-        u32 entry = word(rt, list);
-        u32 previous = 0u;
-        while (entry != 0u) {
-            const u32 next = word(rt, entry + 4u);
-            put(rt, pair, entry);
-            put(rt, pair + 4u, previous);
-            call(rt, ctx, 0x08BBD1B8u, {list, pair});
-            call_virtual(rt, ctx, entry, 4u, {entry});
-            previous = entry;
-            entry = next;
-        }
-        const u32 control = word(rt, value + 8u);
-        if (control != 0u && count_down(rt, ctx, control + 8u)) call_virtual(rt, ctx, control, 0xCu, {control});
-        release_string_434(rt, ctx, word(rt, value), empty_rep, 0x08B93554u, frame.at(0u));
-
-        const u32 name = inserted + 8u;
-        call(rt, ctx, 0x08B957D8u, {name, key});
-        put8(rt, name + 0xCu, 1u);
-        put8(rt, result, 1u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-    } else if (u8_at(rt, node + 0x14u) != 0u) {
-        put8(rt, result, 0u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-    } else {
-        const u32 control = word(rt, node + 0x10u);
-        u32 shared = 0u;
-        u32 object = 0u;
-        if (control != 0u && word(rt, control + 4u) != 0u) {
-            shared = control;
-            const u32 uses = word(rt, control + 4u);
-            if (uses != 0u) put(rt, control + 4u, uses + 1u);
-            object = word(rt, node + 0xCu);
-        }
-        put(rt, result + 4u, object);
-        put8(rt, result, 0u);
-        put(rt, result + 8u, shared);
-        // A second copy of the pointer is made and dies at once.
-        retain_block(rt, ctx, shared);
-        release_block(rt, ctx, shared);
-    }
-    call(rt, ctx, 0x08BBCFA0u, {holder});
-    give(ctx, result);
-}
-
 } // namespace st_08BBA268
 } // namespace gt::game
 
@@ -337,4 +244,3 @@ GT_DECOMP(0x08BBEB68u, gt::game::st_08BBA268::func_08BBEB68, gt::ReturnKind::Wor
 GT_DECOMP(0x08BBEC68u, gt::game::st_08BBA268::func_08BBEC68, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBF734u, gt::game::st_08BBA268::func_08BBF734, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBF8CCu, gt::game::st_08BBA268::func_08BBF8CC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BC17C8u, gt::game::st_08BBA268::func_08BC17C8, gt::ReturnKind::Word);

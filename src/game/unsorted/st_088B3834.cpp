@@ -200,45 +200,6 @@ void func_088B52DC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, word(rt, vtable + 0x2Cu), {handler, self + 4u, argument1});
 }
 
-// Copies a transformed set of floats from the source at a1's +4 into self: +0x28/+0x2C/+0x30 = (+0x10, +0x18, -+0x14),
-// +0x34/+0x38/+0x3C = (-+0x28, -+0x30, +0x2C), +0x40/+0x44/+0x48 = (+0x1C, +0x24, -+0x20), +0x64..+0x6C = (+0x6CC, +0x6D4,
-// -+0x6D0). Returns the source pointer.
-void func_088B5534(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source_slot = argument(ctx, 1);
-    const u32 source = word(rt, source_slot + 4u);
-    put_float(rt, self + 0x28u, float_at(rt, source + 0x10u));
-    put_float(rt, self + 0x2Cu, float_at(rt, source + 0x18u));
-    put_float(rt, self + 0x30u, -float_at(rt, source + 0x14u));
-    put_float(rt, self + 0x34u, -float_at(rt, source + 0x28u));
-    put_float(rt, self + 0x38u, -float_at(rt, source + 0x30u));
-    put_float(rt, self + 0x3Cu, float_at(rt, source + 0x2Cu));
-    put_float(rt, self + 0x40u, float_at(rt, source + 0x1Cu));
-    put_float(rt, self + 0x44u, float_at(rt, source + 0x24u));
-    put_float(rt, self + 0x48u, -float_at(rt, source + 0x20u));
-    put_float(rt, self + 0x64u, float_at(rt, source + 0x6CCu));
-    put_float(rt, self + 0x68u, float_at(rt, source + 0x6D4u));
-    const float last = -float_at(rt, source + 0x6D0u);
-    put_float(rt, self + 0x6Cu, last);
-    give_float(ctx, last);
-    give(ctx, source);
-}
-
-// Scales the source vector at word(a1) into self: +0x4C = 0.5 * (+8), +0x50 = 0.9 * (+0xC), +0x54 = (+0),
-// +0x58 = 0.5 * (+8), +0x5C = 0.1 * (+0xC), +0x60 = (+4). Then tail-calls 0x088B5534(self, a1).
-void func_088B55EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source_slot = argument(ctx, 1);
-    const u32 source = word(rt, source_slot);
-    put_float(rt, self + 0x4Cu, float_at(rt, source + 0x8u) * 0.5f);
-    put_float(rt, self + 0x50u, float_at(rt, source + 0xCu) * 0.9f);
-    put_float(rt, self + 0x54u, float_at(rt, source + 0x0u));
-    put_float(rt, self + 0x58u, float_at(rt, source + 0x8u) * 0.5f);
-    put_float(rt, self + 0x5Cu, float_at(rt, source + 0xCu) * 0.1f);
-    put_float(rt, self + 0x60u, float_at(rt, source + 0x4u));
-    tail_call(ctx, 0x088B5534u, {self, source_slot});
-}
-
 // Sets up self's rotation/translation matrices from the source: 0x08B498AC(frame, frame + 4) with f12 = source +0x10 gives the
 // sine/cosine pair, the 3x4 matrix at +0 and its translation at +0x30 are built, a copy at +0x40 is inverted in place
 // (translation negated, rotation transposed, the 1.0 at +0x4C), +0x80/+0x84 copy source +0x20/+0x24, +0x188 is zeroed, and
@@ -304,6 +265,4 @@ void func_088B73D0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088B3834u, gt::game::st_088B3834::func_088B3834, gt::ReturnKind::Word);
 GT_DECOMP(0x088B51ACu, gt::game::st_088B3834::func_088B51AC, gt::ReturnKind::Float);
 GT_DECOMP(0x088B52DCu, gt::game::st_088B3834::func_088B52DC, gt::ReturnKind::Float);
-GT_DECOMP(0x088B5534u, gt::game::st_088B3834::func_088B5534, gt::ReturnKind::Word);
-GT_DECOMP(0x088B55ECu, gt::game::st_088B3834::func_088B55EC, gt::ReturnKind::Word);
 GT_DECOMP(0x088B73D0u, gt::game::st_088B3834::func_088B73D0, gt::ReturnKind::Word);

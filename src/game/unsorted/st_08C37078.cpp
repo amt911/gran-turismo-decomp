@@ -100,36 +100,9 @@ void func_08C38400(Runtime &rt, AllegrexContext &ctx) {
     member_chain_tail_r519(rt, ctx, 0x08AA29A8u);
 }
 
-// out (a0) = in (a2) * matrix (a1), 3x3 floats. In place it computes all three first and returns the bits of out.x.
-void func_08C468E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 matrix = argument(ctx, 1);
-    const u32 in = argument(ctx, 2);
-    if (out == in) {
-        const float x = float_at(rt, out);
-        const float y = float_at(rt, out + 4u);
-        const float z = float_at(rt, out + 8u);
-        const float new_x = transformed_axis_r519(rt, matrix, 0u, x, y, z);
-        const float new_y = transformed_axis_r519(rt, matrix, 1u, x, y, z);
-        const float new_z = transformed_axis_r519(rt, matrix, 2u, x, y, z);
-        put_float(rt, out, new_x);
-        put_float(rt, out + 8u, new_z);
-        put_float(rt, out + 4u, new_y);
-        give(ctx, bits_of(new_x));
-        return;
-    }
-    for (u32 axis = 0u; axis < 3u; ++axis) {
-        const float x = float_at(rt, in);
-        const float y = float_at(rt, in + 4u);
-        const float z = float_at(rt, in + 8u);
-        put_float(rt, out + axis * 4u, transformed_axis_r519(rt, matrix, axis, x, y, z));
-    }
-}
-
 } // namespace st_08C37078
 } // namespace gt::game
 
 GT_DECOMP(0x08C37078u, gt::game::st_08C37078::func_08C37078, gt::ReturnKind::Word);
 GT_DECOMP(0x08C38290u, gt::game::st_08C37078::func_08C38290, gt::ReturnKind::Word);
 GT_DECOMP(0x08C38400u, gt::game::st_08C37078::func_08C38400, gt::ReturnKind::Word);
-GT_DECOMP(0x08C468E4u, gt::game::st_08C37078::func_08C468E4, gt::ReturnKind::Word);

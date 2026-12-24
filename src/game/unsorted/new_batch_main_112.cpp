@@ -391,6 +391,144 @@ void copy_block_3C(Runtime &rt, u32 to, u32 from) {
 // Defined below: the end of the stream operations.
 void guard_tail(Runtime &rt, AllegrexContext &ctx, u32 guard_slot, u32 self);
 
+// 0x08B7E014 (a0 = errno word, a1 = text, a2 = end pointer or 0, a3 = base): strtoll. The class table at 0x08C96BD9 (bit 8 space,
+// bit 4 digit, bits 1 / 2 upper / lower case letters) skips spaces and reads digits; a sign, a base of 0 or 16 with "0x" / "0X", and a
+// base of 0 meaning 8 after a leading '0' else 10, as the asm decides. The limit is 2^63 (negative) or 2^63 - 1; the guest
+// helpers 0x08B708C4 (remainder, the low word kept at sp) and 0x08B702B4 (quotient) split it by the base, and each digit
+// accumulates as a 64-bit acc * base + digit unless it would pass the limit (the status t1 then stays -1: v0:v1 is the limit and
+// errno = 0x22). The end pointer gets the position after the last digit (the text itself when no digit was read).
+void func_08B7E014(Runtime &rt, AllegrexContext &ctx) {
+    const u32 errno_out = ctx.gpr[4];
+    const u32 text = ctx.gpr[5];
+    const u32 end_out = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    u32 &s0 = ctx.gpr[16], &s1 = ctx.gpr[17], &s2 = ctx.gpr[18], &s3 = ctx.gpr[19], &s4 = ctx.gpr[20], &s5 = ctx.gpr[21],
+        &s6 = ctx.gpr[22], &s7 = ctx.gpr[23], &fp = ctx.gpr[30];
+    constexpr u32 table = 0x08C96BD9u;
+    s7 = text;
+    s6 = ctx.gpr[7];
+    put(rt, frame.at(4u), errno_out);
+    put(rt, frame.at(8u), end_out);
+    ctx.gpr[5] = table;
+    u32 cursor = s7;
+    for (;;) {
+        s0 = sext8(byte_u(rt, cursor));
+        s1 = cursor + 1u;
+        if ((byte_u(rt, s0 + table) & 8u) == 0u) break;
+        cursor = s1;
+    }
+    fp = 0u;
+    if (s0 == 0x2Du) {
+        s0 = sext8(byte_u(rt, s1));
+        fp = 1u;
+        s1 = cursor + 2u;
+    } else if (s0 == 0x2Bu) {
+        s0 = sext8(byte_u(rt, s1));
+        s1 = cursor + 2u;
+    }
+    // The base: 0 or 16 look for a "0x" prefix; 0 becomes 8 after a '0', else 10.
+    bool base_known = false;
+    if (s6 == 0u || s6 == 0x10u) {
+        if (s0 == 0x30u) {
+            const u32 after = sext8(byte_u(rt, s1));
+            if (after == 0x78u || after == 0x58u) {
+                s0 = sext8(byte_u(rt, s1 + 1u));
+                s6 = 0x10u;
+                s1 += 2u;
+                s4 = 0x10u;
+                s5 = 0u;
+                base_known = true;
+            }
+        }
+        if (!base_known && s6 == 0u) {
+            s6 = 8u;
+            s4 = 8u;
+            s5 = 0u;
+            if (s0 != 0x30u) {
+                s6 = 10u;
+                s4 = 10u;
+            }
+            base_known = true;
+        }
+    }
+    if (!base_known) {
+        s4 = s6;
+        s5 = static_cast<u32>(signed_of(s6) >> 31);
+    }
+    s2 = 0u;
+    s3 = 0x80000000u;
+    if (fp == 0u) {
+        s3 = 0x7FFFFFFFu;
+        s2 = 0xFFFFFFFFu;
+    }
+    const u32 remainder_low = call_set(rt, ctx, 0x08B708C4u, {s2, s3, s4, s5});
+    put(rt, frame.at(0u), remainder_low);
+    call_set(rt, ctx, 0x08B702B4u, {s2, s3, s4, s5});
+    u32 cutoff_low = ctx.gpr[2];
+    u32 cutoff_high = ctx.gpr[3];
+    u32 low = 0u;
+    u32 high = 0u;
+    u32 status = 0u;  // t1: 0 nothing yet, 1 a digit, -1 overflow
+    for (;;) {
+        const u32 cls = byte_u(rt, s0 + table);
+        u32 digit = s0 - 0x30u;
+        if ((cls & 4u) == 0u) {
+            if ((cls & 3u) == 0u) break;
+            digit = s0 - ((cls & 1u) != 0u ? 0x37u : 0x57u);
+        }
+        if (!(signed_of(digit) < signed_of(s6))) break;
+        bool overflow = false;
+        if (signed_of(status) >= 0) {
+            if (cutoff_high < high) {
+                overflow = true;
+            } else if (cutoff_high == high && cutoff_low < low) {
+                overflow = true;
+            } else if (low == cutoff_low && high == cutoff_high && signed_of(word(rt, frame.at(0u))) < signed_of(digit)) {
+                overflow = true;
+            }
+        } else {
+            overflow = true;
+        }
+        s0 = sext8(byte_u(rt, s1));
+        s1 += 1u;
+        if (overflow) {
+            status = 0xFFFFFFFFu;
+            continue;
+        }
+        status = 1u;
+        const u64 base64 = (static_cast<u64>(s5) << 32) | s4;
+        const u64 digit64 = static_cast<u64>(static_cast<std::int64_t>(signed_of(digit)));
+        const u64 accumulated = ((static_cast<u64>(high) << 32) | low) * base64 + digit64;
+        low = static_cast<u32>(accumulated);
+        high = static_cast<u32>(accumulated >> 32);
+    }
+    u32 result_low;
+    u32 result_high;
+    if (signed_of(status) < 0) {
+        result_low = 0u;
+        result_high = 0x80000000u;
+        if (fp == 0u) {
+            result_low = 0xFFFFFFFFu;
+            result_high = 0x7FFFFFFFu;
+        }
+        put(rt, errno_out, 0x22u);
+    } else {
+        result_low = low;
+        result_high = high;
+        if (fp != 0u) {
+            result_low = 0u - low;
+            result_high = (0u - high) - (result_low != 0u ? 1u : 0u);
+        }
+    }
+    if (end_out != 0u) {
+        if (status != 0u) s7 = s1 - 1u;
+        put(rt, end_out, s7);
+    }
+    ctx.gpr[2] = result_low;
+    ctx.gpr[3] = result_high;
+}
+
 // The shared body of 0x08C70FE8, 0x08C71D00 (one extra argument, kept in s5; 0x08C70FE8 masks it to a byte) and 0x08C71544, 0x08C717C8,
 // 0x08C71A7C (two extra arguments, a2 -> s4 and a3 -> s5): a0 = this. 0x08C70314 fills a guard at sp + 0x10 (its byte says whether
 // the stream is usable, its word at +0x14 is the object the guard watches). When usable, the object derived from the vptr
@@ -514,6 +652,7 @@ void copy_words_112(Runtime &rt, u32 to, u32 from, u32 count) {
 
 #define NEW112(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_112::name, gt::ReturnKind::kind)
 NEW112(0x08B1F2B8u, func_08B1F2B8, Word);
+NEW112(0x08B7E014u, func_08B7E014, Word);
 NEW112(0x08BE834Cu, func_08BE834C, Word);
 NEW112(0x08C1667Cu, func_08C1667C, Word);
 NEW112(0x08C3D12Cu, func_08C3D12C, Word);

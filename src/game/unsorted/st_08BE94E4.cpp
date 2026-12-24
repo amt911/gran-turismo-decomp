@@ -33,34 +33,6 @@ void func_08BE9EEC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, entry);
 }
 
-// Prepares through 0x08AA2A30(t0), makes two virtual calls from the self tables at +0x14/+0x18 and +0x1C/+0x20, copies the
-// float pair the second returns into a stack holder, calls 0x08BE90D8(sp, sp+4), resets out from sp unless out == sp and
-// destroys the stack holder.
-void func_08BEC948(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 pointer = argument(ctx, 2);
-    const u32 prepared = call(rt, ctx, 0x08AA2A30u, {argument(ctx, 4)});
-    GuestFrame frame(ctx, 0x30u);
-    const u32 member = word(rt, self + 0x18u);
-    const u32 object = word(rt, pointer);
-    const u32 adjust = word(rt, self + 0x14u);
-    const u32 target = object + static_cast<u32>(static_cast<s32>(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
-    const u32 answer = call(rt, ctx, function, {target, member, adjust, function});
-    const u32 second_member = word(rt, self + 0x20u);
-    const u32 second_offset = word(rt, self + 0x1Cu);
-    const u32 second_target = answer + static_cast<u32>(static_cast<s32>(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u ? word(rt, word(rt, second_target) + second_offset) : second_offset;
-    const u32 pair = call(rt, ctx, second_function, {second_target, prepared});
-    const float low = float_at(rt, pair);
-    put_float(rt, frame.at(4u), low);
-    put_float(rt, frame.at(8u), float_at(rt, pair + 4u));
-    call(rt, ctx, 0x08BE90D8u, {frame.at(0u), frame.at(4u)});
-    if (out != frame.at(0u)) call(rt, ctx, guest::holder_reset, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // Prepares through 0x08AA2A30(t0) and 0x089761DC(sp, t0+4), makes two virtual calls from the self tables at +0x14/+0x18 and
 // +0x1C/+0x20, the last with (target, prepared, sp) and returns its result.
 void func_08BECB24(Runtime &rt, AllegrexContext &ctx) {
@@ -88,5 +60,4 @@ void func_08BECB24(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08BE96DCu, gt::game::st_08BE94E4::func_08BE96DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE9EECu, gt::game::st_08BE94E4::func_08BE9EEC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEC948u, gt::game::st_08BE94E4::func_08BEC948, gt::ReturnKind::Word);
 GT_DECOMP(0x08BECB24u, gt::game::st_08BE94E4::func_08BECB24, gt::ReturnKind::Word);

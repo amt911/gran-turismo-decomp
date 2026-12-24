@@ -133,52 +133,6 @@ void func_08B8A7F8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, copy_halfwords_873(rt, argument(ctx, 0), argument(ctx, 1), argument(ctx, 2)));
 }
 
-// Final insertion sort of the 24-byte elements {word, word, vector of halfwords} in [first, last): insertion sort of up to 16,
-// then a linear insert of each later one through a copy on the stack.
-void func_08B8B33C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    if (signed_of(last - first) / 24 < 17) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B8B0BCu, {first, last});
-        return;
-    }
-    const u32 threshold = first + 0x180u;
-    give(ctx, 0u);
-    call(rt, ctx, 0x08B8B0BCu, {first, threshold});
-
-    const u32 copy = frame.at(8u);
-    const u32 vector = frame.at(0x10u);
-    for (u32 element = threshold; element != last; element += 0x18u) {
-        const u32 second_key = word(rt, element + 4u);
-        const u32 first_key = word(rt, element);
-        put(rt, copy + 4u, second_key);
-        put(rt, copy, first_key);
-        const u32 source_begin = word(rt, element + 8u);
-        const u32 bytes = (word(rt, element + 0xCu) - source_begin) & ~1u;
-        put(rt, vector, 0u);
-        put(rt, vector + 4u, 0u);
-        put(rt, vector + 8u, 0u);
-        const u32 storage = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-        const u32 capacity = storage + bytes;
-        put(rt, vector, storage);
-        put(rt, vector + 4u, storage);
-        const u32 begin_again = word(rt, element + 8u);
-        const u32 end_again = word(rt, element + 0xCu);
-        put(rt, vector + 8u, capacity);
-        const u32 end = call(rt, ctx, 0x08B8A654u, {begin_again, end_again, storage, frame.at(1u)});
-        put(rt, vector + 4u, end);
-        call(rt, ctx, 0x08B8AFE8u, {element, copy, capacity});
-        call(rt, ctx, 0x08B8A644u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
-
-        const u32 copied = word(rt, vector);
-        const u32 copied_bytes = (word(rt, vector + 8u) - copied) & ~1u;
-        give(ctx, copied);
-        if (copied != 0u) call(rt, ctx, 0x08A5BC54u, {copied, copied_bytes, 4u});
-    }
-}
-
 // Returns the 64-bit constant stored at 0x08C88094.
 void func_08B8C410(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, word(rt, 0x08C88094u), word(rt, 0x08C88098u));
@@ -197,5 +151,4 @@ GT_DECOMP(0x08B8A624u, gt::game::st_08B87440::func_08B8A624, gt::ReturnKind::Wor
 GT_DECOMP(0x08B8A6D8u, gt::game::st_08B87440::func_08B8A6D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8A6FCu, gt::game::st_08B87440::func_08B8A6FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8A7F8u, gt::game::st_08B87440::func_08B8A7F8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B8B33Cu, gt::game::st_08B87440::func_08B8B33C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8C410u, gt::game::st_08B87440::func_08B8C410, gt::ReturnKind::DoubleWord);

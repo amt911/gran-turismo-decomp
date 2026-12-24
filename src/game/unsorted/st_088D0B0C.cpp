@@ -27,67 +27,6 @@ static void copy_bytes_535(Runtime &rt, u32 destination, u32 source, u32 count) 
 
 } // namespace
 
-// Resets the animation state at `self` (+0x19C..+0x1CC, +0x24/+0x34/+0x5A/+0x5B/+0x28/+0x5C) from `vector`, runs the
-// transform 0x08B4A8D4 on a copy of it and the step functions 0x088D0B0C, 0x088D0A14, 0x088D0A60, 0x088D12AC,
-// 0x088D0AB4 (and 0x088DB0AC when it answers), 0x088D13E0, 0x088D0D78, 0x088D0DC4, 0x088D0CCC; unless byte +0x27 or
-// +0x25 is 1, ends with 0x088D10E4, 0x088D1034, 0x088D0AD8. a2 = context, a3 = clock, t0 = converter, t1 = source.
-void func_088D1858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 vector = argument(ctx, 1);
-    const u32 context = argument(ctx, 2);
-    const u32 clock = argument(ctx, 3);
-    const u32 converter = argument(ctx, 4);
-    const u32 source = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 from = self + 0x19Cu;
-    const u32 target = self + 0x1ACu;
-    const u32 result = self + 0x1BCu;
-    put_float(rt, target, float_at(rt, self + 0x19Cu));
-    put(rt, self + 0x10u, word(rt, self + 0x14u));
-    put_float(rt, self + 4u, float_at(rt, self));
-    put_float(rt, target + 4u, float_at(rt, from + 4u));
-    put_float(rt, target + 8u, float_at(rt, from + 8u));
-    put_float(rt, target + 0xCu, float_at(rt, from + 0xCu));
-    put8(rt, self + 0x24u, 0u);
-    put8(rt, self + 0x34u, 0u);
-    put(rt, self + 0x28u, 0u);
-    put8(rt, self + 0x5Au, 0u);
-    put8(rt, self + 0x5Bu, 0u);
-    put(rt, self + 0x5Cu, 0u);
-    const u32 saved = word(rt, self + 0x2Cu);
-    put_float(rt, from, float_at(rt, vector));
-    put_float(rt, from + 4u, float_at(rt, vector + 4u));
-    put_float(rt, frame.at(0x14u), float_at(rt, vector + 4u));
-    put_float(rt, from + 8u, float_at(rt, vector + 8u));
-    put_float(rt, frame.at(0x18u), float_at(rt, vector + 8u));
-    put_float(rt, from + 0xCu, float_at(rt, vector + 0xCu));
-    put_float(rt, frame.at(0x1Cu), float_at(rt, vector + 0xCu));
-    put_float(rt, frame.at(0x10u), float_at(rt, self + 0x19Cu));
-    call(rt, ctx, 0x08B4A8D4u, {frame.at(0x10u), frame.at(0x10u), target});
-    put_float(rt, self + 0x1BCu, float_at(rt, frame.at(0x10u)));
-    put_float(rt, result + 4u, float_at(rt, frame.at(0x14u)));
-    put_float(rt, result + 8u, float_at(rt, frame.at(0x18u)));
-    put_float(rt, result + 0xCu, float_at(rt, frame.at(0x1Cu)));
-    put_float(rt, frame.at(0u), float_at(rt, vector));
-    put_float(rt, frame.at(4u), float_at(rt, vector + 4u));
-    put_float(rt, frame.at(8u), float_at(rt, vector + 8u));
-    put_float(rt, frame.at(0xCu), float_at(rt, vector + 0xCu));
-    call(rt, ctx, 0x088D0B0Cu, {self, frame.at(0u), clock});
-    call(rt, ctx, 0x088D0A14u, {self, clock});
-    call(rt, ctx, 0x088D0A60u, {self, clock});
-    call(rt, ctx, 0x088D12ACu, {self, converter, source, clock});
-    if (call(rt, ctx, 0x088D0AB4u, {self}) != 0u) call(rt, ctx, 0x088DB0ACu, {converter, source});
-    call(rt, ctx, 0x088D13E0u, {self, source, converter, clock});
-    call(rt, ctx, 0x088D0D78u, {self, source, converter});
-    call(rt, ctx, 0x088D0DC4u, {self, source, converter, context, clock});
-    call(rt, ctx, 0x088D0CCCu, {self, source, converter});
-    if (u8_at(rt, self + 0x27u) == 1u) return;
-    if (u8_at(rt, self + 0x25u) == 1u) return;
-    call(rt, ctx, 0x088D10E4u, {self, context, converter, source, saved});
-    call(rt, ctx, 0x088D1034u, {self, context, clock, saved});
-    call(rt, ctx, 0x088D0AD8u, {self});
-}
-
 // (holder, f12 = scale): asks 0x088DB5C4(word(holder)); when that is zero returns f0 = scale, otherwise asks again and
 // tail-calls 0x088FB0C8(answer, scale), with the answer still in v0.
 void func_088D2BC8(Runtime &rt, AllegrexContext &ctx) {
@@ -152,24 +91,10 @@ void func_088D45D8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, next);
 }
 
-// (self, destination): size = 0x088D4808(self); when size > 0x60 memset(destination, 0, size); copies the 0x60 bytes at
-// *(self) to destination; v0 = destination + size.
-void func_088D5028(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 size = call(rt, ctx, 0x088D4808u, {self});
-    if (signed_of(size - 0x60u) > 0) call(rt, ctx, guest::memset, {destination, 0u, size});
-    copy_bytes_535(rt, destination, word(rt, self), 0x60u);
-    give(ctx, destination + size);
-}
-
 } // namespace st_088D0B0C
 } // namespace gt::game
 
-GT_DECOMP(0x088D1858u, gt::game::st_088D0B0C::func_088D1858, gt::ReturnKind::Word);
 GT_DECOMP(0x088D2BC8u, gt::game::st_088D0B0C::func_088D2BC8, gt::ReturnKind::Float);
 GT_DECOMP(0x088D2C30u, gt::game::st_088D0B0C::func_088D2C30, gt::ReturnKind::Word);
 GT_DECOMP(0x088D2C8Cu, gt::game::st_088D0B0C::func_088D2C8C, gt::ReturnKind::Float);
 GT_DECOMP(0x088D45D8u, gt::game::st_088D0B0C::func_088D45D8, gt::ReturnKind::Word);
-GT_DECOMP(0x088D5028u, gt::game::st_088D0B0C::func_088D5028, gt::ReturnKind::Word);

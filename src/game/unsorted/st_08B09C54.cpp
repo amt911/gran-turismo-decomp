@@ -37,57 +37,6 @@ void func_08B0A1CC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B1F9B4u, {0x08D47414u, self + 0x2Cu});
 }
 
-// Handles an owner record (kind at +4) for arg: kind 1 calls 0x08B0980C and, when the text at +0x14 matches 0x08B089D4, 0x08B08D30;
-// kind 2 resolves arg through 0x08B0980C/0x08B08898 and posts 0x08B30660; other kinds skip straight to the post. In all cases
-// 0x08B09538 is called with a 0x20-byte record on the stack. v0 is left by the last call (0 on the early exits).
-void func_08B0A1F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 arg = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 kind = word(rt, owner + 0x4u);
-    bool post = false;
-    if (kind == 1u) {
-        const u32 q = call(rt, ctx, 0x08B0980Cu, {arg});
-        const u32 text = word(rt, owner + 0x14u);
-        give(ctx, text);
-        if (text != 0u) {
-            const u32 expected = word(rt, owner + 0x10u);
-            const u32 r = call(rt, ctx, 0x08B089D4u, {q});
-            if (expected == r) {
-                call(rt, ctx, 0x08B08D30u, {q, text});
-                post = true;
-            }
-        }
-    } else if (kind == 2u) {
-        const u32 q = call(rt, ctx, 0x08B0980Cu, {arg});
-        const u32 found = call(rt, ctx, 0x08B08898u, {q});
-        if (found != 0u) {
-            const u32 service = call(rt, ctx, 0x08B09A04u, {arg});
-            const u32 f2 = word(rt, owner + 0x8u);
-            const u32 f3 = word(rt, owner + 0xCu);
-            const u32 f1 = word(rt, found);
-            const u32 r = call(rt, ctx, 0x08B089D4u, {found});
-            put(rt, frame.at(0x0u), 0u);
-            put(rt, frame.at(0x4u), 0u);
-            call(rt, ctx, 0x08B30660u, {service, arg, f2, f3, f1, r, 1u, 1u});
-            post = true;
-        }
-    } else {
-        post = true;
-    }
-    if (post) {
-        put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x24u), owner);
-        put(rt, frame.at(0x10u), 0x20u);
-        put(rt, frame.at(0x14u), 0u);
-        put(rt, frame.at(0x18u), 0u);
-        put(rt, frame.at(0x1Cu), 0xFFFFFFFFu);
-        put(rt, frame.at(0x28u), 0u);
-        put(rt, frame.at(0x2Cu), 0u);
-        call(rt, ctx, 0x08B09538u, {frame.at(0x10u)});
-    }
-}
-
 // Under the mutex at self+0x48 (guest::heap_lock / guest::heap_unlock), walks the 16-slot ring at self from index +4 toward
 // head +0 for steps steps; returns the +8 word of the slot reached when the steps run out, 0 otherwise.
 void func_08B0AA7C(Runtime &rt, AllegrexContext &ctx) {
@@ -172,7 +121,6 @@ void func_08B0B84C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08B09C54u, gt::game::st_08B09C54::func_08B09C54, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A0CCu, gt::game::st_08B09C54::func_08B0A0CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A1CCu, gt::game::st_08B09C54::func_08B0A1CC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0A1F0u, gt::game::st_08B09C54::func_08B0A1F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0AA7Cu, gt::game::st_08B09C54::func_08B0AA7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0ACC4u, gt::game::st_08B09C54::func_08B0ACC4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0ACD0u, gt::game::st_08B09C54::func_08B0ACD0, gt::ReturnKind::Word);

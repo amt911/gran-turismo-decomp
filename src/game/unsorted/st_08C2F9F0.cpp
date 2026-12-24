@@ -87,45 +87,6 @@ void func_08C30ED8(Runtime &rt, AllegrexContext &ctx) {
     for (u32 element = begin; element != end; element += 4u) call(rt, ctx, 0x08B855E0u, {element, extra});
 }
 
-// Map lookup by string: `map` has its head node at +4 and the root at +8, nodes hold the key text at +0x10. Returns the node
-// whose key equals *key_ref or orders after it (the lower bound) only if the key does not order before it, else the head.
-void func_08C316C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 map = argument(ctx, 0);
-    const u32 key_ref = argument(ctx, 1);
-    const u32 head = map + 4u;
-    GuestFrame frame(ctx, 0x30u);
-    u32 found = head;
-    u32 node = word(rt, map + 8u);
-    if (node != 0u) {
-        const u32 key = word(rt, key_ref);
-        do {
-            const u32 text = word(rt, node + 0x10u);
-            const u32 node_length = word(rt, text - 0xCu);
-            const u32 key_length = word(rt, key - 0xCu);
-            const u32 shorter = key_length < node_length ? key_length : node_length;
-            const u32 compared = call(rt, ctx, guest::memcmp, {text, key, shorter});
-            const s32 order = signed_of(compared != 0u ? compared : node_length - key_length);
-            if (order < 0) {
-                node = word(rt, node + 0xCu);
-            } else {
-                found = node;
-                node = word(rt, node + 8u);
-            }
-        } while (node != 0u);
-    }
-    if (found != head) {
-        const u32 key = word(rt, key_ref);
-        const u32 key_length = word(rt, key - 0xCu);
-        const u32 text = word(rt, found + 0x10u);
-        const u32 node_length = word(rt, text - 0xCu);
-        const u32 shorter = node_length < key_length ? node_length : key_length;
-        const u32 compared = call(rt, ctx, guest::memcmp, {key, word(rt, found + 0x10u), shorter});
-        const s32 order = signed_of(compared != 0u ? compared : key_length - node_length);
-        if (order < 0) found = head;
-    }
-    give(ctx, found);
-}
-
 // Turns `source` into a pair with 0x08C31444 and passes it on to 0x08C318F8 for `object` (the second argument).
 void func_08C31920(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 1);
@@ -165,38 +126,6 @@ void func_08C32FCC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
 }
 
-// Insertion parent in the tree at `tree` (head at +4, root at +8) for `key` (text at +0, number at +4). Nodes order by the
-// number at +0x14, then by the text at +0x10; returns the last node from which the walk went to +8, or the head.
-void func_08C3483C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    u32 parent = tree + 4u;
-    u32 node = word(rt, tree + 8u);
-    if (node != 0u) {
-        const u32 number = word(rt, key + 4u);
-        do {
-            const u32 node_number = word(rt, node + 0x14u);
-            bool before = number < node_number;
-            if (!before && !(node_number < number)) {
-                const u32 key_text = word(rt, key);
-                const u32 key_length = word(rt, key_text - 0xCu);
-                const u32 node_length = word(rt, word(rt, node + 0x10u) - 0xCu);
-                const u32 shorter = node_length < key_length ? node_length : key_length;
-                const u32 compared = call(rt, ctx, guest::memcmp, {key_text, word(rt, node + 0x10u), shorter});
-                before = signed_of(compared != 0u ? compared : key_length - node_length) < 0;
-            }
-            if (before) {
-                parent = node;
-                node = word(rt, node + 8u);
-            } else {
-                node = word(rt, node + 0xCu);
-            }
-        } while (node != 0u);
-    }
-    give(ctx, parent);
-}
-
 // Destroys every node of the list whose sentinel is the argument.
 void func_08C35220(Runtime &rt, AllegrexContext &ctx) {
     destroy_nodes_445(rt, ctx, argument(ctx, 0));
@@ -219,10 +148,8 @@ GT_DECOMP(0x08C2F9F0u, gt::game::st_08C2F9F0::func_08C2F9F0, gt::ReturnKind::Wor
 GT_DECOMP(0x08C308D4u, gt::game::st_08C2F9F0::func_08C308D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C30DACu, gt::game::st_08C2F9F0::func_08C30DAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C30ED8u, gt::game::st_08C2F9F0::func_08C30ED8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C316C8u, gt::game::st_08C2F9F0::func_08C316C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C31920u, gt::game::st_08C2F9F0::func_08C31920, gt::ReturnKind::Word);
 GT_DECOMP(0x08C32FCCu, gt::game::st_08C2F9F0::func_08C32FCC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C3483Cu, gt::game::st_08C2F9F0::func_08C3483C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C35220u, gt::game::st_08C2F9F0::func_08C35220, gt::ReturnKind::Word);
 GT_DECOMP(0x08C37B00u, gt::game::st_08C2F9F0::func_08C37B00, gt::ReturnKind::Word);
 GT_DECOMP(0x08C37C64u, gt::game::st_08C2F9F0::func_08C37C64, gt::ReturnKind::Word);

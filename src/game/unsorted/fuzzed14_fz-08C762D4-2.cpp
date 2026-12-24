@@ -101,6 +101,46 @@ struct SavedS0 {
     explicit SavedS0(AllegrexContext &c) : ctx(c), value(c.gpr[16]) {}
     ~SavedS0() { ctx.gpr[16] = value; }
 };
+// 0x08C75FF8. ----
+void func_08C762D4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 count = ctx.gpr[8];
+    const u32 limit = ctx.gpr[9];
+    u32 advanced;
+    u32 length;
+    {
+        const u32 object = word(rt, ctx.gpr[7]);
+        const u32 size = word(rt, object - 0xCu);
+        if (size < count) {
+            // The report call is entered with the frame live and the original runs on past it (no epilogue):
+            // `lw a3, 0(a3); lw t0, -0xC(a3); j 0x08C75FF8` follows. Delay slots left t0 = limit, t2 = count.
+            std::unique_ptr<GuestFrame> owned(new GuestFrame(ctx, 0x10u));
+            ctx.gpr[3] = size;
+            ctx.gpr[7] = object;
+            ctx.gpr[8] = limit;
+            ctx.gpr[10] = count;
+            call(rt, ctx, 0x08B5AEDCu, {0x08CB58D8u});
+            ctx.gpr[2] = 1u;
+            ctx.gpr[3] = size;
+            ctx.gpr[4] = 0x08CB58D8u;
+            ctx.gpr[7] = object;
+            ctx.gpr[8] = limit;
+            ctx.gpr[10] = count;
+            ctx.gpr[31] = 0x08C7631Cu;
+            ctx.pc = 0x08C7631Cu;
+            owned.release();
+            return;
+        }
+        GuestFrame frame(ctx, 0x10u);
+        const u32 remaining = size - count;
+        advanced = object + count;
+        length = limit < remaining ? limit : remaining;
+        ctx.gpr[3] = remaining;  // v1, v0 and t2 are live into the tail call
+        ctx.gpr[2] = limit < remaining ? 1u : 0u;
+        ctx.gpr[10] = count;
+    }
+    tail_call(ctx, 0x08C75FF8u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], advanced, length});
+}
+
 void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_string, u32 action) {
     SavedS0 saved(ctx);
     GuestFrame frame(ctx, 0x20u);
@@ -117,3 +157,4 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_f14::name, gt::ReturnKind::kind)
+NEWMAIN173(0x08C762D4u, func_08C762D4, Word);

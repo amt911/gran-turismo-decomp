@@ -548,6 +548,26 @@ void func_08A223C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08A5BC54u, {self, 0x18u, 4u});
 }
+// Keeps the float argument (f12) in f20 across a call: when word(self+0x1C) is null, 0x08A5BB7C(0x08CACEC8) runs first;
+// then f12 and f20 are restored and 0x08A3A480 is tail-called with a0 = word(self+0x1C).
+void func_08A35040(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const float arg = ctx.fpr[12];
+    const float saved = ctx.fpr[20];
+    const u32 member = word(rt, ctx.gpr[4] + 0x1Cu);
+    {
+        GuestFrame frame(ctx, 0x20u);
+        put(rt, frame.at(0x10u), bits_of(saved));
+        if (member == 0u) {
+            ctx.gpr[4] = 0x08CACEC8u;
+            call_here(rt, ctx, 0x08A5BB7Cu);
+        }
+        ctx.fpr[12] = arg;
+    }
+    ctx.fpr[20] = saved;
+    ctx.gpr[4] = member;
+    jump(ctx, 0x08A3A480u);
+}
+
 void func_08A352F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second = ctx.gpr[5];
     u32 member;
@@ -1052,6 +1072,26 @@ void func_08B2B490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B2D2CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[5] = 0x03416102u; G[6] = frame.at(0u); G[7] = 4u; G[8] = 0u; G[9] = 0u; put(rt, frame.at(0u), 0u); call_here(rt, ctx, 0x08C7A828u); if (static_cast<std::int32_t>(G[2]) >= 0) return; G[4] = 7u; G[3] = high_half(0x08D68CF8u); put(rt, 0x08D68CF8u, 7u); }
 void func_08B32598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CDA730u; G[16] = G[4]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x08B3252Cu); G[4] = G[16] + 0x18u; call_here(rt, ctx, 0x08B31918u); G[2] = 0x08CDA7A8u; put(rt, G[16], G[2]); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x08B64654u); }
 void func_08B33294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = high_half(0x08D691D8u); G[16] = 0x08D691D8u; G[3] = word(rt, G[16] + 8u); G[4] = G[3]; if (G[3] != 0u) { G[2] = 1u; store8(G[16] + 0xCu, 1u); call_here(rt, ctx, 0x08B2E224u); G[4] = word(rt, G[16] + 8u); call_here(rt, ctx, 0x08B2E28Cu); put(rt, G[16] + 8u, 0u); } } G[16] = s0; }
+// Leaf on the float array at a0: arr[a1] += f12 * arr[a2] and arr[a1 + 2] += f12 * arr[a2 + 2]. v0 is the address of arr[a1]; f0 ends as the new arr[a1 + 2].
+void func_08B4D1BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t array = G[4];
+    const std::uint32_t src = array + (G[6] << 2);
+    const std::uint32_t dst = array + (G[5] << 2);
+    const std::uint32_t dst2 = array + ((G[5] + 2u) << 2);
+    const float scale = ctx.fpr[12];
+    ctx.fpr[1] = psp_mul(float_at(rt, src), scale);
+    ctx.fpr[0] = float_at(rt, dst) + ctx.fpr[1];
+    put(rt, dst, bits_of(ctx.fpr[0]));
+    ctx.fpr[1] = float_at(rt, src + 8u);
+    ctx.fpr[0] = float_at(rt, dst2);
+    ctx.fpr[12] = psp_mul(scale, ctx.fpr[1]);
+    ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[12];
+    put(rt, dst2, bits_of(ctx.fpr[0]));
+    G[2] = dst;
+    G[5] = dst2;
+    G[6] = src;
+}
+
 // Leaf: packs the low bytes of a0, a1, a2 into the word at 0x08D6CE00+0x104 (a2:a1:a0); if the word at +0xF8 is 0x30A, sets 0x800 in the word at +0x6C. v0 is 0x30A, or the new +0x6C word when set.
 void func_08B584F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t base = 0x08D6CE00u;
@@ -1110,6 +1150,24 @@ void func_08C3D02C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Copies the pair at a1 (+0 and +4) into self (+0 and its own header offset), clears self + 4, then calls
 // 0x08C54A7C(self + word(self[0] - 0xC), third argument, word(self)).
 void func_08C55C24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[4]; G[7] = word(rt, G[5]); G[8] = word(rt, G[5] + 4u); G[5] = G[6]; G[2] = word(rt, G[7] - 0xCu); put(rt, G[4], G[7]); G[2] += G[4]; put(rt, G[2], G[8]); G[6] = word(rt, G[4]); put(rt, G[4] + 4u, 0u); G[4] = word(rt, G[6] - 0xCu) + G[3]; call_with(rt, ctx, 0x08C54A7Cu, 0x10u); }
+// The vtable 0x08CDB174 at self, 0x08CDB088 at self + 8, self + 4 cleared, self + 8 built (0x08B6543C), then the
+// caller tail-calls 0x08B64654(self).
+void func_08C55D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;
+        put(rt, self, 0x08CDB174u);
+        put(rt, self + 8u, 0x08CDB088u);
+        put(rt, self + 4u, 0u);
+        ctx.gpr[4] = self + 8u;
+        call_here(rt, ctx, 0x08B6543Cu);
+    }
+    ctx.gpr[16] = saved_s0;
+    tail_call(ctx, 0x08B64654u, {self});
+}
+
 void func_08C5A69C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -1213,6 +1271,7 @@ HOT183(0x08A128FCu, func_08A128FC, Word);
 // HOT183(0x08A13654u, func_08A13654, Word);  // no comparable synthetic case yet
 // HOT183(0x08A13B98u, func_08A13B98, Word);  // no comparable synthetic case yet
 HOT183(0x08A223C4u, func_08A223C4, Word);
+HOT183(0x08A35040u, func_08A35040, Word);
 HOT183(0x08A352F4u, func_08A352F4, Word);
 HOT183(0x08A39E1Cu, func_08A39E1C, Word);
 HOT183(0x08A3D188u, func_08A3D188, Word);
@@ -1270,6 +1329,7 @@ HOT183(0x08B2B490u, func_08B2B490, Word);
 // HOT183(0x08B2D2CCu, func_08B2D2CC, Word);  // no comparable synthetic case yet
 // HOT183(0x08B32598u, func_08B32598, Word);  // no comparable synthetic case yet
 // HOT183(0x08B33294u, func_08B33294, Word);  // no comparable synthetic case yet
+HOT183(0x08B4D1BCu, func_08B4D1BC, Word);
 HOT183(0x08B584F4u, func_08B584F4, Word);
 // HOT183(0x08B64188u, func_08B64188, Word);  // no comparable synthetic case yet
 HOT183(0x08B85C70u, func_08B85C70, Word);
@@ -1283,6 +1343,7 @@ HOT183(0x08C1A7FCu, func_08C1A7FC, Word);
 HOT183(0x08C1A844u, func_08C1A844, Word);
 HOT183(0x08C3D02Cu, func_08C3D02C, Word);
 // HOT183(0x08C55C24u, func_08C55C24, Word);  // no comparable synthetic case yet
+HOT183(0x08C55D88u, func_08C55D88, Word);
 HOT183(0x08C5A69Cu, func_08C5A69C, Word);
 HOT183(0x08C5AADCu, func_08C5AADC, Word);
 HOT183(0x08C5D858u, func_08C5D858, Word);

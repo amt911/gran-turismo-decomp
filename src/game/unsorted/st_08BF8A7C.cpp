@@ -151,55 +151,6 @@ void func_08BFA134(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Merges the sorted 8-byte elements [first, middle) and [middle, last) (lengths len1, len2) using buffer: a half that fits is
-// parked and merged (0x08BF9DBC / 0x08BF9C34), else both are cut, the middle rotated and each side merged by recursion.
-void func_08BFA3E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    const s32 len1 = signed_of(argument(ctx, 3));
-    const s32 len2 = signed_of(argument(ctx, 4));
-    const u32 buffer = argument(ctx, 5);
-    const u32 size = argument(ctx, 6);
-    const u32 extra = argument(ctx, 7);
-    if (len2 >= len1 && signed_of(size) >= len1) {
-        u32 parked_end = buffer;
-        const s32 count = signed_of(middle - first) >> 3;
-        for (s32 i = 0; i < count; ++i, parked_end += 8u) copy_pair_440(rt, first + i * 8u, parked_end);
-        tail_call(ctx, 0x08BF9DBCu, {buffer, parked_end, middle, last, first, buffer, size, extra});
-        return;
-    }
-    if (signed_of(size) >= len2) {
-        u32 parked_end = buffer;
-        const s32 count = signed_of(last - middle) >> 3;
-        for (s32 i = 0; i < count; ++i, parked_end += 8u) copy_pair_440(rt, middle + i * 8u, parked_end);
-        tail_call(ctx, 0x08BF9C34u, {first, middle, buffer, parked_end, last, buffer, size, extra});
-        return;
-    }
-    u32 first_cut, second_cut, new_middle;
-    s32 left1, left2;
-    {
-        GuestFrame frame(ctx, 0x40u);
-        if (len2 < len1) {
-            left1 = len1 / 2;
-            first_cut = first + left1 * 8u;
-            second_cut = call(rt, ctx, 0x08BFA370u, {middle, last, first_cut});
-            left2 = signed_of(second_cut - middle) >> 3;
-        } else {
-            left2 = len2 / 2;
-            second_cut = middle + left2 * 8u;
-            first_cut = call(rt, ctx, 0x08BFA300u, {first, middle, second_cut});
-            left1 = signed_of(first_cut - first) >> 3;
-        }
-        new_middle = call(rt, ctx, 0x08BFA134u,
-                          {first_cut, middle, second_cut, static_cast<u32>(len1 - left1), static_cast<u32>(left2), buffer, size});
-        call(rt, ctx, 0x08BFA3E0u,
-             {first, first_cut, new_middle, static_cast<u32>(left1), static_cast<u32>(left2), buffer, size, new_middle});
-    }
-    tail_call(ctx, 0x08BFA3E0u,
-              {new_middle, second_cut, last, static_cast<u32>(len1 - left1), static_cast<u32>(len2 - left2), buffer, size, new_middle});
-}
-
 // Calls the member function described at +0x14 / +0x18 of argument 0 (odd: virtual) on argument 1, then the one at +0x1C / +0x20
 // on what the first returned.
 void func_08BFDF44(Runtime &rt, AllegrexContext &ctx) {
@@ -282,46 +233,6 @@ void func_08BFEDA4(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Looks up the string at argument 1 in the tree of argument 0 (header at +4, root at +8; node key at +0x10, length at -0xC of
-// the text). Returns the last node whose key is not above it, or the header if that node's key differs downwards or none is.
-void func_08C00EB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const u32 header = tree + 4u;
-    GuestFrame frame(ctx, 0x30u);
-    u32 node = word(rt, tree + 8u);
-    u32 best = header;
-    if (node != 0u) {
-        const u32 wanted = word(rt, key);
-        while (node != 0u) {
-            const u32 node_length = word(rt, word(rt, node + 0x10u) - 0xCu);
-            const u32 wanted_length = word(rt, wanted - 0xCu);
-            const u32 common = wanted_length < node_length ? wanted_length : node_length;
-            s32 order = signed_of(node_length - wanted_length);
-            const s32 compared = signed_of(call(rt, ctx, guest::memcmp, {word(rt, node + 0x10u), wanted, common}));
-            if (compared != 0) order = compared;
-            if (order < 0) {
-                node = word(rt, node + 0xCu);
-            } else {
-                best = node;
-                node = word(rt, node + 8u);
-            }
-        }
-    }
-    u32 result = header;
-    if (best != header) {
-        const u32 wanted = word(rt, key);
-        const u32 wanted_length = word(rt, wanted - 0xCu);
-        const u32 node_length = word(rt, word(rt, best + 0x10u) - 0xCu);
-        const u32 common = node_length < wanted_length ? node_length : wanted_length;
-        s32 order = signed_of(wanted_length - node_length);
-        const s32 compared = signed_of(call(rt, ctx, guest::memcmp, {wanted, word(rt, best + 0x10u), common}));
-        if (compared != 0) order = compared;
-        if (order >= 0) result = best;
-    }
-    give(ctx, result);
-}
-
 // As 0x08BF981C, but only the key word of argument 3 is copied; the rest (argument 3 + 4) is built at node + 0x14 by
 // 0x08B88F44. Returns the node.
 void func_08C013AC(Runtime &rt, AllegrexContext &ctx) {
@@ -353,9 +264,7 @@ GT_DECOMP(0x08BF913Cu, gt::game::st_08BF8A7C::func_08BF913C, gt::ReturnKind::Wor
 GT_DECOMP(0x08BF933Cu, gt::game::st_08BF8A7C::func_08BF933C, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08BF981Cu, gt::game::st_08BF8A7C::func_08BF981C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFA134u, gt::game::st_08BF8A7C::func_08BFA134, gt::ReturnKind::Word);
-GT_DECOMP(0x08BFA3E0u, gt::game::st_08BF8A7C::func_08BFA3E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFDF44u, gt::game::st_08BF8A7C::func_08BFDF44, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFE018u, gt::game::st_08BF8A7C::func_08BFE018, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFEDA4u, gt::game::st_08BF8A7C::func_08BFEDA4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C00EB8u, gt::game::st_08BF8A7C::func_08C00EB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C013ACu, gt::game::st_08BF8A7C::func_08C013AC, gt::ReturnKind::Word);

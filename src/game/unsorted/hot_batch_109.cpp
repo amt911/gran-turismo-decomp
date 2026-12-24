@@ -1014,6 +1014,36 @@ void func_08BBBBF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = flagged && (half_u(rt, slot + 2u) & 0x8000u) == 0u ? 0u : 1u;
 }
 
+// func_08A0A398(self, object): object's virtual slot 8 runs with (object, &record, self + 0x11C, vtable), the frame record
+// being {0x08CCD9F0, the empty shared string 0x08D74FD0 + 0xC, -1, self + 0x11C}; then the record's string is released:
+// unless it is the empty one, its count (at -4) goes down by func_08B60804(count, -1) and func_08B8542C(rep, &record)
+// frees it when that answer is not positive.
+void func_08A0A398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    constexpr std::uint32_t kEmpty = 0x08D74FD0u;
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t object = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    const std::uint32_t record = frame.at(4u);
+    put(rt, frame.at(8u), kEmpty + 0xCu);
+    put(rt, frame.at(0xCu), 0xFFFFFFFFu);
+    put(rt, frame.at(4u), 0x08CCD9F0u);
+    put(rt, frame.at(0x10u), self + 0x11Cu);
+    const std::uint32_t table = word(rt, object);
+    ctx.gpr[2] = word(rt, table + 8u);
+    ctx.gpr[3] = 0xFFFFFFFFu;
+    call_set(rt, ctx, ctx.gpr[2], {object, record, self + 0x11Cu, table});
+    const std::uint32_t text = word(rt, frame.at(8u));
+    put(rt, frame.at(4u), 0x08CCD990u);
+    const std::uint32_t rep = text - 0xCu;
+    ctx.gpr[2] = 0x08CCD990u;  // the base vtable just stored: v0 on the early return
+    ctx.gpr[3] = text;
+    ctx.gpr[4] = text - 4u;
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    if (rep == kEmpty) return;
+    if (signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
+    call_set(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
+}
+
 // func_08B1D860(key, fallback) -> the integer value of the entry func_08B1DEB4(0x08D68A94, key) finds, or fallback when
 // there is none or its type (+0) is 6 or more: types 0-3 hold it at +8, type 4 a float at +8 (trunc.w.s), type 5 a 64-bit
 // value at +8 / +0xC converted by func_08B71DC8.
@@ -1107,4 +1137,5 @@ HOT109(0x089EE408u, func_089EE408, Word);
 HOT109(0x088DB118u, func_088DB118, Word);
 HOT109(0x08B0E284u, func_08B0E284, Word);
 HOT109(0x08BBBBF0u, func_08BBBBF0, Word);
+HOT109(0x08A0A398u, func_08A0A398, Word);
 // HOT109(0x08B1D860u, func_08B1D860, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

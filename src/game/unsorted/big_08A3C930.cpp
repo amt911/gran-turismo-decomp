@@ -81,7 +81,79 @@ void release_string(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u32 st
 
 } // namespace
 
+void func_08A3C930(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x40u);
+    // The prologue's saves, reloaded by the epilogue (a callee can change them).
+    put(rt, frame.at(0x2Cu), ctx.gpr[31]);
+    for (u32 i = 0u; i < 7u; ++i) put(rt, frame.at(0x28u - 4u * i), ctx.gpr[22u - i]);
+    put(rt, frame.at(0x30u), std::bit_cast<u32>(ctx.fpr[20]));
+
+    const u32 self_ref = ctx.gpr[5];
+    const u32 argc = ctx.gpr[6];
+    const u32 argv = ctx.gpr[7];
+    const u32 cast_out = frame.at(kCastOut);
+
+    // Cast self: the copy of the holder goes to cast_out; frame+0x8 holds the empty string (the delay slot).
+    put(rt, frame.at(kTextCopy), 0x08D74FDCu);  // the jal's delay slot runs first: the empty string's chars
+    (void)call(rt, ctx, kCastSelf, {cast_out, self_ref});
+    u32 object = word(rt, cast_out);
+    if (object == 0u) (void)call(rt, ctx, kReport, {kErrorClassCast});
+    object = word(rt, cast_out);
+
+    const u32 cast_obj = object;
+    const u32 flag = call(rt, ctx, kFlagOf, {cast_obj});
+    u32 s4 = flag;
+    if (cast_obj == 0u) (void)call(rt, ctx, kReport, {kErrorClassCast});
+    float f20 = call_for_float(rt, ctx, kFloatOf, {cast_obj});
+
+    u32 s1 = 0u;
+    if (argc == 3u) {
+        // argv[2] gives the float ($f20) through slot 0x54.
+        u32 arg2 = word(rt, argv + 8u);
+        if (arg2 == 0u) (void)call(rt, ctx, kReport, {kErrorArgument});
+        f20 = call_for_float(rt, ctx, word(rt, word(rt, arg2) + 0x54u), {arg2});
+    }
+
+    const bool through_argv1 = argc == 2u || argc == 3u;
+    if (through_argv1) {
+        // argv[1] gives the byte (slot 0x30), masked into s4.
+        u32 arg1 = word(rt, argv + 4u);
+        if (arg1 == 0u) (void)call(rt, ctx, kReport, {kErrorArgument});
+        const u32 byte = call(rt, ctx, word(rt, word(rt, arg1) + 0x30u), {arg1});
+        s4 = byte & 0xFFu;
+    }
+
+    if (argc == 1u || through_argv1) {
+        s1 = word(rt, argv);  // argv[0]: the printed value
+        if (s1 == 0u) (void)call(rt, ctx, kReport, {kErrorArgument});
+        const u32 method = word(rt, word(rt, s1) + 0x0Cu);
+        const u32 text_out = frame.at(kTextOut);
+        (void)call(rt, ctx, method, {text_out, s1});
+        const u32 copy = frame.at(kTextCopy);
+        (void)call(rt, ctx, kStringAssign, {copy, text_out});
+        release_string(rt, ctx, frame, text_out, 0x01u);
+
+        // The stored values: the cast object, the copy's characters, s4 and $f20 (as $f12).
+        u32 target = word(rt, cast_out);
+        if (target == 0u) (void)call(rt, ctx, kReport, {kErrorClassCast});
+        target = word(rt, cast_out);
+        const GuestResult stored = call_guest(rt, ctx, kStoreValues, {target, word(rt, copy), s4}, {f20});
+        ctx.gpr[2] = stored.v0;
+        ctx.fpr[0] = stored.f0;
+    }
+
+    // Release the cast slot and the copy.
+    (void)call(rt, ctx, kReleaseHolder, {cast_out});
+    release_string(rt, ctx, frame, frame.at(kTextCopy), 0x00u);
+
+    // Epilogue: the saves are put back as the original's epilogue restores them.
+    ctx.gpr[31] = word(rt, frame.at(0x2Cu));
+    for (u32 i = 0u; i < 7u; ++i) ctx.gpr[22u - i] = word(rt, frame.at(0x28u - 4u * i));
+    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x30u)));
+}
+
 } // namespace big_08A3C930
 } // namespace gt::game
 
 #define MAIN_08A3C930(address, name, kind) GT_DECOMP(address, gt::game::big_08A3C930::name, gt::ReturnKind::kind)
+MAIN_08A3C930(0x08A3C930u, func_08A3C930, Word);

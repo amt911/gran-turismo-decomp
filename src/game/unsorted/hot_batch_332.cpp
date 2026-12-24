@@ -183,6 +183,39 @@ void func_0888FC28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     done(ctx.gpr[3] == ctx.gpr[2] ? 1u : 0u);
 }
 
+// 0x088A76F8 (a0 = record A, a1 = record B): 1 when the records agree, else 0. In order, each mismatch returns 0: the byte-swapped word
+// at +0x4; the signed bytes at +0x8..+0xB; three 0x180-byte entries at +0x38, each compared by 0x08932494 (a0 = A's entry, a1 = B's; 0 fails);
+// 0x0895832C(A+0xC, B+0xC) (0 fails); the signed bytes at +0x2C..+0x2F; the byte-swapped word at +0x30; the byte-swapped halfwords at
+// +0x4B8..+0x4BE; then the raw word at +0x4D0 must be equal. Each value compared is also left at frame +0, as the asm does.
+void func_088A76F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4], other = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
+    const u32 result = [&]() -> u32 {
+        put(rt, frame.at(0x0u), word(rt, other + 0x4u));
+        if (wsbw(word(rt, self + 0x4u)) != wsbw(word(rt, other + 0x4u))) return 0u;
+        for (u32 off = 0x8u; off <= 0xBu; ++off) {
+            if (signed_byte(rt, self + off) != signed_byte(rt, other + off)) return 0u;
+        }
+        for (u32 entry = 0; entry < 3; ++entry) {
+            if (call_set(rt, ctx, 0x08932494u, {self + 0x38u + entry * 0x180u, other + 0x38u + entry * 0x180u}) == 0u) return 0u;
+        }
+        if (call_set(rt, ctx, 0x0895832Cu, {self + 0xCu, other + 0xCu}) == 0u) return 0u;
+        for (u32 off = 0x2Cu; off <= 0x2Fu; ++off) {
+            if (signed_byte(rt, self + off) != signed_byte(rt, other + off)) return 0u;
+        }
+        put(rt, frame.at(0x0u), word(rt, other + 0x30u));
+        if (wsbw(word(rt, self + 0x30u)) != wsbw(word(rt, other + 0x30u))) return 0u;
+        for (u32 off = 0x4B8u; off <= 0x4BEu; off += 2) {
+            store16(frame.at(0x0u), load16(other + off));
+            if (__builtin_bswap16(load16(self + off)) != __builtin_bswap16(load16(other + off))) return 0u;
+        }
+        return word(rt, self + 0x4D0u) == word(rt, other + 0x4D0u) ? 1u : 0u;
+    }();
+    ctx.gpr[6] = result;
+    ctx.gpr[2] = result;
+}
+
 // 0x088AD4C4 (a0 = the object, a1 = the output pair of floats, a2 = a 4-float vector, a3 = another record): works out a pair of floats. The object's floats at +0x3E4 (negated) and +0x3E0
 // and the vector are kept on the frame, 0x08B4D0C8 and 0x08B4AD90 turn them into a pair (frame +0x10); that pair goes through 0x08B4ABEC with the object's current entry (+0x284 + index
 // x 40, the index at +0x3E8) and, scaled by -1 / the float at +0x430, into 0x088AB868(frame +0x18, vector, entry). A float s = 1 / (float at +0x42C) + the scaled value x 0x08B4ABCC(frame
@@ -334,6 +367,7 @@ void func_08A386E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT332(0x08C3548Cu, func_08C3548C, Word);  // no comparable synthetic case yet
 // HOT332(0x08880BACu, func_08880BAC, Word);  // no comparable synthetic case yet
 HOT332(0x0888FC28u, func_0888FC28, Word);
+HOT332(0x088A76F8u, func_088A76F8, Word);
 HOT332(0x088AD4C4u, func_088AD4C4, Word);
 HOT332(0x08949730u, func_08949730, Word);
 // HOT332(0x08A386E8u, func_08A386E8, Word);  // no comparable synthetic case yet

@@ -153,19 +153,6 @@ void func_08BD2B14(Runtime &rt, AllegrexContext &ctx) {
          {argument(ctx, 0), argument(ctx, 1), 0u, argument(ctx, 3), argument(ctx, 4), argument(ctx, 5), argument(ctx, 6), argument(ctx, 7)});
 }
 
-// Allocates 12 bytes (0x08AF1060). When that gives a block: word +0 = 0x08CC54C8, +4 = a0, +8 = the word at a1. Returns the block (0 if none).
-void func_08BD2EB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 block = call(rt, ctx, 0x08AF1060u, {0xCu});
-    if (block != 0u) {
-        put(rt, block, 0x08CC54C8u);
-        put(rt, block + 4u, owner);
-        put(rt, block + 8u, word(rt, source));
-    }
-}
-
 // a0 = self, a1 / a2 = two values. 0x08AF8904(word at *(self+4)) runs, then 0x08BD2DC4(a1, the signed byte at self+0x24), and the
 // result goes with the table in *(self+4) into the tail call 0x08AFA170(*table, a2, table, answer).
 void func_08BD3008(Runtime &rt, AllegrexContext &ctx) {
@@ -177,43 +164,6 @@ void func_08BD311C(Runtime &rt, AllegrexContext &ctx) {
     forward_pair_436(rt, ctx, argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), 0x14u);
 }
 
-// Allocates 12 bytes (0x08AF1060). When that gives a block: word +0 = 0x08CC5500, +4 = a0, halfword +8 = the halfword at a1.
-// Returns the block (0 if none).
-void func_08BD32A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 block = call(rt, ctx, 0x08AF1060u, {0xCu});
-    if (block != 0u) {
-        put(rt, block, 0x08CC5500u);
-        put(rt, block + 4u, owner);
-        put16(rt, block + 8u, u16_at(rt, source));
-    }
-}
-
-// Walks the list whose sentinel is the node at a0 + 0x98. Each node's string (word at +8, length at -0xC) is compared with the key
-// string at *a1 over the shorter length; an equal string of equal length ends the walk. Returns the node reached (the sentinel if none).
-void func_08BD5D54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 key_holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sentinel = self + 0x98u;
-    u32 node = word(rt, self + 0x98u);
-    if (node != sentinel) {
-        const u32 key = word(rt, key_holder);
-        do {
-            const u32 value = word(rt, node + 8u);
-            const u32 value_length = word(rt, value - 0xCu);
-            const u32 key_length = word(rt, key - 0xCu);
-            const u32 shortest = key_length < value_length ? key_length : value_length;
-            const u32 compared = call(rt, ctx, guest::memcmp, {value, key, shortest});
-            if (compared == 0u && value_length == key_length) break;
-            node = word(rt, node);
-        } while (node != sentinel);
-    }
-    give(ctx, node);
-}
-
 } // namespace st_08BCCDE4
 } // namespace gt::game
 
@@ -222,8 +172,5 @@ GT_DECOMP(0x08BCD6A8u, gt::game::st_08BCCDE4::func_08BCD6A8, gt::ReturnKind::Wor
 GT_DECOMP(0x08BCF5D8u, gt::game::st_08BCCDE4::func_08BCF5D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD0364u, gt::game::st_08BCCDE4::func_08BD0364, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD2B14u, gt::game::st_08BCCDE4::func_08BD2B14, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD2EB4u, gt::game::st_08BCCDE4::func_08BD2EB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD3008u, gt::game::st_08BCCDE4::func_08BD3008, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD311Cu, gt::game::st_08BCCDE4::func_08BD311C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD32A8u, gt::game::st_08BCCDE4::func_08BD32A8, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD5D54u, gt::game::st_08BCCDE4::func_08BD5D54, gt::ReturnKind::Word);

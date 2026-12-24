@@ -90,32 +90,6 @@ void func_08B52578(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, kState);
 }
 
-// Allocates (0x08B59AC8) unit * (width rounded up to 64) * height bytes, unit 4 for kind 3 else 2, and describes it in the
-// object (a0 = object, a1 = width, a2 = height, a3 = kind). Returns 1 when the block was allocated.
-void func_08B52870(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 width = argument(ctx, 1);
-    const u32 height = argument(ctx, 2);
-    const u32 kind = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 unit = kind == 3u ? 4u : 2u;
-    const u32 stride = (width + 0x3Fu) & ~0x3Fu;
-    const u32 block = call(rt, ctx, 0x08B59AC8u, {unit * stride * height, stride, height, kind ^ 3u});
-    put(rt, object, block);
-    u32 allocated = 0u;
-    if (block != 0u) {
-        put(rt, object + 0x1Cu, height);
-        allocated = 1u;
-        put(rt, object + 4u, kind);
-        put(rt, object + 0x18u, width);
-        put(rt, object + 8u, width);
-        put(rt, object + 0xCu, height);
-        put(rt, object + 0x10u, 0u);
-        put(rt, object + 0x14u, 0u);
-    }
-    give(ctx, allocated);
-}
-
 // Address of the data of entry `index` (32-byte entries): the offset at entry+0x30 added to the base (a0 = base, a1 = index).
 void func_08B531FC(Runtime &rt, AllegrexContext &ctx) {
     const u32 base = argument(ctx, 0);
@@ -253,7 +227,6 @@ GT_DECOMP(0x08B520E0u, gt::game::st_08B520E0::func_08B520E0, gt::ReturnKind::Wor
 GT_DECOMP(0x08B520ECu, gt::game::st_08B520E0::func_08B520EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B52320u, gt::game::st_08B520E0::func_08B52320, gt::ReturnKind::Word);
 GT_DECOMP(0x08B52578u, gt::game::st_08B520E0::func_08B52578, gt::ReturnKind::Word);
-GT_DECOMP(0x08B52870u, gt::game::st_08B520E0::func_08B52870, gt::ReturnKind::Word);
 GT_DECOMP(0x08B531FCu, gt::game::st_08B520E0::func_08B531FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B53838u, gt::game::st_08B520E0::func_08B53838, gt::ReturnKind::Word);
 GT_DECOMP(0x08B54E98u, gt::game::st_08B520E0::func_08B54E98, gt::ReturnKind::Word);

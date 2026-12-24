@@ -8,47 +8,6 @@ namespace st_08C49524 {
 
 using namespace gt::game::structured;
 
-// Partial sort of halfword indices, smallest key first: makes a heap of [first, middle), lets each smaller element of [middle, last)
-// replace its top, then sorts it with 0x08C49480. The fourth argument is the comparer {column, table}.
-void func_08C49524(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    const u32 comparer = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x60u);
-    const s32 count = signed_of(middle - first) >> 1;
-    const u32 column = word(rt, comparer);
-    const u32 table = word(rt, comparer + 4u);
-    put(rt, frame.at(0x20u), last);
-    put(rt, frame.at(0xCu), table);
-    put(rt, frame.at(0x8u), column);
-    if (count >= 2) {
-        const s32 parent = (count - 2) / 2;
-        u32 cursor = first + static_cast<u32>(parent) * 2u;
-        for (s32 hole = parent; hole >= 0; --hole, cursor -= 2u) {
-            const u32 value = static_cast<u32>(s16_at(rt, cursor));
-            call(rt, ctx, 0x08C4935Cu, {first, static_cast<u32>(hole), static_cast<u32>(count), value, frame.at(0x8u)});
-        }
-    }
-    for (u32 cursor = middle; cursor < last; cursor += 2u) {
-        const s32 index = s16_at(rt, cursor);
-        const s32 head = s16_at(rt, first);
-        const u32 rows = word(rt, table);
-        const float key = float_at(rt, rows + static_cast<u32>(index) * 240u + column * 4u + 0x98u);
-        const float head_key = float_at(rt, rows + static_cast<u32>(head) * 240u + column * 4u + 0x98u);
-        if (key < head_key) {
-            const u32 value = static_cast<u32>(s16_at(rt, cursor));
-            put(rt, frame.at(4u), table);
-            put(rt, frame.at(0u), column);
-            put16(rt, cursor, static_cast<u32>(head));
-            call(rt, ctx, 0x08C4935Cu, {first, 0u, static_cast<u32>(count), value, frame.at(0u)});
-        }
-    }
-    put(rt, frame.at(0x10u), column);
-    put(rt, frame.at(0x14u), table);
-    call(rt, ctx, 0x08C49480u, {first, middle, frame.at(0x10u)});
-}
-
 // lower_bound in a tree keyed by strings (length at data - 0xC): `map` has its header node at +4 and the root at +8, `key` points to the string.
 // Returns the first node not less than the key, or the header.
 void func_08C4EF88(Runtime &rt, AllegrexContext &ctx) {
@@ -94,5 +53,4 @@ static u32 scaled_to_unsigned_r193(float scale, u32 factor) {
 } // namespace st_08C49524
 } // namespace gt::game
 
-GT_DECOMP(0x08C49524u, gt::game::st_08C49524::func_08C49524, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4EF88u, gt::game::st_08C49524::func_08C4EF88, gt::ReturnKind::Word);

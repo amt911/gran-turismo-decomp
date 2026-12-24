@@ -8,23 +8,6 @@ namespace st_08B14E34 {
 
 using namespace gt::game::structured;
 
-// Builds a 0x3C-byte record in the frame with 0x08B18534(target, second, third, flag) and copies it to target. Returns target.
-void func_08B14E34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    const u32 flag = argument(ctx, 4) & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x08B18534u, {frame.at(0u), second, third, flag});
-    for (u32 i = 0u; i != 0x30u; i += 4u) put(rt, target + i, word(rt, frame.at(i)));
-    const u32 tail = frame.at(0x30u);
-    const u32 tail_address = target + 0x30u;
-    put(rt, tail_address, word(rt, tail));
-    put(rt, tail_address + 4u, word(rt, tail + 4u));
-    put(rt, tail_address + 8u, word(rt, tail + 8u));
-    give(ctx, target);
-}
-
 // Rounds size up to 64 bytes and tail-calls the aligned allocator (0x08B2B4D8 when the flag byte is set, 0x08B35840 otherwise) for 64 bytes.
 void func_08B15490(Runtime &rt, AllegrexContext &ctx) {
     const u32 size = (argument(ctx, 0) + 63u) & ~63u;
@@ -215,7 +198,6 @@ void func_08B18BCC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B14E34
 } // namespace gt::game
 
-GT_DECOMP(0x08B14E34u, gt::game::st_08B14E34::func_08B14E34, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15490u, gt::game::st_08B14E34::func_08B15490, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15CB8u, gt::game::st_08B14E34::func_08B15CB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B16ECCu, gt::game::st_08B14E34::func_08B16ECC, gt::ReturnKind::Word);

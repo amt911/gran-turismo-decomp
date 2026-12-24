@@ -56,24 +56,6 @@ void func_089C36D4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Scales f12 by 0.017453293 (0x3C8EFA35), asks 0x08B49F68 for a factor and adds factor * (self[0], self[4]) to
-// (self[0xC], self[0x10]); f0 = factor * y.
-void func_089C3CF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const float scale = call_float(rt, ctx, 0x08B49F68u, {}, {psp_mul(float_argument(ctx, 0), float_of(0x3C8EFA35u))});
-    const float x = float_at(rt, self);
-    const float y = float_at(rt, self + 4u);
-    const float vx = float_at(rt, self + 0xCu);
-    const float vy = float_at(rt, self + 0x10u);
-    const float dx = psp_mul(scale, x);
-    const float dy = psp_mul(scale, y);
-    put_float(rt, self + 0xCu, vx + dx);
-    put_float(rt, self + 0x10u, vy + dy);
-    give_float(ctx, dy);
-}
-
 // Constructor: base 0x089B0EAC(self), vtable 0x08CCD190, +0x180 = -1, +0x184 = 2, member at +0x188 initialized by 0x08AFB4B4,
 // +0x25C = 0; then rounds the two floats at 0x08CDE760/0x08CDE764 to whole numbers and stores them at +0xC/+8 of the object
 // pointed to by 0x08CF68E8. Leaves v0/v1 as the address high half / loaded target.
@@ -102,5 +84,4 @@ GT_DECOMP(0x089C12F4u, gt::game::st_089C12F4::func_089C12F4, gt::ReturnKind::Wor
 GT_DECOMP(0x089C172Cu, gt::game::st_089C12F4::func_089C172C, gt::ReturnKind::Word);
 GT_DECOMP(0x089C2238u, gt::game::st_089C12F4::func_089C2238, gt::ReturnKind::Void);
 GT_DECOMP(0x089C36D4u, gt::game::st_089C12F4::func_089C36D4, gt::ReturnKind::Word);
-GT_DECOMP(0x089C3CF0u, gt::game::st_089C12F4::func_089C3CF0, gt::ReturnKind::Word);
 GT_DECOMP(0x089C5000u, gt::game::st_089C12F4::func_089C5000, gt::ReturnKind::Word);

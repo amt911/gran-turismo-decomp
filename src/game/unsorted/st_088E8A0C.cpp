@@ -31,38 +31,6 @@ void func_088E8C88(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088E7F1Cu, {self});
 }
 
-// Advances the connection `self` (a0) with `flag` (a1 & 0xFF): its virtual +0x34 marks it (sets +0x530 = 3 when clear)
-// and returns 1; else the sink at +0x538 takes the pending object at +0xA8 through its virtual +0x3C and, on success,
-// virtual +0x5C gets the data from 0x08B08AC0(pending) with its size from 0x088D4808 and the counters are cleared.
-void func_088EB234(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1) & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    if (call_virtual(rt, ctx, self, 0x34u, {self, flag}) != 0u) {
-        if (word(rt, self + 0x530u) == 0u) put(rt, self + 0x530u, 3u);
-        give(ctx, 1u);
-        return;
-    }
-    const u32 sink = word(rt, self + 0x538u);
-    if (call_virtual(rt, ctx, sink, 0x3Cu, {sink, word(rt, self + 0xA8u), flag}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 target = word(rt, self + 0x538u);
-    const u32 pending = word(rt, self + 0xA8u);
-    const u32 table = word(rt, target);
-    const u32 send = word(rt, table + 0x5Cu);
-    const u32 data = call(rt, ctx, 0x08B08AC0u, {pending});
-    const u32 size = call(rt, ctx, 0x088D4808u);
-    call_pointer(rt, ctx, send, {target, data, size});
-    put(rt, self + 0x574u, 0u);
-    put(rt, self + 0x560u, 0u);
-    put(rt, self + 0x564u, 0u);
-    put(rt, self + 0x568u, 0u);
-    put(rt, self + 0x570u, 0u);
-    give(ctx, 1u);
-}
-
 // Calls the virtual +0x44 of the component at self+0x538; returns 1.
 void func_088EB35C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -160,14 +128,6 @@ void func_088EC7D8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, answer);
 }
 
-// Increments the counter at self+0x53C modulo 32; returns the new value.
-void func_088ECAA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 count = (word(rt, self + 0x53Cu) + 1u) % 32u;
-    put(rt, self + 0x53Cu, count);
-    give(ctx, count);
-}
-
 // True when the signed half at table (self+0x11C) + index*2 is not -1; false when the table is null.
 void func_088ECB1C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -229,11 +189,9 @@ void func_088ED12C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x088E8A0Cu, gt::game::st_088E8A0C::func_088E8A0C, gt::ReturnKind::Word);
 GT_DECOMP(0x088E8C88u, gt::game::st_088E8A0C::func_088E8C88, gt::ReturnKind::Word);
-GT_DECOMP(0x088EB234u, gt::game::st_088E8A0C::func_088EB234, gt::ReturnKind::Word);
 GT_DECOMP(0x088EB35Cu, gt::game::st_088E8A0C::func_088EB35C, gt::ReturnKind::Word);
 GT_DECOMP(0x088EC28Cu, gt::game::st_088E8A0C::func_088EC28C, gt::ReturnKind::Word);
 GT_DECOMP(0x088EC7D8u, gt::game::st_088E8A0C::func_088EC7D8, gt::ReturnKind::Word);
-GT_DECOMP(0x088ECAA4u, gt::game::st_088E8A0C::func_088ECAA4, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECB1Cu, gt::game::st_088E8A0C::func_088ECB1C, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECC74u, gt::game::st_088E8A0C::func_088ECC74, gt::ReturnKind::Word);
 GT_DECOMP(0x088ED12Cu, gt::game::st_088E8A0C::func_088ED12C, gt::ReturnKind::Word);

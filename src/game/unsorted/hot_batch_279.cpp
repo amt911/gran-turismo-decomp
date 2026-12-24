@@ -286,6 +286,58 @@ void func_08AAE4E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = tmp_third;
     call_here(rt, ctx, 0x08A5B9ECu);
 }
+// 0x08B19030 (a0 = the object): finds the object's entry in the list at 0x08D688FC (next at +4, text at +8). The object's own 0x08B18FA8
+// result is returned when it is not zero. Otherwise key = 0x08B35F60(object), and for each entry with n = 0x08B35F60(text): when n is below
+// the key it does not match; when equal, it matches if 0x08B35FD8(text, object) is zero; when above, it matches if the byte before
+// text + n - key is ':' and 0x08B35FD8(text + n - key, object) is zero. The matching entry is returned, 0 when none does.
+void func_08B19030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
+    ctx.gpr[4] = self;
+    call_here(rt, ctx, 0x08B18FA8u);
+    if (ctx.gpr[2] == 0u) {
+        u32 result = 0u;
+        const u32 head = word(rt, 0x08D688FCu);
+        ctx.gpr[4] = self;
+        call_here(rt, ctx, 0x08B35F60u);
+        const u32 key = ctx.gpr[2];
+        if (head != 0u) {
+            u32 node = head;
+            while (true) {
+                const u32 text = word(rt, node + 8u);
+                ctx.gpr[4] = text;
+                call_here(rt, ctx, 0x08B35F60u);
+                const u32 n = ctx.gpr[2];
+                bool found = false;
+                if (n >= key) {
+                    if (n == key) {
+                        ctx.gpr[4] = text;
+                        ctx.gpr[5] = self;
+                        call_here(rt, ctx, 0x08B35FD8u);
+                        found = ctx.gpr[2] == 0u;
+                    } else {
+                        const u32 at = text + n - key;
+                        if (signed_byte(rt, at - 1u) == 0x3Au) {
+                            ctx.gpr[4] = at;
+                            ctx.gpr[5] = self;
+                            call_here(rt, ctx, 0x08B35FD8u);
+                            found = ctx.gpr[2] == 0u;
+                        }
+                    }
+                }
+                if (found) {
+                    result = node;
+                    break;
+                }
+                node = word(rt, node + 4u);
+                if (node == 0u) break;
+            }
+        }
+        ctx.gpr[2] = result;
+    }
+}
+
 void func_08C01094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[21] = G[6]; G[20] = G[4] + 4u; G[19] = G[4]; G[18] = G[7]; G[22] = 1u; if (G[5] == 0u && G[6] != G[20]) { G[22] = 0u; G[4] = word(rt, G[7]); G[2] = word(rt, G[6] + 0x10u); G[16] = word(rt, G[4] - 0xCu); G[5] = G[2]; put(rt, frame.at(0u), G[16]); G[17] = word(rt, G[2] - 0xCu); G[2] = frame.at(4u); G[3] = G[17] < G[16] ? 1u : 0u; if (G[3] == 0u) G[2] = frame.at(0u); put(rt, frame.at(4u), G[17]); G[16] -= G[17]; G[6] = word(rt, G[2]); call_here(rt, ctx, 0x08B36170u); if (G[2] != 0u) G[16] = G[2]; if (static_cast<std::int32_t>(G[16]) < 0) G[22] = 1u; } G[4] = 0x1Cu; G[5] = 4u; call_here(rt, ctx, 0x08A5BC20u); G[16] = G[2]; G[2] += 0x10u; G[5] = G[18]; G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08B88F44u); G[2] = word(rt, G[18] + 4u); G[5] = G[18] + 8u; G[4] = G[16] + 0x18u; put(rt, G[16] + 0x14u, G[2]); call_here(rt, ctx, 0x089BAC2Cu); } G[4] = G[22]; G[6] = G[21]; G[7] = G[20]; G[5] = G[16]; call_here(rt, ctx, 0x08B5F2B8u); G[3] = word(rt, G[19] + 0x14u); G[2] = G[16]; G[3] += 1u; put(rt, G[19] + 0x14u, G[3]); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[22] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } }
 #undef G
 #undef load8
@@ -305,4 +357,5 @@ HOT279(0x08C1B84Cu, func_08C1B84C, Word);
 // HOT279(0x08890D80u, func_08890D80, Word);  // no comparable synthetic case yet
 HOT279(0x089AAB80u, func_089AAB80, Word);
 HOT279(0x08AAE4E4u, func_08AAE4E4, Word);
+HOT279(0x08B19030u, func_08B19030, Word);
 // HOT279(0x08C01094u, func_08C01094, Word);  // no comparable synthetic case yet

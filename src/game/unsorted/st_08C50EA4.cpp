@@ -72,52 +72,10 @@ void func_08C54728(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CDB088u);
 }
 
-// (a0 = this, a1 = a signed byte): the object at +0x7C holds a 256-byte table at +0x1D and a flag at +0x1C (0 empty, 1 built,
-// 2 mismatch). An empty table is filled 0..255, built by the virtual at +0x1C, compared with guest::memcmp, then the virtual
-// at +0x18 is called with the byte; a built one reads the table entry. v0 = the sign-extended answer, or what 0x08B5A9FC leaves
-// when there is no object.
-void func_08C5477C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 1))));
-    GuestFrame frame(ctx, 0x110u);
-    const u32 object = word(rt, self + 0x7Cu);
-    if (object == 0u) {
-        call(rt, ctx, 0x08B5A9FCu, {self, byte});
-        return;
-    }
-    if (s8_at(rt, object + 0x1Cu) != 0) {
-        give(ctx, static_cast<u32>(static_cast<s32>(s8_at(rt, object + 0x1Du + (byte & 0xFFu)))));
-        return;
-    }
-    for (u32 i = 0u; i != 0x100u; ++i) put8(rt, frame.at(0u) + i, i);
-    const u32 table = object + 0x1Du;
-    call_pointer(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, frame.at(0u), frame.at(0x100u), table});
-    put8(rt, object + 0x1Cu, 1u);
-    const u32 mismatch = call(rt, ctx, guest::memcmp, {frame.at(0u), table, 0x100u});
-    if (mismatch != 0u) put8(rt, object + 0x1Cu, 2u);
-    call_pointer(rt, ctx, word(rt, word(rt, object) + 0x18u), {object, byte});
-    give(ctx, static_cast<u32>(static_cast<s32>(static_cast<s8>(given(ctx)))));
-}
-
 // Tail-calls the function pointer in a1 with a0 as its argument (t9 = a1, a0 passed through).
 void func_08C55554(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = argument(ctx, 1);
     tail_call(ctx, target, {argument(ctx, 0), target});
-}
-
-// Constructor: vtable 0x08CDB174 at self, 0x08CDB088 at self + 8, self + 4 cleared, self + 8 built (0x08B6543C), then the
-// caller tail-calls 0x08B64654(self).
-void func_08C55D88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        put(rt, self, 0x08CDB174u);
-        put(rt, self + 8u, 0x08CDB088u);
-        call(rt, ctx, 0x08B6543Cu, {self + 8u});
-        put(rt, self + 4u, 0u);
-    }
-    tail_call(ctx, 0x08B64654u, {self});
 }
 
 // (a0 = object, a1 = a signed byte): the object's +4 word is cleared and 0x08C55FDC(frame, object, 1) is run; when the frame's
@@ -216,9 +174,7 @@ GT_DECOMP(0x08C50EA4u, gt::game::st_08C50EA4::func_08C50EA4, gt::ReturnKind::Wor
 GT_DECOMP(0x08C52288u, gt::game::st_08C50EA4::func_08C52288, gt::ReturnKind::Word);
 GT_DECOMP(0x08C546DCu, gt::game::st_08C50EA4::func_08C546DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C54728u, gt::game::st_08C50EA4::func_08C54728, gt::ReturnKind::Word);
-GT_DECOMP(0x08C5477Cu, gt::game::st_08C50EA4::func_08C5477C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C55554u, gt::game::st_08C50EA4::func_08C55554, gt::ReturnKind::Word);
-GT_DECOMP(0x08C55D88u, gt::game::st_08C50EA4::func_08C55D88, gt::ReturnKind::Word);
 GT_DECOMP(0x08C56804u, gt::game::st_08C50EA4::func_08C56804, gt::ReturnKind::Word);
 GT_DECOMP(0x08C56CB4u, gt::game::st_08C50EA4::func_08C56CB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C57034u, gt::game::st_08C50EA4::func_08C57034, gt::ReturnKind::Word);

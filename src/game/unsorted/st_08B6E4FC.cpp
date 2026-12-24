@@ -331,38 +331,6 @@ void func_08B77C08(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B7DD9Cu, {argument(ctx, 0), argument(ctx, 1), 0u, 0xAu});
 }
 
-// Calls 0x08B79E68, walks the list at result+0x148: each block has a count at +4 and count handlers at +8+4i with their argument
-// words at +0x88+4i and an argument-present bitmask at +0x108; handler i is called (status, word) when its bit (from the top,
-// index count-1 down) is set, else (status) alone, with v0 = index. Then calls 0x08B77654(status).
-void func_08B77D5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 status = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 reent = call(rt, ctx, 0x08B79E68u);
-    for (u32 block = word(rt, reent + 0x148u); block != 0u; block = word(rt, block)) {
-        const s32 count = signed_of(word(rt, block + 4u));
-        s32 index = count - 1;
-        if (index < 0) continue;
-        const u32 arguments = block + 0x88u;
-        u32 slot = block + 8u + static_cast<u32>(index) * 4u;
-        u32 argument_slot = arguments + static_cast<u32>(index) * 4u;
-        s32 bit = 1 << (static_cast<u32>(index) & 31u);
-        for (s32 done = 0; done != count;) {
-            if ((word(rt, arguments + 0x80u) & static_cast<u32>(bit)) != 0u) {
-                const u32 handler = word(rt, slot);
-                (void)call(rt, ctx, handler, {status, word(rt, argument_slot)});
-            } else {
-                const u32 handler = word(rt, slot);
-                (void)call(rt, ctx, handler);
-            }
-            ++done;
-            bit >>= 1;
-            slot -= 4u;
-            argument_slot -= 4u;
-        }
-    }
-    (void)call(rt, ctx, 0x08B77654u, {status});
-}
-
 // Returns 0x08CE0000 in v0 and tail-calls 0x08B785A4 with a0 = word at 0x08CE0E60.
 void func_08B785B0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CE0000u);
@@ -382,5 +350,4 @@ GT_DECOMP(0x08B7684Cu, gt::game::st_08B6E4FC::func_08B7684C, gt::ReturnKind::Wor
 GT_DECOMP(0x08B768A4u, gt::game::st_08B6E4FC::func_08B768A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B77BF4u, gt::game::st_08B6E4FC::func_08B77BF4, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08B77C08u, gt::game::st_08B6E4FC::func_08B77C08, gt::ReturnKind::Word);
-GT_DECOMP(0x08B77D5Cu, gt::game::st_08B6E4FC::func_08B77D5C, gt::ReturnKind::Void);
 GT_DECOMP(0x08B785B0u, gt::game::st_08B6E4FC::func_08B785B0, gt::ReturnKind::Word);

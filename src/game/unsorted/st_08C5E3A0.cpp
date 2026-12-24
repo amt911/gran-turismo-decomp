@@ -147,21 +147,6 @@ void func_08C7327C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, total);
 }
 
-// a0 = string rep pointer (length word at -0xC of its characters), a1 = position, a2 = message pointer: returns the
-// position, or throws std::out_of_range (0x08B5AEDC) when the position is past the length.
-void func_08C73530(Runtime &rt, AllegrexContext &ctx) {
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 position = argument(ctx, 1);
-    const u32 message = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{31u, 0x0u}});
-    if (word(rt, data - 0xCu) < position) {
-        call(rt, ctx, 0x08B5AEDCu, {message});
-        return;
-    }
-    give(ctx, position);
-}
-
 // Tail call 0x08C735D0 with a1 = the characters of the string at a1 and a3 = its length word (-0xC from the characters).
 void func_08C73718(Runtime &rt, AllegrexContext &ctx) {
     const u32 data = word(rt, argument(ctx, 1));
@@ -189,7 +174,6 @@ GT_DECOMP(0x08C67B7Cu, gt::game::st_08C5E3A0::func_08C67B7C, gt::ReturnKind::Dou
 GT_DECOMP(0x08C6FEE4u, gt::game::st_08C5E3A0::func_08C6FEE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73160u, gt::game::st_08C5E3A0::func_08C73160, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7327Cu, gt::game::st_08C5E3A0::func_08C7327C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C73530u, gt::game::st_08C5E3A0::func_08C73530, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73718u, gt::game::st_08C5E3A0::func_08C73718, gt::ReturnKind::Word);
 GT_DECOMP(0x08C73724u, gt::game::st_08C5E3A0::func_08C73724, gt::ReturnKind::Word);
 GT_DECOMP(0x08C739C4u, gt::game::st_08C5E3A0::func_08C739C4, gt::ReturnKind::Word);

@@ -211,6 +211,44 @@ void func_0890F90C(Runtime &rt, AllegrexContext &ctx) {
 // words copied to sp[0..0xC]); otherwise a value built by 0x08442D64(word +0x5C) / 0x083AA364 (stored at sp+0x14 / sp+0x10) goes in sp[0xC] and the arguments
 // are re-ordered (a2 = s0, a3 = t3, t0 = word +0x50, t3 = a3, stack = t0, t1, t2). v0 = the call's answer.
 
+// 0x08C219C4 (a0 = vector {begin, end, capacity end}, a1 = count): reserve: more than 0x3FFFFFFF elements calls 0x08356DDC(0x08CB02C0) (a0 is then that
+// string, as in the original); when the capacity (+8 - +0) in words is below the count, allocates count words (0x08257C20(count * 4, 4)), moves the
+// elements (0x083816F4), destroys the old range (0x083816B0), frees the old block (0x08257C54) and stores {new, new + size, new + count * 4}.
+void func_08C219C4(Runtime &rt, AllegrexContext &ctx) {
+    u32 vector = ctx.gpr[4];
+    const u32 count = ctx.gpr[5];
+    const u32 owner = vector;
+    Saved saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[17] = owner;
+    if (0x3FFFFFFFu < count) {
+        call(rt, ctx, 0x08B5ADDCu, {0x08CB02C0u});
+        vector = 0x08CB02C0u;
+    }
+    const u32 begin = word(rt, vector);
+    const u32 capacity = static_cast<u32>(static_cast<s32>(word(rt, vector + 8u) - begin) >> 2);
+    ctx.gpr[18] = begin;
+    if (!(capacity < count)) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    const u32 end = word(rt, vector + 4u);
+    const u32 bytes = count << 2;
+    const u32 size_words = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
+    const u32 fresh = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+    ctx.gpr[19] = fresh;
+    call(rt, ctx, 0x08B856F4u, {begin, end, fresh, frame.at(0x0u)});
+    call(rt, ctx, 0x08B856B0u, {word(rt, owner), word(rt, owner + 4u), frame.at(0x1u)});
+    const u32 old = word(rt, owner);
+    const u32 old_words = static_cast<u32>(static_cast<s32>(word(rt, owner + 8u) - old) >> 2);
+    ctx.gpr[2] = old_words;
+    if (old != 0u) call(rt, ctx, 0x08A5BC54u, {old, old_words << 2, 4u});
+    put(rt, owner + 8u, fresh + bytes);
+    put(rt, owner + 4u, fresh + (size_words << 2));
+    put(rt, owner, fresh);
+    ctx.gpr[2] = fresh + (size_words << 2);
+}
+
 // 0x08ACF390 (a0 = object): 0x082F0F24(+0xFC, word +0xF8), s4 = 0x08476A88(), 0x08476A50(0, 0x10), swaps the word at 0x08D00414 with 0x08355A24(word +0x18,
 // old, 1), 0x083171E4 / 0x08317198 over +0xB8 (the 64-bit answer goes to +0xF0 / +0xF4), flips the flag word +0xF8 (0x082F0F90), asks the virtual +8 and
 // calls 0x08354E84(0) when it answers; 0x0832A314(6, 0) -> 0x0832A0A4, 0x082B578C(word +0xF0 * 1e-6f) and a tail call of 0x08476A50(0, s4).
@@ -451,6 +489,7 @@ void func_08C4636C(Runtime &rt, AllegrexContext &ctx) {
 NEW58(0x089ECD64u, func_089ECD64, Word);
 NEW58(0x08C2A444u, func_08C2A444, Word);
 NEW58(0x0890F90Cu, func_0890F90C, Word);
+NEW58(0x08C219C4u, func_08C219C4, Word);
 NEW58(0x08ACF390u, func_08ACF390, Word);
 NEW58(0x08B952A8u, func_08B952A8, Word);
 NEW58(0x0897AAB4u, func_0897AAB4, Word);

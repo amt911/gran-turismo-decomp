@@ -19,23 +19,6 @@ void func_08AB43A8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AB4248u, {word(rt, 0x08CFF90Cu)});
 }
 
-// Resets the object at self: writes vtable 0x08CD4A58 to *self; unless the sub-object at self+0x24 (minus 0xC) is the
-// 0x08D74FD0 singleton, releases the word at self+0x20 and, if that returned <= 0, runs 0x08B8542C(self+0xC, sp).
-// Then calls 0x08B1E9F0(self+0x14, a1) and tail-returns 0x08A780B0(self, a1).
-void func_08AB47A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 inner = word(rt, self + 0x24u);
-    const u32 sub = inner - 0xCu;
-    put(rt, self, 0x08CD4A58u);
-    if (sub != 0x08D74FD0u) {
-        const s32 result = static_cast<s32>(call(rt, ctx, 0x08B60804u, {inner - 4u, 0xFFFFFFFFu}));
-        if (result <= 0) call(rt, ctx, 0x08B8542Cu, {sub, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08B1E9F0u, {self + 0x14u, given(ctx)});
-    tail_call(ctx, 0x08A780B0u, {self, given(ctx)});
-}
-
 // Tail-calls 0x08AB4B78 with a0 = 1 and a1 = 0xFFFF; no arguments read.
 void func_08AB4BC8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AB4B78u, {1u, 0xFFFFu});
@@ -117,7 +100,6 @@ void func_08AB859C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08AB3DE4u, gt::game::st_08AB3DE4::func_08AB3DE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB43A8u, gt::game::st_08AB3DE4::func_08AB43A8, gt::ReturnKind::Word);
-GT_DECOMP(0x08AB47A0u, gt::game::st_08AB3DE4::func_08AB47A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB4BC8u, gt::game::st_08AB3DE4::func_08AB4BC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB4FE0u, gt::game::st_08AB3DE4::func_08AB4FE0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB5510u, gt::game::st_08AB3DE4::func_08AB5510, gt::ReturnKind::Word);

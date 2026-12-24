@@ -19,54 +19,6 @@ static bool mask_bit_r155(Runtime &rt, u32 base, s32 index) {
 
 } // namespace
 
-// Asks the two objects of each of the four slots of a0 (virtual +0x24) and returns how many answered yes; the first a2
-// of them are stored in the array a1, when there is one.
-void func_088F8BAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const s32 limit = signed_of(argument(ctx, 2));
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x0u), argument(ctx, 2));
-    put(rt, frame.at(0x4u), self + 0x2Cu);
-    u32 count = 0u;
-    for (u32 index = 0u; index != 4u; ++index) {
-        if (mask_bit_r155(rt, word(rt, frame.at(0x4u)), static_cast<s32>(index))) continue;
-        for (u32 side = 0u; side != 2u; ++side) {
-            const u32 object = word(rt, self + index * 8u + 4u + side * 4u);
-            if (object == 0u || call_virtual(rt, ctx, object, 0x24u, {object}) == 0u) continue;
-            if (out != 0u && signed_of(count) < limit) put(rt, out + count * 4u, object);
-            ++count;
-        }
-    }
-    give(ctx, count);
-}
-
-// Collects into the array a2 (at most a3) the objects of the four slots of a0 that accept a1 (virtual +0x28); returns
-// how many.
-void func_088F8EE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 subject = argument(ctx, 1);
-    const u32 out = argument(ctx, 2);
-    const s32 limit = signed_of(argument(ctx, 3));
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x0u), out);
-    put(rt, frame.at(0x4u), argument(ctx, 3));
-    put(rt, frame.at(0x8u), self + 0x2Cu);
-    u32 count = 0u;
-    for (u32 index = 0u; index != 4u; ++index) {
-        if (mask_bit_r155(rt, word(rt, frame.at(0x8u)), static_cast<s32>(index))) continue;
-        for (u32 side = 0u; side != 2u; ++side) {
-            const u32 object = word(rt, self + index * 8u + 4u + side * 4u);
-            if (object == 0u) continue;
-            if (call_virtual(rt, ctx, object, 0x28u, {object, subject}) != 0u && signed_of(count) < limit) {
-                put(rt, out + count * 4u, object);
-                ++count;
-            }
-        }
-    }
-    give(ctx, count);
-}
-
 // Finds the wall segment of object a0 that the move from point a2 to point a3 crosses (x/z plane). For a hit, block a1
 // gets the segment's unit normal, -(normal . start) at +0xC, 0.5, 0.5, 0 and t0 is returned; otherwise -1.
 void func_088FA60C(Runtime &rt, AllegrexContext &ctx) {
@@ -177,6 +129,4 @@ void func_088FA60C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088F381C_r155
 } // namespace gt::game
 
-GT_DECOMP(0x088F8BACu, gt::game::st_088F381C_r155::func_088F8BAC, gt::ReturnKind::Word);
-GT_DECOMP(0x088F8EE8u, gt::game::st_088F381C_r155::func_088F8EE8, gt::ReturnKind::Word);
 GT_DECOMP(0x088FA60Cu, gt::game::st_088F381C_r155::func_088FA60C, gt::ReturnKind::Word);

@@ -2285,6 +2285,7 @@ HOT116(0x08B2CB18u, func_08B2CB18, Word);
 // HOT116(0x08BA996Cu, func_08BA996C, Word);  // batch 116: mismatched in the full gate (v0 on the in-place insert path: original 0, decompiled a pointer); to fix
 // HOT116(0x08BBFAACu, func_08BBFAAC, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08BDC338u, func_08BDC338, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
+HOT116(0x08BC17C8u, func_08BC17C8, Word);
 HOT116(0x08BDFB84u, func_08BDFB84, Word);
 HOT116(0x08BE6708u, func_08BE6708, Word);
 HOT116(0x08BE6DB8u, func_08BE6DB8, Word);

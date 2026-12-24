@@ -114,29 +114,6 @@ void func_08B058A0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// As 0x08B0603C with four products: vectors a0 +0 / +0xC against block a2 and +0x18 / +0x24 against block a3.
-// a1 is the record with the factors; f12 scales the floor, f13 caps the record's limit.
-void func_08B060E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vectors = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 first_block = argument(ctx, 2);
-    const u32 second_block = argument(ctx, 3);
-    const float scale = float_argument(ctx, 0);
-    const float cap = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const float product0 = call_float(rt, ctx, 0x08BBBEC4u, {vectors, first_block + 0x38u});
-    const float product1 = call_float(rt, ctx, 0x08BBBEC4u, {vectors + 0xCu, first_block + 0x50u});
-    const float product2 = call_float(rt, ctx, 0x08BBBEC4u, {vectors + 0x18u, second_block + 0x38u});
-    const float product3 = call_float(rt, ctx, 0x08BBBEC4u, {vectors + 0x24u, second_block + 0x50u});
-    const float total = (product0 + product1) + (product2 + product3);
-    float limit = float_at(rt, record + 0x30u);
-    if (!(limit < cap)) limit = cap;
-    const float floor_value = psp_mul(-limit, scale);
-    const float scaled = psp_mul(total, float_at(rt, record + 0x2Cu));
-    const float clamped = scaled < floor_value ? scaled : floor_value;
-    give_float(ctx, clamped + total);
-}
-
 // Builds the three 0x70-byte blocks of the object (a0), one per axis, from the two sources a2 and a3; a1 and t0 go into
 // the blocks' packed words and calls, f12 / f13 to 0x08B05F9C. Returns 3.
 void func_08B063FC(Runtime &rt, AllegrexContext &ctx) {
@@ -261,6 +238,5 @@ void func_08B066B8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B032A8u, gt::game::st_08B032A8::func_08B032A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B058A0u, gt::game::st_08B032A8::func_08B058A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B060E8u, gt::game::st_08B032A8::func_08B060E8, gt::ReturnKind::Float);
 GT_DECOMP(0x08B063FCu, gt::game::st_08B032A8::func_08B063FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B066B8u, gt::game::st_08B032A8::func_08B066B8, gt::ReturnKind::Word);

@@ -72,34 +72,6 @@ void func_088676F0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Rotates the object at self+0xC by three angles in degrees (f13, then f14, then f12) and puts back its four floats at +0x30.
-void func_0887051C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float angle_12 = float_argument(ctx, 0);
-    const float angle_13 = float_argument(ctx, 1);
-    const float angle_14 = float_argument(ctx, 2);
-    const float radians_per_degree = float_of(0x3C8EFA35u);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = word(rt, self + 0xCu);
-    const u32 x = word(rt, object + 0x30u);
-    const u32 y = word(rt, object + 0x34u);
-    const u32 z = word(rt, object + 0x38u);
-    const u32 w = word(rt, object + 0x3Cu);
-    put(rt, frame.at(0u), x);
-    put(rt, frame.at(4u), y);
-    put(rt, frame.at(8u), z);
-    call(rt, ctx, 0x08B4F174u, {object}, {angle_13 * radians_per_degree});
-    put(rt, frame.at(0xCu), w);
-    call(rt, ctx, 0x08B4F47Cu, {word(rt, self + 0xCu)}, {angle_14 * radians_per_degree});
-    call(rt, ctx, 0x08B4F2E4u, {word(rt, self + 0xCu)}, {angle_12 * radians_per_degree});
-    const u32 target = word(rt, self + 0xCu);
-    put(rt, target + 0x30u, word(rt, frame.at(0u)));
-    put(rt, target + 0x34u, word(rt, frame.at(4u)));
-    put(rt, target + 0x38u, word(rt, frame.at(8u)));
-    put(rt, target + 0x3Cu, word(rt, frame.at(0xCu)));
-    give(ctx, target);
-}
-
 // Resets `self` (a0): sets the vtable 0x08CBFA98, calls 0x088740A8(self[0xC]), calls virtual slot 0 with
 // (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the vtable 0x08CBF428.
 void func_088742C8(Runtime &rt, AllegrexContext &ctx) {
@@ -122,5 +94,4 @@ void func_088742C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088676F0u, gt::game::st_088676F0_r149::func_088676F0, gt::ReturnKind::Void);
-GT_DECOMP(0x0887051Cu, gt::game::st_088676F0_r149::func_0887051C, gt::ReturnKind::Word);
 GT_DECOMP(0x088742C8u, gt::game::st_088676F0_r149::func_088742C8, gt::ReturnKind::Word);

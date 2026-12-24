@@ -40,30 +40,6 @@ void func_08A4DEC8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CD1EF8u);
 }
 
-// Offers the data at a1 (with selector byte a2) to the object a0. If taken and flag 0x4000 of +0x58 is set, sends the converted
-// character 0x2E three times and returns 1; otherwise keeps the data's 6 bytes at +0x90 and returns 0.
-void func_08A4F3CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 data = argument(ctx, 1);
-    const u32 selector = argument(ctx, 2) & 0xFFu;
-    GuestFrame frame(ctx, 0x30u);
-    const u32 accepted = call(rt, ctx, 0x08A4EE1Cu, {object, data, selector});
-    if (accepted != 0u && (word(rt, object + 0x58u) & 0x4000u) != 0u) {
-        const u64 converted = call_wide(rt, ctx, 0x08A4F5C0u, {0x2Eu});
-        const u32 characters = static_cast<u32>(converted);
-        put(rt, frame.at(0u), characters);
-        put16(rt, frame.at(4u), static_cast<u32>(converted >> 32));
-        call(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector, characters});
-        call(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector});
-        call(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector});
-        give(ctx, 1u);
-        return;
-    }
-    put(rt, object + 0x90u, unaligned_word(rt, data));
-    put16(rt, object + 0x94u, u16_at(rt, data + 4u));
-    give(ctx, 0u);
-}
-
 // Converts the 16-bit character code a0 through the sorted table of 6-byte ranges at 0x08CDF570. Returns (converted << 16 | code)
 // and a category: 0 when found in the table, 3 for some code ranges, 1 otherwise.
 void func_08A4F5C0(Runtime &rt, AllegrexContext &ctx) {
@@ -330,7 +306,6 @@ void func_08A50EC0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A4DB50u, gt::game::st_08A4DB50::func_08A4DB50, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4DE78u, gt::game::st_08A4DB50::func_08A4DE78, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4DEC8u, gt::game::st_08A4DB50::func_08A4DEC8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4F3CCu, gt::game::st_08A4DB50::func_08A4F3CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4F5C0u, gt::game::st_08A4DB50::func_08A4F5C0, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08A4FA18u, gt::game::st_08A4DB50::func_08A4FA18, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4FC60u, gt::game::st_08A4DB50::func_08A4FC60, gt::ReturnKind::Word);

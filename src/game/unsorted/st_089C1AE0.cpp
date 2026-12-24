@@ -38,35 +38,6 @@ void func_089C1AE0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// When the flag 0x200 is set in the word at self+0x60: asks 0x08A0F8C8 for a value, stores it at self+0x78 and tail-calls
-// 0x089C1A1C(self, self+0x80 with f12 = 1.0f when the byte at self+0xC8 is set, else self+0x90 with f12 = float(self+0xA0)).
-// Otherwise leaves v0 = 0.
-void func_089C1E34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flags = word(rt, self + 0x60u) & 0x200u;
-    if (flags == 0u) {
-        give(ctx, flags);
-        return;
-    }
-    u32 source = 0u;
-    float amount = 0.0f;
-    const bool from_offset = u8_at(rt, self + 0xC8u) != 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 value = call(rt, ctx, 0x08A0F8C8u);
-        put(rt, self + 0x78u, value);
-    }
-    if (from_offset) {
-        source = self + 0x80u;
-        amount = 1.0f;
-    } else {
-        source = self + 0x90u;
-        amount = float_at(rt, self + 0xA0u);
-    }
-    set_float_argument_12(ctx, amount);
-    tail_call(ctx, 0x089C1A1Cu, {self, source});
-}
-
 // Blends two four-float vectors element by element with the per-element factors at a2 and strength f12: returns untouched
 // when all four floats of a0 already equal a1's, else calls 0x089C1FDC(first + i, second + i) with f12 = factor,
 // f13 = strength for the first three and tail-calls it for the fourth.
@@ -94,5 +65,4 @@ void func_089C2024(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089C1AE0u, gt::game::st_089C1AE0::func_089C1AE0, gt::ReturnKind::Word);
-GT_DECOMP(0x089C1E34u, gt::game::st_089C1AE0::func_089C1E34, gt::ReturnKind::Word);
 GT_DECOMP(0x089C2024u, gt::game::st_089C1AE0::func_089C2024, gt::ReturnKind::Word);

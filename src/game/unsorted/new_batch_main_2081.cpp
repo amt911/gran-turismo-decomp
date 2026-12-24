@@ -315,6 +315,37 @@ void func_08B0FFA4(Runtime &rt, AllegrexContext &ctx) {
 // 0x08987C7C: looks up a float through 0x08987A74 (a status word that must be 0x101), then 0x08B77BF4 and 0x08B71EC8;
 // returns 1 when the lookup got a value, else 0, and releases the entry through 0x08B60804 / 0x08B8542C.
 
+// 0x08AFA2BC: when the list head at +0x34 of a0 is set, calls 0x08AF9DF0 for a (begin, end) pair and walks it, calling
+// 0x08AFA208 per 8-byte entry; v0 is the last callee's value (or 0 when the head is clear).
+void func_08AFA2BC(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x40u);
+    const u32 self = ctx.gpr[4];
+    const u32 a1 = ctx.gpr[5];
+    const u32 a2 = ctx.gpr[6];
+    const u32 a3 = ctx.gpr[7];
+    const u32 t0 = ctx.gpr[8];
+    const u32 sp = ctx.gpr[29];
+    if (word(rt, self + 0x34u) == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    const u32 s2 = a2 & 0xFFu;
+    const GuestResult r = call_result(rt, ctx, 0x08AF9DF0u, {self, a3, a2, a3});
+    put(rt, sp + 0x10u, r.v0);
+    put(rt, sp + 0x14u, r.v1);
+    put(rt, sp, r.v0);
+    put(rt, sp + 4u, r.v1);
+    u32 ret = r.v0;
+    if (r.v0 != r.v1) {
+        u32 entry = r.v0;
+        do {
+            ret = call(rt, ctx, 0x08AFA208u, {self, a1, s2, word(rt, entry + 4u), t0});
+            entry += 8u;
+        } while (entry != r.v1);
+    }
+    ctx.gpr[2] = ret;
+}
+
 }  // namespace new_batch_main_2081
 }  // namespace gt::game
 
@@ -331,3 +362,4 @@ NEW2081(0x08B0F3A4u, func_08B0F3A4, Word);
 NEW2081(0x08B0FD48u, func_08B0FD48, Word);
 NEW2081(0x08B0FF00u, func_08B0FF00, Word);
 NEW2081(0x08B0FFA4u, func_08B0FFA4, Word);
+NEW2081(0x08AFA2BCu, func_08AFA2BC, Word);

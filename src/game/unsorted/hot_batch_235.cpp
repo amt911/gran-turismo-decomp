@@ -152,6 +152,43 @@ void func_08A21928(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // and sp+0xC, func_08A5BAD8 when a0 is not that piece, func_08A5B9EC on the temporaries. The tail is a check of the
 // count word at sp+8 (func_08B60804, then func_08B8542C when it is not positive).
 void func_08A41F4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); G[20] = frame.at(4u); put(rt, frame.at(0x18u), G[18]); G[18] = G[4]; G[4] = G[20]; put(rt, frame.at(0x1Cu), G[19]); G[19] = frame.at(8u); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x24u), G[31]); G[17] = frame.at(0xCu); call_here(rt, ctx, 0x08A40E90u); G[16] = word(rt, frame.at(4u)); G[4] = 0x08CADBFCu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[5] = G[16] + 0x44u; G[4] = G[19]; call_here(rt, ctx, 0x08B88F44u); G[4] = G[17]; G[5] = G[19]; call_here(rt, ctx, 0x08A6D2D4u); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(0xCu)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[3] = word(rt, frame.at(8u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[20]; call_here(rt, ctx, 0x08A5B9ECu); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
+// Calls func_08A4EE1C with a0, a1 and the low byte of a2. When it returns nonzero and the word at a0+0x58 has bit 14,
+// it calls func_08A4F5C0 and calls func_08A4EE1C three times with the halfword-merged word of its result. Otherwise it
+// copies four bytes and a halfword from a1 into a0+0x90 and a0+0x94. Returns 1 in the first case, 0 in the second.
+void func_08A4F3CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x2Cu}});
+    const u32 object = ctx.gpr[4];
+    const u32 data = ctx.gpr[5];
+    const u32 selector = ctx.gpr[6] & 0xFFu;
+    ctx.gpr[18] = selector;  // the callees see s0-s2
+    ctx.gpr[17] = object;
+    ctx.gpr[16] = data;
+    const u32 accepted = call_set(rt, ctx, 0x08A4EE1Cu, {object, data, selector});
+    if (accepted != 0u && (word(rt, object + 0x58u) & 0x4000u) != 0u) {
+        call_set(rt, ctx, 0x08A4F5C0u, {0x2Eu});
+        const u32 value = ctx.gpr[2];
+        store16(frame.at(0x14u), ctx.gpr[3]);
+        const u32 extra = load16(frame.at(0x14u));
+        ctx.gpr[2] = extra;
+        put(rt, frame.at(0u), value);
+        put(rt, frame.at(0x10u), value);
+        store16(frame.at(4u), extra);
+        call_set(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector, value});
+        call_set(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector});
+        call_set(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector});
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    u32 packed = 0u;
+    for (u32 i = 0u; i < 4u; ++i) packed |= static_cast<u32>(load8(data + i)) << (i * 8u);
+    put(rt, object + 0x90u, packed);
+    const u32 half = load16(data + 4u);
+    ctx.gpr[3] = half;
+    store16(object + 0x94u, half);
+    ctx.gpr[2] = 0u;
+}
+
 // The object at a0 keeps a sub-object at +0xA8 (s2): it goes through func_08B34888 and func_08C7B198 (the result is
 // kept as s0), then a small state machine over the flags at +0xA4 / +0xA5 (func_08C7B188, func_08C7B1B0,
 // func_08C7B1E8, func_08B34CA0). Tail-calls func_08B34B24 with a0 = the sub-object.
@@ -173,6 +210,7 @@ void func_08BF48E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT235(0x08A084D4u, func_08A084D4, Word);  // no comparable synthetic case yet
 // HOT235(0x08A21928u, func_08A21928, Word);  // no comparable synthetic case yet
 // HOT235(0x08A41F4Cu, func_08A41F4C, Word);  // no comparable synthetic case yet
+HOT235(0x08A4F3CCu, func_08A4F3CC, Word);
 // HOT235(0x08ACBACCu, func_08ACBACC, Word);  // no comparable synthetic case yet
 // HOT235(0x08BBE774u, func_08BBE774, Word);  // no comparable synthetic case yet
 // HOT235(0x08BF48E4u, func_08BF48E4, Word);  // no comparable synthetic case yet

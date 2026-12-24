@@ -170,23 +170,6 @@ void func_08932C5C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// When self+0xB0 and self+0xB4 are both -1 returns -1; otherwise fills a stack record from that pair through
-// 0x089363FC and 0x08936584 and returns the record's byte at +2.
-void func_089333A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 field_b0 = word(rt, self + 0xB0u);
-    if (field_b0 == 0xFFFFFFFFu && word(rt, self + 0xB4u) == field_b0) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    const u32 handle = call(rt, ctx, 0x089363FCu, {0xFFFFFFFFu});
-    const u32 field_b4 = word(rt, self + 0xB4u);
-    call(rt, ctx, 0x08936584u, {handle, first, field_b0, field_b4, frame.at(0u)});
-    give(ctx, u8_at(rt, frame.at(2u)));
-}
-
 } // namespace st_08931BB8
 } // namespace gt::game
 
@@ -200,4 +183,3 @@ GT_DECOMP(0x08932644u, gt::game::st_08931BB8::func_08932644, gt::ReturnKind::Wor
 GT_DECOMP(0x089326F4u, gt::game::st_08931BB8::func_089326F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08932B28u, gt::game::st_08931BB8::func_08932B28, gt::ReturnKind::Word);
 GT_DECOMP(0x08932C5Cu, gt::game::st_08931BB8::func_08932C5C, gt::ReturnKind::Word);
-GT_DECOMP(0x089333A0u, gt::game::st_08931BB8::func_089333A0, gt::ReturnKind::Word);

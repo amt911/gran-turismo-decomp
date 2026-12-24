@@ -46,114 +46,6 @@ static void unlock_and_drop_549(Runtime &rt, AllegrexContext &ctx, u32 block) {
 
 } // namespace
 
-// Counted-pointer constructor of a 0x14C-byte object: takes a reference on the counted body of the {block, body} pair
-// (t1), allocates and fills the object from a0 (stored at +0x40), a1 (four words copied to +0x44, counted ones at +4/+0xC
-// retained), a2 (builds +0x54 through 0x08B93CD8), the flag byte a3 (builds +0x64 through 0x0890AD68) and t0 (holder whose
-// word is the control block), then hands the object to a 0x14-byte holder and drops the temporaries. v0: last release.
-void func_0890A78C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 at_40 = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 built_from = argument(ctx, 2);
-    const u32 flag = argument(ctx, 3) & 0xFFu;
-    const u32 holder_slot = argument(ctx, 4);
-    const u32 pair = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x40u);
-    Saved saved(rt, ctx, frame, {{19u, 0x1Cu}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
-                                 {17u, 0x14u}, {16u, 0x10u}, {31u, 0x30u}, {18u, 0x18u}});
-
-    const u32 body = word(rt, pair + 4u);
-    const u32 pair_block = word(rt, pair);
-    retain_block(rt, ctx, body);
-
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14Cu});
-    call(rt, ctx, 0x08AC0640u, {object});
-    put(rt, object + 0x30u, 0x08BD7974u);
-    put(rt, object + 0x00u, 0x08CC5608u);
-    put(rt, object + 0x38u, pair_block);
-    put(rt, object + 0x20u, 0u);
-    put(rt, object + 0x24u, 0u);
-    put(rt, object + 0x28u, 0u);
-    put(rt, object + 0x2Cu, 0u);
-    put(rt, object + 0x34u, 0u);
-    put(rt, object + 0x3Cu, body);
-    retain_block(rt, ctx, body);
-    put(rt, object + 0x40u, at_40);
-    const u32 fields = object + 0x44u;
-    put(rt, fields, word(rt, source));
-    const u32 first_counted = word(rt, source + 4u);
-    put(rt, fields + 4u, first_counted);
-    retain_block(rt, ctx, first_counted);
-    put(rt, fields + 8u, word(rt, source + 8u));
-    const u32 second_counted = word(rt, source + 0xCu);
-    put(rt, fields + 0xCu, second_counted);
-    retain_block(rt, ctx, second_counted);
-    call(rt, ctx, 0x08B93CD8u, {object + 0x54u, built_from, frame.at(0u)});
-    put(rt, object + 0x64u, 0u);
-    put(rt, object + 0x68u, 0u);
-    put(rt, object + 0x13Cu, 0u);
-    put(rt, object + 0x140u, 0u);
-    put(rt, object + 0x144u, 0u);
-    put(rt, object + 0x148u, 0u);
-    if (flag != 0u) {
-        const u32 built = call(rt, ctx, 0x0890AD68u, {object + 0x58u, object + 0x68u, word(rt, object + 0x54u)});
-        put(rt, object + 0x64u, built);
-    }
-
-    const u32 block = word(rt, holder_slot);
-    call(rt, ctx, 0x08B34888u, {block});
-    put(rt, block + 0x2Cu, word(rt, block + 0x2Cu) + 1u);
-    call(rt, ctx, 0x08B34B24u, {block});
-    call(rt, ctx, 0x08B34888u, {block});
-    put(rt, frame.at(4u), object);
-    put(rt, block + 0x2Cu, word(rt, block + 0x2Cu) + 1u);
-    call(rt, ctx, 0x08B34B24u, {block});
-    call(rt, ctx, 0x08B34888u, {block});
-    put(rt, block + 0x2Cu, word(rt, block + 0x2Cu) + 1u);
-    call(rt, ctx, 0x08B34B24u, {block});
-    const u32 holder = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, holder + 4u, 1u);
-    put(rt, holder + 8u, 1u);
-    put(rt, holder + 0u, 0x08CC5648u);
-    put(rt, holder + 0xCu, object);
-    call(rt, ctx, 0x08B34888u, {block});
-    put(rt, holder + 0x10u, block);
-    put(rt, block + 0x2Cu, word(rt, block + 0x2Cu) + 1u);
-    call(rt, ctx, 0x08B34B24u, {block});
-    call(rt, ctx, 0x08B34888u, {block});
-    put(rt, frame.at(8u), holder);
-
-    // The +0x2C count is the holder's reference on the block: lower it, and on zero take the child (+0x34) and extra (+0x38).
-    u32 child = 0u, extra = 0u;
-    if (word(rt, block + 0x2Cu) != 0u) {
-        lower_block_count_549(rt, ctx, block, child, extra);
-    } else {
-        unlock_and_drop_549(rt, ctx, block);
-        give(ctx, word(rt, frame.at(8u)));
-    }
-
-    if (word(rt, frame.at(8u)) == 0u) call_pointer(rt, ctx, word(rt, word(rt, object) + 4u), {object});
-
-    call(rt, ctx, 0x08B34888u, {block});
-    if (word(rt, block + 0x2Cu) != 0u) {
-        lower_block_count_549(rt, ctx, block, child, extra);
-    } else {
-        unlock_and_drop_549(rt, ctx, block);
-    }
-
-    call(rt, ctx, 0x08BD668Cu, {frame.at(8u), object + 0x20u, object});
-    call(rt, ctx, 0x08BD7974u, {word(rt, frame.at(4u))});
-    release_block(rt, ctx, word(rt, frame.at(8u)));
-
-    call(rt, ctx, 0x08B34888u, {block});
-    if (word(rt, block + 0x2Cu) != 0u) {
-        lower_block_count_549(rt, ctx, block, child, extra);
-    } else {
-        unlock_and_drop_549(rt, ctx, block);
-    }
-
-    release_block(rt, ctx, body);
-}
-
 // Clears the word at a1, then asks 0x08AB7EC4(global, a2) for a handle; a handle fills a0 (word 1, handle at +4, 0x20 at +8),
 // stores 0x08AB7F5C(global, a2) at a1 and returns a0, otherwise returns 0.
 void func_0890AD68(Runtime &rt, AllegrexContext &ctx) {
@@ -270,7 +162,6 @@ void func_0891352C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0890A78C
 } // namespace gt::game
 
-GT_DECOMP(0x0890A78Cu, gt::game::st_0890A78C::func_0890A78C, gt::ReturnKind::Void);
 GT_DECOMP(0x0890AD68u, gt::game::st_0890A78C::func_0890AD68, gt::ReturnKind::Word);
 GT_DECOMP(0x0890B0B8u, gt::game::st_0890A78C::func_0890B0B8, gt::ReturnKind::Word);
 GT_DECOMP(0x0890B0F4u, gt::game::st_0890A78C::func_0890B0F4, gt::ReturnKind::Word);

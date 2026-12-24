@@ -63,48 +63,6 @@ void func_08C57324(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, stream);
 }
 
-// Stream extraction into *out through the handler at +0x84 of the base object (virtual +0xC), OR-ing the flags it
-// reports into the state word; a missing handler throws. Returns the stream.
-void func_08C581D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
-    if (u8_at(rt, frame.at(0u)) == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    put(rt, frame.at(4u), 0u);  // the flags the handler reports
-    const u32 base = stream + word(rt, word(rt, stream) - 0xCu);
-    const u32 handler = word(rt, base + 0x84u);
-    if (handler == 0u) {
-        call(rt, ctx, 0x08B5A9FCu);
-        give(ctx, stream);
-        return;
-    }
-    const u32 table = word(rt, handler);
-    put(rt, frame.at(0x1Cu), word(rt, base + 0x78u));
-    put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), 0u);
-    const u32 method = word(rt, table + 0xCu);
-    give_pair(ctx, method, 0xFFFFFFFFu);
-    call_full(rt, ctx, method,
-              {handler, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u), table});
-    u32 flags = word(rt, frame.at(4u));
-    if ((flags & 4u) != 0u) {
-        flags |= 4u;
-        put(rt, frame.at(4u), flags);
-    } else {
-        put(rt, out, word(rt, frame.at(8u)));
-    }
-    if (flags != 0u) {
-        const u32 object = stream + word(rt, word(rt, stream) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {object, word(rt, object + 0x14u) | flags, flags});
-    }
-    give(ctx, stream);
-}
-
 // Skips the white space (class bit 3 of the locale table) at the front of a stream; reaching the end sets state bit 1.
 // Returns the stream.
 void func_08C58700(Runtime &rt, AllegrexContext &ctx) {
@@ -251,70 +209,13 @@ void func_08C5B850(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, end - cursor);
 }
 
-// Format-string scanner over [t1, t2): plain characters go to the stream of the {stream, failed} state at a1; each '%'
-// conversion (optionally modified by E or O) goes to virtual +8 of a0 with a2, a3 and t0. Returns the state's stream.
-void func_08C5BA40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 state = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 fill = static_cast<u32>(static_cast<s8>(argument(ctx, 3)));
-    const u32 extra = argument(ctx, 4);
-    u32 cursor = argument(ctx, 5);
-    const u32 end = argument(ctx, 6);
-    GuestFrame frame(ctx, 0x70u);
-    const u32 failed = u8_at(rt, state + 4u);
-    const u32 first_stream = word(rt, state);
-    put8(rt, frame.at(0x14u), failed);
-    put(rt, frame.at(0x10u), first_stream);
-    const u32 facet = call(rt, ctx, 0x08B64C80u, {source + 0x6Cu});
-    while (cursor != end) {
-        if (narrow_character_673(rt, ctx, facet, s8_at(rt, cursor)) != '%') {
-            if (u8_at(rt, frame.at(0x14u)) == 0u) {
-                const u32 character = u8_at(rt, cursor);
-                const u32 stream = word(rt, frame.at(0x10u));
-                const u32 position = word(rt, stream + 0x14u);
-                if (position < word(rt, stream + 0x18u)) {
-                    put8(rt, position, character);
-                    put(rt, stream + 0x14u, word(rt, stream + 0x14u) + 1u);
-                } else {
-                    const u32 written = call_virtual(rt, ctx, stream, 0x34u, {stream, character});
-                    if (written == 0xFFFFFFFFu) put8(rt, frame.at(0x14u), 1u);
-                }
-            }
-            cursor += 1u;
-            continue;
-        }
-        if (cursor + 1u == end) break;
-        s32 conversion = narrow_character_673(rt, ctx, facet, s8_at(rt, cursor + 1u));
-        s32 modifier = 0;
-        if (conversion == 'E' || conversion == 'O') {
-            cursor += 2u;
-            if (cursor == end) break;
-            modifier = conversion;
-            conversion = narrow_character_673(rt, ctx, facet, s8_at(rt, cursor));
-        } else {
-            cursor += 1u;
-        }
-        const u32 next_stream = call_virtual(rt, ctx, out, 8u,
-                                             {out, frame.at(0x10u), source, fill, extra, static_cast<u32>(conversion),
-                                              static_cast<u32>(modifier)});
-        const u32 next_failed = given_high(ctx);
-        put(rt, frame.at(0x10u), next_stream);
-        put8(rt, frame.at(0x14u), next_failed);
-        cursor += 1u;
-    }
-    give(ctx, word(rt, frame.at(0x10u)));
-}
-
 } // namespace st_08C57324
 } // namespace gt::game
 
 GT_DECOMP(0x08C57324u, gt::game::st_08C57324::func_08C57324, gt::ReturnKind::Word);
-GT_DECOMP(0x08C581D0u, gt::game::st_08C57324::func_08C581D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C58700u, gt::game::st_08C57324::func_08C58700, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5921Cu, gt::game::st_08C57324::func_08C5921C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C596A4u, gt::game::st_08C57324::func_08C596A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C59BE8u, gt::game::st_08C57324::func_08C59BE8, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C5A5E4u, gt::game::st_08C57324::func_08C5A5E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5B850u, gt::game::st_08C57324::func_08C5B850, gt::ReturnKind::Word);
-GT_DECOMP(0x08C5BA40u, gt::game::st_08C57324::func_08C5BA40, gt::ReturnKind::Word);

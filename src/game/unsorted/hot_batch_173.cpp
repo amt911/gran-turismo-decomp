@@ -203,6 +203,8 @@ void func_088C55A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call(rt, ctx, 0x088C54ACu, {ctx.gpr[4], ctx.gpr[6] + 4u, ctx.gpr[5]});
 }
+void func_088ECAA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x53Cu) + 1u; G[3] = sra(G[2], 31u) >> 27; G[2] = ((G[2] + G[3]) & 0x1Fu) - G[3]; put(rt, G[4] + 0x53Cu, G[2]); }
+
 void func_088F1AC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[1] = float_at(rt, G[4] + 0x9BCu); ctx.fpr[2] = float_at(rt, G[4] + 0x9C0u); ctx.fpr[0] = float_at(rt, G[4] + 0x9B8u); put(rt, G[4] + 0x9BCu, bits_of(ctx.fpr[12])); ctx.fpr[1] = ctx.fpr[1] - ctx.fpr[2]; put(rt, G[4] + 0x9C0u, 0u); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[1]; put(rt, G[4] + 0x9B8u, bits_of(ctx.fpr[0])); }
 // Copy four floats from source to dest, then tail-jump to func_088F6AE4.
 void func_088F6C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -429,6 +431,7 @@ HOT173(0x08892114u, func_08892114, Word);
 HOT173(0x0889854Cu, func_0889854C, Word);
 HOT173(0x088C557Cu, func_088C557C, Word);
 HOT173(0x088C55A0u, func_088C55A0, Word);
+HOT173(0x088ECAA4u, func_088ECAA4, Word);
 HOT173(0x088F1AC4u, func_088F1AC4, Word);
 HOT173(0x088F6C54u, func_088F6C54, Word);
 HOT173(0x08905E90u, func_08905E90, Word);

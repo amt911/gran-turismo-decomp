@@ -154,26 +154,6 @@ void func_08AF8AB0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, state);
 }
 
-// When +0x34 of the object is set, gets a [begin, end) range of 8-byte entries from 0x08AF9DF0(object, a3, a2, a3) and calls
-// 0x08AFA208(object, a1, low byte of a2, entry +4, t0) on each.
-void func_08AFA2BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 target = argument(ctx, 1);
-    const u32 selector = argument(ctx, 2);
-    const u32 key = argument(ctx, 3);
-    const u32 extra = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x40u);
-    if (word(rt, object + 0x34u) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u64 range = call_wide(rt, ctx, 0x08AF9DF0u, {object, key, selector, key});
-    const u32 end = static_cast<u32>(range >> 32);
-    for (u32 entry = static_cast<u32>(range); entry != end; entry += 8u) {
-        call(rt, ctx, 0x08AFA208u, {object, target, selector & 0xFFu, word(rt, entry + 4u), extra});
-    }
-}
-
 // Stores four values in the object: t0 at +0x1C and a1..a3 at +0x10..+0x18.
 void func_08AFA3F0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -250,7 +230,6 @@ GT_DECOMP(0x08AF8624u, gt::game::st_08AF802C::func_08AF8624, gt::ReturnKind::Wor
 GT_DECOMP(0x08AF8750u, gt::game::st_08AF802C::func_08AF8750, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8A50u, gt::game::st_08AF802C::func_08AF8A50, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8AB0u, gt::game::st_08AF802C::func_08AF8AB0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AFA2BCu, gt::game::st_08AF802C::func_08AFA2BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFA3F0u, gt::game::st_08AF802C::func_08AFA3F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFA410u, gt::game::st_08AF802C::func_08AFA410, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFA60Cu, gt::game::st_08AF802C::func_08AFA60C, gt::ReturnKind::Word);

@@ -1167,12 +1167,36 @@ void func_088A8F90(Runtime &rt, AllegrexContext &ctx) {
     if (object != 0u) gt::tail_call(ctx, 0x08955960u, {});
 }
 
+void func_088A8FB0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
+    ctx.fpr[0] = 0.0f;
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) gt::tail_call(ctx, 0x08955978u, {});
+}
+
 void func_088A902C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0xCu);
     ctx.fpr[0] = 0.0f;
     ctx.gpr[2] = object;
     ctx.gpr[4] = object;
     if (object != 0u) gt::tail_call(ctx, 0x08955334u, {});
+}
+
+void func_088A93B0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
+    ctx.fpr[0] = 0.0f;
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) gt::tail_call(ctx, 0x089564FCu, {});
+}
+
+void func_088A93D0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
+    ctx.fpr[0] = 0.0f;
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) gt::tail_call(ctx, 0x08955984u, {});
 }
 
 void func_088A93F0(Runtime &rt, AllegrexContext &ctx) {
@@ -1597,6 +1621,16 @@ void func_088A3680(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
+// Asks the object at +0xC with a zero float argument, or answers 0.0 without one.
+void func_088A8F08(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
+    ctx.fpr[12] = 0.0f;
+    ctx.fpr[0] = 0.0f;
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) gt::tail_call(ctx, 0x089559D0u, {});
+}
+
 // Forwards to the object held by +8 with the word at +4, or answers 0.0.
 void func_088A96D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1827,7 +1861,10 @@ SHAPE6(0x0888B960u, func_0888B960, Word);
 SHAPE6(0x08896C88u, func_08896C88, Word);
 SHAPE6(0x088A8F70u, func_088A8F70, Float);
 SHAPE6(0x088A8F90u, func_088A8F90, Float);
+SHAPE6(0x088A8FB0u, func_088A8FB0, Float);
 SHAPE6(0x088A902Cu, func_088A902C, Float);
+SHAPE6(0x088A93B0u, func_088A93B0, Float);
+SHAPE6(0x088A93D0u, func_088A93D0, Float);
 SHAPE6(0x088A93F0u, func_088A93F0, Float);
 SHAPE6(0x088CE088u, func_088CE088, Word);
 SHAPE6(0x088CE0A8u, func_088CE0A8, Word);
@@ -1872,4 +1909,5 @@ SHAPE6(0x08BA5EBCu, func_08BA5EBC, Word);
 SHAPE6(0x08896204u, func_08896204, Word);
 SHAPE6(0x088A365Cu, func_088A365C, Word);
 SHAPE6(0x088A3680u, func_088A3680, Word);
+SHAPE6(0x088A8F08u, func_088A8F08, Float);
 SHAPE6(0x088A96D8u, func_088A96D8, Float);

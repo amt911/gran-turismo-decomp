@@ -40,45 +40,6 @@ static void drop_vector_r188(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 
 
 } // namespace
 
-// reserve(vector, count) for 16-byte elements (begin, end, capacity end): moves the elements to a new block of `count` if the
-// capacity is smaller. More than 0x0FFFFFFF elements raises the length error.
-void func_08B904D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 holder = self;
-    u32 count = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (0x0FFFFFFFu < count) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08C9F59Cu});  // throws
-        // Should it return, the original goes on with whatever it left in the argument registers.
-        holder = argument(ctx, 0);
-        count = argument(ctx, 1);
-    }
-    const u32 capacity_end = word(rt, holder + 8u);
-    const u32 begin = word(rt, holder);
-    if (static_cast<u32>(signed_of(capacity_end - begin) >> 4) >= count) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 end = word(rt, holder + 4u);
-    const u32 used = static_cast<u32>(signed_of(end - begin) >> 4);
-    u32 block = 0u;
-    u32 bytes = 0u;
-    if (count != 0u) {
-        bytes = count * 16u;
-        block = call(rt, ctx, guest::malloc, {bytes});
-    }
-    call(rt, ctx, 0x08B9045Cu, {begin, end, block, frame.at(0u)});
-    const u32 old_begin = word(rt, self);
-    const u32 old_end = word(rt, self + 4u);
-    call(rt, ctx, 0x08B8FE44u, {old_begin, old_end, frame.at(1u)});
-    const u32 old_block = word(rt, self);
-    if (old_block != 0u) call(rt, ctx, guest::free, {old_block});
-    put(rt, self + 8u, block + bytes);
-    put(rt, self + 4u, block + used * 16u);
-    put(rt, self, block);
-    give(ctx, block + used * 16u);
-}
-
 // Looks up the string at [argument 1] in the binary tree of the container (argument 0: header node at +4, root at +8; node
 // text at +0x10, its length at text-0xC). Returns the matching node, or the header when the key is not there.
 void func_08B93D94(Runtime &rt, AllegrexContext &ctx) {
@@ -156,6 +117,5 @@ void func_08B96B54(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B8BC08
 } // namespace gt::game
 
-GT_DECOMP(0x08B904D8u, gt::game::st_08B8BC08::func_08B904D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B93D94u, gt::game::st_08B8BC08::func_08B93D94, gt::ReturnKind::Word);
 GT_DECOMP(0x08B96B54u, gt::game::st_08B8BC08::func_08B96B54, gt::ReturnKind::Word);

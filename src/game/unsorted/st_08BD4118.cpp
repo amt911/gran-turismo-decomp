@@ -36,89 +36,6 @@ void func_08BD67B8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
-// Looks up the node for `key` in the manager held by `pair`, creates a 0x10-byte handle and a counted block (0x08CC55E0)
-// copying the pair's block, attaches them to the node and returns {handle, block} in *out; {0, 0} when no manager or the
-// node is the manager's sentinel, releasing the lock 0x08BBCFA0(pair) on every exit past the null manager.
-void func_08BD837C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0), pair = argument(ctx, 1), key = argument(ctx, 2), pool_argument = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    if (word(rt, pair) == 0u) {
-        put(rt, out, 0u);
-        put(rt, out + 4u, 0u);
-        give(ctx, out);
-        return;
-    }
-    (void)call(rt, ctx, 0x08B34888u, {word(rt, pair) + 0x6Cu});
-    const u32 node = call(rt, ctx, 0x08BD5D54u, {word(rt, pair), key});
-    const u32 manager = word(rt, pair);
-    const u32 lock = manager + 0x6Cu;
-    if (node == manager + 0x98u) {
-        put(rt, out, 0u);
-        (void)call(rt, ctx, 0x08BBCFA0u, {pair});
-        put(rt, out + 4u, 0u);
-        give(ctx, out);
-        return;
-    }
-    (void)call(rt, ctx, 0x08B34888u, {lock});
-    const u32 handle = call(rt, ctx, 0x08B2CB18u, {manager + 8u, 0x10u, pool_argument});
-    (void)call(rt, ctx, 0x08B34B24u, {lock});
-    if (handle == 0u) {
-        put(rt, out, 0u);
-        put(rt, out + 4u, 0u);
-        (void)call(rt, ctx, 0x08BBFF7Cu, {manager, node});
-        (void)call(rt, ctx, 0x08BBCFA0u, {pair});
-        give(ctx, out);
-        return;
-    }
-    put(rt, handle, 0u);
-    put(rt, handle + 4u, 0u);
-    put(rt, handle + 8u, 0u);
-    put(rt, handle + 0xCu, 0u);
-    const u32 block = word(rt, pair + 4u);
-    if (block != 0u) count_up(rt, ctx, block + 4u);
-    put(rt, frame.at(0u), handle);
-    if (block != 0u) {
-        count_up(rt, ctx, block + 4u);
-        count_up(rt, ctx, block + 4u);
-    }
-    const u32 created = call(rt, ctx, 0x08B62344u, {0x18u});
-    put(rt, created + 4u, 1u);
-    put(rt, created, 0x08CC55E0u);
-    put(rt, created + 8u, 1u);
-    put(rt, created + 0xCu, handle);
-    put(rt, created + 0x10u, manager);
-    put(rt, created + 0x14u, block);
-    if (block != 0u) count_up(rt, ctx, block + 4u);
-    put(rt, frame.at(4u), created);
-    release_block(rt, ctx, block);
-    if (word(rt, frame.at(4u)) == 0u) {
-        (void)call(rt, ctx, 0x08909D98u, {handle});
-        (void)call(rt, ctx, 0x08BBD3B4u, {manager, handle});
-        (void)call(rt, ctx, 0x08BBEA18u, {manager + 0x98u, block});
-    }
-    release_block(rt, ctx, block);
-    (void)call(rt, ctx, 0x08B8E380u, {frame.at(4u), handle, handle});
-    release_block(rt, ctx, block);
-    put(rt, node + 0xCu, word(rt, frame.at(0u)));
-    const u32 fresh = word(rt, frame.at(4u));
-    const u32 slot = node + 0x10u;
-    if (fresh != 0u) count_up(rt, ctx, fresh + 8u);
-    const u32 previous = word(rt, slot);
-    if (previous != 0u && count_down(rt, ctx, previous + 8u)) {
-        (void)call_virtual(rt, ctx, previous, 0xCu, {previous});
-    }
-    put(rt, slot, fresh);
-    const u32 result_block = word(rt, frame.at(4u));
-    put(rt, out, word(rt, frame.at(0u)));
-    put(rt, out + 4u, result_block);
-    if (result_block != 0u) {
-        count_up(rt, ctx, result_block + 4u);
-        release_block(rt, ctx, word(rt, frame.at(4u)));
-    }
-    (void)call(rt, ctx, 0x08BBCFA0u, {pair});
-    give(ctx, out);
-}
-
 // Sifts a heap push (a0 = base of 8-byte (low, signed high) entries, a1 = hole, a2 = top, t0/t1 = value): entries smaller than the
 // value move down while the hole stays above the top, the value is stored in the hole and its address returned in v0.
 void func_08BDB598(Runtime &rt, AllegrexContext &ctx) {
@@ -179,6 +96,5 @@ void func_08BDD028(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08BD4118u, gt::game::st_08BD4118::func_08BD4118, gt::ReturnKind::Word);
 GT_DECOMP_NESTED(0x08BD67B8u, gt::game::st_08BD4118::func_08BD67B8, gt::ReturnKind::Word);
-GT_DECOMP(0x08BD837Cu, gt::game::st_08BD4118::func_08BD837C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDB598u, gt::game::st_08BD4118::func_08BDB598, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDD028u, gt::game::st_08BD4118::func_08BDD028, gt::ReturnKind::Word);

@@ -95,56 +95,6 @@ void func_08956E84(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, float_at(rt, table + static_cast<u32>(pair) * 4u + 0x328u));
 }
 
-// Computes the float at state + 0x684 and the pair at state + 0x688 of a car object (a0) from its state (+8) and tables (+0xC),
-// then runs 0x089582AC with the common factor of the pair.
-void func_089572C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    float scale;
-    {
-        GuestFrame frame(ctx, 0x40u);
-        const u32 state = word(rt, object + 8u);
-        const u32 base = word(rt, object);
-        const u32 table = word(rt, object + 0xCu);
-        const u32 params = base + 0x37Cu;
-        call(rt, ctx, 0x0895549Cu, {object});
-        const float x_part = psp_mul(float_at(rt, state + 0x6CCu), float_at(rt, state + 0x34u));
-        const float y_part = psp_mul(float_at(rt, state + 0x6D0u), float_at(rt, state + 0x38u));
-        const float z_factor = float_at(rt, state + 0x6D4u);
-        const float z_value = float_at(rt, state + 0x3Cu);
-        const float speed = float_at(rt, state + 0x6C4u);
-        const float ratio = float_at(rt, state + 0x67Cu);
-        const float dot = x_part + y_part + psp_mul(z_factor, z_value);
-        put_float(rt, state + 0x680u, ratio);
-        const float speed_squared = psp_mul(speed, speed);
-        const float rest = 1.0f - ratio;
-        float slip = call_float(rt, ctx, 0x08B4A430u, {}, {dot, speed});
-        const float low_gain = float_at(rt, params + 4u);
-        const float table_gain = float_at(rt, table + 0x1400u);
-        const u32 kind = u8_at(rt, table + 0x52u);
-        const float gain = low_gain + psp_mul(1.0f - low_gain, rest);
-        float force = psp_mul(psp_mul(speed_squared, gain), table_gain);
-        if (kind == 8u) force = psp_mul(force, call_float(rt, ctx, 0x08954AB8u, {object}));
-        if (0.0f <= float_at(rt, state + 0x6C4u)) force = -force;
-        put_float(rt, state + 0x684u, force);
-        const bool negative = slip < 0.0f;
-        const float base_grip = float_at(rt, params + 8u);
-        float grip = base_grip + psp_mul(rest, 1.0f - base_grip);
-        if (negative) slip = -slip;
-        const float limit = float_of(0x3E32B8C2u);
-        if (limit < slip) {
-            grip = 0.0f;
-        } else {
-            const float width = float_of(0x3DB2B8C2u);
-            if (width < slip) grip = psp_mul(grip, (limit - slip) / width);
-        }
-        scale = psp_mul(grip, speed_squared);
-        for (u32 i = 0u; i < 2u; ++i) {
-            put_float(rt, state + 0x688u + i * 4u, psp_mul(scale, float_at(rt, table + 0x1404u + i * 4u)));
-        }
-    }
-    call(rt, ctx, 0x089582ACu, {object}, {scale});
-}
-
 // A control value (f0) of a car object (a0) for input number a1, according to the device kind in its table.
 void func_08957930(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -310,7 +260,6 @@ void func_08959B0C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08956B20u, gt::game::st_08956B20::func_08956B20, gt::ReturnKind::Word);
 GT_DECOMP(0x08956E6Cu, gt::game::st_08956B20::func_08956E6C, gt::ReturnKind::Float);
 GT_DECOMP(0x08956E84u, gt::game::st_08956B20::func_08956E84, gt::ReturnKind::Float);
-GT_DECOMP(0x089572C4u, gt::game::st_08956B20::func_089572C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08957930u, gt::game::st_08956B20::func_08957930, gt::ReturnKind::Float);
 GT_DECOMP(0x08957AD4u, gt::game::st_08956B20::func_08957AD4, gt::ReturnKind::Float);
 GT_DECOMP(0x089582ACu, gt::game::st_08956B20::func_089582AC, gt::ReturnKind::Word);

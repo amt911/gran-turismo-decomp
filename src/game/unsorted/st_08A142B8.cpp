@@ -144,12 +144,6 @@ void func_08A17A28(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, guest::heap_unlock, {lock});
 }
 
-// Calls 0x089670A0(a1) and returns 2 when its result is 2 or 3, else 1.
-void func_08A17B38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = call(rt, ctx, 0x089670A0u, {argument(ctx, 1)});
-    give(ctx, result - 2u < 2u ? 2u : 1u);
-}
-
 } // namespace st_08A142B8
 } // namespace gt::game
 
@@ -161,4 +155,3 @@ GT_DECOMP(0x08A15D54u, gt::game::st_08A142B8::func_08A15D54, gt::ReturnKind::Wor
 GT_DECOMP(0x08A1759Cu, gt::game::st_08A142B8::func_08A1759C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A175A8u, gt::game::st_08A142B8::func_08A175A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A17A28u, gt::game::st_08A142B8::func_08A17A28, gt::ReturnKind::Word);
-GT_DECOMP(0x08A17B38u, gt::game::st_08A142B8::func_08A17B38, gt::ReturnKind::Word);

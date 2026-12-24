@@ -227,6 +227,90 @@ void func_08A92F60(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
 }
 
+// The float math wrapper around exp: reports overflow and underflow through matherr or errno.
+void func_08B67100(Runtime &rt, AllegrexContext &ctx) {
+    const float x = ctx.fpr[12];
+    gt::GuestFrame frame(ctx, 0x50u);
+    float result = call_guest(rt, ctx, 0x08B6AB30u, {}, {x}).f0;
+    const u32 version = word(rt, 0x08C96698u);
+    const auto finish = [&] { ctx.fpr[0] = result; };
+    if (version == 0xFFFFFFFFu) return finish();
+    const GuestResult finite = call_guest(rt, ctx, 0x08B6EC94u, {}, {x});
+    ctx.gpr[2] = finite.v0;
+    ctx.gpr[3] = finite.v1;
+    if (finite.v0 == 0u) return finish();
+    // The exception record at sp: type, name, arg1, arg2, retval, err.
+    const auto call_value = [&](u32 type) {
+        put(rt, frame.at(0u), type);
+        put(rt, frame.at(4u), 0x08CB5E54u);
+        put(rt, frame.at(0x20u), 0u);
+        const GuestResult wide = call_guest(rt, ctx, 0x08B70F28u, {}, {x});
+        ctx.gpr[2] = wide.v0;
+        ctx.gpr[3] = wide.v1;
+        put(rt, frame.at(8u), wide.v0);
+        put(rt, frame.at(0xCu), wide.v1);
+        put(rt, frame.at(0x10u), wide.v0);
+        put(rt, frame.at(0x14u), wide.v1);
+    };
+    bool skip_matherr = false;
+    if (float_at(rt, 0x08CB62BCu) < x) {
+        call_value(3u);
+        if (version == 0u) {
+            const u32 low = word(rt, 0x08CB6600u);
+            const u32 high = word(rt, 0x08CB6604u);
+            put(rt, frame.at(0x18u), low);
+            put(rt, frame.at(0x1Cu), high);
+        } else {
+            put(rt, frame.at(0x18u), word(rt, 0x08C96690u));
+            put(rt, frame.at(0x1Cu), word(rt, 0x08C96694u));
+            skip_matherr = version == 2u;
+        }
+    } else if (x < float_at(rt, 0x08CB62C0u)) {
+        call_value(4u);
+        put(rt, frame.at(0x18u), 0u);
+        put(rt, frame.at(0x1Cu), 0u);
+        skip_matherr = version == 2u;
+    } else {
+        return finish();
+    }
+    if (!skip_matherr && call(rt, ctx, 0x08B6E524u, {frame.at(0u)}) != 0u) {
+        if (word(rt, frame.at(0x20u)) != 0u) {
+            const u32 errno_address = call(rt, ctx, 0x08B77D40u);
+            const u32 error = word(rt, frame.at(0x20u));
+            const u32 low = word(rt, frame.at(0x18u));
+            const u32 high = word(rt, frame.at(0x1Cu));
+            put(rt, errno_address, error);
+            ctx.gpr[3] = error;
+            const GuestResult narrow = call_guest(rt, ctx, 0x08B71EC8u, {low, high}, {});
+            ctx.gpr[2] = narrow.v0;
+            ctx.gpr[3] = narrow.v1;
+            result = narrow.f0;
+            return finish();
+        }
+    } else {
+        const u32 errno_address = call(rt, ctx, 0x08B77D40u);
+        put(rt, errno_address, 0x22u);
+        if (word(rt, frame.at(0x20u)) != 0u) {
+            const u32 second_address = call(rt, ctx, 0x08B77D40u);
+            const u32 error = word(rt, frame.at(0x20u));
+            const u32 low = word(rt, frame.at(0x18u));
+            const u32 high = word(rt, frame.at(0x1Cu));
+            put(rt, second_address, error);
+            ctx.gpr[3] = error;
+            const GuestResult narrow = call_guest(rt, ctx, 0x08B71EC8u, {low, high}, {});
+            ctx.gpr[2] = narrow.v0;
+            ctx.gpr[3] = narrow.v1;
+            result = narrow.f0;
+            return finish();
+        }
+    }
+    const GuestResult narrow = call_guest(rt, ctx, 0x08B71EC8u, {word(rt, frame.at(0x18u)), word(rt, frame.at(0x1Cu))}, {});
+    ctx.gpr[2] = narrow.v0;
+    ctx.gpr[3] = narrow.v1;
+    result = narrow.f0;
+    finish();
+}
+
 // Sets up the video system: memory blocks, the display set-up, callbacks and the first task.
 void func_08AC864C(Runtime &rt, AllegrexContext &ctx) {
     gt::GuestFrame frame(ctx, 0x260u);
@@ -416,6 +500,7 @@ SHAPE21(0x08A89750u, func_08A89750, Word);
 SHAPE21(0x089DBB68u, func_089DBB68, Word);
 SHAPE21(0x088A6DECu, func_088A6DEC, Word);
 SHAPE21(0x08A92F60u, func_08A92F60, Word);
+SHAPE21(0x08B67100u, func_08B67100, Float);
 SHAPE21(0x08AC864Cu, func_08AC864C, Word);
 SHAPE21(0x08A1C704u, func_08A1C704, Word);
 SHAPE21(0x088171E4u, func_088171E4, Word);

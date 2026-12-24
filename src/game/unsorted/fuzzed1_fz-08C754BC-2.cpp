@@ -100,6 +100,39 @@ struct SavedS0 {
     explicit SavedS0(AllegrexContext &c) : ctx(c), value(c.gpr[16]) {}
     ~SavedS0() { ctx.gpr[16] = value; }
 };
+// the original reports it through 0x08B5AEDC (which does not return), otherwise it tail-calls 0x08C752BC(a0, a1,
+// object + count, min(limit, size - count)). ----
+void func_08C754BC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 count = ctx.gpr[7];
+    const u32 limit = ctx.gpr[8];
+    const u32 object = word(rt, ctx.gpr[6]);
+    const u32 size = word(rt, object - 0xCu);
+    if (size < count) {
+        // The report call is entered with the frame live, and the original runs on past it (no epilogue) into the
+        // same tail jump with a0 = the message, a2 = *object and a3 = that one's size word.
+        std::unique_ptr<GuestFrame> owned(new GuestFrame(ctx, 0x10u));
+        call(rt, ctx, 0x08B5AEDCu, {0x08CB58F0u});
+        ctx.gpr[2] = 1u;  // the compare result and its operands are live in the code that runs on
+        ctx.gpr[3] = size;
+        ctx.gpr[4] = 0x08CB58F0u;
+        ctx.gpr[6] = object;
+        ctx.gpr[7] = limit;
+        ctx.gpr[9] = count;
+        ctx.gpr[31] = 0x08C75504u;
+        ctx.pc = 0x08C75504u;  // `lw a2, 0(a2); j 0x08C752BC` follows the call in the original
+        owned.release();
+        return;
+    }
+    const u32 remaining = size - count;
+    const u32 length = limit < remaining ? limit : remaining;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[3] = remaining;
+        ctx.gpr[2] = limit < remaining ? 1u : 0u;
+    }
+    tail_call(ctx, 0x08C752BCu, {ctx.gpr[4], ctx.gpr[5], object + count, length, limit, count});
+}
+
 void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_string, u32 action) {
     SavedS0 saved(ctx);
     GuestFrame frame(ctx, 0x20u);
@@ -116,3 +149,4 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 } // namespace gt::game
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_f1::name, gt::ReturnKind::kind)
+NEWMAIN173(0x08C754BCu, func_08C754BC, Word);

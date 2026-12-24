@@ -8,25 +8,6 @@ namespace st_08AD9E74 {
 
 using namespace gt::game::structured;
 
-// Looks up the entry at `index` in the 0x08D405FC table (word at +0x28 entries, base at +0x24, 0x58 bytes each);
-// answers the entry when in range and bit 0 of its word +0xC is set, otherwise 0 (logging when `complain` is set).
-void func_08AD9E74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = argument(ctx, 0);
-    const u32 complain = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 table = 0x08D405FCu;
-    if (static_cast<s32>(index) >= 0 && static_cast<s32>(index) < static_cast<s32>(word(rt, table + 0x28u))) {
-        const u32 entry = word(rt, table + 0x24u) + index * 0x58u;
-        if ((word(rt, entry + 0xCu) & 0x1u) != 0u) {
-            give(ctx, entry);
-            return;
-        }
-    }
-    if (complain != 0u && (word(rt, 0x08CDFB3Cu) & 0x2u) != 0u)
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB44u), 0x08C90B68u, 0x6Cu, 0x08C90B74u, index, complain, argument(ctx, 6), argument(ctx, 7)});
-    give(ctx, 0u);
-}
-
 // Looks up the object 0x08AD9E74 finds for (a0, 0x08C90CA0) and answers its base field +0x28 plus
 // (field +0x3C + a1) modulo its size (+0x2C); 0 when there is no object.
 void func_08ADAA34(Runtime &rt, AllegrexContext &ctx) {
@@ -105,46 +86,11 @@ void func_08ADD0AC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// a0..a3 and t0/t1: finds 0x08ADBE98(a0, a1, 0, a3); without one answers the pair at 0x08CB65D0. With one, optionally maps
-// a2:a3 through 0x08ADCF48 (when t0), widens it with 0x08B6EE80, converts the object's word +0xC with 0x08B71CE0 and
-// combines the pairs with 0x08B71720, answering that pair.
-void func_08ADD1EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 value_lo = argument(ctx, 2);
-    const u32 value_hi = argument(ctx, 3);
-    const u32 transform = argument(ctx, 4);
-    const u32 flags = argument(ctx, 5);
-    const u32 callee_t2 = argument(ctx, 6);
-    const u32 callee_t3 = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 found = call(rt, ctx, 0x08ADBE98u, {object, name, 0u, value_hi, transform, flags, callee_t2, callee_t3});
-    if (found == 0u) {
-        give_pair(ctx, word(rt, 0x08CB65D0u), word(rt, 0x08CB65D4u));
-        return;
-    }
-    const u32 field = word(rt, found + 0xCu);
-    u32 lo = value_lo;
-    u32 hi = value_hi;
-    if (transform != 0u) {
-        const u32 mapped = call(rt, ctx, 0x08ADCF48u, {found, name, value_lo, value_hi, flags, transform, callee_t2, callee_t3});
-        lo = mapped;
-        hi = static_cast<u32>(static_cast<s32>(mapped) >> 31);
-    }
-    const u64 widened = call_wide(rt, ctx, 0x08B6EE80u, {lo, hi, 0u, 0u, 0u, 0u, callee_t2, callee_t3});
-    const u64 converted = call_wide(rt, ctx, 0x08B71CE0u, {field, 0u, 0u, 0u, 0u, 0u, callee_t2, callee_t3});
-    call_wide(rt, ctx, 0x08B71720u,
-              {static_cast<u32>(widened), static_cast<u32>(widened >> 32), static_cast<u32>(converted), static_cast<u32>(converted >> 32),
-               0u, 0u, callee_t2, callee_t3});
-}
-
 } // namespace st_08AD9E74
 } // namespace gt::game
 
-GT_DECOMP(0x08AD9E74u, gt::game::st_08AD9E74::func_08AD9E74, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADAA34u, gt::game::st_08AD9E74::func_08ADAA34, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADAB7Cu, gt::game::st_08AD9E74::func_08ADAB7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADB0D8u, gt::game::st_08AD9E74::func_08ADB0D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADC27Cu, gt::game::st_08AD9E74::func_08ADC27C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADD0ACu, gt::game::st_08AD9E74::func_08ADD0AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADD1ECu, gt::game::st_08AD9E74::func_08ADD1EC, gt::ReturnKind::DoubleWord);

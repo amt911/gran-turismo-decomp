@@ -8,28 +8,6 @@ namespace st_088F6A74 {
 
 using namespace gt::game::structured;
 
-// Normalises the 3-float vector at vec by d = |v| * (f12 * f14) + 1 (f14 first scaled by f13), stores the components
-// divided by d when d is non-zero, then writes the y component minus the scaled f14 back as y and returns it.
-void func_088F6A74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vec = argument(ctx, 0);
-    const float y = float_at(rt, vec + 4u);
-    const float x = float_at(rt, vec);
-    const float z = float_at(rt, vec + 8u);
-    const float length = __builtin_sqrtf(x * x + y * y + z * z);
-    const float d = float_argument(ctx, 0) * float_argument(ctx, 2) * length + 1.0f;
-    const float scale = float_argument(ctx, 2) * float_argument(ctx, 1);
-    float new_y = y;
-    if (d != 0.0f) {
-        put_float(rt, vec + 8u, z / d);
-        put_float(rt, vec, x / d);
-        new_y = y / d;
-        put_float(rt, vec + 4u, new_y);
-    }
-    const float result = new_y - scale;
-    put_float(rt, vec + 4u, result);
-    give_float(ctx, result);
-}
-
 // Returns the word at +4 of element ((index * 2 + selector) * 4) of the table at base.
 void func_088F89FC(Runtime &rt, AllegrexContext &ctx) {
     const u32 base = argument(ctx, 0);
@@ -140,7 +118,6 @@ void func_088FB218(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088F6A74
 } // namespace gt::game
 
-GT_DECOMP(0x088F6A74u, gt::game::st_088F6A74::func_088F6A74, gt::ReturnKind::Word);
 GT_DECOMP(0x088F89FCu, gt::game::st_088F6A74::func_088F89FC, gt::ReturnKind::Word);
 GT_DECOMP(0x088F9570u, gt::game::st_088F6A74::func_088F9570, gt::ReturnKind::Word);
 GT_DECOMP(0x088FA224u, gt::game::st_088F6A74::func_088FA224, gt::ReturnKind::Word);

@@ -111,33 +111,6 @@ void func_08B729C4(Runtime &rt, AllegrexContext &ctx) {
     frame.release();  // no epilogue on this path: sp stays lowered
 }
 
-// Looks up a word of `object` by the high bits of a selector byte: 0x20 gives +4, 0x30 gives +8, 0x00, 0x10, 0x50 and
-// selector 0xFF give 0; the other kinds go to 0x08B77B04 twice and then give +8.
-void func_08B75EDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 selector = argument(ctx, 0) & 0xFFu;
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    if (selector == 0xFFu) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 kind = selector & 0x70u;
-    if (kind == 0x20u) {
-        give(ctx, word(rt, object + 4u));
-    } else if (kind < 0x21u || kind == 0x50u) {
-        give(ctx, 0u);
-    } else {
-        if (kind != 0x30u) {
-            // Each call gets a1 as the one before left it, and the word is read through what the second one leaves there.
-            const GuestResult first = call_full(rt, ctx, 0x08B77B04u, {kind, object});
-            const GuestResult second = call_full(rt, ctx, 0x08B77B04u, {kind, first.a1});
-            give(ctx, word(rt, second.a1 + 8u));
-            return;
-        }
-        give(ctx, word(rt, object + 8u));
-    }
-}
-
 // Translates the open flags `a1` into the system's ones and opens the path `a0` with permissions 0644.
 void func_08B7748C(Runtime &rt, AllegrexContext &ctx) {
     const u32 path = argument(ctx, 0);
@@ -160,105 +133,9 @@ void func_08B7748C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C7A870u, {path, mode, 0x1A4u, with_bit_2, with_bit_9, flags & 0x800u, flags & 0x4000u, flags & 0x400u});
 }
 
-// Duplicates the string `a0`: 0x08B796C4 gives the reentrancy block, 0x08B35DAC allocates length + 1 bytes from it and
-// 0x08B79A88 copies the text. Returns the copy, or null when the allocation fails.
-void func_08B7BBF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 text = argument(ctx, 0);
-    u32 reent;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        reent = call(rt, ctx, 0x08B796C4u);
-    }
-    GuestFrame frame(ctx, 0x10u);
-    const u32 size = call(rt, ctx, 0x08B35F60u, {text, text}) + 1u;
-    const u32 copy = call(rt, ctx, 0x08B35DACu, {reent, size});
-    if (copy != 0u) call(rt, ctx, 0x08B79A88u, {copy, text, size});
-    give(ctx, copy);
-}
-
-// strtoll with reentrancy block `a0`: text `a1`, optional end pointer `a2`, base `a3` (0 = from the prefix). On overflow
-// returns the 64-bit limit and sets errno to ERANGE.
-void func_08B7E014(Runtime &rt, AllegrexContext &ctx) {
-    const u32 errno_out = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    const u32 end_out = argument(ctx, 2);
-    u32 base = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(4u), errno_out);
-    put(rt, frame.at(8u), end_out);
-    constexpr u32 character_classes = 0x08C96BD9u;  // 1 upper, 2 lower, 4 digit, 8 space
-
-    u32 next = text;  // the position after `letter`
-    u32 letter = 0u;
-    do {
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-    } while ((u8_at(rt, character_classes + letter) & 8u) != 0u);
-    const bool negative = letter == '-';
-    if (letter == '-' || letter == '+') {
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-    }
-
-    bool hex_prefix = false;
-    if ((base == 0u || base == 16u) && letter == '0') {
-        const u32 mark = static_cast<u32>(s8_at(rt, next));
-        hex_prefix = mark == 'x' || mark == 'X';
-    }
-    if (hex_prefix) {
-        letter = static_cast<u32>(s8_at(rt, next + 1u));
-        next += 2u;
-        base = 16u;
-    } else if (base == 0u) {
-        base = letter == '0' ? 8u : 10u;
-    }
-
-    const u32 base_high = static_cast<u32>(signed_of(base) >> 31);
-    const u32 limit_low = negative ? 0u : 0xFFFFFFFFu;
-    const u32 limit_high = negative ? 0x80000000u : 0x7FFFFFFFu;
-    const s32 last_digit = signed_of(call(rt, ctx, 0x08B708C4u, {limit_low, limit_high, base, base_high}));
-    put(rt, frame.at(0u), static_cast<u32>(last_digit));
-    const u64 cutoff = call_wide(rt, ctx, 0x08B702B4u, {limit_low, limit_high, base, base_high});
-    const u64 wide_base = static_cast<u64>(base_high) << 32 | base;
-
-    u64 total = 0u;
-    s32 status = 0;  // 0 no digit yet, 1 digits, -1 overflow
-    for (;;) {
-        const u32 kind = u8_at(rt, character_classes + letter);
-        u32 digit = letter - '0';
-        if ((kind & 4u) == 0u) {
-            if ((kind & 3u) == 0u) break;
-            digit = letter - ((kind & 1u) != 0u ? 0x37u : 0x57u);
-        }
-        if (signed_of(digit) >= signed_of(base)) break;
-        const bool overflow = status < 0 || cutoff < total || (total == cutoff && last_digit < signed_of(digit));
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-        if (overflow) {
-            status = -1;
-        } else {
-            status = 1;
-            total = total * wide_base + static_cast<u64>(static_cast<s64>(signed_of(digit)));
-        }
-    }
-
-    u64 result = total;
-    if (status < 0) {
-        result = static_cast<u64>(limit_high) << 32 | limit_low;
-        put(rt, errno_out, 0x22u);
-    } else if (negative) {
-        result = 0u - total;
-    }
-    if (end_out != 0u) put(rt, end_out, status != 0 ? next - 1u : text);
-    give_pair(ctx, static_cast<u32>(result), static_cast<u32>(result >> 32));
-}
-
 } // namespace st_08B6E52C_r186
 } // namespace gt::game
 
 GT_DECOMP(0x08B6E52Cu, gt::game::st_08B6E52C_r186::func_08B6E52C, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08B729C4u, gt::game::st_08B6E52C_r186::func_08B729C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B75EDCu, gt::game::st_08B6E52C_r186::func_08B75EDC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7748Cu, gt::game::st_08B6E52C_r186::func_08B7748C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B7BBF4u, gt::game::st_08B6E52C_r186::func_08B7BBF4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B7E014u, gt::game::st_08B6E52C_r186::func_08B7E014, gt::ReturnKind::Word);

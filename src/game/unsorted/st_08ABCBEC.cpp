@@ -57,55 +57,6 @@ void func_08ABE38C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08ABE53Cu, {value, sign, second, third, second});
 }
 
-// Formats a number (a0, a1 = its two words; a3 = decimals) into the buffer (t0, size t1), then rewrites it with a '.' before the
-// decimals and, when a group size (a2) is given, a ',' between groups; the text is built backwards on the stack and copied back.
-void func_08ABE3A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 low = argument(ctx, 0);
-    const u32 high = argument(ctx, 1);
-    const s32 group = signed_of(argument(ctx, 2));
-    const s32 decimals = signed_of(argument(ctx, 3));
-    const u32 buffer = argument(ctx, 4);
-    const u32 size = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xA0u);
-    call(rt, ctx, guest::snprintf, {buffer, size, 0x08CB467Cu, static_cast<u32>(decimals), low, high});
-    const s32 length = signed_of(call(rt, ctx, guest::strlen, {buffer}));
-    put8(rt, frame.at(0x7Fu), 0u);
-    s32 position = 0x7E;
-    if (length > 0) {
-        u32 source = buffer + static_cast<u32>(length) - 1u;
-        s32 index = 1 - decimals;
-        s32 copied = 0;
-        do {
-            put8(rt, frame.at(static_cast<u32>(position)), u8_at(rt, source));
-            ++copied;
-            s32 next = position - 1;
-            if (copied < length && s8_at(rt, source - 1u) != '-') {
-                if (decimals != 0 && decimals == copied) {
-                    put8(rt, frame.at(static_cast<u32>(next)), '.');
-                    next = position - 2;
-                } else if (group != 0 && remainder(index, group) == 0) {
-                    put8(rt, frame.at(static_cast<u32>(next)), ',');
-                    next = position - 2;
-                }
-            }
-            position = next;
-            --source;
-            ++index;
-        } while (length != copied);
-    }
-    // Not more digits than decimals: pad with zeros and put "0." in front.
-    if (decimals >= length) {
-        for (s32 zeros = decimals - length; zeros > 0; --zeros) {
-            put8(rt, frame.at(static_cast<u32>(position)), '0');
-            --position;
-        }
-        put8(rt, frame.at(static_cast<u32>(position - 1)), '0');
-        put8(rt, frame.at(static_cast<u32>(position)), '.');
-        position -= 2;
-    }
-    call(rt, ctx, 0x08B7C830u, {buffer, frame.at(static_cast<u32>(position + 1)), size});
-}
-
 // func_08ABE3A4 for a 32-bit number: sign-extends a0 to 64 bits and moves the other four arguments up one place.
 void func_08ABE514(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = argument(ctx, 0);
@@ -176,7 +127,6 @@ GT_DECOMP(0x08ABCE94u, gt::game::st_08ABCBEC::func_08ABCE94, gt::ReturnKind::Wor
 GT_DECOMP(0x08ABCFA8u, gt::game::st_08ABCBEC::func_08ABCFA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABD144u, gt::game::st_08ABCBEC::func_08ABD144, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABE38Cu, gt::game::st_08ABCBEC::func_08ABE38C, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABE3A4u, gt::game::st_08ABCBEC::func_08ABE3A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABE514u, gt::game::st_08ABCBEC::func_08ABE514, gt::ReturnKind::Void);
 GT_DECOMP(0x08ABE760u, gt::game::st_08ABCBEC::func_08ABE760, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABFA18u, gt::game::st_08ABCBEC::func_08ABFA18, gt::ReturnKind::Word);

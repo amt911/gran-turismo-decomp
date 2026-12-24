@@ -102,50 +102,6 @@ void func_089E94F8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089E8CF4u, {word(rt, 0x08CF564Cu)});
 }
 
-// Resets the object (a0; a1 is passed on to its builders): empties the vectors at +0x168 and +0x174, runs two builders with
-// temporary strings, reloads the strings at +0x184/+0x188/+0x18C and releases a string made from object+0x1E0.
-void func_089E9F90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 extra = argument(ctx, 1);
-    constexpr u32 source_text = 0x08CF6ED8u;
-    GuestFrame frame(ctx, 0x60u);
-    call(rt, ctx, 0x08994B6Cu, {object, extra});
-    const u32 field_19C = word(rt, object + 0x19Cu);
-    put(rt, object + 0x1A8u, field_19C);
-    give(ctx, field_19C);
-    call(rt, ctx, 0x089E8408u, {object, extra, 0u, 0u});
-    clear_word_vector_783(rt, ctx, object + 0x168u, frame.at(2u));
-    clear_word_vector_783(rt, ctx, object + 0x174u, frame.at(1u));
-
-    const u32 first = frame.at(0x18u);
-    call(rt, ctx, 0x08969188u, {first, source_text});
-    call(rt, ctx, 0x089E5E90u, {object, extra, first});
-    call(rt, ctx, guest::holder_destroy, {first});
-    const u32 second = frame.at(0x14u);
-    call(rt, ctx, 0x08969188u, {second, source_text});
-    call(rt, ctx, 0x089E6218u, {object, extra, second});
-    call(rt, ctx, guest::holder_destroy, {second});
-
-    for (u32 i = 0u; i < 3u; ++i) {
-        const u32 slot = object + 0x184u + i * 4u;
-        const u32 temporary = frame.at(0x10u - i * 4u);
-        call(rt, ctx, 0x08A76AACu, {temporary, source_text});
-        const u32 value = word(rt, temporary);
-        if (slot != temporary) call(rt, ctx, guest::holder_reset, {slot, value});
-        call(rt, ctx, guest::holder_destroy, {temporary});
-    }
-
-    constexpr u32 empty_cell = 0x08D74FD0u;
-    put(rt, frame.at(4u), empty_cell + 0xCu);
-    give(ctx, empty_cell + 0xCu);
-    call(rt, ctx, 0x08BEEF60u, {frame.at(4u), object + 0x1E0u});
-    const u32 text = word(rt, frame.at(4u));
-    const u32 header = text - 0xCu;
-    if (header != empty_cell && signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-}
-
 // Constructor step: runs 0x08993DEC(object, 0), then sets the vtables at +0x38 and +0.
 void func_089ECFE0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -191,7 +147,6 @@ GT_DECOMP(0x089E6460u, gt::game::st_089E5B5C::func_089E6460, gt::ReturnKind::Wor
 GT_DECOMP(0x089E6758u, gt::game::st_089E5B5C::func_089E6758, gt::ReturnKind::Word);
 GT_DECOMP(0x089E6B00u, gt::game::st_089E5B5C::func_089E6B00, gt::ReturnKind::Word);
 GT_DECOMP(0x089E94F8u, gt::game::st_089E5B5C::func_089E94F8, gt::ReturnKind::Word);
-GT_DECOMP(0x089E9F90u, gt::game::st_089E5B5C::func_089E9F90, gt::ReturnKind::Word);
 GT_DECOMP(0x089ECFE0u, gt::game::st_089E5B5C::func_089ECFE0, gt::ReturnKind::Word);
 GT_DECOMP(0x089ED0B0u, gt::game::st_089E5B5C::func_089ED0B0, gt::ReturnKind::Word);
 GT_DECOMP(0x089ED4B4u, gt::game::st_089E5B5C::func_089ED4B4, gt::ReturnKind::Word);

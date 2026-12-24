@@ -552,6 +552,110 @@ void func_08B6C158(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// 0x089E0768 (a0 = the source state, a1 = the output, a2 = the measured object, a3 = handed on, t0 = the virtual call's
+// argument, f12/f13 = two offsets): the quad draw described at the top of the file.
+void func_089E0768(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];        // s2
+    const u32 output = ctx.gpr[5];      // s3
+    const u32 source = ctx.gpr[6];      // s4
+    const u32 argument = ctx.gpr[7];    // fp
+    const u32 extra = ctx.gpr[8];       // s7
+    const float offset_in_x = ctx.fpr[12];  // f30
+    const float offset_in_y = ctx.fpr[13];  // f29
+    SavedRegisters<8> saved(ctx);           // s0-s7
+    SavedFramePointer saved_frame_pointer(ctx);
+    GuestFrame frame(ctx, 0x80u);
+    const float row_first = float_at(rt, source + 0x18u);   // f9
+    const float row_second = float_at(rt, source + 0x1Cu);  // f8
+    // 0x089E0800: the eight floats at +0x1E8 scaled by the pair, into the outgoing argument block at sp+0.
+    for (u32 i = 0u; i < 4u; ++i) {
+        const float a = float_at(rt, self + 0x1E8u + i * 8u);
+        const float b = float_at(rt, self + 0x1ECu + i * 8u);
+        put_float(rt, frame.at(i * 8u), psp_mul(row_first, a));
+        put_float(rt, frame.at(i * 8u + 4u), psp_mul(row_second, b));
+    }
+    // 0x089A8BF4 reads a0 only and answers f0; the block above is not an argument of its.
+    const float base = call_setf(rt, ctx, 0x089A8BF4u, {output}, {}).f0;  // f27
+    u32 measured = word(rt, self + 0x210u);
+    float range_x = 0.0f;    // f28
+    float range_y = 0.0f;    // f25
+    float rate_x = 1.0f;     // f26
+    float rate_y = 1.0f;     // f22
+    if (measured != 0u && measured != source) {
+        call_setf(rt, ctx, 0x089A8C0Cu, {output}, {psp_mul(base, base)});
+        measured = word(rt, self + 0x210u);  // s0
+        u32 probe = measured;                // s1
+        const s32 source_left = signed_half_at(rt, source + 0x12u);   // s5
+        const s32 source_top = signed_half_at(rt, source + 0x14u);    // s6
+        if (measured == 0u) {
+            call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA779Cu});
+            measured = word(rt, self + 0x210u);
+        }
+        range_x = psp_mul(static_cast<float>(source_left - signed_half_at(rt, probe + 0x12u)),
+                          float_bits(0x3F000000u));  // * 0.5
+        probe = measured;
+        if (measured == 0u) {
+            call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA779Cu});
+            measured = word(rt, self + 0x210u);
+        }
+        range_y = psp_mul(static_cast<float>(source_top - signed_half_at(rt, probe + 0x14u)),
+                          float_bits(0x3F000000u));  // * 0.5
+        probe = measured;
+        if (measured == 0u) {
+            call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA779Cu});
+            measured = word(rt, self + 0x210u);
+        }
+        const float source_rate_x = static_cast<float>(signed_half_at(rt, source + 0x12u));  // f21
+        const float source_rate_y = static_cast<float>(signed_half_at(rt, source + 0x14u));  // f20
+        rate_x = source_rate_x / static_cast<float>(signed_half_at(rt, probe + 0x12u));
+        // 0x089E0920: this last check has no reload of the object (0x089E0934 reads whatever s0 holds).
+        if (measured == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA779Cu});
+        rate_y = source_rate_y / static_cast<float>(signed_half_at(rt, measured + 0x14u));
+    }
+    // 0x089E095C: the two scale factors, then the offsets against the caller's.
+    float limit_x = call_setf(rt, ctx, 0x089A8B68u, {output}, {}).f0;  // f24
+    float limit_y = call_setf(rt, ctx, 0x089A8B80u, {output}, {}).f0;  // f23
+    const float small = float_bits(0x34000000u);  // 2^-23
+    float delta_x = offset_in_x - range_x;        // f21
+    bool restarted = false;                       // s5
+    float delta_y = offset_in_y - range_y;        // f20
+    if (small <= std::fabs(delta_x) || small <= std::fabs(delta_y)) {
+        const u32 target = call_set(rt, ctx, 0x089A8B20u, {output}).v0;
+        limit_x = psp_mul(limit_x, rate_x);  // 0x089E09BC, after that call and before 0x089C3DA8
+        limit_y = psp_mul(limit_y, rate_y);
+        call_setf(rt, ctx, 0x089C3DA8u, {target},
+                  {delta_x, delta_y});
+        restarted = true;
+    }
+    // 0x089E09CC: the output's setup.
+    call_indirect(rt, ctx, word(rt, word(rt, output) + 0x110u), {output, extra});
+    put8(rt, output + 0x118u, 1u);
+    const u32 flags = word(rt, self + 0x1B0u);
+    put8(rt, output + 0x150u, (flags >> 7) & 1u);
+    put8(rt, output + 0x151u, (flags >> 8) & 1u);
+    put8(rt, output + 0x152u, (flags >> 9) & 1u);
+    call_set(rt, ctx, 0x089641C4u, {output + 0x160u, self + 0x1C0u});
+    put_float(rt, output + 0x170u, float_at(rt, self + 0x1E0u));
+    put(rt, output + 0x11Cu, source);
+    put_float(rt, output + 0x174u, float_at(rt, self + 0x1E4u));
+    if ((word(rt, self + 0x1A0u) & 0x20u) != 0u) {
+        const u32 first = call_set(rt, ctx, 0x08A06FA8u, {self}).v0;  // s1
+        const u32 second = call_set(rt, ctx, 0x08A06FB0u, {self}).v0; // s0
+        const u32 third = call_set(rt, ctx, 0x08A06FB8u, {self}).v0;
+        call_setf(rt, ctx, 0x089ACCA0u, {output, first, second, third, frame.at(0u)}, {limit_x, limit_y});
+    } else {
+        call_setf(rt, ctx, 0x089A9654u, {output, frame.at(0u), argument},
+                  {limit_x, limit_y, float_at(rt, self + 0x11Cu)});
+    }
+    call_set(rt, ctx, 0x089A8C24u, {output});
+    call_indirect(rt, ctx, word(rt, word(rt, output) + 0x114u), {output});
+    if (restarted) {
+        const u32 target = call_set(rt, ctx, 0x089A8B20u, {output}).v0;
+        call_setf(rt, ctx, 0x089C3DA8u, {target}, {range_x - offset_in_x, range_y - offset_in_y});
+    }
+    call_setf(rt, ctx, 0x089A8C0Cu, {output}, {base});
+}
+
 } // namespace
 } // namespace new_batch_main_248
 } // namespace gt::game
@@ -559,6 +663,7 @@ void func_08B6C158(Runtime &rt, AllegrexContext &ctx) {
 #define NEW248(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_248::name, gt::ReturnKind::kind)
 NEW248(0x08921584u, func_08921584, Word);
 NEW248(0x08B6C158u, func_08B6C158, DoubleWord);
+NEW248(0x089E0768u, func_089E0768, Word);
 
 // ---- from main-session batch 249 (draft 947f9e94ef1dff7ac647c8d11d82ab4bb895155e) ----
 // New batch, main session 249: hand-written structured C from `tools/disasm`, not gated here.

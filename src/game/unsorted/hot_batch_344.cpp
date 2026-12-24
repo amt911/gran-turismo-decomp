@@ -74,6 +74,26 @@ void copy_pair(Runtime &rt, u32 destination, u32 source) {
     set_byte(rt, destination + 1u, byte_at(rt, source + 1u));
 }
 
+// 0x088972BC: 0x08896D94 on the object's field +8, then the 0xB8 bytes of a1 go to the block the object's first word points at (in
+// the chunks the original reads: 0x8C, 16, 4, 16 and 8 bytes after the first 0x80); returns a1 + 0xC0.
+void func_088972BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    const u32 object = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    ctx.gpr[17] = source;
+    ctx.gpr[16] = object;
+    call(rt, ctx, 0x08896D94u, {object + 8u});
+    const u32 destination = word(rt, object);
+    ctx.gpr[16] = destination;
+    copy_chunks(rt, destination, source, 0x8Cu);
+    copy_chunk(rt, destination + 0x8Cu, source + 0x8Cu, 16u);
+    copy_chunk(rt, destination + 0x9Cu, source + 0x9Cu, 4u);
+    copy_chunk(rt, destination + 0xA0u, source + 0xA0u, 16u);
+    copy_chunk(rt, destination + 0xB0u, source + 0xB0u, 8u);
+    ctx.gpr[2] = source + 0xC0u;
+}
+
 // 0x088D5588: copies 0x116 bytes from a1 to the block the word at a0 points at (read again before each of the three stages: 0x60 and
 // 0x20 bytes, two bytes, 0x90 bytes, four bytes), then 0x088D47EC answers a size and the result is a1 + that size.
 void func_088D5588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -91,6 +111,49 @@ void func_088D5588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     copy_chunk(rt, destination + 0x112u, source + 0x112u, 4u);
     const u32 size = call(rt, ctx, 0x088D47ECu);
     ctx.gpr[2] = source + size;
+}
+
+// 0x08B08B60: the copy of a structure a1 into a0: scalar fields first (bytes +8 / +9 / +0xA / +0x38..+0x3A, words +0 / +4 / +0xC,
+// halfwords +0x3C / +0x1A4), 0x08B09298 on the parts at +0x10, then the word +0x40, 0xA0 bytes from +0x44, 0xC0 bytes from +0xE4 and
+// the word +0x1A8; returns that last word.
+void func_08B08B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    const u32 destination = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    ctx.gpr[17] = destination;
+    ctx.gpr[16] = source;
+    const u32 byte_8 = byte_at(rt, source + 8u);
+    const u32 word_0 = word(rt, source);
+    const u32 word_4 = word(rt, source + 4u);
+    const u32 byte_9 = byte_at(rt, source + 9u);
+    const u32 byte_a = byte_at(rt, source + 0xAu);
+    const u32 word_c = word(rt, source + 0xCu);
+    const u32 byte_38 = byte_at(rt, source + 0x38u);
+    const u32 byte_39 = byte_at(rt, source + 0x39u);
+    const u32 byte_3a = byte_at(rt, source + 0x3Au);
+    const u32 half_1a4 = half_at(rt, source + 0x1A4u);
+    const u32 half_3c = half_at(rt, source + 0x3Cu);
+    set_byte(rt, destination + 8u, byte_8);
+    put(rt, destination, word_0);
+    put(rt, destination + 4u, word_4);
+    set_byte(rt, destination + 9u, byte_9);
+    set_byte(rt, destination + 0xAu, byte_a);
+    put(rt, destination + 0xCu, word_c);
+    set_byte(rt, destination + 0x38u, byte_38);
+    set_byte(rt, destination + 0x39u, byte_39);
+    set_byte(rt, destination + 0x3Au, byte_3a);
+    set_half(rt, destination + 0x1A4u, half_1a4);
+    set_half(rt, destination + 0x3Cu, half_3c);
+    ctx.gpr[4] = destination + 0x10u;
+    ctx.gpr[5] = source + 0x10u;
+    call(rt, ctx, 0x08B09298u, {destination + 0x10u, source + 0x10u});
+    put(rt, destination + 0x40u, word(rt, source + 0x40u));
+    copy_chunks(rt, destination + 0x44u, source + 0x44u, 0xA0u);
+    copy_chunks(rt, destination + 0xE4u, source + 0xE4u, 0xC0u);
+    const u32 last = word(rt, source + 0x1A8u);
+    put(rt, destination + 0x1A8u, last);
+    ctx.gpr[2] = last;
 }
 
 // 0x088A693C: serialises the record a0 into the buffer a1: 0x088A5740 gives a size n, the buffer is cleared with 0x08B36018(a1, 0, n),
@@ -203,7 +266,9 @@ void func_08B5608C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ro
 } // namespace gt::game
 
 #define HOT344(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_344::name, gt::ReturnKind::kind)
+HOT344(0x088972BCu, func_088972BC, Word);
 HOT344(0x088D5588u, func_088D5588, Word);
+HOT344(0x08B08B60u, func_08B08B60, Word);
 HOT344(0x088A693Cu, func_088A693C, Word);
 HOT344(0x0896422Cu, func_0896422C, Word);
 HOT344(0x08B57DF4u, func_08B57DF4, Word);

@@ -58,8 +58,106 @@ void copy_record(Runtime &rt, u32 destination, u32 source, const u32 (&tail)[3])
 // 0x08B3177C (a0 = self): while the field at +0xC is not negative, either restarts (state 8) when the stored 64-bit
 // time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
 
+// 0x08AD0C9C (a0 = self, a1 = array of 8 name pointers): sizes every named resource, loads them (through a temporary
+// area when memory allows) and creates one object per loaded name at self+0x74+4*i. Ends in the unlock tail call.
+void func_08AD0C9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 names = ctx.gpr[5];
+    u32 lock;
+    {
+        GuestFrame frame(ctx, 0x140u);
+        const u32 pointers = frame.at(0x0u);
+        const u32 sizes = frame.at(0x20u);
+        const u32 vtable = word(rt, self);
+        put(rt, frame.at(0x100u), self + 4u);
+        call_indirect(rt, ctx, word(rt, vtable + 0x6Cu), {self, names});
+        call(rt, ctx, 0x08B34888u, {word(rt, frame.at(0x100u))});
+        for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
+            put(rt, pointers + offset, 0u);
+            put(rt, sizes + offset, 0u);
+        }
+
+        u32 total = 0u;
+        ctx.gpr[4] = 0x20u;  // the clearing loop's counter and bound stay in a0/a1
+        ctx.gpr[5] = 0x20u;
+        for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
+            const u32 name = word(rt, names + offset);
+            ctx.gpr[5] = name;
+            if (name == 0u) break;
+            if (signed_byte(rt, name) == 0) continue;
+            call(rt, ctx, 0x08B0EC60u, {frame.at(0x80u), name});
+            ctx.gpr[4] = frame.at(0x80u);
+            copy_record(rt, frame.at(0x40u), frame.at(0x80u), {8u, 0u, 4u});
+            ctx.gpr[5] = word(rt, frame.at(0xACu));  // what the copy loops leave in a0-a3
+            ctx.gpr[4] = word(rt, frame.at(0xB4u));
+            ctx.gpr[6] = frame.at(0xB0u);
+            ctx.gpr[7] = frame.at(0x70u);
+            if (word(rt, frame.at(0x40u)) != 0u) continue;
+            const u32 size = (word(rt, frame.at(0x50u)) + 0x7Fu) & ~0x7Fu;
+            const u32 end = total + size;
+            ctx.gpr[4] = end;
+            ctx.gpr[7] = offset + sizes;
+            put(rt, offset + sizes, size);
+            total = end + 0x80u;
+        }
+
+        if (total != 0u) {
+            const u32 saved = call(rt, ctx, 0x08B2E0B0u, {});
+            const u32 available = call(rt, ctx, 0x08B35418u, {});
+            u32 reserve = 0u;
+            if (total < available) {
+                const u32 spare = (available - total) >> 1;
+                if (spare != 0u) reserve = call(rt, ctx, 0x08B35DA0u, {spare});
+            }
+            for (u32 offset = 0u; offset != 0x20u; offset += 4u) {
+                const u32 name = word(rt, names + offset);
+                if (name == 0u) break;
+                if (signed_byte(rt, name) == 0) continue;
+                const u32 size = word(rt, offset + sizes);
+                ctx.gpr[4] = size;  // the delay slots of the size test
+                ctx.gpr[5] = 1u;
+                if (size != 0u) {
+                    const u32 pointer = call(rt, ctx, 0x08B15490u, {size, 1u});
+                    put(rt, offset + frame.at(0x0u), pointer);
+                }
+            }
+            call(rt, ctx, 0x08B35254u, {reserve});
+            call(rt, ctx, 0x08B2E0A4u, {saved});
+        }
+
+        u32 object = self;
+        for (u32 offset = 0u; offset != 0x20u; offset += 4u, object += 4u) {
+            const u32 name = word(rt, offset + names);
+            const u32 slot = object + 0x74u;
+            ctx.gpr[5] = name;  // a1 of the loop head, what the later calls and the tail call see
+            put(rt, object + 0x74u, 0u);
+            if (name == 0u) break;
+            if (signed_byte(rt, name) == 0) continue;
+            const u32 size = word(rt, offset + sizes);
+            ctx.gpr[7] = size;
+            if (size == 0u) continue;
+            const u32 pointer = word(rt, offset + frame.at(0x0u));
+            ctx.gpr[6] = pointer;
+            call(rt, ctx, 0x08B10170u, {frame.at(0xC0u), name, pointer, size, 1u});
+            copy_record(rt, frame.at(0x40u), frame.at(0xC0u), {4u, 8u, 0u});
+            const u32 created = word(rt, frame.at(0x60u));
+            put(rt, slot, created);
+            ctx.gpr[5] = word(rt, frame.at(0xECu));  // a1/a2/a3 as the record copy loop leaves them
+            ctx.gpr[6] = frame.at(0xF0u);
+            ctx.gpr[7] = frame.at(0x70u);
+            if (call(rt, ctx, 0x08AF6CE8u, {created}) == 0u) continue;
+            call(rt, ctx, 0x08AF771Cu, {created, 0u});
+            call(rt, ctx, 0x08AF7B0Cu, {created, 0xFFFFFFFFu});
+            ctx.gpr[5] = 0xFFFFFFFFu;  // the delay slot of the last jal
+        }
+        lock = word(rt, frame.at(0x100u));
+    }
+    tail_call(ctx, 0x08B34B24u, {lock});
+}
+
 } // namespace
 } // namespace new_batch_main_3585_f21
 } // namespace gt::game
 
 #define NEW3585(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3585_f21::name, gt::ReturnKind::kind)
+NEW3585(0x08AD0C9Cu, func_08AD0C9C, Word);

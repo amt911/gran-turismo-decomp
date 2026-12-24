@@ -24,94 +24,6 @@ void func_08B62884(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// a0 = list owner, a1 = key, a2 = optional base object, a3 = result block {+0 kind, +4 status, +8 flags, +0xC object}.
-// Asks 0x08B62884 first (non-zero: done, v0 = 1); otherwise walks the owner's entries (count at +0xC, entry i = {object +0x10+8i,
-// info +0x14+8i}) from the last one down, asking each entry's object (virtual +0x18) to fill a stack record, and merges it into a3.
-// v0 = 1 on every early exit, otherwise (status word at a3 + 4) != 0.
-void func_08B62A04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const u32 base = argument(ctx, 2);
-    const u32 out = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    if (call(rt, ctx, 0x08B62884u, {owner, key, base, out}) != 0u) {
-        give(ctx, 1u);
-        return;
-    }
-    u32 flags = word(rt, out + 8u);
-    if ((flags & 0x10u) != 0u) flags = word(rt, owner + 8u);
-    const u32 count = word(rt, owner + 0xCu);
-    for (u32 done = 0u; done != count; ++done) {
-        const u32 entry = owner + 0x10u + 8u * (count - 1u - done);
-        const u32 info = word(rt, entry + 4u);
-        const u32 delta = static_cast<u32>(static_cast<s32>(info) >> 8);
-        const u32 bit1 = (info >> 1) & 1u;
-        const u32 bit0 = info & 1u;
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        put(rt, frame.at(8u), flags);
-        put(rt, frame.at(0xCu), 0u);
-        if (bit1 == 0u && (flags & 1u) == 0u) continue;
-        u32 adjusted = 0u;
-        if (base != 0u) {
-            adjusted = base + delta;
-            if (bit0 != 0u) adjusted = base + word(rt, word(rt, base) + delta);
-        }
-        const u32 object = word(rt, entry);
-        if (call_virtual(rt, ctx, object, 0x18u, {object, key, adjusted, frame.at(0u)}) == 0u) continue;
-        if (word(rt, frame.at(0xCu)) == 8u && bit0 != 0u) put(rt, frame.at(0xCu), object);
-        u32 record_flags = word(rt, frame.at(4u));
-        if (static_cast<s32>(record_flags) >= 4 && bit1 == 0u) {
-            record_flags &= ~2u;
-            put(rt, frame.at(4u), record_flags);
-        }
-        const u32 previous = word(rt, out + 0xCu);
-        if (previous == 0u) {
-            const u32 kind = word(rt, frame.at(0u));
-            const u32 merged_flags = word(rt, frame.at(4u));
-            const u32 merged_object = word(rt, frame.at(0xCu));
-            put(rt, out + 8u, word(rt, frame.at(8u)));
-            put(rt, out, kind);
-            put(rt, out + 0xCu, merged_object);
-            put(rt, out + 4u, merged_flags);
-            if (static_cast<s32>(merged_flags) < 4) {
-                give(ctx, 1u);
-                return;
-            }
-            if ((merged_flags & 2u) != 0u) {
-                if ((word(rt, owner + 8u) & 1u) == 0u) {
-                    give(ctx, 1u);
-                    return;
-                }
-            } else {
-                if ((merged_flags & 1u) == 0u || (word(rt, owner + 8u) & 2u) == 0u) {
-                    give(ctx, 1u);
-                    return;
-                }
-            }
-            continue;
-        }
-        const u32 current_kind = word(rt, out);
-        const u32 record_kind = word(rt, frame.at(0u));
-        if (current_kind != record_kind) {
-            put(rt, out + 4u, 2u);
-            put(rt, out, 0u);
-            give(ctx, 1u);
-            return;
-        }
-        if (current_kind == 0u) {
-            const u32 record_object = word(rt, frame.at(0xCu));
-            if (record_object == 8u || previous == 8u || word(rt, record_object + 4u) != word(rt, previous + 4u)) {
-                put(rt, out + 4u, 2u);
-                give(ctx, 1u);
-                return;
-            }
-        }
-        put(rt, out + 4u, word(rt, out + 4u) | word(rt, frame.at(4u)));
-    }
-    give(ctx, word(rt, out + 4u) != 0u ? 1u : 0u);
-}
-
 // Tail-calls 0x08C7AAC0(word at 0x08D721B8, 1).
 void func_08B64344(Runtime &rt, AllegrexContext &ctx) {
     (void)rt;
@@ -172,80 +84,6 @@ void func_08B655C4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, call(rt, ctx, 0x08B60804u, {0x08D72B98u, 1u}) + 4u);
 }
 
-// The float math wrapper around exp (f12 = x): reports overflow and underflow through matherr or errno.
-void func_08B67100(Runtime &rt, AllegrexContext &ctx) {
-    const float x = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
-    float result = call_float(rt, ctx, 0x08B6AB30u, {}, {x});
-    const u32 version = word(rt, 0x08C96698u);
-    if (version == 0xFFFFFFFFu || call(rt, ctx, 0x08B6EC94u, {}, {x}) == 0u) {
-        give_float(ctx, result);
-        return;
-    }
-    bool overflow = false;
-    if (float_at(rt, 0x08CB62BCu) < x) {
-        put(rt, frame.at(0u), 3u);
-        put(rt, frame.at(4u), 0x08CB5E54u);
-        put(rt, frame.at(0x20u), 0u);
-        const u32 low = call(rt, ctx, 0x08B70F28u, {}, {x});
-        const u32 high = given_high(ctx);
-        put(rt, frame.at(8u), low);
-        put(rt, frame.at(0xCu), high);
-        put(rt, frame.at(0x10u), low);
-        put(rt, frame.at(0x14u), high);
-        if (version == 0u) {
-            put(rt, frame.at(0x18u), word(rt, 0x08CB6600u));
-            put(rt, frame.at(0x1Cu), word(rt, 0x08CB6604u));
-        } else {
-            put(rt, frame.at(0x18u), word(rt, 0x08C96690u));
-            put(rt, frame.at(0x1Cu), word(rt, 0x08C96694u));
-            overflow = true;
-        }
-    } else if (x < float_at(rt, 0x08CB62C0u)) {
-        put(rt, frame.at(0u), 4u);
-        put(rt, frame.at(4u), 0x08CB5E54u);
-        put(rt, frame.at(0x20u), 0u);
-        const u32 low = call(rt, ctx, 0x08B70F28u, {}, {x});
-        const u32 high = given_high(ctx);
-        put(rt, frame.at(8u), low);
-        put(rt, frame.at(0xCu), high);
-        put(rt, frame.at(0x10u), low);
-        put(rt, frame.at(0x14u), high);
-        put(rt, frame.at(0x18u), 0u);
-        put(rt, frame.at(0x1Cu), 0u);
-        overflow = true;
-    } else {
-        give_float(ctx, result);
-        return;
-    }
-    if (!overflow) {
-        if (call(rt, ctx, 0x08B6E524u, {frame.at(0u)}) != 0u && word(rt, frame.at(0x20u)) != 0u) {
-            const u32 errno_address = call(rt, ctx, 0x08B77D40u);
-            const u32 error = word(rt, frame.at(0x20u));
-            const u32 low = word(rt, frame.at(0x18u));
-            const u32 high = word(rt, frame.at(0x1Cu));
-            put(rt, errno_address, error);
-            result = call_float(rt, ctx, 0x08B71EC8u, {low, high});
-            give_float(ctx, result);
-            return;
-        }
-    }
-    const u32 errno_address = call(rt, ctx, 0x08B77D40u);
-    put(rt, errno_address, 0x22u);
-    if (word(rt, frame.at(0x20u)) != 0u) {
-        const u32 second_address = call(rt, ctx, 0x08B77D40u);
-        const u32 error = word(rt, frame.at(0x20u));
-        const u32 low = word(rt, frame.at(0x18u));
-        const u32 high = word(rt, frame.at(0x1Cu));
-        put(rt, second_address, error);
-        result = call_float(rt, ctx, 0x08B71EC8u, {low, high});
-        give_float(ctx, result);
-        return;
-    }
-    result = call_float(rt, ctx, 0x08B71EC8u, {word(rt, frame.at(0x18u)), word(rt, frame.at(0x1Cu))});
-    give_float(ctx, result);
-}
-
 // (a0, a1): returns the pair v0 = a0, v1 = a3 = a1 & 0x7FFFFFFF.
 void func_08B6E268(Runtime &rt, AllegrexContext &ctx) {
     (void)rt;
@@ -265,12 +103,10 @@ void func_08B6E27C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B62884u, gt::game::st_08B62884::func_08B62884, gt::ReturnKind::Word);
-GT_DECOMP(0x08B62A04u, gt::game::st_08B62884::func_08B62A04, gt::ReturnKind::Word);
 GT_DECOMP(0x08B64344u, gt::game::st_08B62884::func_08B64344, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6441Cu, gt::game::st_08B62884::func_08B6441C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B64C80u, gt::game::st_08B62884::func_08B64C80, gt::ReturnKind::Word);
 GT_DECOMP(0x08B64F08u, gt::game::st_08B62884::func_08B64F08, gt::ReturnKind::Word);
 GT_DECOMP(0x08B655C4u, gt::game::st_08B62884::func_08B655C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B67100u, gt::game::st_08B62884::func_08B67100, gt::ReturnKind::Float);
 GT_DECOMP(0x08B6E268u, gt::game::st_08B62884::func_08B6E268, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08B6E27Cu, gt::game::st_08B62884::func_08B6E27C, gt::ReturnKind::Word);

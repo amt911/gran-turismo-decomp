@@ -133,49 +133,6 @@ void func_088F3254(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088F2F90u, {argument(ctx, 0), record, table, old_a2, old_a2, 4u});
 }
 
-// a0 = owner, a1 = output (five floats), a2 = index i: interpolates the 12-byte point record i toward record (i+1) & 3
-// using the coefficients at owner+0x1AC and the 8-byte scale records at owner+0x1A4, writing (x, y, z, scale x, scale y).
-// v0 = scale record i, v1 = scale record (i+1) & 3, f0 = the parameter q.
-void func_088F3304(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 1);
-    const u32 table = word(rt, argument(ctx, 0) + 0x1A8u);
-    const u32 coeff = word(rt, argument(ctx, 0) + 0x1ACu);
-    const u32 scale = word(rt, argument(ctx, 0) + 0x1A4u);
-    const u32 i = argument(ctx, 2);
-    const u32 j = (i + 1u) & 3u;
-    const u32 cur = table + 12u * i;
-    const u32 next = table + 12u * j;
-    const u32 scale_cur = scale + 8u * i;
-    const u32 scale_next = scale + 8u * j;
-
-    const float p0 = float_at(rt, cur);
-    const float p4 = float_at(rt, cur + 4u);
-    const float p8 = float_at(rt, cur + 8u);
-    const float b0 = float_at(rt, coeff);
-    const float b4 = float_at(rt, coeff + 4u);
-    const float b8 = float_at(rt, coeff + 8u);
-    const float b12 = float_at(rt, coeff + 0xCu);
-
-    const float sum = -(((p0 * b0 + p4 * b4) + p8 * b8) + b12);
-    const float dx = float_at(rt, next) - p0;
-    const float dy = float_at(rt, next + 4u) - p4;
-    const float q = sum / (dx * b0 + dy * b4);
-
-    const float sx = float_at(rt, scale_cur);
-    const float sy = float_at(rt, scale_cur + 4u);
-    const float ex = float_at(rt, scale_next) - sx;
-    const float ey = float_at(rt, scale_next + 4u) - sy;
-
-    put_float(rt, out, p0 + dx * q);
-    put_float(rt, out + 4u, float_at(rt, cur + 4u) + dy * q);
-    put_float(rt, out + 8u, float_at(rt, cur + 8u));
-    put_float(rt, out + 0xCu, sx + ex * q);
-    put_float(rt, out + 0x10u, sy + ey * q);
-
-    give_pair(ctx, scale_cur, scale_next);
-    give_float(ctx, q);
-}
-
 // (a0, a1, a2, a3, t0): calls 0x088F4AB8(a0, a1, a2, a3, t0), then tail-calls 0x088F4C70(a0, a1, a2, t0).
 void func_088F553C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -223,48 +180,6 @@ void func_088F5670(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088F574Cu, {guard});
 }
 
-// a0 = vector: writes the normalised direction of (x, y, z) from +0..+8 into +0x10..+0x18; when the horizontal length
-// sqrt(x*x + z*z) is zero it writes (1, 0, 0) and returns f0 = x*x + z*z + y*y, otherwise it derives the turn from
-// 0x088F7A88(x, z) and 0x08B662C4 / 0x08B66524 of that angle.
-void func_088F6AE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vec = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u},
-                                        {23u, 0x1Cu}, {24u, 0x20u}, {25u, 0x24u}});
-    const float x = float_at(rt, vec);
-    const float y = float_at(rt, vec + 4u);
-    const float z = float_at(rt, vec + 8u);
-    const float planar = std::sqrt(x * x + z * z);
-    const float sum = planar * planar + y * y;
-    const float length = std::sqrt(sum);
-
-    float out_10 = 1.0f;
-    float out_14 = 0.0f;
-    float out_18 = 0.0f;
-    if (planar != 0.0f) {
-        const float angle = call_float(rt, ctx, 0x088F7A88u, {}, {x, z});
-        const float first_part = call_float(rt, ctx, 0x08B662C4u, {}, {angle});
-        const float second_part = call_float(rt, ctx, 0x08B66524u, {}, {angle});
-        if (planar < y) {
-            const float d = y / length;
-            const float s = std::sqrt(1.0f - d * d);
-            out_10 = d;
-            out_14 = first_part * s;
-            out_18 = second_part * s;
-        } else {
-            const float e = planar / length;
-            const float s = std::sqrt(1.0f - e * e);
-            out_10 = y < 0.0f ? -s : s;
-            out_14 = first_part * e;
-            out_18 = second_part * e;
-        }
-    }
-    give_float(ctx, sum);
-    put_float(rt, vec + 0x18u, out_18);
-    put_float(rt, vec + 0x10u, out_10);
-    put_float(rt, vec + 0x14u, out_14);
-}
-
 } // namespace st_088EF828
 } // namespace gt::game
 
@@ -275,7 +190,5 @@ GT_DECOMP(0x088F121Cu, gt::game::st_088EF828::func_088F121C, gt::ReturnKind::Wor
 GT_DECOMP(0x088F1CC0u, gt::game::st_088EF828::func_088F1CC0, gt::ReturnKind::Word);
 GT_DECOMP(0x088F200Cu, gt::game::st_088EF828::func_088F200C, gt::ReturnKind::Word);
 GT_DECOMP(0x088F3254u, gt::game::st_088EF828::func_088F3254, gt::ReturnKind::Word);
-GT_DECOMP(0x088F3304u, gt::game::st_088EF828::func_088F3304, gt::ReturnKind::Word);
 GT_DECOMP(0x088F553Cu, gt::game::st_088EF828::func_088F553C, gt::ReturnKind::Void);
 GT_DECOMP(0x088F5670u, gt::game::st_088EF828::func_088F5670, gt::ReturnKind::Word);
-GT_DECOMP(0x088F6AE4u, gt::game::st_088EF828::func_088F6AE4, gt::ReturnKind::Word);

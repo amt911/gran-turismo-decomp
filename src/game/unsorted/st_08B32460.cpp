@@ -61,16 +61,6 @@ void func_08B331E4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x10u, 0u);
 }
 
-// Polls 0x08B2DE00 (a0 = 100000 on every call) and calls 0x08B2E2B8 while it answers non-zero.
-void func_08B33AF4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 busy = call(rt, ctx, 0x08B2DE00u, {100000u});
-    while (busy != 0u) {
-        call(rt, ctx, 0x08B2E2B8u, {});
-        busy = call(rt, ctx, 0x08B2DE00u, {100000u});
-    }
-}
-
 // Seeks the file fd (0x08B33AF4, 0x08B33ACC, then sceIoLseek 0x08C7A880 with fd, a1, offset_low = a2,
 // offset_high = a3, whence = t0). If the seek did not schedule a retry (0x08B33A7C == 0) and
 // 0x08B2DE00 is non-zero, the answer becomes 0x80020321:0. A negative high word with a retry pending
@@ -144,7 +134,6 @@ GT_DECOMP(0x08B32460u, gt::game::st_08B32460::func_08B32460, gt::ReturnKind::Wor
 GT_DECOMP(0x08B328E8u, gt::game::st_08B32460::func_08B328E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B32AD0u, gt::game::st_08B32460::func_08B32AD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B331E4u, gt::game::st_08B32460::func_08B331E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B33AF4u, gt::game::st_08B32460::func_08B33AF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B33B30u, gt::game::st_08B32460::func_08B33B30, gt::ReturnKind::Word);
 GT_DECOMP(0x08B340D0u, gt::game::st_08B32460::func_08B340D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B38D70u, gt::game::st_08B32460::func_08B38D70, gt::ReturnKind::Word);

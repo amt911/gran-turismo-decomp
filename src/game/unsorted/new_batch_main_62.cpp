@@ -301,6 +301,73 @@ void func_08A3449C(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x0888BD14 (frame 0xE0): a0 = this, a1 = key, a2 = array of u16 ids, a3 = count, t0 / t1 = flags (low byte). Three passes over the ids: toggle the
 
 // --- 0x08A30F24 (frame 0x70): a0 = a scope object (compared with the frame slot 0x2C). Looks a name up in a table (0x08B31D40); the three members of the
+// objects found for them (only when 0x088D4C50 says no), then register those the key matches, then post a message record for each.
+void func_0888BD14(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 key = ctx.gpr[5];
+    const u32 ids = ctx.gpr[6];
+    const u32 count = ctx.gpr[7];
+    const u32 flag_a = ctx.gpr[8] & 0xFFu;
+    const u32 flag_b = ctx.gpr[9] & 0xFFu;
+    GuestFrame frame(ctx, 0xE0u);
+    const u32 found = call(rt, ctx, 0x088D4C50u, {word(rt, self + 4u) + 4u});
+    if (found == 0u) {
+        if (!(static_cast<s32>(count) > 0)) return;
+        for (u32 i = 0; i != count; ++i) {
+            const u32 object = call(rt, ctx, 0x088DA588u, {word(rt, self + 4u), half_at(rt, ids + 2u * i)});
+            if (object == 0u) continue;
+            if (flag_b != 0u) {
+                call_virtual(rt, ctx, object, 0x1Cu, {object, 1u});
+                call_virtual(rt, ctx, object, 0x18u, {object, 1u, 0x50u});
+            } else {
+                call_virtual(rt, ctx, object, 0x1Cu, {object, 1u});
+                call_virtual(rt, ctx, object, 0x14u, {object, 0u});
+            }
+        }
+    } else {
+        ctx.gpr[2] = flag_a ^ 1u;
+        if (!(static_cast<s32>(count) > 0)) return;
+    }
+    const u32 posted_flag = flag_a ^ 1u;
+    ctx.gpr[2] = posted_flag;
+    u32 matched = 0u;
+    u32 visited = 0u;
+    u32 cursor = ids;
+    do {
+        const u32 id = half_at(rt, cursor);
+        const u32 slot = call(rt, ctx, 0x088DA788u, {word(rt, self + 4u), id});
+        call(rt, ctx, 0x088D0918u, {slot});
+        const u32 kind = call(rt, ctx, 0x088D6204u, {key});
+        if (kind == 0u) {
+            if (call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), id}) != 0u) {
+                call(rt, ctx, 0x08917AB0u, {word(rt, self + 8u)});
+                matched = 1u;
+                const u32 value = call(rt, ctx, 0x088D5938u, {key});
+                call(rt, ctx, 0x088D6FD4u, {word(rt, self + 4u), value, posted_flag & 0xFFu, 0x22u});
+            }
+        } else if (kind == 1u) {
+            call(rt, ctx, 0x08917AB0u, {word(rt, self + 8u)});
+            matched = 1u;
+            const u32 value = call(rt, ctx, 0x088D5938u, {key});
+            call(rt, ctx, 0x088D6FD4u, {word(rt, self + 4u), value, posted_flag & 0xFFu, 0x22u});
+        }
+        ++visited;
+        cursor += 2u;
+    } while (visited != count && matched == 0u);
+    cursor = ids;
+    for (u32 i = 0; i != count; ++i) {
+        const u32 id = half_at(rt, cursor);
+        put(rt, frame.at(0x0), 0x25u);
+        put(rt, frame.at(0x8), id);
+        cursor += 2u;
+        put(rt, frame.at(0xC), 0x22u);
+        put_byte(rt, frame.at(0x10), flag_a);
+        const u32 result = call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), id});
+        put_byte(rt, frame.at(0x11), result);
+        call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0)});
+    }
+}
+
 // record at +0x14 of the object built at sp + 0x2C get a flag/string pair (found) or empty values (not found), each assigned through a frame temporary.
 void func_08A30F24(Runtime &rt, AllegrexContext &ctx) {
     const u32 scope = ctx.gpr[4];
@@ -372,6 +439,67 @@ void func_08A30F24(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08BFA3E0 (frame 0x40): a merge step over 8-byte elements (first a0, middle a1, last a2, lengths a3 / t0, scratch buffer t1 with room for t2 elements, t3 a pass-through).
 
 // --- 0x08B931BC (frame 0x50): a vector of 8-byte elements (start +0, finish +4, end of storage +8) fill-insert: a0 = the vector, a1 = the position,
+// When one half fits the buffer it is copied there and the forward / backward merge (0x08BF9DBC / 0x08BF9C34) takes over as a tail call; otherwise the
+// ranges are cut around their midpoints, the middle part rotated (0x08BFA134) and both sides merged by this function again (once as a call, once as a tail call).
+void func_08BFA3E0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4];
+    const u32 middle = ctx.gpr[5];
+    const u32 last = ctx.gpr[6];
+    const u32 len1 = ctx.gpr[7];
+    const u32 len2 = ctx.gpr[8];
+    const u32 buffer = ctx.gpr[9];
+    const u32 buffer_size = ctx.gpr[10];
+    const u32 tag = ctx.gpr[11];
+    const bool len2_less = static_cast<s32>(len2) < static_cast<s32>(len1);
+    const bool buffer_below_len2 = static_cast<s32>(buffer_size) < static_cast<s32>(len2);
+    auto copy_elements = [&](u32 to, u32 from, s32 count) {
+        for (s32 i = 0; i < count; ++i) {
+            put(rt, to + 8u * static_cast<u32>(i), word(rt, from + 8u * static_cast<u32>(i)));
+            put(rt, to + 8u * static_cast<u32>(i) + 4u, word(rt, from + 8u * static_cast<u32>(i) + 4u));
+        }
+    };
+    if (!len2_less && !(static_cast<s32>(buffer_size) < static_cast<s32>(len1))) {
+        const s32 count = static_cast<s32>(middle - first) >> 3;
+        copy_elements(buffer, first, count);
+        tail_call(ctx, 0x08BF9DBCu, {buffer, buffer + 8u * static_cast<u32>(count > 0 ? count : 0), middle, last, first, buffer, buffer_size, tag});
+        return;
+    }
+    if (!buffer_below_len2) {
+        const s32 count = static_cast<s32>(last - middle) >> 3;
+        copy_elements(buffer, middle, count);
+        tail_call(ctx, 0x08BF9C34u, {first, middle, buffer, buffer + 8u * static_cast<u32>(count > 0 ? count : 0), last, buffer, buffer_size, tag});
+        return;
+    }
+    u32 new_middle;
+    u32 first_cut;
+    u32 second_cut;
+    u32 rest1;
+    u32 rest2;
+    {
+        GuestFrame frame(ctx, 0x40u);
+        put(rt, frame.at(4), last);
+        u32 len11;
+        u32 len22;
+        if (len2_less) {
+            len11 = static_cast<u32>(static_cast<s32>((len1 >> 31) + len1) >> 1);
+            first_cut = first + (len11 << 3);
+            second_cut = call(rt, ctx, 0x08BFA370u, {middle, last, first_cut});
+            len22 = static_cast<u32>(static_cast<s32>(second_cut - middle) >> 3);
+        } else {
+            len22 = static_cast<u32>(static_cast<s32>((len2 >> 31) + len2) >> 1);
+            second_cut = middle + (len22 << 3);
+            first_cut = call(rt, ctx, 0x08BFA300u, {first, middle, second_cut});
+            len11 = static_cast<u32>(static_cast<s32>(first_cut - first) >> 3);
+        }
+        put(rt, frame.at(0), second_cut);
+        rest1 = len1 - len11;
+        new_middle = call(rt, ctx, 0x08BFA134u, {first_cut, middle, second_cut, rest1, len22, buffer, buffer_size});
+        call(rt, ctx, 0x08BFA3E0u, {first, first_cut, new_middle, len11, len22, buffer, buffer_size, new_middle});
+        rest2 = len2 - len22;
+    }
+    tail_call(ctx, 0x08BFA3E0u, {new_middle, second_cut, last, rest1, rest2, buffer, buffer_size, new_middle});
+}
+
 // FUNCS-END
 // a2 = how many, a3 = pointer to the value. In place when the spare room is enough (shifting the tail up, or filling past the old end), else a new
 // block is allocated (0x08B35DA0), the parts copied across and the old block freed. v0 = the new end of storage after a reallocation, the last fill
@@ -460,6 +588,8 @@ NEW62(0x088DBC40u, func_088DBC40, Word);
 NEW62(0x088D4988u, func_088D4988, Word);
 NEW62(0x08A6FDF0u, func_08A6FDF0, Word);
 NEW62(0x08A3449Cu, func_08A3449C, Word);
+NEW62(0x0888BD14u, func_0888BD14, Word);
 NEW62(0x08A30F24u, func_08A30F24, Word);
+NEW62(0x08BFA3E0u, func_08BFA3E0, Word);
 NEW62(0x08B931BCu, func_08B931BC, Word);
 // REGS-END

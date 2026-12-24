@@ -898,7 +898,11 @@ void func_08BC33EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     clone_small(rt, ctx, 0x08CC5100u, false);
 }
+void func_08BE9218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[6] = G[16] + 4u; G[4] = G[5]; G[7] = 0u; G[5] = G[16]; G[8] = 0u; call_here(rt, ctx, 0x08969B98u); G[2] = G[16]; } G[16] = s0; }
+
 void func_08BE93EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[7] = G[16]; G[4] = G[5]; G[8] = G[16] + 4u; G[6] = 0u; G[5] = 0u; call_here(rt, ctx, 0x0896A35Cu); G[2] = G[16]; } G[16] = s0; }
+
+void func_08BE9428(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[6] = G[16] + 4u; G[4] = G[5]; G[7] = 0u; G[5] = G[16]; G[8] = 0u; call_here(rt, ctx, 0x0896A35Cu); G[2] = G[16]; } G[16] = s0; }
 
 // Reads the word at *(self+8) + 0x30 and returns it assembled byte by byte (the original's byte-load idiom).
 void func_08C58B24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1051,7 +1055,9 @@ HOT180(0x08B9EEBCu, func_08B9EEBC, Word);
 HOT180(0x08B9EEF8u, func_08B9EEF8, Word);
 HOT180(0x08BC33B0u, func_08BC33B0, Word);
 HOT180(0x08BC33ECu, func_08BC33EC, Word);
+HOT180(0x08BE9218u, func_08BE9218, Word);
 HOT180(0x08BE93ECu, func_08BE93EC, Word);
+HOT180(0x08BE9428u, func_08BE9428, Word);
 HOT180(0x08C58B24u, func_08C58B24, Word);
 HOT180(0x08C58B60u, func_08C58B60, Word);
 HOT180(0x08C58DBCu, func_08C58DBC, Word);

@@ -116,22 +116,6 @@ void func_08A78D20(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
 }
 
-// Calls the virtual +0x40 of the helper at *helper_slot (asserted non-null), passes the answer with its v1 to
-// 0x08A83160(&temp, other, answer, v1), stores the temp into `self` unless it is the temp, then destroys it.
-// Arguments: self, helper_slot.
-void func_08A78F54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 helper = word(rt, argument(ctx, 1));
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    if (helper == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0E38u});
-    const u32 table = word(rt, helper);
-    const u32 answer = call_pointer(rt, ctx, word(rt, table + 0x40u), {helper});
-    call(rt, ctx, 0x08A83160u, {frame.at(0u), argument(ctx, 1), answer, table});
-    if (self != frame.at(0u)) call(rt, ctx, guest::holder_reset, {self, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // Calls 0x08A5CFB8(self, arg1), installs the vtable 0x08CD2758, copies arg2 into self+0x18 via 0x08A76ABC, then
 // tail-calls 0x08A5D424(self + 0x1C, arg3). Arguments: self, arg1, arg2, arg3.
 void func_08A7B08C(Runtime &rt, AllegrexContext &ctx) {
@@ -159,5 +143,4 @@ GT_DECOMP(0x08A7810Cu, gt::game::st_08A74CF4::func_08A7810C, gt::ReturnKind::Wor
 GT_DECOMP(0x08A78B20u, gt::game::st_08A74CF4::func_08A78B20, gt::ReturnKind::Word);
 GT_DECOMP(0x08A78B84u, gt::game::st_08A74CF4::func_08A78B84, gt::ReturnKind::Word);
 GT_DECOMP(0x08A78D20u, gt::game::st_08A74CF4::func_08A78D20, gt::ReturnKind::Word);
-GT_DECOMP(0x08A78F54u, gt::game::st_08A74CF4::func_08A78F54, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7B08Cu, gt::game::st_08A74CF4::func_08A7B08C, gt::ReturnKind::Word);

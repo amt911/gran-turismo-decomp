@@ -110,19 +110,6 @@ void func_08BB85E0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {object});
 }
 
-// Fills bytes [a0, a1) with the low byte of the word at a2 (re-read every iteration); v0 holds the last loaded word, untouched when empty.
-void func_08BB88FC(Runtime &rt, AllegrexContext &ctx) {
-    u32 position = argument(ctx, 0);
-    const u32 end = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    while (position != end) {
-        const u32 value = word(rt, source);
-        give(ctx, value);
-        put8(rt, position, value);
-        ++position;
-    }
-}
-
 // Copies the 16-bit words of [a0, a1) that differ from *a3 (loaded as a word) into a2, advancing a2 for each; returns the final a2.
 void func_08BB8A38(Runtime &rt, AllegrexContext &ctx) {
     u32 source = argument(ctx, 0);
@@ -189,7 +176,6 @@ GT_DECOMP(0x08BAC1E8u, gt::game::st_08BABCB0::func_08BAC1E8, gt::ReturnKind::Wor
 GT_DECOMP(0x08BB0DF4u, gt::game::st_08BABCB0::func_08BB0DF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB1F48u, gt::game::st_08BABCB0::func_08BB1F48, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB85E0u, gt::game::st_08BABCB0::func_08BB85E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB88FCu, gt::game::st_08BABCB0::func_08BB88FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB8A38u, gt::game::st_08BABCB0::func_08BB8A38, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB9130u, gt::game::st_08BABCB0::func_08BB9130, gt::ReturnKind::Float);
 GT_DECOMP(0x08BB9298u, gt::game::st_08BABCB0::func_08BB9298, gt::ReturnKind::Word);

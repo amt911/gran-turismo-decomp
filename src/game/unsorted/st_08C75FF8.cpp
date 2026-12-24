@@ -207,56 +207,6 @@ void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, written == expected ? 1u : 0u);
 }
 
-// Fills the pair a0 and the object a1 for the source a3 with the extra arguments a2, a3, t0: copies six words from the
-// buffer at source (t1) and calls 0x08C76B7C; when that fails the pair holds -1 and 0s, otherwise 0x08B618AC links the
-// two and the words are stored in the object and the pair. Returns the pair.
-void func_08C77B74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pair = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    const u32 argument2 = argument(ctx, 2);
-    const u32 argument3 = argument(ctx, 3);
-    const u32 argument4 = argument(ctx, 4);
-    const u32 source = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x90u);
-    Saved saved(rt, ctx, frame, {{20u, 0x80u}, {19u, 0x7Cu}, {18u, 0x78u}, {17u, 0x74u}, {16u, 0x70u}, {31u, 0x84u}});
-    u32 words[6];
-    for (unsigned i = 0u; i < 6u; ++i) words[i] = word(rt, source + i * 4u);
-    put(rt, pair, 0xFFFFFFFFu);
-    for (unsigned i = 0u; i < 6u; ++i) put(rt, pair + 8u + i * 4u, 0u);
-    put(rt, pair + 4u, 0xFFFFFFFFu);
-    for (unsigned i = 0u; i < 6u; ++i) put(rt, frame.at(0x18u + i * 4u), words[i]);
-    if (call(rt, ctx, 0x08C76B7Cu, {object, argument2, argument3, argument4}) == 0u) {
-        give(ctx, pair);
-        return;
-    }
-    call(rt, ctx, 0x08B618ACu, {object + 0x24u});
-    const u32 low = given(ctx), high = given_high(ctx);
-    put(rt, frame.at(0x48u), low);
-    put(rt, frame.at(0x4Cu), high);
-    u32 copied[6];
-    for (unsigned i = 0u; i < 6u; ++i) copied[i] = word(rt, frame.at(0x18u + i * 4u));
-    const u32 field = word(rt, object + 0x78u);
-    const u32 linked = word(rt, object + 0x94u);
-    put(rt, pair, low);
-    put(rt, pair + 4u, high);
-    put(rt, object + 0x9Cu, linked);
-    for (unsigned i = 0u; i < 6u; ++i) put(rt, frame.at(0x50u + i * 4u), 0u);
-    put(rt, object + 0xCu, field);
-    put8(rt, object + 0x81u, 0u);
-    put8(rt, object + 0x82u, 0u);
-    put(rt, object + 0xA0u, linked);
-    put(rt, object + 4u, field);
-    put(rt, object + 8u, field);
-    put(rt, object + 0x14u, 0u);
-    put(rt, object + 0x10u, 0u);
-    put(rt, object + 0x18u, 0u);
-    for (unsigned i = 0u; i < 6u; ++i) put(rt, object + 0x48u + i * 4u, copied[i]);
-    for (unsigned i = 0u; i < 6u; ++i) put(rt, pair + 8u + i * 4u, copied[i]);
-    for (unsigned i = 0u; i < 6u; ++i) put(rt, frame.at(0x30u + i * 4u), copied[i]);
-    for (unsigned i = 0u; i < 6u; ++i) put(rt, frame.at(i * 4u), copied[i]);
-    give(ctx, pair);
-}
-
 // Calls 0x08C7835C(a0 + 0xC), then tail-calls 0x08C54CFC(self + word(vtable - 0xC), flags) where vtable = word(self) and
 // flags is 0 if the call returned non-zero, else word(target + 0x14) | 4. v0 = vtable.
 void func_08C78514(Runtime &rt, AllegrexContext &ctx) {
@@ -308,6 +258,5 @@ GT_DECOMP(0x08C76328u, gt::game::st_08C75FF8::func_08C76328, gt::ReturnKind::Wor
 GT_DECOMP(0x08C766B4u, gt::game::st_08C75FF8::func_08C766B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C76AFCu, gt::game::st_08C75FF8::func_08C76AFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C773A4u, gt::game::st_08C75FF8::func_08C773A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C77B74u, gt::game::st_08C75FF8::func_08C77B74, gt::ReturnKind::Word);
 GT_DECOMP(0x08C78514u, gt::game::st_08C75FF8::func_08C78514, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7978Cu, gt::game::st_08C75FF8::func_08C7978C, gt::ReturnKind::Word);

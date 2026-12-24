@@ -43,25 +43,6 @@ void func_088CF2CC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, signed_of(sum) < signed_of(limit) ? sum : limit);
 }
 
-// Returns 1.0f when the float argument is at or below the float at a0+0x2C, 0.0f when it is at or above the one at
-// a0+0x30, else the linear fraction between the two bounds.
-void func_088CF4AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float low = float_at(rt, self + 0x2Cu);
-    const float value = float_argument(ctx, 0);
-    if (value <= low) {
-        give_float(ctx, 1.0f);
-        return;
-    }
-    const float high = float_at(rt, self + 0x30u);
-    if (high <= value) {
-        give_float(ctx, 0.0f);
-        return;
-    }
-    const float span = high - low;
-    give_float(ctx, (high - value) * (1.0f / span));
-}
-
 // Normalises the float argument by the float at a0+0x150 into [0, 1.2], returning 0.0f below zero and 1.0f above 1.2.
 void func_088CF4F8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -157,7 +138,6 @@ void func_088D07C0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088CED68u, gt::game::st_088CED68::func_088CED68, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF108u, gt::game::st_088CED68::func_088CF108, gt::ReturnKind::Word);
 GT_DECOMP(0x088CF2CCu, gt::game::st_088CED68::func_088CF2CC, gt::ReturnKind::Word);
-GT_DECOMP(0x088CF4ACu, gt::game::st_088CED68::func_088CF4AC, gt::ReturnKind::Float);
 GT_DECOMP(0x088CF4F8u, gt::game::st_088CED68::func_088CF4F8, gt::ReturnKind::Float);
 GT_DECOMP(0x088CF8B0u, gt::game::st_088CED68::func_088CF8B0, gt::ReturnKind::Float);
 GT_DECOMP(0x088CFA54u, gt::game::st_088CED68::func_088CFA54, gt::ReturnKind::Word);

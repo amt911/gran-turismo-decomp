@@ -8,46 +8,6 @@ namespace st_08875DB0 {
 
 using namespace gt::game::structured;
 
-// Advances the stream of `self` (a0) with the owner held by `holder` (a1): notifies 0x0886B30C, then while
-// 0x0886BAEC says 0 either walks the owner's cursor (0x08875AD8 then +0x28 until the end or a zero byte) or releases
-// the owner's slot item (counts +4/+8, virtual slots 8 and 0xC) and drops self's counter at +0x82C; v0 = counter - 1.
-void func_08875DB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    call(rt, ctx, 0x0886B30Cu, {word(rt, self), word(rt, word(rt, holder) + 0x30u)});
-    for (;;) {
-        if (call(rt, ctx, 0x0886BAECu, {word(rt, self)}) != 0u) return;
-        const u32 owner = word(rt, holder);
-        if (word(rt, owner + 0x28u) != word(rt, owner + 0x2Cu)) {
-            call(rt, ctx, 0x08875AD8u, {self, word(rt, owner + 0x28u)});
-            const u32 stream = word(rt, holder);
-            put(rt, stream + 0x28u, word(rt, stream + 0x28u) + 1u);
-            if (s8_at(rt, word(rt, stream + 0x28u)) != 0) {
-                while (word(rt, stream + 0x28u) != word(rt, stream + 0x2Cu)) {
-                    put(rt, stream + 0x28u, word(rt, stream + 0x28u) + 1u);
-                    if (s8_at(rt, word(rt, stream + 0x28u)) == 0) break;
-                }
-            }
-            continue;
-        }
-        const u32 slot = owner + u8_at(rt, owner + 0x25u) * 8u + 0x10u;
-        const u32 item = word(rt, slot + 8u);
-        put(rt, slot + 4u, 0u);
-        put(rt, slot + 8u, 0u);
-        if (item != 0u && count_down(rt, ctx, item + 4u)) {
-            call_virtual(rt, ctx, item, 8u, {item});
-            if (count_down(rt, ctx, item + 8u)) call_virtual(rt, ctx, item, 0xCu, {item});
-        }
-        call(rt, ctx, 0x0886BB1Cu, {word(rt, self)});
-        const s32 pending = signed_of(word(rt, self + 0x82Cu));
-        give(ctx, static_cast<u32>(pending - 1));
-        if (pending > 0) put(rt, self + 0x82Cu, static_cast<u32>(pending - 1));
-        return;
-    }
-}
-
 // Object method (a0 = holder): calls the virtual +0x14 and +0x18 (with f12 = 0x3C888889) of holder->field_0, then for
 // each index below holder->+0xC whose bit in the mask at +0x28 is set calls holder->field_0's virtual +0x50 and the
 // picked object's virtual +0xD8. Leaves v0 = 0.
@@ -106,32 +66,8 @@ void func_0887FA54(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// self = a0: stores vtable 0x08CC1460, runs 0x08882854(word(self+0xC), word(self+8)), releases the helper at self+0x10 through its slot 0 (the table
-// and word(self+0xC)), clears both fields, stores vtable 0x08CBF428 and tail-calls 0x08B64654(self).
-void func_08882928(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 table = 0x08CC1460u;
-    give(ctx, table);
-    call(rt, ctx, 0x08882854u, {word(rt, self + 0xCu), word(rt, self + 8u)});
-    put(rt, self, table);
-    give(ctx, table);
-    const u32 helper = word(rt, self + 0x10u);
-    if (helper != 0u) {
-        const u32 vtable = word(rt, helper);
-        call_pointer(rt, ctx, word(rt, vtable), {helper, word(rt, self + 0xCu)});
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0xCu, 0u);
-    }
-    put(rt, self, 0x08CBF428u);
-    give(ctx, 0x08CBF428u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 } // namespace st_08875DB0
 } // namespace gt::game
 
-GT_DECOMP(0x08875DB0u, gt::game::st_08875DB0::func_08875DB0, gt::ReturnKind::Word);
 GT_DECOMP(0x0887AB44u, gt::game::st_08875DB0::func_0887AB44, gt::ReturnKind::Word);
 GT_DECOMP(0x0887FA54u, gt::game::st_08875DB0::func_0887FA54, gt::ReturnKind::Word);
-GT_DECOMP(0x08882928u, gt::game::st_08875DB0::func_08882928, gt::ReturnKind::Word);

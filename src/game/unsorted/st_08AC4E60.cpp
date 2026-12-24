@@ -96,38 +96,6 @@ void func_08AC7798(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AC76E8u, {value});
 }
 
-// Takes the first free one of six 0x1C-byte slots at 0x08CFFD90, fills it from request (a0) and extra (a1), starts
-// it through 0x08B28C74 and returns its first word; when all are busy, calls 0x08B1B92C(request, &{0, 0x3000}, extra, 0).
-void func_08AC79B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 request = argument(ctx, 0);
-    const u32 extra = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    for (u32 index = 0u; index != 6u; ++index) {
-        const u32 slot = 0x08CFFD90u + index * 0x1Cu;
-        const u32 lock = word(rt, slot + 8u);
-        call(rt, ctx, 0x08B34888u, {lock});
-        if (u8_at(rt, slot + 0x0Du) != 0u) {
-            call(rt, ctx, 0x08B34B24u, {lock});
-            continue;
-        }
-        put8(rt, slot + 0x0Du, 1u);
-        const u32 first = word(rt, request);
-        const u32 second = word(rt, request + 4u);
-        const u32 target = word(rt, slot + 4u);
-        put(rt, slot + 0x10u, first);
-        put(rt, slot + 0x14u, second);
-        put(rt, slot + 0x18u, extra);
-        call(rt, ctx, 0x08B28C74u, {target});
-        call(rt, ctx, 0x08B34B24u, {lock});
-        give(ctx, word(rt, slot));
-        return;
-    }
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0x3000u);
-    give(ctx, 0x3000u);
-    call(rt, ctx, 0x08B1B92Cu, {request, frame.at(0u), extra, 0u});
-}
-
 } // namespace st_08AC4E60
 } // namespace gt::game
 
@@ -141,4 +109,3 @@ GT_DECOMP(0x08AC6D2Cu, gt::game::st_08AC4E60::func_08AC6D2C, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC75F8u, gt::game::st_08AC4E60::func_08AC75F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC76C8u, gt::game::st_08AC4E60::func_08AC76C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC7798u, gt::game::st_08AC4E60::func_08AC7798, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC79B0u, gt::game::st_08AC4E60::func_08AC79B0, gt::ReturnKind::Word);

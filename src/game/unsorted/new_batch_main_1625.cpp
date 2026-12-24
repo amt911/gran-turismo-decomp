@@ -91,6 +91,52 @@ void func_08C771D4(Runtime &rt, AllegrexContext &ctx) { construct_with_lookup(rt
 // --- the init/shutdown of the global object at 0x08D405D0 -------------------------------------------------------------
 // Flag word F = 0x08D405D0 (the first word), G = 0x08CDFB3C (flag bits), 0x08CDFB40 the object for the error call.
 
+// 0x08C548C4: the name 0x08D721D4 (found: 0x08B64C80 of the owner is kept at +0x7C; else 0), then 0x08D7747C at +0x80 and
+// 0x08D77480 at +0x84. A name with no entry stores 0; a name that is found but whose second lookup fails goes to 0x08B5A9FC.
+void func_08C548C4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 owner = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    u32 value = 0u;
+    if (table_entry(rt, owner, call(rt, ctx, 0x08B5C2B0u, {0x08D721D4u, ctx.gpr[5]})) != 0u) {
+        value = call(rt, ctx, 0x08B64C80u, {owner, ctx.gpr[5]});
+    }
+    put(rt, self + 0x7Cu, value);
+
+    // +0x80: a found entry is looked up once more; the second answer is the one kept.
+    const u32 first80 = call(rt, ctx, 0x08B5C2B0u, {0x08D7747Cu, ctx.gpr[5]});
+    if (table_entry(rt, owner, first80) == 0u) {
+        put(rt, self + 0x80u, 0u);
+        ctx.gpr[2] = 0u;
+    } else {
+        const u32 again80 = call(rt, ctx, 0x08B5C2B0u, {0x08D7747Cu, ctx.gpr[5]});
+        const u32 entry80 = table_entry(rt, owner, again80);
+        if (entry80 == 0u) {
+            call(rt, ctx, 0x08B5A9FCu, {again80, ctx.gpr[5]});
+            return;
+        }
+        put(rt, self + 0x80u, entry80);
+        ctx.gpr[2] = entry80;
+    }
+
+    // +0x84: the same shape; the error routine takes the callee's leftover a0 (the name's lookup does not set it again).
+    call(rt, ctx, 0x08B5C2B0u, {0x08D77480u, ctx.gpr[5]});
+    const u32 first84 = ctx.gpr[2];
+    if (table_entry(rt, owner, first84) == 0u) {
+        put(rt, self + 0x84u, 0u);
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    call(rt, ctx, 0x08B5C2B0u, {0x08D77480u, ctx.gpr[5]});
+    const u32 entry84 = table_entry(rt, owner, ctx.gpr[2]);
+    if (entry84 == 0u) {
+        call(rt, ctx, 0x08B5A9FCu, {ctx.gpr[4], ctx.gpr[5]});
+        return;
+    }
+    put(rt, self + 0x84u, entry84);
+    ctx.gpr[2] = entry84;
+}
+
 } // namespace
 } // namespace new_batch_main_1625
 } // namespace gt::game
@@ -99,3 +145,4 @@ void func_08C771D4(Runtime &rt, AllegrexContext &ctx) { construct_with_lookup(rt
 
 NEWMAIN1625(0x08C77004u, func_08C77004, Word);
 NEWMAIN1625(0x08C771D4u, func_08C771D4, Word);
+NEWMAIN1625(0x08C548C4u, func_08C548C4, Word);

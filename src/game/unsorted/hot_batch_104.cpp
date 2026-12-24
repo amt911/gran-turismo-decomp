@@ -872,6 +872,7 @@ HOT104(0x0887B2ECu, func_0887B2EC, Word);
 HOT104(0x0887AF08u, func_0887AF08, Word);
 HOT104(0x08B62344u, func_08B62344, Word);
 // HOT104(0x08B58B10u, func_08B58B10, Word);  // HOT104: compared 0 in the fast gate: no call reached the registration (5 boot-time calls per route in the probe)
+HOT104(0x08BF3EA4u, func_08BF3EA4, Word);
 HOT104(0x08B1A3F4u, func_08B1A3F4, Word);
 HOT104(0x08B1A644u, func_08B1A644, Word);
 // HOT104(0x08AC800Cu, func_08AC800C, Word);  // HOT104: compared 0: all 5 cases not comparable (kernel isolation, LwMutex contention in the pool lock)

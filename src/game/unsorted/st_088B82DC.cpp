@@ -13,21 +13,6 @@ void func_088BA418(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088BA30Cu, {1u, 0xFFFFu});
 }
 
-// Leaf: a1 points to a state pointer; with the state it stores (at+0x1404 + at+0x1408) / at+0x13CC into a0+0x44 and, when
-// the byte at+0x140F is 7, (at+0x141C * 0.8) / at+0x13CC into a0+0x48, else 0.
-void func_088BB3F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 state = word(rt, argument(ctx, 1));
-    const float scale = float_at(rt, state + 0x13CCu);
-    put_float(rt, self + 0x44u, (float_at(rt, state + 0x1404u) + float_at(rt, state + 0x1408u)) / scale);
-    float value = 0.0f;
-    if (u8_at(rt, state + 0x140Fu) == 7u) {
-        value = (float_at(rt, state + 0x141Cu) * float_of(0x3F4CCCCDu)) / float_at(rt, state + 0x13CCu);
-    }
-    put_float(rt, self + 0x48u, value);
-    give(ctx, 7u);
-}
-
 // a + (u16 at self+0x68 / 32768) * (b - a), floats a = f12, b = f13; returns f0.
 void func_088BB5C4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -48,42 +33,6 @@ void func_088BB63C(Runtime &rt, AllegrexContext &ctx) {
     const float factor = static_cast<float>(raw) * float_of(0x38000000u);
     give_float(ctx, a + factor * (b - a));
     give(ctx, raw);
-}
-
-// a0 = argument, a1 = owner (block = owner[0x24], object = owner[0x1C]). For each of block+0x58 / +0x5C above 5.0 calls the
-// object's virtual slots 0x28 / 0x2C twice (first with the argument, then with the answer), keeping the second answer when
-// it is not negative. Picks the result by block byte 0x13 (1 -> slot 0x28 answer, 2 -> slot 0x2C answer, else the first
-// valid one, with byte 0x96 != 3/4 and byte 0x12 filters) or -1.
-void func_088BBA00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 arg = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 block = word(rt, owner + 0x24u);
-    const u32 object = word(rt, owner + 0x1Cu);
-    s32 first = -1;
-    if (5.0f < float_at(rt, block + 0x58u)) {
-        first = signed_of(call_virtual(rt, ctx, object, 0x28u, {object, arg}));
-        const s32 again = signed_of(call_virtual(rt, ctx, object, 0x28u, {object, static_cast<u32>(first)}));
-        if (again >= 0) first = again;
-    }
-    s32 second = -1;
-    if (5.0f < float_at(rt, block + 0x5Cu)) {
-        second = signed_of(call_virtual(rt, ctx, object, 0x2Cu, {object, arg}));
-        const s32 again = signed_of(call_virtual(rt, ctx, object, 0x2Cu, {object, static_cast<u32>(second)}));
-        if (again >= 0) second = again;
-    }
-    const u32 kind = u8_at(rt, block + 0x13u);
-    if (kind == 1u) {
-        if (first >= 0) return give(ctx, static_cast<u32>(first));
-    } else {
-        if (kind == 2u && second >= 0) return give(ctx, static_cast<u32>(second));
-        if (first >= 0 && s8_at(rt, block + 0x96u) != 3 && u8_at(rt, block + 0x12u) != 2u) {
-            return give(ctx, static_cast<u32>(first));
-        }
-    }
-    if (second < 0) return give(ctx, static_cast<u32>(-1));
-    if (s8_at(rt, block + 0x96u) == 4) return give(ctx, static_cast<u32>(-1));
-    if (u8_at(rt, block + 0x12u) != 1u) return give(ctx, static_cast<u32>(second));
-    give(ctx, static_cast<u32>(-1));
 }
 
 // a0 = self (s = self[0x24]): fills the frame word at sp+0 with 088C50B8(&frame, self[0x1C], s[0x10]), then calls
@@ -115,9 +64,7 @@ void func_088BD23C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088BA418u, gt::game::st_088B82DC::func_088BA418, gt::ReturnKind::Word);
-GT_DECOMP(0x088BB3F8u, gt::game::st_088B82DC::func_088BB3F8, gt::ReturnKind::Word);
 GT_DECOMP(0x088BB5C4u, gt::game::st_088B82DC::func_088BB5C4, gt::ReturnKind::Float);
 GT_DECOMP(0x088BB63Cu, gt::game::st_088B82DC::func_088BB63C, gt::ReturnKind::Float);
-GT_DECOMP(0x088BBA00u, gt::game::st_088B82DC::func_088BBA00, gt::ReturnKind::Word);
 GT_DECOMP(0x088BBDB8u, gt::game::st_088B82DC::func_088BBDB8, gt::ReturnKind::Word);
 GT_DECOMP(0x088BD23Cu, gt::game::st_088B82DC::func_088BD23C, gt::ReturnKind::Float);

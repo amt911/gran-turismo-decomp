@@ -42,101 +42,6 @@ void func_08C2D8E0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A5BC54u, {self, 0x14u, 4u});
 }
 
-// Gcd-cycle rotate of the 4-byte reference-counted elements in [first, last) about middle; first == middle returns with v0
-// untouched, last == middle returns last - first. The cycle count comes from 0x08BF8BD4, swaps go through 0x08A5BAD8 and
-// the temporary is copied by 0x08A76ABC and destroyed by 0x08A5B9EC.
-void func_08C2E514(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    if (first == middle) return;
-    if (last == middle) {
-        give(ctx, last - first);
-        return;
-    }
-    GuestFrame frame(ctx, 0x60u);
-    const s32 total = static_cast<s32>(last - first) >> 2;
-    const s32 k = static_cast<s32>(middle - first) >> 2;
-    const s32 l = total - k;
-    if (k == l) {
-        call(rt, ctx, 0x08C2E14Cu, {first, middle, middle});
-        return;
-    }
-    const s32 divisor = static_cast<s32>(call(rt, ctx, 0x08BF8BD4u, {static_cast<u32>(total), static_cast<u32>(k)}));
-    if (divisor <= 0) return;
-    const u32 step = static_cast<u32>(k) << 2;
-    const u32 other_step = static_cast<u32>(l) << 2;
-    u32 cursor = first;
-    u32 forward_limit = first + other_step;
-    u32 cycle = 0u;
-    do {
-        call(rt, ctx, 0x08A76ABCu, {frame.at(0u), cursor});
-        u32 resting = cursor;
-        if (k < l) {
-            const s32 cycles = l / divisor;
-            if (cycles > 0) {
-                u32 p = cursor;
-                for (s32 j = 0; j != cycles; ++j) {
-                    if (p > forward_limit) {
-                        const u32 back = p - other_step;
-                        if (back != p) call(rt, ctx, 0x08A5BAD8u, {p, word(rt, back)});
-                        p = back;
-                    }
-                    const u32 next = p + step;
-                    if (next != p) call(rt, ctx, 0x08A5BAD8u, {p, word(rt, next)});
-                    p = next;
-                }
-                resting = p;
-            }
-        } else {
-            const s32 cycles = k / divisor - 1;
-            if (cycles > 0) {
-                u32 p = cursor;
-                for (s32 j = 0; j != cycles; ++j) {
-                    const u32 limit = last - step;
-                    if (p < limit) {
-                        const u32 next = p + step;
-                        if (p != next) call(rt, ctx, 0x08A5BAD8u, {p, word(rt, next)});
-                        p = next;
-                    }
-                    const u32 back = p - other_step;
-                    if (p != back) call(rt, ctx, 0x08A5BAD8u, {p, word(rt, back)});
-                    p = back;
-                }
-                resting = p;
-            }
-        }
-        if (resting != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {resting, word(rt, frame.at(0u))});
-        ++cycle;
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        cursor += 4u;
-        forward_limit += 4u;
-    } while (static_cast<u32>(divisor) != cycle);
-}
-
-// Vector append of the value at a2: if position (a1) is the end and there is room, 0x08A76ABC copies the element in place;
-// otherwise 0x08B8A03C grows. Returns the address of the element at index (position - begin) / 4.
-void func_08C2F2E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 begin = word(rt, self);
-    u32 end = word(rt, self + 4u);
-    const u32 capacity = word(rt, self + 8u);
-    const s32 index = static_cast<s32>(position - begin) >> 2;
-    if (end != capacity && end == position) {
-        if (end != 0u) {
-            call(rt, ctx, 0x08A76ABCu, {end, value});
-            end = word(rt, self + 4u);
-        }
-        put(rt, self + 4u, end + 4u);
-    } else {
-        call(rt, ctx, 0x08B8A03Cu, {self, position, value, end, capacity, begin});
-    }
-    give(ctx, word(rt, self) + static_cast<u32>(index) * 4u);
-}
-
 // Stores the vtable 0x08CB7440 at self, calls 0x08A7D4E4(self), then tail-calls 0x08A5BC54(self, 0x38, 4).
 void func_08C306D0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -228,8 +133,6 @@ void func_08C31D3C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C2C46Cu, gt::game::st_08C2A304::func_08C2C46C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2D8E0u, gt::game::st_08C2A304::func_08C2D8E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2E514u, gt::game::st_08C2A304::func_08C2E514, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2F2E4u, gt::game::st_08C2A304::func_08C2F2E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C306D0u, gt::game::st_08C2A304::func_08C306D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3181Cu, gt::game::st_08C2A304::func_08C3181C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C318A0u, gt::game::st_08C2A304::func_08C318A0, gt::ReturnKind::Word);

@@ -33,24 +33,6 @@ void func_08B31AB4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, frame.at(0u)) == 1u ? 1u : 0u);
 }
 
-// Reads the console's MAC address into the 6-byte buffer `out` (a1) when `length` (a2) is at least 6: calls
-// sceWlanGetEtherAddr (0x08C7B1F0) into a stack buffer and copies the six bytes on success. Returns 1 on success, 0 otherwise.
-void func_08B31C14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 1);
-    const u32 length = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    u32 result = 0u;
-    if (length >= 6u) {
-        if (call(rt, ctx, 0x08C7B1F0u, {frame.at(0u)}) == 0u) {
-            put(rt, out, word(rt, frame.at(0u)));
-            put8(rt, out + 4u, u8_at(rt, frame.at(4u)));
-            put8(rt, out + 5u, u8_at(rt, frame.at(5u)));
-            result = 1u;
-        }
-    }
-    give(ctx, result);
-}
-
 // If the global word at 0x08CE0C88 is non-negative, calls func_08C7AF28 with it; then calls func_08C7AF40 and func_08C7AF58
 // and tail-calls 0x08B2EE2C with the descriptor at 0x08D690FC.
 void func_08B32350(Runtime &rt, AllegrexContext &ctx) {
@@ -111,7 +93,6 @@ void func_08B33930(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B31AB4u, gt::game::st_08B31AB4::func_08B31AB4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B31C14u, gt::game::st_08B31AB4::func_08B31C14, gt::ReturnKind::Word);
 GT_DECOMP(0x08B32350u, gt::game::st_08B31AB4::func_08B32350, gt::ReturnKind::Word);
 GT_DECOMP(0x08B32A1Cu, gt::game::st_08B31AB4::func_08B32A1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B32A28u, gt::game::st_08B31AB4::func_08B32A28, gt::ReturnKind::Word);

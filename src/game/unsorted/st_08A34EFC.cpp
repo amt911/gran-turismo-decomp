@@ -13,20 +13,6 @@ void func_08A34EFC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A34EACu, {1u, 0xFFFFu});
 }
 
-// Takes a float in f12; reads the pointer at self+0x1C (the object, in a0), runs the null check
-// guest::null_object_check("...") when it is null, then tail-calls 0x08A3A480(object, f12).
-void func_08A35040(Runtime &rt, AllegrexContext &ctx) {
-    const float arg = float_argument(ctx, 0);
-    const u32 object = argument(ctx, 0);
-    const u32 member = word(rt, object + 0x1Cu);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        if (member == 0u) call(rt, ctx, guest::null_object_check, {0x08CACEC8u});
-        call_full(rt, ctx, 0x08A3A480u, {member}, {arg});
-    }
-    tail_call(ctx, 0x08A3A480u, {member});
-}
-
 // Tail-calls 0x08A35C30 with a0 = the pointer stored at 0x08CF66F4; v0 is set to 0x08CF0000.
 void func_08A35EE0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -116,7 +102,6 @@ void func_08A38D1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A34EFCu, gt::game::st_08A34EFC::func_08A34EFC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A35040u, gt::game::st_08A34EFC::func_08A35040, gt::ReturnKind::Word);
 GT_DECOMP(0x08A35EE0u, gt::game::st_08A34EFC::func_08A35EE0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A36E38u, gt::game::st_08A34EFC::func_08A36E38, gt::ReturnKind::Word);
 GT_DECOMP(0x08A37398u, gt::game::st_08A34EFC::func_08A37398, gt::ReturnKind::Word);

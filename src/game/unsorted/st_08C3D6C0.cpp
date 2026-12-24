@@ -144,46 +144,6 @@ void func_08C3E2A0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, slot);
 }
 
-// Partial sort of the 8-byte pairs: heaps [first a0, middle a1), swaps into it every later pair up to last (a2) that orders
-// before the top, then sorts the heap with 0x08C3E450. 0x08C3E380 sifts one pair down.
-void func_08C3E4E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    u32 cursor = 0u;  // 0x08C3E450 does not read it; the original leaves the caller's s0 when both loops are skipped
-    {
-        GuestFrame frame(ctx, 0x30u);
-        const s32 bytes = signed_of(middle - first);
-        const u32 count = static_cast<u32>(bytes >> 3);
-        if (bytes >= 16) {
-            const s32 last_parent = signed_of(count - 2u) / 2;
-            cursor = first + static_cast<u32>(last_parent) * 8u;
-            for (s32 index = last_parent; index >= 0; --index) {
-                const u32 low = word(rt, cursor), high = word(rt, cursor + 4u);
-                call(rt, ctx, 0x08C3E380u, {first, static_cast<u32>(index), count, 0u, low, high, cursor});
-                cursor -= 8u;
-            }
-        }
-        if (middle < last) {
-            for (cursor = middle; cursor < last; cursor += 8u) {
-                const s32 high = s32_at(rt, cursor + 4u);
-                const s32 top_high = s32_at(rt, first + 4u);
-                if (top_high < high || (high == top_high && word(rt, first) < word(rt, cursor))) {
-                    const u32 top_low = word(rt, first);
-                    const u32 top_word = word(rt, first + 4u);
-                    const u32 low = word(rt, cursor);
-                    const u32 value_high = word(rt, cursor + 4u);
-                    put(rt, cursor, top_low);
-                    put(rt, cursor + 4u, top_word);
-                    call(rt, ctx, 0x08C3E380u, {first, 0u, count, static_cast<u32>(high), low, value_high, cursor});
-                }
-            }
-        }
-    }
-    give(ctx, 0u);
-    tail_call(ctx, 0x08C3E450u, {first, middle, cursor});
-}
-
 // Destructor of the object in a0: sets its vtable, runs 0x08B8E4D0(+4, +8, scratch), frees +4 and leaves the base vtable.
 void func_08C3F7A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -403,7 +363,6 @@ GT_DECOMP(0x08C3D9C8u, gt::game::st_08C3D6C0::func_08C3D9C8, gt::ReturnKind::Wor
 GT_DECOMP(0x08C3DB68u, gt::game::st_08C3D6C0::func_08C3DB68, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3DF3Cu, gt::game::st_08C3D6C0::func_08C3DF3C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3E2A0u, gt::game::st_08C3D6C0::func_08C3E2A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C3E4E8u, gt::game::st_08C3D6C0::func_08C3E4E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3F7A8u, gt::game::st_08C3D6C0::func_08C3F7A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3FD78u, gt::game::st_08C3D6C0::func_08C3FD78, gt::ReturnKind::Word);
 GT_DECOMP(0x08C41D90u, gt::game::st_08C3D6C0::func_08C41D90, gt::ReturnKind::Word);

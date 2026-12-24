@@ -156,6 +156,28 @@ void func_08931F9C(Runtime &rt, AllegrexContext &ctx) { initialise_three_argumen
 // +0x50 (called with the object and -1) answers a record that receives a2 at +0x30 and a3 at +0x34 (skipped when the
 // answer is null, `beql`); the object's member at +0xEC is unlocked (0x08B3457C, tail call).
 
+// 0x08AB9F60 (a0 = this, a1 = a value): vtable 0x08CD5FB8, the list node at +4 linked in front of the global list head
+// 0x08D77180, 0x08C3C138(this + 0xC, this, 0x08D70000) (the relocated `lui a2, 0xA` half), then a1 at +0x18;
+// v0 = the call's result.
+void func_08AB9F60(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 value = ctx.gpr[5];
+    SavedRegisters saved(ctx, kS0S1);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = value;
+    put(rt, self, 0x08CD5FB8u);
+    const u32 node = self + 0x4u;
+    ctx.gpr[2] = node;
+    const u32 previous = word(rt, 0x08D77180u);
+    put(rt, node + 4u, self);
+    put(rt, node, previous);
+    put(rt, 0x08D77180u, node);
+    const u32 relocated_high = (0x08D77180u >> 16) << 16;  // what the relocated `lui a2, 0xA` holds
+    call(rt, ctx, 0x08C3C138u, {self + 0xCu, self, relocated_high});
+    put(rt, self + 0x18u, value);
+}
+
 } // namespace
 } // namespace new_batch_main_2075
 } // namespace gt::game
@@ -167,3 +189,4 @@ NEW2075(0x0899485Cu, func_0899485C, Word);
 NEW2075(0x089947C4u, func_089947C4, Word);
 NEW2075(0x08931F48u, func_08931F48, Word);
 NEW2075(0x08931F9Cu, func_08931F9C, Word);
+NEW2075(0x08AB9F60u, func_08AB9F60, Word);

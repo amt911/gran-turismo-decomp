@@ -151,80 +151,6 @@ void func_08B89238(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, destination);
 }
 
-// Introsort loop over 24-byte elements {word, word, vector at +8} compared by their vectors (0x08B8A72C):
-// [a0, a1) with depth a2. Up to 16 elements returns 1; at depth 0 falls back to heap sort 0x08B8BC08; otherwise copies the
-// median of first/middle/last to a frame element, partitions with 0x08B8B4A4, frees the copy, recurses on the upper part
-// with depth - 1 and loops on the lower one. a3 is only passed through (v0 at the heap sort fallback).
-void func_08B8BF44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    u32 last = argument(ctx, 1);
-    const u32 limit = argument(ctx, 2);
-    const u32 extra = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x60u);
-    const auto count_between = [](u32 high, u32 low) {
-        return static_cast<u32>(signed_of(high - low) >> 3) * 0xAAAAAAABu;
-    };
-    u32 count = count_between(last, first);
-    if (signed_of(count) < 17) {
-        give(ctx, 1u);
-        return;
-    }
-    if (limit == 0u) {
-        call(rt, ctx, 0x08B8BC08u, {first, last, last, extra});
-        return;
-    }
-    const auto less = [&](u32 left, u32 right) {
-        return call(rt, ctx, 0x08B8A72Cu, {word(rt, left + 8u), word(rt, left + 0xCu), word(rt, right + 8u), word(rt, right + 0xCu)}) != 0u;
-    };
-    u32 depth = limit;
-    u32 iterations = 0u;
-    for (;;) {
-        const u32 half = static_cast<u32>(signed_of(count + (count >> 31)) >> 1);
-        const u32 middle = first + half * 24u;
-        const u32 tail = last - 0x18u;
-        --depth;
-        u32 pivot;
-        if (less(first, middle)) {
-            if (less(middle, tail)) pivot = middle;
-            else if (less(first, tail)) pivot = tail;
-            else pivot = first;
-        } else {
-            if (less(first, tail)) pivot = first;
-            else if (less(middle, tail)) pivot = tail;
-            else pivot = middle;
-        }
-        const u32 pivot_copy = frame.at(8u);
-        put(rt, pivot_copy + 4u, word(rt, pivot + 4u));
-        put(rt, pivot_copy, word(rt, pivot));
-        const u32 bytes = (word(rt, pivot + 0xCu) - word(rt, pivot + 8u)) & ~1u;
-        const u32 block = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-        const u32 capacity = block + bytes;
-        const u32 vector = frame.at(0x10u);
-        put(rt, vector, block);
-        put(rt, vector + 4u, block);
-        put(rt, vector + 8u, capacity);
-        const u32 end = call(rt, ctx, 0x08B8A654u, {word(rt, pivot + 8u), word(rt, pivot + 0xCu), block, frame.at(1u)});
-        put(rt, vector + 4u, end);
-        const u32 split = call(rt, ctx, 0x08B8B4A4u, {first, last, pivot_copy, capacity});
-        call(rt, ctx, 0x08B8A644u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
-        const u32 begin = word(rt, vector);
-        if (begin != 0u) {
-            const u32 size = static_cast<u32>(signed_of(word(rt, vector + 8u) - begin) >> 1) << 1;
-            call(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
-        }
-        call(rt, ctx, 0x08B8BF44u, {split, last, depth, split});
-        count = count_between(split, first);
-        last = split;
-        give(ctx, count);
-        if (signed_of(count) < 17) return;
-        ++iterations;
-        if (limit == iterations) {
-            call(rt, ctx, 0x08B8BC08u, {first, last, last, split});
-            return;
-        }
-    }
-}
-
 // Finds the first position in [first, last) where the needle [needle, needle_end) matches under predicate(position, needle)
 // (t0, non-zero on match). A one-character needle is a plain scan; a longer one scans for the first character, then checks
 // the rest and retries after that match. Returns the position found, or last.
@@ -316,5 +242,4 @@ GT_DECOMP(0x08B88374u, gt::game::st_08B862D8::func_08B88374, gt::ReturnKind::Wor
 GT_DECOMP(0x08B88D14u, gt::game::st_08B862D8::func_08B88D14, gt::ReturnKind::Word);
 GT_DECOMP(0x08B89054u, gt::game::st_08B862D8::func_08B89054, gt::ReturnKind::Word);
 GT_DECOMP(0x08B89238u, gt::game::st_08B862D8::func_08B89238, gt::ReturnKind::Word);
-GT_DECOMP(0x08B8BF44u, gt::game::st_08B862D8::func_08B8BF44, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8D5D8u, gt::game::st_08B862D8::func_08B8D5D8, gt::ReturnKind::Word);

@@ -872,6 +872,33 @@ void func_088451C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_string(rt, ctx, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
 }
 
+// func_088D06AC(dst, src, flag) -> src + func_088D06A4(...): copies the 0x1CC-byte record word by word (src may be
+// unaligned); when flag & 0xFF is 1 the copy is reset: +0x78 = 0x481907FF (no time), +0x10 = 0, +0x14 = +0x18 = 1.
+// func_088D06A4 is entered with the registers the copy leaves (a0 = src->+0x1C4, a1 = src->+0x1BC, a2 = the flag,
+// a3 = src + 0x1C0).
+void func_088D06AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t dst = ctx.gpr[4];
+    const std::uint32_t src = ctx.gpr[5];
+    const std::uint32_t flag = ctx.gpr[6] & 0xFFu;
+    GuestFrame frame(ctx, 0x10u);
+    for (std::uint32_t offset = 0u; offset < 0x1CCu; offset += 4u) {
+        const std::uint32_t value = byte_u(rt, src + offset) | byte_u(rt, src + offset + 1u) << 8 | byte_u(rt, src + offset + 2u) << 16 |
+                                    byte_u(rt, src + offset + 3u) << 24;
+        put(rt, dst + offset, value);
+    }
+    ctx.gpr[8] = dst + 0x1C0u;
+    ctx.gpr[9] = src + 0x1C0u;
+    ctx.gpr[10] = dst;
+    if (flag == 1u) {
+        put(rt, dst + 0x78u, 0x481907FFu);
+        put(rt, dst + 0x18u, flag);
+        put(rt, dst + 0x10u, 0u);
+        put(rt, dst + 0x14u, flag);
+    }
+    const std::uint32_t size = call_set(rt, ctx, 0x088D06A4u, {word(rt, dst + 0x1C4u), word(rt, dst + 0x1BCu), flag, src + 0x1C0u});
+    ctx.gpr[2] = src + size;
+}
+
 // func_08832FC4(target): e = func_08893768(func_0885EE58(func_088294D0(w))) for the word w of the value object
 // func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after); an array value object of n = e->+4 (signed
 // halfword) elements is made by func_08A98C1C in the frame, element i set from func_08A85B1C(temp, the signed halfword
@@ -1342,6 +1369,51 @@ void func_08ABE178(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     if (signed_of(minute) <= 0) return tail_call(ctx, 0x08B3767Cu, {buffer, size, 0x08CB4670u, second, millis, seconds, minutes * 60u});
     if (signed_of(hours) <= 0) return tail_call(ctx, 0x08B3767Cu, {buffer, size, 0x08CB4658u, minute, second, millis, millis});
     tail_call(ctx, 0x08B3767Cu, {buffer, size, 0x08CB4644u, hours, minute, second, millis});
+}
+
+// func_08AEFE28(a0) -> 1 when a subsystem with its state at 0x08D42008.. comes up, else 0: func_08AD8960(a0, 0x08C925D4,
+// &count, 2) reads the count at 0x08D42014; a block of count x 64 bytes from func_08AD84B4(.., 1) goes to 0x08D42010
+// (0 -> fail); two empty list heads at 0x08D42018 and 0x08D42028 are set up and func_08AD8C18(&list, block, count, 0x40,
+// -1) fills the second; the Sony stubs func_08C7A998(0x08C925E4, 0, 1, 1, 0) and func_08C7AA30(0x08C925F0, 0x200, 0, 0)
+// give handles kept at 0x08D42008 / 0x08D4200C. A negative handle logs through func_08AD83B8(the word at 0x08CDFB40,
+// 0x08C91F50, 0xF3B, 0x08C925FC) when bit 0 of the word at 0x08CDFB3C is set; every failure runs func_08AEFF5C.
+void func_08AEFE28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    constexpr std::uint32_t kCount = 0x08D42014u;
+    constexpr std::uint32_t kFree = 0x08D42018u;
+    constexpr std::uint32_t kUsed = 0x08D42028u;
+    GuestFrame frame(ctx, 0x10u);
+    call_set(rt, ctx, 0x08AD8960u, {ctx.gpr[4], 0x08C925D4u, kCount, 2u});
+    const std::uint32_t block = call_set(rt, ctx, 0x08AD84B4u, {word(rt, kCount) << 6, 1u});
+    put(rt, 0x08D42010u, block);
+    const auto fail = [&] {
+        call_set(rt, ctx, 0x08AEFF5Cu, {});
+        ctx.gpr[2] = 0u;
+    };
+    if (block == 0u) {
+        ctx.gpr[4] = kUsed;
+        return fail();
+    }
+    const std::uint32_t count = word(rt, kCount);
+    put(rt, kUsed, kUsed);
+    put(rt, kUsed + 8u, 0xFFFFFFFFu);
+    put(rt, kFree + 0xCu, 0u);
+    put(rt, kFree + 4u, kFree);
+    put(rt, kFree + 8u, 0xFFFFFFFFu);
+    put(rt, kUsed + 4u, kUsed);
+    put(rt, kUsed + 0xCu, 0u);
+    put(rt, kFree, kFree);
+    call_set(rt, ctx, 0x08AD8C18u, {kUsed, block, count, 0x40u, 0xFFFFFFFFu});
+    const auto log_failure = [&] {
+        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xF3Bu, 0x08C925FCu});
+        fail();
+    };
+    const std::uint32_t first = call_set(rt, ctx, 0x08C7A998u, {0x08C925E4u, 0u, 1u, 1u, 0u});
+    put(rt, 0x08D42008u, first);
+    if (signed_of(first) < 0) return log_failure();
+    const std::uint32_t second = call_set(rt, ctx, 0x08C7AA30u, {0x08C925F0u, 0x200u, 0u, 0u});
+    put(rt, 0x08D4200Cu, second);
+    if (signed_of(second) < 0) return log_failure();
+    ctx.gpr[2] = 1u;
 }
 
 // func_08B66E88(f12 = x) -> f0: the libm wrapper with SVID error handling: r = func_08B6A500(x); unless the mode word at
@@ -2104,6 +2176,7 @@ HOT111(0x0884A29Cu, func_0884A29C, Word);
 HOT111(0x0884A3ACu, func_0884A3AC, Word);
 HOT111(0x0892063Cu, func_0892063C, Word);
 HOT111(0x088451C0u, func_088451C0, Word);
+HOT111(0x088D06ACu, func_088D06AC, Word);
 HOT111(0x08832FC4u, func_08832FC4, Word);
 // HOT111(0x088A6FB4u, func_088A6FB4, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08A28884u, func_08A28884, Word);
@@ -2121,6 +2194,7 @@ HOT111(0x0880F6B0u, func_0880F6B0, Word);
 // HOT111(0x08B1A284u, func_08B1A284, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x0881BAC0u, func_0881BAC0, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08ABE178u, func_08ABE178, Word);
+HOT111(0x08AEFE28u, func_08AEFE28, Word);
 HOT111(0x08B66E88u, func_08B66E88, Float);
 HOT111(0x089EFF1Cu, func_089EFF1C, Word);
 HOT111(0x089F00BCu, func_089F00BC, Word);

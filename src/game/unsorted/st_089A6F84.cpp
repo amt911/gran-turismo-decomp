@@ -110,63 +110,6 @@ void func_089ADF28(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
 
-// Builds and installs self's fields +0xB8, +0xBC and +0xC0 from guest factories, then calls 0x089AF5E8(self, 1) and
-// 0x08BFA998(self + 0x12C, 10); the temporaries are destroyed in turn. v0 is the last destroy's.
-void func_089AF6A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 a = frame.at(0x14u);
-    const u32 t = frame.at(0xCu);
-    const u32 r = frame.at(0x10u);
-    const u32 b = frame.at(0x18u);
-    const u32 c = frame.at(0x1Cu);
-    const u32 n1 = frame.at(8u);
-    const u32 n2 = frame.at(4u);
-    const u32 field_b8 = self + 0xB8u;
-
-    call(rt, ctx, 0x089C9C34u, {a});
-    const u32 handle = word(rt, a);
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA518Cu});
-    call(rt, ctx, 0x08B85EB8u, {t, 0x08CA51DCu, frame.at(1u)});
-    call(rt, ctx, 0x089C5D04u, {r, handle, t});
-    if (field_b8 != r) call(rt, ctx, 0x08A5BAD8u, {field_b8, word(rt, r)});
-    call(rt, ctx, 0x08A5B9ECu, {r});
-    {
-        const u32 block = word(rt, t);
-        if (block != 0u && block - 0xCu != 0x08D74FD0u && s32_at(rt, block - 4u) <= 0) call(rt, ctx, 0x08B8542Cu, {block - 0xCu, frame.at(0u)});
-    }
-
-    call(rt, ctx, 0x089A5CF0u, {b});
-    const u32 owner = word(rt, self + 0xB8u);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50D4u});
-    call(rt, ctx, 0x08A69B3Cu, {n1, 0x08CA51ECu});
-    call(rt, ctx, 0x08A7BFD0u, {owner, b, n1});
-    call(rt, ctx, 0x08A69D68u, {n1});
-
-    call(rt, ctx, 0x089E2350u, {c});
-    put(rt, self + 0xBCu, word(rt, b));
-    const u32 target = word(rt, b);
-    if (target == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5170u});
-    call(rt, ctx, 0x08A69B3Cu, {n2, 0x08CA51F8u});
-    call(rt, ctx, 0x08A7BFD0u, {target, c, n2});
-    call(rt, ctx, 0x08A69D68u, {n2});
-
-    const u32 holder = word(rt, c);
-    if (holder != 0u) {
-        put(rt, self + 0xC0u, holder);
-    } else {
-        const u32 source = word(rt, b);
-        if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5170u});
-        put(rt, self + 0xC0u, word(rt, source + 0xF4u));
-    }
-
-    call(rt, ctx, 0x089AF5E8u, {self, 1u});
-    call(rt, ctx, 0x08BFA998u, {self + 0x12Cu, 0xAu});
-    call(rt, ctx, 0x08A5B9ECu, {c});
-    call(rt, ctx, 0x08A5B9ECu, {b});
-    call(rt, ctx, 0x08A5B9ECu, {a});
-}
-
 // Only mode 1 (a2) does anything: fills a value object at frame +0 with 0x089AB370, calls 0x089AFF3C(word, value) where the
 // value is 0 if holder->+0 is zero else the word of 0x08969244(temp, holder) (destroyed after), then destroys the first.
 void func_089AFF8C(Runtime &rt, AllegrexContext &ctx) {
@@ -203,5 +146,4 @@ GT_DECOMP(0x089A9300u, gt::game::st_089A6F84::func_089A9300, gt::ReturnKind::Wor
 GT_DECOMP(0x089AA9BCu, gt::game::st_089A6F84::func_089AA9BC, gt::ReturnKind::Word);
 GT_DECOMP(0x089AAA94u, gt::game::st_089A6F84::func_089AAA94, gt::ReturnKind::Word);
 GT_DECOMP(0x089ADF28u, gt::game::st_089A6F84::func_089ADF28, gt::ReturnKind::Word);
-GT_DECOMP(0x089AF6A0u, gt::game::st_089A6F84::func_089AF6A0, gt::ReturnKind::Word);
 GT_DECOMP(0x089AFF8Cu, gt::game::st_089A6F84::func_089AFF8C, gt::ReturnKind::Word);

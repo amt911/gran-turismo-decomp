@@ -30,23 +30,6 @@ void func_08B8D750(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, offset);
 }
 
-// Stores in *out what 0x08B8D8B4 builds from at most `count` bytes of the string at `position`; a position past the end calls the
-// error handler 0x08B5AEDC first.
-void func_08B8D96C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 string = argument(ctx, 1);
-    const u32 position = argument(ctx, 2);
-    u32 count = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 data = word(rt, string);
-    const u32 length = word(rt, data - 0xCu);
-    if (length < position) call(rt, ctx, 0x08B5AEDCu, {0x08C9C3CCu});
-    const u32 rest = length - position;
-    if (!(count < rest)) count = rest;
-    const u32 result = call(rt, ctx, 0x08B8D8B4u, {data + position, position + (data + count), frame.at(0u), count});
-    put(rt, out, result);
-}
-
 // Releases a {value, object} slot: the object's first virtual takes the value and both words are cleared, then 0x08B64654 gets the
 // slot. A null slot does nothing.
 void func_08B8DA64(Runtime &rt, AllegrexContext &ctx) {
@@ -234,7 +217,6 @@ void func_08B93F38(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B8D750u, gt::game::st_08B8D750::func_08B8D750, gt::ReturnKind::Word);
-GT_DECOMP(0x08B8D96Cu, gt::game::st_08B8D750::func_08B8D96C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8DA64u, gt::game::st_08B8D750::func_08B8DA64, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8E500u, gt::game::st_08B8D750::func_08B8E500, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8E65Cu, gt::game::st_08B8D750::func_08B8E65C, gt::ReturnKind::Word);

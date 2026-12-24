@@ -57,30 +57,6 @@ void func_08BA6000(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AF7FF8u, {object, result});
 }
 
-// Destroys the object at a0: 0x08CC1918 vtable, clears the records before +0x4C down to +0x28 through 08BA76B8 and frees
-// each held pointer with guest::free, releases the node at +0x1C, calls 08B8E5D8(+8, +0xC, sp), frees +8, then sets the
-// 0x08CBF518 vtable and calls 08B64654.
-void func_08BA7990(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, self, 0x08CC1918u);
-    u32 node = self + 0x40u;
-    while (node != self + 0x28u) {
-        call(rt, ctx, 0x08BA76B8u, {word(rt, node), word(rt, node + 4u), frame.at(1u)});
-        const u32 held = word(rt, node);
-        if (held != 0u) call(rt, ctx, guest::free, {held});
-        node -= 0xCu;
-    }
-    const u32 element = word(rt, self + 0x1Cu);
-    put(rt, self, 0x08CC18E0u);
-    if (element != 0u) release_block(rt, ctx, element);
-    call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
-    const u32 member = word(rt, self + 8u);
-    if (member != 0u) call(rt, ctx, guest::free, {member});
-    put(rt, self, 0x08CBF518u);
-    call(rt, ctx, 0x08B64654u, {self});
-}
-
 // Destroys the object at a0: 0x08CC18E0 vtable, releases the node at +0x1C, calls 08B8E5D8(+8, +0xC, sp), frees +8 if set,
 // sets the 0x08CBF518 vtable and calls 08B64654(object).
 void func_08BA8B74(Runtime &rt, AllegrexContext &ctx) {
@@ -94,30 +70,6 @@ void func_08BA8B74(Runtime &rt, AllegrexContext &ctx) {
     if (owned != 0u) call(rt, ctx, guest::free, {owned});
     put(rt, self, 0x08CBF518u);
     call(rt, ctx, 0x08B64654u, {self});
-}
-
-// Destroys the object at a0: 0x08CC1918 vtable, clears the records before +0x4C down to +0x28 through 08BA76B8 and frees
-// each held pointer with guest::free, releases the node at +0x1C, calls 08B8E5D8(+8, +0xC, sp), frees +8, then sets the
-// 0x08CBF518 vtable and returns it in v0.
-void func_08BA8C48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, self, 0x08CC1918u);
-    u32 node = self + 0x40u;
-    while (node != self + 0x28u) {
-        call(rt, ctx, 0x08BA76B8u, {word(rt, node), word(rt, node + 4u), frame.at(1u)});
-        const u32 held = word(rt, node);
-        if (held != 0u) call(rt, ctx, guest::free, {held});
-        node -= 0xCu;
-    }
-    const u32 element = word(rt, self + 0x1Cu);
-    put(rt, self, 0x08CC18E0u);
-    if (element != 0u) release_block(rt, ctx, element);
-    call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
-    const u32 member = word(rt, self + 8u);
-    if (member != 0u) call(rt, ctx, guest::free, {member});
-    put(rt, self, 0x08CBF518u);
-    give(ctx, 0x08CBF518u);
 }
 
 // Stores a, b, c and the two words pointed to by t0 into self[0..4]; returns self.
@@ -148,28 +100,6 @@ void func_08BAA488(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// Copies records of 0xAC bytes from source up to the end at self+4 into destination, calls 08BAAD78 with the end cursor and
-// self+4, lowers self+4 by the aligned moved byte count, and returns the original destination (a1).
-void func_08BAAD9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const s32 records = static_cast<s32>((static_cast<s32>(word(rt, self + 4u)) - static_cast<s32>(source)) >> 2) * 0x2FA0BE83;
-    u32 to = destination;
-    u32 from = source;
-    for (s32 i = 0; i < records; ++i) {
-        for (u32 k = 0u; k < 0xA0u; k += 4u) put(rt, to + k, word(rt, from + k));
-        put(rt, to + 0xA0u, word(rt, from + 0xA0u));
-        put(rt, to + 0xA8u, word(rt, from + 0xA8u));
-        from += 0xACu;
-        to += 0xACu;
-    }
-    call(rt, ctx, 0x08BAAD78u, {to, word(rt, self + 4u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~3u));
-    give(ctx, destination);
-}
-
 // Copies four floats through the pointers a1..t0 into destination[0..3]; v0 is left as the last loaded float (f0 bit 0x8).
 void func_08BAC0D0(Runtime &rt, AllegrexContext &ctx) {
     const u32 destination = argument(ctx, 0);
@@ -186,10 +116,7 @@ void func_08BAC0D0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08BA5748u, gt::game::st_08BA5748::func_08BA5748, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA5FA0u, gt::game::st_08BA5748::func_08BA5FA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA6000u, gt::game::st_08BA5748::func_08BA6000, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA7990u, gt::game::st_08BA5748::func_08BA7990, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA8B74u, gt::game::st_08BA5748::func_08BA8B74, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA8C48u, gt::game::st_08BA5748::func_08BA8C48, gt::ReturnKind::Word);
 GT_DECOMP(0x08BAA464u, gt::game::st_08BA5748::func_08BAA464, gt::ReturnKind::Word);
 GT_DECOMP(0x08BAA488u, gt::game::st_08BA5748::func_08BAA488, gt::ReturnKind::Word);
-GT_DECOMP(0x08BAAD9Cu, gt::game::st_08BA5748::func_08BAAD9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BAC0D0u, gt::game::st_08BA5748::func_08BAC0D0, gt::ReturnKind::Void);

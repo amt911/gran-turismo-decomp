@@ -410,6 +410,35 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 // 0x08A5BB7C(0x08CA2F84)) is asked for its float with the virtual at vtable +0x54 and a0 = trunc(f0 * 60.0f);
 // otherwise a0 = 1. It ends in the tail jump 0x089C4558(a0).
 
+// 0x08B0B7DC (a0 = a record, a1 = a callback): with a callback, the count at +0xC (big-endian: `wsbw` reverses it) words
+// of the array at +0x24, 0x10 bytes apart, are handed to the callback one by one, each byte-swapped (`wsbw`);
+// v0 is the raw count word when the count is not positive, the last callback's result otherwise, and untouched when
+// there is no callback.
+void func_08B0B7DC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 callback = ctx.gpr[5];
+    SavedRegisters saved(ctx, 15u);  // s0, s1, s2, s3
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = callback;
+    if (callback == 0u) return;
+    const u32 raw = word(rt, self + 0xCu);
+    ctx.gpr[2] = raw;
+    const u32 count = byte_swapped(raw);
+    ctx.gpr[18] = count;
+    if (static_cast<s32>(count) <= 0) return;
+    u32 index = 0u;
+    u32 address = self + 0x24u;
+    for (;;) {
+        const u32 value = byte_swapped(word(rt, address));
+        ++index;
+        address += 0x10u;
+        ctx.gpr[16] = address;
+        ctx.gpr[17] = index;
+        call_indirect(rt, ctx, callback, {value});
+        if (index == count) break;
+    }
+}
+
 // 0x08B56270 (a0 = a matrix holder, f12 / f13 / f14 = three scales): the matrix is the word at
 // a0 + 0xD00 + 4 * word(a0 + 0xD10); its column C020 is scaled by f12, C030 by f13 and C010 by f14, and the four words
 // at +0xD18..+0xD24 are ORed in pairs (v0 = the first pair, v1 = the second). No frame.
@@ -420,6 +449,7 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176::name, gt::ReturnKind::kind)
 NEW176(0x0880BD5Cu, func_0880BD5C, Word);
+NEW176(0x08B0B7DCu, func_08B0B7DC, Word);
 
 // ---- from main-session batch 177 (draft 7b2fd177f629c05fe261b4fc7a1584b750208041) ----
 // New batch main 177: 27 functions the extra seeds made emittable, hand-written as structured C from `tools.disasm`

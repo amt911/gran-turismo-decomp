@@ -904,6 +904,20 @@ void func_08B7831C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = sext(load16(self + 0xEu), 16u);
 }
+// Releases the object at +0x14 (asserting it is there) through its virtual at vtable + 0x18.
+void func_08B853DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0x14u);
+    u32 target;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
+        ctx.gpr[4] = 0x08C97B80u; // the assert's message, set in the branch delay slot
+        if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+        target = word(rt, word(rt, object) + 0x18u);
+    }
+    tail_call(ctx, target, {object});
+}
+
 void func_08BBBF50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for (std::uint32_t offset = 0u; offset < 0x10u; offset += 4u) { ctx.fpr[0] = psp_mul(float_at(rt, G[5] + offset), float_at(rt, G[6] + offset)); put(rt, G[4] + offset, bits_of(ctx.fpr[0])); } }
 void func_08BBC0A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[4] = word(rt, G[4]); if (G[4] != G[17]) { do { G[16] = word(rt, G[4]); call_here(rt, ctx, 0x08B35254u); G[4] = G[16]; } while (G[17] != G[16]); } } G[16] = s0; G[17] = s1; }
 void func_08C1A4B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1115,6 +1129,7 @@ HOT182(0x08B49814u, func_08B49814, Word);
 HOT182(0x08B4AC9Cu, func_08B4AC9C, Word);
 HOT182(0x08B6475Cu, func_08B6475C, Word);
 HOT182(0x08B7831Cu, func_08B7831C, Word);
+HOT182(0x08B853DCu, func_08B853DC, Word);
 HOT182(0x08BBBF50u, func_08BBBF50, Word);
 // HOT182(0x08BBC0A0u, func_08BBC0A0, Word);  // no comparable synthetic case yet
 HOT182(0x08C1A4B8u, func_08C1A4B8, Word);

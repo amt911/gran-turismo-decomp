@@ -26,33 +26,6 @@ static float psp_div_557(float a, float b) {
 
 } // namespace
 
-// The three axes (x, y, z, three floats each) of the rotation by the angles *a, *b, *c (sin / cos from 0x08B498AC).
-void func_0893C3E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 x_axis = argument(ctx, 0), y_axis = argument(ctx, 1), z_axis = argument(ctx, 2);
-    const u32 angle_a = argument(ctx, 3), angle_b = argument(ctx, 4), angle_c = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(4u)}, {float_at(rt, angle_a)});
-    call(rt, ctx, 0x08B498ACu, {frame.at(8u), frame.at(12u)}, {float_at(rt, angle_b)});
-    call(rt, ctx, 0x08B498ACu, {frame.at(16u), frame.at(20u)}, {float_at(rt, angle_c)});
-    const float sin_a = float_at(rt, frame.at(0u)), cos_a = float_at(rt, frame.at(4u));
-    const float sin_b = float_at(rt, frame.at(8u)), cos_b = float_at(rt, frame.at(12u));
-    const float sin_c = float_at(rt, frame.at(16u)), cos_c = float_at(rt, frame.at(20u));
-    const float sin_a_cos_b = psp_mul(sin_a, cos_b), sin_a_sin_b = psp_mul(sin_a, sin_b);
-    const float y0 = psp_mul(cos_c, cos_b) - psp_mul(sin_a_sin_b, sin_c);
-    const float y1 = psp_mul(sin_c, cos_b) + psp_mul(sin_a_sin_b, cos_c);
-    const float z1 = psp_mul(sin_c, sin_b) - psp_mul(sin_a_cos_b, cos_c);
-    const float z0 = psp_mul(cos_c, sin_b) + psp_mul(sin_a_cos_b, sin_c);
-    put_float(rt, y_axis + 0u, y0);
-    put_float(rt, y_axis + 8u, psp_mul(-cos_a, sin_b));
-    put_float(rt, y_axis + 4u, y1);
-    put_float(rt, x_axis + 0u, psp_mul(-sin_c, cos_a));
-    put_float(rt, x_axis + 4u, psp_mul(cos_c, cos_a));
-    put_float(rt, x_axis + 8u, sin_a);
-    put_float(rt, z_axis + 8u, psp_mul(cos_a, cos_b));
-    put_float(rt, z_axis + 0u, z0);
-    put_float(rt, z_axis + 4u, z1);
-}
-
 // Blends two angles (0x0893C54C of *source and *second) with the weights *weight_a and *weight_b, bringing them within
 // pi of each other, and returns 0x0893C54C of the sum.
 void func_0893C6A8(Runtime &rt, AllegrexContext &ctx) {
@@ -70,21 +43,6 @@ void func_0893C6A8(Runtime &rt, AllegrexContext &ctx) {
     const float sum = a * float_at(rt, weight_a) + b * float_at(rt, weight_b);
     put_float(rt, frame.at(0u), sum);
     give_float(ctx, call_float(rt, ctx, 0x0893C54Cu, {frame.at(0u)}));
-}
-
-// Blend over the slot at (word(self + 8) + index * 4): 0x08955300(self, index, f12) gives an offset whose float is added
-// to the slot's +0x10; the result adds the slot's +0x34 times f12.
-void func_0893C80C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
-    const u32 self = argument(ctx, 0), index = argument(ctx, 2);
-    const float scale = float_argument(ctx, 0);
-    const u32 scaled_index = index * 4u;
-    const u32 slot = word(rt, self + 8u) + scaled_index;
-    const float base = float_at(rt, slot + 0x10u);
-    const u32 offset = call(rt, ctx, 0x08955300u, {self, argument(ctx, 1), index});
-    const float sum = base + float_at(rt, scaled_index + offset);
-    give_float(ctx, sum + float_at(rt, slot + 0x34u) * scale);
 }
 
 // Resets the record at word(self + 8) + 0x778 when 0x0893ECA4(self) is non-zero, and when it still is and the class byte
@@ -172,9 +130,7 @@ void func_08941510(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0893B6EC
 } // namespace gt::game
 
-GT_DECOMP(0x0893C3E4u, gt::game::st_0893B6EC::func_0893C3E4, gt::ReturnKind::Void);
 GT_DECOMP(0x0893C6A8u, gt::game::st_0893B6EC::func_0893C6A8, gt::ReturnKind::Float);
-GT_DECOMP(0x0893C80Cu, gt::game::st_0893B6EC::func_0893C80C, gt::ReturnKind::Float);
 GT_DECOMP(0x0893EEC4u, gt::game::st_0893B6EC::func_0893EEC4, gt::ReturnKind::Word);
 GT_DECOMP(0x089405ACu, gt::game::st_0893B6EC::func_089405AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08941510u, gt::game::st_0893B6EC::func_08941510, gt::ReturnKind::Void);

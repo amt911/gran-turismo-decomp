@@ -94,41 +94,6 @@ void func_08AD384C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {member});
 }
 
-// a0 = object: delta = object - its word +4; stores object at +4 and returns the old value when delta is 0. Otherwise
-// moves the words +0x14 and +0x1C by delta when nonzero, calls 0x08AD3CFC(word +0x14 + 0x30*i, delta) for the count at +0x10,
-// and for each pointer in the array at +0x1C (count at +0x18) moves it by delta when nonzero and calls 0x08AD3CDC.
-// v0 = 0 at the end.
-void func_08AD3D7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    const u32 old = word(rt, object + 0x4u);
-    const u32 delta = object - old;
-    give(ctx, old);
-    put(rt, object + 0x4u, object);
-    if (delta == 0u) return;
-    const u32 list = word(rt, object + 0x14u);
-    if (list != 0u) put(rt, object + 0x14u, list + delta);
-    const u32 count = word(rt, object + 0x10u);
-    if (count != 0u) {
-        for (u32 index = 0u; index < count; ++index) {
-            call(rt, ctx, 0x08AD3CFCu, {word(rt, object + 0x14u) + index * 0x30u, delta});
-        }
-    }
-    const u32 table = word(rt, object + 0x1Cu);
-    if (table != 0u) put(rt, object + 0x1Cu, table + delta);
-    const u32 entries = word(rt, object + 0x18u);
-    if (entries != 0u) {
-        for (u32 index = 0u; index < entries; ++index) {
-            const u32 slot = word(rt, object + 0x1Cu) + index * 4u;
-            const u32 pointer = word(rt, slot);
-            if (pointer != 0u) put(rt, slot, pointer + delta);
-            call(rt, ctx, 0x08AD3CDCu, {word(rt, slot), delta});
-        }
-    }
-    give(ctx, 0u);
-}
-
 // a0 = object: tail-jumps to the virtual method at slot +0x28 of the member object at a0 + 0x14, called with it as a0;
 // v0 holds the vtable when the callee starts.
 void func_08AD3FBC(Runtime &rt, AllegrexContext &ctx) {
@@ -198,7 +163,6 @@ GT_DECOMP(0x08AD1700u, gt::game::st_08AD15FC::func_08AD1700, gt::ReturnKind::Wor
 GT_DECOMP(0x08AD1E98u, gt::game::st_08AD15FC::func_08AD1E98, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD22D4u, gt::game::st_08AD15FC::func_08AD22D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD384Cu, gt::game::st_08AD15FC::func_08AD384C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD3D7Cu, gt::game::st_08AD15FC::func_08AD3D7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD3FBCu, gt::game::st_08AD15FC::func_08AD3FBC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD3FD0u, gt::game::st_08AD15FC::func_08AD3FD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD3FE4u, gt::game::st_08AD15FC::func_08AD3FE4, gt::ReturnKind::Word);

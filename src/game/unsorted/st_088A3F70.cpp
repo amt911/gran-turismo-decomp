@@ -102,33 +102,6 @@ void func_088A70CC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Whether the records at a0 and a1 agree: the word at +4, the bytes +8..+0xB, the three entries from +0x38 (0x08932494),
-// the block at +0xC (0x0895832C), the bytes +0x2C..+0x2F, the word at +0x30, the halfwords +0x4B8..+0x4BE and the word +0x4D0.
-void func_088A76F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 left = argument(ctx, 0);
-    const u32 right = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    give(ctx, 0u);
-    if (word(rt, left + 4u) != word(rt, right + 4u)) return;
-    for (u32 offset = 8u; offset <= 0xBu; ++offset) {
-        if (s8_at(rt, left + offset) != s8_at(rt, right + offset)) return;
-    }
-    for (u32 index = 0u; index < 3u; ++index) {
-        const u32 offset = 0x38u + index * 0x180u;
-        if (call(rt, ctx, 0x08932494u, {left + offset, right + offset}) == 0u) return;
-    }
-    if (call(rt, ctx, 0x0895832Cu, {left + 0xCu, right + 0xCu}) == 0u) return;
-    give(ctx, 0u);
-    for (u32 offset = 0x2Cu; offset <= 0x2Fu; ++offset) {
-        if (s8_at(rt, left + offset) != s8_at(rt, right + offset)) return;
-    }
-    if (word(rt, left + 0x30u) != word(rt, right + 0x30u)) return;
-    for (u32 offset = 0x4B8u; offset <= 0x4BEu; offset += 2u) {
-        if (u16_at(rt, left + offset) != u16_at(rt, right + offset)) return;
-    }
-    give(ctx, word(rt, left + 0x4D0u) == word(rt, right + 0x4D0u) ? 1u : 0u);
-}
-
 // Compares (0x088A76F8) the records that a0 and a1 point to.
 void func_088A78B4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -170,7 +143,6 @@ GT_DECOMP(0x088A4068u, gt::game::st_088A3F70::func_088A4068, gt::ReturnKind::Wor
 GT_DECOMP(0x088A5A6Cu, gt::game::st_088A3F70::func_088A5A6C, gt::ReturnKind::Word);
 GT_DECOMP(0x088A65E8u, gt::game::st_088A3F70::func_088A65E8, gt::ReturnKind::Word);
 GT_DECOMP(0x088A70CCu, gt::game::st_088A3F70::func_088A70CC, gt::ReturnKind::Word);
-GT_DECOMP(0x088A76F8u, gt::game::st_088A3F70::func_088A76F8, gt::ReturnKind::Word);
 GT_DECOMP(0x088A78B4u, gt::game::st_088A3F70::func_088A78B4, gt::ReturnKind::Word);
 GT_DECOMP(0x088A8AC4u, gt::game::st_088A3F70::func_088A8AC4, gt::ReturnKind::Word);
 GT_DECOMP(0x088A8B14u, gt::game::st_088A3F70::func_088A8B14, gt::ReturnKind::Word);

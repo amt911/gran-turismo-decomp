@@ -264,6 +264,49 @@ void func_0894419C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
+// func_08B8B33C(first, last): the libstdc++ __final_insertion_sort over 24-byte elements {word, word, vector of halfwords}:
+// up to 16 elements, func_08B8B0BC(first, last) (insertion sort); otherwise that over the first 16 and then, for each later
+// element, an unguarded linear insert (func_08B8AFE8) of a frame copy whose vector is duplicated (func_08A5BC20,
+// func_08B8A654) and destroyed after (func_08B8A644, func_08A5BC54).
+void func_08B8B33C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t first = ctx.gpr[4];
+    const std::uint32_t last = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x50u);
+    const std::uint32_t count = static_cast<std::uint32_t>(signed_of(last - first) >> 3) * 0xAAAAAAABu;
+    ctx.gpr[2] = signed_of(count) < 17 ? 1u : 0u; // the sort leaves v0 alone for an empty range
+    if (signed_of(count) < 17) {
+        call_set(rt, ctx, 0x08B8B0BCu, {first, last});
+        return;
+    }
+    const std::uint32_t threshold = first + 0x180u;
+    call_set(rt, ctx, 0x08B8B0BCu, {first, threshold});
+    const std::uint32_t copy = frame.at(8u);
+    const std::uint32_t vector = frame.at(0x10u);
+    for (std::uint32_t element = threshold; element != last; element += 0x18u) {
+        put(rt, copy + 4u, word(rt, element + 4u));
+        put(rt, copy, word(rt, element));
+        const std::uint32_t bytes = (word(rt, element + 0xCu) - word(rt, element + 8u)) & ~1u;
+        put(rt, vector, 0u);
+        put(rt, vector + 4u, 0u);
+        put(rt, vector + 8u, 0u);
+        const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+        const std::uint32_t capacity = block + bytes;
+        put(rt, vector, block);
+        put(rt, vector + 4u, block);
+        put(rt, vector + 8u, capacity);
+        const std::uint32_t end = call_set(rt, ctx, 0x08B8A654u, {word(rt, element + 8u), word(rt, element + 0xCu), block, frame.at(1u)});
+        put(rt, vector + 4u, end);
+        call_set(rt, ctx, 0x08B8AFE8u, {element, copy, capacity});
+        call_set(rt, ctx, 0x08B8A644u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
+        const std::uint32_t begin = word(rt, vector);
+        const std::uint32_t size = (static_cast<std::uint32_t>(signed_of(word(rt, vector + 8u) - begin) >> 1)) << 1;
+        ctx.gpr[5] = size;
+        ctx.gpr[6] = 4u;
+        ctx.gpr[2] = begin;
+        if (begin != 0u) call_set(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
+    }
+}
+
 // func_0882F04C(target, key, count, args): nothing when count < 0. With i = args->+0's virtual slot 0x3C and r the record
 // func_088294D0(w) of the value object func_088297A8(temp, key) fills (destroyed after; func_08A5BB7C(0x08C9A2F8) for a
 // zero word), o = func_088DCD28(func_0885EDF8(r), i): f = -1.0 when o is 0, else o's virtual slot 0x28(o, count >= 2 ?
@@ -2436,6 +2479,7 @@ void func_08ABE53C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT112(0x08C22ED8u, func_08C22ED8, Word);
 HOT112(0x08877B68u, func_08877B68, Word);
 // HOT112(0x0894419Cu, func_0894419C, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
+HOT112(0x08B8B33Cu, func_08B8B33C, Word);
 HOT112(0x0882F04Cu, func_0882F04C, Word);
 HOT112(0x088A6DE4u, func_088A6DE4, Word);
 // HOT112(0x08C3D12Cu, func_08C3D12C, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

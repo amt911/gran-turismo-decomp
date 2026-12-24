@@ -8,33 +8,6 @@ namespace st_08C28418 {
 
 using namespace gt::game::structured;
 
-// Builds a 0x24-byte object for `owner` (second argument), copies into it the two words of `range` (third) and of `pair`
-// (fourth), wraps it in a holder and hands that holder to the first argument.
-void func_08C28418(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 range = argument(ctx, 2);
-    const u32 pair = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 range_second = word(rt, range + 4u);
-    const u32 range_first = word(rt, range);
-    const u32 pair_first = word(rt, pair);
-    const u32 pair_second = word(rt, pair + 4u);
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u});
-    call(rt, ctx, 0x08A80214u, {object, owner});
-    put(rt, object, 0x08CD4180u);
-    // The original tests for the empty range (0x08B867AC, 0) here, but stores the same two words either way.
-    put(rt, object + 0x18u, range_second);
-    put(rt, object + 0x14u, range_first);
-    put(rt, object + 0x20u, pair_second);
-    put(rt, object + 0x1Cu, pair_first);
-    put(rt, frame.at(0u), object);
-    give(ctx, range_second);
-    call(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u), range_first, 0x08B84000u});
-    call(rt, ctx, 0x08A7C5C8u, {self, frame.at(4u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-}
-
 // Takes the range that the two arguments select (its first and last node), counts its nodes, passes the range to
 // 0x08C286C4 and returns the count.
 void func_08C2973C(Runtime &rt, AllegrexContext &ctx) {
@@ -238,7 +211,6 @@ void func_08C2E1DC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C28418
 } // namespace gt::game
 
-GT_DECOMP(0x08C28418u, gt::game::st_08C28418::func_08C28418, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2973Cu, gt::game::st_08C28418::func_08C2973C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2BE98u, gt::game::st_08C28418::func_08C2BE98, gt::ReturnKind::Word);
 GT_DECOMP(0x08C29D7Cu, gt::game::st_08C28418::func_08C29D7C, gt::ReturnKind::Word);

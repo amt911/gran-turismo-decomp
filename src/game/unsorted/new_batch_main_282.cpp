@@ -84,6 +84,138 @@ inline void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
     call_set(rt, ctx, ctx.gpr[2], {object});
 }
 
+// 0x08AE7618 (object = a0, context = a1, kind = a2, mode = a3, first = t0, count = t1, second = t2, third = t3):
+// looks a record up through 0x08ADBE98(kind, mode, &sp+0x60, mode); a null record answers 0 (a0, which the epilogue
+// returns). The record's word +0 is a flag: bit 0 set means a4 = 1 and the entries come from 0x08AE70C0's conversion
+// table, clear means a4 = the signed byte at +9 (or 1 when the signed byte at +8 is 4). The 0x5C-byte block at sp is
+// built from the record (+8 type, +0x10/+0x14/+0x1C/+0x20/+0x24/+0x28/+0x2C words), the object's +0x10 node (+8 word,
+// +0x11 flags: 0x10 swaps the two +0x38/+0x3C words, 0x20 sets both to -1) and the arguments: +4 = first, +8 =
+// count | 0x08000000 when count is 128 or more, 0 when it is not positive, else (kind << 16) | count | 0x04000000,
+// +0x0C = second, +0x10 = third, +0x14/+0x4C = the node's signed halves +0x20/+0x22, +0x50 = bit 6 of the flags.
+// 0x08AE70C0(object, context, kind, a4, block) builds the result (0 answers 0); its +0x3C word is the record's +0x30;
+// then, once per entry, +0x2C (the record's +0x30+4i word) is set and the entry's signed half at +0x30+2i is replayed
+// through 0x08AEF874(half, 0, block, 0) and 0x08AEF874(half, 7, 0, 0). The record's +0x18/+0x1A halves go to the
+// result's +0x48/+0x4A, +0x4C gets (word +0x0C << 12) / 44100 (the compiler's magic 0x2F8DF18F, shift 13), and a
+// record flagged 4 first goes through 0x08ADCEC4(kind, mode, result + 0x30) whose answer lands at +0x2C; finally
+// +0x54/+0x58 take the two swapped words, +0x28 the record, and the result comes back.
+void func_08AE7618(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const u32 context = ctx.gpr[5];
+    const u32 kind = ctx.gpr[6];
+    const u32 mode = ctx.gpr[7];
+    const u32 first = ctx.gpr[8];
+    const u32 count = ctx.gpr[9];
+    const u32 second = ctx.gpr[10];
+    const u32 third = ctx.gpr[11];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0xA0u);
+    ctx.gpr[16] = count;    // s0
+    ctx.gpr[18] = first;    // s2
+    ctx.gpr[19] = second;   // s3
+    ctx.gpr[21] = third;    // s5
+    ctx.gpr[22] = kind;     // s6
+    put(rt, frame.at(0x64u), object);
+    put(rt, frame.at(0x68u), context);
+    put(rt, frame.at(0x6Cu), mode);
+    const u32 record = call_set(rt, ctx, 0x08ADBE98u, {kind, mode, frame.at(0x60u), mode});
+    ctx.gpr[20] = record;   // s4
+    if (record == 0u) {
+        ctx.gpr[4] = 0u;
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    u32 flag_step = 0u;    // $fp: added to the record index every entry
+    u32 emit_state = 1u;   // s7: which of the two reference pairs the 0x80 case expects next
+    u32 value;             // a0, then s1: the +0x20 word of the block and the entry count
+    u32 entries;           // s1
+    if ((word(rt, record) & 1u) == 0u) {
+        value = sext8(byte_u(rt, record + 9u));
+        entries = sext8(byte_u(rt, record + 8u)) == 4u ? 1u : value;
+        flag_step = 0u;
+        emit_state = 1u;
+    } else {
+        value = 1u;
+        entries = sext8(byte_u(rt, record + 9u));
+        flag_step = 1u;
+        emit_state = 0u;
+    }
+    const u32 node = word(rt, word(rt, frame.at(0x64u)) + 0x10u);
+    put(rt, frame.at(4u), first);
+    put(rt, frame.at(0u), word(rt, node + 8u));
+    if (!(signed_of(count) < 0x80)) {
+        put(rt, frame.at(8u), count | 0x08000000u);
+    } else if (signed_of(count) <= 0) {
+        put(rt, frame.at(8u), 0u);
+    } else {
+        put(rt, frame.at(8u), (kind << 16) | count | 0x04000000u);
+    }
+    put(rt, frame.at(0x0Cu), second);
+    put(rt, frame.at(0x10u), third);
+    put(rt, frame.at(0x14u), sext16(half_u(rt, node + 0x20u)));
+    put(rt, frame.at(0x20u), value);
+    put(rt, frame.at(0x18u), sext8(byte_u(rt, record + 8u)));
+    put(rt, frame.at(0x24u), word(rt, record + 0x10u));
+    put(rt, frame.at(0x28u), word(rt, record + 0x14u));
+    put(rt, frame.at(0x30u), word(rt, record + 0x1Cu));
+    const u32 record20 = word(rt, record + 0x20u);
+    put(rt, frame.at(0x34u), record20);
+    put(rt, frame.at(0x38u), word(rt, record + 0x24u));
+    put(rt, frame.at(0x40u), 0u);
+    put(rt, frame.at(0x3Cu), word(rt, record + 0x28u));
+    put(rt, frame.at(0x48u), word(rt, frame.at(0x60u)));
+    put(rt, frame.at(0x44u), word(rt, record + 0x2Cu));
+    put(rt, frame.at(0x4Cu), sext16(half_u(rt, node + 0x22u)));
+    const u32 flags = byte_u(rt, node + 0x11u);
+    if ((flags & 0x10u) != 0u) {
+        put(rt, frame.at(0x3Cu), record20);
+        put(rt, frame.at(0x38u), 0u);
+    }
+    if ((flags & 0x20u) != 0u) {
+        put(rt, frame.at(0x3Cu), 0xFFFFFFFFu);
+        put(rt, frame.at(0x38u), 0xFFFFFFFFu);
+    }
+    put(rt, frame.at(0x50u), (flags >> 6) & 1u);
+    const u32 result = call_set(rt, ctx, 0x08AE70C0u, {object, context, kind, entries, frame.at(0u)});
+    ctx.gpr[21] = result;   // s5
+    if (result == 0u) {
+        ctx.gpr[4] = 0u;
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    put(rt, result + 0x3Cu, word(rt, frame.at(0x30u)));
+    u32 remaining = entries;   // s1
+    u32 step = 0u;             // s3
+    u32 index = 0u;            // s2
+    u32 slot = result + 0x30u; // s0
+    while (signed_of(remaining) > 0) {
+        put(rt, frame.at(0x1Cu), step);
+        put(rt, frame.at(0x2Cu), word(rt, record + 0x30u + (index << 2)));
+        remaining -= 1u;
+        step += emit_state;
+        index += flag_step;
+        ctx.gpr[17] = remaining;   // s1
+        ctx.gpr[19] = step;        // s3
+        ctx.gpr[18] = index;       // s2
+        call_set(rt, ctx, 0x08AEF874u, {sext16(half_u(rt, slot + 8u)), 0u, frame.at(0u), 0u});
+        call_set(rt, ctx, 0x08AEF874u, {sext16(half_u(rt, slot + 8u)), 7u, 0u, 0u});
+        slot += 2u;
+    }
+    put16(rt, result + 0x48u, half_u(rt, record + 0x18u));
+    put16(rt, result + 0x4Au, half_u(rt, record + 0x1Au));
+    const s32 shifted = static_cast<s32>(word(rt, record + 0x0Cu) << 12);
+    const s32 high = static_cast<s32>((static_cast<s64>(shifted) * 0x2F8DF18Fu) >> 32);
+    put16(rt, result + 0x4Cu, static_cast<u32>((high >> 13) - (shifted >> 31)));
+    if ((word(rt, record) & 4u) != 0u) {
+        const u32 converted = call_set(rt, ctx, 0x08ADCEC4u, {kind, mode, result + 0x30u});
+        put(rt, result + 0x2Cu, converted);
+    }
+    put(rt, result + 0x54u, word(rt, frame.at(0x38u)));
+    put(rt, result + 0x28u, record);
+    put(rt, result + 0x58u, word(rt, frame.at(0x3Cu)));
+    ctx.gpr[4] = result;
+    ctx.gpr[2] = result;
+}
+
 // 0x08B38568 (self = a0, source = a1): builds a 0x10-byte result (v0 = its address, 0 when the optional built around
 // word(self) at sp+8 is empty after 0x08B39804(&optional, &source_block, source) and 0x08B3A3D0(0x08CB5568) runs).
 // The optional's +4 word is an array size through 0x08B37B44: that many words are allocated (0x08B6461C) into
@@ -120,6 +252,7 @@ inline void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
 } // namespace gt::game
 
 #define MAIN223(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_223::name, gt::ReturnKind::kind)
+MAIN223(0x08AE7618u, func_08AE7618, Word);
 
 // ---- from main-session batch 224 (draft 82d86f6a5a48aa6fcde0ea6fde5b285de039d6ea) ----
 // New batch 224 (main session): functions emitted by the recompiler that no src/ file defines or

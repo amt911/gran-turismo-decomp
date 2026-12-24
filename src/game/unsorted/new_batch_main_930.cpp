@@ -137,8 +137,52 @@ private:
 // same word; the source's second vtable goes to the destination, +4 is cleared and the word at source + 8 sits at its
 // displacement. v0 = the source's second vtable.
 
+// 0x088E0B78 (a0 = this, a1 = a value): when the words at +0x5D0 and +0x5D4 are not both set, the member at +0x5E8 is
+// locked and released (0x08B344E0, 0x08B3457C) and the value re-read; then the word at +0x5D4 takes the value through
+// 0x088F9E38 as a tail call.
+void func_088E0B78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    const u32 self = ctx.gpr[4];
+    const u32 value = ctx.gpr[5];
+    const u32 member = self + 0x5E8u;
+    ctx.gpr[18] = value;
+    ctx.gpr[17] = member;
+    ctx.gpr[16] = self;
+    u32 target = word(rt, self + 0x5D4u);
+    if (word(rt, self + 0x5D0u) == 0u || target == 0u) {
+        call_full(rt, ctx, 0x08B344E0u, {member});
+        call_full(rt, ctx, 0x08B3457Cu, {member});
+        target = word(rt, self + 0x5D4u);
+    }
+    ctx.gpr[2] = target;  // v0 as well as a0
+    tail_call(ctx, 0x088F9E38u, {target, value});
+}
+
+// 0x089C6AB4 (a0 = this): the vtable 0x08CCD338 is stored and the object at +0x240 released through its first virtual (unless
+// it is the inline sub-object at +0x4D0); 0x08B22AF0(this + 0x208) and 0x08978B04(this) run, then 0x08A5BC54(this, 0x4D0, 4)
+// finishes as a tail call.
+void func_089C6AB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    const u32 self = ctx.gpr[4];
+    const u32 inline_member = self + 0x4D0u;
+    ctx.gpr[16] = self;
+    ctx.gpr[5] = inline_member;
+    put(rt, self, 0x08CCD338u);
+    const u32 member = self + 0x240u;
+    if (member != 0u && member != inline_member) {
+        const u32 object = word(rt, member);
+        const u32 vtable = word(rt, object);
+        call_virtual(rt, ctx, vtable, object, vtable, {member, inline_member});
+    }
+    call_full(rt, ctx, 0x08B22AF0u, {self + 0x208u});
+    call_full(rt, ctx, 0x08978B04u, {self});
+    tail_call(ctx, 0x08A5BC54u, {self, 0x4D0u, 4u});
+}
+
 } // namespace
 } // namespace new_batch_main_930
 } // namespace gt::game
 
 #define NEW930(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_930::name, gt::ReturnKind::kind)
+NEW930(0x088E0B78u, func_088E0B78, Word);
+NEW930(0x089C6AB4u, func_089C6AB4, Word);

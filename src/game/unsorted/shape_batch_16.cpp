@@ -501,6 +501,44 @@ void func_088B1A90(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0xCu, 0u);
 }
 
+// Advances the connection state: marks it, or sends the pending object to the sink at +0x538.
+void func_088EB234(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 flag = ctx.gpr[5] & 0xFFu;
+    GuestFrame frame(ctx, 0x20u);
+    const u32 table = word(rt, self);
+    ctx.gpr[3] = table;
+    if (call_indirect(rt, ctx, word(rt, table + 0x34u), {self}) != 0u) {
+        if (word(rt, self + 0x530u) == 0u) put(rt, self + 0x530u, 3u);
+        ctx.gpr[3] = 1u;
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    const u32 sink = word(rt, self + 0x538u);
+    const u32 sinkTable = word(rt, sink);
+    ctx.gpr[3] = sinkTable;
+    if (call_indirect(rt, ctx, word(rt, sinkTable + 0x3Cu), {sink, word(rt, self + 0xA8u), flag}) == 0u) {
+        ctx.gpr[3] = 0u;
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    const u32 target = word(rt, self + 0x538u);
+    const u32 pending = word(rt, self + 0xA8u);
+    const u32 targetTable = word(rt, target);
+    const u32 send = word(rt, targetTable + 0x5Cu);
+    ctx.gpr[2] = targetTable;
+    const u32 data = call(rt, ctx, 0x08B08AC0u, {pending});
+    const u32 size = call(rt, ctx, 0x088D4808u);
+    call(rt, ctx, send, {target, data, size});
+    put(rt, self + 0x574u, 0u);
+    put(rt, self + 0x560u, 0u);
+    put(rt, self + 0x564u, 0u);
+    put(rt, self + 0x568u, 0u);
+    put(rt, self + 0x570u, 0u);
+    ctx.gpr[3] = 1u;
+    ctx.gpr[2] = 1u;
+}
+
 // Easing curve: base plus an exponential in-out step of height delta over t in [0, 1].
 void func_089D6D8C(Runtime &rt, AllegrexContext &ctx) {
     const float t = ctx.fpr[12];
@@ -857,6 +895,7 @@ SHAPE16(0x08A70B7Cu, func_08A70B7C, Void);
 SHAPE16(0x08805444u, func_08805444, Word);
 SHAPE16(0x08808E60u, func_08808E60, Word);
 SHAPE16(0x088B1A90u, func_088B1A90, Word);
+SHAPE16(0x088EB234u, func_088EB234, Word);
 SHAPE16(0x089D6D8Cu, func_089D6D8C, Float);
 SHAPE16(0x08B5965Cu, func_08B5965C, Word);
 SHAPE16(0x089E50C0u, func_089E50C0, Word);

@@ -106,22 +106,6 @@ void func_088A3D88(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, argument(ctx, 5), 0.0f);
 }
 
-// Looks up the five keys (5, 6, 4, 1, 2) in the table at *(this + 0x18) with 0x089445D8, stores each present value
-// (0x089444F8) in a stack array of -1s, and passes it to 0x088A6628(this + 8, array).
-void func_088A40B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 values = frame.at(0u);
-    for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(rt, values + offset, 0xFFFFFFFFu);
-    const u32 keys[5] = {5u, 6u, 4u, 1u, 2u};
-    for (unsigned index = 0; index < 5u; ++index) {
-        const u32 table = word(rt, self + 0x18u);
-        if (call(rt, ctx, 0x089445D8u, {table, keys[index]}) == 1u)
-            put(rt, values + 4u * index, call(rt, ctx, 0x089444F8u, {table, keys[index], 0u, 0u}));
-    }
-    call(rt, ctx, 0x088A6628u, {self + 8u, values});
-}
-
 // Sets the vtable at this + 0 to 0x08CC2BD0, then calls 0x08932448 on the three 0x180-byte records below this + 0x4B8
 // (this + 0x338, +0x1B8, +0x38) unless the end record is this + 0x4B8 (or 0, impossible for a real address).
 void func_088A532C(Runtime &rt, AllegrexContext &ctx) {
@@ -158,6 +142,5 @@ GT_DECOMP(0x088A1538u, gt::game::st_088A117C::func_088A1538, gt::ReturnKind::Wor
 GT_DECOMP(0x088A2274u, gt::game::st_088A117C::func_088A2274, gt::ReturnKind::Word);
 GT_DECOMP(0x088A37B0u, gt::game::st_088A117C::func_088A37B0, gt::ReturnKind::Word);
 GT_DECOMP(0x088A3D88u, gt::game::st_088A117C::func_088A3D88, gt::ReturnKind::Void);
-GT_DECOMP(0x088A40B0u, gt::game::st_088A117C::func_088A40B0, gt::ReturnKind::Word);
 GT_DECOMP(0x088A532Cu, gt::game::st_088A117C::func_088A532C, gt::ReturnKind::Word);
 GT_DECOMP(0x088A5388u, gt::game::st_088A117C::func_088A5388, gt::ReturnKind::Word);

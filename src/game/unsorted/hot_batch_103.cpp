@@ -262,6 +262,25 @@ void func_08B34B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, lock + 0x24u, ctx.gpr[3]);
 }
 
+// func_08B31C14(-, out = a1, length = a2): the console's MAC address: with length >= 6 sceWlanGetEtherAddr (0x08C7B1F0) fills a 6-byte buffer on the stack and, when it answers 0, the six bytes are copied to out; v0 = 1 then, else 0.
+// Branches the routes do not take (checked against the asm by hand): length < 6 (v0 = 0 with no import call) and sceWlanGetEtherAddr answering non-zero (v0 = 0, nothing copied).
+void func_08B31C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t out = ctx.gpr[5];
+    std::uint32_t answer = 0u;
+    ctx.gpr[4] = frame.at(0u);
+    if (ctx.gpr[6] >= 6u) {
+        const std::uint32_t status = call_set(rt, ctx, 0x08C7B1F0u, {frame.at(0u)});
+        ctx.gpr[5] = 1u;
+        if (status == 0u) {
+            for (std::uint32_t i = 0u; i < 6u; ++i) put8(rt, out + i, byte_u(rt, frame.at(i)));
+            ctx.gpr[3] = byte_u(rt, frame.at(5u));
+            answer = 1u;
+        }
+    }
+    ctx.gpr[2] = answer;
+}
+
 // func_08B84B5C(sub = a0, handler = a1, argument = a2): the sub-interrupt 0x1E hook: with a handler, sceKernelRegisterSubIntrHandler(0x1E, sub, handler, argument) (0x08C7A7F8) and, when that did not fail (v0 >= 0), sceKernelEnableSubIntr(0x1E, sub) (0x08C7A808); without one sceKernelReleaseSubIntrHandler(0x1E, sub) (0x08C7A800). v0 is the last import's.
 // Branches the routes do not take (checked against the asm by hand): the release arm (no handler: sceKernelReleaseSubIntrHandler) and a failing register call (v0 < 0: no sceKernelEnableSubIntr).
 void func_08B84B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -661,6 +680,7 @@ HOT103(0x08869220u, func_08869220, Word);
 // HOT103(0x088B0520u, func_088B0520, Word);  // HOT103: writes memory but no compared case changed it (77 sampled cases and a dense dealer run of 3,000 cases, all equal: the list func_088AFB3C walks is empty at every call, only the lock is taken and released)
 HOT103(0x08B8FE44u, func_08B8FE44, Word);
 // HOT103(0x08B34B2Cu, func_08B34B2C, Word);  // HOT103: compared 0 in every run: all 101 sampled cases are not comparable (the caller owns the lock in every case and the thread sleeps: kernel isolation, sleep would block; 15,000-55,000 calls per route)
+HOT103(0x08B31C14u, func_08B31C14, Word);
 HOT103(0x08B84B5Cu, func_08B84B5C, Word);
 HOT103(0x0896BF44u, func_0896BF44, Word);
 HOT103(0x089958A0u, func_089958A0, Word);

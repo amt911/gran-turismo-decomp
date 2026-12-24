@@ -174,45 +174,6 @@ void func_08C4E874(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Finds the string `*key_ref` in the tree of the map (header at map+4, root at map+8; node string at +0x10, children at +8 and
-// +0xC). Returns the node with that string or the last one not below it; the header when the key is below it or there is none.
-void func_08C4E950(Runtime &rt, AllegrexContext &ctx) {
-    const u32 map = argument(ctx, 0), key_ref = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 header = map + 4u;
-    u32 found = header;
-    u32 node = word(rt, map + 8u);
-    if (node != 0u) {
-        const u32 key = word(rt, key_ref);
-        do {
-            const u32 node_length = word(rt, word(rt, node + 0x10u) - 0xCu);
-            const u32 key_length = word(rt, key - 0xCu);
-            const u32 shorter = key_length < node_length ? key_length : node_length;
-            s32 order = signed_of(node_length - key_length);
-            const u32 compared = call(rt, ctx, guest::memcmp, {word(rt, node + 0x10u), key, shorter});
-            if (compared != 0u) order = signed_of(compared);
-            if (order < 0) {
-                node = word(rt, node + 0xCu);
-            } else {
-                found = node;
-                node = word(rt, node + 8u);
-            }
-        } while (node != 0u);
-    }
-    u32 result = header;
-    if (found != header) {
-        const u32 key = word(rt, key_ref);
-        const u32 key_length = word(rt, key - 0xCu);
-        const u32 node_length = word(rt, word(rt, found + 0x10u) - 0xCu);
-        const u32 shorter = node_length < key_length ? node_length : key_length;
-        s32 order = signed_of(key_length - node_length);
-        const u32 compared = call(rt, ctx, guest::memcmp, {key, word(rt, found + 0x10u), shorter});
-        if (compared != 0u) order = signed_of(compared);
-        if (order >= 0) result = found;
-    }
-    give(ctx, result);
-}
-
 // Destructor of the object (vtable 0x08CD93D8): 0x08C4F124 clears its contents (+8, +0xC), the block at +8 is freed, the
 // vtable becomes the base's (0x08CD9428) and the object goes to 0x08B64654.
 void func_08C4F1B4(Runtime &rt, AllegrexContext &ctx) {
@@ -338,7 +299,6 @@ GT_DECOMP(0x08C49140u, gt::game::st_08C41BE4::func_08C49140, gt::ReturnKind::Wor
 GT_DECOMP(0x08C4AEACu, gt::game::st_08C41BE4::func_08C4AEAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4B174u, gt::game::st_08C41BE4::func_08C4B174, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4E874u, gt::game::st_08C41BE4::func_08C4E874, gt::ReturnKind::Word);
-GT_DECOMP(0x08C4E950u, gt::game::st_08C41BE4::func_08C4E950, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4F1B4u, gt::game::st_08C41BE4::func_08C4F1B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5086Cu, gt::game::st_08C41BE4::func_08C5086C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C50E40u, gt::game::st_08C41BE4::func_08C50E40, gt::ReturnKind::Word);

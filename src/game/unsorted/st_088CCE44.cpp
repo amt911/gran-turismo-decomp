@@ -192,24 +192,6 @@ void func_088D0674(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088D04F0u, {second});
 }
 
-// Copies the 0x1CC-byte record from src to dst (unaligned-safe), resets fields when flag & 0xFF == 1, then returns
-// src + 0x088D06A4(word[dst + 0x1C4], word[dst + 0x1BC], flag, src + 0x1C0).
-void func_088D06AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = argument(ctx, 0);
-    const u32 src = argument(ctx, 1);
-    const u32 flag = argument(ctx, 2) & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    for (u32 offset = 0u; offset < 0x1CCu; offset += 4u) put(rt, dst + offset, unaligned_word(rt, src + offset));
-    if (flag == 1u) {
-        put(rt, dst + 0x78u, 0x481907FFu);
-        put(rt, dst + 0x18u, flag);
-        put(rt, dst + 0x10u, 0u);
-        put(rt, dst + 0x14u, flag);
-    }
-    const u32 size = call(rt, ctx, 0x088D06A4u, {word(rt, dst + 0x1C4u), word(rt, dst + 0x1BCu), flag, src + 0x1C0u});
-    give(ctx, src + size);
-}
-
 // Calls 0x088FB100(a1, 0) with the floats at object + 0 and + 4; sets byte +0x3C to 0 when the result is >= 0 (not NaN),
 // else 1; v0 = 1.
 void func_088D0A60(Runtime &rt, AllegrexContext &ctx) {
@@ -232,5 +214,4 @@ GT_DECOMP(0x088CF328u, gt::game::st_088CCE44::func_088CF328, gt::ReturnKind::Wor
 GT_DECOMP(0x088CF7DCu, gt::game::st_088CCE44::func_088CF7DC, gt::ReturnKind::Word);
 GT_DECOMP(0x088CFCD4u, gt::game::st_088CCE44::func_088CFCD4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D0674u, gt::game::st_088CCE44::func_088D0674, gt::ReturnKind::Word);
-GT_DECOMP(0x088D06ACu, gt::game::st_088CCE44::func_088D06AC, gt::ReturnKind::Word);
 GT_DECOMP(0x088D0A60u, gt::game::st_088CCE44::func_088D0A60, gt::ReturnKind::Word);

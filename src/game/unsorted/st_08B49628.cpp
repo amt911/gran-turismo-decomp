@@ -40,15 +40,6 @@ void func_08B49628(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B495F8u, {0u, 0xFFFFu});
 }
 
-// Rotates the four-float vector `input` by the quaternion's matrix into `out`; the fourth float is copied.
-void func_08B4B4A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 quaternion = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 input = argument(ctx, 2);
-    rotate_by_quaternion_864(rt, quaternion, out, input);
-    put_float(rt, out + 0xCu, float_at(rt, input + 0xCu));
-}
-
 // 0x08B4B7B4(object, other, object): multiplies `object` in place by `other` on its left.
 void func_08B4B864(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -79,22 +70,6 @@ void func_08B4D080(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out, field_0);
     put(rt, out + 0xCu, field_C);
     put(rt, out + 4u, field_4);
-}
-
-// In the float array `values`: values[to] += scale * values[from], and the same two places further on. Gives &values[to].
-void func_08B4D1BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 values = argument(ctx, 0);
-    const u32 to = argument(ctx, 1);
-    const u32 source = values + argument(ctx, 2) * 4u;
-    const float scale = float_argument(ctx, 0);
-    const u32 target = values + to * 4u;
-    const float first = psp_mul(float_at(rt, source), scale);
-    put_float(rt, target, float_at(rt, target) + first);
-    const u32 second_target = values + (to + 2u) * 4u;
-    const float second_source = float_at(rt, source + 8u);
-    const float second_value = float_at(rt, second_target);
-    put_float(rt, second_target, second_value + psp_mul(scale, second_source));
-    give(ctx, target);
 }
 
 // 0x08B4E700(object, object).
@@ -171,12 +146,10 @@ void func_08B4FE74(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B49628u, gt::game::st_08B49628::func_08B49628, gt::ReturnKind::Word);
-GT_DECOMP(0x08B4B4A0u, gt::game::st_08B49628::func_08B4B4A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4B864u, gt::game::st_08B49628::func_08B4B864, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4BAA8u, gt::game::st_08B49628::func_08B4BAA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4BAF8u, gt::game::st_08B49628::func_08B4BAF8, gt::ReturnKind::Void);
 GT_DECOMP(0x08B4D080u, gt::game::st_08B49628::func_08B4D080, gt::ReturnKind::Void);
-GT_DECOMP(0x08B4D1BCu, gt::game::st_08B49628::func_08B4D1BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4E72Cu, gt::game::st_08B49628::func_08B4E72C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4F71Cu, gt::game::st_08B49628::func_08B4F71C, gt::ReturnKind::Float);
 GT_DECOMP(0x08B4FE74u, gt::game::st_08B49628::func_08B4FE74, gt::ReturnKind::Word);

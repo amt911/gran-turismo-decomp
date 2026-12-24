@@ -227,37 +227,6 @@ void func_08BF2C58(Runtime &rt, AllegrexContext &ctx) {
     release_string_663(rt, ctx, text, frame.at(0u));
 }
 
-// Makes a 0x2C-byte bound-call object (vtable 0x08CCE4F8) holding the three pairs of words `first`, `second` and `third`, wraps
-// it in a counted pointer and hands that to 0x08A7C5C8 for `out`.
-void func_08BF3EA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    const u32 third = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 record = frame.at(8u);
-    const u32 first_low = word(rt, first), first_high = word(rt, first + 4u);
-    const u32 second_low = word(rt, second);
-    const u32 third_low = word(rt, third);
-    const u32 second_high = word(rt, second + 4u);
-    const u32 third_high = word(rt, third + 4u);
-    call(rt, ctx, 0x08A69B3Cu, {record});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x2Cu, 4u});
-    call(rt, ctx, 0x08A98220u, {object, record});
-    put(rt, object, 0x08CCE4F8u);
-    put(rt, object + 0x18u, first_high);
-    put(rt, object + 0x14u, first_low);
-    put(rt, object + 0x20u, second_high);
-    put(rt, object + 0x1Cu, second_low);
-    put(rt, object + 0x28u, third_high);
-    put(rt, object + 0x24u, third_low);
-    call(rt, ctx, 0x08A69D68u, {record, first_low});
-    put(rt, frame.at(0u), object);
-    call(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u)});
-    call(rt, ctx, 0x08A7C5C8u, {out, frame.at(4u)});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-}
-
 // Inserts the 0x28-byte record `source` at `position` in a vector {begin, end, capacity}: appends in place when there is room
 // and the position is the end, else 0x08BF5120 does it. Returns the address of the inserted element.
 void func_08BF5450(Runtime &rt, AllegrexContext &ctx) {
@@ -334,6 +303,5 @@ GT_DECOMP(0x08BF0FB4u, gt::game::st_08BED6FC::func_08BF0FB4, gt::ReturnKind::Wor
 GT_DECOMP(0x08BF1184u, gt::game::st_08BED6FC::func_08BF1184, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF28C0u, gt::game::st_08BED6FC::func_08BF28C0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF2C58u, gt::game::st_08BED6FC::func_08BF2C58, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF3EA4u, gt::game::st_08BED6FC::func_08BF3EA4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF5450u, gt::game::st_08BED6FC::func_08BF5450, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF6B98u, gt::game::st_08BED6FC::func_08BF6B98, gt::ReturnKind::Word);

@@ -115,15 +115,6 @@ void func_08BDDC68(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Constructs `count` (a1) records at a0 as copies of the record at a2; the same code as 08BDE2F0.
-void func_08BDE5B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 records = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    fill_records_660(rt, ctx, records, count, source, frame.at(0u));
-}
-
 // Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
 void func_08BE0010(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -206,7 +197,6 @@ void func_08BE0724(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08BDD458u, gt::game::st_08BDD458::func_08BDD458, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDD558u, gt::game::st_08BDD458::func_08BDD558, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDDC68u, gt::game::st_08BDD458::func_08BDDC68, gt::ReturnKind::Word);
-GT_DECOMP(0x08BDE5B0u, gt::game::st_08BDD458::func_08BDE5B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE0010u, gt::game::st_08BDD458::func_08BE0010, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE0128u, gt::game::st_08BDD458::func_08BE0128, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE03BCu, gt::game::st_08BDD458::func_08BE03BC, gt::ReturnKind::Word);

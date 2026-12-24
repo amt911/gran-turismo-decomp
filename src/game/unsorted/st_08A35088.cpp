@@ -89,41 +89,6 @@ void func_08A3713C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, holder);
 }
 
-// (self, holder, count, object): with a positive count 0x08A85940(&entry, object) gives an entry whose virtual +0x3C is
-// asked, and 0x08A38038(&element, holder) gives an element that receives the answer at +0x14 (0x08B1ED7C); both
-// temporaries are released. Otherwise the element's word at +0x9D8 goes into a new integer object (0x08A85B1C) that
-// `self` receives (holder_reset) and that is released. 0x08A38524 closes the frame in both cases.
-void func_08A38418(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 object = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    if (count > 0) {
-        call(rt, ctx, 0x08A85940u, {frame.at(0xCu), object});
-        const u32 entry = word(rt, frame.at(0xCu));
-        if (entry == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD294u});
-        const u32 answer = call_virtual(rt, ctx, entry, 0x3Cu, {entry});
-        call(rt, ctx, guest::holder_destroy, {frame.at(0xCu)});
-        call(rt, ctx, 0x08A38038u, {frame.at(0x8u), holder});
-        const u32 element = word(rt, frame.at(0x8u));
-        if (element == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD29Cu});
-        call(rt, ctx, 0x08B1ED7Cu, {element + 0x14u, answer});
-        call(rt, ctx, guest::holder_destroy, {frame.at(0x8u)});
-    } else {
-        call(rt, ctx, 0x08A38038u, {frame.at(0x4u), holder});
-        const u32 element = word(rt, frame.at(0x4u));
-        if (element == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD29Cu});
-        const u32 value = word(rt, element + 0x9D8u);
-        put(rt, frame.at(0x10u), value);
-        call(rt, ctx, guest::holder_destroy, {frame.at(0x4u)});
-        call(rt, ctx, guest::new_integer_object, {frame.at(0u), word(rt, frame.at(0x10u))});
-        if (self != frame.at(0u)) call(rt, ctx, guest::holder_reset, {self, word(rt, frame.at(0u))});
-        call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-    }
-    call(rt, ctx, 0x08A38524u, {frame.at(0u)});
-}
-
 // Constructor of `self`: 0x08A76ACC initialises the object, vtable 0x08CCB088 is set, 1.0f goes at +0x18 and -1.0f at
 // +0x40, the remaining fields are cleared and the 32 words from +0x50 are zeroed. v0 ends at the last word written.
 void func_08A38A70(Runtime &rt, AllegrexContext &ctx) {
@@ -197,7 +162,6 @@ GT_DECOMP(0x08A3523Cu, gt::game::st_08A35088::func_08A3523C, gt::ReturnKind::Wor
 GT_DECOMP(0x08A357FCu, gt::game::st_08A35088::func_08A357FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A35848u, gt::game::st_08A35088::func_08A35848, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3713Cu, gt::game::st_08A35088::func_08A3713C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A38418u, gt::game::st_08A35088::func_08A38418, gt::ReturnKind::Word);
 GT_DECOMP(0x08A38A70u, gt::game::st_08A35088::func_08A38A70, gt::ReturnKind::Word);
 GT_DECOMP(0x08A39B70u, gt::game::st_08A35088::func_08A39B70, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3A348u, gt::game::st_08A35088::func_08A3A348, gt::ReturnKind::Word);

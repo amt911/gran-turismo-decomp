@@ -230,52 +230,6 @@ void func_08C5250C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B49D98u, {}, {value});
 }
 
-// Looks up three names in the registry of a1 and keeps the entries in the object a0 at +0x7C, +0x80 and +0x84
-// (0 when missing). A name found by the first lookup but not by the second goes to 0x08B5A9FC.
-void func_08C548C4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-
-    u32 index = call(rt, ctx, 0x08B5C2B0u, {0x08D721D4u});
-    if (table_entry_892(rt, owner, index) != 0u) {
-        put(rt, object + 0x7Cu, call(rt, ctx, 0x08B64C80u, {owner}));
-    } else {
-        put(rt, object + 0x7Cu, 0u);
-    }
-
-    index = call(rt, ctx, 0x08B5C2B0u, {0x08D7747Cu});
-    if (table_entry_892(rt, owner, index) != 0u) {
-        index = call(rt, ctx, 0x08B5C2B0u, {0x08D7747Cu});
-        const u32 entry = table_entry_892(rt, owner, index);
-        if (entry == 0u) {
-            give(ctx, 0u);
-            call(rt, ctx, 0x08B5A9FCu, {index});
-            return;
-        }
-        put(rt, object + 0x80u, entry);
-    } else {
-        put(rt, object + 0x80u, 0u);
-    }
-
-    index = call(rt, ctx, 0x08B5C2B0u, {0x08D77480u});
-    if (table_entry_892(rt, owner, index) == 0u) {
-        put(rt, object + 0x84u, 0u);
-        give(ctx, 0u);
-        return;
-    }
-    index = call(rt, ctx, 0x08B5C2B0u, {0x08D77480u});
-    const u32 entry = table_entry_892(rt, owner, index);
-    if (entry == 0u) {
-        // a0 and a1 are what the lookup left; the index is in a2.
-        give(ctx, 0u);
-        call(rt, ctx, 0x08B5A9FCu, {argument(ctx, 0), argument(ctx, 1), index});
-        return;
-    }
-    put(rt, object + 0x84u, entry);
-    give(ctx, entry);
-}
-
 // Constructor of the object a0 (vtable 0x08CDB088, fields +0x70..+0x84 cleared), then 0x08C54A7C(a0, a1).
 void func_08C54AFC(Runtime &rt, AllegrexContext &ctx) {
     construct_892(rt, ctx);
@@ -335,7 +289,6 @@ GT_DECOMP(0x08C4E244u, gt::game::st_08C4D7D4::func_08C4E244, gt::ReturnKind::Wor
 GT_DECOMP(0x08C4FE98u, gt::game::st_08C4D7D4::func_08C4FE98, gt::ReturnKind::Void);
 GT_DECOMP(0x08C503ACu, gt::game::st_08C4D7D4::func_08C503AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5250Cu, gt::game::st_08C4D7D4::func_08C5250C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C548C4u, gt::game::st_08C4D7D4::func_08C548C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C54AFCu, gt::game::st_08C4D7D4::func_08C54AFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C54B74u, gt::game::st_08C4D7D4::func_08C54B74, gt::ReturnKind::Word);
 GT_DECOMP(0x08C54D80u, gt::game::st_08C4D7D4::func_08C54D80, gt::ReturnKind::Word);

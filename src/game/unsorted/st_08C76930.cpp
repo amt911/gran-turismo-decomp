@@ -25,24 +25,6 @@ static void rotate_cursor_453(Runtime &rt, u32 stream) {
 
 } // namespace
 
-// (result, pointer to string data, position, count): a position past the string's length throws out-of-range,
-// else 0x08C768C8 does the work and the result object is returned.
-void func_08C76930(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 slot = argument(ctx, 1);
-    const u32 position = argument(ctx, 2);
-    const u32 data = word(rt, slot);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    give(ctx, data);
-    if (word(rt, data - 0xCu) < position) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5968u});  // does not return
-        return;
-    }
-    call(rt, ctx, 0x08C768C8u, {result, slot, position, argument(ctx, 3), 0u});
-    give(ctx, result);
-}
-
 // (output word, three arguments for 0x08C76750): stores what 0x08C76750 answers in the output word.
 void func_08C76A38(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = argument(ctx, 0);
@@ -199,7 +181,6 @@ void func_08C79A90(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C76930
 } // namespace gt::game
 
-GT_DECOMP(0x08C76930u, gt::game::st_08C76930::func_08C76930, gt::ReturnKind::Word);
 GT_DECOMP(0x08C76A38u, gt::game::st_08C76930::func_08C76A38, gt::ReturnKind::Word);
 GT_DECOMP(0x08C78130u, gt::game::st_08C76930::func_08C78130, gt::ReturnKind::Word);
 GT_DECOMP(0x08C789F4u, gt::game::st_08C76930::func_08C789F4, gt::ReturnKind::Word);
