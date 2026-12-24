@@ -99,17 +99,6 @@ void func_08ABA964(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, word(rt, word(rt, object) + 0x40u), {object, node});
 }
 
-// a1 points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x3C(object, node).
-void func_08ABA9D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 node = word(rt, argument(ctx, 1) + 8u);
-    if (node == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 object = word(rt, node);
-    tail_call(ctx, word(rt, word(rt, object) + 0x3Cu), {object, node});
-}
-
 // a0 = self, a1 = node: locks self + 0x14 (0x08B34888), and if node+0x10 is clear marks it and appends node to the
 // self+0x44/0x48 list under the lock (0x08B28BE8); then tail-calls 0x08B34B24(self + 0x14).
 void func_08ABAB9C(Runtime &rt, AllegrexContext &ctx) {
@@ -154,6 +143,5 @@ GT_DECOMP(0x08AB92C8u, gt::game::st_08AB8D4C::func_08AB92C8, gt::ReturnKind::Wor
 GT_DECOMP(0x08AB9ED0u, gt::game::st_08AB8D4C::func_08AB9ED0, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABA064u, gt::game::st_08AB8D4C::func_08ABA064, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABA964u, gt::game::st_08AB8D4C::func_08ABA964, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABA9D8u, gt::game::st_08AB8D4C::func_08ABA9D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABAB9Cu, gt::game::st_08AB8D4C::func_08ABAB9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABB5F0u, gt::game::st_08AB8D4C::func_08ABB5F0, gt::ReturnKind::Word);

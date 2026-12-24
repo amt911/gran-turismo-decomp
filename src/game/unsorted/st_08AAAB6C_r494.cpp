@@ -26,46 +26,6 @@ private:
 
 } // namespace
 
-// Advances the float level at object+0x25A0 by delta f12 against the up rate (+0x25A8) or down rate (+0x25AC), clamped to
-// [0, 1]; returns the product of the floats at +0x2598, +0x259C, the level and +0x25A4.
-void func_08AC4B78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const float delta = float_argument(ctx, 0);
-    float level;
-    const float up_rate = float_at(rt, object + 0x25A8u);
-    if (0.0f < up_rate) {
-        const float raised = float_at(rt, object + 0x25A0u) + psp_mul(up_rate, delta);
-        if (!(1.0f <= raised)) {
-            put_float(rt, object + 0x25A0u, raised);
-            level = raised;
-        } else {
-            put_float(rt, object + 0x25A8u, 0.0f);
-            put_float(rt, object + 0x25A0u, 1.0f);
-            level = 1.0f;
-        }
-    } else {
-        const float down_rate = float_at(rt, object + 0x25ACu);
-        if (0.0f < down_rate) {
-            const float lowered = float_at(rt, object + 0x25A0u) - psp_mul(down_rate, delta);
-            if (!(lowered <= 0.0f)) {
-                put_float(rt, object + 0x25A0u, lowered);
-                level = lowered;
-            } else {
-                put_float(rt, object + 0x25ACu, 0.0f);
-                put_float(rt, object + 0x25A0u, 0.0f);
-                put8(rt, object + 0x25B2u, 0u);
-                level = 0.0f;
-            }
-        } else {
-            level = float_at(rt, object + 0x25A0u);
-        }
-    }
-    const float a = float_at(rt, object + 0x2598u);
-    const float b = float_at(rt, object + 0x259Cu);
-    const float d = float_at(rt, object + 0x25A4u);
-    give_float(ctx, psp_mul(psp_mul(psp_mul(a, b), level), d));
-}
-
 // Searches the entries of the array at word(table + 4) + 0x30 for the one whose range [running, running + count) holds index;
 // copies the index-th element to destination with 0x08B7C830 and returns 1, or clears destination and returns 0.
 void func_08AC972C(Runtime &rt, AllegrexContext &ctx) {
@@ -140,29 +100,9 @@ void func_08AD23E4(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, psp_mul(scale, psp_mul(factor, weight)));
 }
 
-// Feeds the motion of the object (a0): its target at +0x10 receives +0x1C * +0x20 and +0x1C * +0x24 (0x08AE0520,
-// 0x08AE0620), the hook at 0x08CDFA84 gets 0.25 * +0x14, then tail-jumps to 0x08AE06B8(target, f12 = +0x18).
-void func_08AD56AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 target = word(rt, self + 0x10u);
-    const float scale = float_at(rt, self + 0x1Cu);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const Saved saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        const SavedFloat_r494 saved_float(rt, ctx, frame);
-        call(rt, ctx, 0x08AE0520u, {target}, {psp_mul(scale, float_at(rt, self + 0x20u))});
-        call(rt, ctx, 0x08AE0620u, {target}, {psp_mul(scale, float_at(rt, self + 0x24u))});
-        const u32 hook = word(rt, 0x08CDFA84u);
-        call_pointer(rt, ctx, hook, {target}, {psp_mul(float_at(rt, self + 0x14u), 0.25f)});
-    }
-    tail_call(ctx, 0x08AE06B8u, {target});
-}
-
 } // namespace st_08AAAB6C_r494
 } // namespace gt::game
 
-GT_DECOMP(0x08AC4B78u, gt::game::st_08AAAB6C_r494::func_08AC4B78, gt::ReturnKind::Float);
 GT_DECOMP(0x08AC972Cu, gt::game::st_08AAAB6C_r494::func_08AC972C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD1040u, gt::game::st_08AAAB6C_r494::func_08AD1040, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD23E4u, gt::game::st_08AAAB6C_r494::func_08AD23E4, gt::ReturnKind::Float);
-GT_DECOMP(0x08AD56ACu, gt::game::st_08AAAB6C_r494::func_08AD56AC, gt::ReturnKind::Word);
