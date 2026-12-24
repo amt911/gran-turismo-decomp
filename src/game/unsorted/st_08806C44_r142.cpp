@@ -46,11 +46,18 @@ void func_0880D478(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = argument(ctx, 1);
     {
         GuestFrame frame(ctx, 0x20u);
+        // 0x0880BF70 leads to a callee that keeps its callers' s-registers: they hold here what the original keeps in them.
+        VisibleRegisters visible(ctx);
+        visible.set(2u, self);
+        visible.set(3u, value);
         call(rt, ctx, 0x0896B0E4u, {self, value});
         const u32 source = call(rt, ctx, 0x089BD4DCu, {self});
+        visible.set(0u, source);
         const u32 block = call(rt, ctx, 0x08B62344u, {0x210u});
+        visible.set(1u, block);
         call(rt, ctx, 0x0880BF70u, {block, source});
         const u32 current = word(rt, self + 0xE8u);
+        visible.set(0u, self + 0xE8u);
         if (block != current) {
             const u32 holder = word(rt, self + 0xECu);
             if (holder != 0u) {
@@ -59,6 +66,7 @@ void func_0880D478(Runtime &rt, AllegrexContext &ctx) {
                 put(rt, self + 0xE8u, 0u);
             }
             put(rt, self + 0xE8u, block);
+            visible.set(1u, 0x08D750F8u);
             init_static_holder_142(rt, ctx, 0x08D750F8u, 0x08D75100u, 0x08CBCD90u, 0x08D70000u);
             put(rt, self + 0xECu, 0x08D75100u);
         }

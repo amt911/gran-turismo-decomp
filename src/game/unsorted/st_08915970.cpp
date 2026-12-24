@@ -192,7 +192,7 @@ void func_08918B48(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Calls 0x08926384(part, 0.0f) on the object's parts at +0x20C, +0x268, +0x2C4, +0x2F0, +0x31C, +0x348 and +0x374, then
-// tail-calls it on the part at +0x3A0.
+// tail-calls it, with 0.0f too, on the part at +0x3A0.
 void func_08918BB8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     {
@@ -206,7 +206,7 @@ void func_08918BB8(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08926384u, {object + 0x348u}, {0.0f});
         call(rt, ctx, 0x08926384u, {object + 0x374u}, {0.0f});
     }
-    tail_call(ctx, 0x08926384u, {object + 0x3A0u});
+    tail_call(ctx, 0x08926384u, {object + 0x3A0u}, {0.0f});
 }
 
 // Calls 0x08918C84(object, word at +0x1FC, float at +0x40C), then adds 1.0f to the float at +0x40C; returns it in f0.

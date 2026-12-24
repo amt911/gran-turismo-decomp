@@ -77,8 +77,8 @@ void func_088A3EF0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, argument(ctx, 0) + 0x18u);
     if (object != 0u) {
         give(ctx, object);
-        give_float(ctx, 0.0f);
-        tail_call(ctx, 0x08955AD0u, {object});
+        tail_call(ctx, 0x08955AD0u, {object}, {0.0f});
+        return;
     }
     give(ctx, 0u);
 }
@@ -95,16 +95,17 @@ void func_089424EC(Runtime &rt, AllegrexContext &ctx) {
             const float x = float_at(rt, xs + index * 4u);
             const float y = float_at(rt, ys + index * 4u);
             const float weight = float_at(rt, weights + index * 4u);
-            sum = sum + weight * (x * x + y * y);
+            sum = sum + psp_mul(weight, x * x + y * y);
         }
     }
-    give_float(ctx, (target - sum) * scale + sum);
+    give_float(ctx, psp_mul(target - sum, scale) + sum);
 }
 
 // Reads one value from the stream (a1) through its virtual +8 into a frame slot with a temporary reader, then drops the reader.
 void func_08970938(Runtime &rt, AllegrexContext &ctx) {
     const u32 stream = argument(ctx, 1);
     GuestFrame frame(ctx, 0x30u);
+    SavedAndReloaded saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     const u32 table = word(rt, stream);
     const u32 reader = frame.at(0x8u);
     make_reader_r2258(rt, reader, 0x08CCD978u, frame.at(0x4u));
@@ -118,6 +119,7 @@ void func_08970B80(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     const u32 stream = argument(ctx, 1);
     GuestFrame frame(ctx, 0x30u);
+    SavedAndReloaded saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x2Cu}});
     if ((word(rt, object + 0xE4u) & 0x20u) == 0u) {
         put(rt, object + 0xE0u, with_bit_field(word(rt, object + 0xE0u), 0xFu, 4u, 4u));
     }

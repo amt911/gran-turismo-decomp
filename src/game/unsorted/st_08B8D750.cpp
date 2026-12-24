@@ -103,7 +103,7 @@ void func_08B8F2B4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, block + 8u, 1u);
     put(rt, block + 0xCu, object);
     put(rt, frame.at(0xCu), block);
-    call(rt, ctx, 0x08B8E380u, {frame.at(0xCu), object, object});
+    call(rt, ctx, 0x08B8E380u, {frame.at(0xCu), object, object, 1u});
 
     // A copy of the pointer, with its own reference, for 0x0889E258.
     const u32 held = word(rt, frame.at(8u));

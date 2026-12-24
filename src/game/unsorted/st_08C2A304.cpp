@@ -71,11 +71,12 @@ void func_08C3181C(Runtime &rt, AllegrexContext &ctx) {
 void func_08C318A0(Runtime &rt, AllegrexContext &ctx) {
     const u32 second = argument(ctx, 1);
     const u32 value = argument(ctx, 2);
+    float answer = 0.0f;
     {
         GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B8C5D4u, {value, second});
+        answer = call_float(rt, ctx, 0x08B8C5D4u, {value, second});
     }
-    tail_call(ctx, 0x08C31878u, {second});  // f0 becomes the callee's f12
+    tail_call(ctx, 0x08C31878u, {second}, {answer});
 }
 
 // Calls 0x08C31504(a2, a1) for a 64-bit result and tail-calls 0x08C3197C(a1, a1, v0, v1).
