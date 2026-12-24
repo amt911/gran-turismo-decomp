@@ -24,26 +24,6 @@ void func_08ADEACC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Builds a 3-word block {kind, a1, 0} (kind 9 when a2 is zero, else 6) at the bottom of the frame: a nonzero a3 sends it to
-// 0x08AE4568(object, block, a1, a3), otherwise to 0x08AE85E8(signed half at object+0x1A, block, a1).
-void func_08AE4634(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 kind = argument(ctx, 2) == 0u ? 9u : 6u;
-    const u32 direct = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    Saved saved(rt, ctx, frame, {{31u, 0x40u}});
-    const u32 block = frame.at(0u);
-    put(rt, block, kind);
-    put(rt, block + 4u, value);
-    put(rt, block + 8u, 0u);
-    if (direct != 0u) {
-        call(rt, ctx, 0x08AE4568u, {object, block, value, direct});
-    } else {
-        call(rt, ctx, 0x08AE85E8u, {static_cast<u32>(s16_at(rt, object + 0x1Au)), block, value, direct});
-    }
-}
-
 // Allocates a free node from the global list at 0x08D409A4 for the owner a0 (a1/a2 kept on the frame, a3 count,
 // t0 value source), fills its halfwords at +0x38 from 0x08AEF0FC(source, i), announces them with 0x08AE9E94,
 // initialises the node (0x08AE68D8, 0x08ADC1CC) and splices it into the owner's list at +0x18. Answers the node, or 0 on failure.
@@ -337,7 +317,6 @@ void func_08AE87F8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08ADEACCu, gt::game::st_08ADEACC::func_08ADEACC, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE4634u, gt::game::st_08ADEACC::func_08AE4634, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE70C0u, gt::game::st_08ADEACC::func_08AE70C0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE7618u, gt::game::st_08ADEACC::func_08AE7618, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE87F8u, gt::game::st_08ADEACC::func_08AE87F8, gt::ReturnKind::Word);

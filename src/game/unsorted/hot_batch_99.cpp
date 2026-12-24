@@ -634,6 +634,30 @@ void func_08A7D24C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08B3457Cu, {0x08CFF450u});
 }
 
+// func_08AAACF4(self = a0, ref = a1): ref[0] == 0: tail jump func_08AAAB6C(self, [0x08CDF804]). Otherwise o = ref[0]; r = o->vtable[0xEC](o); s3 = func_08AA9AC8(self, r); a null ref[0] reported (func_08A5BB7C(0x08CB30B8)) after that, r2 = ref[0]->vtable[0xEC](ref[0]); func_08AAAB6C(self, r2); and a tail jump through s3->vtable[8] with (s3, self, ref).
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (first == 0u) {`; `if (second == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});`.
+void func_08AAACF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t ref = ctx.gpr[5];
+    const std::uint32_t first = word(rt, ref);
+    if (first == 0u) {
+        ctx.gpr[2] = 0u;  // lui v0, 0 in the branch's target
+        tail_call(ctx, 0x08AAAB6Cu, {self, word(rt, 0x08CDF804u)});
+        return;
+    }
+    const std::uint32_t r = call_virtual(rt, ctx, first, 0xECu, {first});
+    const std::uint32_t s3 = call_set(rt, ctx, 0x08AA9AC8u, {self, r});
+    const std::uint32_t second = word(rt, ref);
+    if (second == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
+    const std::uint32_t r2 = call_virtual(rt, ctx, second, 0xECu, {second});
+    (void)call_set(rt, ctx, 0x08AAAB6Cu, {self, r2});
+    const std::uint32_t target = slot_of(rt, s3, 8u);
+    ctx.gpr[2] = word(rt, s3);  // v0 = the vtable of s3, t9 = the slot's function
+    ctx.gpr[25] = target;
+    tail_call(ctx, target, {s3, self, ref});
+}
+
 // func_08B7C6BC(a = a0, b = a1, count = a2): strncmp. The first position where the bytes differ gives the difference of the unsigned bytes (a - b); two equal zero bytes, or `count` equal bytes, give 0. (The original compares a word at a time when both pointers are aligned and falls back to this byte loop at the first word that differs;
 // a word that holds a zero byte and is equal in both returns 0 as well.) Reads stay inside `count`.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (x == 0u) break;`.
@@ -1494,6 +1518,7 @@ HOT99(0x08C238F0u, func_08C238F0, Word);
 HOT99(0x08C1C1A8u, func_08C1C1A8, DoubleWord);
 HOT99(0x08BE9D90u, func_08BE9D90, DoubleWord);
 HOT99(0x08A7D24Cu, func_08A7D24C, Word);
+HOT99(0x08AAACF4u, func_08AAACF4, Word);
 HOT99(0x08B7C6BCu, func_08B7C6BC, Word);
 HOT99(0x08B7BB6Cu, func_08B7BB6C, Word);
 HOT99(0x08B23928u, func_08B23928, Word);

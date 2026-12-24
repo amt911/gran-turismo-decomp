@@ -950,6 +950,28 @@ void func_08AE3C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, entry + 0x30u, value);
     ctx.gpr[2] = entry;
 }
+// Builds a 3-word block on the stack: kind (9 when a2 is 0, else 6), a1, and 0. A nonzero a3 calls 0x08AE4568 with the block as
+// a1 and a2 = a1; otherwise 0x08AE85E8 is called with a0 = the sign-extended halfword at a0+0x1A and a1 = the block.
+void func_08AE4634(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 kind = ctx.gpr[6] == 0u ? 9u : 6u;
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x50u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x40u}});
+    put(rt, frame.at(0u), kind);
+    put(rt, frame.at(4u), source);
+    put(rt, frame.at(8u), 0u);
+    if (ctx.gpr[7] != 0u) {
+        ctx.gpr[5] = frame.at(0u);
+        ctx.gpr[6] = source;
+        call_here(rt, ctx, 0x08AE4568u);
+    } else {
+        ctx.gpr[4] = sext(half_at(rt, self + 0x1Au), 16u);
+        ctx.gpr[5] = frame.at(0u);
+        call_here(rt, ctx, 0x08AE85E8u);
+    }
+}
+
 // Halfword table lookup. For a1 in 0xD..0x24 it returns the signed halfword at a0 + 2*a1 (v1 = that address). Otherwise it
 // tests bit a1 of the halfword at a0+2 (v1 = the bit): set gives the halfword at a0 + 2*a1, clear gives the word at 0x08CDFD84 + 4*a1.
 void func_08AE69A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1687,6 +1709,7 @@ HOT186(0x08ACB360u, func_08ACB360, Word);
 HOT186(0x08AD3BA4u, func_08AD3BA4, Word);
 HOT186(0x08AD8C5Cu, func_08AD8C5C, Word);
 HOT186(0x08AE3C84u, func_08AE3C84, Word);
+HOT186(0x08AE4634u, func_08AE4634, Word);
 HOT186(0x08AE69A0u, func_08AE69A0, Word);
 HOT186(0x08AFBAFCu, func_08AFBAFC, Word);
 HOT186(0x08B0162Cu, func_08B0162C, Word);
