@@ -296,22 +296,6 @@ void func_08BAC688(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         dest += 0x20u;
     } while (count != done);
 }
-// Clones the object at a0 into a new 0x20-byte block from 0x08B62344(0x20), with vtable 0x08CC0308; fields +4..+0x1C are copied. v0 = the new block.
-void func_08B9ED9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        ctx.gpr[16] = source;
-        ctx.gpr[4] = 0x20u;
-        call_here(rt, ctx, 0x08B62344u);
-        const u32 copy = ctx.gpr[2];
-        put(rt, copy, 0x08CC0308u);
-        for (u32 offset = 4u; offset <= 0x1Cu; offset += 4u) put(rt, copy + offset, word(rt, source + offset));
-        ctx.gpr[3] = word(rt, source + 4u);
-    }
-}
-
 void func_08B6543C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -388,34 +372,6 @@ void func_088DC718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x088E0B78 (a0 = the object, a1 = a value kept as is): unless the object's word +0x5D0 is zero and +0x5D4 is zero, the record at
 // +0x5E8 is released through 0x08B344E0 and 0x08B3457C. Then the object's +0x5D4 word is the result, tail-called through 0x088F9E38 as a0.
 void func_088E0B78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[17] = G[4] + 0x5E8u; G[16] = G[4]; G[2] = word(rt, G[4] + 0x5D0u); G[4] = G[17]; bool skip = false; if (G[2] != 0u) { G[2] = word(rt, G[16] + 0x5D4u); G[5] = G[18]; skip = G[2] != 0u; } if (!skip) { call_here(rt, ctx, 0x08B344E0u); G[4] = G[17]; call_here(rt, ctx, 0x08B3457Cu); G[2] = word(rt, G[16] + 0x5D4u); G[5] = G[18]; } G[4] = G[2]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x088F9E38u); }
-// 0x088E5C1C (a0 = a pointer to the object's part, a2 = a value): the pair at +0xC and +0x10 of the record at +0x4C0 (of the
-// object's part) is left alone when +0x10 already equals a2. Otherwise a non-zero +0xC is released through 0x08B35254 and the pair
-// cleared; then a non-zero a2 is stored with the result of 0x08B2B5E0(a2) at +0xC.
-void func_088E5C1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[3] = word(rt, ctx.gpr[4]);
-        const u32 record = ctx.gpr[3] + 0x4C0u;
-        ctx.gpr[2] = word(rt, record + 0x10u);
-        if (ctx.gpr[2] != value) {
-            ctx.gpr[2] = word(rt, record + 0xCu);
-            ctx.gpr[4] = ctx.gpr[2];
-            if (ctx.gpr[2] != 0u) {
-                call_here(rt, ctx, 0x08B35254u);
-                put(rt, record + 0xCu, 0u);
-                put(rt, record + 0x10u, 0u);
-            }
-            ctx.gpr[4] = value;
-            if (value != 0u) {
-                call_here(rt, ctx, 0x08B2B5E0u);
-                put(rt, record + 0xCu, ctx.gpr[2]);
-                put(rt, record + 0x10u, value);
-            }
-        }
-    }
-}
-
 // 0x088E66C0 (a0 = a pointer to the object's part): under the lock at the part's +0xEC (0x08B344E0, released by 0x08B3457C), the
 // object's virtual +0x50 is called with -1; a non-zero answer gets its byte +7 set to 1. Then 0x088E511C(self) gives the result,
 // returned as 0 or 1 (inverted).
@@ -799,7 +755,6 @@ HOT192(0x08BBA854u, func_08BBA854, Word);
 HOT192(0x08BBAEA0u, func_08BBAEA0, Word);
 HOT192(0x08BAC5ACu, func_08BAC5AC, Word);
 HOT192(0x08BAC688u, func_08BAC688, Word);
-HOT192(0x08B9ED9Cu, func_08B9ED9C, Word);
 HOT192(0x08B6543Cu, func_08B6543C, Word);
 HOT192(0x08B654BCu, func_08B654BC, Word);
 HOT192(0x08ACD4F0u, func_08ACD4F0, Word);
@@ -815,7 +770,6 @@ HOT192(0x088D4768u, func_088D4768, Word);
 // HOT192(0x088EABC8u, func_088EABC8, Word);  // no comparable synthetic case yet
 // HOT192(0x088EC13Cu, func_088EC13C, Word);  // no comparable synthetic case yet
 // HOT192(0x089176ECu, func_089176EC, Word);  // no comparable synthetic case yet
-HOT192(0x088E5C1Cu, func_088E5C1C, Word);
 HOT192(0x089B5D48u, func_089B5D48, Word);
 HOT192(0x089C1A1Cu, func_089C1A1C, Word);
 // HOT192(0x089C66F4u, func_089C66F4, Word);  // no comparable synthetic case yet

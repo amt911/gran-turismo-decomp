@@ -548,26 +548,6 @@ void func_08A223C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08A5BC54u, {self, 0x18u, 4u});
 }
-// Keeps the float argument (f12) in f20 across a call: when word(self+0x1C) is null, 0x08A5BB7C(0x08CACEC8) runs first;
-// then f12 and f20 are restored and 0x08A3A480 is tail-called with a0 = word(self+0x1C).
-void func_08A35040(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float arg = ctx.fpr[12];
-    const float saved = ctx.fpr[20];
-    const u32 member = word(rt, ctx.gpr[4] + 0x1Cu);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0x10u), bits_of(saved));
-        if (member == 0u) {
-            ctx.gpr[4] = 0x08CACEC8u;
-            call_here(rt, ctx, 0x08A5BB7Cu);
-        }
-        ctx.fpr[12] = arg;
-    }
-    ctx.fpr[20] = saved;
-    ctx.gpr[4] = member;
-    jump(ctx, 0x08A3A480u);
-}
-
 void func_08A352F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second = ctx.gpr[5];
     u32 member;
@@ -1233,7 +1213,6 @@ HOT183(0x08A128FCu, func_08A128FC, Word);
 // HOT183(0x08A13654u, func_08A13654, Word);  // no comparable synthetic case yet
 // HOT183(0x08A13B98u, func_08A13B98, Word);  // no comparable synthetic case yet
 HOT183(0x08A223C4u, func_08A223C4, Word);
-HOT183(0x08A35040u, func_08A35040, Word);
 HOT183(0x08A352F4u, func_08A352F4, Word);
 HOT183(0x08A39E1Cu, func_08A39E1C, Word);
 HOT183(0x08A3D188u, func_08A3D188, Word);

@@ -123,29 +123,6 @@ void func_08ADCD84(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = value;
 }
 
-// 0x08B0A6E0 (a0 = object, a1 = mode, a2, a3): 0x08B0A5F0(a0, a1 ^ 2); the answer (a0) is asked through vtable slot
-// 0xF0 with (a0, mode == 2 ? a2 : -1, a3) and both v0 and v1 take its result; a null answer gives 0.
-void func_08B0A6E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[5] ^ 2u;
-    const u32 third = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 middle = mode == 0u ? ctx.gpr[6] : 0xFFFFFFFFu;
-    const u32 object = call(rt, ctx, 0x08B0A5F0u, {ctx.gpr[4], mode});
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = middle;
-    ctx.gpr[6] = third;
-    ctx.gpr[3] = 0u;
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 vtable = word(rt, object);
-    ctx.gpr[3] = vtable;
-    const u32 answer = call_indirect(rt, ctx, word(rt, vtable + 0xF0u), {object, middle, third});
-    ctx.gpr[3] = answer;
-    ctx.gpr[2] = answer;
-}
-
 // 0x08B1AD24 (a0 = out, a1 = u16 source, a2 = count): 0x08B1AC90(out, *source, 1) `count` times, source stepping two
 // bytes (the count down in the call's delay slot), then a zero byte at the end; v0 = a0.
 void func_08B1AD24(Runtime &rt, AllegrexContext &ctx) {
@@ -205,7 +182,6 @@ NEW1572(0x08AB7924u, func_08AB7924, Word);
 NEW1572(0x08AB7D88u, func_08AB7D88, Word);
 NEW1572(0x08AB7DECu, func_08AB7DEC, Word);
 NEW1572(0x08ADCD84u, func_08ADCD84, Word);
-NEW1572(0x08B0A6E0u, func_08B0A6E0, Word);
 NEW1572(0x08B1AD24u, func_08B1AD24, Word);
 NEW1572(0x08B8E7A4u, func_08B8E7A4, Word);
 NEW1572(0x08B9B5B0u, func_08B9B5B0, Word);

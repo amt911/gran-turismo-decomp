@@ -27424,35 +27424,6 @@ void func_088A7308(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088A71A4u, {word(rt, ctx.gpr[4]), ctx.gpr[5]});
 }
 
-// func_08866510(a, b, record, source, out[2]): under the lock 0x08CE2DCC, resolves b in the record
-// (func_088666E8 / func_088666F0): with the record's flag +0x8 the source's value (func_088A7308) is
-// refined by both outputs (48 bytes apart, func_08897F60 with the source's 64-bit id from CarParameter::car_code)
-// when +0x9 is set; with only +0x9, a fresh local (func_088A79AC) resolves it and both outputs take it
-// (func_088972BC), the local destroyed after (func_088A7548).
-void func_08866510(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4];
-    const std::uint32_t record = ctx.gpr[6];
-    const std::uint32_t source = ctx.gpr[7];
-    const std::uint32_t outs = ctx.gpr[8];
-    constexpr std::uint32_t kLock = 0x08CE2DCCu;
-    GuestFrame frame(ctx, 0x30u);
-    (void)call_guest(rt, ctx, kHeapLock, {kLock});
-    const std::uint32_t resolved = call_guest(rt, ctx, 0x088666F0u, {record, a, call_guest(rt, ctx, 0x088666E8u, {kLock})});
-    if (static_cast<std::int8_t>(rt.memory().load8(record + 8u)) != 0) {
-        std::uint32_t value = call_guest(rt, ctx, 0x088A7308u, {source, resolved});
-        if (static_cast<std::int8_t>(rt.memory().load8(record + 9u)) != 0) {
-            const GuestResult id = call_guest(rt, ctx, 0x088A5EE0u, {source}, {});
-            for (std::uint32_t i = 0u; i < 2u; ++i) value = call_guest(rt, ctx, 0x08897F60u, {outs + i * 48u, value, id.v0, id.v1});
-        }
-    } else if (static_cast<std::int8_t>(rt.memory().load8(record + 9u)) != 0) {
-        (void)call_guest(rt, ctx, 0x088A79ACu, {frame.at(0u), 0u});
-        std::uint32_t value = call_guest(rt, ctx, 0x088A7308u, {frame.at(0u), resolved});
-        for (std::uint32_t i = 0u; i < 2u; ++i) value = call_guest(rt, ctx, 0x088972BCu, {outs + i * 48u, value});
-        (void)call_guest(rt, ctx, 0x088A7548u, {frame.at(0u)});
-    }
-    ctx.gpr[2] = call_guest(rt, ctx, kHeapUnlock, {kLock});
-}
-
 // func_089ABB0C(this, const char *name) -> the style this's sheet (+0xB8) has for name (func_08A69B3C /
 // func_08A7BFD0 into the context func_089A5CF0 gives), 0 without a sheet.
 void func_089ABB0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -27491,7 +27462,6 @@ GT_DECOMP(0x0899E9A8u, gt::game::func_0899E9A8, gt::ReturnKind::Void);
 GT_DECOMP(0x0899ED14u, gt::game::func_0899ED14, gt::ReturnKind::Void);
 GT_DECOMP(0x0899EC14u, gt::game::func_0899EC14, gt::ReturnKind::Void);
 GT_DECOMP(0x088A7308u, gt::game::func_088A7308, gt::ReturnKind::Word);
-GT_DECOMP(0x08866510u, gt::game::func_08866510, gt::ReturnKind::Void);
 GT_DECOMP(0x089ABB0Cu, gt::game::func_089ABB0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08995BB8u, gt::game::func_08995BB8, gt::ReturnKind::Void);
 
