@@ -4623,3 +4623,8 @@ more than one scene before its new body counts as equal.
   `t0`, a 0.0 in `f12`), after every comparison had passed. One of the four also passed 0 for 1 on a path no input takes.
 - **Giving a body back needs its surroundings.** The old file had lost its helpers, its `using`, or the `#undef` its place depended on. A script that puts a body back must
   compile the file before the commit; 21 of 486 files failed the first time here.
+
+- **A scene that installs only the changed functions misses what they do to decompiled callees.** `0x08B41F70` was equal in all eleven
+  scenes with the 4,455 functions of the batch installed, and differed in one scene (`race`) of the verdict of #1621, which installs all 35,987.
+  The original holds two values in `s0` and `s1` across a call and the rewrite does not, so a decompiled callee sees other values there.
+  Before a PR that touches thousands of functions, run the scenes with everything installed.
