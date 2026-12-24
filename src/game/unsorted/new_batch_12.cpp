@@ -47,6 +47,11 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     }
     return call_keep(rt, ctx, target, arguments).v0;
 }
+// `lw v0, something; jalr target`: the callee starts with the v0 the caller already held (not the target).
+u32 call_keeping_v0(Runtime &rt, AllegrexContext &ctx, u32 v0_before, u32 target, std::initializer_list<u32> arguments) {
+    ctx.gpr[2] = v0_before;
+    return call_set(rt, ctx, target, arguments);
+}
 
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
@@ -55,6 +60,7 @@ void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address
 // The Allegrex `wsbh`: the bytes of each halfword swapped.
 u32 bswap16(u32 value) { return ((value & 0xFFu) << 8) | ((value >> 8) & 0xFFu); }
 u32 sign_extend_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
+u32 sign_extend_half(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
 // A constant record size (index * 384) built by the original as `(i << 9) - (i << 7)`.
 u32 record_offset(Runtime &rt, u32 holder) { return static_cast<u32>(signed_byte_at(rt, holder + 8u)) * 384u; }
 
@@ -232,6 +238,21 @@ void func_08B388FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
+// 0x08B41F70 (a0 = this, a1 = a 16-bit value): 0x08B41E58(this, (s16)value), then 0x08B3F4D0(this + 0x8DC, value without
+// sign extension) finishing.
+void func_08B41F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    const u32 raw = ctx.gpr[5] & 0xFFFFu;
+    {
+        SavedRegisters saved(ctx);
+        ctx.gpr[16] = self;
+        ctx.gpr[17] = raw;
+        call_set(rt, ctx, 0x08B41E58u, {self, sign_extend_half(raw)});
+    }
+    tail_call(ctx, 0x08B3F4D0u, {self + 0x8DCu, raw});
+}
+
 // 0x08B56384 (a0 = this): ORs the pairs at +0xD18/+0xD20 and +0xD1C/+0xD24 back into +0xD18/+0xD1C, takes the record at
 // this + 0xD00 + (this->0xD10) * 4 and hands it to 0x08B57F2C(record, record). v0 = the +0xD18 word.
 void func_08B56384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -297,6 +318,7 @@ NEW12(0x088D5A34u, func_088D5A34, Word);
 NEW12(0x088DC784u, func_088DC784, Word);
 NEW12(0x08B2E250u, func_08B2E250, Word);
 NEW12(0x08B388FCu, func_08B388FC, Word);
+NEW12(0x08B41F70u, func_08B41F70, Word);
 NEW12(0x08B56384u, func_08B56384, Word);
 NEW12(0x08B5C018u, func_08B5C018, Word);
 NEW12(0x088A6028u, func_088A6028, Word);

@@ -8,17 +8,6 @@ namespace st_08B41F70 {
 
 using namespace gt::game::structured;
 
-// Hands the 16-bit value (argument 1) to 0x08B41E58 as signed, then tail-calls 0x08B3F4D0 on the sub-object at +0x8DC with it unsigned.
-void func_08B41F70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1) & 0xFFFFu;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B41E58u, {self, static_cast<u32>(static_cast<s16>(value))});
-    }
-    tail_call(ctx, 0x08B3F4D0u, {self + 0x8DCu, value});
-}
-
 // For event kind 0x58 (argument 4): the child at +0xB0 gets the record (argument 3) through its virtual +0x50, then 0x08B41F70 and 0x08B402AC run.
 void func_08B42060(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -235,7 +224,6 @@ void func_08B46328(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B41F70
 } // namespace gt::game
 
-GT_DECOMP(0x08B41F70u, gt::game::st_08B41F70::func_08B41F70, gt::ReturnKind::Word);
 GT_DECOMP(0x08B42060u, gt::game::st_08B41F70::func_08B42060, gt::ReturnKind::Word);
 GT_DECOMP(0x08B42100u, gt::game::st_08B41F70::func_08B42100, gt::ReturnKind::Word);
 GT_DECOMP(0x08B42204u, gt::game::st_08B41F70::func_08B42204, gt::ReturnKind::Word);
