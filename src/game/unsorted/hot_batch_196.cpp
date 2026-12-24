@@ -218,80 +218,10 @@ void func_08986058(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // member (its +0x14 passed with its +8 word to 0x08C1CC2C, then 0x08B64654), clears +0x78 and has 0x08B2EE2C release 0x08CF68F0;
 // tail-calls 0x08A50AB0(a0).
 void func_08A4D308(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[2] = word(rt, G[4] + 0x98u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08B61FC0u); G[4] = word(rt, G[17] + 0x78u); call_here(rt, ctx, 0x08A5058Cu); G[16] = word(rt, G[17] + 0x78u); G[4] = G[16] + 0x14u; if (G[16] != 0u) { G[5] = word(rt, G[4] + 8u); call_here(rt, ctx, 0x08C1CC2Cu); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } G[4] = 0x08CF68F0u; put(rt, G[17] + 0x78u, 0u); call_here(rt, ctx, 0x08B2EE2Cu); G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08A50AB0u); }
-// 0x08A75ED8 (a0 = a range with begin at +0, end at +4 and capacity at +8, 4-byte elements): when it holds exactly one element, a
-// second one is appended — at capacity the range is grown by 0x08C25730(a0, end, begin), otherwise 0x08A6972C(end, begin) runs when end
-// is set and end is advanced one element. v0 = the element count.
-void func_08A75ED8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 self = ctx.gpr[4];
-        const u32 begin = word(rt, self);
-        const u32 end = word(rt, self + 4u);
-        const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-        ctx.gpr[3] = 1u;
-        ctx.gpr[2] = count;
-        ctx.gpr[16] = self;
-        if (count == 1u) {
-            const u32 capacity = word(rt, self + 8u);
-            ctx.gpr[2] = capacity;
-            ctx.gpr[5] = end;
-            ctx.gpr[6] = begin;
-            if (end == capacity) {
-                tail = true;
-            } else {
-                u32 next = end;
-                ctx.gpr[4] = end;
-                ctx.gpr[5] = begin;
-                if (end != 0u) {
-                    call_here(rt, ctx, 0x08A6972Cu);
-                    next = word(rt, self + 4u);
-                }
-                next += 4u;
-                put(rt, self + 4u, next);
-            }
-        }
-    }
-    if (tail) jump(ctx, 0x08C25730u);
-}
 // 0x08ACC070 (a0 = an object): when 0x08B319A4(0x08D69170) is set, or 0x08B327AC(0x08D69170, 1) is, runs 0x08ACB910(object, sp) and,
 // when that gives non-zero, 0x08ACBC78(object, sp) with the word at sp + 0x30 cleared first. v0 = 0 on every path that does not reach
 // 0x08ACBC78, its result otherwise.
 void func_08ACC070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x60u); G[17] = G[4]; G[4] = 0x08D69170u; call_here(rt, ctx, 0x08B319A4u); G[4] = 0x08D69170u; G[5] = 1u; bool go = G[2] != 0u; if (!go) { call_here(rt, ctx, 0x08B327ACu); go = G[2] != 0u; if (!go) G[2] = 0u; } if (go) { G[4] = G[17]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08ACB910u); G[4] = G[17]; G[5] = frame.at(0u); if (G[2] == 0u) G[2] = 0u; else { put(rt, frame.at(0x30u), 0u); call_here(rt, ctx, 0x08ACBC78u); } } } G[16] = s0; G[17] = s1; }
-// 0x08AE87F8 (a0 = a record of 12-byte entries starting at +0x1A, a1 = a float array, f12 = a scale): for the four entries (index 3
-// down to 0) whose halfword at +6 is set, adds scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the float at a1 and stores its
-// fractional part back; a1 advances one float per entry.
-void func_08AE87F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // Four 12-byte records at a0 + 0x1A (+6: enabled when nonzero, +8: numerator, +0xA: divisor) and four floats at a1. For each enabled record
-    // the float gets scale (f12) * numerator * 0x08CB6140 * 0x08CB6144 / divisor added, and then only its fraction (x - trunc(x)) is kept.
-    // v0 = the divisor of the last record when it is enabled, 0 otherwise; v1 = -1.
-    const float scale = ctx.fpr[12];
-    const float k1 = float_at(rt, 0x08CB6140u);
-    const float k2 = float_at(rt, 0x08CB6144u);
-    u32 record = G[4] + 0x1Au;
-    u32 slot = G[5];
-    G[3] = 0xFFFFFFFFu;
-    for (u32 i = 0u; i < 4u; ++i) {
-        const u32 enable = signed_half(rt, record + 6u);
-        G[2] = 0u;
-        if (enable != 0u) {
-            const float numerator = static_cast<float>(static_cast<s32>(signed_half(rt, record + 8u)));
-            const u32 divisor = signed_half(rt, record + 0xAu);
-            const float scaled = psp_mul(psp_mul(psp_mul(scale, numerator), k1), k2);
-            const float term = scaled / static_cast<float>(static_cast<s32>(divisor));
-            float x = float_at(rt, slot) + term;
-            x = x - static_cast<float>(trunc_w_s(x));
-            put_float(rt, slot, x);
-            G[2] = divisor;
-        }
-        record += 0xCu;
-        slot += 4u;
-    }
-    G[4] = record;
-    G[5] = slot;
-}
-
 // 0x08AEDC78 (a0 = ?, v0 = a flag word): 0x08AEDA20(a0, 0) gives an object (none: 0). Its byte +0x38 must be set and its byte +0x3A clear (else 0);
 // then the signed bytes +0x39, +0x3B, +0x3C and +0x3D build the answer: bit 0 always, bit 1 when +0x39 is set, bit 2 when +0x3B is set, bit 4 when
 // +0x3C is set and +0x39 clear, bit 5 when +0x3D is set.
@@ -317,36 +247,6 @@ void func_08AEDC78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // set to the exponent of two nearest the element count (2 * floor(log2(count)), 0 when count is 1), then the tail call
 // 0x08C3E9B0(begin, end). v0 = end - begin.
 void func_08AF1124(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = word(rt, G[4] + 4u); G[16] = word(rt, G[4]); G[2] = G[17] - G[16]; if (G[16] != G[17]) { G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 3); G[2] = 1u; G[6] = 0u; if (G[3] != G[2]) { do { G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[6] += 1u; } while (G[3] != G[2]); G[6] <<= 1; } G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08C3EEE0u); G[4] = G[16]; G[5] = G[17]; tail = true; } } G[16] = s0; G[17] = s1; if (tail) jump(ctx, 0x08C3E9B0u); }
-// 0x08AF5CE4 (a0 = a result, a1 = a source record, a2 = three floats): 0x08AF56D8(sp, source + 0x40, three floats + 0xC, byte
-// source[+0xC]) fills four floats at sp, copied to the result; then the three floats follow at +0x10, +0x14 and +0x18 and the byte at
-// +0x1C is cleared.
-void func_08AF5CE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 offsets = ctx.gpr[6];
-    ctx.gpr[17] = offsets;
-    ctx.gpr[6] = offsets + 0xCu;
-    ctx.gpr[16] = self;
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[7] = load8(source + 0xCu);
-    ctx.gpr[5] = source + 0x40u;
-    call_here(rt, ctx, 0x08AF56D8u);
-    const float w = float_at(rt, frame.at(0u));
-    const float x = float_at(rt, frame.at(4u));
-    const float y = float_at(rt, frame.at(8u));
-    const float z = float_at(rt, frame.at(0xCu));
-    put_float(rt, self, w);
-    put_float(rt, self + 4u, x);
-    put_float(rt, self + 8u, y);
-    put_float(rt, self + 0xCu, z);
-    put_float(rt, self + 0x10u, float_at(rt, offsets));
-    put_float(rt, self + 0x14u, float_at(rt, offsets + 4u));
-    store8(self + 0x1Cu, 0u);
-    put_float(rt, self + 0x18u, float_at(rt, offsets + 8u));
-}
-
 void func_08AFA974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     const u32 record = ctx.gpr[5];
@@ -412,12 +312,9 @@ HOT196(0x088A6628u, func_088A6628, Word);
 HOT196(0x08939178u, func_08939178, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet
-HOT196(0x08A75ED8u, func_08A75ED8, Word);
 // HOT196(0x08ACC070u, func_08ACC070, Word);  // no comparable synthetic case yet
-HOT196(0x08AE87F8u, func_08AE87F8, Word);
 HOT196(0x08AEDC78u, func_08AEDC78, Word);
 // HOT196(0x08AF1124u, func_08AF1124, Word);  // no comparable synthetic case yet
-HOT196(0x08AF5CE4u, func_08AF5CE4, Word);
 HOT196(0x08AFA974u, func_08AFA974, Word);
 // HOT196(0x08B0A13Cu, func_08B0A13C, Word);  // no comparable synthetic case yet
 // HOT196(0x08B10B38u, func_08B10B38, Word);  // no comparable synthetic case yet

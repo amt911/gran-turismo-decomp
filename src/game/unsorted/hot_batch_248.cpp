@@ -86,38 +86,6 @@ private:
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_08BDD458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CC5FC0u; put(rt, frame.at(0x10u), G[20]); G[20] = G[4] + 0x264u; put(rt, frame.at(0u), G[16]); G[16] = G[4]; put(rt, frame.at(0x14u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(8u), G[18]); put(rt, frame.at(4u), G[17]); put(rt, G[4], G[2]); if (G[20] != 0u) { G[17] = G[4] + 0x2E8u; G[2] = G[16] + 0x1E0u; if (G[20] == G[17]) goto second; G[18] = G[4] + 0x2BCu; G[19] = 3u; G[2] = word(rt, G[18]); for (;;) { G[17] -= 0x2Cu; G[19] -= 1u; G[3] = word(rt, G[2]); G[4] = G[17]; G[18] -= 0x2Cu; call_here(rt, ctx, G[3]); if (G[19] == 0u) break; G[2] = word(rt, G[18]); } } G[2] = G[16] + 0x1E0u; second: if (G[2] == 0u) goto fill; G[17] = G[20]; if (G[2] != G[20]) { G[18] = G[16] + 0x238u; G[19] = 3u; G[2] = word(rt, G[18]); for (;;) { G[17] -= 0x2Cu; G[19] -= 1u; G[3] = word(rt, G[2]); G[4] = G[17]; G[18] -= 0x2Cu; call_here(rt, ctx, G[3]); if (G[19] == 0u) break; G[2] = word(rt, G[18]); } } fill: G[2] = 0x08CC6130u; put(rt, G[16] + 0x10u, G[2]); G[4] = G[16]; for (const std::uint32_t offset : {0x1A0u, 0x174u, 0x144u, 0x118u, 0xECu, 0xC0u, 0x94u, 0x68u, 0x3Cu}) put(rt, G[16] + offset, G[2]); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } jump(ctx, 0x08925F98u); } }
-// 0x08C5693C (a0 = the object, a1 = a destination, a2 = a limit): calls func_08C55FDC(frame byte, object, 1); when its byte is set, the
-// object's source (begin..end bytes, or the virtual at +0x1C when empty) gives a count, and the virtual at +0x20 copies min(limit, count)
-// into the destination; a count of -1 sets bit 1 of the block's flags via func_08C54CFC. Returns the object's word at +4.
-void func_08C5693C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], destination = ctx.gpr[5], limit = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = destination;
-    put(rt, frame.at(0x10u), limit);
-    put(rt, object + 4u, 0u);
-    call_set(rt, ctx, 0x08C55FDCu, {frame.at(0u), object, 1u});
-    if (load8(frame.at(0u)) != 0u) {
-        const u32 base = object + word(rt, word(rt, object) - 0xCu);
-        const u32 source = word(rt, base + 0x78u);
-        const u32 count = word(rt, source + 0xCu) - word(rt, source + 0x8u);
-        u32 n = count;
-        if (count == 0u) n = call_indirect(rt, ctx, word(rt, word(rt, source) + 0x1Cu), {source});
-        if (static_cast<s32>(n) > 0) {
-            const u32 now = object + word(rt, word(rt, object) - 0xCu);
-            const u32 obj = word(rt, now + 0x78u);
-            const u32 minimum = static_cast<s32>(limit) < static_cast<s32>(n) ? limit : n;
-            const u32 copied = call_indirect(rt, ctx, word(rt, word(rt, obj) + 0x20u), {obj, destination, minimum});
-            put(rt, object + 4u, copied);
-        } else if (static_cast<s32>(n) == -1) {
-            const u32 block = object + word(rt, word(rt, object) - 0xCu);
-            call_set(rt, ctx, 0x08C54CFCu, {block, word(rt, block + 0x14u) | 2u});
-        }
-    }
-    ctx.gpr[2] = word(rt, object + 4u);
-}
-
 // 0x08842804 (a0 = an output block, a2 = a count, a3 = an array of object pointers): func_088418B4 fills a frame word, which is
 // checked and turned into an entry through func_0884177C; two queries (func_08AB9C, func_08AB74) bound a table index, and when the count
 // is positive the first array object's virtual +0x3C result replaces that index. The table's halfword there is byte-swapped to a signed
@@ -202,7 +170,6 @@ void func_08A781D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT248(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_248::name, gt::ReturnKind::kind)
 // HOT248(0x08BDD458u, func_08BDD458, Word);  // no comparable synthetic case yet
-HOT248(0x08C5693Cu, func_08C5693C, Word);
 HOT248(0x08A781D4u, func_08A781D4, Word);
 // HOT248(0x08842804u, func_08842804, Word);  // no comparable synthetic case yet
 // HOT248(0x0881F0D8u, func_0881F0D8, Word);  // no comparable synthetic case yet

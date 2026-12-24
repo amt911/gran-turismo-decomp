@@ -138,45 +138,6 @@ u32 record_flag(Runtime &rt, AllegrexContext &ctx, u32 record) {
 // (float)result. A 1920 x >= 1080 display gives offsets 0, size f20 and f2 * 1088 / 1080; any other fits the pair (sp+8, sp+0xC) by the smaller of
 // pair.y / f2 and pair.x / f20 as scale and centres it (offsets (pair - size) * 0.5).
 
-// 0x0885D110 (a0 = pointer to a list holder): walks the 0x188-byte records of the list (base word +0, count +4); records with a nonzero
-// byte +0x16 and an id (+0x1C) other than -1 call 0x0885EC80(holder+4, id, 0x0885D54C(rec)) and then, for k = 0 and 1, when
-// 0x0885D56C(rec, k) answers nonzero, 0x0885ED58(holder+4, id, k, answer). v0 = the count when it is <= 0, else 0.
-void func_0885D110(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = ctx.gpr[4];
-    u32 list = word(rt, holder);
-    const s32 first_count = static_cast<s32>(word(rt, list + 4u));
-    ctx.gpr[2] = static_cast<u32>(first_count);
-    if (first_count <= 0) return;
-    s32 index = 0;
-    u32 offset = 0u;
-    for (;;) {
-        const u32 record = word(rt, list) + offset;
-        u32 count_reg;
-        if (byte_at(rt, record + 0x16u) == 0u || word(rt, record + 0x1Cu) == 0xFFFFFFFFu) {
-            count_reg = word(rt, list + 4u);
-        } else {
-            const u32 id = word(rt, record + 0x1Cu);
-            const u32 target = word(rt, holder + 4u);
-            const u32 value = call(rt, ctx, 0x0885D54Cu, {record});
-            call(rt, ctx, 0x0885EC80u, {target, id, value});
-            for (u32 k = 0u; k != 2u;) {
-                const u32 answer = call(rt, ctx, 0x0885D56Cu, {record, k});
-                const u32 current = k++;
-                if (answer != 0u) call(rt, ctx, 0x0885ED58u, {word(rt, holder + 4u), id, current, answer});
-            }
-            ctx.gpr[5] = 2u;  // a1 = s3 (the delay slot of the loop test), which the next record's first call still sees
-            list = word(rt, holder);
-            count_reg = word(rt, list + 4u);
-        }
-        ++index;
-        ctx.gpr[2] = index < static_cast<s32>(count_reg) ? 1u : 0u;
-        if (ctx.gpr[2] == 0u) break;
-        offset += 0x188u;
-    }
-}
-
 // Copies `chunks` blocks of 16 bytes (four words loaded, then four stored) and then, when `tail` is set, the last 12 bytes (+8, +0, +4).
 void copy_blocks(Runtime &rt, u32 source, u32 destination, u32 chunks, bool tail) {
     for (u32 i = 0; i < chunks; ++i) {
@@ -280,4 +241,3 @@ void free_table(Runtime &rt, AllegrexContext &ctx, u32 owner, u32 table_offset, 
 } // namespace gt::game
 
 #define NEW117(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_117_f1::name, gt::ReturnKind::kind)
-NEW117(0x0885D110u, func_0885D110, Word);

@@ -566,7 +566,6 @@ void func_08B09264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x24u, 0u);
     for (const u32 offset : {0u, 4u, 8u, 0xCu, 0x10u, 0x14u, 0x18u, 0x1Cu, 0x20u}) put(rt, self + offset, 0u);
 }
-void func_08B09538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = high_half(0x08D47348u); const std::uint32_t handler = word(rt, 0x08D47348u); G[2] = high_half(0x08D47344u); if (handler == 0u) return; G[3] = word(rt, 0x08D47344u); put(rt, G[4] + 0x1Cu, G[3]); G[25] = word(rt, 0x08D47348u); jump(ctx, G[25]); }
 // 0x08B0C208: set the flag byte at +0x14, clear +0x15/+0x16, and clear the words at +0x04/+0x08/+0x0C/+0x10/+0x18/+0x1C.
 void func_08B0C208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -692,7 +691,6 @@ HOT175(0x08AD8308u, func_08AD8308, Word);
 HOT175(0x08AE3C58u, func_08AE3C58, Word);
 HOT175(0x08AFABF4u, func_08AFABF4, Word);
 HOT175(0x08B09264u, func_08B09264, Word);
-HOT175(0x08B09538u, func_08B09538, Word);
 HOT175(0x08B0C208u, func_08B0C208, Word);
 HOT175(0x08B21458u, func_08B21458, Word);
 HOT175(0x08B27874u, func_08B27874, Word);

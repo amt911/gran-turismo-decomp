@@ -460,29 +460,6 @@ void func_08BFEAD4(Runtime &rt, AllegrexContext &ctx) { tree_find_or_insert(rt, 
 void func_08C1D458(Runtime &rt, AllegrexContext &ctx) { tree_find_or_insert(rt, ctx, 0x08C1D2DCu); }
 void func_08C35350(Runtime &rt, AllegrexContext &ctx) { tree_find_or_insert(rt, ctx, 0x08C35280u); }
 
-// 0x0884D6A0 (a0 = ?, a2 = count, a3 = pointer to two object pointers): returns at once when a2 < 2 (signed, a2 as the slti
-// leaves it); otherwise two virtual calls on the object pairs, then func_09322C on them.
-void func_0884D6A0(Runtime &rt, AllegrexContext &ctx) {
-    const bool skip = signed_of(ctx.gpr[6]) < 2;
-    ctx.gpr[6] = skip ? 1u : 0u;
-    if (skip) return;
-    const u32 a3in = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0u);
-    (void)call_set(rt, ctx, 0x0884D660u, {sp});
-    const u32 s0 = word(rt, sp);
-    if (s0 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D198u});
-    const u32 s3 = call_set(rt, ctx, 0x0884D3D8u, {s0});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {sp});
-    const u32 s0b = word(rt, a3in);
-    if (s0b == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-    const u32 s1 = call_virtual(rt, ctx, s0b, 0x3Cu, {s0b}).v0;
-    const u32 s0c = word(rt, a3in + 4u);
-    if (s0c == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-    const u32 s2v = call_virtual(rt, ctx, s0c, 0x3Cu, {s0c}).v0;
-    ctx.gpr[2] = call_set(rt, ctx, 0x0889722Cu, {s3, s1, s2v});
-}
-
 // 0x089CC59C (a0 = self): stores the vtable at +0 and releases the three members of the list head at +0xC, +0x10, +0x14.
 void func_089CC59C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -517,5 +494,4 @@ NEW1590(0x08BFE9FCu, func_08BFE9FC, Word);
 NEW1590(0x08BFEAD4u, func_08BFEAD4, Word);
 NEW1590(0x08C1D458u, func_08C1D458, Word);
 NEW1590(0x08C35350u, func_08C35350, Word);
-NEW1590(0x0884D6A0u, func_0884D6A0, Word);
 NEW1590(0x089CC59Cu, func_089CC59C, Word);

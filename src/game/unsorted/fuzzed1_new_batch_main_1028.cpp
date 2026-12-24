@@ -153,76 +153,6 @@ void release_or_destroy(Runtime &rt, AllegrexContext &ctx, u32 block) {
     else destroy_control(rt, ctx, block);
 }
 
-void func_08961928(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 source = ctx.gpr[4];   // s0
-    const u32 argument = ctx.gpr[5]; // s4
-    const u32 second = ctx.gpr[6];   // s6
-    const u32 third = ctx.gpr[7];    // s7
-    const u32 holder = ctx.gpr[8];   // fp
-    const u32 fourth = ctx.gpr[9];   // s5
-    const u32 pair = ctx.gpr[10];    // t2
-    const u32 body = word(rt, pair + 4u); // s3
-    const u32 block = word(rt, pair);     // s1
-    if (body != 0u) put(rt, body + 4u, word(rt, body + 4u) + 1u);
-
-    const u32 self = call(rt, ctx, 0x08B62344u, {0x6Cu}); // s2
-    call(rt, ctx, 0x08AC0640u, {self});
-
-    put(rt, self + 0x30u, 0x08BE27C4u);
-    put(rt, self, 0x08CC68D0u);
-    put(rt, self + 0x38u, block);
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    put(rt, self + 0x28u, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x3Cu, body);
-    if (body != 0u) put(rt, body + 4u, word(rt, body + 4u) + 1u);
-
-    // The four source words; the two counted pointers have their counts raised.
-    const u32 destination = self + 0x40u;
-    put(rt, destination, word(rt, source));
-    const u32 second_source = word(rt, source + 4u);
-    put(rt, destination + 4u, second_source);
-    if (second_source != 0u) put(rt, second_source + 4u, word(rt, second_source + 4u) + 1u);
-    put(rt, destination + 8u, word(rt, source + 8u));
-    const u32 fourth_source = word(rt, source + 0x0Cu);
-    put(rt, destination + 0x0Cu, fourth_source);
-    if (fourth_source != 0u) put(rt, fourth_source + 4u, word(rt, fourth_source + 4u) + 1u);
-
-    call(rt, ctx, 0x08B93CD8u, {self + 0x50u, argument, frame.at(0u)});
-    put(rt, self + 0x54u, second);
-    put(rt, self + 0x58u, third);
-    put(rt, self + 0x5Cu, fourth);
-    put(rt, self + 0x64u, 0u);
-    put(rt, self + 0x68u, 0u);
-
-    // The holder's block: three references, then the 0x14-byte counted holder around the new object and a fourth.
-    const u32 control = word(rt, holder);
-    control_ref_up(rt, ctx, control);
-    put(rt, frame.at(4u), self);
-    control_ref_up(rt, ctx, control);
-    control_ref_up(rt, ctx, control);
-    const u32 wrapper = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, wrapper + 4u, 1u);
-    put(rt, wrapper + 8u, 1u);
-    put(rt, wrapper, 0x08CC6910u);
-    put(rt, wrapper + 0x0Cu, self);
-    put(rt, wrapper + 0x10u, control);
-    control_ref_up(rt, ctx, control);
-    put(rt, frame.at(8u), wrapper);
-
-    release_or_destroy(rt, ctx, control);
-    if (word(rt, frame.at(8u)) == 0u) vcall(rt, ctx, self, 4u, {self});
-    release_or_destroy(rt, ctx, control);
-    call(rt, ctx, 0x08BE0828u, {frame.at(8u), self + 0x20u, self});
-    call(rt, ctx, 0x08BE27C4u, {word(rt, frame.at(4u))});
-    release_counted(rt, ctx, word(rt, frame.at(8u)));
-    release_or_destroy(rt, ctx, control);
-    release_body(rt, ctx, body);
-}
-
 // ---- 0x08A9D2D8 ----
 // (a0 = object, a1 = the name string object, a2 = a pointer to another string object): splits the name along its last '/'
 // (0x08BFD224) and '.', keeps the directory in the frame string at +0x34 and the extension in +0x3C, and resolves the name
@@ -254,4 +184,3 @@ float float_call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
 
 #define NEW1028(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1028_f1::name, gt::ReturnKind::kind)
 
-NEW1028(0x08961928u, func_08961928, Void);

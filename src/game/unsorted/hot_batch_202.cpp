@@ -441,63 +441,6 @@ void func_08BECEAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B64E74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     convert_bytes(rt, ctx, 0x10u);
 }
-// As 08B16824 with the field test 0x8 (vtable +0xB8, else +0xBC). Calls the method at vtable +0xA0 of a0, then 0x08B17A98 on
-// its result; the result is stored at record a1 +0xA8. Tail calls 0x08B17AA8.
-void func_08B16B1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, word(rt, word(rt, self) + 0xA0u));
-        const u32 first = ctx.gpr[2];
-        ctx.gpr[4] = first;
-        call_here(rt, ctx, 0x08B17A98u);
-        const u32 second = ctx.gpr[2];
-        const u32 kind = word(rt, record + 0x7Cu);
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = second;
-        ctx.gpr[4] = self;
-        if (kind == 0x8u) {
-            call_here(rt, ctx, word(rt, word(rt, self) + 0xB8u));
-        } else {
-            call_here(rt, ctx, word(rt, word(rt, self) + 0xBCu));
-        }
-        put(rt, record + 0xA8u, ctx.gpr[2]);
-        ctx.gpr[4] = first;
-    }
-    jump(ctx, 0x08B17AA8u);
-}
-
-// With a2 == 1: 0x08A82F70 fills the scratch slot (frame +0) with a handle; the object the cell in a3 points to gets its method
-// at vtable +0x40 called, then 0x08A82C24(handle, result, vtable). The scratch is released (0x08A5B9EC). Otherwise v0 = 1.
-void func_08A82FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 scratch = frame.at(0u);
-        const u32 cell = ctx.gpr[7];
-        ctx.gpr[2] = 1u;
-        ctx.gpr[4] = scratch;
-        if (ctx.gpr[6] == 1u) {
-            call_here(rt, ctx, 0x08A82F70u);
-            const u32 handle = word(rt, scratch);
-            ctx.gpr[4] = 0x08CB16C0u;
-            if (handle == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-            const u32 inner = word(rt, cell);
-            ctx.gpr[4] = 0x08CB168Cu;
-            if (inner == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-            const u32 vtable = word(rt, inner);
-            ctx.gpr[4] = inner;
-            call_here(rt, ctx, word(rt, vtable + 0x40u));
-            ctx.gpr[6] = ctx.gpr[2];
-            ctx.gpr[4] = handle;
-            ctx.gpr[7] = vtable;
-            call_here(rt, ctx, 0x08A82C24u);
-            ctx.gpr[4] = scratch;
-            call_here(rt, ctx, 0x08A5B9ECu);
-        }
-    }
-}
-
 void func_08B861C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     resize_word_vector(rt, ctx, 0x14u);
 }
@@ -1014,68 +957,6 @@ void func_08B8A72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 void func_08BD3088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; { GuestFrame frame(ctx, 0x20u); G[21] = G[6]; G[20] = G[4]; G[16] = G[5]; G[17] = word(rt, G[7] + 4u); G[18] = load8(G[7] + 8u); G[19] = word(rt, G[7]); if (G[5] != G[6]) { G[7] = load16(G[16]); for (;;) { G[4] = word(rt, G[17]); G[16] += 2u; G[5] = G[19]; G[6] = G[18]; G[8] = G[17]; call_here(rt, ctx, 0x08AFA208u); if (G[21] == G[16]) break; G[7] = load16(G[16]); } } store8(G[20] + 8u, G[18]); G[2] = G[20]; put(rt, G[20], G[19]); put(rt, G[20] + 4u, G[17]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; }
-// Heap build over the 8-byte records from a0 to a1 (length = a1 - a0). From 16 bytes up: count = length / 8, and for index
-// (count - 2) / 2 down to 0 it calls 08BDB668(a0, index, count) with the record at a0 + 8 * index loaded into t0:t1.
-// Under 16 bytes it does nothing and returns v0 = 1.
-void func_08BDB740(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 start = ctx.gpr[4];
-    const s32 length = static_cast<s32>(ctx.gpr[5] - start);
-    ctx.gpr[5] = static_cast<u32>(length);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        if (length < 0x10) {
-            ctx.gpr[2] = 1u;
-        } else {
-            const u32 count = static_cast<u32>(length >> 3);
-            const s32 top = (static_cast<s32>(count) - 2) / 2;
-            u32 record = start + static_cast<u32>(top) * 8u;
-            for (s32 index = top;; --index) {
-                ctx.gpr[8] = word(rt, record);
-                ctx.gpr[9] = word(rt, record + 4u);
-                ctx.gpr[4] = start;
-                ctx.gpr[5] = static_cast<u32>(index);
-                ctx.gpr[6] = count;
-                call_here(rt, ctx, 0x08BDB668u);
-                record -= 8u;
-                if (index == 0) break;
-            }
-        }
-    }
-}
-// Heap-sort step over the 8-byte records from a0 to a1 (length = a1 - a0). From 16 bytes up: the first record is copied over
-// the record at the top of the range (which moves down 8 bytes per step), the pair it overwrote goes to t0:t1, and
-// 08BDB668(a0, 0, left / 8) runs, `left` being the bytes below that record. It repeats while 16 bytes or more are left.
-// Ends with v0 = 1.
-void func_08BDB9EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 start = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 length = end - start;
-    ctx.gpr[6] = length;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        if (static_cast<s32>(length) < 0x10) {
-            ctx.gpr[2] = 1u;
-        } else {
-            u32 record = end;
-            s32 left = static_cast<s32>(length);
-            do {
-                record -= 8u;
-                left -= 8;
-                const u32 first = word(rt, start);
-                const u32 second = word(rt, start + 4u);
-                ctx.gpr[8] = word(rt, record);
-                ctx.gpr[9] = word(rt, record + 4u);
-                put(rt, record, first);
-                put(rt, record + 4u, second);
-                ctx.gpr[6] = static_cast<u32>(left >> 3);
-                ctx.gpr[4] = start;
-                ctx.gpr[5] = 0u;
-                call_here(rt, ctx, 0x08BDB668u);
-            } while (left >= 0x10);
-            ctx.gpr[2] = 1u;
-        }
-    }
-}
 // Copies the two-pointer record at a1 into the object at a0: the value at +0xC goes to the first pointer's slot (a0 + the offset
 // word at that pointer's -0xC), the value at +8 to the second pointer's slot (the same way), and the first pointer is stored at
 // a0. Then 08C771D4(a0 + 4) and 08C54A7C(a0 + offset of the vtable at a0) run.
@@ -1103,8 +984,6 @@ HOT202(0x08C0F7E8u, func_08C0F7E8, Word);
 HOT202(0x08C2DCF8u, func_08C2DCF8, Word);
 HOT202(0x08BECEACu, func_08BECEAC, Word);
 HOT202(0x08B64E74u, func_08B64E74, Word);
-HOT202(0x08B16B1Cu, func_08B16B1C, Word);
-HOT202(0x08A82FB0u, func_08A82FB0, Word);
 HOT202(0x08B861C0u, func_08B861C0, Word);
 // HOT202(0x08A024C8u, func_08A024C8, Word);  // no comparable synthetic case yet
 HOT202(0x088781B4u, func_088781B4, Word);
@@ -1147,6 +1026,4 @@ HOT202(0x08B4AB04u, func_08B4AB04, Word);
 HOT202(0x08B796E8u, func_08B796E8, Word);
 HOT202(0x08B8A72Cu, func_08B8A72C, Word);
 // HOT202(0x08BD3088u, func_08BD3088, Word);  // no comparable synthetic case yet
-HOT202(0x08BDB740u, func_08BDB740, Word);
-HOT202(0x08BDB9ECu, func_08BDB9EC, Word);
 // HOT202(0x08C799C4u, func_08C799C4, Word);  // no comparable synthetic case yet

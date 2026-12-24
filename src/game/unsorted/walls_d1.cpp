@@ -404,78 +404,6 @@ void func_08A1E0BC(Runtime &rt, AllegrexContext &ctx) {
     (void)call_full(rt, ctx, 0x08A5B9ECu, {result});
 }
 
-void func_08A1E4B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    const s32 count = static_cast<s32>(ctx.gpr[7]);
-    const u32 objects = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x90u);
-    const u32 holder = frame.at(0x18u);
-    (void)call_full(rt, ctx, 0x08A98C1Cu, {holder, 2u});
-    if (count < 4) {
-        const u32 result = frame.at(4u);
-        (void)call_full(rt, ctx, 0x08A85B1Cu, {result, 0xDu});
-        if (out != result) (void)call_full(rt, ctx, 0x08A5BAD8u, {out, word(rt, result)});
-        (void)call_full(rt, ctx, 0x08A5B9ECu, {result});
-        (void)call_full(rt, ctx, 0x08A5B9ECu, {holder});
-        return;
-    }
-    (void)call_full(rt, ctx, 0x08A1D50Cu, {frame.at(0x14u), key});
-    const u32 source = word(rt, frame.at(0x14u));
-    if (source == 0u) (void)call_full(rt, ctx, kAssert, {kAssertNoSource});
-    const u32 catalog = call_full(rt, ctx, 0x08A1CB14u, {source}).v0;
-    put(rt, frame.at(0x54u), catalog);
-    (void)call_full(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-    u32 object = checked_object(rt, ctx, objects);
-    (void)call_slot(rt, ctx, object, 0xCu, {frame.at(0x1Cu), object});
-    object = checked_object(rt, ctx, objects + 4u);
-    (void)call_slot(rt, ctx, object, 0xCu, {frame.at(0x20u), object});
-    object = checked_object(rt, ctx, objects + 8u);
-    (void)call_slot(rt, ctx, object, 0xCu, {frame.at(0x24u), object});
-    object = checked_object(rt, ctx, objects + 0xCu);
-    const u32 flag = call_slot(rt, ctx, object, 0x3Cu, {object}) != 0u ? 1u : 0u;
-    const u32 name0 = word(rt, frame.at(0x1Cu));
-    object = word(rt, objects + 0x10u);
-    put(rt, frame.at(0x30u), name0);
-    const u32 name2 = word(rt, frame.at(0x24u));
-    const u32 name1 = word(rt, frame.at(0x20u));
-    put(rt, frame.at(0x38u), name2);
-    put(rt, frame.at(0x34u), name1);
-    if (object == 0u) (void)call_full(rt, ctx, kAssert, {kAssertNoObject});
-    const u32 value0 = call_slot(rt, ctx, object, 0xDCu, {object, 0u});
-    object = word(rt, objects + 0x10u);
-    put(rt, frame.at(0x3Cu), value0);
-    if (object == 0u) (void)call_full(rt, ctx, kAssert, {kAssertNoObject});
-    const u32 value1 = call_slot(rt, ctx, object, 0xD8u, {object});
-    put(rt, frame.at(0x40u), value1);
-    u32 names = 0u;
-    if (count == 6 && word(rt, objects + 0x14u) != 0u) {
-        names = collect_names(rt, ctx, objects + 0x14u, frame.at(0x10u), frame.at(0x2Cu), frame.at(3u));
-    }
-    put(rt, frame.at(0x28u), 0u);
-    const u32 text = call_full(rt, ctx, 0x08A1CECCu,
-                               {catalog, first, frame.at(0x30u), names, frame.at(0x28u), flag}).v0;
-    (void)call_full(rt, ctx, 0x08B64654u, {names});
-
-    u32 target = word(rt, word(rt, holder) + 0x14u);
-    (void)call_full(rt, ctx, 0x08A85B1Cu, {frame.at(0xCu), text});
-    if (target != frame.at(0xCu)) (void)call_full(rt, ctx, 0x08A5BAD8u, {target, word(rt, frame.at(0xCu))});
-    (void)call_full(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-
-    const u32 second = word(rt, frame.at(0x28u));
-    target = word(rt, word(rt, holder) + 0x14u) + 4u;
-    (void)call_full(rt, ctx, 0x08A85B1Cu, {frame.at(8u), second});
-    if (target != frame.at(8u)) (void)call_full(rt, ctx, 0x08A5BAD8u, {target, word(rt, frame.at(8u))});
-    (void)call_full(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-
-    if (out != holder) (void)call_full(rt, ctx, 0x08A5BAD8u, {out, word(rt, holder)});
-    release_string(rt, ctx, word(rt, frame.at(0x24u)), frame.at(2u));
-    release_string(rt, ctx, word(rt, frame.at(0x20u)), frame.at(1u));
-    release_string(rt, ctx, word(rt, frame.at(0x1Cu)), frame.at(0u));
-    (void)call_full(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
 void func_089AFA10(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 list = ctx.gpr[5];
@@ -624,6 +552,5 @@ GT_DECOMP(0x08B5A018u, gt::game::walls_d1::func_08B5A018, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6F004u, gt::game::walls_d1::func_08C6F004, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4D0E8u, gt::game::walls_d1::func_08A4D0E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1E0BCu, gt::game::walls_d1::func_08A1E0BC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A1E4B4u, gt::game::walls_d1::func_08A1E4B4, gt::ReturnKind::Word);
 GT_DECOMP(0x089AFA10u, gt::game::walls_d1::func_089AFA10, gt::ReturnKind::Word);
 GT_DECOMP(0x08A13BE0u, gt::game::walls_d1::func_08A13BE0, gt::ReturnKind::Word);

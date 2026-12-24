@@ -636,36 +636,6 @@ void func_08BB8F14(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08AF20E8u, {self});
 }
 
-void func_08BC3D94(Runtime &rt, AllegrexContext &ctx) {
-    // Allocates a holder for the five words at a2 and swaps it into *a1, destroying the old one.
-    const u32 slot = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x18u, slot, source});
-    put(rt, object, 0x08CC4970u);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 fifth = word(rt, source + 0x10u);
-    const u32 third = word(rt, source + 8u);
-    const u32 fourth = word(rt, source + 0xCu);
-    put(rt, object + 8u, second);
-    put(rt, object + 4u, first);
-    put(rt, object + 0xCu, third);
-    put(rt, object + 0x10u, fourth);
-    put(rt, object + 0x14u, fifth);
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    ctx.gpr[2] = vtable;
-    const u32 destroy = word(rt, vtable + 4u);
-    ctx.gpr[25] = destroy;
-    gt::tail_call(ctx, destroy, {old, third, fourth, fifth});
-}
-
 void func_08C214B4(Runtime &rt, AllegrexContext &ctx) {
     // When the found object says so, replaces the value of the entry with a fresh string.
     const u32 self = ctx.gpr[4];
@@ -1228,7 +1198,6 @@ SHAPE14(0x088BBBACu, func_088BBBAC, Float);
 SHAPE14(0x08AC4C24u, func_08AC4C24, DoubleWord);
 SHAPE14(0x08B595C8u, func_08B595C8, Word);
 SHAPE14(0x08BB8F14u, func_08BB8F14, Word);
-SHAPE14(0x08BC3D94u, func_08BC3D94, Word);
 SHAPE14(0x08C214B4u, func_08C214B4, Word);
 SHAPE14(0x08804578u, func_08804578, Word);
 SHAPE14(0x08880760u, func_08880760, Word);

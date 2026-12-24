@@ -260,60 +260,6 @@ void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
 
 // ---- 0x08C6500C -----------------------------------------------------------------------------------------------------
 // ---- 0x08C65F04 -----------------------------------------------------------------------------------------------------
-void func_08C65F04(Runtime &rt, AllegrexContext &ctx) {
-    GuestVarFrame frame(ctx, 0x190u);  // the blocks taken below move sp
-    const auto fp = [&](u32 offset) { return frame.at(offset); };
-    const u32 result = ctx.gpr[4];
-    const u32 iterator = ctx.gpr[5];
-    const u32 international = ctx.gpr[6] & 0xFFu;
-    const u32 ios = ctx.gpr[7];
-    const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[8])));
-    const u32 value_low = ctx.gpr[10];
-    const u32 value_high = ctx.gpr[11];
-
-    const u32 iterator_failed = byte_u(rt, iterator + 4u);
-    const u32 iterator_buffer = word(rt, iterator);
-    put(rt, fp(0x138u), result);
-    put8(rt, fp(0x1Cu), iterator_failed);
-    put(rt, fp(0x13Cu), international);
-    put(rt, fp(0x18u), iterator_buffer);
-    put(rt, fp(0x140u), fill);
-    const u32 locale = fp(8u);
-    (void)call_full(rt, ctx, 0x08B5C450u, {locale, ios + 0x6Cu});
-    const u32 ctype = call_full(rt, ctx, kUseCtype, {locale}).v0;
-
-    ctx.gpr[29] -= 0x150u;  // the printed value
-    const u32 printed = ctx.gpr[29];
-    const u32 c_locale = call_full(rt, ctx, 0x08B5C230u).v0;
-    put(rt, fp(4u), c_locale);
-    const u32 length =
-        call_full(rt, ctx, 0x08C6F354u,
-                  {printed, 0u, 0x08CB5810u, ctx.gpr[7], value_low, value_high, fp(4u), 0u})
-            .v0;
-    put(rt, fp(0x134u), length);
-    put(rt, fp(0x130u), printed + length);
-
-    ctx.gpr[29] -= 0x150u;  // the widened characters
-    const u32 wide = ctx.gpr[29];
-    widen(rt, ctx, ctype, printed, word(rt, fp(0x130u)) - printed, wide, fp(0x20u), fp(0x120u));
-
-    const u32 digits_string = fp(0xCu);
-    (void)call_full(rt, ctx, 0x08C749D0u, {digits_string, wide, word(rt, fp(0x134u)), fp(1u)});
-    const u32 put_money = word(rt, fp(0x13Cu)) != 0u ? 0x08C6500Cu : 0x08C65724u;
-    const GuestResult written = call_full(
-        rt, ctx, put_money, {word(rt, fp(0x138u)), fp(0x18u), ios, word(rt, fp(0x140u)), digits_string});
-    put(rt, fp(0x124u), written.v1);
-    const u32 data = word(rt, digits_string);
-    const u32 failed = byte_u(rt, fp(0x124u));
-    put(rt, fp(0x10u), written.v0);
-    put(rt, fp(0x120u), written.v0);
-    put8(rt, fp(0x14u), failed);
-    release_string(rt, ctx, data, fp(0u));
-    (void)call_full(rt, ctx, 0x08B5D34Cu, {locale});
-    ctx.gpr[2] = word(rt, fp(0x10u));
-    ctx.gpr[3] = word(rt, fp(0x14u));
-}
-
 // ---- 0x08C773A4 -----------------------------------------------------------------------------------------------------
 constexpr u32 kFileWrite = 0x08B617A8u;
 
@@ -323,4 +269,3 @@ constexpr u32 kFileWrite = 0x08B617A8u;
 
 GT_DECOMP(0x08C6304Cu, gt::game::walls_e1::func_08C6304C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C661C4u, gt::game::walls_e1::func_08C661C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C65F04u, gt::game::walls_e1::func_08C65F04, gt::ReturnKind::DoubleWord);

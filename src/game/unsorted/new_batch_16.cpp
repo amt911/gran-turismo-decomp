@@ -242,35 +242,6 @@ void func_08B643A8(Runtime &rt, AllegrexContext &ctx) {
 // (0x08B33A24), a positive word +0x10 adds this[0x254] to word +4, and 0x08B11F8C(this, this + 0xAC,
 // word + 4 + word + 8) answers: word +0x10 becomes -1 and word 0 the answer.
 
-// 0x0889844C (a0 = object): stores vtable 0x08CC20A8, releases the helpers at +0x38 and +0x30 through slot 4 of their
-// tables (their word +4) and clears the slots, 0x088F897C(object) runs and 0x08B64654(object) finishes.
-void func_0889844C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CC20A8u);
-    ctx.gpr[2] = 0x08CC20A8u;
-    const u32 first = word(rt, self + 0x38u);
-    if (first != 0u) {
-        const u32 table = word(rt, first);
-        ctx.gpr[2] = table;
-        ctx.gpr[3] = word(rt, table + 4u);
-        call_keep(rt, ctx, word(rt, table + 4u), {first});
-    }
-    put(rt, self + 0x38u, 0u);
-    const u32 second = word(rt, self + 0x30u);
-    if (second != 0u) {
-        const u32 table = word(rt, second);
-        ctx.gpr[2] = table;
-        ctx.gpr[3] = word(rt, table + 4u);
-        call_keep(rt, ctx, word(rt, table + 4u), {second});
-    }
-    put(rt, self + 0x30u, 0u);
-    call_set(rt, ctx, 0x088F897Cu, {self});
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x08B38C78 (a0 = the record, a1 = a halfword, a2 / a3 = two shared records): vtables 0x08CDA928, 0x08CDA8E8 and
 // 0x08CDA8F8, the halfword at +8, zeros at +4 and +0x10, the shared records at +0x18 / +0x20 with one more reference
 // on each (their word +4) and the vtable 0x08CDA908 at +0x14 / +0x1C.
@@ -435,29 +406,6 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B89BB0: the same as 0x08B85948 with the report message 0x08C98D34.
 
 // ---- end of batch 16 bodies ----
-// 0x088A117C (a0 = this): under the lock at this + 4, the record at *(this + 0x3C) plus i * 0x7C runs
-// 0x088A1004 for every i below *(this + 0x38); v0 = the unlock's answer.
-void func_088A117C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lock = self + 4u;
-    ctx.gpr[19] = lock;
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    if (static_cast<s32>(word(rt, self + 0x38u)) > 0) {
-        u32 index = 0u;
-        u32 offset = 0u;
-        do {
-            const u32 record = word(rt, self + 0x3Cu) + offset;
-            ++index;
-            call_set(rt, ctx, 0x088A1004u, {record});
-            offset += 0x7Cu;
-        } while (static_cast<s32>(index) < static_cast<s32>(word(rt, self + 0x38u)));
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 } // namespace
 } // namespace new_batch_16
 } // namespace gt::game
@@ -465,10 +413,8 @@ void func_088A117C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16::name, gt::ReturnKind::kind)
 NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
-NEW16(0x0889844Cu, func_0889844C, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
-NEW16(0x088A117Cu, func_088A117C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

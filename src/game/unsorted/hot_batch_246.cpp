@@ -220,55 +220,6 @@ void func_08ADA86C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08ADB03Cu, {target});
     ctx.gpr[2] = static_cast<u32>(count);
 }
-// Clears the entry array at +4 (a0+0x10 entries): every non-null node and its +0xC chain get the tag 0x08CDA8F8 at +0, their +4
-// owner released by one (its vtable slot 4 runs when the count hits zero) and the node freed by 08B64654. The array itself then
-// goes through 08B61FC0 and both the count and the pointer are cleared.
-void func_08B3846C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{19, 0xCu}, {31, 0x18u}, {21, 0x14u}, {20, 0x10u}, {18, 8u}, {17, 4u}, {16, 0u}});
-    const u32 self = G[4];
-    const u32 tag = 0x08CDA8F8u;
-    const s32 count = static_cast<s32>(word(rt, self + 0x10u));
-    u32 entries = word(rt, self + 4u);
-    G[19] = self;
-    G[21] = tag;
-    G[4] = entries;
-    if (count > 0) {
-        for (s32 index = 0; index < count; index += 1) {
-            const u32 head = word(rt, entries + static_cast<u32>(index) * 4u);
-            if (head == 0u) continue;
-            G[18] = tag;
-            u32 node = head;
-            while (node != 0u) {
-                const u32 owner = word(rt, node + 4u);
-                const u32 next = word(rt, node + 0xCu);
-                put(rt, node, tag);
-                if (owner != 0u) {
-                    const u32 uses = word(rt, owner + 4u) - 1u;
-                    put(rt, owner + 4u, uses);
-                    if (uses == 0u) {
-                        G[4] = owner;
-                        call_here(rt, ctx, word(rt, word(rt, owner) + 4u));
-                    }
-                }
-                G[4] = node;
-                call_here(rt, ctx, 0x08B64654u);
-                node = next;
-            }
-            entries = word(rt, self + 4u);
-        }
-        G[2] = static_cast<u32>(count) << 2;
-        G[3] = static_cast<u32>(count);
-    }
-    G[4] = entries;
-    if (entries != 0u) {
-        call_here(rt, ctx, 0x08B61FC0u);
-    } else {
-        G[3] = static_cast<u32>(count);
-    }
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 4u, 0u);
-}
 // Looks up the entry of the table at +0x454 whose flag byte is set and whose id (+0x200) matches the sign-extended a1. A hit
 // with a non-null slot and object runs the object's vtable slot 0x90 and, when it agrees, 08B43554 with the object's halfword
 // cleared. 08B3457C closes it; the result is 1 for a hit, else 0.
@@ -331,7 +282,6 @@ HOT246(0x08A3650Cu, func_08A3650C, Word);
 // HOT246(0x08A5FFE8u, func_08A5FFE8, Word);  // no comparable synthetic case yet
 HOT246(0x08A9B1C4u, func_08A9B1C4, Word);
 HOT246(0x08ADA86Cu, func_08ADA86C, Word);
-HOT246(0x08B3846Cu, func_08B3846C, Word);
 HOT246(0x08B435E0u, func_08B435E0, Word);
 // HOT246(0x08BEC948u, func_08BEC948, Word);  // no comparable synthetic case yet
 // HOT246(0x08BFAD84u, func_08BFAD84, Word);  // no comparable synthetic case yet

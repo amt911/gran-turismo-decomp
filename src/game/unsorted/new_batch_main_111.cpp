@@ -328,27 +328,6 @@ void destroy_elements(Runtime &rt, AllegrexContext &ctx, u32 last, u32 first, u3
 // each (the loop stops when the element is the array start), its storage (array - 4) is freed (0x08B61FC0), the +0x118 block too
 // when set, and both words are cleared. The vtable word 0x08CD63D8 is stored last and stays in v0.
 
-void func_089DBCE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = self;  // s3
-    put(rt, self, 0x08CBC738u);
-    put(rt, self + 0x38u, 0x08CBC970u);
-    call_keep(rt, ctx, 0x08A5B9ECu, {self + 0x13Cu});
-    call_keep(rt, ctx, 0x08A5B9ECu, {self + 0x138u});
-    ctx.gpr[17] = self + 0x11Cu;  // s1
-    release_string(rt, ctx, 16u, word(rt, self + 0x134u), frame.at(3u));
-    ctx.gpr[18] = frame.at(2u);   // s2
-    destroy_elements(rt, ctx, self + 0x128u, self + 0x11Cu, frame.at(2u), 0x08C06684u);
-    ctx.gpr[18] = self + 0x104u;
-    ctx.gpr[17] = frame.at(1u);
-    destroy_elements(rt, ctx, self + 0x110u, self + 0x104u, frame.at(1u), 0x08BF0BF0u);
-    ctx.gpr[17] = self + 0xECu;
-    destroy_elements(rt, ctx, self + 0xF8u, self + 0xECu, frame.at(0u), 0x08BF0BF0u);
-    call_keep(rt, ctx, 0x0896BC0Cu, {self});
-}
-
 // 0x08AD17C4 (a0 = this, a1 = four floats): the four floats fill the four rows of a local 4x4 matrix; each row goes to 0x08B4A6A0
 // with f12 = its component * -2 (f20 holds -2 and is restored at the end); the diagonal terms get 1 added, the three top-right terms
 // and the bottom row's first three are zeroed, and the result (also copied to this + 0x40) goes to 0x08B4E994(this, this + 0x40,
@@ -430,7 +409,6 @@ NEW111(0x089A4AE4u, func_089A4AE4, Word);
 NEW111(0x089B8580u, func_089B8580, Word);
 NEW111(0x089B9B48u, func_089B9B48, Word);
 NEW111(0x089D0A5Cu, func_089D0A5C, Word);
-NEW111(0x089DBCE8u, func_089DBCE8, Word);
 NEW111(0x089F88A0u, func_089F88A0, Word);
 NEW111(0x089FFE38u, func_089FFE38, Word);
 NEW111(0x08AD17C4u, func_08AD17C4, Word);

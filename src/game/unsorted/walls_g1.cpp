@@ -96,100 +96,6 @@ void store_any(Runtime &rt, u32 address, u32 value) {
     for (u32 i = 0u; i < 4u; ++i) rt.memory().store8(address + i, static_cast<std::uint8_t>(value >> (8u * i)));
 }
 
-void func_08A1D07C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 kind = ctx.gpr[5];
-    const u32 record = ctx.gpr[6];
-    const u32 settings = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 inner = self + 0x8u;
-    GuestFrame frame(ctx, 0xE0u);
-
-    put(rt, frame.at(0x90u), word(rt, record));
-    const u32 second_name = word(rt, record + 4u);
-    put(rt, frame.at(0xA0u), kind);
-    put(rt, frame.at(0x94u), second_name);
-    const u32 third_name = word(rt, record + 8u);
-    for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(rt, frame.at(offset), 0u);
-    put(rt, frame.at(0x9Cu), word(rt, record + 0x18u));
-    const u32 extra = word(rt, record + 0x20u);
-    put(rt, frame.at(0x98u), word(rt, record + 0x14u));
-    const u32 path = word(rt, record + 0x10u);
-    const u32 title = word(rt, record + 0xCu);
-    const u32 count = word(rt, record + 0x1Cu);
-
-    (void)call_full(rt, ctx, 0x08A1CDBCu, {inner});
-
-    put(rt, inner + 0x30u, word(rt, frame.at(0xA0u)));
-    put(rt, inner + 0x38u, 0u);
-    (void)call_full(rt, ctx, kCopyText, {self + 0x44u, word(rt, frame.at(0x90u)), 0xDu});
-    (void)call_full(rt, ctx, kCopyText, {self + 0x54u, word(rt, frame.at(0x94u)), 0x14u});
-    put(rt, inner + 0x60u, t0);
-    (void)call_full(rt, ctx, kCopyText, {self + 0x6Cu, third_name, 0xDu});
-    put(rt, inner + 0x74u, count);
-    put(rt, inner + 0x7Cu, extra);
-    put(rt, inner + 0x78u, extra);
-    (void)call_full(rt, ctx, kCopyText, {self + 0x88u, title, 0x80u});
-    (void)call_full(rt, ctx, kCopyText, {self + 0x108u, path, 0x80u});
-    (void)call_full(rt, ctx, kCopyText, {self + 0x188u, word(rt, frame.at(0x98u)), 0x400u});
-
-    rt.memory().store8(inner + 0x580u, static_cast<std::uint8_t>(word(rt, frame.at(0x9Cu))));
-    rt.memory().store8(inner + 0x581u, 6u);
-    put(rt, inner + 0x584u, word(rt, settings));
-    u32 defaults[4];
-    for (u32 i = 0u; i < 4u; ++i) defaults[i] = word(rt, kDefaultBytes + 4u * i);
-    put(rt, inner + 0x588u, word(rt, settings + 4u));
-    put(rt, inner + 0x58Cu, word(rt, settings + 4u));
-    put(rt, inner + 0x594u, word(rt, settings + 0x10u));
-    put(rt, inner + 0x598u, word(rt, settings + 0x14u));
-    put(rt, inner + 0x59Cu, word(rt, settings + 0x14u));
-    put(rt, inner + 0x5A4u, word(rt, settings + 8u));
-    put(rt, inner + 0x5A8u, word(rt, settings + 0xCu));
-    put(rt, inner + 0x5ACu, word(rt, settings + 0xCu));
-    put(rt, inner + 0x5B4u, word(rt, settings + 0x18u));
-    put(rt, inner + 0x5B8u, word(rt, settings + 0x1Cu));
-    const u32 last = word(rt, settings + 0x1Cu);
-    put(rt, inner + 0x5C4u, frame.at(0x0u));
-    put(rt, inner + 0x5BCu, last);
-    const u32 start_value = word(rt, settings);
-    const u32 size_value = word(rt, settings + 4u);
-    put(rt, inner + 0x5ECu, 0u);
-    put(rt, frame.at(0x0u), start_value);
-    put(rt, frame.at(0x8u), size_value);
-    put(rt, frame.at(0x4u), size_value);
-    for (u32 i = 0u; i < 4u; ++i) store_any(rt, self + 0x5E4u + 4u * i, defaults[i]);
-
-    if (word(rt, frame.at(0xA0u)) != 8u) {
-        (void)call_full(rt, ctx, kStart, {self, inner});
-        while (call_v0(rt, ctx, kBusy, {self}) != 0u) {}
-        (void)call_full(rt, ctx, kStatus, {self});
-        return;
-    }
-    for (u32 offset = 0x14u; offset <= 0x24u; offset += 4u) put(rt, frame.at(offset), 0u);
-    (void)call_full(rt, ctx, 0x08B36018u, {frame.at(0x44u), 0u, 0x40u});
-    put(rt, inner + 0x30u, word(rt, frame.at(0xA0u)));
-    put(rt, inner + 0x5D0u, frame.at(0x14u));
-    put(rt, inner + 0x5D4u, frame.at(0x44u));
-    for (u32 offset = 0x28u; offset <= 0x40u; offset += 4u) put(rt, frame.at(offset), 0u);
-    (void)call_full(rt, ctx, kCopyText, {frame.at(0x44u), word(rt, frame.at(0x90u)), 0xDu});
-    (void)call_full(rt, ctx, kCopyText, {frame.at(0x54u), word(rt, frame.at(0x94u)), 0x14u});
-    put(rt, inner + 0x5D8u, frame.at(0x28u));
-    (void)call_full(rt, ctx, kStart, {self, inner});
-    while (call_v0(rt, ctx, kBusy, {self}) != 0u) {}
-    u32 result;
-    if (call_v0(rt, ctx, kStatus, {self}) == 3u) {
-        ctx.gpr[3] = 3u;
-        result = word(rt, frame.at(0x38u));
-    } else {
-        const u32 done = word(rt, frame.at(0x6Cu));
-        const u32 skipped = word(rt, frame.at(0x1Cu));
-        ctx.gpr[3] = done;
-        result = word(rt, frame.at(0x2Cu)) - done - skipped;
-    }
-    put(rt, self + 0x608u, result);
-    ctx.gpr[2] = word(rt, self + 0x608u);
-}
-
 }  // namespace
 }  // namespace request
 
@@ -197,4 +103,3 @@ void func_08A1D07C(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 GT_DECOMP(0x0893769Cu, gt::game::walls_g1::part::func_0893769C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A1D07Cu, gt::game::walls_g1::request::func_08A1D07C, gt::ReturnKind::Word);

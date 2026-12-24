@@ -1150,37 +1150,12 @@ void func_08896C88(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = 3u;
 }
 
-// func_088A3F70 with other constants:
-void func_088A8F70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x0895596Cu, {});
-}
-
-void func_088A8F90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955960u, {});
-}
-
 void func_088A8FB0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0xCu);
     ctx.fpr[0] = 0.0f;
     ctx.gpr[2] = object;
     ctx.gpr[4] = object;
     if (object != 0u) gt::tail_call(ctx, 0x08955978u, {});
-}
-
-void func_088A902C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955334u, {});
 }
 
 void func_088A93B0(Runtime &rt, AllegrexContext &ctx) {
@@ -1197,14 +1172,6 @@ void func_088A93D0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = object;
     ctx.gpr[4] = object;
     if (object != 0u) gt::tail_call(ctx, 0x08955984u, {});
-}
-
-void func_088A93F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.fpr[0] = 0.0f;
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08946688u, {});
 }
 
 // Element `a1` of the table at +4 (field 0x1C), or 0 without a table.
@@ -1259,23 +1226,6 @@ void func_089D6EAC(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = psp_mul(psp_mul(change, t), rest) + base;
 }
 
-// func_08A18E28 with other constants:
-void func_08A7B42C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    ctx.gpr[2] = self + 0x14u;
-    ctx.gpr[3] = self;
-    ctx.gpr[4] = destination;
-    if (self + 0x14u != destination) gt::tail_call(ctx, 0x08A5BAD8u, {destination, word(rt, self + 0x14u)});
-}
-void func_08A84990(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    ctx.gpr[2] = self + 0x18u;
-    ctx.gpr[3] = self;
-    ctx.gpr[4] = destination;
-    if (self + 0x18u != destination) gt::tail_call(ctx, 0x08A5BAD8u, {destination, word(rt, self + 0x18u)});
-}
 // Inserts selector 0x8u in front of the four arguments.
 void func_08A1E03C(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4];
@@ -1859,21 +1809,15 @@ SHAPE6(0x08876B8Cu, func_08876B8C, Word);
 SHAPE6(0x0887B740u, func_0887B740, Word);
 SHAPE6(0x0888B960u, func_0888B960, Word);
 SHAPE6(0x08896C88u, func_08896C88, Word);
-SHAPE6(0x088A8F70u, func_088A8F70, Float);
-SHAPE6(0x088A8F90u, func_088A8F90, Float);
 SHAPE6(0x088A8FB0u, func_088A8FB0, Float);
-SHAPE6(0x088A902Cu, func_088A902C, Float);
 SHAPE6(0x088A93B0u, func_088A93B0, Float);
 SHAPE6(0x088A93D0u, func_088A93D0, Float);
-SHAPE6(0x088A93F0u, func_088A93F0, Float);
 SHAPE6(0x088CE088u, func_088CE088, Word);
 SHAPE6(0x088CE0A8u, func_088CE0A8, Word);
 SHAPE6(0x088CE2A0u, func_088CE2A0, DoubleWord);
 SHAPE6(0x08979154u, func_08979154, Word);
 SHAPE6(0x089C48B4u, func_089C48B4, Word);
 SHAPE6(0x089D6EACu, func_089D6EAC, Float);
-SHAPE6(0x08A7B42Cu, func_08A7B42C, Word);
-SHAPE6(0x08A84990u, func_08A84990, Word);
 SHAPE6(0x08A1E03Cu, func_08A1E03C, Word);
 SHAPE6(0x08A1E05Cu, func_08A1E05C, Word);
 SHAPE6(0x08A1E07Cu, func_08A1E07C, Word);

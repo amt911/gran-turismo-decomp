@@ -87,46 +87,6 @@ u32 jal_step(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return result.v0;
 }
 
-// The attribute accessor at field 0x126 (byte), written out for this function so its a1 and v1 follow the asm:
-// the read path leaves a1 = the temporary text's word from the `beq` delay slot, the write path leaves v1 = the
-// subject's vtable word and a1 = whatever the jalr callee left.
-void func_088529A8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = frame.at(8u);
-        jal_step(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        if (owner == 0u) jal_step(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 container = jal_step(rt, ctx, 0x08854678u, {owner});
-        jal_step(rt, ctx, 0x08A5B9ECu, {handle});
-        const u32 object = jal_step(rt, ctx, 0x088A6608u, {container});
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) jal_step(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        ctx.gpr[3] = word(rt, subject);
-        const GuestResult result = call_indirect(rt, ctx, word(rt, word(rt, subject) + 0x3Cu), {subject}, {});
-        ctx.gpr[5] = result.a1;
-        const u32 value = result.v0;
-        rt.memory().store8(object + 0x126u, static_cast<std::uint8_t>(value));
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    jal_step(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) jal_step(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 container = jal_step(rt, ctx, 0x08854678u, {owner});
-    jal_step(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 object = jal_step(rt, ctx, 0x088A65E8u, {container});
-    const u32 value = rt.memory().load8(object + 0x126u);
-    jal_step(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-    const u32 temporary = word(rt, frame.at(0u));
-    ctx.gpr[5] = temporary;  // the beq delay slot loads a1 before the branch either way
-    if (text != frame.at(0u)) jal_step(rt, ctx, 0x08A5BAD8u, {text, temporary});
-    jal_step(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x088BC21C (a0 = object): a countdown kept at +0xA3 of the state the object points at in +0x24. While the object's
 // +0x2C is flagged odd, the count grows by one up to 180 when the squared distance between its (+0x14, +0x1C) and the
 // (+0x10, +0x14) of the object at self + 8 reaches 10000, and shrinks by one below that; the other paths borrow from
@@ -145,4 +105,3 @@ void func_088529A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW191(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_191_p13::name, gt::ReturnKind::kind)
-NEW191(0x088529A8u, func_088529A8, Word);

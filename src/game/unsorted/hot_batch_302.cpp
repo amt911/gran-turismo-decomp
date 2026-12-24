@@ -175,57 +175,6 @@ void func_088DC1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x088EE010: a countdown at object+0x518. After the decrement, while the value is below 4, func_088ECF3C and func_088ECFB0 run on it
-// modulo 4 (signed). At zero the callbacks run and the countdown is reloaded with 0x3C: func_08B344E0 on +0x1C8; the virtual +0x64
-// (argument +0x120) when +0x548 is not -1, equals +0x54C and +0x124 is set; the byte flag +0x528 (virtual +0x74, argument -1); the byte
-// flag +0x529 (function at +0x1F0 with +0x178 and +0x1F4); then func_08B3457C. An odd countdown tail-calls func_088EDEB4.
-void func_088EE010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const auto mod4 = [](u32 value) {
-        const u32 adjust = static_cast<s32>(value) < 0 ? 3u : 0u;
-        return ((value + adjust) & 3u) - adjust;
-    };
-    bool tail = false;
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x8u}, {17u, 0x4u}});
-        const u32 counter = word(rt, object + 0x518u);
-        if (counter != 0u) {
-            const u32 left = counter - 1u;
-            put(rt, object + 0x518u, left);
-            if (static_cast<s32>(left) < 4) {
-                call_set(rt, ctx, 0x088ECF3Cu, {object, mod4(left)});
-                call_set(rt, ctx, 0x088ECFB0u, {object, mod4(word(rt, object + 0x518u))});
-            }
-            result = word(rt, object + 0x518u) & 1u;
-            if (result != 0u) tail = true;
-        } else {
-            const u32 link = object + 0x1C8u;
-            const u32 pending = word(rt, object + 0x548u);
-            if (pending != 0xFFFFFFFFu && pending == word(rt, object + 0x54Cu)) {
-                const u32 argument = word(rt, object + 0x124u);
-                ctx.gpr[6] = argument;
-                if (argument != 0u) call_set(rt, ctx, word(rt, word(rt, object) + 0x64u), {object, word(rt, object + 0x120u)});
-            }
-            call_set(rt, ctx, 0x08B344E0u, {link});
-            if (load8(object + 0x528u) != 0u) {
-                call_set(rt, ctx, word(rt, word(rt, object) + 0x74u), {object, 0xFFFFFFFFu});
-                store8(object + 0x528u, 0u);
-            }
-            if (load8(object + 0x529u) != 0u) {
-                const u32 handler = word(rt, object + 0x1F0u);
-                if (handler != 0u) call_set(rt, ctx, handler, {signed_half(rt, object + 0x178u), word(rt, object + 0x1F4u)});
-                store8(object + 0x529u, 0u);
-            }
-            call_set(rt, ctx, 0x08B3457Cu, {link});
-            put(rt, object + 0x518u, 0x3Cu);
-            result = 0x3Cu;
-        }
-        ctx.gpr[2] = result;
-    }
-    if (tail) jump(ctx, 0x088EDEB4u);
-}
 // 0x08A36104: with two or more entries in the list at a3: the virtual +0xC of entry 0 writes frame+8, that of entry 1 writes frame+0xC;
 // func_08A354EC(frame+4, a1) fills frame+4 and func_08A351B4(*frame+4, frame+8, frame+0xC) takes it (null pointers go through 0x08CACF04).
 // Then func_08A5B9EC releases frame+4, and the two pieces at frame+0xC and frame+8 are released with func_08B60804 and func_08B8542C
@@ -402,7 +351,6 @@ void func_088666F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT302(0x08A8A034u, func_08A8A034, Word);  // no comparable synthetic case yet
 HOT302(0x08A98CDCu, func_08A98CDC, Word);
 HOT302(0x088DC1F0u, func_088DC1F0, Word);
-HOT302(0x088EE010u, func_088EE010, Word);
 HOT302(0x08A36104u, func_08A36104, Word);
 // HOT302(0x08C2E3D8u, func_08C2E3D8, Word);  // no comparable synthetic case yet
 HOT302(0x08C36358u, func_08C36358, Word);

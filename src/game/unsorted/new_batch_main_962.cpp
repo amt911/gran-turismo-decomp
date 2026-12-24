@@ -157,9 +157,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, u32 source, u32 const
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
 
-void func_08C0C0E4(Runtime &rt, AllegrexContext &ctx) {
-    make_paired_object(rt, ctx, ctx.gpr[8], 0x08A98220u, 0x08CCFC48u);
-}
 void func_08C27344(Runtime &rt, AllegrexContext &ctx) {
     make_paired_object(rt, ctx, ctx.gpr[7], 0x08A80214u, 0x08CD3F18u);
 }
@@ -179,6 +176,5 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
 NEW962(0x08B33790u, func_08B33790, Word);
-NEW962(0x08C0C0E4u, func_08C0C0E4, Word);
 NEW962(0x08C27344u, func_08C27344, Word);
 NEW962(0x08C27B50u, func_08C27B50, Word);

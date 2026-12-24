@@ -647,39 +647,6 @@ void func_08AA65E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // empty read gives 1 when the count at frame +0 is positive and below self+0x38. Always 0x08B3457C(self).
 void func_08AC7488(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; call_here(rt, ctx, 0x08B344E0u); G[5] = frame.at(0u); G[4] = word(rt, G[16] + 0x2Cu); put(rt, frame.at(0u), 0u); G[17] = 0u; call_here(rt, ctx, 0x08C7AB68u); G[3] = word(rt, frame.at(0u)); if (G[2] != 0u) { G[2] = 1u; store8(G[16] + 0x28u, G[2]); } else { G[17] = 1u; if (static_cast<std::int32_t>(G[3]) <= 0) G[17] = 0u; else { G[2] = word(rt, G[16] + 0x38u); G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) G[17] = 0u; } } G[4] = G[16]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
 void func_08AD3CFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { if (G[5] == 0u) return; for (const std::uint32_t off : {0u, 8u, 0xCu, 0x10u, 0x14u, 0x18u, 0x1Cu}) { const std::uint32_t old = word(rt, G[4] + off); G[2] = G[5] + old; if (old != 0u) put(rt, G[4] + off, G[2]); } }
-// Builds a stack array of 4 * the count at 0x08D4069C bytes, fills it through 0x08ADE3A8, then runs
-// 0x08AEB82C and 0x08ADFD8C(array, count, a1).
-void func_08ADFEA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    const u32 s1 = G[17];
-    const u32 s8 = G[30];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 self = G[4];
-        const u32 second = G[5];
-        G[4] = self;
-        call_here(rt, ctx, 0x08AEB808u);
-        G[30] = G[29];
-        ctx.gpr[29] -= (word(rt, 0x08D4069Cu) * 4u + 0xFu) & ~0xFu;
-        const u32 array = G[29];
-        G[4] = array;
-        G[5] = self;
-        G[6] = 0u;
-        call_here(rt, ctx, 0x08ADE3A8u);
-        const u32 count = G[2];
-        G[4] = array;
-        call_here(rt, ctx, 0x08AEB82Cu);
-        G[4] = array;
-        G[5] = count;
-        G[6] = second;
-        call_here(rt, ctx, 0x08ADFD8Cu);
-        G[29] = G[30];
-    }
-    G[16] = s0;
-    G[17] = s1;
-    G[30] = s8;
-}
-
 // Stores the 16-bit value into the 16-bit table at a0: index a1 when it is a direct slot (a1-0xD < 0x18),
 // otherwise the entry at 2*a1 when a1-2 < 0xB and the entry differs, setting the slot's bit in a0[1];
 // v0 = the slot address (the entry's old value on the last path).
@@ -962,7 +929,6 @@ HOT197(0x08AB1C0Cu, func_08AB1C0C, Word);
 // HOT197(0x08AA65E4u, func_08AA65E4, Word);  // no comparable synthetic case yet
 // HOT197(0x08AC7488u, func_08AC7488, Word);  // no comparable synthetic case yet
 HOT197(0x08AD3CFCu, func_08AD3CFC, Word);
-HOT197(0x08ADFEA0u, func_08ADFEA0, Word);
 HOT197(0x08AE6920u, func_08AE6920, Word);
 // HOT197(0x08B26D94u, func_08B26D94, Word);  // no comparable synthetic case yet
 HOT197(0x08B27E00u, func_08B27E00, Word);

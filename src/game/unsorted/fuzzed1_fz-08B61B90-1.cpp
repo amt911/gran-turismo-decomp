@@ -135,21 +135,6 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 // return the word at 0x08D47498.
 
 // ---- 0x08B61B90 ----
-// *a0 = 0; 0x08B35FD8(a1, 0x08CB5B14) (a string comparison) answers; when it is non-zero the message at 0x08CB5B1C goes
-// to the throw-shaped helper 0x08B5AFDC, whose own path loops in 0x08B61BC8 (so the found path cannot be compared).
-void func_08B61B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::unique_ptr<GuestFrame> owned(new GuestFrame(ctx, 0x10u));
-    put(rt, ctx.gpr[4], 0u);
-    const u32 found = call_set(rt, ctx, 0x08B35FD8u, {ctx.gpr[5], 0x08CB5B14u});
-    if (found != 0u) {
-        call_set(rt, ctx, 0x08B5AFDCu, {0x08CB5B1Cu});
-        ctx.gpr[4] = 0x08CB5B1Cu;
-        ctx.pc = 0x08B61BC8u;  // the jal's return address is the `jr ra` that follows: runs on with the frame live
-        ctx.gpr[31] = 0x08B61BC8u;
-        owned.release();
-    }
-}
-
 // ---- 0x0880BEF8 ----
 // Releases the holders at this + 0x208, + 0x30 and + 0x28, then 0x08B28DC4(this) finishes.
 
@@ -197,4 +182,3 @@ void func_08B61B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172_f1::name, gt::ReturnKind::kind)
-NEW172(0x08B61B90u, func_08B61B90, Word);

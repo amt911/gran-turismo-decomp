@@ -620,116 +620,6 @@ void func_08A7858C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     finish(result);
 }
 
-// func_08889244(self, list, source): with source and list->+0 (a vector of 16-byte elements) both non-empty, count n = source
-// virtual slot 8; the vector of 8-byte entries at self + 0xC (begin +0xC, end +0x10) is shrunk to n (func_08BA9498) or grown
-// with a {0, 0} pair from the frame (func_08BA996C), then func_0888879C(frame). For each index i < n, with entry =
-// begin + 8i: a = source slot 0x1C(i), b = source slot 0x18(i)'s slot 8 (-1 without b). With entry word 0 set and a
-// null or rejected (slot 0x24) a, the entry is cleared and its shared pointer (+4) released; a kept entry whose a
-// is set and b is a valid index of list->+0 asks self->+0x18's slot 8 for a new {object, shared pointer}, stored into the
-// entry (the old shared pointer released, the new one counted), and the entry object's slot 0x1C(entry, list, a) runs.
-// With source or the vector empty: func_08BA9498(self + 0xC, begin, end).
-void func_08889244(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t list = ctx.gpr[5];
-    const std::uint32_t source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const std::uint32_t entries = self + 0xCu;
-    bool empty = true;
-    if (source != 0u) {
-        const std::uint32_t vector = word(rt, list);
-        const std::uint32_t count = static_cast<std::uint32_t>(signed_of(word(rt, vector + 4u) - word(rt, vector)) >> 4);
-        empty = count == 0u;
-    }
-    if (empty) {
-        const std::uint32_t last = word(rt, self + 0x10u);
-        const std::uint32_t first = word(rt, entries);
-        call_set(rt, ctx, 0x08BA9498u, {entries, first, last});
-        return;
-    }
-    const std::uint32_t wanted = call_virtual_at(rt, ctx, source, 8u, {source});
-    const std::uint32_t begin = word(rt, entries);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    ctx.gpr[7] = begin;
-    if (wanted < static_cast<std::uint32_t>(signed_of(word(rt, entries + 4u) - begin) >> 3)) {
-        const std::uint32_t last = word(rt, self + 0x10u);
-        call_set(rt, ctx, 0x08BA9498u, {entries, begin + (wanted << 3), last});
-    } else {
-        const std::uint32_t last = word(rt, entries + 4u);
-        const std::uint32_t first = word(rt, entries);
-        const std::uint32_t size = static_cast<std::uint32_t>(signed_of(last - first) >> 3);
-        call_set(rt, ctx, 0x08BA996Cu, {entries, last, wanted - size, frame.at(0u)});
-    }
-    call_set(rt, ctx, 0x0888879Cu, {frame.at(0u)});
-    if (signed_of(wanted) <= 0) return;
-    std::uint32_t index = 0u;
-    do {
-        const std::uint32_t base = word(rt, entries);
-        const std::uint32_t entry = base + index * 8u;
-        std::uint32_t a = call_virtual_at(rt, ctx, source, 0x1Cu, {source, index, base});
-        const std::uint32_t holder = call_virtual_at(rt, ctx, source, 0x18u, {source, index});
-        std::int32_t b = -1;
-        if (holder != 0u) b = signed_of(call_virtual_at(rt, ctx, holder, 8u, {holder}));
-        enum class Next { Advance, Middle, Call } next = Next::Middle;
-        std::uint32_t object = word(rt, entry);
-        if (object != 0u) {
-            bool cleared = false;
-            if (a == 0u) {
-                a = word(rt, entry + 4u);
-                cleared = true;
-            } else if (call_virtual_at(rt, ctx, a, 0x24u, {a}) != 0u) {
-                a = word(rt, entry + 4u);
-                cleared = true;
-            } else {
-                next = word(rt, entry) != 0u ? Next::Call : Next::Middle;
-            }
-            if (cleared) {
-                put(rt, entry, 0u);
-                put(rt, entry + 4u, 0u);
-                if (a != 0u) release_shared(rt, ctx, a);
-                next = Next::Advance;
-            }
-        }
-        if (next == Next::Middle) {
-            if (a == 0u || b < 0) {
-                next = Next::Advance;
-            } else {
-                const std::uint32_t vector = word(rt, list);
-                const std::uint32_t first = word(rt, vector);
-                const std::uint32_t count = static_cast<std::uint32_t>(signed_of(word(rt, vector + 4u) - first) >> 4);
-                ctx.gpr[2] = static_cast<std::uint32_t>(b < signed_of(count));
-                if (!(b < signed_of(count))) {
-                    next = Next::Advance;
-                } else {
-                    const std::uint32_t maker = word(rt, self + 0x18u);
-                    call_virtual_at(rt, ctx, maker, 8u, {frame.at(8u), maker, a, first + (static_cast<std::uint32_t>(b) << 4), vector + 0xCu});
-                    const std::uint32_t made = word(rt, frame.at(8u));
-                    const std::uint32_t old_block = word(rt, entry + 4u);
-                    ctx.gpr[2] = old_block;
-                    std::uint32_t block = word(rt, frame.at(0xCu));
-                    put(rt, entry, made);
-                    put(rt, frame.at(0x10u), entry + 4u);
-                    if (block != old_block) {
-                        if (block != 0u) count_up(rt, ctx, block + 4u);
-                        ctx.gpr[2] = word(rt, frame.at(0x10u));
-                        const std::uint32_t previous = word(rt, ctx.gpr[2]);
-                        if (previous != 0u) release_shared(rt, ctx, previous);
-                        put(rt, word(rt, frame.at(0x10u)), block);
-                        block = word(rt, frame.at(0xCu));
-                    }
-                    if (block != 0u) release_shared(rt, ctx, block);
-                    next = word(rt, entry) != 0u ? Next::Call : Next::Advance;
-                }
-            }
-        }
-        if (next == Next::Call && a != 0u) {
-            const std::uint32_t target = word(rt, entry);
-            call_virtual_at(rt, ctx, target, 0x1Cu, {target, list, a});
-        }
-        ++index;
-    } while (wanted != index);
-}
-
 // func_08AEC210(a, b): under the lock G+0x49C (func_08C7AA20(lock, 1, 0) ... func_08C7AA08(lock, 1, counter)) every one of the
 // G+0x4B4 records of 0x6C bytes at G+0x4B0 (G = 0x08D41AD0) whose word +0x38 (flags) is set is serviced and the word cleared:
 // bits 0x1800 give func_08B8421C(index, record->+0x64, +0x68) (0x80FF / 0x9FC3 when both are 0), 0x3C0 func_08B83F40(index,
@@ -2102,7 +1992,6 @@ void func_089CB534(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT118(0x0895FA54u, func_0895FA54, Word);  // batch 118: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT118(0x088AC1D4u, func_088AC1D4, Word);
 HOT118(0x08A7858Cu, func_08A7858C, Word);
-HOT118(0x08889244u, func_08889244, Word);
 HOT118(0x08AEC210u, func_08AEC210, Word);
 HOT118(0x088C3118u, func_088C3118, Float);
 HOT118(0x088D00B0u, func_088D00B0, Word);

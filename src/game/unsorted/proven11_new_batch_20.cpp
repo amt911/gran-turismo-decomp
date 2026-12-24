@@ -341,44 +341,6 @@ void func_08BC97C8(Runtime &rt, AllegrexContext &ctx) {
 // sp + 0x10, sp + 0x18) and 0x08B4A708(sp + 0x10) reduce to a length; it accumulates into this + 0x20 as f20 + sqrt. A last
 // 0x08996A18(sp, this, 1.0) vector goes the same way and is added. f0 = the total.
 
-// 0x08A3676C (a0 = a cursor object, a1 = a name, a2 = a count, a3 = a pointer): 0x08A354EC(sp + 0xC, a1). With a positive
-// count the pointer's virtual +0xC(sp + 0x10, pointer) runs, 0x08A354EC(sp + 8, name), 0x08A35160(word(sp + 8),
-// word(sp + 0x10)), the release of sp + 8 and the release of word(sp + 0x10) unless it is 0x08D74FD0 (0x08B60804 + maybe
-// 0x08B8542C). With a count of zero 0x08A354EC(sp + 4, name), 0x08A35160(word(sp + 4), 0x08CAD024) and the release of
-// sp + 4. The cursor object is released with 0x08A5B9EC either way.
-void func_08A3676C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 cursor = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    ctx.gpr[19] = frame.at(0xCu);
-    ctx.gpr[18] = name;
-    call(rt, ctx, 0x08A354ECu, {frame.at(0xCu), name, ctx.gpr[6], ctx.gpr[7]});
-    if (static_cast<s32>(count) > 0) {
-        const u32 pointer = word(rt, ctx.gpr[7]);
-        if (pointer == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACEB8u});
-        call_indirect(rt, ctx, word(rt, word(rt, pointer) + 0xCu), {frame.at(0x10u), pointer});
-        call(rt, ctx, 0x08A354ECu, {frame.at(8u), name, ctx.gpr[6], ctx.gpr[7]});
-        const u32 text = word(rt, frame.at(8u));
-        if (text == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACF04u});
-        call(rt, ctx, 0x08A35160u, {text, word(rt, frame.at(0x10u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        const u32 head = word(rt, frame.at(0x10u));
-        if (head - 0xCu != 0x08D74FD0u) {
-            if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-                call(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(0u)});
-        }
-    } else {
-        call(rt, ctx, 0x08A354ECu, {frame.at(4u), name, ctx.gpr[6], ctx.gpr[7]});
-        const u32 text = word(rt, frame.at(4u));
-        if (text == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACF04u});
-        call(rt, ctx, 0x08A35160u, {text, 0x08CAD024u});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-}
-
 // 0x08A8A034 (a0 = a cursor object, a1 = a name, a2 = a selector, a3 = a pointer): with selector 1 the pointer's virtual
 // +0xC(sp + 4, pointer) runs, 0x08B855E0(sp + 8, sp + 4), the release of word(sp + 4) unless it is 0x08D74FD0 (0x08B60804
 // + maybe 0x08B8542C(sp + 1)), then 0x08A89AA0(sp + 0xC, name) (0x08CB1B60 when it is missing), 0x08A89F54(word(sp + 0xC),
@@ -549,4 +511,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p11::name, gt::ReturnKind::kind)
 NEW20(0x08BC97C8, func_08BC97C8, Word);
-NEW20(0x08A3676C, func_08A3676C, Word);

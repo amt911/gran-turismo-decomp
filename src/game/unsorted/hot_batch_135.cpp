@@ -185,20 +185,6 @@ void func_08A9411C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// When func_08891568(self, a1) says so: on the object *self + 0x14, func_08891D60(it, 1), func_08891D28(it, a1 & 0xFF)
-// and a tail jump to func_08891984(it).
-void func_08891E08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t flag = ctx.gpr[5] & 0xFFu;
-    const std::uint32_t ok = call_set(rt, ctx, 0x08891568u, {}).v0;
-    ctx.gpr[5] = 1u;
-    if (ok == 0u) return;
-    call_set(rt, ctx, 0x08891D60u, {word(rt, self) + 0x14u, 1u});
-    call_set(rt, ctx, 0x08891D28u, {word(rt, self) + 0x14u, flag});
-    tail_call(ctx, 0x08891984u, {word(rt, self) + 0x14u});
-}
-
 // Locals at +4 (built by func_08A9411C(it, a1)), +0xC (func_08AA9960(it, &+4)) and +8 (a string from func_08A76AAC with
 // self at +0); func_08AAB0B4(&+0xC, &+8), then the locals are torn down in reverse.
 void func_08A773B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -363,44 +349,6 @@ std::uint32_t use_filled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     return value;
 }
 
-// Script native (result a0, argc a1, argv a2): the first argument as a date string. Its value is 64-bit (virtual slot
-// 0x40) when func_08A76F20(argument, func_08A82A5C()) says so, else 32-bit sign-extended (slot 0x3C); func_08ABE778
-// formats it into a 128-byte buffer, which becomes a string (func_08B85EB8) and a value (func_08A6D2D4) assigned to the
-// result. The argument reports 0x08CAA480 through func_08A5BB7C when null.
-void func_08A1FA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[5]);
-    const std::uint32_t argv = ctx.gpr[6];
-    GuestFrame frame(ctx, 0xA0u);
-    if (argc <= 0) return;
-    const auto argument = [&] {
-        const std::uint32_t object = word(rt, argv);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
-        return object;
-    };
-    const std::uint32_t first = argument();
-    const std::uint32_t type = call_set(rt, ctx, 0x08A82A5Cu, {}).v0;
-    const std::uint32_t is_long = call_set(rt, ctx, 0x08A76F20u, {first, type}).v0;
-    const std::uint32_t object = argument();
-    ctx.gpr[3] = word(rt, object);
-    std::uint32_t low = 0u, high = 0u;
-    if (is_long != 0u) {
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x40u);
-        const GuestResult value = call_set(rt, ctx, ctx.gpr[2], {object});
-        low = value.v0;
-        high = value.v1;
-    } else {
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x3Cu);
-        low = call_set(rt, ctx, ctx.gpr[2], {object}).v0;
-        high = static_cast<std::uint32_t>(static_cast<std::int32_t>(low) >> 31);
-    }
-    call_set(rt, ctx, 0x08ABE778u, {low, high, frame.at(0xCu), 0x80u});
-    call_set(rt, ctx, 0x08B85EB8u, {frame.at(4u), frame.at(0xCu), frame.at(1u)});
-    call_set(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-    assign_and_destroy(rt, ctx, result, frame.at(8u));
-    release_string(rt, ctx, frame.at(4u), frame.at(0u));
-}
-
 // x = (float +8) * 6: func_08B53844 gets its fraction (x minus its truncation) in f12, and the truncation is returned.
 void func_0889A57C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x20u);
@@ -476,7 +424,6 @@ HOT135(0x08B2BC5Cu, func_08B2BC5C, Word);
 HOT135(0x08A44CCCu, func_08A44CCC, Word);
 HOT135(0x08A93D24u, func_08A93D24, Word);
 HOT135(0x08A9411Cu, func_08A9411C, Word);
-HOT135(0x08891E08u, func_08891E08, Word);
 HOT135(0x08A773B8u, func_08A773B8, Word);
 HOT135(0x08C325E0u, func_08C325E0, Word);
 HOT135(0x08C32350u, func_08C32350, Word);
@@ -485,7 +432,6 @@ HOT135(0x08851760u, func_08851760, Void);
 HOT135(0x08851864u, func_08851864, Void);
 HOT135(0x08A54A58u, func_08A54A58, Word);
 HOT135(0x08B1B740u, func_08B1B740, DoubleWord);
-HOT135(0x08A1FA54u, func_08A1FA54, Void);
 HOT135(0x0889A57Cu, func_0889A57C, Word);
 // HOT135(0x08AA8F88u, func_08AA8F88, Void);  // no comparable synthetic case yet
 // HOT135(0x08AA9028u, func_08AA9028, Void);  // no comparable synthetic case yet

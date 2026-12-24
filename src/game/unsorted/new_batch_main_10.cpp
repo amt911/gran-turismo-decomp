@@ -501,32 +501,6 @@ void func_08C2045C(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {first});
 }
 
-// 0x08C54DE4 (a0 = the object, a1 = a selector, a2 = a fallback): the table at +0x7C (its absence ends in the
-// no-return 0x08B5A9FC) holds the signed byte at +0x11D of the selector, which is the answer when it is not zero;
-// otherwise the table's virtual at +0x20(table, selector, fallback) answers, is stored there unless it equals the
-// fallback, and comes back sign extended.
-void func_08C54DE4(Runtime &rt, AllegrexContext &ctx) {
-    const s32 selector = static_cast<std::int8_t>(ctx.gpr[5]);
-    const s32 fallback = static_cast<std::int8_t>(ctx.gpr[6]);
-    SavedRegisters saved(ctx, {16, 17});
-    GuestFrame frame(ctx, 0x10u);
-    const u32 table = word(rt, ctx.gpr[4] + 0x7Cu);
-    if (table == 0u) {
-        call_set(rt, ctx, 0x08B5A9FCu, {0u});
-        return;
-    }
-    const u32 slot = table + (static_cast<u32>(selector) & 0xFFu);
-    const s32 stored = static_cast<std::int8_t>(rt.memory().load8(slot + 0x11Du));
-    if (stored != 0) {
-        ctx.gpr[2] = static_cast<u32>(stored);
-        return;
-    }
-    ctx.gpr[6] = static_cast<u32>(fallback);
-    const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, table) + 0x20u), {table, static_cast<u32>(selector)}, {}).v0;
-    if (static_cast<u32>(fallback) != answer) put_byte(rt, slot + 0x11Du, answer);
-    ctx.gpr[2] = static_cast<u32>(static_cast<std::int8_t>(answer));
-}
-
 } // namespace
 } // namespace new_batch_main_10
 } // namespace gt::game
@@ -543,4 +517,3 @@ MAIN10(0x08ACDC00u, func_08ACDC00, Word);
 MAIN10(0x08B75EDCu, func_08B75EDC, Word);
 MAIN10(0x08BE642Cu, func_08BE642C, Word);
 MAIN10(0x08C2045Cu, func_08C2045C, Word);
-MAIN10(0x08C54DE4u, func_08C54DE4, Word);

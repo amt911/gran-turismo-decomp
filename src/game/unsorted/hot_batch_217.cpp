@@ -649,41 +649,6 @@ void func_088A7628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
     ctx.gpr[3] = last_high;
 }
-void func_088E8DE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1_in = ctx.gpr[5];
-    const u32 a2_in = ctx.gpr[6];
-    const u32 a3_in = ctx.gpr[7];
-    const u32 t0_in = ctx.gpr[8];
-    ctx.gpr[5] = 0u;
-    const u32 member = word(rt, self + 0xCu);
-    ctx.gpr[2] = member;
-    if (member == 0u) return;
-
-    ctx.gpr[4] = member;
-    ctx.gpr[2] = word(rt, member);
-    ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x30u);
-    call_here(rt, ctx, ctx.gpr[3]);
-
-    const u32 again = word(rt, self + 0xCu);
-    ctx.gpr[4] = again;
-    ctx.gpr[3] = word(rt, again);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x38u);
-    call_here(rt, ctx, ctx.gpr[2]);
-
-    const u32 block = ctx.gpr[2];
-    ctx.fpr[0] = float_at(rt, block);
-    put_float(rt, frame.at(0u), ctx.fpr[0]);
-    ctx.fpr[1] = float_at(rt, block + 4u);
-    put_float(rt, frame.at(4u), ctx.fpr[1]);
-    ctx.fpr[0] = float_at(rt, block + 8u);
-    put_float(rt, frame.at(8u), ctx.fpr[0]);
-    ctx.fpr[1] = float_at(rt, block + 0xCu);
-    put_float(rt, frame.at(0xCu), ctx.fpr[1]);
-    call_set(rt, ctx, 0x088D1858u, {self + 0x30u, frame.at(0u), a1_in, a2_in, a3_in, t0_in});
-    call_set(rt, ctx, 0x088D05BCu, {self + 0x200u, a3_in, t0_in});
-}
 void func_088F8734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     const u32 input = ctx.gpr[4];
@@ -922,7 +887,6 @@ HOT217(0x088A89F4u, func_088A89F4, Word);
 // HOT217(0x0885FE4Cu, func_0885FE4C, Word);  // no comparable synthetic case yet
 // HOT217(0x08878D44u, func_08878D44, Word);  // no comparable synthetic case yet
 HOT217(0x088A7628u, func_088A7628, Word);
-HOT217(0x088E8DE0u, func_088E8DE0, Word);
 HOT217(0x088F8734u, func_088F8734, Word);
 HOT217(0x08945DB0u, func_08945DB0, Word);
 HOT217(0x089C1D64u, func_089C1D64, Word);

@@ -125,100 +125,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08941784 (a0, a1, a2 = three float outputs; f12 = c, f13 = a, f14 = d, f15 = b): the outputs are zeroed (a2, a1, a0 in that order),
-// then when a, b, c and d are non-zero, d > c, b > a, A = a*d - b*c > 0 and N = d*a*a - c*b*b <= 0, it writes
-// a2 = H(q), a0 = -(p*p)/q and a1 = -H(q) * H(p*p/q), where p = N/(2A), q = a*b*(b-a)/A, and H is the float helper 0x08B49D7C (f12 in, f0 out).
-void func_08941784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
-    put(rt, frame.at(0xCu), ctx.gpr[31]);
-    const u32 out0 = ctx.gpr[4];
-    const u32 out1 = ctx.gpr[5];
-    const u32 out2 = ctx.gpr[6];
-    ctx.gpr[17] = out0;
-    ctx.gpr[18] = out1;
-    ctx.gpr[16] = out2;
-    ctx.fpr[2] = 0.0f;
-    put_float(rt, out2, 0.0f);
-    put_float(rt, out1, 0.0f);
-    put_float(rt, out0, 0.0f);
-    const float c = ctx.fpr[12];
-    const float a = ctx.fpr[13];
-    const float d = ctx.fpr[14];
-    const float b = ctx.fpr[15];
-    do {
-        if (a == 0.0f || b == 0.0f || c == 0.0f || d == 0.0f) break;
-        if (d <= c) break;
-        if (b <= a) break;
-        const float determinant = a * d - b * c;
-        if (determinant <= 0.0f) break;
-        const float numerator = d * (a * a) - c * (b * b);
-        if (0.0f < numerator) break;
-        const float twice = determinant + determinant;
-        const float p = numerator / twice;
-        const float q = (a * b) * (b - a) / determinant;
-        const float p2 = p * p;
-        ctx.fpr[12] = q;
-        ctx.fpr[21] = -p2;
-        call_here(rt, ctx, 0x08B49D7Cu);
-        const float h_q = ctx.fpr[0];
-        put_float(rt, out2, h_q);
-        const float first_out = (-p2) / q;
-        put_float(rt, out0, first_out);
-        ctx.fpr[12] = -first_out;
-        call_here(rt, ctx, 0x08B49D7Cu);
-        put_float(rt, out1, (-h_q) * ctx.fpr[0]);
-    } while (false);
-}
-
-// 0x089481FC (a0 = the object; returns a float in f0). part = word +8, ref = word +0xC. magnitude = |part+0x6C4 * H1 / ref+0x18 * part+0x6C4|,
-// with H1 = 0x08B49F68 (f12 in, f0 out). flag = 1 when part+0x520 > 0; 0x08955300(object, flag) and then 0x0894268C(ref, flag) give the
-// target object (the second takes a2 = byte +0xE9 of the first's result). bound = |2 * H3(|1.5 * part+0x520|, target+0x6C) * float(target)|,
-// H3 = 0x089467AC. The result is min(magnitude, bound), negated when part+0x520 < 0.
-void func_089481FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {19u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}, {52u, 0x20u}, {53u, 0x24u}});
-    put(rt, frame.at(0x10u), ctx.gpr[31]);
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[17] = object;
-    ctx.fpr[21] = 0.0f;
-    const u32 part = word(rt, object + 8u);
-    const u32 ref = word(rt, object + 0xCu);
-    ctx.gpr[18] = part;
-    ctx.gpr[19] = ref;
-    ctx.fpr[12] = float_at(rt, part + 0x520u);
-    const float part_6c4 = float_at(rt, part + 0x6C4u);
-    call_here(rt, ctx, 0x08B49F68u);
-    float magnitude = part_6c4 * ctx.fpr[0];
-    magnitude = magnitude / float_at(rt, ref + 0x18u);
-    magnitude = magnitude * part_6c4;
-    if (magnitude < 0.0f) magnitude = -magnitude;
-    const float part_520 = float_at(rt, part + 0x520u);
-    const u32 flag = 0.0f < part_520 ? 1u : 0u;
-    ctx.gpr[16] = flag;
-    ctx.gpr[5] = flag;
-    ctx.gpr[4] = object;
-    call_here(rt, ctx, 0x08955300u);
-    ctx.gpr[6] = load8(ctx.gpr[2] + 0xE9u);
-    ctx.gpr[5] = flag;
-    ctx.gpr[4] = ref;
-    call_here(rt, ctx, 0x0894268Cu);
-    const u32 target = ctx.gpr[2];
-    ctx.gpr[16] = target;
-    float scaled = float_at(rt, part + 0x520u) * 1.5f;
-    ctx.gpr[1] = 0x3FC00000u;
-    if (scaled < 0.0f) scaled = -scaled;
-    ctx.fpr[12] = scaled;
-    ctx.gpr[4] = target + 0x6Cu;
-    call_here(rt, ctx, 0x089467ACu);
-    float bound = ctx.fpr[0] * float_at(rt, target);
-    bound = bound + bound;
-    if (bound < 0.0f) bound = -bound;
-    if (bound < magnitude) magnitude = bound;
-    if (float_at(rt, part + 0x520u) < 0.0f) magnitude = -magnitude;
-    ctx.fpr[0] = magnitude;
-}
-
 // 0x08958C18 (a0 = the object, a1 = a new sample): the sample goes into the object's ring of 12 words at +0x2C, at the slot
 // given by the count at +0x5C. While the ring is still filling (count < 0) the slot is count + 12 and the sum is over the
 // first `slot` words at +0x30; once full, the sum is over all 12 words and the count wraps to 0 after 12. The count is then
@@ -237,7 +143,5 @@ void func_089C8680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT287(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_287::name, gt::ReturnKind::kind)
-HOT287(0x08941784u, func_08941784, Word);
-HOT287(0x089481FCu, func_089481FC, Float);
 HOT287(0x08958C18u, func_08958C18, Word);
 // HOT287(0x089C8680u, func_089C8680, Word);  // no comparable synthetic case yet

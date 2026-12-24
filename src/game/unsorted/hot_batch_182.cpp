@@ -605,22 +605,6 @@ void func_08A919F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08A92500u, {self + 0x14u, argument});
 }
-// Takes the object at self+0x1C (when it is null, releases the default 0x08CB208C through 0x08A5BB7C), then tail-jumps to its slot 0xD8 with a0 = the object.
-void func_08A939B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = word(rt, ctx.gpr[4] + 0x1Cu);
-        ctx.gpr[4] = 0x08CB208Cu;
-        if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[4] = object;
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xD8u);
-        target = ctx.gpr[2];
-    }
-    ctx.gpr[25] = target;
-    jump(ctx, target);
-}
 void func_08A955F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     assign_from_holder(rt, ctx, ctx.gpr[4], frame.at(0x0u), 0x08A951B8u, 0u);
@@ -920,33 +904,6 @@ void func_08B853DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 void func_08BBBF50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { for (std::uint32_t offset = 0u; offset < 0x10u; offset += 4u) { ctx.fpr[0] = psp_mul(float_at(rt, G[5] + offset), float_at(rt, G[6] + offset)); put(rt, G[4] + offset, bits_of(ctx.fpr[0])); } }
 void func_08BBC0A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[4] = word(rt, G[4]); if (G[4] != G[17]) { do { G[16] = word(rt, G[4]); call_here(rt, ctx, 0x08B35254u); G[4] = G[16]; } while (G[17] != G[16]); } } G[16] = s0; G[17] = s1; }
-void func_08C1A4B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float saved_f20 = ctx.fpr[20];
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.fpr[20] = ctx.fpr[12];
-        ctx.gpr[6] = 1u;
-        ctx.gpr[4] = self;
-        call_here(rt, ctx, 0x08C1A47Cu);
-        ctx.gpr[2] = 0x08CD1DD0u;
-        put(rt, self + 0x18u, bits_of(ctx.fpr[20]));
-        put(rt, self, ctx.gpr[2]);
-    }
-    ctx.fpr[20] = saved_f20;
-}
-void func_08C1A538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[6] = 1u;
-        call_here(rt, ctx, 0x08C1A4FCu);
-        ctx.gpr[2] = 0x08CD1DE8u;
-        set_byte(rt, self + 0x18u, flag);
-        put(rt, self, ctx.gpr[2]);
-    }
-}
 void func_08C21258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[5]; G[6] = word(rt, G[4] + 8u); G[7] = word(rt, G[4] + 0xCu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A8B098u); G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A61584u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
 // Installs the vtables at +0 and +0xF8, constructs the member at +0xF8, then tail-calls the base destructor with self.
 void func_08C3C740(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1101,7 +1058,6 @@ HOT182(0x08A91E1Cu, func_08A91E1C, Word);
 HOT182(0x08A89528u, func_08A89528, Word);
 HOT182(0x08A89D64u, func_08A89D64, Word);
 HOT182(0x08A919F4u, func_08A919F4, Word);
-HOT182(0x08A939B0u, func_08A939B0, Word);
 HOT182(0x08A955F8u, func_08A955F8, Word);
 HOT182(0x08A98A2Cu, func_08A98A2C, Word);
 HOT182(0x08A9E138u, func_08A9E138, Word);
@@ -1132,8 +1088,6 @@ HOT182(0x08B7831Cu, func_08B7831C, Word);
 HOT182(0x08B853DCu, func_08B853DC, Word);
 HOT182(0x08BBBF50u, func_08BBBF50, Word);
 // HOT182(0x08BBC0A0u, func_08BBC0A0, Word);  // no comparable synthetic case yet
-HOT182(0x08C1A4B8u, func_08C1A4B8, Word);
-HOT182(0x08C1A538u, func_08C1A538, Word);
 // HOT182(0x08C21258u, func_08C21258, Word);  // no comparable synthetic case yet
 HOT182(0x08C3C740u, func_08C3C740, Word);
 HOT182(0x08C4D06Cu, func_08C4D06C, Word);

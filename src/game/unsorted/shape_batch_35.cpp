@@ -146,17 +146,6 @@ void func_08B57E7C(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[3] = high;
     ctx.gpr[2] = red | (green << 5) | (high << 10);
 }
-// Virtual call on the object in a1, if any.
-void func_08BDAEBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x8u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object, object});
-}
 // Sets the bits a1 in the state of the virtual base.
 void func_08C55788(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -469,7 +458,6 @@ SHAPE35(0x08B50BF8u, func_08B50BF8, Word);
 SHAPE35(0x08B55110u, func_08B55110, Word);
 SHAPE35(0x08B5718Cu, func_08B5718C, Word);
 SHAPE35(0x08B57E7Cu, func_08B57E7C, DoubleWord);
-SHAPE35(0x08BDAEBCu, func_08BDAEBC, Word);
 SHAPE35(0x08C55788u, func_08C55788, Word);
 SHAPE35(0x08C55DD0u, func_08C55DD0, Word);
 SHAPE35(0x08C75580u, func_08C75580, Word);

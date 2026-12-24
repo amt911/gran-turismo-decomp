@@ -88,38 +88,6 @@ void func_0895BFC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = entry_w;
 }
 
-// func_08A430A8(this, a1, source): with *source == 0 the answer is func_08C1C5E0(this + 0x2C). Otherwise a temporary string (frame + 0xC, constructed by func_08B88F44) and a second object
-// (frame + 0x10, func_08A40C24(&it, source)) feed func_08C1C1A8(this + 0x2C, &string); the answer (v0, and the low byte of v1) is kept in the frame, the second object is destroyed
-// (func_08A5B9EC) and the temporary string releases its representation unless it is the shared empty one (func_08B60804(data - 4, -1) <= 0 frees it with func_08B8542C).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a zero *source (the `bnez` not taken: func_08C1C5E0(this + 0x2C) and the epilogue), the shared empty string (the `beq` to the end), and a release that frees the string (func_08B60804 answering 0 or less: func_08B8542C(rep, &frame)).
-void func_08A430A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const std::uint32_t text = frame.at(0xCu), object = frame.at(0x10u), list = self + 0x2Cu;
-    ctx.gpr[4] = text;
-    if (word(rt, source) == 0u) {
-        (void)call_keep(rt, ctx, 0x08C1C5E0u, {list});
-        return;
-    }
-    (void)call_keep(rt, ctx, 0x08B88F44u, {text});
-    (void)call_keep(rt, ctx, 0x08A40C24u, {object, source});
-    (void)call_keep(rt, ctx, 0x08C1C1A8u, {list, text});
-    const std::uint32_t low = ctx.gpr[2], high = ctx.gpr[3];
-    put(rt, frame.at(0x24u), high);
-    put(rt, frame.at(4u), low);
-    rt.memory().store8(frame.at(8u), rt.memory().load8(frame.at(0x24u)));
-    put(rt, frame.at(0x20u), low);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {object});
-    const std::uint32_t chars = word(rt, text);
-    const std::uint32_t rep = chars - 0xCu;
-    ctx.gpr[2] = kStringEmpty;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (rep == kStringEmpty) return;
-    const std::uint32_t count = call_keep(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu});
-    if (static_cast<std::int32_t>(count) > 0) return;
-    (void)call_keep(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
-}
-
 // func_08B661E8(x): ceilf for |x| below 2^23 and the pass-through of the larger ones (infinities and NaNs double: x + x). The "inexact" guard adds the huge constant D_08CB62AC to x and rounds
 // only when the sum is positive; a fraction in (-1, 0) answers -0.0, one in (0, 1) answers 1.0, a zero stays. The result is in f0 (and f12).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything but the ceiling of a positive non-integer below 2^23: an exponent of 23 or more (pass-through; above 0x7F7FFFFF the `add.s f12, f12, f12` doubling of infinities and NaNs), a fraction that is zero (the integer returns at once), a probe sum x + D_08CB62AC that is not above 0, negative values (no 0x800000 >> e added, only the mask), and |x| < 1 (exponent below 0): -0.0 for a negative x, 1.0 for a positive one, the zero stays.
@@ -447,32 +415,6 @@ void func_08C218D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {first});
 }
 
-// func_08BEDE74(list, key, extra): walks the circular list whose head node is `list` (empty: v0 = list). For each node s (its next pointer is read before the call) func_089FD6E0(key, s[2]) is
-// asked; when it answers non-zero a node of 0xC bytes is allocated (func_08A5BC20(0xC, 4)), its payload at +8 copy-constructed from s + 8 (func_089FDAC8), func_08B5C078(node, extra)
-// links it and func_08BEDE24(list, s) removes s. v0 = the head again.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null node address from the allocation (the payload copy func_089FDAC8 skipped).
-void func_08BEDE74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t list = ctx.gpr[4], key = ctx.gpr[5], extra = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t next = word(rt, list);
-    ctx.gpr[2] = next;
-    if (next == list) return;
-    std::uint32_t node = next;
-    for (;;) {
-        next = word(rt, node);
-        ctx.gpr[4] = key;
-        if (call_keep(rt, ctx, 0x089FD6E0u, {key, word(rt, node + 8u)}) != 0u) {
-            const std::uint32_t created = call_keep(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
-            if (created + 8u != 0u) (void)call_keep(rt, ctx, 0x089FDAC8u, {created + 8u, node + 8u});
-            (void)call_keep(rt, ctx, 0x08B5C078u, {created, extra});
-            (void)call_keep(rt, ctx, 0x08BEDE24u, {list, node});
-        }
-        node = next;
-        ctx.gpr[2] = next;
-        if (list == next) return;
-    }
-}
-
 // func_08B89CD4(object): the vtable D_08CBE300 and three zero words: object[0] = vtable, [3] = 0, [1] = 0, [2] = 0 (that order). v0 = the vtable.
 void func_08B89CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t object = ctx.gpr[4];
@@ -690,7 +632,6 @@ void func_08C1CFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (no compared case changed memory (every case left at the inactive byte), so the gate cannot see its stores): HOT82(0x08B44B24u, func_08B44B24, Word);
 HOT82(0x0895BFC4u, func_0895BFC4, Word);
 // Not registered (every compared case stopped at the sceIoRead import (not comparable)): HOT82(0x08B33E50u, func_08B33E50, Word);
-HOT82(0x08A430A8u, func_08A430A8, Word);
 HOT82(0x08B661E8u, func_08B661E8, Float);
 HOT82(0x08ACCE04u, func_08ACCE04, Word);
 HOT82(0x08B3A37Cu, func_08B3A37C, Word);
@@ -707,7 +648,6 @@ HOT82(0x08C1BE44u, func_08C1BE44, Word);
 HOT82(0x08C338D4u, func_08C338D4, Word);
 HOT82(0x08C218D0u, func_08C218D0, Word);
 // Not registered (no compared case changed memory (the erased range was empty or moved onto itself), so the gate cannot see its stores): HOT82(0x08C15E8Cu, func_08C15E8C, Word);
-HOT82(0x08BEDE74u, func_08BEDE74, Word);
 HOT82(0x08B89CD4u, func_08B89CD4, Word);
 HOT82(0x089455E0u, func_089455E0, Word);
 HOT82(0x08C19CECu, func_08C19CEC, Word);

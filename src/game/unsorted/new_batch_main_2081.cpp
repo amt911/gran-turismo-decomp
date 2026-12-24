@@ -247,30 +247,6 @@ void func_08890A1C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = v1 + (a2 << 4);
 }
 
-// 0x08B0FAEC: the two-word source at t0 seeds a temp block, the callee 0x08B0F264 fills a 60-byte result, copied to a0.
-void func_08B0FAEC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 dst = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 out = sp + 0x10u;
-    temp_pair(rt, sp, ctx.gpr[8], true);
-    call(rt, ctx, 0x08B0F264u, {out, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], sp, ctx.gpr[9] & 0xFFu});
-    copy_out(rt, dst, out);
-    ctx.gpr[2] = dst;
-}
-
-// 0x08B0F3A4: as 0x08B0FAEC with the source pair at the top of the temp block.
-void func_08B0F3A4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    const u32 dst = ctx.gpr[4];
-    const u32 sp = ctx.gpr[29];
-    const u32 out = sp + 0x10u;
-    temp_pair(rt, sp, ctx.gpr[8], false);
-    call(rt, ctx, 0x08B0F264u, {out, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], sp, ctx.gpr[9] & 0xFFu});
-    copy_out(rt, dst, out);
-    ctx.gpr[2] = dst;
-}
-
 // 0x08B0FCA4: the source pair is the a3 record; t0 is masked; the callee 0x08B0F4E0 fills the output.
 
 // 0x08B0FD48: as 0x08B0FCA4 with the callee 0x08B0F448.
@@ -357,8 +333,6 @@ NEW2081(0x0893215Cu, func_0893215C, Word);
 NEW2081(0x089FA1F4u, func_089FA1F4, Word);
 NEW2081(0x08AA462Cu, func_08AA462C, Word);
 NEW2081(0x08890A1Cu, func_08890A1C, Word);
-NEW2081(0x08B0FAECu, func_08B0FAEC, Word);
-NEW2081(0x08B0F3A4u, func_08B0F3A4, Word);
 NEW2081(0x08B0FD48u, func_08B0FD48, Word);
 NEW2081(0x08B0FF00u, func_08B0FF00, Word);
 NEW2081(0x08B0FFA4u, func_08B0FFA4, Word);

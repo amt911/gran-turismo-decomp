@@ -587,38 +587,6 @@ inline void pool_release(Runtime &rt, u32 bp) {
     put(rt, state + 0x14u, at);
 }
 
-// 0x088B82DC (a0-a3 unused): the allocator's first-use set-up plus two releases: the block 8 bytes below the pointer at
-// 0x08D75FC0 and the one below the pointer at 0x08D75F9C, each preceded by the empty stride walk 08BB1B20 / 08BB1B30 over
-// that pointer's pair of words (0x08D75FC0..0x08D75FC4, 0x08D75F9C..0x08D75FA0) that the second call's delay slot clears
-// word 0x08D75FB0 for. v0 ends as 0x08D70000 when the second pointer is null (the `lui` in the branch's delay slot) and as
-// 0x08D75F5C otherwise.
-void func_088B82DC(Runtime &rt, AllegrexContext &ctx) {
-    // The `lui s1, 0x08D7` the original keeps in s1 and reaches the words below through: 0x24 / 0x28 of it are the pair
-    // 0x08D75FC0 / 0x08D75FC4, 0x14 of 0x08D75F9C is 0x08D75FB0. s1 itself ends up in v0 on one exit as 0x08D70000.
-    constexpr u32 kState = 0x08D75F9Cu;
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[2] = kState;
-    ctx.gpr[6] = frame.at(0u) + 1u;
-    call_set(rt, ctx, 0x08BB1B20u, {word(rt, kState + 0x24u), word(rt, kState + 0x28u)});
-    if (word(rt, kState + 0x24u) != 0u) {
-        pool_setup(rt, ctx);
-        pool_release(rt, word(rt, kState + 0x24u) - 8u);
-    }
-    ctx.gpr[2] = kState;
-    ctx.gpr[6] = frame.at(0u);
-    const u32 begin = word(rt, kState);
-    const u32 end = word(rt, kState + 4u);
-    put(rt, kState + 0x14u, 0u);
-    call_set(rt, ctx, 0x08BB1B30u, {begin, end});
-    if (word(rt, kState) == 0u) {
-        ctx.gpr[2] = 0x08D70000u;  // the `lui v0, 0x08D7` in the `beqz`'s delay slot (the high half of kState)
-        return;
-    }
-    pool_setup(rt, ctx);
-    pool_release(rt, word(rt, kState) - 8u);
-    ctx.gpr[2] = 0x08D75F5Cu;
-}
-
 // 0x08B7E564 (a0 = where a bad input is flagged, a1 = text, a2 = end-pointer out, a3 = base): a strtol-shaped 64-bit
 // parser. It walks the whitespace class (bit 8 of the table at 0x08C96BD9), takes one sign, resolves base 0 / 0x
 // ('0' then 'x'/'X' gives 16, a plain leading '0' octal, else ten), asks 08B702B4 for the 2^64-1 / base quotient and
@@ -644,7 +612,6 @@ inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(addre
 } // namespace gt::game
 
 #define MAIN456(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_456::name, gt::ReturnKind::kind)
-MAIN456(0x088B82DCu, func_088B82DC, Word);
 
 // ---- from main-session batch 457 (draft a92c46e626736c1a89ae0557f325a959e987e35d) ----
 // New batch, main session 457: four functions whose earlier drafts mismatched the gate (or that were written but never

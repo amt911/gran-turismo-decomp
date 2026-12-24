@@ -67,38 +67,6 @@ void func_08A32618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_08ADBFE0(a0, row, column): the object func_08ADB278(a0, D_08C90E78) is a two-level table: its table [obj + 0x34] (count [obj + 0x38]) holds at row * 4 + 8 an offset; obj[0x14] + offset is
-// the second table whose count is at +4 and whose entry column * 4 + 8 is another offset; v0 = obj[0x14] + that offset. Anything missing (no object, no table, an index outside 0..count - 1, a zero offset) gives 0.
-// v1 as the instructions leave it: the object (obj[0x14] once the first offset was found).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): every early leave: no object, no table (this[0x34] == 0), a negative row or one past the count, a zero first offset, a negative column or one past the second count, a zero second offset (each gives v0 = 0, v1 as set so far); the compared cases only find an entry.
-void func_08ADBFE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t row = ctx.gpr[5], column = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[5] = 0x08C90E78u;
-    const std::uint32_t object = call_keep(rt, ctx, 0x08ADB278u, {ctx.gpr[4], 0x08C90E78u});
-    ctx.gpr[3] = object;
-    ctx.gpr[2] = 0u;
-    if (object == 0u) return;
-    const std::uint32_t table = word(rt, object + 0x34u);
-    ctx.gpr[5] = table;
-    if (table == 0u) return;
-    if (signed_of(row) < 0) return;
-    if (signed_of(word(rt, object + 0x38u) - 1u) < signed_of(row)) return;
-    const std::uint32_t offset = word(rt, row * 4u + table + 8u);
-    ctx.gpr[5] = offset;
-    if (offset == 0u) return;
-    const std::uint32_t base = word(rt, object + 0x14u);
-    ctx.gpr[3] = base;
-    ctx.gpr[5] = base + offset;
-    if (signed_of(column) < 0) return;
-    const std::uint32_t second = base + offset;
-    if (signed_of(word(rt, second + 4u) - 1u) < signed_of(column)) return;
-    const std::uint32_t inner = word(rt, column * 4u + second + 8u);
-    ctx.gpr[5] = inner;
-    if (inner == 0u) return;
-    ctx.gpr[2] = base + inner;
-}
-
 // func_08AE6B34(this): the node func_08AE655C(this, 0) (none: v0 = 0, nothing else) gets func_08AE85E8(this, D_08CDFDB8) and func_08AE6E4C(node + 0x28), node[0xC] = 0, and is moved in its circular list:
 // when node[0] is not the node itself, it is unlinked (node[0]->[4] = node[4]; node[4]->[0] = node[0]; both links back to the node), then inserted before the sentinel D_08D4098C (node[4] = sentinel, the old
 // last node (sentinel[0] before) becomes node[0], its [4] = node, sentinel[0] = node). v0 = sentinel when the node was moved, or func_08AE6E4C's answer.
@@ -351,7 +319,6 @@ HOT83(0x08A32618u, func_08A32618, Word);
 // Not registered: installing func_08A9DD14 stops ~330 functions that run once at start-up from running at all (calls 0 instead of 1 on every
 // route), with 0 mismatches in the gate; its body matches the asm word for word, so the difference is in running its calls nested (call_guest).
 // See docs/FINDINGS.md. // HOT83(0x08A9DD14u, func_08A9DD14, Word);
-HOT83(0x08ADBFE0u, func_08ADBFE0, Word);
 HOT83(0x08AE6B34u, func_08AE6B34, Word);
 HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);

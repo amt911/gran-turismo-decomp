@@ -194,19 +194,6 @@ void func_08ABFDD0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3457Cu, {self + 0xCu});
 }
 
-// 0x08B10170(target, attribute, first, second, byte): builds a record at frame +0x10 with
-// func_08B100D0(frame + 0x10, attribute, &{first, second}, byte & 0xFF) and copies its 0x3C bytes to target; v0 = target.
-void func_08B10170(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 attribute = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x60u);
-    put(rt, frame.at(0u), ctx.gpr[6]);
-    put(rt, frame.at(4u), ctx.gpr[7]);
-    call(rt, ctx, 0x08B100D0u, {frame.at(0x10u), attribute, frame.at(0u), ctx.gpr[8] & 0xFFu});
-    for (u32 offset = 0u; offset != 0x3Cu; offset += 4u) put(rt, target + offset, word(rt, frame.at(0x10u + offset)));
-    ctx.gpr[2] = target;
-}
-
 // 0x08B10DC4(self, other): runs the lock at self + 0x14, refills the two lists at self + 0x40 and self + 0x4C from
 // other's list at +0x3C, flags other->+0xA4 = 1, unlocks other + 4, releases self + 0x64, then a tail jump to the
 // unlock of self + 0x14.
@@ -601,7 +588,6 @@ void func_08A238A8(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11::name, gt::ReturnKind::Word)
 MAIN11(0x08ABFDD0u, func_08ABFDD0);
-MAIN11(0x08B10170u, func_08B10170);
 MAIN11(0x0880D148u, func_0880D148);
 MAIN11(0x0880D1E0u, func_0880D1E0);
 MAIN11(0x089FD040u, func_089FD040);

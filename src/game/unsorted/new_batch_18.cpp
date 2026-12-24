@@ -405,35 +405,6 @@ void func_08C06104(Runtime &rt, AllegrexContext &ctx) {
     release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 
-// 0x08BFF7B8: the same as 0x08BF6B98, byte for byte.
-void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = output;  // s2
-    ctx.gpr[16] = self;    // s0
-    const u32 object = word(rt, holder);
-    const u32 adjust = word(rt, self + 0x14u);
-    const u32 member = word(rt, self + 0x18u);
-    const u32 target = object + static_cast<u32>(static_cast<std::int32_t>(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
-    const u32 answer = call_set(rt, ctx, function, {target, adjust});
-    const u32 second_member = word(rt, self + 0x20u);
-    const u32 second_target = answer + static_cast<u32>(static_cast<std::int32_t>(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u
-                                    ? word(rt, word(rt, second_target) + word(rt, self + 0x1Cu))
-                                    : word(rt, self + 0x1Cu);
-    ctx.gpr[16] = frame.at(4u);  // s0 = sp + 4
-    const u32 result = call_set(rt, ctx, second_function, {second_target, second_member});
-    call_set(rt, ctx, 0x08B88F44u, {frame.at(4u), result});
-    call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
-    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
-}
-
 } // namespace
 } // namespace new_batch_18
 } // namespace gt::game
@@ -442,4 +413,3 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 NEW18(0x08BEB7BCu, func_08BEB7BC, Word);
 NEW18(0x08C06104u, func_08C06104, Word);
-NEW18(0x08BFF7B8u, func_08BFF7B8, Word);

@@ -152,38 +152,6 @@ void func_08AF09E0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AEFD48u, {obj});
 }
 
-void func_08B0F9C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp, a3);
-    put(rt, sp + 4u, t0);
-    ctx.gpr[8] = t1 & 0xFFu;
-    call(rt, ctx, 0x08B0F920u, {sp + 0x10u, a1, a2, sp});
-    copy_result(rt, sp, out);
-    ctx.gpr[2] = out;
-}
-
-void func_08B0FA54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 t0 = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp, 0u);
-    put(rt, sp + 4u, 0u);
-    ctx.gpr[8] = t0;
-    call(rt, ctx, 0x08B0F920u, {sp + 0x10u, a1, a2, sp});
-    copy_result(rt, sp, out);
-    ctx.gpr[2] = out;
-}
-
 
 void func_089069AC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -381,8 +349,6 @@ NEW3(0x08ACCA18u, func_08ACCA18, Word);
 NEW3(0x088944DCu, func_088944DC, Word);
 NEW3(0x088D667Cu, func_088D667C, Word);
 NEW3(0x08AF09E0u, func_08AF09E0, Word);
-NEW3(0x08B0F9C0u, func_08B0F9C0, Word);
-NEW3(0x08B0FA54u, func_08B0FA54, Word);
 NEW3(0x089069ACu, func_089069AC, Word);
 NEW3(0x08A90E90u, func_08A90E90, Word);
 NEW3(0x08B09EF4u, func_08B09EF4, Word);

@@ -264,32 +264,6 @@ void func_088E5DC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0u;
 }
-// 0x08907874 (a0 = a table whose first word is the entry count, f12 = a key): binary-searches the lowest of the count
-// 8-byte entries whose +4 float is not below f12, then interpolates between the floats at +8, +0xC and +0x10 around that
-// entry into f0; v0 ends at count - 1 and a0 at count - 2.
-void func_08907874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = ctx.gpr[4];
-    const s32 count = static_cast<s32>(word(rt, table));
-    s32 low = 0;
-    s32 high = count;
-    while (low < high) {
-        const s32 middle = (high + low) >> 1;
-        if (ctx.fpr[12] < float_at(rt, table + static_cast<u32>(middle) * 8u + 4u)) high = middle;
-        else low = middle + 1;
-    }
-    s32 nearest = low - 1;
-    if (!(nearest < count - 1)) nearest = count - 2;
-    ctx.gpr[2] = static_cast<u32>(count) - 1u;
-    ctx.gpr[4] = static_cast<u32>(count) - 2u;
-    const u32 base = table + static_cast<u32>(nearest) * 8u;
-    const u32 next = base + 8u;
-    const float below = float_at(rt, base + 4u);
-    const float first = float_at(rt, next);
-    const float above = float_at(rt, next + 4u);
-    const float last = float_at(rt, next + 8u);
-    ctx.fpr[0] = first + (last - first) * (ctx.fpr[12] - below) / (above - below);
-}
-
 // 0x0892B558 (a0 = a record): clears the frame bytes +0x16..+0x1F and +3, has 0x08948B54(sp) fill the frame, then copies the
 // eight bytes at sp + 0x16 to the record's +0x16, the frame bytes +0x1E and +0x1F to +0x1E and +0x1F and the frame byte +3 to
 // +3; v0 ends at the record + 0x16.
@@ -773,36 +747,6 @@ void func_08C5B9A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // A 16-byte node (0x08B62344) with the vtable 0x08CDA8E8, the ref-counted object of a3 + 4 (count at +4 incremented), a2 and the
 // previous entry of the list at a0 + 4 slot a1; the node becomes that slot's entry.
 
-// Finds a range in the buffer whose pointer is at a0 (the buffer's length is the word at -0xC): it answers -1 when the buffer
-// is too short for a2 + a3, else calls 0x08B8D5D8 at base + a2 with the end, a1 and a3 + a1, and answers its result minus the
-// base, or -1 when that result is the end and a3 is non-zero.
-void func_08C735D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 slot = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    ctx.gpr[8] = 0x08B8D5C4u;
-    const u32 base = word(rt, slot);
-    const u32 length = word(rt, base - 0xCu);
-    const u32 end = base + length;
-    const u32 wanted = a2 + a3;
-    ctx.gpr[5] = end;
-    if (length < wanted) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    ctx.gpr[4] = base + a2;
-    ctx.gpr[6] = a1;
-    ctx.gpr[7] = a3 + a1;
-    call_here(rt, ctx, 0x08B8D5D8u);
-    if (ctx.gpr[2] == end && a3 != 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    ctx.gpr[2] = ctx.gpr[2] - base;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -832,7 +776,6 @@ HOT204(0x088A15B0u, func_088A15B0, Word);
 // HOT204(0x088A5DB8u, func_088A5DB8, Word);  // no comparable synthetic case yet
 HOT204(0x088B2DB0u, func_088B2DB0, Word);
 HOT204(0x088E5DC4u, func_088E5DC4, Word);
-HOT204(0x08907874u, func_08907874, Float);
 HOT204(0x0892B558u, func_0892B558, Word);
 HOT204(0x08930C0Cu, func_08930C0C, Word);
 HOT204(0x08936D20u, func_08936D20, Word);
@@ -866,7 +809,6 @@ HOT204(0x08B4F678u, func_08B4F678, Word);
 // HOT204(0x08B85CB8u, func_08B85CB8, Word);  // no comparable synthetic case yet
 HOT204(0x08B9FD44u, func_08B9FD44, Word);
 HOT204(0x08BA17A4u, func_08BA17A4, Word);
-HOT204(0x08C735D0u, func_08C735D0, Word);
 // HOT204(0x08BB8FA8u, func_08BB8FA8, Word);  // no comparable synthetic case yet
 // HOT204(0x08C32210u, func_08C32210, Word);  // no comparable synthetic case yet
 // HOT204(0x08C5B9A4u, func_08C5B9A4, Word);  // no comparable synthetic case yet

@@ -193,96 +193,6 @@ void func_08B66D54(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A5B9EC(temp). 0x08A983E8(sp, sp + 0x28) then moves into the object (0x08A5BAD8 when they differ) and the three locals
 // are released. v0 = the last release's answer.
 
-// 0x08B73D9C (a0 = a scene, a1 = a holder): with word(a1 + 0x74) zero, a byte 4 at 0x08D72BB4 + 0x1D makes a1's +0x74
-// point at a scratch word holding word(a1 + 0x4CC) (else 0x08B77B04 aborts with that word). The 306 bytes of 0x08D72BB4 are
-// then walked four words at a time against the words at a0 and word(a1 + 0x74); a pair of non-zero, different words goes to
-// 0x08B79A88(left, right, byte). When word(a0 + 0x74) is zero the answer is
-// (word(word(a1 + 0x74)) - word(a0 + 0x4CC)) + word(a1 + 0x4E4) (0x08B77B04 again when that table byte is not 4); when it
-// is not, v0 = 0.
-void func_08B73D9C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 scene = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    ctx.gpr[21] = scene;
-    ctx.gpr[20] = holder;
-    ctx.gpr[22] = 0x08D72BB4u;
-    if (word(rt, holder + 0x74u) == 0u) {
-        if (rt.memory().load8(0x08D72BB4u + 0x1Du) != 4u) {
-            call(rt, ctx, 0x08B77B04u, {word(rt, holder + 0x4CCu)});
-            return;
-        }
-        put(rt, frame.at(0u), word(rt, holder + 0x4CCu));
-        put(rt, holder + 0x74u, frame.at(0u));
-    }
-    u32 left = scene;
-    u32 right = holder;
-    u32 table = 0x08D72BB4u;
-    do {
-        const u32 argument1 = word(rt, right);
-        const u32 argument0 = word(rt, left);
-        if (argument1 != 0u && argument0 != 0u && argument0 != argument1)
-            call(rt, ctx, 0x08B79A88u, {argument0, argument1, rt.memory().load8(table)});
-        table += 1u;
-        left += 4u;
-        right += 4u;
-    } while (table != 0x08D72CE6u);
-    if (word(rt, scene + 0x74u) != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (rt.memory().load8(0x08D72BB4u + 0x1Du) != 4u) {
-        call(rt, ctx, 0x08B77B04u, {word(rt, holder + 0x74u)});
-        return;
-    }
-    const u32 answer = (word(rt, word(rt, holder + 0x74u)) - word(rt, scene + 0x4CCu)) + word(rt, holder + 0x4E4u);
-    ctx.gpr[2] = answer;
-}
-
-// 0x08996CBC (a0 = this): word(this + 0x20) is cleared and 0x08996A18(sp + 0x18, this, f12 = 0) runs. Then 7 times
-// (f21 = 0.125, 0.25, ..., 1.0, s2 counting down from 7) 0x08996A18(sp + 0x20, this, f21) gives a vector whose first two
-// floats go to sp + 0x10 and 0x14; 0x08B4AC30(sp + 0x10, sp + 0x10, sp + 0x18) and 0x08B4A708(sp + 0x10) reduce it to a
-// length, the vector's first two floats go on to sp + 0x18 and 0x1C, and the length's square root accumulates into
-// this + 0x20. A last 0x08996A18(sp, this, 1.0) vector goes the same way through sp + 8 and is added. f0 = the total.
-void func_08996CBC(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    SavedFloats floats(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    ctx.gpr[19] = frame.at(0x18u);
-    ctx.gpr[20] = frame.at(0x20u);
-    ctx.gpr[16] = frame.at(0x10u);
-    ctx.gpr[18] = 7u;
-    float f21 = 0.0f;
-    const float step = std::bit_cast<float>(0x3E000000u);
-    put_float(rt, self + 0x20u, 0.0f);
-    call_float(rt, ctx, 0x08996A18u, {frame.at(0x18u), self}, {0.0f});
-    for (;;) {
-        f21 += step;
-        call_float(rt, ctx, 0x08996A18u, {frame.at(0x20u), self}, {f21});
-        put_float(rt, frame.at(0x10u), float_at(rt, frame.at(0x20u)));
-        put_float(rt, frame.at(0x14u), float_at(rt, frame.at(0x24u)));
-        const float accumulated = float_at(rt, self + 0x20u);
-        call_float(rt, ctx, 0x08B4AC30u, {frame.at(0x10u), frame.at(0x10u), frame.at(0x18u)}, {});
-        const float length = call_float(rt, ctx, 0x08B4A708u, {frame.at(0x10u)}, {}).f0;
-        put_float(rt, frame.at(0x18u), float_at(rt, frame.at(0x20u)));
-        put_float(rt, frame.at(0x1Cu), float_at(rt, frame.at(0x24u)));
-        const float total = accumulated + psp_sqrt(length);
-        --ctx.gpr[18];
-        put_float(rt, self + 0x20u, total);
-        if (ctx.gpr[18] == 0u) break;
-    }
-    call_float(rt, ctx, 0x08996A18u, {frame.at(0u), self}, {1.0f});
-    put_float(rt, frame.at(8u), float_at(rt, frame.at(0u)));
-    put_float(rt, frame.at(0xCu), float_at(rt, frame.at(4u)));
-    call_float(rt, ctx, 0x08B4AC30u, {frame.at(8u), frame.at(8u), frame.at(0x18u)}, {});
-    const float last = call_float(rt, ctx, 0x08B4A708u, {frame.at(8u)}, {}).f0;
-    const float answer = float_at(rt, self + 0x20u) + psp_sqrt(last);
-    put_float(rt, self + 0x20u, answer);
-    ctx.fpr[0] = answer;
-}
-
 // 0x08A72364 (a0 = this): 0x08B85EB8(sp + 4, 0x08CB0AC8, sp + 1) formats the class name and the virtual +0x108(this, sp + 4)
 // runs; the string at sp + 4 is released (0x08B60804 + maybe 0x08B8542C(sp)). 0x08A76A94() answers the new object (released
 // with 0x08A5BA08 when nonzero) that replaces word(this + 0x38) (0x08A5B930 on the old one). Then the native registrations
@@ -371,7 +281,5 @@ void func_08BD48FC(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1624(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1886::name, gt::ReturnKind::kind)
 NEW1624(0x08B66D54u, func_08B66D54, Float);
-NEW1624(0x08B73D9Cu, func_08B73D9C, Word);
-NEW1624(0x08996CBCu, func_08996CBC, Float);
 NEW1624(0x08A72364u, func_08A72364, Word);
 NEW1624(0x08BD48FCu, func_08BD48FC, Word);

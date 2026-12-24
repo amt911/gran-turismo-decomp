@@ -135,40 +135,6 @@ inline void destroy_elements(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     (void)call_keep(rt, ctx, 0x08B61FC0u, {element - 4u});
 }
 
-// func_08A83AC0(this, out, a2, ptr): o = *ptr (null: func_08A5BB7C(D_08CB168C) runs first); lo:hi = o's vtable slot 0x40 called with (o); flag = (this[0x1C]:this[0x18]) < lo:hi as a signed 64-bit compare; func_08A97A6C(sp, flag), unless `out` is sp func_08A5BAD8(out, [sp]);
-// func_08A5B9EC(sp). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object *ptr is never null (the `bnez s0` at 0x08A83AEC), the flag is always 0: the high words are equal (`slt` at 0x08A83B10 never 1, the `bne s3, v1` at 0x08A83B20 never taken) and the low word of this is never below the answer's (`beqz v0` at 0x08A83B28 always taken: a1 = 1 at 0x08A83B30 never ran), and `out` is never the holder at sp (`beq s1, sp` at 0x08A83B3C).
-void func_08A83AC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[5], ptr = ctx.gpr[7], self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const std::uint32_t object = word(rt, ptr);
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = out;
-    const std::uint32_t low = word(rt, self + 0x18u), high = word(rt, self + 0x1Cu);
-    ctx.gpr[18] = low;
-    ctx.gpr[19] = high;
-    ctx.gpr[4] = 0x08CB168Cu;
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
-    const std::uint32_t vtable = word(rt, object);
-    const std::uint32_t function = word(rt, vtable + 0x40u);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = function;
-    ctx.gpr[4] = object;
-    const GuestResult wide = call_keep(rt, ctx, function, {object}, {});
-    ctx.gpr[6] = wide.v0;
-    std::uint32_t flag = 0u;
-    if (signed_of(high) < signed_of(wide.v1)) flag = 1u;
-    else if (high == wide.v1 && low < wide.v0) flag = 1u;
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[5] = flag;
-    (void)call_keep(rt, ctx, 0x08A97A6Cu, {frame.at(0u), flag});
-    ctx.gpr[4] = out;
-    if (out != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // func_08898D30(this, buf, x): the four words of buf are set to 0xDEADBEEF; n = func_088F93EC(this); the object o = this[0x40] has its vtable slot 0x40 called with (o, n); v0 = func_08898874(x) + buf.
 // Branches: none that the compared cases skip (every branch took both ways).
 void func_08898D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -255,7 +221,6 @@ void func_0881D450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT87N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_87::name, gt::ReturnKind::kind)
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x08AC2BD8u, func_08AC2BD8, Word);
 // Not registered (no compared case changed memory): HOT87(0x08B8ECACu, func_08B8ECAC, Word);
-HOT87(0x08A83AC0u, func_08A83AC0, Word);
 HOT87(0x08898D30u, func_08898D30, Word);
 // Not registered (its case swallows the compared calls of its decompiled descendants: the destructor chain of this[0xEC]; compared 4, equal 4): HOT87(0x0880D564u, func_0880D564, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x0883B600u, func_0883B600, Word);

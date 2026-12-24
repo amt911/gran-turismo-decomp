@@ -66,59 +66,6 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 block) {
     virtual_call(rt, ctx, block, 0xCu);
 }
 
-// 0x08BA9710 (a0 = vector, a1 = first, a2 = last): erases a range of shared pointers (8 bytes each); v0 = first.
-void func_08BA9710(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 last = ctx.gpr[6];
-    u32 destination = first;
-    ctx.gpr[30] = self;
-    ctx.gpr[23] = first;
-    ctx.gpr[17] = first;
-    u32 end = word(rt, self + 4u);
-    const s32 count = static_cast<s32>(end - last) >> 3;
-    ctx.gpr[22] = static_cast<u32>(count);
-    put(rt, frame.at(0x10u), last);
-    if (count > 0) {
-        u32 source = last;
-        u32 index = 0u;
-        do {
-            ctx.gpr[19] = source;
-            ctx.gpr[21] = index;
-            ctx.gpr[17] = destination;
-            const u32 pointer = word(rt, source);
-            const u32 previous = word(rt, destination + 4u);
-            put(rt, destination, pointer);
-            const u32 block = word(rt, source + 4u);
-            ctx.gpr[18] = block;
-            ctx.gpr[20] = destination + 4u;
-            if (block != previous) {
-                if (block != 0u) atomic_add(rt, block + 4u, 1u);
-                const u32 old = word(rt, destination + 4u);
-                ctx.gpr[16] = old;
-                if (old != 0u) release(rt, ctx, old);
-                put(rt, destination + 4u, block);
-            }
-            ++index;
-            source += 8u;
-            destination += 8u;
-        } while (index != static_cast<u32>(count));
-        ctx.gpr[19] = source;
-        ctx.gpr[21] = index;
-        ctx.gpr[17] = destination;
-        end = word(rt, self + 4u);
-    }
-    call(rt, ctx, 0x08BA8FB0u, {destination, end, frame.at(0u)});
-    const u32 saved_last = word(rt, frame.at(0x10u));
-    const u32 old_end = word(rt, self + 4u);
-    const u32 new_end = old_end - ((saved_last - first) & ~7u);
-    put(rt, self + 4u, new_end);
-    ctx.gpr[3] = new_end;
-    ctx.gpr[2] = first;
-}
-
 // Destroys an array backwards: virtual +0 of every element from `end - size` down to `begin`.
 void destroy_array(Runtime &rt, AllegrexContext &ctx, u32 begin, u32 end, u32 size) {
     u32 element = end - size;
@@ -139,4 +86,3 @@ void destroy_array(Runtime &rt, AllegrexContext &ctx, u32 begin, u32 end, u32 si
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3574_f1::name, gt::ReturnKind::Word)
-NEWM(0x08BA9710u, func_08BA9710);

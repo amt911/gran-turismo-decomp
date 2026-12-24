@@ -92,97 +92,6 @@ void abandon_records(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-void func_08AEC8C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, kBlock + 0x474u, 0xFFFFFFFFu);
-
-    if (first != 2u && second != 2u) {
-        const u32 opened = call_full(rt, ctx, kOpenImport, {first, second});
-        if (negative(opened)) {
-            if ((word(rt, kDebugFlags) & 1u) != 0u) {
-                // The variadic logger also saves t0-t2.
-                (void)call_full(rt, ctx, 0x08AD83B8u,
-                                {word(rt, kDebugContext), kDebugFile, 0x704u, 0x08C92228u, opened, first, second});
-            }
-            abandon_records(rt, ctx);
-            return;
-        }
-        ctx.gpr[8] = opened;
-        if ((word(rt, kDebugFlags) & 4u) != 0u) (void)call_full(rt, ctx, 0x08AD8464u, {0x08C9210Cu, first, second});
-    }
-
-    put(rt, kBlock + 0x480u, first);
-    put(rt, kBlock + 0x484u, second);
-    put(rt, kBlock + 0x47Cu, count);
-    const u32 table = call_full(rt, ctx, 0x08AD84B4u, {count * kRecordSize, 1u});
-    put(rt, kBlock + 0x478u, table);
-    if (table == 0u) {
-        abandon_records(rt, ctx);
-        return;
-    }
-
-    const u32 block_sema = call_full(rt, ctx, kCreateSema, {0x08C9213Cu, 0u, 1u, 1u, 0u});
-    put(rt, kBlock + 0x474u, block_sema);
-    if (negative(block_sema)) {
-        report(rt, ctx, 0x71Du, 0x08C92208u);
-        abandon_records(rt, ctx);
-        return;
-    }
-
-    // The record pointer lives in the frame word 0: the new thread receives its address.
-    const u32 slot = frame.at(0u);
-    const auto record = [&] { return word(rt, slot); };
-    const auto abandon = [&](u32 line, u32 message) {
-        report(rt, ctx, line, message);
-        close_record(rt, ctx, record);
-        abandon_records(rt, ctx);
-    };
-    for (s32 index = 0; index < static_cast<s32>(word(rt, kBlock + 0x47Cu)); ++index) {
-        put(rt, slot, word(rt, kBlock + 0x478u) + static_cast<u32>(index) * kRecordSize);
-        put(rt, record() + 4u, static_cast<u32>(index));
-        put(rt, record() + 0x10u, 1u);
-        put(rt, record() + 0x2Cu, 0xFFFFFFFFu);
-        put(rt, record() + 0x18u, 0xFFFFFFFFu);
-        put(rt, record() + 0x1Cu, 0xFFFFFFFFu);
-        put(rt, record() + 0x14u, 0xFFFFFFFFu);
-
-        u32 current = record();
-        const u32 first_sema = call_full(rt, ctx, kCreateSema, {0x08C92164u, 0u, 0u, 1u, 0u});
-        put(rt, current + 0x18u, first_sema);
-        if (negative(first_sema)) {
-            abandon(0x738u, 0x08C921E8u);
-            return;
-        }
-        current = record();
-        const u32 second_sema = call_full(rt, ctx, kCreateSema, {0x08C92178u, 0u, 1u, 1u, 0u});
-        put(rt, current + 0x1Cu, second_sema);
-        if (negative(second_sema)) {
-            abandon(0x743u, 0x08C921C8u);
-            return;
-        }
-        const u32 priority = word(rt, kBlock + 0x46Cu);
-        const u32 stack_size = word(rt, kBlock + 0x470u);
-        current = record();
-        const u32 thread = call_full(rt, ctx, kCreateThread, {0x08C92154u, 0x08AED0ACu, priority, stack_size, 0u, 0u});
-        put(rt, current + 0x14u, thread);
-        if (negative(thread)) {
-            abandon(0x751u, 0x08C921A8u);
-            return;
-        }
-        if (negative(call_full(rt, ctx, kStartThread, {word(rt, record() + 0x14u), 4u, slot}))) {
-            abandon(0x757u, 0x08C9218Cu);
-            return;
-        }
-        put(rt, record(), 1u);
-    }
-    put(rt, kBlock + 0x464u, 1u);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = kBlock;
-}
-
 void teardown_block(Runtime &rt, AllegrexContext &ctx) {
     put(rt, kBlock + 0x90u, 0u);
     (void)call_full(rt, ctx, 0x08AEBCB8u, {kBlock + 0x64u});
@@ -336,5 +245,4 @@ void func_08AEAD38(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace walls_a3
 }  // namespace gt::game
 
-GT_DECOMP(0x08AEC8C0u, gt::game::walls_a3::func_08AEC8C0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEAD38u, gt::game::walls_a3::func_08AEAD38, gt::ReturnKind::Word);

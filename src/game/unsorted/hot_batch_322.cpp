@@ -134,47 +134,6 @@ u32 call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 ta
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_088D4014(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x60u); put(rt, frame.at(0x3Cu), G[19]); put(rt, frame.at(0x38u), G[18]); put(rt, frame.at(0x40u), G[31]); put(rt, frame.at(0x34u), G[17]); put(rt, frame.at(0x30u), G[16]); auto &F = ctx.fpr; G[19] = G[5]; G[18] = G[4]; G[4] = frame.at(0u); G[17] = G[6]; put_float(rt, frame.at(0x50u), F[20]); call_here(rt, ctx, 0x088D2F9Cu); G[4] = word(rt, G[19] + 0x0u); call_here(rt, ctx, 0x088DB5C4u); G[4] = word(rt, G[19] + 0x0u); G[16] = G[2]; call_here(rt, ctx, 0x088D9F80u); G[4] = G[16]; G[5] = G[19]; G[6] = G[17]; { const bool tk = G[16] != 0u; G[7] = 0xFFFFFFFFu; if (tk) goto L_088D407C; } G[4] = G[18]; call_here(rt, ctx, 0x088D3E98u); G[2] = G[18]; goto L_088D412C; L_088D407C: ; F[0] = std::bit_cast<float>(G[2]); { const bool tk = static_cast<std::int32_t>(G[2]) > 0; F[20] = static_cast<float>(static_cast<std::int32_t>(bits_of(F[0]))); if (tk) goto L_088D4094; } G[2] = 0x1u; G[1] = 0x3F800000u; F[20] = std::bit_cast<float>(G[1]); L_088D4094: ; G[3] = G[2] + 0xFFFFFFFFu; G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) G[17] = G[3]; call_here(rt, ctx, 0x088FB028u); F[0] = F[0] / F[20]; F[2] = std::bit_cast<float>(G[17]); G[2] = word(rt, G[19] + 0x0u); F[13] = std::bit_cast<float>(0u); F[1] = static_cast<float>(static_cast<std::int32_t>(bits_of(F[2]))); G[5] = frame.at(0u); G[6] = frame.at(0xCu); G[7] = 0x6u; F[0] = psp_mul(F[0], F[1]); put_float(rt, frame.at(0x18u), F[0]); F[12] = F[0]; G[4] = word(rt, G[2] + 0x61Cu); call_here(rt, ctx, 0x088D390Cu); F[5] = float_at(rt, frame.at(0x18u)); G[4] = word(rt, frame.at(0x1Cu)); F[2] = float_at(rt, frame.at(0x4u)); F[3] = float_at(rt, frame.at(0x8u)); F[4] = float_at(rt, frame.at(0xCu)); F[6] = float_at(rt, frame.at(0x10u)); F[1] = float_at(rt, frame.at(0x14u)); F[0] = float_at(rt, frame.at(0x0u)); G[3] = 0x1u; G[2] = G[18] + 0xCu; put_float(rt, G[18] + 0x0u, F[0]); put_float(rt, G[18] + 0x4u, F[2]); put_float(rt, G[18] + 0x8u, F[3]); put_float(rt, G[18] + 0xCu, F[4]); put_float(rt, G[2] + 0x8u, F[1]); put_float(rt, G[2] + 0x4u, F[6]); store8(G[18] + 0x20u, G[3]); put_float(rt, G[18] + 0x18u, F[5]); put(rt, G[18] + 0x1Cu, G[4]); store8(frame.at(0x20u), G[3]); G[2] = G[18]; L_088D412C: ; F[20] = float_at(rt, frame.at(0x50u)); goto exit_;  exit_: ; G[19] = word(rt, frame.at(0x3Cu)); G[18] = word(rt, frame.at(0x38u)); G[17] = word(rt, frame.at(0x34u)); G[16] = word(rt, frame.at(0x30u)); } } if (tail != 0u) jump(ctx, tail); } }
-// 0x0893B6EC (a0 = the owner, a1 = mode, a2 = a byte stored with the level, f12 = the input): raises the level kept at state + 0x740 (state = word at owner + 8),
-// with the mode at +0x748 and the byte a2 at +0x749, when the new level is higher. Mode -1 does nothing (v0 = -1). Level: modes 0 and 1 give f12 / 10000, mode 2 gives
-// |f12 / 50| (below 0.2 it becomes 0.2 and skips the clamp and the halving), any other mode 0. The clamp keeps it at most 1 (a level under 0.2 becomes 0). A level
-// from a mode that is not 2 (a1 = 0 only, as a flag) is halved when 0x0894D050 (the owner's first word) answers non-zero. v0 = 2 unless that call ran (then its result).
-void func_0893B6EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    const u32 byte_arg = ctx.gpr[6];
-    const float input = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {16u, 0x0u}, {31u, 0xCu}, {17u, 0x4u}, {52u, 0x10u}});
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[18] = byte_arg;
-    ctx.gpr[16] = mode;
-    const u32 state = word(rt, owner + 8u);
-    ctx.gpr[17] = state;
-    if (mode == 0xFFFFFFFFu) return;
-    ctx.gpr[2] = 2u;
-    float level = 0.0f;
-    bool clamp = true;
-    if (mode == 0u || mode == 1u) {
-        level = input / 10000.0f; // 0x461C4000
-    } else if (mode == 2u) {
-        level = input / 50.0f; // 0x42480000
-        if (level < 0.0f) level = -level;
-        if (level < 0.2f) { // 0x3E4CCCCD
-            level = 0.2f;
-            clamp = false;
-        }
-    }
-    if (clamp) {
-        if (1.0f < level) level = 1.0f;
-        else if (level < 0.2f) level = 0.0f;
-        if (mode == 0u && call_set(rt, ctx, 0x0894D050u, {word(rt, owner)}) != 0u) level = psp_mul(level, 0.5f);
-    }
-    if (float_at(rt, state + 0x740u) < level) {
-        store8(state + 0x749u, static_cast<std::uint8_t>(byte_arg));
-        put_float(rt, state + 0x740u, level);
-        store8(state + 0x748u, static_cast<std::uint8_t>(mode));
-    }
-}
 // 0x08B03170 (a0 = the object, a1 = a point, a2 = a second argument, a3 = optional float out): walks the 0x10-byte entries of the object from +0xE0 for ((word +0x1FC >> 12)
 // & 0xF) of them, the entry address in the stack word at frame + 0 (the callees read it there). For each entry 0x08C46364(0x08C45D84(&cursor), a2) gives a value that
 // ends the walk with -1 (nothing written) when it is above 0; otherwise 0x08BBBEC4(a1, 0x08C45D7C(&cursor)) is the distance: when it is above 0 and the value is higher than the
@@ -472,7 +431,6 @@ void func_08B80668(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT322(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_322::name, gt::ReturnKind::kind)
 // HOT322(0x088D4014u, func_088D4014, Word);  // no comparable synthetic case yet
-HOT322(0x0893B6ECu, func_0893B6EC, Word);
 HOT322(0x08B03170u, func_08B03170, Word);
 // HOT322(0x08B03CE4u, func_08B03CE4, Word);  // no comparable synthetic case yet
 // HOT322(0x08B047D0u, func_08B047D0, Word);  // no comparable synthetic case yet

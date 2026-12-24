@@ -502,46 +502,6 @@ u32 check_key_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 save) {
     return result < 1u ? 1u : 0u;
 }
 
-void func_08B14188(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 save = call(rt, ctx, 0x08B1D7F0u, {kSaveName, 0u});
-    (void)call(rt, ctx, 0x08C7B218u, {save});
-    const u32 busy = call(rt, ctx, 0x08C7B210u, {save});
-    if (busy != 0u) {
-        put(rt, self + 0x278u, call(rt, ctx, 0x08B120BCu, {busy}));
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    const GuestResult total = call_full(rt, ctx, 0x08B1212Cu, {self});
-    const u64 bytes = (static_cast<u64>(total.v1) << 32) | total.v0;
-    const u32 buffer = call(rt, ctx, 0x08B2B4D8u, {0x40u, kChunkBytes});
-    const u32 sector_bytes = call(rt, ctx, 0x08B3412Cu, {});
-    const GuestResult opened = call_full(rt, ctx, 0x08B33C0Cu, {self + 0xACu, 0x4001u, 0u});
-    const u32 fd = opened.v0;
-    if (static_cast<s32>(fd) < 0) {
-        put(rt, self + 0x278u, 2u);
-    } else {
-        const u32 length = word(rt, self + 0x254u);
-        const GuestResult seek = call_full(rt, ctx, 0x08B33B30u, {fd, opened.a1, length, 0u, 0u});
-        if (word(rt, self + 0x254u) != seek.v0 || seek.v1 != 0u) {
-            put(rt, self + 0x278u, 2u);
-            (void)call(rt, ctx, 0x08C7B228u, {});
-        } else {
-            ctx.gpr[4] = seek.v0;
-            copy_to_storage(rt, ctx, self, fd, buffer, sector_bytes, bytes);
-        }
-        (void)call(rt, ctx, 0x08B33A24u, {fd});
-    }
-    (void)call(rt, ctx, 0x08B35254u, {buffer});
-
-    u32 ok = 0u;
-    if (word(rt, self + 0x278u) == 0u) ok = check_key_block(rt, ctx, self, save);
-    ctx.gpr[2] = ok;
-    ctx.gpr[3] = ok;
-}
-
 }  // namespace
 }  // namespace walls_b2
 }  // namespace gt::game
@@ -549,4 +509,3 @@ void func_08B14188(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08AED0ACu, gt::game::walls_b2::func_08AED0AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2E620u, gt::game::walls_b2::func_08B2E620, gt::ReturnKind::Word);
 GT_DECOMP(0x08B13388u, gt::game::walls_b2::func_08B13388, gt::ReturnKind::Word);
-GT_DECOMP(0x08B14188u, gt::game::walls_b2::func_08B14188, gt::ReturnKind::Word);

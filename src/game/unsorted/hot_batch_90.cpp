@@ -940,42 +940,6 @@ void func_08AF1FC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-// func_088D53FC(this, destination): size = func_088D4800(this); a size above 0x82 clears `size` bytes at `destination` first (func_08B36018(destination, 0, size)). Then 0x82 bytes are copied from the address this[0] to `destination`: 0x60 bytes, the source word
-// this[0] read again, then 0x20 bytes and two single bytes, in 16-byte steps that load four words and then store them (the original has an aligned form with lw / sw and an unaligned one with lwl / lwr / swl / swr; both copy the same bytes).
-// v0 = destination + size and v1 is the last byte copied.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the size never exceeded 0x82 (0x088D5424 always branched to 0x088D5438), so the clearing func_08B36018 (0x088D5428-0x088D5434) never ran.
-void func_088D53FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], destination = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[18] = self;
-    ctx.gpr[16] = destination;
-    const std::uint32_t size = call_keep(rt, ctx, 0x088D4800u, {self});
-    ctx.gpr[17] = size;
-    ctx.gpr[2] = size - 0x82u;
-    ctx.gpr[4] = destination;
-    if (signed_of(size - 0x82u) > 0) {
-        ctx.gpr[5] = 0u;
-        ctx.gpr[6] = size;
-        (void)call_keep(rt, ctx, 0x08B36018u, {destination, 0u, size});
-    }
-    const auto copy16 = [&](std::uint32_t to, std::uint32_t from) {
-        std::uint8_t bytes[16];
-        for (unsigned i = 0u; i < 16u; ++i) bytes[i] = rt.memory().load8(from + i);
-        for (unsigned i = 0u; i < 16u; ++i) rt.memory().store8(to + i, bytes[i]);
-    };
-    std::uint32_t source = word(rt, self);
-    for (std::uint32_t offset = 0u; offset < 0x60u; offset += 0x10u) copy16(destination + offset, source + offset);
-    source = word(rt, self);
-    for (std::uint32_t offset = 0x60u; offset < 0x80u; offset += 0x10u) copy16(destination + offset, source + offset);
-    const std::uint32_t first = byte_u(rt, source + 0x80u);
-    rt.memory().store8(destination + 0x80u, static_cast<std::uint8_t>(first));
-    const std::uint32_t second = byte_u(rt, source + 0x81u);
-    rt.memory().store8(destination + 0x81u, static_cast<std::uint8_t>(second));
-    ctx.gpr[2] = destination + size;
-    ctx.gpr[3] = second;
-}
-
 // refresh_then(final): func_0898A5F8 and func_0898A7A8 (108 instructions, one function twice; they differ only in the call they end with, the row holds it: func_089660A0 / func_089699D8).
 //
 // func_X(this, a1), with r = this + 0xF0 and h = the word at D_08CF68E8: when the byte r[0xC4] (this[0x1B4]) is non-zero: r[0xBC] = r[0x40], r[0xC0] = r[0x44] (floats), r[0xC4] = 0, func_08983B2C(r, h, this) runs, s = this[0x1E0] (null: func_08A5BB7C(D_08CA39B4) first)
@@ -1243,7 +1207,6 @@ HOT90(0x08AF1FC0u, func_08AF1FC0, Word);
 HOT90(0x08C4A7CCu, func_08C4A7CC, Word);
 // Not registered (no compared case changed memory: 3000 dense cases on the race route, 12231 calls, none wrote): HOT90(0x08BA9498u, func_08BA9498, Word);
 // Not registered (no compared case changed memory: dense runs compared every call (58 race, 4 dealer, 4 garage), none wrote): HOT90(0x08C070FCu, func_08C070FC, Word);
-HOT90(0x088D53FCu, func_088D53FC, Word);
 HOT90(0x0898A5F8u, func_0898A5F8, Word);
 HOT90(0x0898A7A8u, func_0898A7A8, Word);
 HOT90(0x08B03A48u, func_08B03A48, Word);

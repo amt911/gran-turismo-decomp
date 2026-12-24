@@ -190,106 +190,6 @@ void func_08C28D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     link(0u, hint);
 }
 
-// func_0889F3A8(self, source, extended): fills self from the getters of `source` (virtual slots) after
-// func_088CDC48: an id pair (+0x54 -> +0x50/+0x54), thirteen floats (+0x58..), two halves (+0xAB4/+0xAB6) and the packed
-// flag words +0xAB8 / +0xABC (one getter per bit field), a vector pair (+0x2C into the stack, stored with x negated at
-// +0x90..), then up to 4 / 4 / 4 / 4 / 32 / 8 entries whose counts are packed into +0xABC: floats +0xB8 (+0x74) and +0xC8
-// (+0x9C), records +0x138 (+0xA8), parts +0x178 / +0x458 copied by func_088A84B0 / func_088CDD7C (+0x40 / +0x44) with
-// floats +0x4E8 (+0xA4), 32-byte entries +0x4F0 (+0xF8) and 48-byte blocks +0x8F8 from the sub-object at source+4; a
-// byte +0xAC0 (+0x100), +0x8C into +0xA0, +0x110 into +0xA78, and with `extended` the 24-bit +0xAC0 field (+0x108), byte
-// +0xAC4 (+0x10C) and the 16-character name +0xAC5 (+0x104 through func_08B7C830).
-void func_0889F3A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t source = ctx.gpr[5];
-    const std::uint32_t extended = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x70u);
-    call_set(rt, ctx, 0x088CDC48u, {});
-    // object->slot(arguments), the table left in register `table_register` as the original loads it
-    const auto method = [&](std::uint32_t object, std::uint32_t slot, std::initializer_list<std::uint32_t> arguments,
-                            unsigned table_register) {
-        const std::uint32_t table = word(rt, object);
-        ctx.gpr[table_register] = table;
-        return call_setf(rt, ctx, word(rt, table + slot), arguments, {});
-    };
-    const auto get = [&](std::uint32_t slot, unsigned table_register = 3u) { return method(source, slot, {source}, table_register); };
-    const auto insert = [&](std::uint32_t address, std::uint32_t value, unsigned position, unsigned size) {
-        const std::uint32_t mask = (size == 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << position;
-        put(rt, address, (word(rt, address) & ~mask) | ((value << position) & mask));
-    };
-    const auto field = [&](std::uint32_t address, unsigned position, unsigned size) {
-        return (word(rt, address) >> position) & ((1u << size) - 1u);
-    };
-    const auto capped = [](std::uint32_t value, std::int32_t limit) {
-        return signed_of(value) < limit ? value : static_cast<std::uint32_t>(limit);
-    };
-    const GuestResult id = get(0x54u);
-    put(rt, self + 0x50u, id.v0);
-    put(rt, self + 0x54u, id.v1);
-    constexpr std::uint32_t kFloats[][2] = {{0x58u, 0x58u}, {0x5Cu, 0x5Cu}, {0x60u, 0x60u}, {0x64u, 0x64u}, {0x68u, 0x68u},
-                                            {0x6Cu, 0x6Cu}, {0x70u, 0x70u}, {0x7Cu, 0x74u}, {0x90u, 0x78u}, {0xE0u, 0x7Cu},
-                                            {0xE4u, 0x80u}, {0xE8u, 0x84u}, {0xECu, 0x88u}};
-    for (const auto &entry : kFloats) put_float(rt, self + entry[1], get(entry[0]).f0);
-    put16(rt, self + 0xAB4u, get(0x80u).v0);
-    put16(rt, self + 0xAB6u, get(0x84u).v0);
-    const std::uint32_t flags = self + 0xAB8u;
-    const std::uint32_t counts = self + 0xABCu;
-    insert(flags, get(0x98u).v0, 0u, 10u);
-    insert(flags, get(0x94u, 5u).v0, 25u, 1u);
-    insert(flags, get(0xB4u, 5u).v0, 10u, 4u);
-    insert(flags, get(0xB8u, 5u).v0, 14u, 7u);
-    insert(flags, get(0xBCu, 5u).v0, 21u, 4u);
-    for (unsigned bit = 26u; bit < 32u; ++bit) insert(flags, get(0xC0u + (bit - 26u) * 4u, 5u).v0, bit, 1u);
-    insert(counts, get(0xD8u, 5u).v0, 0u, 1u);
-    insert(counts, get(0xDCu, 5u).v0, 1u, 1u);
-    insert(counts, get(0xFCu, 5u).v0, 2u, 1u);
-    put_float(rt, self + 0x8Cu, get(0xF0u).f0);
-    method(source, 0x2Cu, {source, frame.at(0x30u), frame.at(0x3Cu)}, 3u);
-    put_float(rt, self + 0x98u, float_at(rt, frame.at(0x3Cu)));
-    put_float(rt, self + 0x94u, float_at(rt, frame.at(0x44u)));
-    put_float(rt, self + 0x90u, -float_at(rt, frame.at(0x38u)));
-    put_float(rt, self + 0x9Cu, float_at(rt, frame.at(0x40u)));
-    insert(counts, capped(get(0x78u).v0, 4), 3u, 3u);
-    for (std::uint32_t index = 0u; index < field(counts, 3u, 3u); ++index) {
-        put_float(rt, self + 0xB8u + index * 4u, method(source, 0x74u, {source, index}, 3u).f0);
-    }
-    insert(counts, capped(get(0xA0u).v0, 4), 6u, 3u);
-    for (std::uint32_t index = 0u; index < field(counts, 6u, 3u); ++index) {
-        put_float(rt, self + 0xC8u + index * 4u, method(source, 0x9Cu, {source, index}, 3u).f0);
-    }
-    insert(counts, capped(get(0xACu).v0, 4), 9u, 4u);
-    for (std::uint32_t index = 0u; index < field(counts, 9u, 4u); ++index) {
-        method(source, 0xA8u, {source, self + 0x138u + index * 0x10u, index}, 3u);
-    }
-    insert(counts, capped(get(0x3Cu).v0, 4), 13u, 3u);
-    for (std::uint32_t index = 0u; index < field(counts, 13u, 3u); ++index) {
-        const std::uint32_t part = method(source, 0x40u, {source, index}, 3u).v0;
-        if (part != 0u) call_set(rt, ctx, 0x088A84B0u, {self + 0x178u + index * 0xB8u, part});
-        const std::uint32_t shape = method(source, 0x44u, {source, index}, 3u).v0;
-        if (shape != 0u) call_set(rt, ctx, 0x088CDD7Cu, {self + 0x458u + index * 0x24u, shape});
-        put_float(rt, self + 0x4E8u + index * 4u, method(source, 0xA4u, {source, index}, 3u).f0);
-    }
-    insert(counts, capped(get(0xF4u).v0, 0x20), 16u, 6u);
-    for (std::uint32_t index = 0u; index < field(counts, 16u, 6u); ++index) {
-        const std::uint32_t entry = self + 0x4F0u + index * 0x20u;
-        put8(rt, entry + 0x24u, method(source, 0xF8u, {source, index, entry + 8u, entry + 0x18u}, 3u).v0);
-    }
-    const std::uint32_t sub = source + 4u;
-    insert(counts, capped(method(sub, 8u, {sub}, 3u).v0, 8), 22u, 4u);
-    for (std::uint32_t index = 0u; index < field(counts, 22u, 4u); ++index) {
-        const std::uint32_t block = method(sub, 0xCu, {sub, index}, 3u).v0;
-        const std::uint32_t to = self + 0x8F8u + index * 0x30u;
-        for (std::uint32_t offset = 0u; offset < 0x30u; ++offset) put8(rt, to + offset, byte_u(rt, block + offset));
-    }
-    put8(rt, self + 0xAC0u, get(0x100u).v0);
-    method(source, 0x8Cu, {source, self + 0xA0u}, 2u);
-    method(source, 0x110u, {source, self + 0xA78u}, 6u);
-    if (extended == 0u) return;
-    insert(self + 0xAC0u, get(0x108u).v0, 8u, 24u);
-    put8(rt, self + 0xAC4u, get(0x10Cu, 5u).v0);
-    const std::uint32_t name = get(0x104u).v0;
-    call_set(rt, ctx, 0x08B7C830u, {self + 0xAC5u, name, 0x10u});
-}
-
 
 // func_0889BAB0(self, scene): draws the car model self+4 (`car`; its body car->0x20->8->0x68, model list `list`): only
 // when func_08899B38(car->0xB04) allows it and the visibility (car->0xB04 slot 0x48) is positive (func_08899BE4 below
@@ -1936,7 +1836,6 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT123(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_123::name, gt::ReturnKind::kind)
 HOT123(0x08B6F518u, func_08B6F518, DoubleWord);
 HOT123(0x08C28D70u, func_08C28D70, Word);
-HOT123(0x0889F3A8u, func_0889F3A8, Word);
 HOT123(0x0889BAB0u, func_0889BAB0, Word);
 HOT123(0x089FBC08u, func_089FBC08, Word);
 HOT123(0x089193B8u, func_089193B8, Word);

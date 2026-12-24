@@ -886,93 +886,6 @@ void unload_gpb(Runtime &rt, AllegrexContext &ctx, u32 pair_ctor, u32 empty_pair
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x08A7A3D4: the copy of a map tree
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-// dest (a0), source (a1): copies the map `source` (its tree object at source[0x10]: a header whose end node is header + 4 and whose
-// first node is header[0xC]; a node: key at +0x10, value cell at +0x14) into a new tree object 0x08A5BC20(0x240, 4) = dest[0x10]
-// ({[4], [8] = 0, [0xC] = [0x10] = header + 4, [0x14] = 0}). Nothing happens (v0 as it was) when source is null or
-// source[0x10] is 0.
-// For each source node n in order (0x08B5F100 steps): k = n + 0x10; h = 0x08C25AF4(dest tree, k) is the insertion hint; the node is
-// inserted with 0x08C25E64(tree, h, key holder) when h is the end node or n[0x10] < h[0x10] (unsigned), the key holder being
-// sp + 0x18 (0x08A6972C(sp + 0x18, k), a pair 0x08A76AA0(sp + 4) / 0x08A76ABC(sp + 0x1C, sp + 4) around it) when k[4] is non-zero
-// and sp + 0x10 (pair sp + 0 / sp + 0x14) when it is zero; the value cell of the node found or inserted (+0x14) is assigned
-// n[0x14] (a copy 0x08A77444(sp + 0xC, n[0x14]); null reports 0x08CB0E38 first) in the first case and an empty holder
-// (0x08A76AA0(sp + 8)) in the second, with 0x08A5BAD8 unless it is the source itself. v0 = source header + 4 (the loop test's) when
-// it ends.
-// a0 = the object (its byte +0x12 is the direction), a1 = a record whose float at +0x2C is the blend, a2 = the holder whose word
-// is the table object, a3 = the object whose float at +0x1AC scales the result, t0 = an argument of 0x088BB4B8.
-// The blended factor a is the record's +0x2C, halved as (a + 0.5) * 0.5 when the byte at word(a2[4]) + 0x578 is set OR the byte
-// at word(a2[0]) + 0x13E2 is set (the `beql` skips the halving only when both are clear).
-// Two lookups 0x0894268C(word(a2[0]), 0 or 2, direction) give two records; the value is
-//     (a * v0[0] * v0[direction].f8 + (1 - a) * v2[0] * v2[direction].f8) * f(word(a2[0]) + 0x1350)
-// and times 0.9 (0x3F666666) more when the halving flag was set.
-//
-// The pair (a2[0x18], a2[0x20]) tilts it: with 0 <= a2[0x18] and a2[0x20] < 0 the weight becomes a * sp[0] + sp[4] * (-9.8)
-// (0x08B498AC(sp + 4, sp)); with a2[0x18] < 0 and a2[0x20] > 0, a * sp[4] + sp[0] * 9.8 (0x08B498AC(sp, sp + 4)); the result is
-// then scaled by a2[0x18] with the sign of that first test. Then the object's +0x1AC: when it is above 0,
-// 0x08B49D7C(f12 = the weight) is the square root, 0x088BB4B8(a0 = direction, a1 = the object, a2 = t0, f12 = that root) the
-// angle term, and the factor becomes (1 - +0x1AC) + +0x1AC * term, floored at 0.1 (0x3DCCCCCD). f0 = the weight.
-//
-// The float operations keep the asm's order and the PSP's multiply (psp_mul). 0x08B49D7C reads no a0 (it is a square root with
-// a sign test); the a0 the asm leaves in that register is whatever the previous call set, so nothing is passed here.
-void func_088BD6BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    const u32 scaling = ctx.gpr[7];
-    const u32 term_argument = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 inner = word(rt, holder + 4u);
-    float weight = float_at(rt, record + 0x2Cu);  // f21, loaded in the delay slot of the first test
-    const bool halve = inner != 0u && byte_s(rt, inner + 0x578u) != 0;
-    const u32 table_object = word(rt, holder);
-    if (byte_s(rt, table_object + 0x13E2u) != 0 || halve) weight = psp_mul(weight + 0.5f, 0.5f);
-    const u32 direction = static_cast<u32>(byte_s(rt, object + 0x12u));  // s3
-    const u32 mode0 = call_set(rt, ctx, 0x0894268Cu, {table_object, 0u, direction});
-    const float mode0_head = float_at(rt, mode0);
-    const float mode0_element = float_at(rt, mode0 + 4u * direction + 8u);
-    const u32 mode2 = call_set(rt, ctx, 0x0894268Cu, {table_object, 2u, direction});
-    const float mode2_head = float_at(rt, mode2);
-    const float mode2_element = float_at(rt, mode2 + 4u * direction + 8u);
-    const float first = psp_mul(mode0_element, mode0_head);                 // f20 = *(v1 + 8) * *(v0)
-    const float second = psp_mul(mode2_element, mode2_head);                // f2 = *(s0 + 8) * *(v0)
-    const float inverse = 1.0f - weight;
-    const float blended = psp_mul(weight, first);
-    const float other = psp_mul(inverse, second);
-    const float scale = float_at(rt, word(rt, holder) + 0x1350u);
-    float result = psp_mul(blended, scale) + psp_mul(other, scale);         // f20 = f20 * f1 + f0 * f1
-    if (halve) result = psp_mul(result, 0.89999997615814209f);              // 0x3F666666
-    const float tilt = float_at(rt, object + 0x18u);                        // f21
-    // The bound at object + 0x20 is loaded into f12 in the delay slot of the first test, on both paths, and BOTH 0x08B498AC
-    // calls get it in f12 (the asm never reloads f12), not the weight.
-    const float bound = float_at(rt, object + 0x20u);                       // f12
-    if (0.0f <= tilt) {
-        if (bound < 0.0f) {
-            (void)call_setf(rt, ctx, 0x08B498ACu, {frame.at(4u), frame.at(0u)}, {bound});
-            const float low = fbits(word(rt, frame.at(0u)));
-            const float high = fbits(word(rt, frame.at(4u)));
-            result = psp_mul(result, low) + psp_mul(high, -9.8000001907348633f);  // 0xC11CCCCD
-        }
-        result = psp_mul(result, tilt);
-    } else {
-        if (0.0f < bound) {
-            (void)call_setf(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(4u)}, {bound});
-            const float low = fbits(word(rt, frame.at(4u)));
-            const float high = fbits(word(rt, frame.at(0u)));
-            result = psp_mul(result, low) + psp_mul(high, 9.8000001907348633f);   // 0x411CCCCD
-        }
-        result = psp_mul(result, -tilt);
-    }
-    const float object_scale = float_at(rt, scaling + 0x1ACu);   // f21
-    if (0.0f < object_scale) {
-        // 0x08B49D7C(f12 = the weight): sqrt of a non-negative argument, 0 otherwise (its `bc1fl` keeps f0 = 0).
-        const float root = result < 0.0f ? 0.0f : std::sqrt(result);
-        const float term = call_setf(rt, ctx, 0x088BB4B8u, {direction, scaling, term_argument}, {root}).f0;
-        float factor = (1.0f - object_scale) + psp_mul(object_scale, term);
-        if (factor < 0.10000000149011612f) factor = 0.10000000149011612f;  // 0x3DCCCCCD, the `bc1tl` delay slot
-        result = psp_mul(result, factor);
-    }
-    ctx.fpr[0] = result;
-}
-
 } // namespace
 } // namespace new_batch_main_208
 } // namespace gt::game
@@ -980,4 +893,3 @@ void func_088BD6BC(Runtime &rt, AllegrexContext &ctx) {
 // The return kinds: the two Adhoc natives leave the last callee's v0 (the `addiu v0, 1` at their top never survives the pair
 // constructor), so they ask for Void; every other function's v0 / f0 is modelled exactly as the asm leaves it.
 #define NEW208(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_208::name, gt::ReturnKind::kind)
-NEW208(0x088BD6BCu, func_088BD6BC, Float);  // f0 = the weight

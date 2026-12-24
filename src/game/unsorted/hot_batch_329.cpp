@@ -229,71 +229,6 @@ void insert_aux(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const I
     put(rt, vec + 0x0u, storage);
 }
 
-// 0x0898DC1C (a0 = the object, f12 = a limit): eases +0x4B8 towards the integer +0x4BC (x 0.2 a call), lays out (0x0898D9C0) and walks the
-// entries from +0x220 to +0x224 (index in the frame, next by 0x0898D9E8(object, &index, 0x80, 1)) advancing a position by each entry's width
-// (+0x428 byte x scale); entries that end past -width and start before the limit are drawn (0x08A4D738 on the global 0x08CF68E8 at the
-// position) and their value (0x0898DB58) added to +0x4B8 (and to +0x4BC when the flag +0x4C0 is set).
-void func_0898DC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x18u}, {17u, 0x14u}, {54u, 0x28u}, {53u, 0x24u}, {52u, 0x20u}});
-    auto &F = ctx.fpr;
-    auto int_float = [](u32 bits) { return static_cast<float>(static_cast<s32>(bits)); };
-    ctx.gpr[16] = self;
-    F[0] = 0.0f;
-    F[2] = float_at(rt, self + 0x4B8u);
-    ctx.set_fpu_condition(F[0] < F[2]);
-    F[22] = F[12];
-    if (ctx.fpu_condition()) {
-        F[0] = std::bit_cast<float>(0x3E4CCCCDu);
-        F[1] = F[2] + psp_mul(int_float(word(rt, self + 0x4BCu)) - F[2], F[0]);
-        put_float(rt, self + 0x4B8u, F[1]);
-    }
-    ctx.gpr[17] = 0x08CF0000u;
-    call_set(rt, ctx, 0x0898D9C0u, {self});
-    const u32 global = word(rt, 0x08CF68E8u);
-    const float base = float_at(rt, global + 0x68u), scale_g = float_at(rt, global + 0x24u);
-    F[5] = scale_g;
-    F[2] = int_float(word(rt, self + 0x4A8u));
-    F[0] = base + 14.0f;
-    F[3] = float_at(rt, self + 0x4B8u);
-    F[1] = 1.0f;
-    F[4] = psp_mul(base, scale_g);
-    F[21] = psp_mul(F[0], scale_g);
-    F[3] = F[3] + F[1];
-    u32 index = word(rt, self + 0x220u);
-    ctx.gpr[2] = word(rt, self + 0x224u);
-    ctx.gpr[3] = index;
-    F[2] = psp_mul(F[21], F[2]);
-    F[3] = psp_mul(F[21], F[3]);
-    put(rt, frame.at(0x0u), index);
-    F[2] = (F[22] - F[2]) + F[3];
-    F[20] = F[2] + F[4];
-    while (index != word(rt, self + 0x224u)) {
-        F[13] = F[20];
-        ctx.gpr[2] = signed_byte(rt, index + self + 0x428u);  // v0 on the early way out
-        F[0] = psp_mul(F[21], int_float(ctx.gpr[2]));
-        F[1] = -F[0];
-        ctx.set_fpu_condition(F[20] <= F[1]);
-        F[12] = 0.0f;
-        if (!ctx.fpu_condition()) {
-            ctx.set_fpu_condition(F[22] <= F[20]);
-            if (ctx.fpu_condition()) return;
-            call_set(rt, ctx, 0x08A4D738u, {word(rt, 0x08CF68E8u)});
-            const u32 value = call_set(rt, ctx, 0x0898DB58u, {self, word(rt, frame.at(0x0u))});
-            F[0] = float_at(rt, self + 0x4B8u) + int_float(value);
-            const u32 now = word(rt, frame.at(0x0u));
-            put_float(rt, self + 0x4B8u, F[0]);
-            if (load8(self + 0x4C0u) != 0u) put(rt, self + 0x4BCu, value + word(rt, self + 0x4BCu));
-            F[0] = psp_mul(F[21], int_float(signed_byte(rt, now + self + 0x428u)));
-        }
-        F[20] = F[20] + F[0];
-        call_set(rt, ctx, 0x0898D9E8u, {self, frame.at(0u), 0x80u, 1u});
-        index = word(rt, frame.at(0x0u));
-        ctx.gpr[3] = index;
-        ctx.gpr[2] = word(rt, self + 0x224u);
-    }
-}
 // 0x08AD9404 (no arguments): setup and teardown of the table at 0x08D405D0 (word 0 = not set up). When the word is 0: if 0x08CDFB3C bit 0
 // is set, a message is logged (0x08AD83B8, its result is v0), else v0 = 0x08CE0000. Otherwise the word at +4 becomes 1, 0x08AD8464 logs first
 // when bit 2 of 0x08CDFB3C is set, the subsystem calls run in order (0x08ADFC20, 0x08AD96D8 with f12 = 0, and nine more), the entries at +0x28,
@@ -381,7 +316,6 @@ void func_0892B268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT329(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_329::name, gt::ReturnKind::kind)
-HOT329(0x0898DC1Cu, func_0898DC1C, Word);
 // HOT329(0x08AD9404u, func_08AD9404, Word);  // no comparable synthetic case yet
 // HOT329(0x08A5E4E0u, func_08A5E4E0, Word);  // no comparable synthetic case yet
 HOT329(0x08B8D028u, func_08B8D028, Word);
