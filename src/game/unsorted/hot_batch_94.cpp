@@ -1478,55 +1478,6 @@ void func_08933C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x088936A4u, {word(rt, s1 + 0x18u), frame.at(0x10u)});
 }
 
-// func_089AF6A0(self): func_089C9C34(&a) fills the smart pointer a = sp[0x14] (a null one calls func_08A5BB7C(D_08CA518C), which returns at once); a string t = D_08CA51DC (func_08B85EB8(&t, ..)) is handed with a to func_089C5D04(&r, a, &t), self[0xB8] takes r (func_08A5BAD8(self + 0xB8, r) unless it is the temporary) and r and t are released; func_089A5CF0(&b) fills b = sp[0x18];
-// self[0xB8] (null: func_08A5BB7C(D_08CA50D4)) gets func_08A7BFD0(self[0xB8], &b, name D_08CA51EC) and self[0xBC] = b; func_089E2350(&c) fills c = sp[0x1C]; b (null: func_08A5BB7C(D_08CA5170)) gets func_08A7BFD0(b, &c, name D_08CA51F8); self[0xC0] = c, or b[0xF4] when c is zero (with b null the original still reads the word at 0xF4); func_089AF5E8(self, 1), func_08BFA998(self + 0x12C, 10) and c, b, a are destroyed (func_08A5B9EC).
-// v0 = the last call's result.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (s3 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA518Cu});`; `if (s4 != s1) (void)call_set(rt, ctx, 0x08A5BAD8u, {s4, word(rt, frame.at(0x10u))});`; `if (owner == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA50D4u});`; `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5170u});`; `if (ctx.gpr[2] != 0u) {`; `if (holder == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5170u});`
-void func_089AF6A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t s5 = frame.at(0x14u), s4 = self + 0xB8u;
-    (void)call_set(rt, ctx, 0x089C9C34u, {s5});
-    const std::uint32_t s3 = word(rt, frame.at(0x14u));
-    if (s3 == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA518Cu});
-    const std::uint32_t s0 = frame.at(0xCu), s1 = frame.at(0x10u);
-    (void)call_set(rt, ctx, 0x08B85EB8u, {s0, 0x08CA51DCu, frame.at(1u)});
-    (void)call_set(rt, ctx, 0x089C5D04u, {s1, s3, s0});
-    ctx.gpr[5] = word(rt, frame.at(0x10u));  // the delay slot of the beq
-    if (s4 != s1) (void)call_set(rt, ctx, 0x08A5BAD8u, {s4, word(rt, frame.at(0x10u))});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {s1});
-    release_cell(rt, ctx, word(rt, frame.at(0xCu)), frame.at(0u));
-    const std::uint32_t b = frame.at(0x18u);
-    (void)call_set(rt, ctx, 0x089A5CF0u, {b});
-    const std::uint32_t owner = word(rt, self + 0xB8u);
-    if (owner == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA50D4u});
-    (void)call_set(rt, ctx, 0x08A69B3Cu, {frame.at(8u), 0x08CA51ECu});
-    (void)call_set(rt, ctx, 0x08A7BFD0u, {owner, b, frame.at(8u)});
-    (void)call_set(rt, ctx, 0x08A69D68u, {frame.at(8u)});
-    const std::uint32_t c = frame.at(0x1Cu);
-    put(rt, self + 0xBCu, word(rt, b));  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x089E2350u, {c});
-    const std::uint32_t target = word(rt, b);
-    if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5170u});
-    (void)call_set(rt, ctx, 0x08A69B3Cu, {frame.at(4u), 0x08CA51F8u});
-    (void)call_set(rt, ctx, 0x08A7BFD0u, {target, c, frame.at(4u)});
-    (void)call_set(rt, ctx, 0x08A69D68u, {frame.at(4u)});
-    ctx.gpr[2] = word(rt, c);
-    if (ctx.gpr[2] != 0u) {
-        put(rt, self + 0xC0u, ctx.gpr[2]);  // the delay slot of the bnel
-    } else {
-        const std::uint32_t holder = word(rt, b);
-        if (holder == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5170u});
-        ctx.gpr[2] = word(rt, holder + 0xF4u);
-        put(rt, self + 0xC0u, ctx.gpr[2]);
-    }
-    (void)call_set(rt, ctx, 0x089AF5E8u, {self, 1u});
-    (void)call_set(rt, ctx, 0x08BFA998u, {self + 0x12Cu, 0xAu});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {c});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {b});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {s5});
-}
-
 // func_08AE6620(config): initialises the pool table at D_08D40978. memset(table, 0, 0xC0); func_08AD8960(config, name, table + off, size) registers four entries (D_08C91930 at +0x28 / 0x20, D_08C91940 at +0x40 / 0x40, D_08C91950 at +0x58 / 0x40, D_08C91960 at +0xBC / 0); when table[0xBC] is non-zero and bit 2 of the word at D_08CDFB3C is set,
 // func_08AD8464(D_08C91970) runs; func_08AE65FC is called for the sixteen 6-byte records from D_08D409D4; then three pools are allocated with func_08AD84B4(count * size, 1) (table[0x28] * 160, table[0x40] * 0xB8, table[0x58] * 40 bytes) and each one is linked with func_08AD8C18(list head, block, count, size) (heads at table + 0x14, 0x2C, 0x44; table[4] / [0x14] / [0x2C] / [0x44] point at themselves, [0xC] / [0x1C] / [0x34] / [0x4C] = -1, [0x10] / [0x20] / [0x38] / [0x50] = 0); a failed allocation frees the earlier blocks (func_08AD85C8 of table[0x54], [0x3C], [0x24] when non-zero) and answers 0. On success table[0] = 1 and v0 = 1.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, s0 + 0xBCu) != 0u && (word(rt, 0x08CDFB3Cu) & 4u) != 0u) (void)call_set(rt, ctx, 0x08AD`; `for (const std::uint32_t slot : {0x54u, 0x3Cu, 0x24u}) {`; `if (block != 0u) (void)call_set(rt, ctx, 0x08AD85C8u, {block});`; `if (block == 0u) return fail();`
@@ -1693,7 +1644,6 @@ HOT94(0x08BF1768u, func_08BF1768, Word);
 HOT94(0x08C0E3B8u, func_08C0E3B8, Word);
 HOT94(0x08933C5Cu, func_08933C5C, Word);
 // Not registered (compared once on the options route of the coverage run (equal, changed memory) but not reached in the later fast runs, and its sabotage was not detected: its call comes at the end of a route and depends on the wall-clock): HOT94(0x0888C2B8u, func_0888C2B8, Word);
-HOT94(0x089AF6A0u, func_089AF6A0, Word);
 HOT94(0x08AE6620u, func_08AE6620, Word);
 HOT94(0x08B22694u, func_08B22694, Word);
 // Not registered (every case stops on the import stub 0x08C7ACA0 (sceLibFont::0xA834319D): not comparable, compared 0 on all five routes (24-40 calls each)): HOT94(0x08A1F5D4u, func_08A1F5D4, Word);

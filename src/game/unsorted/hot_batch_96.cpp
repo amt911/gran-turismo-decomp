@@ -1268,51 +1268,6 @@ void func_089AAD34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08B3457Cu, {lock});
 }
 
-// func_089ACCA0(a, b, c, d, e; f12 = x, f13 = y): emits a grid of vertices through func_089AC2A8(a, sp, d[0] + 16 * k, e; f12 = x, f13 = y). b and c are float vectors {begin, end} of nb = (b[4] - b[0]) >> 2 and nc = (c[4] - c[0]) >> 2 entries; the vertex record at sp is {sp[0], sp[4], sp[8], sp[0xC]}. For each row r = 0..nc-1 and then the closing row r = nc: sp[0xC] = y * c[0][r] (y for the closing row) and sp[4] = the previous row's sp[0xC] (0 for the first row), sp[0] = 0;
-// for each column j = 0..nb-1: sp[8] = x * b[0][j], the vertex k = r * (nb + 1) + j is emitted and sp[0] = sp[8]; the closing vertex k = r * (nb + 1) + nb is emitted with sp[8] = x. d[0] and b[0] are re-read at every use. v0 = the last call's.
-// Branches the compared cases do not take: none (every branch and region of the fast gate's coverage run ran).
-void func_089ACCA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5], c = ctx.gpr[6], d = ctx.gpr[7], e = ctx.gpr[8];
-    const float x = ctx.fpr[12], y = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x60u);
-    const std::uint32_t record = frame.at(0u);
-    const std::int32_t nb = signed_of(word(rt, b + 4u) - word(rt, b)) >> 2;
-    const std::int32_t nc = signed_of(word(rt, c + 4u) - word(rt, c)) >> 2;
-    put(rt, frame.at(0x10u), static_cast<std::uint32_t>(nb + 1));
-    put(rt, frame.at(0x14u), static_cast<std::uint32_t>(nc));
-    put(rt, frame.at(0x18u), c);
-    put(rt, record, 0u);
-    put(rt, record + 4u, 0u);
-    put(rt, record + 8u, 0u);
-    put(rt, record + 0xCu, 0u);
-    const auto emit = [&](std::uint32_t k) {
-        (void)call_setf(rt, ctx, 0x089AC2A8u, {a, record, word(rt, d) + (k << 4u), e}, {x, y});
-    };
-    const auto row = [&](std::uint32_t r) {
-        const std::uint32_t base = r * static_cast<std::uint32_t>(nb + 1);
-        put(rt, record, 0u);
-        std::uint32_t j = 0u;
-        for (; signed_of(j) < nb; ++j) {
-            put_float(rt, record + 8u, psp_mul(x, float_at(rt, word(rt, b) + (j << 2u))));
-            emit(base + j);
-            put(rt, record, word(rt, record + 8u));
-        }
-        put_float(rt, record + 8u, x);
-        emit(base + j);
-    };
-    std::uint32_t r = 0u;
-    if (nc > 0) {
-        for (; signed_of(r) < nc; ++r) {
-            const std::uint32_t row_values = word(rt, word(rt, frame.at(0x18u)));
-            put_float(rt, record + 0xCu, psp_mul(y, float_at(rt, row_values + (r << 2u))));
-            row(r);
-            put(rt, record + 4u, word(rt, record + 0xCu));
-        }
-    }
-    put_float(rt, record + 0xCu, y);
-    row(r);
-}
-
 // func_089F6748(self, a1) -> v0: a scrolling value. step = self[0x88] * func_089A8E8C(a1) (f20); lo / hi = self[0x80], self[0x84]; with the byte self[0x98] set the limit is f3 = self[0x84] + |self[0x94]| and the step is f5 = +step when self[0x80] < self[0x84], else f3 = self[0x84] - |self[0x94]| and f5 = -step; with it clear f3 = self[0x80] -+ |self[0x90]| (- when self[0x80] < self[0x84], f5 = -step) and f5 = +step otherwise.
 // Unless the flag word self[0x60] has bit 0x80000, self[0x7C] += f5. When the value has passed the limit (f5 < 0: self[0x7C] < f3; else f3 < self[0x7C]) self[0x7C] = f3, s1 = 1 and, when the byte self[0x99] is set, self[0x98] ^= 1 (it was a0) and s1 = 0; otherwise s1 = 0. Without bit 0x40000 nothing more happens and v0 = 1.
 // With it, the clamp range [min(lo, hi), max(lo, hi)] is used on the value (the clamp keeps the asm's two compares: not above the minimum gives the minimum, then not below the maximum gives the maximum): when self[0x8C] is 0.0f or self[0x9C] is null func_08967538(self[0x78]; f12 = clamp(self[0x7C])) runs; otherwise the virtual slot 0x1B8 of o = self[0x9C] runs with (o, 0; clamp(v)), (o, 1; clamp(v +- |self[0x8C]|)), (o, 2; the same, both re-read from memory), (o, 3; clamp(self[0x7C] re-read)) where v = self[0x7C] and the sign is + when f5 < 0. v0 = s1.
@@ -1784,7 +1739,6 @@ HOT96(0x08954898u, func_08954898, Word);
 // HOT96(0x0895C140u, func_0895C140, Word);  // HOT96: 3000 dense race cases (12,088 calls) and 83 fast-gate cases, none changed memory
 HOT96(0x089AA708u, func_089AA708, Word);
 HOT96(0x089AAD34u, func_089AAD34, Void);
-HOT96(0x089ACCA0u, func_089ACCA0, Void);
 HOT96(0x089F6748u, func_089F6748, Word);
 HOT96(0x08A07E28u, func_08A07E28, Word);
 HOT96(0x08A18494u, func_08A18494, Word);
