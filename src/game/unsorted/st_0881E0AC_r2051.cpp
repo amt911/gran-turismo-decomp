@@ -8,85 +8,6 @@ namespace st_0881E0AC_r2051 {
 
 using namespace gt::game::structured;
 
-// Gives `out` (a0) a new list with, for each car name in the argument list (a3), an item for every entry of that car whose
-// byte at +2 has a non-zero low nibble, or one empty item when it has none. a1 refers to the car collection.
-void func_0881E0AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 reference = argument(ctx, 1);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 empty_item = frame.at(0u);
-    const u32 item = frame.at(4u);
-    const u32 names_holder = frame.at(0xCu);
-    const u32 list_holder = frame.at(0x10u);
-    put(rt, frame.at(0x28u), out);
-    call(rt, ctx, 0x0881BD98u, {frame.at(8u), reference});
-    const u32 engine = word(rt, frame.at(8u));
-    if (engine == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-    const u32 engine_object = call(rt, ctx, 0x0881B068u, {engine});
-    put(rt, frame.at(0x24u), engine_object);
-    call(rt, ctx, guest::holder_destroy, {frame.at(8u)});
-    call(rt, ctx, 0x08A98674u, {names_holder, arguments});
-    call(rt, ctx, 0x08A98A70u, {list_holder});
-    put(rt, frame.at(0x20u), 0u);
-    for (u32 index = 0u;; ++index) {
-        const u32 names = word(rt, names_holder);
-        if (names == 0u) call(rt, ctx, guest::null_object_check, {0x08C99264u});
-        const u32 begin = word(rt, names + 0x14u);
-        const s32 size = signed_of(word(rt, names + 0x18u) - begin) >> 2;
-        if (!(index < static_cast<u32>(size))) break;
-        const u32 name_object = word(rt, begin + index * 4u);
-        if (name_object == 0u) call(rt, ctx, guest::null_object_check, {0x08C98EFCu});
-        const u32 code_low = call_virtual(rt, ctx, name_object, 0x50u, {name_object});
-        const u32 code_high = given_high(ctx);
-        const s32 count = signed_of(call(rt, ctx, 0x08930458u, {code_low, code_high}));
-        const u32 entries = call(rt, ctx, 0x0881A840u, {word(rt, frame.at(0x24u)), 0u, code_low, code_high});
-        bool added = false;
-        for (s32 position = 0; position < count; ++position) {
-            const u32 flags = u8_at(rt, entries + static_cast<u32>(position) + 2u) & 0xFu;
-            if (flags == 0u) continue;
-            const u32 list = word(rt, list_holder);
-            if (list == 0u) call(rt, ctx, guest::null_object_check, {0x08C99264u});
-            call(rt, ctx, 0x0884CD28u, {item, 0u, code_low, code_high, static_cast<u32>(position), flags});
-            const u32 list_entries = list + 0x14u;
-            const u32 finish = word(rt, list_entries + 4u);
-            if (finish == word(rt, list_entries + 8u)) {
-                call(rt, ctx, 0x08B8A03Cu, {list_entries, finish, item});
-            } else if (finish != 0u) {
-                call(rt, ctx, 0x08A76ABCu, {finish, item});
-                put(rt, list_entries + 4u, word(rt, list_entries + 4u) + 4u);
-            } else {
-                put(rt, list_entries + 4u, finish + 4u);
-            }
-            call(rt, ctx, guest::holder_destroy, {item});
-            added = true;
-        }
-        if (added) {
-            put(rt, frame.at(0x20u), word(rt, frame.at(0x20u)) + 1u);
-            continue;
-        }
-        const u32 list = word(rt, list_holder);
-        if (list == 0u) call(rt, ctx, guest::null_object_check, {0x08C99264u});
-        call(rt, ctx, 0x0884CD28u, {empty_item, 0u, code_low, code_high, 0u, 0u});
-        const u32 list_entries = list + 0x14u;
-        const u32 finish = word(rt, list_entries + 4u);
-        if (finish == word(rt, list_entries + 8u)) {
-            call(rt, ctx, 0x08B8A03Cu, {list_entries, finish, empty_item});
-        } else if (finish != 0u) {
-            call(rt, ctx, 0x08A76ABCu, {finish, empty_item});
-            put(rt, list_entries + 4u, word(rt, list_entries + 4u) + 4u);
-        } else {
-            put(rt, list_entries + 4u, finish + 4u);
-        }
-        call(rt, ctx, guest::holder_destroy, {empty_item});
-        put(rt, frame.at(0x20u), word(rt, frame.at(0x20u)) + 1u);
-    }
-    const u32 target = word(rt, frame.at(0x28u));
-    if (target != list_holder) call(rt, ctx, guest::holder_reset, {target, word(rt, list_holder)});
-    call(rt, ctx, guest::holder_destroy, {list_holder});
-    call(rt, ctx, guest::holder_destroy, {names_holder});
-}
-
 // Counts the cells of the table's rows (second argument: result array or 0) that pass the two name filters (third and
 // fourth arguments); with a result, an entry is made for each such cell and the array of them is assigned to it.
 void func_0881F5CC(Runtime &rt, AllegrexContext &ctx) {
@@ -184,5 +105,4 @@ void func_0881F5CC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0881E0AC_r2051
 } // namespace gt::game
 
-GT_DECOMP(0x0881E0ACu, gt::game::st_0881E0AC_r2051::func_0881E0AC, gt::ReturnKind::Word);
 GT_DECOMP(0x0881F5CCu, gt::game::st_0881E0AC_r2051::func_0881F5CC, gt::ReturnKind::Word);
