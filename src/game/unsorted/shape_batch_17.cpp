@@ -124,50 +124,6 @@ void func_08BEBDF0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
-// Evaluates two floats and hands them to a member-function pointer (tail call).
-void func_08BFC0C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[6];
-    const u32 source = ctx.gpr[8];
-    float first_value;
-    float second_value;
-    u32 target;
-    u32 second;
-    u32 object;
-    {
-        gt::GuestFrame frame(ctx, 0x20u);
-        const GuestResult a = call_guest(rt, ctx, 0x08AA2898u, {source}, {});
-        ctx.gpr[2] = a.v0;
-        ctx.gpr[3] = a.v1;
-        first_value = a.f0;
-        const GuestResult b = call_guest(rt, ctx, 0x08AA2898u, {source + 4u}, {});
-        ctx.gpr[2] = b.v0;
-        ctx.gpr[3] = b.v1;
-        second_value = b.f0;
-        const u32 delta = word(rt, self + 0x18u);
-        const u32 base = word(rt, holder);
-        const u32 pointer = word(rt, self + 0x14u);
-        const u32 adjusted = base + static_cast<u32>(static_cast<s32>(delta) >> 1);
-        u32 method = pointer;
-        if ((delta & 1u) != 0u) method = word(rt, word(rt, adjusted) + pointer);
-        object = call_indirect(rt, ctx, method, {adjusted, delta, pointer, method});
-        const u32 second_delta = word(rt, self + 0x20u);
-        second = object + static_cast<u32>(static_cast<s32>(second_delta) >> 1);
-        if ((second_delta & 1u) != 0u) {
-            const u32 entry = word(rt, second) + word(rt, self + 0x1Cu);
-            target = word(rt, entry);
-            ctx.gpr[2] = entry;
-        } else {
-            target = word(rt, self + 0x1Cu);
-            ctx.gpr[2] = 0u;
-        }
-    }
-    ctx.fpr[12] = first_value;
-    ctx.fpr[13] = second_value;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {second, object});
-}
-
 // Looks a value up through two temporary handles and applies it to the first.
 void func_08A087AC(Runtime &rt, AllegrexContext &ctx) {
     const s32 count = static_cast<s32>(ctx.gpr[6]);
@@ -799,7 +755,6 @@ void func_0880522C(Runtime &, AllegrexContext &ctx) {
 SHAPE17(0x08A2D764u, func_08A2D764, Word);
 SHAPE17(0x08AE7F3Cu, func_08AE7F3C, Word);
 SHAPE17(0x08BEBDF0u, func_08BEBDF0, Word);
-SHAPE17(0x08BFC0C4u, func_08BFC0C4, Word);
 SHAPE17(0x08A087ACu, func_08A087AC, Word);
 SHAPE17(0x08AD8AF0u, func_08AD8AF0, Word);
 SHAPE17(0x08AE832Cu, func_08AE832C, Word);

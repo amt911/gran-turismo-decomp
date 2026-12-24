@@ -238,72 +238,6 @@ void func_08B6F518(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
 
 
-// func_08C28D70(tree, hint, value) -> iterator: libstdc++'s insert_unique with a position hint for a red-black tree
-// (header at tree+4: leftmost +0xC, rightmost +0x10, count +0x14; node key at +0x10) whose keys are script values.
-// `less(a, b)` asks the comparator object (tree->0)->0x2C: both values are copied into a two-value argument array
-// (func_08A76AA0 / kAssign on the stack), its slot 0xCC called with (result, 2, arguments) and the result's slot 0x30
-// read as the answer; the temporaries are destroyed in reverse (kDestroy), and a missing object reports
-// func_08A5BB7C(0x08CB15A0). The cases are libstdc++'s: append after the rightmost, insert before the hint or after it
-// (func_08B5F174 / func_08B5F100 step the iterator), keep the hint for an equal key, else the plain insert_unique
-// func_08C28AC0; nodes are linked by func_08C28918(tree, at, parent, value).
-void func_08C28D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t tree = ctx.gpr[4];
-    const std::uint32_t hint = ctx.gpr[5];
-    const std::uint32_t value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x70u);
-    const std::uint32_t result = frame.at(0u);
-    const std::uint32_t arguments = frame.at(0x1Cu);
-    const auto checked = [&](std::uint32_t object) {
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
-    };
-    const auto less = [&](std::uint32_t left, std::uint32_t right) {
-        const std::uint32_t comparator_owner = word(rt, tree);
-        call_set(rt, ctx, 0x08A76AA0u, {result});
-        call_set(rt, ctx, 0x08A76AA0u, {arguments});
-        call_set(rt, ctx, 0x08A76AA0u, {arguments + 4u});
-        if (arguments != left) call_set(rt, ctx, kAssign, {arguments, word(rt, left)});
-        if (arguments + 4u != right) call_set(rt, ctx, kAssign, {arguments + 4u, word(rt, right)});
-        const std::uint32_t comparator = word(rt, comparator_owner + 0x2Cu);
-        checked(comparator);
-        ctx.gpr[2] = word(rt, comparator);
-        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0xCCu);
-        call_set(rt, ctx, ctx.gpr[3], {comparator, result, 2u, arguments});
-        const std::uint32_t answer_object = word(rt, result);
-        checked(answer_object);
-        ctx.gpr[3] = word(rt, answer_object);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x30u);
-        const std::uint32_t answer = call_set(rt, ctx, ctx.gpr[2], {answer_object});
-        call_set(rt, ctx, kDestroy, {arguments + 4u});
-        call_set(rt, ctx, kDestroy, {arguments});
-        call_set(rt, ctx, kDestroy, {result});
-        return answer != 0u;
-    };
-    const auto link = [&](std::uint32_t at, std::uint32_t parent) {
-        ctx.gpr[2] = call_set(rt, ctx, 0x08C28918u, {tree, at, parent, value});
-    };
-    const auto insert_plain = [&] { ctx.gpr[2] = call_set(rt, ctx, 0x08C28AC0u, {tree, value}); };
-    if (hint == tree + 4u) {
-        if (word(rt, tree + 0x14u) != 0u && less(word(rt, tree + 0x10u) + 0x10u, value)) return link(0u, word(rt, tree + 0x10u));
-        return insert_plain();
-    }
-    if (less(value, hint + 0x10u)) {
-        if (word(rt, tree + 0xCu) == hint) return link(hint, hint);
-        const std::uint32_t before = call_set(rt, ctx, 0x08B5F174u, {hint, hint});
-        if (!less(before + 0x10u, value)) return insert_plain();
-        if (word(rt, before + 0xCu) != 0u) return link(hint, hint);
-        return link(0u, before);
-    }
-    if (!less(hint + 0x10u, value)) {
-        ctx.gpr[2] = hint;
-        return;
-    }
-    if (word(rt, tree + 0x10u) == hint) return link(0u, hint);
-    const std::uint32_t after = call_set(rt, ctx, 0x08B5F100u, {hint});
-    if (!less(value, after + 0x10u)) return insert_plain();
-    if (word(rt, hint + 0xCu) != 0u) return link(after, after);
-    link(0u, hint);
-}
-
 
 // func_089FBC08(self, parent): lays out the children of a box widget (func_089673F4; otherwise func_08A01C30 only).
 // The box's padding (func_08A0D048: left, right, top, bottom) and size (func_0896A35C) give the free area; each child
@@ -1532,7 +1466,6 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT123(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_123::name, gt::ReturnKind::kind)
 HOT123(0x089223B8u, func_089223B8, Word);
 HOT123(0x08B6F518u, func_08B6F518, DoubleWord);
-HOT123(0x08C28D70u, func_08C28D70, Word);
 HOT123(0x089FBC08u, func_089FBC08, Word);
 HOT123(0x0894DD9Cu, func_0894DD9C, Word);
 // HOT123(0x08B708C4u, func_08B708C4, DoubleWord);  // batch 123: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

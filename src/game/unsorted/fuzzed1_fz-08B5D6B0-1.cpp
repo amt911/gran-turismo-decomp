@@ -171,41 +171,8 @@ enum class Reported { Word, Float };
 
 // 0x089FFCDC: the same shape as 0x0896DCD4 with 0x089FF65C, 0x08CA8A30 and the word at +0x80.
 
-// 0x08B5D6B0 (a0 = out, a1 = state, a2 = a value): the index 0x08B5C2B0(value) must stay below the count at state + 8
-// minus one and select a nonzero entry of the table at *(state + 4); 0x08B5D3DC(out, value, entry) finishes (a tail
-// call). Every invalid index goes on in 0x08B5AFDC(0x08CB57AC), which does not return.
-void func_08B5D6B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    // The report path leaves with the frame and the callee-saved registers still live (no epilogue): both are heap-held
-    // and released without their destructors there.
-    std::unique_ptr<SavedRegisters> saved(new SavedRegisters(ctx));
-    std::unique_ptr<GuestFrame> frame(new GuestFrame(ctx, 0x10u));
-    ctx.gpr[18] = out;
-    ctx.gpr[17] = value;
-    const u32 index = call_set(rt, ctx, 0x08B5C2B0u, {value});
-    ctx.gpr[16] = state;
-    const u32 count = word(rt, state + 8u) - 1u;
-    ctx.gpr[2] = index << 2u;
-    u32 entry = 0u;
-    if (!(count < index)) entry = word(rt, word(rt, state + 4u) + (index << 2u));
-    if (entry == 0u) {
-        call_keep(rt, ctx, 0x08B5AFDCu, {0x08CB57ACu});
-        ctx.gpr[31] = 0x08B5D72Cu;  // the code after the report call is the next function's entry, run with this frame
-        ctx.pc = 0x08B5D72Cu;
-        saved.release();
-        frame.release();
-        return;
-    }
-    frame.reset();
-    saved.reset();
-    tail_call(ctx, 0x08B5D3DCu, {out, value, entry});
-}
-
 } // namespace
 } // namespace new_batch_main_177_f1
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_f1::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08B5D6B0u, func_08B5D6B0, Word);
