@@ -322,52 +322,6 @@ void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
 // finishes the run with the end pointer a0[1], the source array is shifted back by the copied byte count & ~0x3F
 // and v0 = the destination pointer.
 
-// 0x08BD32F8 (a0 = destination state, a1 = first halfword, a2 = end halfword, a3 = a 5-word record): for every
-// halfword of a1..a2 (2 bytes each), 0x089063A8 tests the code against the record's third word and flags; when it
-// matches, 0x08BD32A8 looks the code up, the float at the record's third word + 0x30 + 48 * code + 4 is read
-// (0x08906304) and 0x08AF2978 gets it with the record's fifth word and the lookup; the five words are then copied
-// into the destination state. v0 = the destination.
-void func_08BD32F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 end = ctx.gpr[6];
-    const u32 record = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 word0 = word(rt, record);
-    ctx.gpr[30] = word(rt, record + 0x10u);
-    ctx.gpr[19] = word(rt, record + 0xCu);
-    ctx.gpr[22] = word(rt, record + 4u);
-    ctx.gpr[21] = word(rt, record + 8u);
-    ctx.gpr[23] = end;
-    ctx.gpr[20] = destination;
-    ctx.gpr[18] = first;
-    put(rt, frame.at(0x10u), word0);
-    u32 scan = first;
-    while (scan != end) {
-        const u32 code = half_u(rt, scan);
-        ctx.gpr[17] = code;
-        const u32 matched = call(rt, ctx, 0x089063A8u, {ctx.gpr[19], ctx.gpr[21], code}).v0;
-        scan += 2u;
-        ctx.gpr[18] = scan;
-        if (matched != 0u) {
-            put_half(rt, frame.at(0u), code);
-            const u32 looked_up = call(rt, ctx, 0x08BD32A8u, {ctx.gpr[22], frame.at(0u), code}).v0;
-            ctx.gpr[16] = looked_up;
-            const u32 index = code * 48u;
-            const u32 argument = word(rt, ctx.gpr[19] + 0x30u) + index + 4u;
-            const float value = call_with_floats(rt, ctx, 0x08906304u, {ctx.gpr[30], argument}, {}).f0;
-            call_with_floats(rt, ctx, 0x08AF2978u, {word(rt, frame.at(0x10u)), looked_up}, {value});
-        }
-    }
-    put(rt, destination + 0x10u, ctx.gpr[30]);
-    put(rt, destination + 4u, ctx.gpr[22]);
-    put(rt, destination + 8u, ctx.gpr[21]);
-    put(rt, destination, word(rt, frame.at(0x10u)));
-    put(rt, destination + 0xCu, ctx.gpr[19]);
-    ctx.gpr[2] = destination;
-}
-
 // 0x08B33790 (a0 = an object or zero): a one-shot guarded retry loop over 0x08C7B108 / 0x08C7B128(2) /
 // 0x08C7B140 / 0x08C7B100 / 0x08C7A848, with the flag at 0x08D69210 and the counter at 0x08D6920C (a nonzero
 // counter returns it). v0 = 1 (the counter) on that early exit, 0x10 when the a0 pointer was needed and missing,
@@ -645,4 +599,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_f1::name, gt::ReturnKind::kind)
-NEW17(0x08BD32F8u, func_08BD32F8, Word);

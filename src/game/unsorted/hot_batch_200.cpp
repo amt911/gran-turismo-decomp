@@ -484,94 +484,6 @@ void func_08B416B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (count == index + 1u) return;
     }
 }
-// 0x08B4C1F0: a0 = 2x2 matrix out: halves the two angles in f12/f13 and has 0x08B498AC write each one's sine and
-// cosine into the frame (sine at +0/+8, cosine at +4/+0xC), then stores sin(a)*cos(b), cos(a)*sin(b), sin(a)*sin(b)
-// and cos(b)*cos(a) at out+0/+4/+8/+0xC.
-void func_08B4C1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = G[4];
-    GuestFrame frame(ctx, 0x30u);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    put_float(rt, frame.at(0x24u), ctx.fpr[21]);
-    const float half = 0.5f;
-    ctx.fpr[12] = ctx.fpr[12] * half;
-    ctx.fpr[21] = ctx.fpr[13];
-    G[4] = frame.at(0u);
-    G[5] = frame.at(4u);
-    call_here(rt, ctx, 0x08B498ACu);
-    ctx.fpr[12] = ctx.fpr[21] * half;
-    G[4] = frame.at(8u);
-    G[5] = frame.at(0xCu);
-    call_here(rt, ctx, 0x08B498ACu);
-    const float sine_a = float_at(rt, frame.at(0u));
-    const float cosine_a = float_at(rt, frame.at(4u));
-    const float sine_b = float_at(rt, frame.at(8u));
-    const float cosine_b = float_at(rt, frame.at(0xCu));
-    put_float(rt, out + 0u, sine_a * cosine_b);
-    put_float(rt, out + 4u, cosine_a * sine_b);
-    put_float(rt, out + 8u, sine_a * sine_b);
-    put_float(rt, out + 0xCu, cosine_a * cosine_b);
-    ctx.fpr[21] = float_at(rt, frame.at(0x24u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-}
-
-// 0x08B4C3DC: a0 = 2x2 matrix out: the same two half-angle sine/cosine pairs through 0x08B498AC as 0x08B4C1F0, but
-// stores sin(a)*sin(b), sin(a)*cos(b), sin(b)*cos(a) and cos(b)*cos(a) at out+0/+4/+8/+0xC.
-void func_08B4C3DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = G[4];
-    GuestFrame frame(ctx, 0x30u);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    put_float(rt, frame.at(0x24u), ctx.fpr[21]);
-    const float half = 0.5f;
-    ctx.fpr[12] = ctx.fpr[12] * half;
-    ctx.fpr[21] = ctx.fpr[13];
-    G[4] = frame.at(0u);
-    G[5] = frame.at(4u);
-    call_here(rt, ctx, 0x08B498ACu);
-    ctx.fpr[12] = ctx.fpr[21] * half;
-    G[4] = frame.at(8u);
-    G[5] = frame.at(0xCu);
-    call_here(rt, ctx, 0x08B498ACu);
-    const float sine_a = float_at(rt, frame.at(0u));
-    const float cosine_a = float_at(rt, frame.at(4u));
-    const float sine_b = float_at(rt, frame.at(8u));
-    const float cosine_b = float_at(rt, frame.at(0xCu));
-    put_float(rt, out + 0u, sine_a * sine_b);
-    put_float(rt, out + 4u, sine_a * cosine_b);
-    put_float(rt, out + 8u, sine_b * cosine_a);
-    put_float(rt, out + 0xCu, cosine_b * cosine_a);
-    ctx.fpr[21] = float_at(rt, frame.at(0x24u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-}
-
-// 0x08B4C5C8: a0 = 2x2 matrix out: the same two half-angle sine/cosine pairs through 0x08B498AC as 0x08B4C1F0, but
-// stores sin(a)*cos(b), sin(a)*sin(b), sin(b)*cos(a) and cos(b)*cos(a) at out+0/+4/+8/+0xC.
-void func_08B4C5C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = G[4];
-    GuestFrame frame(ctx, 0x30u);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    put_float(rt, frame.at(0x24u), ctx.fpr[21]);
-    const float half = 0.5f;
-    ctx.fpr[12] = ctx.fpr[12] * half;
-    ctx.fpr[21] = ctx.fpr[13];
-    G[4] = frame.at(0u);
-    G[5] = frame.at(4u);
-    call_here(rt, ctx, 0x08B498ACu);
-    ctx.fpr[12] = ctx.fpr[21] * half;
-    G[4] = frame.at(8u);
-    G[5] = frame.at(0xCu);
-    call_here(rt, ctx, 0x08B498ACu);
-    const float sine_a = float_at(rt, frame.at(0u));
-    const float cosine_a = float_at(rt, frame.at(4u));
-    const float sine_b = float_at(rt, frame.at(8u));
-    const float cosine_b = float_at(rt, frame.at(0xCu));
-    put_float(rt, out + 0u, sine_a * cosine_b);
-    put_float(rt, out + 4u, sine_a * sine_b);
-    put_float(rt, out + 8u, sine_b * cosine_a);
-    put_float(rt, out + 0xCu, cosine_b * cosine_a);
-    ctx.fpr[21] = float_at(rt, frame.at(0x24u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-}
-
 // 0x08B87CAC: a0 = object: installs the vtable 0x08CB88A8 and, unless the record at *(a0+0x44) is the sentinel
 // 0x08D74FD0, releases it through 0x08B60804(record-4, -1) and 0x08B8542C(record, &frame) when that answers
 // non-positive; then frees the lists at +0x2C and +0x14 and calls 0x08A780B0(self).
@@ -702,9 +614,6 @@ HOT200(0x08A7BD0Cu, func_08A7BD0C, Word);
 // HOT200(0x08B14E34u, func_08B14E34, Word);  // no comparable synthetic case yet
 HOT200(0x08B416B0u, func_08B416B0, Word);
 // HOT200(0x08B87CACu, func_08B87CAC, Word);  // no comparable synthetic case yet
-HOT200(0x08B4C1F0u, func_08B4C1F0, Word);
-HOT200(0x08B4C3DCu, func_08B4C3DC, Word);
-HOT200(0x08B4C5C8u, func_08B4C5C8, Word);
 HOT200(0x08B97820u, func_08B97820, Word);
 // HOT200(0x08C2C4E0u, func_08C2C4E0, Word);  // no comparable synthetic case yet
 HOT200(0x08C4230Cu, func_08C4230C, Word);

@@ -110,79 +110,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x0888FC28 (a0 = a header record, or 0): 1 when the record holds the values the game derives now, else 0 (0 for a null record too). The values come from calls with no
-// arguments (a0 stays the record) except 0x08898874, which gets the byte-swapped word at +0xD8. Each result is copied in the delay slot of the NEXT jal, so every saved
-// value is the result of the call before it: s2 = 0x088D4800, s3 = 0x0888F390, s4 = 0x08894020, s5 = 0x088A1978, s6 = 0x088A6C78, s7 = 0x088A1954, fp = 0x088D06A4,
-// s0 = 0x08898874, frame +4 = 0x088975C8 and frame +0 = 0x08898230. The record's big-endian words are then compared: +0 with 0x52504C59 ("RPLY"), 0x0888FC14(record, 0)
-// non-zero, 0x088A364C(.., 0) not below the word at +0x10, s2 with +0x98, s3 with +0x9C, s4 with +0xA8, s5 with +0xB8, s6 with +0xC0, s7 with +0xC4, fp with +0xE4 (only
-// when that one is not 0), s0 with +0xC8, the frame +4 value with +0xD0 and the frame +0 value with +0xD4; every one must be equal (the +0x10 test: not above) for v0 = 1.
-// (The first version took each result one call too late; with it every replay header failed the check and loading a time trial or its replay never finished.)
-void func_0888FC28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}});
-    ctx.gpr[17] = record;
-    auto done = [&](u32 result) { ctx.gpr[5] = result; ctx.gpr[2] = result; };
-    if (record == 0u) return done(0u);
-    const u32 stored = word(rt, record + 0xD8u);
-    ctx.gpr[16] = stored;
-    call_here(rt, ctx, 0x088D4800u);
-    const u32 s2 = ctx.gpr[2];
-    ctx.gpr[18] = s2;
-    call_here(rt, ctx, 0x0888F390u);
-    const u32 s3 = ctx.gpr[2];
-    ctx.gpr[19] = s3;
-    call_here(rt, ctx, 0x08894020u);
-    const u32 s4 = ctx.gpr[2];
-    ctx.gpr[20] = s4;
-    call_here(rt, ctx, 0x088A1978u);
-    const u32 s5 = ctx.gpr[2];
-    ctx.gpr[21] = s5;
-    call_here(rt, ctx, 0x088A6C78u);
-    const u32 s6 = ctx.gpr[2];
-    ctx.gpr[16] = wsbw(stored);
-    ctx.gpr[22] = s6;
-    call_here(rt, ctx, 0x088A1954u);
-    const u32 s7 = ctx.gpr[2];
-    ctx.gpr[23] = s7;
-    call_here(rt, ctx, 0x088D06A4u);
-    const u32 fp = ctx.gpr[2];
-    ctx.gpr[4] = ctx.gpr[16];
-    ctx.gpr[30] = fp;
-    call_here(rt, ctx, 0x08898874u);
-    const u32 s0 = ctx.gpr[2];
-    ctx.gpr[16] = s0;
-    call_here(rt, ctx, 0x088975C8u);
-    put(rt, frame.at(0x4u), ctx.gpr[2]);
-    call_here(rt, ctx, 0x08898230u);
-    put(rt, frame.at(0x0u), ctx.gpr[2]);
-    ctx.gpr[2] = 0x52504C59u;
-    ctx.gpr[3] = wsbw(word(rt, record + 0x0u));
-    ctx.gpr[5] = 0u;
-    if (ctx.gpr[3] != 0x52504C59u) return done(0u);
-    if (call_set(rt, ctx, 0x0888FC14u, {record, 0u}) == 0u) return done(0u);
-    ctx.gpr[5] = 0u;
-    call_here(rt, ctx, 0x088A364Cu);
-    ctx.gpr[3] = wsbw(word(rt, record + 0x10u));
-    if (static_cast<s32>(ctx.gpr[2]) < static_cast<s32>(ctx.gpr[3])) return done(0u);
-    const std::pair<u32, u32> checks[] = {{s2, 0x98u}, {s3, 0x9Cu}, {s4, 0xA8u}, {s5, 0xB8u}, {s6, 0xC0u}, {s7, 0xC4u}};
-    for (const auto &check : checks) {
-        ctx.gpr[2] = wsbw(word(rt, record + check.second));
-        if (check.first != ctx.gpr[2]) return done(0u);
-    }
-    ctx.gpr[2] = wsbw(word(rt, record + 0xE4u));
-    if (ctx.gpr[2] != 0u && fp != ctx.gpr[2]) return done(0u);
-    ctx.gpr[2] = wsbw(word(rt, record + 0xC8u));
-    if (s0 != ctx.gpr[2]) return done(0u);
-    ctx.gpr[2] = wsbw(word(rt, record + 0xD0u));
-    ctx.gpr[3] = word(rt, frame.at(0x4u));
-    if (ctx.gpr[3] != ctx.gpr[2]) return done(0u);
-    ctx.gpr[2] = wsbw(word(rt, record + 0xD4u));
-    ctx.gpr[3] = word(rt, frame.at(0x0u));
-    ctx.gpr[5] = 1u;
-    done(ctx.gpr[3] == ctx.gpr[2] ? 1u : 0u);
-}
-
 // 0x088AD4C4 (a0 = the object, a1 = the output pair of floats, a2 = a 4-float vector, a3 = another record): works out a pair of floats. The object's floats at +0x3E4 (negated) and +0x3E0
 // and the vector are kept on the frame, 0x08B4D0C8 and 0x08B4AD90 turn them into a pair (frame +0x10); that pair goes through 0x08B4ABEC with the object's current entry (+0x284 + index
 // x 40, the index at +0x3E8) and, scaled by -1 / the float at +0x430, into 0x088AB868(frame +0x18, vector, entry). A float s = 1 / (float at +0x42C) + the scaled value x 0x08B4ABCC(frame
@@ -426,7 +353,6 @@ void func_08A386E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT332(0x08C2B298u, func_08C2B298, Word);  // no comparable synthetic case yet
 // HOT332(0x08C3548Cu, func_08C3548C, Word);  // no comparable synthetic case yet
 // HOT332(0x08880BACu, func_08880BAC, Word);  // no comparable synthetic case yet
-HOT332(0x0888FC28u, func_0888FC28, Word);
 HOT332(0x088AD4C4u, func_088AD4C4, Word);
 HOT332(0x089AD2F8u, func_089AD2F8, Word);
 HOT332(0x08909184u, func_08909184, Word);

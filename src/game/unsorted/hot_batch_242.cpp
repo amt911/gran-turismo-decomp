@@ -79,52 +79,6 @@ std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// Scaled (f12 * 0.5) product of two 4-float records, p = a0 and q = a1. Four components go to a temp at sp+8, then
-// func_08B4A6A0 is called on the temp (f12 = sp+0) and on p (f12 = sp+4), and func_08B4A890 combines p, p and the temp.
-void func_08B4BCC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    G[1] = 0x3F000000u;
-    ctx.fpr[0] = std::bit_cast<float>(G[1]);  // 0.5
-    ctx.fpr[12] = psp_mul(ctx.fpr[12], ctx.fpr[0]);
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t p = G[4];
-    const std::uint32_t q = G[5];
-    put(rt, frame.at(0x24u), G[17]);
-    put(rt, frame.at(0x20u), G[16]);
-    put(rt, frame.at(0x28u), G[31]);
-    G[17] = p;
-    G[16] = q;
-    G[4] = frame.at(0u);
-    G[5] = frame.at(4u);
-    call_here(rt, ctx, 0x08B498ACu);
-
-    const float p0 = float_at(rt, p);
-    const float p1 = float_at(rt, p + 4u);
-    const float p2 = float_at(rt, p + 8u);
-    const float p3 = float_at(rt, p + 0xCu);
-    const float q0 = float_at(rt, q);
-    const float q1 = float_at(rt, q + 4u);
-    const float q2 = float_at(rt, q + 8u);
-    const float neg_p0 = -p0;
-    put_float(rt, frame.at(8u), (psp_mul(p3, q0) - psp_mul(p1, q2)) + psp_mul(p2, q1));
-    put_float(rt, frame.at(0xCu), (psp_mul(p3, q1) + psp_mul(p0, q2)) - psp_mul(p2, q0));
-    put_float(rt, frame.at(0x10u), (psp_mul(neg_p0, q1) + psp_mul(p1, q0)) + psp_mul(p3, q2));
-    put_float(rt, frame.at(0x14u), (psp_mul(neg_p0, q0) - psp_mul(p1, q1)) - psp_mul(p2, q2));
-
-    const std::uint32_t temp = frame.at(8u);
-    ctx.fpr[12] = float_at(rt, frame.at(0u));
-    G[16] = temp;
-    G[4] = temp;
-    call_here(rt, ctx, 0x08B4A6A0u);
-    G[4] = G[17];
-    ctx.fpr[12] = float_at(rt, frame.at(4u));
-    call_here(rt, ctx, 0x08B4A6A0u);
-    G[4] = G[17];
-    G[5] = G[17];
-    G[6] = G[16];
-    call_here(rt, ctx, 0x08B4A890u);
-    G[17] = word(rt, frame.at(0x24u));
-    G[16] = word(rt, frame.at(0x20u));
-}
 // For each 8-byte record in [a1, a2) (float key at +0, word at +4), compared with the key at a0: a record that is less
 // (or equal with a smaller word) is inserted at the output cursor s0 through func_08B92850 (count s4); otherwise the
 // cursor just advances past it. Then tail-calls func_08B92DB0 with a1 = the original a1.
@@ -361,10 +315,6 @@ void func_088E9520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[17] = word(rt, frame.at(4u));
     G[16] = word(rt, frame.at(0u));
 }
-// Scales f12 by f13 and calls func_08B49D7C. Then, from the result f0 and the divisors f21 (span) and f20/f22, it stores
-// six floats through a0, a1, a2, a3, t0, t1: a0 and a1 get the two scaled quotients, a2 and a3 get them times 2.0 (k2),
-// t0 = 0.3 and t1 = 0.7 (the constants of the asm).
-void func_0895EE04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { ctx.fpr[12] = psp_mul(ctx.fpr[13], ctx.fpr[12]); { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x18u), G[31]); put(rt, frame.at(0x14u), G[21]); G[21] = G[9]; put(rt, frame.at(0x10u), G[20]); G[20] = G[8]; put(rt, frame.at(0xCu), G[19]); G[19] = G[7]; put(rt, frame.at(8u), G[18]); G[18] = G[6]; put(rt, frame.at(4u), G[17]); G[17] = G[5]; put(rt, frame.at(0u), G[16]); G[16] = G[4]; put_float(rt, frame.at(0x28u), ctx.fpr[22]); ctx.fpr[22] = ctx.fpr[15]; put_float(rt, frame.at(0x24u), ctx.fpr[21]); ctx.fpr[21] = ctx.fpr[14]; put_float(rt, frame.at(0x20u), ctx.fpr[20]); ctx.fpr[20] = ctx.fpr[16]; call_here(rt, ctx, 0x08B49D7Cu); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[0]; G[1] = 0x3E99999Au; ctx.fpr[3] = std::bit_cast<float>(G[1]); ctx.fpr[1] = ctx.fpr[3] / ctx.fpr[21]; G[1] = 0x3FFFFFFFu; ctx.fpr[2] = std::bit_cast<float>(G[1]); ctx.fpr[20] = psp_mul(ctx.fpr[0], ctx.fpr[20]); ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[22]); ctx.fpr[20] = ctx.fpr[20] / ctx.fpr[21]; ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[21]; ctx.fpr[20] = psp_mul(ctx.fpr[1], ctx.fpr[20]); ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]); put_float(rt, G[16], ctx.fpr[0]); put_float(rt, G[17], ctx.fpr[20]); ctx.fpr[0] = float_at(rt, G[16]); ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[2]); put_float(rt, G[18], ctx.fpr[0]); G[1] = 0x3F333333u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[1] = float_at(rt, G[17]); ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[2]); put_float(rt, G[19], ctx.fpr[1]); put_float(rt, G[20], ctx.fpr[3]); put_float(rt, G[21], ctx.fpr[0]); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); ctx.fpr[22] = float_at(rt, frame.at(0x28u)); ctx.fpr[21] = float_at(rt, frame.at(0x24u)); ctx.fpr[20] = float_at(rt, frame.at(0x20u)); } } }
 // Two paths on a2. a2 == 0: looks up the object through func_0897E844 (out block sp+4), calls func_089833AC on
 // object + 0xF0, copies the result block (sp+8) through func_08A87EEC, releases it into *a0 (func_08A5BAD8 when a0 differs),
 // then releases both blocks. a2 == 1: looks up through func_0897E844 (sp+0), calls the method at slot 0x54 of the
@@ -587,5 +537,3 @@ void func_089B93AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT242(0x0884308Cu, func_0884308C, Word);  // no comparable synthetic case yet
 // HOT242(0x08855B74u, func_08855B74, Word);  // no comparable synthetic case yet
 // HOT242(0x0880D054u, func_0880D054, Word);  // no comparable synthetic case yet
-HOT242(0x08B4BCC0u, func_08B4BCC0, Word);
-HOT242(0x0895EE04u, func_0895EE04, Word);

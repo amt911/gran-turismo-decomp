@@ -858,63 +858,6 @@ void func_08BDB598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 // the element that ends up at the front is released through its own virtual (a0 = that element, a1 = the slot a1 reached);
 // v0 = a1.
 void func_08BF4814(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[8] = G[4]; G[6] = word(rt, G[4] + 4u); G[4] = G[5] + 0x28u; G[16] = G[5]; if (G[4] != G[6]) { G[3] = G[6] - G[4]; G[2] = 0xCCCC0000u; G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 3); G[2] |= 0xCCCDu; { const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[3])) * static_cast<std::int32_t>(G[2]); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); } G[7] = ctx.lo; G[5] = G[4]; if (static_cast<std::int32_t>(G[7]) > 0) { G[6] = 0u; G[4] = G[16]; do { ctx.fpr[0] = float_at(rt, G[5] + 0xCu); ctx.fpr[1] = float_at(rt, G[5] + 0x10u); G[2] = word(rt, G[5] + 4u); G[3] = word(rt, G[5] + 8u); ctx.fpr[2] = float_at(rt, G[5] + 0x14u); ctx.fpr[3] = float_at(rt, G[5] + 0x18u); ctx.fpr[4] = float_at(rt, G[5] + 0x1Cu); put(rt, G[4] + 4u, G[2]); G[6] += 1u; put(rt, G[4] + 8u, G[3]); put_float(rt, G[4] + 0xCu, ctx.fpr[0]); put_float(rt, G[4] + 0x10u, ctx.fpr[1]); put_float(rt, G[4] + 0x14u, ctx.fpr[2]); put_float(rt, G[4] + 0x18u, ctx.fpr[3]); put_float(rt, G[4] + 0x1Cu, ctx.fpr[4]); ctx.fpr[0] = float_at(rt, G[5] + 0x20u); ctx.fpr[1] = float_at(rt, G[5] + 0x24u); G[5] += 0x28u; put_float(rt, G[4] + 0x20u, ctx.fpr[0]); put_float(rt, G[4] + 0x24u, ctx.fpr[1]); G[4] += 0x28u; } while (G[7] != G[6]); } } G[6] = word(rt, G[8] + 4u); G[4] = G[6] - 0x28u; put(rt, G[8] + 4u, G[4]); G[2] = word(rt, G[6] - 0x28u); G[3] = word(rt, G[2]); call_here(rt, ctx, G[3]); G[2] = G[16]; } G[16] = s0; }
-// 0x08BF9FAC: folds the range a0 .. a1 (8-byte steps) with 0x08BF9ECC in steps of 2 * a3 elements: while the range still holds
-// that many, the block starting a3 * 8 into it is passed as a1 / a2 (a3 = the block two steps on, t0 = a2 carried over, t1 = the same
-// slot) and the range then starts at that block. The leftover count is min(a3, range left) — the slot at sp + 0x10 holds a3 and is
-// lowered to that count for the last fold, which takes the whole range (a0 .. a1, a1 = a2 = a0 + count * 8, a3 = a1), with the
-// carried a2 in t0.
-void func_08BF9FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    const u32 saved_s3 = ctx.gpr[19];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 carry = ctx.gpr[6];
-    const u32 block = ctx.gpr[7];
-    const u32 twice = block << 1;
-    u32 position = begin;
-    ctx.gpr[16] = begin;
-    ctx.gpr[17] = end;
-    ctx.gpr[18] = twice;
-    put(rt, frame.at(0x10u), block);
-    s32 count = static_cast<s32>(end - begin) >> 3;
-    if (count >= static_cast<s32>(twice)) {
-        ctx.gpr[19] = block << 4;
-        do {
-            const u32 step = word(rt, frame.at(0x10u));
-            const u32 middle = position + (step << 3);
-            ctx.gpr[4] = position;  // this run's start
-            position += ctx.gpr[19];
-            ctx.gpr[5] = middle;
-            ctx.gpr[6] = middle;
-            ctx.gpr[7] = position;
-            ctx.gpr[8] = carry;
-            ctx.gpr[9] = position;
-            call_here(rt, ctx, 0x08BF9ECCu);
-            carry = ctx.gpr[2];
-            count = static_cast<s32>(end - position) >> 3;
-        } while (count >= static_cast<s32>(twice));
-    }
-    const s32 held = static_cast<s32>(word(rt, frame.at(0x10u)));
-    put(rt, frame.at(0u), static_cast<u32>(count));
-    const u32 chosen = held < count ? static_cast<u32>(held) : static_cast<u32>(count);
-    const u32 forward = position + (chosen << 3);
-    ctx.gpr[4] = position;
-    ctx.gpr[5] = forward;
-    ctx.gpr[6] = forward;
-    ctx.gpr[7] = end;
-    ctx.gpr[8] = carry;
-    ctx.gpr[9] = position;
-    put(rt, frame.at(0x10u), chosen);
-    call_here(rt, ctx, 0x08BF9ECCu);
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-    ctx.gpr[19] = saved_s3;
-}
-
 // 0x08C4B43C: moves the six words of every 0x18-byte slot from a2 up to *(a0 + 4) down to a1, then hands the slot a1 reached to
 // 0x08C4B42C (a1 = *(a0 + 4), a2 = the stack slot), drops *(a0 + 4) by the whole slots the move covered (rounded down to 8) and
 // answers a1.
@@ -984,7 +927,6 @@ HOT217(0x088F8734u, func_088F8734, Word);
 HOT217(0x08945DB0u, func_08945DB0, Word);
 HOT217(0x089C1D64u, func_089C1D64, Word);
 HOT217(0x08A33850u, func_08A33850, Word);
-HOT217(0x08BF9FACu, func_08BF9FAC, Word);
 // HOT217(0x08A5B5C0u, func_08A5B5C0, Word);  // no comparable synthetic case yet
 // HOT217(0x08AB7190u, func_08AB7190, Word);  // no comparable synthetic case yet
 // HOT217(0x08ACBD20u, func_08ACBD20, Word);  // no comparable synthetic case yet

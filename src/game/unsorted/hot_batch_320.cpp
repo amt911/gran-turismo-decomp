@@ -146,65 +146,6 @@ u32 call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 ta
 // word(self+0x7C) decides: when it is set, the node's word +8 (0x08A5BB7C with 0x08CA2F7C first when it is 0) gets the vtable call
 // at +0x108. The walk ends with 0x08BEDD64(head).
 void func_08978D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x24u), G[31]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); G[17] = G[4] + 0x20u; G[18] = G[4]; G[4] = G[17]; G[16] = G[5]; put(rt, frame.at(0x0u), frame.at(0u)); put(rt, frame.at(0x4u), frame.at(0u)); call_here(rt, ctx, 0x08B344E0u); G[5] = G[16]; G[6] = frame.at(0u); G[4] = G[18] + 0x18u; call_here(rt, ctx, 0x08BEDF34u); G[4] = G[17]; call_here(rt, ctx, 0x08B3457Cu); G[17] = word(rt, frame.at(0x0u)); { const bool tk = frame.at(0u) == G[17]; G[20] = G[18] + 0x74u; if (tk) goto L_08978E10; } G[19] = G[18] + 0x7Cu; G[6] = word(rt, G[18] + 0x7Cu); L_08978DA0: ; G[2] = word(rt, G[18] + 0x74u); G[4] = word(rt, G[20] + 0x4u); { const bool tk = G[2] != G[6]; G[3] = word(rt, G[19] + 0x4u); if (tk) goto L_08978E38; } { const bool tk = G[4] != G[3]; G[2] = G[3] + 0xFFFFFFFFu; if (tk) goto L_08978E3C; } G[17] = word(rt, G[17] + 0x0u); goto L_08978E08; L_08978DC0: ; G[3] = G[3] + 0xFFFFFFFCu; L_08978DC4: ; G[3] = word(rt, G[3] + 0x0u); G[2] = 0x1u; G[2] = G[2] << (G[4] & 31u); G[2] = G[2] & G[3]; if (G[2] == 0u) { G[17] = word(rt, G[17] + 0x0u); goto L_08978E08; } G[16] = word(rt, G[17] + 0x8u); if (G[16] != 0u) { G[3] = word(rt, G[16] + 0x0u); goto L_08978DF8; } G[4] = 0x08CA0000u; G[4] = 0x08CA2F7Cu; call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16] + 0x0u); L_08978DF8: ; G[2] = word(rt, G[3] + 0x108u); { const std::uint32_t tg = G[2]; G[4] = G[16]; call_here(rt, ctx, tg); } G[17] = word(rt, G[17] + 0x0u); L_08978E08: ; if (frame.at(0u) != G[17]) { G[6] = word(rt, G[18] + 0x7Cu); goto L_08978DA0; } L_08978E10: ; G[4] = frame.at(0u); call_here(rt, ctx, 0x08BEDD64u); goto exit_; L_08978E38: ; G[2] = G[3] + 0xFFFFFFFFu; L_08978E3C: ; G[5] = sra(G[2], 31); G[4] = static_cast<std::int32_t>(G[2]) < 0 ? 1u : 0u; G[5] = G[5] >> 27; G[3] = G[3] + 0x1Eu; if (G[4] == 0u) G[3] = G[2]; G[2] = G[2] + G[5]; G[3] = sra(G[3], 5); G[2] = G[2] & 0x1Fu; G[2] = G[2] - G[5]; G[3] = G[3] << 2; G[3] = G[6] + G[3]; { const bool tk = static_cast<std::int32_t>(G[2]) >= 0; G[4] = G[2]; if (tk) goto L_08978DC4; } G[4] = G[2] + 0x20u; goto L_08978DC0;  exit_: ; G[17] = word(rt, frame.at(0x14u)); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); } } if (tail != 0u) jump(ctx, tail); } }
-// 0x08C35920 (a0 = the slot to fill (12-byte element: word +0, string pointer +4, byte +8), a1 = the element being inserted; v0 = byte(a1 + 8)): the unguarded linear insert of a sort. The previous element
-// (slot - 0xC) is shifted up (word, string assigned with 0x08A5BAD8, byte) while the inserted one sorts before it: by the signed word at (string pointer + 0x14), and on a tie by
-// 0x08B35FD8(word +0 of the inserted, word +0 of the previous) < 0. A null string pointer reports 0x08A5BB7C(0x08CB39CC) first (each comparison reads the pointers again, as the asm does).
-// The inserted element is then stored at the slot.
-void func_08C35920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kError = 0x08CB39CCu;
-    u32 slot = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x18u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[21] = 0x08CB0000u;
-    ctx.gpr[20] = value;
-    ctx.gpr[19] = slot;
-    u32 previous = slot - 0xCu;
-    ctx.gpr[18] = previous;
-    // the two strings' lengths, with the null-pointer reports in the asm's order; returns {value's, previous's}
-    const auto keys = [&](s32 &value_key, s32 &previous_key, u32 &previous_string) {
-        u32 value_string = word(rt, value + 4u);
-        ctx.gpr[17] = value_string;
-        if (value_string == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {kError});
-        previous_string = word(rt, previous + 4u);
-        ctx.gpr[16] = previous_string;
-        if (previous_string == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {kError});
-        value_key = static_cast<s32>(word(rt, value_string + 0x14u));
-        previous_key = static_cast<s32>(word(rt, previous_string + 0x14u));
-    };
-    for (;;) {
-        s32 value_key, previous_key;
-        u32 previous_string;
-        keys(value_key, previous_key, previous_string);
-        bool shift = value_key < previous_key;
-        if (!shift) {
-            keys(value_key, previous_key, previous_string);
-            if (!(previous_key < value_key)) {
-                const u32 first = word(rt, value);
-                const u32 second = word(rt, previous);
-                ctx.gpr[17] = first;
-                ctx.gpr[16] = second;
-                shift = static_cast<s32>(call_set(rt, ctx, 0x08B35FD8u, {first, second})) < 0;
-            }
-        }
-        if (!shift) break;
-        put(rt, slot, word(rt, previous));
-        ctx.gpr[16] = word(rt, previous);
-        if (slot + 4u != previous + 4u) call_set(rt, ctx, 0x08A5BAD8u, {slot + 4u, word(rt, previous + 4u)});
-        ctx.gpr[2] = load8(previous + 8u);
-        store8(slot + 8u, ctx.gpr[2]);
-        slot = previous;
-        ctx.gpr[19] = slot;
-        previous -= 0xCu;
-        ctx.gpr[18] = previous;
-    }
-    put(rt, slot, word(rt, value));
-    ctx.gpr[17] = word(rt, value);
-    if (slot + 4u != value + 4u) call_set(rt, ctx, 0x08A5BAD8u, {slot + 4u, word(rt, value + 4u)});
-    ctx.gpr[2] = load8(value + 8u);
-    store8(slot + 8u, ctx.gpr[2]);
-}
-
 // 0x08959B58 (a0 = the object; v0 = the last record address): for i = 0, 1, 2: a target value (i = 0: 0x089564E4(object); 1: 0x089564D8(object); 2: the float at
 // word(object + 8) + 0x6E0) and the record 0x08959180(word(object), byte [word(object + 8)]) + i * 4 whose floats +0x7C (position) and +0x8C (rate) are advanced: with
 // the gains g1 = [0x08CF3570 + i * 4] and g2 = [0x08CF3588 + i * 4], d = (g1 * (target - position) - g2 * rate) * k (k = the constant 0x3C88AB7C): rate += d, position += rate * k.
@@ -493,7 +434,6 @@ void func_08A010D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT320(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_320::name, gt::ReturnKind::kind)
 // HOT320(0x08978D3Cu, func_08978D3C, Word);  // no comparable synthetic case yet
-HOT320(0x08C35920u, func_08C35920, Word);
 HOT320(0x08959B58u, func_08959B58, Word);
 HOT320(0x08C696CCu, func_08C696CC, Word);
 HOT320(0x08C69864u, func_08C69864, Word);

@@ -93,78 +93,6 @@ void func_0892D1C0(Runtime &rt, AllegrexContext &ctx) { add_source_to_sums(rt, c
 // interpolates the records of (byte +0x678 - index + 2, +7 when negative) and (byte +0x679) by state / 20 and returns 0
 // (float out = state / 60). The copying cases set the float out to 0x3EAAAAAB. v0 ends as the last `sll v0, slot, 2`.
 
-// 0x0893B160 (a0 = this, a1 = key, a2 = out scale, a3 = out value): the entry 0x08955300(this) gives a mode byte at +0x10C
-// (zero: out value = the float at 0x08CF29D8, out scale = 0, v0 = 0x08CF0000); otherwise the float at this[+0xC] + 0x328 +
-// 4 * (key >> 1) (the `sra` sits in the delay slot of the mode test, so v0 = key >> 1 when the branch is taken) picks an axis
-// from the curve at 0x08CF2990 (+0x34 below the lower edge, +0x38 above the upper, interpolated between), then a scale from
-// |entry+0x34| / 100 squared times +0x3C times the axis, capped at +0x50, and a value interpolated over +0x40..+0x44.
-void func_0893B160(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kCurve = 0x08CF2990u;
-    constexpr u32 kFlat = 0x08CF29D8u;
-    const float lower_edge = std::bit_cast<float>(0x3E0A3D71u);
-    const float upper_edge = std::bit_cast<float>(0x3EB5C290u);
-    const float edge_span = std::bit_cast<float>(0x3E6147AFu);
-    const float hundred = std::bit_cast<float>(0x42C80000u);
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 out_scale = ctx.gpr[6];
-    const u32 out_value = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = key;                       // s0
-    ctx.gpr[17] = word(rt, self + 0xCu);     // s1 (the delay slot of the call)
-    ctx.gpr[18] = out_value;                 // s2
-    ctx.gpr[19] = out_scale;                 // s3
-    const u32 entry = call(rt, ctx, 0x08955300u, {self});
-    ctx.gpr[3] = entry;
-    const u32 table = ctx.gpr[17];
-    if (byte_at(rt, entry + 0x10Cu) == 0u) {
-        ctx.gpr[2] = 0x08CF0000u;
-        const float flat = float_at(rt, kFlat);
-        ctx.fpr[0] = flat;
-        put_float(rt, out_value, flat);
-        put(rt, out_scale, 0u);
-        return;
-    }
-    const u32 index = static_cast<u32>(static_cast<s32>(key) >> 1);
-    const float input = float_at(rt, table + index * 4u + 0x328u);
-    const float low = float_at(rt, kCurve + 0x34u);
-    const float high = float_at(rt, kCurve + 0x38u);
-    float axis;
-    if (input < lower_edge) {
-        axis = low;
-    } else if (upper_edge < input) {
-        axis = high;
-    } else {
-        axis = low + ((input - lower_edge) * (high - low)) / edge_span;
-    }
-    float distance = float_at(rt, entry + 0x34u);
-    if (distance < 0.0f) distance = -distance;
-    const float normalized = distance / hundred;
-    const float gain = axis * ((normalized * normalized) * float_at(rt, kCurve + 0x3Cu));
-    const float upper = float_at(rt, kCurve + 0x40u);
-    float value;
-    if (distance < upper) {
-        value = float_at(rt, kCurve + 0x48u);
-    } else {
-        const float lower = float_at(rt, kCurve + 0x44u);
-        if (lower < distance) {
-            value = float_at(rt, kCurve + 0x4Cu);
-        } else {
-            const float start = float_at(rt, kCurve + 0x48u);
-            const float end = float_at(rt, kCurve + 0x4Cu);
-            value = start + ((distance - upper) * (end - start)) / (lower - upper);
-        }
-    }
-    float scale = gain;
-    const float cap = float_at(rt, kCurve + 0x50u);
-    if (cap < scale) scale = cap;
-    ctx.gpr[2] = kCurve;
-    ctx.fpr[0] = value;
-    put_float(rt, out_value, value);
-    put_float(rt, out_scale, scale);
-}
-
 // The list walkers (a0 = self): `prepare(self)`, then `head(0)` answers the head of a linked list (next at +0x0C); for every node
 // 0x08B85EB8(&text, node[0], &flag) and 0x08B88F44(&name, &text) build two temporaries, the node is stored at name + 4 (the delay
 // slot of the next call, which reads it) and 0x08BE9D90(self, &name) consumes it; then `name` and `text` are released: when the
@@ -337,7 +265,6 @@ void func_08A582D0(Runtime &rt, AllegrexContext &ctx) {
 #define NEW111(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_111::name, gt::ReturnKind::kind)
 NEW111(0x0892CF9Cu, func_0892CF9C, Word);
 NEW111(0x0892D1C0u, func_0892D1C0, Word);
-NEW111(0x0893B160u, func_0893B160, Word);
 NEW111(0x089A4AE4u, func_089A4AE4, Word);
 NEW111(0x089B8580u, func_089B8580, Word);
 NEW111(0x089B9B48u, func_089B9B48, Word);

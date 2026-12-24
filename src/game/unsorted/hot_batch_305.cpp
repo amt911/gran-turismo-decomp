@@ -626,65 +626,6 @@ void func_0882736C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x0u)});
 }
 void func_0880B184(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x30u), G[20]); put(rt, frame.at(0x34u), G[31]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x28u), G[18]); put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x20u), G[16]); G[2] = G[4]; G[20] = G[4]; G[5] = G[6]; G[3] = 0u; G[4] = 4u; do { G[3] += 1u; put(rt, G[2] + 0xCu, 0u); G[2] += 4u; } while (G[3] != G[4]); G[16] = frame.at(0xCu); G[4] = G[16]; call_here(rt, ctx, 0x08969244u); G[17] = word(rt, frame.at(0xCu)); G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[18] = frame.at(8u); G[16] = frame.at(0x10u); put(rt, G[20] + 0xCu, G[17]); G[5] = 0x08C98400u; G[4] = G[18]; call_here(rt, ctx, 0x08A69B3Cu); G[4] = G[16]; call_here(rt, ctx, 0x08969160u); G[6] = G[18]; G[5] = G[16]; G[4] = G[17]; call_here(rt, ctx, 0x08A7BFD0u); G[17] = word(rt, frame.at(0x10u)); G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); put(rt, G[20] + 0x10u, G[17]); G[4] = G[18]; call_here(rt, ctx, 0x08A69D68u); G[18] = frame.at(4u); G[19] = word(rt, G[20] + 0x10u); G[5] = 0x08C98408u; G[4] = G[18]; call_here(rt, ctx, 0x08A69B3Cu); G[4] = G[16]; call_here(rt, ctx, 0x08969160u); G[6] = G[18]; G[5] = G[16]; G[4] = G[19]; call_here(rt, ctx, 0x08A7BFD0u); G[17] = word(rt, frame.at(0x10u)); G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); put(rt, G[20] + 0x14u, G[17]); G[4] = G[18]; call_here(rt, ctx, 0x08A69D68u); G[5] = 0x08C98410u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A69B3Cu); G[4] = G[16]; call_here(rt, ctx, 0x08969160u); G[6] = frame.at(0u); G[5] = G[16]; G[4] = G[19]; call_here(rt, ctx, 0x08A7BFD0u); G[17] = word(rt, frame.at(0x10u)); G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); put(rt, G[20] + 0x18u, G[17]); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A69D68u); G[2] = 1u; store8(G[20] + 8u, G[2]); G[20] = word(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x2Cu)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); }  } }
-// 0x0887BB3C (a0 = self; v0 = the object at +4): when the flag at +0x24 has bit 30 clear, the fields +0x18/+0x1C/+0x20
-// are copied to +0xC/+0x10/+0x14 and, with a positive count at +0xC, 0x0887B980 fills each 0x38-byte record at +0x2C and
-// bit 30 is set. With a positive count and no object at +0, 0x08B62344(0x64) / 0x088A31B4 make one whose virtual +8 is
-// called and whose virtual +0x68 gets (0, 0). Without an object at +4, one is made and set up (0x088982C4, 0x08898664)
-// and the function ends in that object's virtual +0x14 (0, 0, 0) instead of returning.
-void func_0887BB3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[17] = self;
-    u32 count = 0u;
-    bool proceed = true;
-    if (((word(rt, self + 0x24u) >> 30) & 1u) == 0u) {
-        const u32 low = word(rt, self + 0x1Cu);
-        const u32 high = word(rt, self + 0x20u);
-        count = word(rt, self + 0x18u);
-        put(rt, self + 0x10u, low);
-        put(rt, self + 0x14u, high);
-        put(rt, self + 0xCu, count);
-        if (static_cast<s32>(count) <= 0) {
-            proceed = false;
-        } else {
-            u32 index = 0u;
-            u32 slot = self + 0x2Cu;
-            do {
-                call_set(rt, ctx, 0x0887B980u, {slot, word(rt, self + 0x10u), word(rt, self + 0x14u)});
-                ++index;
-                slot += 0x38u;
-            } while (static_cast<s32>(index) < static_cast<s32>(word(rt, self + 0xCu)));
-            put(rt, self + 0x24u, word(rt, self + 0x24u) | 0x40000000u);
-        }
-    } else {
-        count = word(rt, self + 0xCu);
-    }
-    if (proceed && static_cast<s32>(count) > 0 && word(rt, self) == 0u) {
-        const u32 made = call_set(rt, ctx, 0x08B62344u, {0x64u});
-        ctx.gpr[16] = made;
-        call_set(rt, ctx, 0x088A31B4u, {made, word(rt, self + 0xCu)});
-        put(rt, self, made);
-        call_set(rt, ctx, word(rt, word(rt, made) + 0x8u), {made});
-        const u32 owner = word(rt, self);
-        call_set(rt, ctx, word(rt, word(rt, owner) + 0x68u), {owner, 0u, 0u});
-    }
-    const u32 pending = word(rt, self + 0x4u);
-    if (pending != 0u) {
-        ctx.gpr[2] = pending;
-        return;
-    }
-    const u32 made = call_set(rt, ctx, 0x08B62344u, {0x44u});
-    ctx.gpr[16] = made;
-    call_set(rt, ctx, 0x088982C4u, {made});
-    const u32 owner = word(rt, self);
-    put(rt, self + 0x4u, made);
-    call_set(rt, ctx, 0x08898664u, {made, word(rt, owner + 0x54u)});
-    const u32 last = word(rt, self + 0x4u);
-    const u32 target = word(rt, word(rt, last) + 0x14u);
-    ctx.gpr[2] = word(rt, last);
-    tail_call(ctx, target, {last, 0u, 0u, 0u});
-}
 // Forwards a call to the animation node held at the fifth argument's +0x134: with the second argument -1 it tail
 // calls the node's virtual method at vtable + 0x1C with (node, first); with no third argument it tail calls the
 // method at +0x24 with (node, first, second, 0); otherwise it asks 0x088DC90C (fifth, first, second, 1) and tail
@@ -730,4 +671,3 @@ void func_088DCBD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT305(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_305::name, gt::ReturnKind::kind)
 // HOT305(0x0880B184u, func_0880B184, Word);  // no comparable synthetic case yet
-HOT305(0x0887BB3Cu, func_0887BB3C, Word);

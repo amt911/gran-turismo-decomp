@@ -470,127 +470,6 @@ void func_08BB1D9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     result(last);
 }
 
-// func_08AE9CD8(a0 = group, a1, a2 = slot, a3 = key, t0, t1, t2, t3): fills an entry of the 56-byte table (the pointer word at 0x08D40A3C). s2 = 0x08D40AC4 + ((group * 32 + slot) * 16) is a 16-byte header; s1 = t0, forced to 0 when t3 != 0 or a3 < 0. With s1 != 0 the entry index is func_08AE991C(s2, key, s1), else func_08AE9798(s2, key); a negative index returns -1. The header's word +0xC takes entry[0] + 1, or header[0] when header[4] is below that. When the entry has bit 0 of byte +4 set and a function pointer at +0x10 it is first released through that function (entry[0], entry[0x14], the flag "index of a replacement >= 0"; with s1 != 0 the replacement is searched with func_08AE9798(s2, key) and the entry address recomputed from its index when it is not negative). Then byte +4 |= 1, words +0x28 / +0x2C / +0x30 / +0x34 = 0, halfword +6 = key, +8 = s1, +0x18 = group, halfword +0x20 = a1, +0x22 = t3, words +0xC / +0x10 / +0x14 = 0; v0 = entry[0].
-// Branches the routes do not take (checked against the asm by hand): s1 != 0 (t0 non-zero with t3 zero and key >= 0: the func_08AE991C search), a negative index (-1), entries with bit 0 set and a release function (the call and the replacement entry).
-void func_08AE9CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t group = ctx.gpr[4], second = ctx.gpr[5], slot = ctx.gpr[6], key = ctx.gpr[7];
-    const std::uint32_t t0 = ctx.gpr[8], t1 = ctx.gpr[9], t2 = ctx.gpr[10], t3 = ctx.gpr[11];
-    const std::uint32_t header = ((group << 5) + slot) * 16u + 0x08D40AC4u;
-    std::uint32_t s1 = t0;
-    if (t3 != 0u) s1 = 0u;
-    if (signed_of(key) < 0) s1 = 0u;
-    ctx.gpr[8] = t2;
-    ctx.gpr[7] = t1;
-    std::uint32_t index;
-    if (s1 != 0u) {
-        index = call_set(rt, ctx, 0x08AE991Cu, {header, key, s1});
-    } else {
-        index = call_set(rt, ctx, 0x08AE9798u, {header, key});
-    }
-    ctx.gpr[5] = index;
-    if (signed_of(index) < 0) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const auto entry_of = [&](std::uint32_t number) { return word(rt, 0x08D40A38u + 4u) + (number * 8u - number) * 8u; };
-    std::uint32_t entry = entry_of(index);
-    const std::uint32_t id = word(rt, entry);
-    const std::uint32_t shared = word(rt, header + 4u);
-    ctx.gpr[3] = id + 1u;
-    put(rt, header + 0xCu, signed_of(shared) < signed_of(id + 1u) ? word(rt, header) : id + 1u);
-    std::uint32_t flags = byte_u(rt, entry + 4u);
-    std::uint32_t merged = flags | 1u;
-    if ((flags & 1u) != 0u) {
-        std::uint32_t function = word(rt, entry + 0x10u);
-        if (function != 0u) {
-            std::int32_t replacement = -1;
-            if (s1 != 0u) {
-                replacement = signed_of(call_set(rt, ctx, 0x08AE9798u, {header, key}));
-                function = word(rt, entry + 0x10u);
-            }
-            ctx.gpr[2] = function;
-            (void)call_set(rt, ctx, function, {word(rt, entry), word(rt, entry + 0x14u), replacement >= 0 ? 1u : 0u});
-            if (replacement >= 0) entry = entry_of(static_cast<std::uint32_t>(replacement));
-            flags = byte_u(rt, entry + 4u);
-            merged = flags | 1u;
-        }
-    }
-    put8(rt, entry + 4u, merged);
-    put(rt, entry + 0x28u, 0u);
-    put(rt, entry + 0x2Cu, 0u);
-    put(rt, entry + 0x30u, 0u);
-    put(rt, entry + 0x34u, 0u);
-    put16(rt, entry + 6u, key);
-    put(rt, entry + 8u, s1);
-    put(rt, entry + 0x18u, group);
-    put16(rt, entry + 0x20u, second);
-    put16(rt, entry + 0x22u, t3);
-    put(rt, entry + 0xCu, 0u);
-    put(rt, entry + 0x10u, 0u);
-    put(rt, entry + 0x14u, 0u);
-    ctx.gpr[2] = word(rt, entry);
-}
-
-// func_089408D0(owner = a0, record = a1, a2, a3, t0, t1, t2, t3): s3 = owner[8], fp = owner[0], frame word 0xC = owner[0xC]. With t2 == 0: func_08945ECC() (a0 untouched) then func_089582F8(its answer); otherwise func_08945E80(); either way s3[1] = 0x7F. func_0894052C(owner, t1); s3[0] = t0, s3[2] = a3, s3[3] = a2, s3[0xE] = 0 (the delay slot of the next jal), func_08944484(owner), func_08940328(owner, t1, record). Then the two bytes at record + 0x279 + 192 * (record[0x1FF] and record[0x1FF] + 3) and record[0x1F5] are saved, func_0894D050(fp) is asked and, when it answers 2, record[0x1F5] = record[0x1FF] and the two 0x279 bytes take the bytes at +0x283 of their entries; func_089426C4(owner[0xC], record, s3[3] (signed byte), 0, t3 & 0xFF, fp + 0xE0, t2) -> s1; func_08940290(owner, t1); func_0894D050(fp) again and, when it answers 2, the three saved bytes go back; func_08940218(owner, t1, 1). v0 = s1.
-// Branches the routes do not take (checked against the asm by hand): t2 != 0 (func_08945E80 instead of func_08945ECC / func_089582F8) and the two restores after func_0894D050 answers 2.
-void func_089408D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x50u);
-    const std::uint32_t s0 = ctx.gpr[4], s2 = ctx.gpr[5], s4 = ctx.gpr[6], s5 = ctx.gpr[7];
-    const std::uint32_t t0 = ctx.gpr[8], s7 = ctx.gpr[9], s6 = ctx.gpr[10];
-    const std::uint32_t flag = ctx.gpr[11] & 0xFFu;
-    const std::uint32_t s3 = word(rt, s0 + 8u), fp = word(rt, s0);
-    const std::uint32_t owner_c = word(rt, s0 + 0xCu);
-    ctx.gpr[11] = flag;
-    ctx.gpr[5] = s6;
-    if (s6 != 0u) {
-        (void)call_keep(rt, ctx, 0x08945E80u, {s0});
-    } else {
-        const std::uint32_t answer = call_set(rt, ctx, 0x08945ECCu, {s0});
-        (void)call_set(rt, ctx, 0x089582F8u, {answer});
-    }
-    put8(rt, s3 + 1u, 0x7Fu);
-    (void)call_set(rt, ctx, 0x0894052Cu, {s0, s7});
-    put8(rt, s3, t0);
-    put8(rt, s3 + 2u, s5);
-    put8(rt, s3 + 3u, s4);
-    put8(rt, s3 + 0xEu, 0u);
-    (void)call_set(rt, ctx, 0x08944484u, {s0});
-    (void)call_set(rt, ctx, 0x08940328u, {s0, s7, s2});
-    const std::uint32_t s1_index = byte_u(rt, s2 + 0x1FFu);
-    const std::uint32_t saved_a = byte_u(rt, s2 + 0x1F5u);
-    const std::uint32_t entry_b = s1_index * 192u + s2;
-    const std::uint32_t entry_c = (s1_index + 3u) * 192u + s2;
-    const std::uint32_t saved_b = byte_u(rt, entry_b + 0x279u);
-    const std::uint32_t saved_c = byte_u(rt, entry_c + 0x279u);
-    ctx.gpr[6] = s1_index << 6;
-    ctx.gpr[5] = (s1_index + 3u) * 192u;
-    const std::uint32_t first = call_keep(rt, ctx, 0x0894D050u, {fp});
-    ctx.gpr[4] = owner_c;
-    if (first == 2u) {
-        put8(rt, s2 + 0x1F5u, s1_index);
-        put8(rt, entry_b + 0x279u, byte_u(rt, entry_b + 0x283u));
-        put8(rt, entry_c + 0x279u, byte_u(rt, entry_c + 0x283u));
-    }
-    ctx.gpr[7] = 0u;
-    ctx.gpr[8] = flag;
-    ctx.gpr[9] = fp + 0xE0u;
-    ctx.gpr[10] = s6;
-    const std::uint32_t result = call_set(rt, ctx, 0x089426C4u, {owner_c, s2, sext8(byte_u(rt, s3 + 3u)), 0u, flag, fp + 0xE0u, s6});
-    (void)call_set(rt, ctx, 0x08940290u, {s0, s7});
-    const std::uint32_t second = call_set(rt, ctx, 0x0894D050u, {fp});
-    ctx.gpr[4] = s0;
-    ctx.gpr[5] = s7;
-    ctx.gpr[6] = 1u;
-    if (second == 2u) {
-        put8(rt, s2 + 0x1F5u, saved_a);
-        put8(rt, entry_b + 0x279u, saved_b);
-        put8(rt, entry_c + 0x279u, saved_c);
-    }
-    (void)call_set(rt, ctx, 0x08940218u, {s0, s7, 1u});
-    ctx.gpr[2] = result;
-}
-
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
 // Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of the frame).
 void func_08951304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1340,8 +1219,6 @@ HOT102(0x088AAC74u, func_088AAC74, Word);
 HOT102(0x08C3EEE0u, func_08C3EEE0, Word);
 HOT102(0x08BDBB44u, func_08BDBB44, Word);
 HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
-HOT102(0x08AE9CD8u, func_08AE9CD8, Word);
-HOT102(0x089408D0u, func_089408D0, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
 HOT102(0x08BDABCCu, func_08BDABCC, Word);

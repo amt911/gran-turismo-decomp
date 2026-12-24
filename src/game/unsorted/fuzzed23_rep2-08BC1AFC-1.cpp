@@ -300,87 +300,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // 0xFEFDDB45 makes kind 2 / flag 1 with the negated second word as the value at +0x10. The record gets kind at +4, flag at +8, value at +0x10,
 // 0 at +0x14, size low / high at +0x18 / +0x1C and 0 at +0. v0 = the record.
 
-// 0x08BC1AFC (a0 = registry (word +0 = implementation, 0: v0 = 0), a1 = pointer to a name string, a2 = pointer to a member-function pair
-// (function word, adjustment), a3 = object): under the lock (0x08B34888(impl + 0x6C) .. 0x08BBCFA0(registry)) the list at impl + 0x98
-// is searched for an entry named like the string (equal lengths, 0x08B36170 on the common part). Found with a flag byte at +0x14:
-// the handler (a 0x14-byte node with the vtable 0x08CC52D0, object, function, adjustment, made by 0x08B62344) is appended to the
-// entry's list at +0x18 (head, tail, count); found without the flag: the member function is called at once on object + (adjustment >> 1)
-// (a virtual one, adjustment bit 0, through the vtable). v0 = 1 when found, else 0.
-void func_08BC1AFC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 registry = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 member = ctx.gpr[6];
-    const u32 object = ctx.gpr[7];
-    u32 result = 0u;
-    put(rt, frame.at(0x10u), word(rt, member)); // the function word lives on the stack and is reloaded after the calls
-    const u32 adjustment = word(rt, member + 4u);
-    const u32 implementation = word(rt, registry);
-    if (implementation == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x08B34888u, {implementation + 0x6Cu});
-    const u32 impl = word(rt, registry);
-    const u32 sentinel = impl + 0x98u;
-    u32 entry = sentinel;
-    if (word(rt, impl + 0x98u) != sentinel) {
-        const u32 key = word(rt, name);
-        u32 node = word(rt, impl + 0x98u);
-        for (;;) {
-            entry = node;
-            const u32 entry_name = word(rt, node + 8u);
-            const u32 entry_length = word(rt, entry_name - 0xCu);
-            const u32 key_length = word(rt, key - 0xCu);
-            const u32 common = key_length < entry_length ? key_length : entry_length;
-            put(rt, frame.at(0x0u), entry_length);
-            put(rt, frame.at(0x4u), key_length);
-            ctx.gpr[3] = key_length < entry_length ? 1u : 0u; // v1 passes through the compare
-            const u32 order = call(rt, ctx, 0x08B36170u, {entry_name, key, common});
-            if (order == 0u && entry_length == key_length) break;
-            node = word(rt, entry);
-            entry = node;
-            if (node == sentinel) break;
-        }
-    }
-    if (entry != sentinel) {
-        if (byte_at(rt, entry + 0x14u) != 0u) {
-            const u32 handler = call(rt, ctx, 0x08B62344u, {0x14u});
-            put(rt, handler, 0x08CC52D0u);
-            put(rt, handler + 8u, object);
-            put(rt, handler + 0x10u, adjustment);
-            const u32 function = word(rt, frame.at(0x10u));
-            put(rt, handler + 4u, 0u);
-            put(rt, handler + 0xCu, function);
-            const u32 list = entry + 0x18u;
-            const u32 tail = word(rt, list + 4u);
-            put(rt, list + 4u, handler);
-            if (tail != 0u) put(rt, tail + 4u, handler);
-            else put(rt, entry + 0x18u, handler);
-            put(rt, handler + 4u, 0u);
-            result = 1u;
-            put(rt, list + 8u, word(rt, list + 8u) + 1u);
-            ctx.gpr[3] = handler;
-        } else {
-            const u32 target_object = object + (static_cast<u32>(static_cast<s32>(adjustment) >> 1));
-            u32 target;
-            if ((adjustment & 1u) == 0u) {
-                ctx.gpr[3] = static_cast<u32>(static_cast<s32>(adjustment) >> 1);
-                target = word(rt, frame.at(0x10u));
-            } else {
-                const u32 table = word(rt, target_object);
-                ctx.gpr[3] = word(rt, frame.at(0x10u));
-                target = word(rt, table + ctx.gpr[3]);
-            }
-            ctx.gpr[2] = target;
-            call_full(rt, ctx, target, {target_object});
-            result = 1u;
-        }
-    }
-    call(rt, ctx, 0x08BBCFA0u, {registry});
-    ctx.gpr[2] = result;
-}
-
 // 0x08B7AE14 (a0 = arena): tears an arena down unless it is the main one (word at 0x08CE0E60: v0 = 0x08CE0000, a lui leftover). The block at
 // +0x40 gets 0x08B82318(arena, block) after its two words are set (+4 = word +0x44, +8 = 1 << that), then the chains at +0x48,
 // the 15 chains of the table at +0x4C (and the table), the circular chain at +0x148 (ending at the sentinel arena + 0x14C) and the
@@ -640,4 +559,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_f23::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08BC1AFCu, func_08BC1AFC, Word);

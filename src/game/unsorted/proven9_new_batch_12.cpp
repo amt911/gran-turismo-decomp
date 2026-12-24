@@ -284,21 +284,6 @@ void func_08B1A130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x08AB57A4: copy 0x08A7026C, cast 0x08AB56F8.
 
-// 0x0883A45C: when the byte at 0x08CE2C20 is zero, 0x08930864(), 0x08930844() run and the byte is set to 1. v0 = the byte
-// when it was already set, else the second call's result. The `lui s0, 0x0` the two 0x6720 accesses are relative to holds
-// 0x08CDC500 (the .data base).
-void func_0883A45C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    constexpr u32 kFlag = 0x08CE2C20u;
-    SavedRegisters saved(ctx);
-    ctx.gpr[16] = kFlag - 0x6720u;
-    const u32 state = byte_at(rt, kFlag);
-    ctx.gpr[2] = state;
-    if (state != 0u) return;
-    call_set(rt, ctx, 0x08930864u, {});
-    call_set(rt, ctx, 0x08930844u, {});
-    put_byte(rt, kFlag, 1u);
-}
-
 // 0x08885B50 (a0 = this, f12 = a scale): 0x08885994(this->0xC, this->8), then 0x08884C80(this->0xC) with f12 = the scale
 // finishing.
 
@@ -319,4 +304,3 @@ void func_0883A45C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p9::name, gt::ReturnKind::kind)
 NEW12(0x08B1213Cu, func_08B1213C, DoubleWord);
-NEW12(0x0883A45Cu, func_0883A45C, Word);

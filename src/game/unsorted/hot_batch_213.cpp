@@ -269,60 +269,6 @@ void func_088756F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // one, its virtual +0x1C runs on it. Last, the string's representation loses a reference (0x08B60804); at zero or below
 // 0x08B93554 frees it. The representation's address is the value minus 0xC; 0x08D75298 is the shared empty one.
 void func_088798D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[16] = frame.at(4u); G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08AB85F0u); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[6] = G[2]; G[4] = G[17]; G[5] = 0u; call_here(rt, ctx, 0x088756F0u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x1Cu); call_here(rt, ctx, G[3]); } G[3] = word(rt, frame.at(4u)); G[2] = 0x08D75298u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u); } } G[16] = s0; G[17] = s1; }
-// Moves the vector at self+0x10 by the vector at self+0x34, scaled by a factor k: k is f12 relative to the pair at self+4 and
-// self+0x18 (0 when those are equal), and the value f12 goes to self+4. 0x08B4A560 gets k as its f12 and the 0x08B4AC0C call
-// gets self+8 as its a0 and a1 and self+0x2C as its a2; the scaled vector is stored at self+0x34 / self+0x38 first.
-// f20 is saved and restored; the tail call goes to 0x088AB798.
-void func_088AC5AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    const float f20 = ctx.fpr[20];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const std::uint32_t self = G[4];
-        const std::uint32_t member = self + 0x2Cu;
-        const float new_value = ctx.fpr[12];
-        G[16] = self;
-        G[17] = member;
-        G[4] = member;
-        ctx.fpr[2] = new_value;
-        ctx.fpr[20] = 0.0f;
-        ctx.fpr[1] = float_at(rt, self + 4u);
-        ctx.fpr[0] = float_at(rt, self + 0x18u);
-        ctx.fpr[0] = ctx.fpr[0] - ctx.fpr[1];
-        const bool degenerate = ctx.fpr[0] == ctx.fpr[20];
-        ctx.fpr[1] = ctx.fpr[12] - ctx.fpr[1];
-        if (!degenerate) ctx.fpr[20] = ctx.fpr[1] / ctx.fpr[0];
-        ctx.fpr[12] = ctx.fpr[20];
-        put_float(rt, self + 4u, new_value);
-        call_here(rt, ctx, 0x08B4A560u);
-        ctx.fpr[0] = float_at(rt, self + 0x34u);
-        ctx.fpr[1] = float_at(rt, self + 0x38u);
-        G[4] = self + 8u;
-        ctx.fpr[0] = psp_mul(ctx.fpr[20], ctx.fpr[0]);
-        ctx.fpr[1] = psp_mul(ctx.fpr[20], ctx.fpr[1]);
-        G[6] = member;
-        G[5] = G[4];
-        put_float(rt, self + 0x34u, ctx.fpr[0]);
-        put_float(rt, self + 0x38u, ctx.fpr[1]);
-        call_here(rt, ctx, 0x08B4AC0Cu);
-        G[4] = self;
-        ctx.fpr[0] = float_at(rt, self + 0x10u);
-        ctx.fpr[1] = float_at(rt, self + 0x14u);
-        ctx.fpr[2] = float_at(rt, self + 0x34u);
-        ctx.fpr[3] = float_at(rt, self + 0x38u);
-        G[5] = self + 4u;
-        ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[2];
-        ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[3];
-        G[6] = 1u;
-        put_float(rt, self + 0x10u, ctx.fpr[0]);
-        put_float(rt, self + 0x14u, ctx.fpr[1]);
-    }
-    G[16] = s0;
-    G[17] = s1;
-    ctx.fpr[20] = f20;
-    jump(ctx, 0x088AB798u);
-}
 // Compares a 64-bit value (high word at +0x3C, low word at +0x38 of the block at [a0+0x130]) with 1000 times the signed byte
 // at a1 + a0 + 0x78, and returns a nonzero difference only in the cases below; otherwise 0. The byte -1 and a zero 64-bit
 // value return 0 at once. For any other byte, 0x088D9C70 runs first (its v0 / v1 are the callee's low / high words), and the
@@ -700,7 +646,6 @@ HOT213(0x088455D4u, func_088455D4, Word);
 HOT213(0x08866830u, func_08866830, Word);
 // HOT213(0x088756F0u, func_088756F0, Word);  // no comparable synthetic case yet
 // HOT213(0x088798D0u, func_088798D0, Word);  // no comparable synthetic case yet
-HOT213(0x088AC5ACu, func_088AC5AC, Word);
 HOT213(0x088DB208u, func_088DB208, Word);
 HOT213(0x088EED18u, func_088EED18, Word);
 HOT213(0x088EEDD8u, func_088EEDD8, Word);

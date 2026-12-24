@@ -177,116 +177,6 @@ void func_08C742D8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[16] = saved_s0;
 }
 
-// 0x08C741BC (a0 = pointer to the string data, a1 = position, a2 = count, a3 = the other characters, t0 = their number): the
-// compare member. A position past the length throws; else 0x08B36170 compares min(count, left, number) characters and
-// a zero answer gives the difference of the two lengths (the cut count minus the number) instead.
-void func_08C741BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 position = ctx.gpr[5];
-    const u32 number = ctx.gpr[8];
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 length = length_of(rt, data);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), ctx.gpr[6]);
-    put(rt, frame.at(4u), number);
-    ctx.gpr[4] = data;
-    ctx.gpr[3] = length;
-    const bool past = length < position;
-    ctx.gpr[2] = past ? 1u : 0u;
-    if (past) {
-        call(rt, ctx, kThrowOutOfRange, {0x08CB5830u});
-        return;
-    }
-    const u32 rest = length - position;
-    ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
-    const u32 cut = minimum(ctx.gpr[6], rest);
-    ctx.gpr[16] = cut;
-    ctx.gpr[17] = number;
-    put(rt, frame.at(0u), cut);
-    const u32 compared = minimum(cut, number);
-    ctx.gpr[3] = number < cut ? 1u : 0u;
-    const u32 answer = call(rt, ctx, 0x08B36170u, {data + position, ctx.gpr[7], compared});
-    ctx.gpr[16] = cut - number;
-    ctx.gpr[2] = answer == 0u ? cut - number : answer;
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-}
-
-// 0x08C73FE0 (a0 = pointer to the string data, a1 = position, a2 = count, a3 = pointer to the other string data): the compare member
-// against another string: as 0x08C741BC with the other length read from the other string.
-void func_08C73FE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 position = ctx.gpr[5];
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 length = length_of(rt, data);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x10u), ctx.gpr[6]);
-    ctx.gpr[9] = data;
-    ctx.gpr[3] = length;
-    ctx.gpr[8] = position;
-    const bool past = length < position;
-    ctx.gpr[2] = past ? 1u : 0u;
-    if (past) {
-        call(rt, ctx, kThrowOutOfRange, {0x08CB5830u});
-        return;
-    }
-    const u32 other = word(rt, ctx.gpr[7]);
-    const u32 other_length = length_of(rt, other);
-    const u32 rest = length - position;
-    ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
-    const u32 cut = minimum(ctx.gpr[6], rest);
-    ctx.gpr[17] = other_length;
-    ctx.gpr[16] = cut;
-    ctx.gpr[5] = other;
-    ctx.gpr[3] = rest;
-    put(rt, frame.at(0x10u), cut);
-    put(rt, frame.at(0u), other_length);
-    const u32 compared = other_length < cut ? other_length : cut;
-    ctx.gpr[4] = data + position;
-    const u32 answer = call(rt, ctx, 0x08B36170u, {data + position, other, compared});
-    ctx.gpr[16] = cut - other_length;
-    ctx.gpr[2] = answer == 0u ? cut - other_length : answer;
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-}
-
-// 0x08C74110 (a0 = pointer to the string data, a1 = position, a2 = count, a3 = a C string): the compare member against a C
-// string: its length comes from 0x08B35F60, the rest as 0x08C741BC.
-void func_08C74110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved[5] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20]};
-    const u32 position = ctx.gpr[5];
-    const u32 text = ctx.gpr[7];
-    const u32 data = word(rt, ctx.gpr[4]);
-    const u32 length = length_of(rt, data);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x10u), ctx.gpr[6]);
-    ctx.gpr[19] = text;
-    ctx.gpr[20] = data;
-    ctx.gpr[3] = length;
-    ctx.gpr[18] = position;
-    const bool past = length < position;
-    ctx.gpr[2] = past ? 1u : 0u;
-    if (past) {
-        call(rt, ctx, kThrowOutOfRange, {0x08CB5830u});
-        return;
-    }
-    const u32 rest = length - position;
-    ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
-    const u32 cut = minimum(ctx.gpr[6], rest);
-    ctx.gpr[16] = cut;
-    put(rt, frame.at(0x10u), cut);
-    const u32 text_length = call(rt, ctx, 0x08B35F60u, {text});
-    ctx.gpr[17] = text_length;
-    put(rt, frame.at(0u), text_length);
-    ctx.gpr[3] = text_length < cut ? 1u : 0u;
-    const u32 answer = call(rt, ctx, 0x08B36170u, {data + position, text, minimum(cut, text_length)});
-    ctx.gpr[16] = cut - text_length;
-    ctx.gpr[2] = answer == 0u ? cut - text_length : answer;
-    for (unsigned i = 0u; i < 5u; ++i) ctx.gpr[16u + i] = saved[i];
-}
-
 // The string constructors from a range of characters [a0, a1) (0x08C7488C and 0x08C76750 are the same code): an empty range
 // answers the shared empty representation's data (0x08D77498 + 12); a null start with a non-null end throws the logic error
 // (0x08B5AADC); else a representation is allocated for the length (0x08C74398(length, 0)), the characters copied (a byte, or
@@ -379,63 +269,6 @@ void func_08C7598C(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = string;
     for (unsigned i = 0u; i < 4u; ++i) ctx.gpr[16u + i] = saved[i];
-}
-
-// 0x08C75C94 (a0 = the string, a1 = pointer to another string's data, a2 = a position in it, a3 = a count): appends a part of the
-// other string. A position past its length throws (0x08B5AEDC); the count is cut to what is left; zero returns the string; a
-// representation that is too small or shared goes through 0x08C75840 first (the other string's data pointer is read again after
-// it); the characters are copied (a byte, or 0x08B79A88), the length stored, the reference count zeroed and the terminator written.
-void func_08C75C94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved[5] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20]};
-    const u32 string = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    const u32 position = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[20] = other;
-    ctx.gpr[19] = string;
-    ctx.gpr[17] = position;
-    u32 source = word(rt, other);
-    const u32 other_length = length_of(rt, source);
-    ctx.gpr[3] = other_length;
-    ctx.gpr[5] = source;
-    ctx.gpr[16] = ctx.gpr[7];
-    const bool past = other_length < position;
-    ctx.gpr[2] = past ? 1u : 0u;
-    if (past) {
-        call(rt, ctx, kThrowOutOfRange, {0x08CB591Cu});
-        return;
-    }
-    const u32 rest = other_length - position;
-    const u32 count = minimum(ctx.gpr[7], rest);
-    ctx.gpr[16] = count;
-    ctx.gpr[3] = rest;
-    ctx.gpr[2] = string;
-    if (count != 0u) {
-        u32 data = word(rt, string);
-        u32 length = length_of(rt, data);
-        const u32 new_length = count + length;
-        ctx.gpr[18] = new_length;
-        ctx.gpr[7] = data;
-        if (word(rt, data - 8u) < new_length || static_cast<s32>(word(rt, data - 4u)) > 0) {
-            call(rt, ctx, 0x08C75840u, {string, new_length});
-            source = word(rt, other);
-            data = word(rt, string);
-            length = length_of(rt, data);
-        }
-        ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            rt.memory().store8(data + length, rt.memory().load8(source + position));
-        } else {
-            call(rt, ctx, 0x08B79A88u, {data + length, source + position, count});
-        }
-        data = word(rt, string);
-        put(rt, data - 4u, 0u);
-        put(rt, data - 12u, new_length);
-        ctx.gpr[2] = rt.memory().load8(0x08CDBE28u);
-        rt.memory().store8(data + new_length, static_cast<std::uint8_t>(ctx.gpr[2]));
-        ctx.gpr[2] = string;
-    }
-    for (unsigned i = 0u; i < 5u; ++i) ctx.gpr[16u + i] = saved[i];
 }
 
 // 0x08C75AF8 (a0 = the string, a1 = a pointer to characters, a2 = their number): appends characters that may be inside the string
@@ -552,12 +385,8 @@ NEW1(0x08C76978u, func_08C76978, Word);
 NEW1(0x08C54D8Cu, func_08C54D8C, Word);
 NEW1(0x08C54CFCu, func_08C54CFC, Word);
 NEW1(0x08C742D8u, func_08C742D8, Word);
-NEW1(0x08C741BCu, func_08C741BC, Word);
-NEW1(0x08C73FE0u, func_08C73FE0, Word);
-NEW1(0x08C74110u, func_08C74110, Word);
 NEW1(0x08C7488Cu, func_08C7488C, Word);
 NEW1(0x08C76750u, func_08C76750, Word);
 NEW1(0x08C7598Cu, func_08C7598C, Word);
-NEW1(0x08C75C94u, func_08C75C94, Word);
 NEW1(0x08C75AF8u, func_08C75AF8, Word);
 NEW1(0x08C4F32Cu, func_08C4F32C, Word);

@@ -102,75 +102,6 @@ u32 ins(u32 base, u32 value, unsigned pos, unsigned size) {
     return (base & ~mask) | ((value << pos) & mask);
 }
 
-// 0x08B066B8: fills `self` (a0) from `src` (a2): a 12-byte header copy, a copy through 08BAE264 into self+0xC, the setup call
-// 08B0603C(self, src, a3, f12, f13) whose float result lands at +0x64, and a packed word at +0x6C built from t0/t1. When the
-// float at src+0x28 is not zero it also fills two sub-objects at self+0x70 and self+0xE0 from the triples 08B0562C writes into
-// the frame, each with a copy at +0xC, two 08BBBEC4 heights summed at +0x64 and a packed word at +0x6C; v0 = 3 then, else 1.
-void func_08B066B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 src = ctx.gpr[6];
-    const u32 arg3 = ctx.gpr[7];
-    const u32 extra0 = ctx.gpr[8];
-    const u32 extra1 = ctx.gpr[9];
-    const float first = ctx.fpr[12];
-    const float second = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegs saved(ctx);
-    ctx.gpr[16] = self;           // s7
-    ctx.gpr[30] = src;            // fp
-    ctx.gpr[17] = arg3;           // s6
-    ctx.gpr[18] = src + 0xCu;     // s5
-
-    put(rt, self + 0x00u, word(rt, src + 0x00u));
-    put(rt, self + 0x04u, word(rt, src + 0x04u));
-    put(rt, self + 0x08u, word(rt, src + 0x08u));
-    const GuestResult header = call_keep(rt, ctx, 0x08BAE264u, {src + 0xCu, src});
-    call_set(rt, ctx, 0x08BAE2B0u, {self + 0x0Cu, header.v0, header.v1});
-
-    put(rt, self + 0x68u, 0u);
-    put_float(rt, self + 0x60u, float_at(rt, src + 0x34u));
-    const GuestResult setup = call_setf(rt, ctx, 0x08B0603Cu, {self, src, arg3}, {first, second});
-    put_float(rt, self + 0x64u, setup.f0);
-    u32 packed = word(rt, self + 0x6Cu);
-    packed = ins(packed, 0xFFFu, 0u, 12u);
-    packed = ins(packed, extra0, 12u, 10u);
-    packed = ins(packed, 0x3FFu, 22u, 10u);
-    put(rt, self + 0x6Cu, packed);
-    call_set(rt, ctx, 0x08B062BCu, {self, arg3, arg1});
-
-    const float height = float_at(rt, src + 0x28u);
-    if (height == 0.0f) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-
-    call_set(rt, ctx, 0x08B0562Cu, {src, frame.at(0x18u), frame.at(0x24u)});
-
-    const auto block = [&](u32 base, u32 triple, float top) {
-        ctx.gpr[19] = base;  // s0 / s1
-        put(rt, base + 0x00u, word(rt, triple + 0x00u));
-        put(rt, base + 0x04u, word(rt, triple + 0x04u));
-        put(rt, base + 0x08u, word(rt, triple + 0x08u));
-        const GuestResult copy = call_keep(rt, ctx, 0x08BAE264u, {src + 0xCu, triple});
-        call_set(rt, ctx, 0x08BAE2B0u, {base + 0x0Cu, copy.v0, copy.v1});
-        put(rt, base + 0x68u, std::bit_cast<u32>(height));
-        put_float(rt, base + 0x60u, top);
-        const float one = call_setf(rt, ctx, 0x08BBBEC4u, {base, arg3 + 0x38u}, {}).f0;
-        const float two = call_setf(rt, ctx, 0x08BBBEC4u, {base + 0x0Cu, arg3 + 0x50u}, {}).f0;
-        put_float(rt, base + 0x64u, one + two);
-        u32 word_out = word(rt, base + 0x6Cu);
-        word_out = ins(word_out, extra1, 0u, 12u);
-        word_out = ins(word_out, extra0, 12u, 10u);
-        word_out = ins(word_out, 0x3FFu, 22u, 10u);
-        put(rt, base + 0x6Cu, word_out);
-        call_set(rt, ctx, 0x08B062BCu, {base, arg3, arg1});
-    };
-    block(self + 0x70u, frame.at(0x18u), float_at(rt, src + 0x38u));
-    block(self + 0xE0u, frame.at(0x24u), float_at(rt, src + 0x3Cu));
-    ctx.gpr[2] = 3u;
-}
-
 // 0x0889D338 (a0 = object, a1 = delta, a2 = threshold): relocates the object's pointer fields — a non-zero field below the
 // threshold is left alone, any other gets the delta added. +0x50 leads to a chain (its +0xEC, then that node's +8, +0x10,
 // +0x18, +0x20), +0x9C and +0xA0 to counted arrays whose entries (and each entry's +4) are relocated the same way.
@@ -514,7 +445,6 @@ void sprite_vertices(Runtime &rt, u32 out, bool second, u32 colour, u32 frame_ba
 } // namespace gt::game
 
 #define MAIN25(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_25::name, gt::ReturnKind::kind)
-MAIN25(0x08B066B8u, func_08B066B8, Word);
 MAIN25(0x0889D338u, func_0889D338, Void);
 MAIN25(0x08882558u, func_08882558, Word);
 MAIN25(0x088C0DCCu, func_088C0DCC, Word);

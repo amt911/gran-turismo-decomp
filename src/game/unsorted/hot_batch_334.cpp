@@ -128,90 +128,6 @@ void assign_element(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08B02D8C (a0 = a record R, a1 = an object A, a2 = an object B): the 14-bit fields of the halfwords at +2 of A and B are added into A's
-// (B's field goes to the byte at frame+0x50). The pointer walk then starts at R's word, plus 240 per halfword at +0 of B; each node of the walk
-// (frame+0x78) gets its halfword at +0xEA set to the scaled difference (A - R's word at +0x7C) / 3, and 0x08C46D74 gives the step
-// (a signed halfword, times 240 from R's base). Then A's halfword at +0 and B's bit 0x8000 at +2 are updated, and 0x08C48EC4 runs on the
-// frame's block. v0 = A. The callee-saved registers hold what the asm keeps in them (their stores land on the stack).
-void func_08B02D8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4], first = ctx.gpr[5], second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0xA0u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x80u}, {17u, 0x84u}, {18u, 0x88u}, {19u, 0x8Cu}, {20u, 0x90u}, {31u, 0x94u}});
-    const u32 block = frame.at(0x70u);
-
-    const u32 first_field = load16(first + 0x2u), second_field = load16(second + 0x2u);
-    const u32 second_signed = sext(second_field, 14);
-    store16(first + 0x2u, (first_field & ~0x3FFFu) | (sext(first_field, 14) + second_signed) & 0x3FFFu);
-    store8(frame.at(0x50u), second_signed);
-
-    const u32 record_offset = word(rt, record + 0x7Cu);
-    const u32 scaled = sra(first - record_offset, 1) * 0xAAAAAAABu;
-    const u32 base = word(rt, record);
-    const u32 walk_start = base + sext(load16(second), 16) * 240u;
-    const u32 spill = word(rt, frame.at(0x50u));
-    put(rt, frame.at(0x70u), spill);
-    put(rt, frame.at(0x78u), walk_start);
-    put(rt, frame.at(0x5Cu), 0u);
-    put(rt, frame.at(0x58u), walk_start);
-    put(rt, frame.at(0x54u), record);
-    put(rt, frame.at(0x60u), spill);
-    put(rt, frame.at(0x64u), record);
-    put(rt, frame.at(0x68u), walk_start);
-    put(rt, frame.at(0x6Cu), 0u);
-    put(rt, frame.at(0x74u), record);
-    put(rt, frame.at(0x7Cu), 0u);
-
-    while (word(rt, frame.at(0x78u)) != 0u) {
-        const u32 node = word(rt, frame.at(0x78u));
-        store16(node + 0xEAu, scaled);
-        put(rt, frame.at(0x7Cu), node);
-        ctx.gpr[5] = block;
-        ctx.gpr[6] = record;
-        const s32 step = static_cast<s32>(sext(call_set(rt, ctx, 0x08C46D74u, {node}), 16));
-        u32 next = 0u;
-        if (step >= 0) next = word(rt, word(rt, frame.at(0x74u))) + static_cast<u32>(step) * 240u;
-        put(rt, frame.at(0x78u), next);
-    }
-
-    const u32 first_k = sext(load16(first), 16);
-    const u32 second_k = sext(load16(second), 16);
-    store8(frame.at(0x30u), record);
-    store8(frame.at(0x20u), record);
-    const u32 first_offset = first_k * 240u, second_offset = second_k * 240u;
-    const u32 record_base = word(rt, record);
-    const u32 spilled_record = word(rt, frame.at(0x30u));
-    const u32 reg_zero = word(rt, frame.at(0x20u));
-    const u32 end_a = record_base + second_offset;
-    const u32 end_b = record_base + first_offset;
-    ctx.gpr[6] = block;
-    ctx.gpr[5] = frame.at(0u);
-    ctx.gpr[4] = frame.at(0x10u);
-    ctx.gpr[7] = end_b;
-    put(rt, frame.at(0x0u), reg_zero);
-    put(rt, frame.at(0x4u), record);
-    put(rt, frame.at(0x34u), record);
-    put(rt, frame.at(0x44u), record);
-    put(rt, frame.at(0x14u), record);
-    put(rt, frame.at(0x24u), record);
-    put(rt, frame.at(0x10u), spilled_record);
-    put(rt, frame.at(0x18u), end_b);
-    put(rt, frame.at(0x8u), end_a);
-    put(rt, frame.at(0x3Cu), 0u);
-    put(rt, frame.at(0x38u), end_b);
-    put(rt, frame.at(0x40u), spilled_record);
-    put(rt, frame.at(0x48u), end_b);
-    put(rt, frame.at(0x4Cu), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    put(rt, frame.at(0x28u), end_a);
-    put(rt, frame.at(0xCu), 0u);
-    call_here(rt, ctx, 0x08C48EC4u);
-
-    store16(first, load16(second));
-    store16(second + 0x2u, load16(second + 0x2u) | 0x8000u);
-    ctx.gpr[2] = first;
-}
-
 // 0x08B46AA0: registers one more entry in the object a0: the handle *(a1) is opened (0x08C7AE38 over the text built at sp + 2;
 // a negative answer returns it straight away). With a callback at +0x18 a temporary at sp + 0x18 (a copy of the object at +0x70
 // and of the text at sp + 2, plus the halfword at sp) is offered to it: an answer of 0 sends the temporary to the virtual at
@@ -501,7 +417,6 @@ void func_08B437C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT334(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_334::name, gt::ReturnKind::kind)
 // HOT334(0x08B46AA0u, func_08B46AA0, Word);  // no comparable synthetic case yet
-HOT334(0x08B02D8Cu, func_08B02D8C, Word);
 HOT334(0x088B3DE8u, func_088B3DE8, Word);
 // HOT334(0x0881DD34u, func_0881DD34, Word);  // no comparable synthetic case yet
 // HOT334(0x089E583Cu, func_089E583C, Word);  // no comparable synthetic case yet

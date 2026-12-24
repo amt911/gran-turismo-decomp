@@ -67,38 +67,6 @@ void func_08A32618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_08ADBFE0(a0, row, column): the object func_08ADB278(a0, D_08C90E78) is a two-level table: its table [obj + 0x34] (count [obj + 0x38]) holds at row * 4 + 8 an offset; obj[0x14] + offset is
-// the second table whose count is at +4 and whose entry column * 4 + 8 is another offset; v0 = obj[0x14] + that offset. Anything missing (no object, no table, an index outside 0..count - 1, a zero offset) gives 0.
-// v1 as the instructions leave it: the object (obj[0x14] once the first offset was found).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): every early leave: no object, no table (this[0x34] == 0), a negative row or one past the count, a zero first offset, a negative column or one past the second count, a zero second offset (each gives v0 = 0, v1 as set so far); the compared cases only find an entry.
-void func_08ADBFE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t row = ctx.gpr[5], column = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[5] = 0x08C90E78u;
-    const std::uint32_t object = call_keep(rt, ctx, 0x08ADB278u, {ctx.gpr[4], 0x08C90E78u});
-    ctx.gpr[3] = object;
-    ctx.gpr[2] = 0u;
-    if (object == 0u) return;
-    const std::uint32_t table = word(rt, object + 0x34u);
-    ctx.gpr[5] = table;
-    if (table == 0u) return;
-    if (signed_of(row) < 0) return;
-    if (signed_of(word(rt, object + 0x38u) - 1u) < signed_of(row)) return;
-    const std::uint32_t offset = word(rt, row * 4u + table + 8u);
-    ctx.gpr[5] = offset;
-    if (offset == 0u) return;
-    const std::uint32_t base = word(rt, object + 0x14u);
-    ctx.gpr[3] = base;
-    ctx.gpr[5] = base + offset;
-    if (signed_of(column) < 0) return;
-    const std::uint32_t second = base + offset;
-    if (signed_of(word(rt, second + 4u) - 1u) < signed_of(column)) return;
-    const std::uint32_t inner = word(rt, column * 4u + second + 8u);
-    ctx.gpr[5] = inner;
-    if (inner == 0u) return;
-    ctx.gpr[2] = base + inner;
-}
-
 // func_08AE6B34(this): the node func_08AE655C(this, 0) (none: v0 = 0, nothing else) gets func_08AE85E8(this, D_08CDFDB8) and func_08AE6E4C(node + 0x28), node[0xC] = 0, and is moved in its circular list:
 // when node[0] is not the node itself, it is unlinked (node[0]->[4] = node[4]; node[4]->[0] = node[0]; both links back to the node), then inserted before the sentinel D_08D4098C (node[4] = sentinel, the old
 // last node (sentinel[0] before) becomes node[0], its [4] = node, sentinel[0] = node). v0 = sentinel when the node was moved, or func_08AE6E4C's answer.
@@ -235,48 +203,6 @@ void func_08BAC284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = f0;
 }
 
-// func_08B93B20(length, capacity): allocates a string representation for `length` characters when the old capacity is `capacity`: a length over 0x3FFFFFFC calls func_08B5ADDC(D_08C9F670) (the error);
-// a length above the old capacity is raised to twice the capacity when that is bigger; sizes (length + 0x1D) over 0x1000 that grew are rounded up to a whole 0x1000 page (and clamped to 0x3FFFFFFC,
-// size 0x40000009); func_08B35DA0(length + 0xD) allocates and the capacity is stored at +4 of the block. v0 = the block.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a length over 0x3FFFFFFC (the error call), a length below twice the old capacity (the doubling), sizes over 0x1000 (the page rounding and the clamp to 0x3FFFFFFC / request 0x40000009) and a zero request; the compared cases take the plain allocation.
-void func_08B93B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t length = ctx.gpr[4];
-    const std::uint32_t old = ctx.gpr[5];
-    constexpr std::uint32_t kMax = 0x3FFFFFFCu;
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[6] = kMax;
-    const std::uint32_t original = length;
-    if (kMax < length) {
-        ctx.gpr[4] = 0x08C9F670u;
-        (void)call_keep(rt, ctx, 0x08B5ADDCu, {0x08C9F670u});
-    }
-    std::uint32_t request;
-    std::uint32_t size = original + 0x1Du;
-    if (old < original) {
-        const std::uint32_t twice = old << 1;
-        if (original < twice) length = twice;
-        size = length + 0x1Du;
-    }
-    request = length + 0xDu;
-    ctx.gpr[3] = size;
-    if (!(size < 0x1001u) && old < length) {
-        size = 0x1000u - (size & 0xFFFu);
-        ctx.gpr[3] = size;
-        length += size;
-        request = length + 0xDu;
-        if (kMax < length) {
-            length = kMax;
-            request = 0x40000009u;
-        }
-    }
-    ctx.gpr[2] = 0u;
-    if (request != 0u) {
-        ctx.gpr[4] = request;
-        ctx.gpr[2] = call_keep(rt, ctx, 0x08B35DA0u, {request});
-    }
-    put(rt, ctx.gpr[2] + 4u, length);
-}
-
 // func_08A34DA8(this): f12 = this's float at +0x24, f13 = 0.0, f14 = 1.0 and the tail call func_08A34D78(this).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08A34DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -328,12 +254,10 @@ HOT83(0x08A32618u, func_08A32618, Word);
 // Not registered: installing func_08A9DD14 stops ~330 functions that run once at start-up from running at all (calls 0 instead of 1 on every
 // route), with 0 mismatches in the gate; its body matches the asm word for word, so the difference is in running its calls nested (call_guest).
 // See docs/FINDINGS.md. // HOT83(0x08A9DD14u, func_08A9DD14, Word);
-HOT83(0x08ADBFE0u, func_08ADBFE0, Word);
 HOT83(0x08AE6B34u, func_08AE6B34, Word);
 HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
-HOT83(0x08B93B20u, func_08B93B20, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08B66524u, func_08B66524, Float);

@@ -633,59 +633,6 @@ void finish_extra_block(Runtime &rt, AllegrexContext &ctx, u32 block, float valu
     call(rt, ctx, 0x08B06978u, {block, s3, t0, a1_arg});
 }
 
-// 0x08B07630 (out = a0, a1, source = a2, s3 = a3, t0, t1, t2, t3, f12, f13): fills three consecutive 0x70-byte-ish blocks of `out` from `source`
-// (out + 0, out + 0x70, out + 0xE0; each three sub-slots built by build_block). Block 0 copies source[0..2], takes source[0x34] / func_08B060E8 as its floats and
-// 0xFFF / t1 / t2 as bit fields; a zero source[0x28] ends there (v0 = 1). Otherwise func_08B0562C(source, sp + 0x48, sp + 0x54) gives two more 12-byte
-// pieces for block 1 (source[0x38]) and block 2 (source[0x3C]), each with scale source[0x28] and the fields t3 / t1 / t2, and v0 = 3.
-void func_08B07630(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x100u);
-    const u32 out = ctx.gpr[4];
-    const u32 a1_arg = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 s3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const u32 t2 = ctx.gpr[10];
-    const u32 t3 = ctx.gpr[11];
-    const float f12 = ctx.fpr[12];
-    const float f13 = ctx.fpr[13];
-    put(rt, out, word(rt, source));
-    put(rt, out + 4u, word(rt, source + 4u));
-    put(rt, out + 8u, word(rt, source + 8u));
-    build_block(rt, ctx, frame, out, source, source, 0x38u, true);
-    put(rt, out + 0x68u, 0u);
-    put_float(rt, out + 0x60u, float_at(rt, source + 0x34u));
-    const float scored = call_keep(rt, ctx, 0x08B060E8u, {out, source, s3, t0}, {f12, f13}).f0;
-    put_float(rt, out + 0x64u, scored);
-    u32 bits = word(rt, out + 0x6Cu);
-    bits = insert_bits(bits, 0xFFFu, 0u, 12u);
-    bits = insert_bits(bits, t1, 12u, 10u);
-    bits = insert_bits(bits, t2, 22u, 10u);
-    put(rt, out + 0x6Cu, bits);
-    call(rt, ctx, 0x08B06978u, {out, s3, t0, a1_arg});
-    const float scale = float_at(rt, source + 0x28u);
-    if (scale == 0.0f) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 temp_a = frame.at(0x48);
-    const u32 temp_b = frame.at(0x54);
-    call(rt, ctx, 0x08B0562Cu, {source, temp_a, temp_b});
-    const u32 block_a = out + 0x70u;
-    put(rt, block_a, word(rt, temp_a));
-    put(rt, block_a + 8u, word(rt, frame.at(0x50)));
-    put(rt, block_a + 4u, word(rt, frame.at(0x4C)));
-    build_block(rt, ctx, frame, block_a, source, temp_a, 0x28u, true);
-    finish_extra_block(rt, ctx, block_a, float_at(rt, source + 0x38u), scale, s3, t0, a1_arg, t3, t1, t2);
-    const u32 block_b = out + 0xE0u;
-    put(rt, block_b, word(rt, frame.at(0x54)));
-    put(rt, block_b + 8u, word(rt, frame.at(0x5C)));
-    put(rt, block_b + 4u, word(rt, frame.at(0x58)));
-    build_block(rt, ctx, frame, block_b, source, temp_b, 0x18u, false);
-    finish_extra_block(rt, ctx, block_b, float_at(rt, source + 0x3Cu), scale, s3, t0, a1_arg, t3, t1, t2);
-    ctx.gpr[2] = 3u;
-}
-
 // 0x08867268 (this = a0): nothing (v0 untouched) when this[0x5AC] (the owner) is 0. func_088DB4F8(owner) runs; with this[0x9C] set, func_088CE914(this + 0x45D4)
 // decides: zero (or this[0x9C] == 0) frees the shared block record K = 0x08CE2E0C ([0] = block, [1] = size) after func_0890B5F0(this[0x98]) when that is
 // set (v0 = 0 when K[1] is 0, else the last call's), non-zero is the work path. The work path first makes K hold a fresh 0x42000-byte block (func_08B59ADC of
@@ -833,7 +780,6 @@ void func_08867268(Runtime &rt, AllegrexContext &ctx) {
 NEWM129(0x088B3428u, func_088B3428, Word);
 NEWM129(0x089861BCu, func_089861BC, Word);
 NEWM129(0x08948D04u, func_08948D04, Float);
-NEWM129(0x08B07630u, func_08B07630, Word);
 NEWM129(0x08867268u, func_08867268, Word);
 
 // ===== merged from draft batch 184 (mergedrafts.sh) =====

@@ -179,32 +179,6 @@ void scaled_value(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, Load
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
 
-void func_08AB0788(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 message = 0x08CB3A78u;
-    const u32 holder = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    const u32 other = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);  // sw s1
-    put(rt, frame.at(0x10u), ctx.gpr[16]);  // sw s0
-    put(rt, frame.at(0x20u), std::bit_cast<u32>(ctx.fpr[20]));  // swc1 f20
-    put(rt, frame.at(0x18u), ctx.gpr[31]);  // sw ra
-    const float number = static_cast<float>(static_cast<u32>(rt.memory().load16(holder + 0x14u)));
-    const u32 object = word(rt, other);
-    ctx.gpr[4] = message;
-    if (object == 0u) call(rt, ctx, kReportNull, {message});
-    const GuestResult method = call_virtual(rt, ctx, object, 0x48u, {object});
-    ctx.gpr[5] = method.a1;  // the callee's a1 is what the next call sees
-    const float answer = call_keep(rt, ctx, 0x08B67720u, {},
-                                   {number, static_cast<float>(signed_of(method.v0))}).f0;
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), ctx.fpu_float_to_word_ct<1u>(answer)});  // trunc.w.s, mfc1
-    keep_temporary(rt, ctx, target, frame.at(0u));
-    ctx.gpr[31] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x20u)));
-}
-
 // 0x08AC87E4: tears the global state down: stores 0 at 0x08CFFF99, releases 0x08CFFF9C, clears it, spins on
 // 0x08CFFF98 through func_08B2EFDC while it is zero, then runs the shutdown calls and tail-calls the last one with
 // 0x08CFFF58.
@@ -260,4 +234,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p52::name, gt::ReturnKind::kind)
-NEW534(0x08AB0788u, func_08AB0788, Word);
