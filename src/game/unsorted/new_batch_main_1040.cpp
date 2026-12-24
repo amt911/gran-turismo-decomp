@@ -192,6 +192,146 @@ void map_set(Runtime &rt, AllegrexContext &ctx, u32 map, u32 end_marker, const M
 
 // The race's per-frame update. Everything below is one exit: the original's branches all reach 0x088E0510.
 
+// The sprite-list update. a1 / a2 are masked flag bytes; +0x58's 0x300 field picks the scroll handling.
+void func_08A4E6F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 flag_a = ctx.gpr[5] & 0xFFu;
+    const u32 flag_b = ctx.gpr[6] & 0xFFu;
+    const SavedFloats saved_floats(ctx);
+    GuestFrame frame(ctx, 0xA0u);
+    ctx.gpr[5] = flag_a;
+
+    float shift_x = 0.0f;
+    float shift_y = 0.0f;
+    if ((word(rt, self + 0x58u) & 0x300u) == 0x200u) {
+        if (flag_a == 0u) {
+            shift_y = 0.0f;
+            shift_x = shift_y;
+            put_float(rt, self + 0xA0u, float_at(rt, self + 0x28u));
+        } else {
+            const float pending = float_at(rt, self + 0xA0u);
+            if (0.0f < pending) {
+                const float base_x = float_at(rt, self + 0x68u);
+                const float scale_y = float_at(rt, self + 0x24u);
+                shift_x = -pending;
+                put_float(rt, self + 0xA0u, 0.0f);
+                shift_y = psp_mul(base_x + 14.0f, scale_y);
+            } else {
+                const float base_x = float_at(rt, self + 0x68u);
+                const float scale_y = float_at(rt, self + 0x24u);
+                put_float(rt, self + 0x28u, 0.0f);
+                (void)call_floats(rt, ctx, 0x08A4CF24u, {self}, {psp_mul(base_x + 14.0f, scale_y)});
+            }
+        }
+    } else {
+        put_float(rt, self + 0xA0u, 0.0f);
+    }
+
+    if (flag_b != 0u) {
+        const float origin_x = float_at(rt, self + 0x00u);
+        const float edge_right = origin_x + float_at(rt, self + 0x08u);
+        const float bound_x = float_at(rt, self + 0x04u);
+        const float bound_y = float_at(rt, self + 0x0Cu);
+        const float base_x = float_at(rt, self + 0x4Cu);
+        const float base_y = float_at(rt, self + 0x48u);
+        const u32 sprite_table = word(rt, self + 0x78u);
+        u32 index = 0u;
+        if (static_cast<s32>(word(rt, self + 0x9Cu)) > 0) {
+            do {
+                const u32 entry = word(rt, self + 0x98u) + (index << 4);
+                put(rt, frame.at(8u), word(rt, entry + 8u));
+                const u32 kind = rt.memory().load16(entry + 0xCu);
+                rt.memory().store16(frame.at(0xCu), kind);
+                const u32 texture = word(rt, self + 0xA4u);
+                if (kind == 2u && texture != 0u) {
+                    const u32 info = call(rt, ctx, 0x08A4DC8Cu, {texture, rt.memory().load16(frame.at(8u))});
+                    const float entry_x = float_at(rt, entry);
+                    const float entry_y = float_at(rt, entry + 4u);
+                    const float centre_x = shift_x + entry_x;
+                    const float centre_y = shift_y + entry_y;
+                    const float texel_x = psp_mul(static_cast<float>(signed_half(rt, info + 6u)), kTexelScale);
+                    const float texel_y = psp_mul(static_cast<float>(signed_half(rt, info + 8u)), kTexelScale);
+                    const float far_x = centre_x + psp_mul(texel_x, float_at(rt, self + 0x20u));
+                    const float far_y = centre_y + psp_mul(texel_y, float_at(rt, self + 0x24u));
+                    const bool in_view = base_y + centre_x < edge_right && origin_x < base_y + far_x &&
+                                         base_x + centre_y < bound_x + bound_y && bound_x < base_x + far_y;
+                    if (in_view) {
+                        const float width = call_floats(rt, ctx, 0x08A4DD0Cu, {texture}, {});
+                        const float height = call_floats(rt, ctx, 0x08A4DD24u, {texture}, {});
+                        const float u0 = static_cast<float>(signed_half(rt, info + 2u)) / width;
+                        const float v0 = static_cast<float>(signed_half(rt, info + 4u)) / height;
+                        const float u1 = u0 + static_cast<float>(signed_half(rt, info + 6u)) / width;
+                        const float v1 = v0 + static_cast<float>(signed_half(rt, info + 8u)) / height;
+                        const float uv[4] = {u0, v0, u1, v1};
+                        (void)call(rt, ctx, 0x08A4DD3Cu, {texture});
+                        put(rt, self + 0x84u, 0u);
+                        put(rt, self + 0x8Cu, 0u);
+                        const float shadow = float_at(rt, self + 0x5Cu);
+                        const float shadow_x = psp_mul(shadow, float_at(rt, self + 0x20u));
+                        const float shadow_y = psp_mul(shadow, float_at(rt, self + 0x24u));
+                        if (0.0f < shadow_x || 0.0f < shadow_y) {
+                            set_colour(rt, ctx, self, word(rt, self + 0x40u));
+                            textured_quad(rt, ctx, self, centre_x + shadow_x, centre_y + shadow_y, far_x + shadow_x,
+                                          far_y + shadow_y, uv);
+                        }
+                        const float outline = float_at(rt, self + 0x60u);
+                        const float outline_x = psp_mul(outline, float_at(rt, self + 0x20u));
+                        const float outline_y = psp_mul(outline, float_at(rt, self + 0x24u));
+                        if (0.0f < outline_x || 0.0f < outline_y) {
+                            draw_outlined_sprite(rt, ctx, self, true, centre_x, centre_y, far_x, far_y, outline_x,
+                                                 outline_y, uv);
+                        } else {
+                            set_colour(rt, ctx, self, word(rt, self + 0x3Cu));
+                            textured_quad(rt, ctx, self, centre_x, centre_y, far_x, far_y, uv);
+                        }
+                    }
+                } else {
+                    (void)call(rt, ctx, 0x08A50634u, {sprite_table, frame.at(8u), frame.at(0u), frame.at(4u)});
+                    const float entry_x = float_at(rt, entry);
+                    const float entry_y = float_at(rt, entry + 4u);
+                    const float centre_x = shift_x + entry_x;
+                    const float centre_y = shift_y + entry_y;
+                    const float ratio = 14.0f / static_cast<float>(static_cast<s32>(word(rt, frame.at(4u))));
+                    const float extent_x =
+                        psp_mul(psp_mul(ratio, static_cast<float>(static_cast<s32>(word(rt, frame.at(0u))))),
+                                float_at(rt, self + 0x20u));
+                    const float far_x = centre_x + extent_x;
+                    const float far_y = centre_y + psp_mul(float_at(rt, self + 0x24u), 14.0f);
+                    const bool in_view = base_y + centre_x < edge_right && origin_x < base_y + far_x &&
+                                         base_x + centre_y < bound_x + bound_y && bound_x < base_x + far_y;
+                    if (in_view) {
+                        (void)call(rt, ctx, 0x08A50AC0u, {self, sprite_table, frame.at(8u)});
+                        const float shadow = float_at(rt, self + 0x5Cu);
+                        const float shadow_x = psp_mul(shadow, float_at(rt, self + 0x20u));
+                        const float shadow_y = psp_mul(shadow, float_at(rt, self + 0x24u));
+                        if (0.0f < shadow_x || 0.0f < shadow_y) {
+                            set_colour(rt, ctx, self, word(rt, self + 0x40u));
+                            flat_quad(rt, ctx, self, centre_x + shadow_x, centre_y + shadow_y, far_x + shadow_x,
+                                      far_y + shadow_y);
+                        }
+                        const float outline = float_at(rt, self + 0x60u);
+                        const float outline_x = psp_mul(outline, float_at(rt, self + 0x20u));
+                        const float outline_y = psp_mul(outline, float_at(rt, self + 0x24u));
+                        if (0.0f < outline_x || 0.0f < outline_y) {
+                            draw_outlined_sprite(rt, ctx, self, false, centre_x, centre_y, far_x, far_y, outline_x,
+                                                 outline_y, nullptr);
+                        } else {
+                            set_colour(rt, ctx, self, word(rt, self + 0x3Cu));
+                            flat_quad(rt, ctx, self, centre_x, centre_y, far_x, far_y);
+                        }
+                    }
+                }
+            } while (static_cast<s32>(++index) < static_cast<s32>(word(rt, self + 0x9Cu)));
+        }
+    }
+
+    const float next_x = shift_x + float_at(rt, self + 0x28u);
+    const float next_y = shift_y + float_at(rt, self + 0x2Cu);
+    put(rt, self + 0x9Cu, 0u);
+    put_float(rt, self + 0x28u, next_x);
+    put_float(rt, self + 0x2Cu, next_y);
+}
+
 // The container filler: mode 0 empties the record slots, any other mode fills them (nodes + two map insertions each).
 void func_08AACE40(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -289,4 +429,5 @@ void func_08AACE40(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN1040(address, name, kind)                                                                          \
     GT_DECOMP(address, gt::game::new_batch_main_1040::name, gt::ReturnKind::kind)
+NEWMAIN1040(0x08A4E6F4u, func_08A4E6F4, Void);
 NEWMAIN1040(0x08AACE40u, func_08AACE40, Void);

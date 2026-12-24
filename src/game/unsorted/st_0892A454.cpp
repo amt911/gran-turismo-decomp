@@ -8,45 +8,6 @@ namespace st_0892A454 {
 
 using namespace gt::game::structured;
 
-// a0 = vector of 28-byte elements, a1 = record {count, list}: resizes the vector to `count` elements (erasing the tail or
-// appending copies of a temporary built from the record), then hands element i the i-th word of the list.
-void func_0892A454(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 prototype = frame.at(4u);
-    const u32 wanted = word(rt, record);  // read before the call (its delay slot)
-    call(rt, ctx, 0x0892A424u, {prototype, record});
-    const u32 end = word(rt, vector + 4u);
-    const u32 begin = word(rt, vector);
-    const u32 size = static_cast<u32>(signed_of(end - begin) / 28);
-    if (wanted < size) {
-        call(rt, ctx, 0x08BDEE7Cu, {vector, begin + wanted * 28u, end, end});
-    } else {
-        call(rt, ctx, 0x08BDF434u, {vector, end, wanted - size, prototype});
-    }
-    call(rt, ctx, 0x08BDD7C8u, {word(rt, frame.at(0x14u)), word(rt, frame.at(0x18u)), frame.at(1u)});
-    const u32 second_buffer = word(rt, frame.at(0x14u));
-    if (second_buffer != 0u) call(rt, ctx, 0x08B35254u, {second_buffer});
-    call(rt, ctx, 0x08BDD7B8u, {word(rt, frame.at(8u)), word(rt, frame.at(0xCu)), frame.at(0u)});
-    const u32 first_buffer = word(rt, frame.at(8u));
-    if (first_buffer != 0u) call(rt, ctx, 0x08B35254u, {first_buffer});
-    const u32 count = word(rt, record);
-    if (count == 0u) {
-        give(ctx, count);
-        return;
-    }
-    u32 index = 0u;
-    u32 offset = 0u;
-    do {
-        const u32 value = word(rt, word(rt, record + 4u) + index * 4u);
-        call(rt, ctx, 0x0892A37Cu, {word(rt, vector) + offset, value});
-        ++index;
-        offset += 28u;
-    } while (index < word(rt, record));
-    give(ctx, 0u);  // the failed `index < count` test
-}
-
 // When self+0xB0 and self+0xB4 are both -1 returns -1; otherwise fills a stack record from that pair through
 // 0x089363FC and 0x08936584 and returns the record's byte at +2.
 void func_089333A0(Runtime &rt, AllegrexContext &ctx) {
@@ -175,7 +136,6 @@ void func_0893C320(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0892A454
 } // namespace gt::game
 
-GT_DECOMP(0x0892A454u, gt::game::st_0892A454::func_0892A454, gt::ReturnKind::Word);
 GT_DECOMP(0x089333A0u, gt::game::st_0892A454::func_089333A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08935640u, gt::game::st_0892A454::func_08935640, gt::ReturnKind::Word);
 GT_DECOMP(0x0893C320u, gt::game::st_0892A454::func_0893C320, gt::ReturnKind::Word);

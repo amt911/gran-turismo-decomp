@@ -275,42 +275,6 @@ void func_08B7E564(Runtime &rt, AllegrexContext &ctx) {
                                          {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
 }
 
-// Allocates a string representation for `length` characters (argument 0), given the old capacity (argument 1): the capacity
-// at least doubles when it grows, and large blocks are rounded up to whole pages. Returns the block.
-void func_08B93B20(Runtime &rt, AllegrexContext &ctx) {
-    u32 length = argument(ctx, 0);
-    u32 old_capacity = argument(ctx, 1);
-    constexpr u32 max_length = 0x3FFFFFFCu;
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    // The call throws. Should it return, the original goes on with the a0 and a1 it leaves (a0 taken as untouched: the message).
-    u32 wanted = length;
-    if (max_length < length) {
-        constexpr u32 message = 0x08C9F670u;
-        old_capacity = call_full(rt, ctx, 0x08B5ADDCu, {message}).a1;
-        wanted = message;
-    }
-    if (old_capacity < wanted && wanted < old_capacity * 2u) length = old_capacity * 2u;
-    const u32 size = length + 0x1Du;
-    u32 request = length + 0xDu;
-    if (size >= 0x1001u && old_capacity < length) {
-        length += 0x1000u - (size & 0xFFFu);
-        request = length + 0xDu;
-        if (max_length < length) {
-            length = max_length;
-            request = 0x40000009u;
-        }
-    }
-    u32 block = 0u;
-    if (request == 0u) {
-        give(ctx, 0u);
-    } else {
-        block = call(rt, ctx, 0x08B35DA0u, {request});
-    }
-    put(rt, block + 4u, length);
-    restore_saved_r2167(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-}
-
 } // namespace st_08B452EC_r2167
 } // namespace gt::game
 
@@ -318,4 +282,3 @@ GT_DECOMP(0x08B452ECu, gt::game::st_08B452EC_r2167::func_08B452EC, gt::ReturnKin
 GT_DECOMP(0x08B644BCu, gt::game::st_08B452EC_r2167::func_08B644BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7BBF4u, gt::game::st_08B452EC_r2167::func_08B7BBF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7E564u, gt::game::st_08B452EC_r2167::func_08B7E564, gt::ReturnKind::Word);
-GT_DECOMP(0x08B93B20u, gt::game::st_08B452EC_r2167::func_08B93B20, gt::ReturnKind::Word);
