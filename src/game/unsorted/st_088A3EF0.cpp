@@ -83,71 +83,6 @@ void func_088A3EF0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Creates the object named by a1 into the shared pointer at a0, wraps it, queues a task for it on the owner *a3, then
-// releases the shared references and calls 0x0890A78C with the object's +0x144, the name, a format, 0, the owner and the object.
-void func_0890703C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 owner_pointer = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x15Cu});
-    call(rt, ctx, 0x08BD5870u, {object, name});
-    const u32 object_block = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, self, object);
-    put(rt, object_block + 4u, 1u);
-    put(rt, object_block, 0x08CC5518u);
-    put(rt, object_block + 8u, 1u);
-    put(rt, object_block + 0xCu, object);
-    put(rt, self + 4u, object_block);
-    if (object_block == 0u && object != 0u) call_virtual(rt, ctx, object, 4u, {object, object});
-    call(rt, ctx, 0x08B8E380u, {self + 4u, object, object});
-
-    const u32 target = word(rt, self);
-    const u32 task = call(rt, ctx, 0x08B62344u, {0x88u});
-    call(rt, ctx, 0x08AC0640u, {task});
-    put(rt, task + 0x30u, 0x08BD4A8Cu);
-    put(rt, task + 0x38u, target);
-    put(rt, task, 0x08CC5530u);
-    for (const u32 offset : {0x20u, 0x24u, 0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u}) put(rt, task + offset, 0u);
-    // The task's 13-byte name.
-    const u32 text = 0x08CA16CCu;
-    put_unaligned(rt, task + 0x3Cu, word(rt, text));
-    put_unaligned(rt, task + 0x40u, word(rt, text + 4u));
-    put_unaligned(rt, task + 0x44u, word(rt, text + 8u));
-    put8(rt, task + 0x48u, u8_at(rt, text + 0xCu));
-
-    const u32 owner = word(rt, owner_pointer);
-    add_owner_reference_r2258(rt, ctx, owner);
-    put(rt, frame.at(8u), task);
-    add_owner_reference_r2258(rt, ctx, owner);
-    add_owner_reference_r2258(rt, ctx, owner);
-    const u32 task_block = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, task_block + 4u, 1u);
-    put(rt, task_block + 8u, 1u);
-    put(rt, task_block, 0x08CC5570u);
-    put(rt, task_block + 0xCu, task);
-    put(rt, task_block + 0x10u, owner);
-    add_owner_reference_r2258(rt, ctx, owner);
-    put(rt, frame.at(0xCu), task_block);
-    release_owner_reference_r2258(rt, ctx, owner);
-    if (word(rt, frame.at(0xCu)) == 0u) call_virtual(rt, ctx, task, 4u, {task});
-    release_owner_reference_r2258(rt, ctx, owner);
-    call(rt, ctx, 0x08BD368Cu, {frame.at(0xCu), task + 0x20u});
-    call(rt, ctx, 0x08BD4A8Cu, {word(rt, frame.at(8u))});
-    release_block(rt, ctx, word(rt, frame.at(0xCu)));
-    release_owner_reference_r2258(rt, ctx, owner);
-
-    const u32 made = word(rt, self);
-    const u32 made_block = word(rt, self + 4u);
-    put(rt, frame.at(4u), made_block);
-    put(rt, frame.at(0u), made);
-    give(ctx, made);
-    retain_block(rt, ctx, made_block);
-    call(rt, ctx, 0x0890A78Cu, {made + 0x144u, name, 0x08CA16DCu, 0u, owner_pointer, frame.at(0u)});
-    release_block(rt, ctx, word(rt, frame.at(4u)));
-}
-
 // Weighted sum of squares over count (byte at a0 + 0x149D) floats: sum of weight[i] * (x[i]^2 + y[i]^2), x = a1, y = a2,
 // weight = a3. Returns (f13 - sum) * f12 + sum, with the products kept as the asm orders them.
 void func_089424EC(Runtime &rt, AllegrexContext &ctx) {
@@ -201,7 +136,6 @@ void func_08970B80(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088A3EF0u, gt::game::st_088A3EF0::func_088A3EF0, gt::ReturnKind::Word);
-GT_DECOMP(0x0890703Cu, gt::game::st_088A3EF0::func_0890703C, gt::ReturnKind::Word);
 GT_DECOMP(0x089424ECu, gt::game::st_088A3EF0::func_089424EC, gt::ReturnKind::Float);
 GT_DECOMP(0x08970938u, gt::game::st_088A3EF0::func_08970938, gt::ReturnKind::Word);
 GT_DECOMP(0x08970B80u, gt::game::st_088A3EF0::func_08970B80, gt::ReturnKind::Word);
