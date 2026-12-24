@@ -17,12 +17,6 @@ using namespace gt::game::hot;
 
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
-u32 call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-u32 byte_at(psprecomp::Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(psprecomp::Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void set_byte(psprecomp::Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void set_half(psprecomp::Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
@@ -725,7 +719,6 @@ void func_088E77B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 // func_088E77B4 with other constants:
 void func_08C734B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = positive(word(rt, G[4] + 0x8u)) ? 1u : 0u; }
 void func_088EF918(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = positive(sext(rt.memory().load8(G[4] + 0xCBu), 8u)) ? 1u : 0u; }
-void func_088FDA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = __builtin_bswap32(word(rt, G[4] + 0x10u)); }  // wsbw
 void func_08910C18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD8A0u); ctx.fpr[0] = float_at(rt, 0x08CDD8A0u); }
 // func_08910C18 with other constants:
 void func_088AB3A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD110u); ctx.fpr[0] = float_at(rt, 0x08CDD110u); }
@@ -1225,7 +1218,6 @@ HOT167(0x08B6202Cu, func_08B6202C, Word);
 HOT167(0x088E77B4u, func_088E77B4, Word);
 HOT167(0x08C734B0u, func_08C734B0, Word);
 HOT167(0x088EF918u, func_088EF918, Word);
-HOT167(0x088FDA54u, func_088FDA54, Word);
 HOT167(0x08910C18u, func_08910C18, Float);
 HOT167(0x088AB3A4u, func_088AB3A4, Float);
 HOT167(0x088AB3B0u, func_088AB3B0, Float);

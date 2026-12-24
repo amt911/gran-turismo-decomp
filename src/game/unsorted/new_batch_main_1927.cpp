@@ -36,7 +36,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 inline s32 sext8(u32 value) { return static_cast<s32>(static_cast<std::int8_t>(value)); }
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // Releases one use of a shared object: use count (+4) down, then virtual slot 8; weak count (+8) down, then slot 0xC.
@@ -137,83 +136,6 @@ void func_08AB8DFC(Runtime &rt, AllegrexContext &ctx) {
     const GuestResult root = call_full(rt, ctx, 0x08B49D7Cu, {}, {f16 / divisor});
     ctx.fpr[0] = root.f0;
     put_float(rt, out_ratio, root.f0);
-}
-
-// func_089CC0E0(source = a0, destination = a1, limit = a2, width = a3, length = t0): a std::string-based line
-// measurement (character widths from the byte table D_08C9316C). It builds the string through func_089CC040 and
-// walks two counted byte runs (growing from `width`, then from t0 - width) while the accumulated width stays below
-// the rep's length at data - 0xC; when the difference fits in `limit` the bytes are copied and the rep is released
-// (func_08B60804 then func_08B8542C, skipped for the empty rep D_08D74FD0).
-void func_089CC0E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 limit = ctx.gpr[6];
-    const s32 width = static_cast<s32>(ctx.gpr[7]);
-    const u32 length_arg = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
-    constexpr u32 kWidthTable = 0x08C9316Cu;
-
-    put8(rt, destination, 0u);
-    call_full(rt, ctx, 0x089CC040u, {sp + 4u, source});
-    const u32 data = word(rt, sp + 4u);
-    const u32 rep = data - 0xCu;
-    const s32 length = static_cast<s32>(word(rt, data - 0xCu));
-
-    u32 cursor = data;
-    u32 counter = 0;
-    s32 t2 = 0;
-    s32 t1 = 0;
-    s32 v1 = 0;
-    s32 a3v = 0;
-
-    if (width > 0) {
-        v1 = sext8(byte_u(rt, kWidthTable + byte_u(rt, data)));
-        t2 = v1;
-        if (v1 >= length) goto fail;
-        counter = 1;
-        for (;;) {
-            if (counter == static_cast<u32>(width)) {
-                t1 = t2;
-                break;
-            }
-            cursor += static_cast<u32>(v1);
-            v1 = sext8(byte_u(rt, kWidthTable + byte_u(rt, cursor)));
-            t2 += v1;
-            if (t2 >= length) goto fail;
-            counter += 1;
-        }
-    }
-    a3v = static_cast<s32>(length_arg - static_cast<u32>(width));
-    if (a3v > 0) {
-        v1 = sext8(byte_u(rt, kWidthTable + byte_u(rt, cursor)));
-        t1 += v1;
-        if (t1 >= length) goto fail;
-        counter = 0;
-        for (;;) {
-            counter += 1;
-            if (counter == static_cast<u32>(a3v)) break;
-            cursor += static_cast<u32>(v1);
-            v1 = sext8(byte_u(rt, kWidthTable + byte_u(rt, cursor)));
-            t1 += v1;
-            if (t1 >= length) goto fail;
-        }
-    }
-    a3v = t1 - t2;
-    if (signed_of(limit) < a3v) goto fail;
-    if (a3v > 0) {
-        u32 from = data + static_cast<u32>(t2);
-        for (s32 i = 0; i != a3v; ++i) {
-            put8(rt, destination + static_cast<u32>(i), byte_u(rt, from));
-            from += 1u;
-        }
-    }
-
-fail:
-    if (rep == kEmptyRep) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {rep, sp});
 }
 
 // func_08B00484(self = a0, owner = a1, position = a2, orientation = a3, extra = t0, source = t1, flags_lo = t2,
@@ -649,7 +571,6 @@ void func_08C45068(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1927(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1927::name, gt::ReturnKind::kind)
 NEW1927(0x08AB8DFCu, func_08AB8DFC, Float);
-NEW1927(0x089CC0E0u, func_089CC0E0, Void);
 NEW1927(0x08876664u, func_08876664, Word);
 NEW1927(0x08B905CCu, func_08B905CC, Void);
 NEW1927(0x088A09DCu, func_088A09DC, Word);

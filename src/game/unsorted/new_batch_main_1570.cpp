@@ -228,28 +228,6 @@ void find_in_chain(Runtime &rt, AllegrexContext &ctx) {
 void func_089B89B4(Runtime &rt, AllegrexContext &ctx) { find_in_chain(rt, ctx); }
 void func_089B8A10(Runtime &rt, AllegrexContext &ctx) { find_in_chain(rt, ctx); }
 
-// 0x08A4FD54 (a0 = self): 0x08A4F6EC(self) first; the head word (at self) minus 0xC is the node; the sentinel 0x08D75298 ends
-// with v0 = sentinel. Else 0x08B60804(head - 4, -1); a result > 0 (signed) is kept, else 0x08B93554(node, sp).
-void func_08A4FD54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call_regs(rt, ctx, 0x08A4F6ECu);
-    const u32 head = word(rt, self);
-    const u32 node = head - 0xCu;
-    constexpr u32 sentinel = 0x08D75298u;
-    if (node == sentinel) {
-        ctx.gpr[2] = sentinel;
-        return;
-    }
-    ctx.gpr[4] = head - 4u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    const u32 answer = call_regs(rt, ctx, 0x08B60804u);
-    ctx.gpr[4] = node;
-    ctx.gpr[5] = ctx.gpr[29];
-    if (static_cast<s32>(answer) > 0) return;
-    call_regs(rt, ctx, 0x08B93554u);
-}
-
 // 0x08A61D78 (a0 = self): the table at +0x34; v0 = 0 when none, else (word(self+0x38) - the table's owner word +0x1C) >> 2 (arithmetic),
 // the owner being word(table+0x30); a null owner calls 0x08A5BB7C(0x08CB02A4) first.
 void func_08A61D78(Runtime &rt, AllegrexContext &ctx) {
@@ -271,26 +249,11 @@ void func_08A61D78(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(static_cast<s32>(end - base) >> 2);
 }
 
-// 0x08A8C104 (a0 = self, a1 = out): node = word(out), created by 0x08A5BB7C(0x08CB1C98) when null; 0x08B855E0(node + 0x10,
-// self + 0x74) answers; node +0x14 gets self's word +0x78. v0 = the answer.
-void func_08A8C104(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 node = word(rt, out);
-    if (node == 0u) {
-        ctx.gpr[4] = 0x08CB1C98u;
-        call_regs(rt, ctx, 0x08A5BB7Cu);
-    }
-    const u32 value = word(rt, self + 0x78u);
-    ctx.gpr[4] = node + 0x10u;
-    ctx.gpr[5] = self + 0x74u;
-    call_regs(rt, ctx, 0x08B855E0u);
-    put(rt, node + 0x14u, value);
-}
-
 // 0x08A9A6A8 (a0 = self, a1 = other): self == other returns self; else 0x08A781D4(self, other), the +0x14 blocks copied by
 // 0x08C2F130 when they differ, then self +0x20 is cleared. v0 = self.
+
+// 0x08AADA3C (a0 = base): 0x08AAD7A0(base) first. A null base gives v0 = 0x8000; else 0x800 pairs of calls walk down the block
+// from base + 0x8000 - 0x10 in steps of 0x10: 0x08A5B9EC(p + 0xC), then 0x08A69D68(p + 8).
 
 // 0x08A9DD70 (a0 = self): 0x08A9DCB0(0) gives a value stored at sp+0, then 0x08A5BAB8(self, sp); the probe 0x08A9DCB0(0) with
 // its byte +0x7C nonzero returns the probe; else 0x08A9C340(0x08A9DCB0(0)).
@@ -314,9 +277,6 @@ void func_08A9DD70(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[4] = made;
     call_regs(rt, ctx, 0x08A9C340u);
 }
-
-// 0x08AADA3C (a0 = base): 0x08AAD7A0(base) first. A null base gives v0 = 0x8000; else 0x800 pairs of calls walk down the block
-// from base + 0x8000 - 0x10 in steps of 0x10: 0x08A5B9EC(p + 0xC), then 0x08A69D68(p + 8).
 
 // 0x08AB8AA0 (a0 = out): the global at 0x08CFF980 is made by 0x08B62344(0x40E0) and 0x08AD31E0 when null; out gets it.
 void func_08AB8AA0(Runtime &rt, AllegrexContext &ctx) {
@@ -389,9 +349,7 @@ NEW1570(0x0899360Cu, func_0899360C);
 NEW1570(0x08999970u, func_08999970);
 NEW1570(0x089B89B4u, func_089B89B4);
 NEW1570(0x089B8A10u, func_089B8A10);
-NEW1570(0x08A4FD54u, func_08A4FD54);
 NEW1570(0x08A61D78u, func_08A61D78);
-NEW1570(0x08A8C104u, func_08A8C104);
 NEW1570(0x08A9DD70u, func_08A9DD70);
 NEW1570(0x08AB8AA0u, func_08AB8AA0);
 NEW1570(0x08AB9448u, func_08AB9448);

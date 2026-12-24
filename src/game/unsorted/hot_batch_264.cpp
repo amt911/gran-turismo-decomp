@@ -17,34 +17,11 @@ namespace {
 
 using namespace gt::game::hot;
 
-std::uint32_t sext(std::uint32_t value, unsigned bits) {
-    const unsigned shift = 32u - bits;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
-}
-std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
-void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
     if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
     if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
 }
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
@@ -52,11 +29,6 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -111,13 +83,6 @@ private:
     float fpr_[12];
 };
 
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
-
 } // namespace
 
 #define G ctx.gpr
@@ -126,10 +91,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08918CDC (a0 = the output words, a2 = a list of a3 pointers, f12 = a fill value; v0 = the output): the output's four words at +0 to
-// +0xC are zeroed. For each list entry that is not 0, 0x08907A44(entry, the byte at 0x08CF212C) runs with f12 = the fill value and its f0
-// is stored in that entry's output slot; a 0 entry leaves its slot alone. The slot advances for every entry.
-void func_08918CDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x10u), G[20]); G[20] = G[7]; put(rt, frame.at(0xCu), G[19]); G[19] = G[4]; put_float(rt, frame.at(0x20u), F[20]); F[20] = F[12]; put(rt, frame.at(0x18u), G[31]); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(8u), G[18]); put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); put(rt, G[4], 0u); put(rt, G[4] + 4u, 0u); put(rt, G[4] + 8u, 0u); put(rt, G[4] + 0xCu, 0u); if (static_cast<std::int32_t>(G[7]) > 0) { G[17] = G[6]; G[18] = 0u; G[21] = 0x08CF0000u; G[16] = G[4]; do { G[2] = word(rt, G[17]); F[12] = F[20]; G[18] = G[18] + 1u; G[17] = G[17] + 4u; G[4] = G[2]; if (G[2] != 0u) { G[5] = load8(0x08CF212Cu); call_here(rt, ctx, 0x08907A44u); put_float(rt, G[16], F[0]); } G[16] = G[16] + 4u; } while (G[20] != G[18]); } G[2] = G[19]; G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); F[20] = float_at(rt, frame.at(0x20u)); } }
 // 0x08B613D8 (a0 = a code; v0 = a rodata address or 0): the code masked with 0x3D and reduced by 8 indexes the 0x35-entry jump table at 0x08C95E04
 // (above it the answer is 0); its ten handlers each return one rodata address, the rest of the table pointing at the handler that returns 0.
 void func_08B613D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -330,7 +291,6 @@ void func_08B1D9C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT264(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_264::name, gt::ReturnKind::kind)
-HOT264(0x08918CDCu, func_08918CDC, Word);
 HOT264(0x08B613D8u, func_08B613D8, Word);
 HOT264(0x08909628u, func_08909628, Word);
 HOT264(0x08B1D900u, func_08B1D900, Word);

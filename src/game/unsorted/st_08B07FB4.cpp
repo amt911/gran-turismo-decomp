@@ -1,0 +1,133 @@
+// Structured rewrites of functions from 08B07FB4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08B07FB4 {
+
+using namespace gt::game::structured;
+
+// Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+4 and `second` (a2) at object+8,
+// then tail-calls the virtual at vtable+0xD8 with a0 = the object.
+void func_08B08544(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 first = argument(ctx, 1);
+    const u32 second = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    call_virtual(rt, ctx, object, 0xD4u, {object});
+    const u32 vtable = word(rt, object);
+    put(rt, object + 4u, first);
+    put(rt, object + 8u, second);
+    tail_call(ctx, word(rt, vtable + 0xD8u), {object});
+}
+
+// Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+0xC and `second` (a2) at object+0x10,
+// then tail-calls the virtual at vtable+0xD8 with a0 = the object.
+void func_08B0859C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 first = argument(ctx, 1);
+    const u32 second = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    call_virtual(rt, ctx, object, 0xD4u, {object});
+    const u32 vtable = word(rt, object);
+    put(rt, object + 0xCu, first);
+    put(rt, object + 0x10u, second);
+    tail_call(ctx, word(rt, vtable + 0xD8u), {object});
+}
+
+// Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+0x14 and `second` (a2) at object+0x18,
+// then tail-calls the virtual at vtable+0xD8 with a0 = the object.
+void func_08B085F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 first = argument(ctx, 1);
+    const u32 second = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    call_virtual(rt, ctx, object, 0xD4u, {object});
+    const u32 vtable = word(rt, object);
+    put(rt, object + 0x14u, first);
+    put(rt, object + 0x18u, second);
+    tail_call(ctx, word(rt, vtable + 0xD8u), {object});
+}
+
+// Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+0x1C and `second` (a2) at object+0x20,
+// then tail-calls the virtual at vtable+0xD8 with a0 = the object.
+void func_08B0864C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 first = argument(ctx, 1);
+    const u32 second = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    call_virtual(rt, ctx, object, 0xD4u, {object});
+    const u32 vtable = word(rt, object);
+    put(rt, object + 0x1Cu, first);
+    put(rt, object + 0x20u, second);
+    tail_call(ctx, word(rt, vtable + 0xD8u), {object});
+}
+
+// Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+0x24 and `second` (a2) at object+0x28,
+// then tail-calls the virtual at vtable+0xD8 with a0 = the object.
+void func_08B086A4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 first = argument(ctx, 1);
+    const u32 second = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    call_virtual(rt, ctx, object, 0xD4u, {object});
+    const u32 vtable = word(rt, object);
+    put(rt, object + 0x24u, first);
+    put(rt, object + 0x28u, second);
+    tail_call(ctx, word(rt, vtable + 0xD8u), {object});
+}
+
+// Allocates 0x1AC bytes with 0x08B62344, constructs the result's +0x10 part with 0x08B09F98, stores the result in the
+// out pointer `out` (a0), then tail-calls 0x08B08AE0(out).
+void func_08B08B1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 block = call(rt, ctx, 0x08B62344u, {0x1ACu});
+    call(rt, ctx, 0x08B09F98u, {block + 0x10u});
+    put(rt, out, block);
+    tail_call(ctx, 0x08B08AE0u, {out});
+}
+
+// Clears 0x10 bytes at `self` (a0) with memset, then tail-calls 0x08B7C830(self, argument, 0x10) where argument is a1.
+void func_08B09660(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 second = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, guest::memset, {self, 0u, 0x10u});
+    tail_call(ctx, 0x08B7C830u, {self, second, 0x10u});
+}
+
+// Under the heap lock on 0x08D473C0, reads the record at [a0]->0xD4: when its byte +0x29 is set and 0x08B09530(record)
+// equals a1 (key), runs 0x08B09298(a2, record) and answers 1; otherwise (or after) releases the lock and answers 0.
+void func_08B09B5C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 key = argument(ctx, 1);
+    const u32 extra = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, guest::heap_lock, {0x08D473C0u});
+    const u32 record = word(rt, object) + 0xD4u;
+    if (u8_at(rt, record + 0x29u) != 0u) {
+        const u32 answered = call(rt, ctx, 0x08B09530u, {record});
+        if (answered == key) {
+            call(rt, ctx, 0x08B09298u, {extra, record});
+            call(rt, ctx, guest::heap_unlock, {0x08D473C0u});
+            give(ctx, 1u);
+            return;
+        }
+    }
+    call(rt, ctx, guest::heap_unlock, {0x08D473C0u});
+    give(ctx, 0u);
+}
+
+} // namespace st_08B07FB4
+} // namespace gt::game
+
+GT_DECOMP(0x08B08544u, gt::game::st_08B07FB4::func_08B08544, gt::ReturnKind::Word);
+GT_DECOMP(0x08B0859Cu, gt::game::st_08B07FB4::func_08B0859C, gt::ReturnKind::Word);
+GT_DECOMP(0x08B085F4u, gt::game::st_08B07FB4::func_08B085F4, gt::ReturnKind::Word);
+GT_DECOMP(0x08B0864Cu, gt::game::st_08B07FB4::func_08B0864C, gt::ReturnKind::Word);
+GT_DECOMP(0x08B086A4u, gt::game::st_08B07FB4::func_08B086A4, gt::ReturnKind::Word);
+GT_DECOMP(0x08B08B1Cu, gt::game::st_08B07FB4::func_08B08B1C, gt::ReturnKind::Word);
+GT_DECOMP(0x08B09660u, gt::game::st_08B07FB4::func_08B09660, gt::ReturnKind::Word);
+GT_DECOMP(0x08B09B5Cu, gt::game::st_08B07FB4::func_08B09B5C, gt::ReturnKind::Word);

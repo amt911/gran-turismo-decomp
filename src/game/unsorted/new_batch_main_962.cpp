@@ -28,32 +28,7 @@ GuestResult call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     ctx.fpr[0] = result.f0;
     return result;
 }
-GuestResult call_with_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// A `lw v0, slot(vtable); jalr v0` call: v0 starts as the target (the callee's own address).
-GuestResult indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = target;
-    return call(rt, ctx, target, arguments);
-}
 inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-void put_half(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
-
-// A call through an Itanium-ABI pointer-to-member function: the low bit of `member` set means a virtual entry at
-// `adjust` of the vtable of `object + (member >> 1)`, clear means the function pointer in `adjust` itself.
-u32 member_target(Runtime &rt, u32 object, u32 member, u32 adjust, u32 &this_pointer) {
-    this_pointer = object + static_cast<u32>(static_cast<s32>(member) >> 1);
-    if ((member & 1u) != 0u) return word(rt, word(rt, this_pointer) + adjust);
-    return adjust;
-}
 
 // s0-s7 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
@@ -76,42 +51,6 @@ private:
 // 0x088294D0 answers an object from it and the local is released. A count of zero or less sends the object through
 // 0x0885EEEC and the pair (sp, that answer) into 0x08A85B1C; otherwise the member's virtual +0x3C picks between
 // 0x0885EF18 and 0x0885EF0C. v0 = the last call's answer on both paths.
-
-// 0x0883B950 (a0 = a pointer to a member): the member word must be nonnull (0x08C9BD48 reports it). 0x08A6BF34's
-// answer goes to 0x08A76F20 with that word; when it finds something the member's virtual +0xC fills the local at
-// sp+4 and 0x08931014 takes it, its header (+0xC back) released through 0x08B60804 / 0x08B8542C unless it is the
-// shared one; otherwise the word's virtual +0x50 answers v0/v1 directly.
-void func_0883B950(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = word(rt, self);
-    ctx.gpr[16] = self;
-    if (ctx.gpr[17] == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-    const u32 tag = call(rt, ctx, 0x08A6BF34u, {self}).v0;
-    const u32 found = call(rt, ctx, 0x08A76F20u, {ctx.gpr[17], tag}).v0;
-    const u32 member = word(rt, self);
-    ctx.gpr[16] = member;
-    if (found == 0u) {
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-        indirect(rt, ctx, word(rt, word(rt, member) + 0x50u), {member});
-        return;
-    }
-    if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-    const u32 vtable = word(rt, member);
-    indirect(rt, ctx, word(rt, vtable + 0xCu), {frame.at(4u), member});
-    const u32 out = word(rt, frame.at(4u));
-    const GuestResult answer = call(rt, ctx, 0x08931014u, {out});
-    ctx.gpr[16] = answer.v0;
-    ctx.gpr[17] = answer.v1;
-    const u32 header = out - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {out - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    ctx.gpr[2] = ctx.gpr[16];
-    ctx.gpr[3] = ctx.gpr[17];
-}
 
 // 0x08845BA8 (a0, a1 (unused), a2 = a selector, a3 = a pointer to a member): a zero selector builds a local at
 // sp+8 through 0x088458D0 / 0x08845798, releases it, takes 0x088940E4's word into 0x08A85B1C with the local at sp+4
@@ -211,36 +150,6 @@ void func_08B33790(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = 0u;
         return;
     }
-}
-
-// 0x08B5DF40 (a0 = this, a1 = a pointer): 0x08B5DE48(this, a1); 0x08C7A888 answers a word kept at 0x08D6E134; the
-// word at 0x08D6E120 is taken and replaced by a1's word (0x08B6085C); 0x08B5C4B0 builds the local at sp+4 that
-// 0x08C73E84 compares with 0x08CB57CC (a difference runs 0x08B79794(0)); the local's 12-byte header is released
-// (0x08B60804 / 0x08C74884), then 0x08C7A8A8 and 0x08B5C14C close. v0 = this.
-void func_08B5DF40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 pointer = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = self;
-    ctx.gpr[16] = pointer;
-    call(rt, ctx, 0x08B5DE48u, {self, pointer});
-    put(rt, 0x08D6E134u, call(rt, ctx, 0x08C7A888u, {}).v0);
-    ctx.gpr[20] = word(rt, 0x08D6E120u);
-    call(rt, ctx, 0x08B6085Cu, {word(rt, pointer), 1u});
-    put(rt, 0x08D6E120u, word(rt, pointer));
-    ctx.gpr[17] = frame.at(4u);
-    call(rt, ctx, 0x08B5C4B0u, {frame.at(4u), pointer});
-    if (call(rt, ctx, 0x08C73E84u, {frame.at(4u), 0x08CB57CCu}).v0 != 0u) call(rt, ctx, 0x08B79794u, {0u, word(rt, frame.at(4u))});
-    const u32 object = word(rt, frame.at(4u));
-    ctx.gpr[16] = object - 0xCu;
-    if (object - 0xCu != 0x08D77498u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {object - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08C74884u, {object - 0xCu, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08C7A8A8u, {word(rt, 0x08D6E134u)});
-    call(rt, ctx, 0x08B5C14Cu, {self, ctx.gpr[20]});
-    ctx.gpr[2] = self;
 }
 
 // 0x08BD32F8 (a0 = destination state, a1 = first halfword, a2 = end halfword, a3 = a 5-word record): for every
@@ -347,50 +256,14 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 // second answer, the word +0x10 of that answer goes to sp+0x20, 0x08BEFE64 builds the value from the local at sp and
 // the local is released.
 
-// 0x08C268C0 (a0 = this, a1 = a tag, a2 = pointer to the holder, t0 = argument): 0x08A76ABC builds the local at
-// sp+8 from the argument; two pointer-to-member calls run (members at this + 0x18 / + 0x14 and + 0x20 / + 0x1C), the
-// second writing into sp and taking sp+8 as its third argument; 0x08BF7C60 builds the value at sp+4 from sp and the
-// three locals are released.
-void func_08C268C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = frame.at(8u);
-    ctx.gpr[19] = ctx.gpr[5];
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = ctx.gpr[6];
-    call(rt, ctx, 0x08A76ABCu, {frame.at(8u), ctx.gpr[8]});
-    const u32 object = word(rt, ctx.gpr[16]);
-    const u32 member0 = word(rt, self + 0x18u);
-    const u32 adjust0 = word(rt, self + 0x14u);
-    u32 this_pointer = 0u;
-    const u32 target0 = member_target(rt, object, member0, adjust0, this_pointer);
-    if ((member0 & 1u) != 0u) ctx.gpr[2] = word(rt, this_pointer) + adjust0;
-    call(rt, ctx, target0, {this_pointer, member0, adjust0, target0});
-    const u32 first = ctx.gpr[2];
-    const u32 member1 = word(rt, self + 0x20u);
-    const u32 adjust1 = word(rt, self + 0x1Cu);
-    const u32 target1 = member_target(rt, first, member1, adjust1, this_pointer);
-    indirect(rt, ctx, target1, {frame.at(0u), this_pointer, frame.at(8u)});
-    ctx.gpr[16] = frame.at(4u);
-    call(rt, ctx, 0x08BF7C60u, {frame.at(4u), frame.at(0u)});
-    if (ctx.gpr[19] != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[19], word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-}
-
 } // namespace
 } // namespace new_batch_main_962
 } // namespace gt::game
 
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
-NEW962(0x0883B950u, func_0883B950, Word);
 NEW962(0x089D04F4u, func_089D04F4, Word);
 NEW962(0x08B33790u, func_08B33790, Word);
-NEW962(0x08B5DF40u, func_08B5DF40, Word);
 NEW962(0x08BDD558u, func_08BDD558, Word);
 NEW962(0x08C0C0E4u, func_08C0C0E4, Word);
-NEW962(0x08C268C0u, func_08C268C0, Word);
 NEW962(0x08C27344u, func_08C27344, Word);
 NEW962(0x08C27B50u, func_08C27B50, Word);

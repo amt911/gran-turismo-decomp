@@ -46,21 +46,8 @@ inline GuestResult call_set_keep(Runtime &rt, AllegrexContext &ctx, u32 address,
 inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
     return call_set_keep(rt, ctx, address, arguments).v0;
 }
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, address, arguments, floats);
-    take(ctx, result);
-    return result;
-}
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // s0 and $fp are callee-saved: the body sets them like the original and the caller's values come back.
@@ -93,6 +80,17 @@ private:
 // four words on the stack) returns the record to store: the +0x18 float at +0x30, half of the two objects' +0xD8 table
 // floats +0x64/+0x68 at +0x24/+0x28 and their +0x6C product at +0x2C, with 1 << index ORed into the 12th argument's
 // word. v0 = the caller's 11th word.
+
+// 0x08B8B0BC (first, last): libstdc++'s __insertion_sort over 24-byte elements {word +0, word +4, halfword vector at
+// +8 (begin, end, capacity)}, compared by that vector (0x08B8A72C). Each element from the second on is copied (its
+// vector duplicated through 0x08A5BC20 / 0x08B8A654), placed either in front of everything (the range rotates right by
+// one) or by 0x08B8AFE8, and the copies' vectors are released (0x08B8A644, 0x08A5BC54).
+
+// 0x08C2B7F0 (vector, position, value): insert a copy of `value` before `position` in a vector of 12-byte elements
+// {refcounted pointer +0 (0x08A6972C / 0x08A6A23C), word +4, smart pointer +8 (0x08A76ABC / 0x08A5BAD8)}. With room,
+// the last element is copied one slot further, [position, finish - 1) slides back, the copy of `value` goes into
+// `position` and the temporary is destroyed. Without room the capacity becomes 1, twice the size or 0xFFFFFFFC bytes
+// on overflow; 0x08C2B76C copies the head and tail around the gap, 0x08C2B500 destroys the old range and it is freed.
 
 // 0x08B42A90 (a0 = manager, a1 = command, a2 = output byte, a3/t2/t3 = ids, t0/t1 masked flags): the manager's virtual
 // +0xA4 answers zero to stop; its virtual +0xA0 and then either the +0xB0 object's virtual +0x98 and 0x08B429D0, or the
@@ -190,17 +188,6 @@ void func_08B42A90(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = (id_t2 | id_t3) == 0u ? 0u : 1u;
 }
-
-// 0x08B8B0BC (first, last): libstdc++'s __insertion_sort over 24-byte elements {word +0, word +4, halfword vector at
-// +8 (begin, end, capacity)}, compared by that vector (0x08B8A72C). Each element from the second on is copied (its
-// vector duplicated through 0x08A5BC20 / 0x08B8A654), placed either in front of everything (the range rotates right by
-// one) or by 0x08B8AFE8, and the copies' vectors are released (0x08B8A644, 0x08A5BC54).
-
-// 0x08C2B7F0 (vector, position, value): insert a copy of `value` before `position` in a vector of 12-byte elements
-// {refcounted pointer +0 (0x08A6972C / 0x08A6A23C), word +4, smart pointer +8 (0x08A76ABC / 0x08A5BAD8)}. With room,
-// the last element is copied one slot further, [position, finish - 1) slides back, the copy of `value` goes into
-// `position` and the temporary is destroyed. Without room the capacity becomes 1, twice the size or 0xFFFFFFFC bytes
-// on overflow; 0x08C2B76C copies the head and tail around the gap, 0x08C2B500 destroys the old range and it is freed.
 
 // 0x08C77D1C (self, out, length): read up to `length` decompressed bytes into `out`, returning how many went there. A
 // pending byte is handed out first, then the pending window is committed (the read pointers reset to the buffer base,

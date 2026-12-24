@@ -4589,3 +4589,21 @@ block, a method pointer gets a small real function). It wrote 90,000 inputs in h
 - **False alarms to expect:** an argument that points inside the callee's own frame; a method that returns a float used as an integer (its `v0` is whatever was there); the sign of a NaN; words nobody wrote.
 - **What helped the fix:** a trace of the original on the exact failing input, with every value it writes. With only "this function differs", half of the answers were "the C matches on reading".
 - DeepSeek V4.1 Flash fixed 17 of 48 leftover `v0` values and broke or missed the other 31. The harness decided which to keep.
+
+## A rewrite can equal the original in one scene and differ in the next (2026-12-23)
+
+3,000 rewritten bodies passed every computed input in the dealer scene; nine of the 777 that had race inputs differed there. A function needs the inputs of
+more than one scene before its new body counts as equal.
+- **Computed inputs are not enough: fuzz every new body.** 3,389 rewrites had passed those inputs in two scenes, the static audits and the sabotage. The
+  gate's own generated inputs over the eleven scenes then found 12 that differ, and five seconds of `tools.equiv.fuzz` per function found 296 (8.7 %;
+  the two lists share five). About half of the 296 differ only in a word of the stack a callee gets to see; nobody sorted them: all 303 have their old body back.
+- **The routes still find what both miss.** The first full verdict of those rewrites found three more in 22 routes. `08B10598` ends with a jump
+  through a table: when the function it jumps to returns nothing, the original's v0 is still the table (`lw $v0, 0($s0)` before the `jr`); the
+  fuzz had passed it with every branch covered. `0899CB44` and `08818F28` have callees that read argument registers (a1, a2) nobody sets for them,
+  as the callee before left them. All three have their old body back.
+- **A dropped argument stays invisible** while the register still holds the right value from before. Two aids showed them: garbage in every register the
+  function does not take, and `tools.call_audit` (it found a reference count that was not given its `-1`, which every comparison had passed).
+- **A new body loses its proof.** The lines of `config/proven.txt`, `fuzzed.txt` and `scripted.txt` speak of the text they were made for: take them out when
+  the body is replaced and give the function inputs or a new fuzzing run.
+- **Reading C++ with a regular expression:** the digit separator in `0xC334'0000u` looks like the start of a character literal; a script that did not know it
+  deleted half a file.

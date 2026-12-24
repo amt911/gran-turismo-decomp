@@ -16,46 +16,12 @@ namespace {
 
 using namespace gt::game::hot;
 
-std::uint32_t sext(std::uint32_t value, unsigned bits) {
-    const unsigned shift = 32u - bits;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
-}
-std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
-void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -966,105 +932,6 @@ void func_08AB6654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 void func_08AB5B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_08AB5B2C(rt, ctx); }
 void func_089BE4BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_089BE4BC(rt, ctx); }
 void func_08A9B404(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_08A9B404(rt, ctx); }
-// Object setup (a0 = object, kept in s2): fills a record through 0x08B85EB8 and the object's vtable slot 0x108,
-// then releases the handle stored at object+0x38 (when set) and stores the new one there. Then registers the
-// object's tables with 0x08B8850C, 0x08B8A004 and 0x08B87108, and passes the 8-byte constant pairs of
-// 0x08C8C6E4..0x08C8C744 (copied into the frame) to 0x08BF81FC, 0x08BF8080 and 0x08BF7F14.
-void func_089A76A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x80u);
-    put(rt, frame.at(0x7Cu), G[31]);
-    put(rt, frame.at(0x78u), G[18]);
-    put(rt, frame.at(0x70u), G[16]);
-    put(rt, frame.at(0x74u), G[17]);
-
-    constexpr std::uint32_t kSentinel = 0x08D74FD0u;  // compared against the record's node (value from the asm)
-    const std::uint32_t object = G[4];
-    G[18] = object;
-
-    // Fill the record: 0x08B85EB8 writes a pointer into the frame slot at sp+4; the object's vtable slot 0x108 fills it.
-    G[5] = 0x08CA4F8Cu;
-    G[6] = frame.at(1u);
-    G[16] = frame.at(4u);
-    G[4] = G[16];
-    G[2] = word(rt, object);
-    G[17] = word(rt, G[2] + 0x108u);
-    call_here(rt, ctx, 0x08B85EB8u);
-    G[5] = G[16];
-    G[4] = object;
-    call_here(rt, ctx, G[17]);
-
-    // The record's node; if it is not the sentinel, release it through 0x08B60804 (and 0x08B8542C when the result is <= 0).
-    G[2] = kSentinel;
-    G[3] = word(rt, frame.at(4u));
-    G[5] = 0xFFFFFFFFu;
-    G[16] = G[3] - 0xCu;
-    G[4] = G[3] - 4u;
-    if (G[16] != G[2]) {
-        call_here(rt, ctx, 0x08B60804u);
-        G[4] = G[16];
-        G[5] = frame.at(0u);
-        if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
-    }
-
-    // 0x08A76A94 returns the new handle (kept in s0); a non-null handle goes through 0x08A5BA08.
-    call_here(rt, ctx, 0x08A76A94u);
-    G[16] = G[2];
-    G[4] = G[2];
-    if (G[2] != 0u) call_here(rt, ctx, 0x08A5BA08u);
-
-    // Release the previous handle at object+0x38 when set, then store the new one there.
-    G[2] = word(rt, object + 0x38u);
-    G[4] = G[2];
-    if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u);
-    put(rt, object + 0x38u, G[16]);
-
-    // Register the object's tables: a0 = object, a1 = table name, a2 = handler.
-    const auto register_table = [&](std::uint32_t target, std::uint32_t name, std::uint32_t handler) {
-        G[4] = object;
-        G[5] = name;
-        G[6] = handler;
-        call_here(rt, ctx, target);
-    };
-    register_table(0x08B8850Cu, 0x08CF6F14u, 0x089A79F4u);
-    register_table(0x08B8A004u, 0x08CF6F24u, 0x089A6E24u);
-    register_table(0x08B87108u, 0x08CA4F9Cu, 0x089A7C00u);
-    register_table(0x08B87108u, 0x08CA4FACu, 0x089A8144u);
-    register_table(0x08B87108u, 0x08CA4FF0u, 0x089A7EFCu);
-    register_table(0x08B87108u, 0x08CA4FF8u, 0x089A7E7Cu);
-    register_table(0x08B87108u, 0x08CA5000u, 0x089A6964u);
-
-    // Copy the 8-byte values at src0 and src1 into frame slots slot0 and slot1, then call target(object, a1, &slot0, &slot1).
-    const auto pass_pairs = [&](std::uint32_t src0, std::uint32_t src1, std::uint32_t a1, std::uint32_t slot0, std::uint32_t slot1, std::uint32_t target) {
-        put(rt, frame.at(slot0), word(rt, src0));
-        put(rt, frame.at(slot0 + 4u), word(rt, src0 + 4u));
-        put(rt, frame.at(slot1), word(rt, src1));
-        put(rt, frame.at(slot1 + 4u), word(rt, src1 + 4u));
-        G[4] = object;
-        G[5] = a1;
-        G[6] = frame.at(slot0);
-        G[7] = frame.at(slot1);
-        call_here(rt, ctx, target);
-    };
-    pass_pairs(0x08C8C744u, 0x08C8C73Cu, 0x08CA5008u, 0x68u, 0x60u, 0x08BF81FCu);
-    pass_pairs(0x08C8C734u, 0x08C8C72Cu, 0x08CA5014u, 0x58u, 0x50u, 0x08BF81FCu);
-    pass_pairs(0x08C8C724u, 0x08C8C71Cu, 0x08CA501Cu, 0x48u, 0x40u, 0x08BF8080u);
-    pass_pairs(0x08C8C714u, 0x08C8C70Cu, 0x08CA5030u, 0x38u, 0x30u, 0x08BF8080u);
-    pass_pairs(0x08C8C704u, 0x08C8C6FCu, 0x08CA5040u, 0x28u, 0x20u, 0x08BF8080u);
-    pass_pairs(0x08C8C6F4u, 0x08C8C6ECu, 0x08CA5054u, 0x18u, 0x10u, 0x08BF8080u);
-
-    // Last pair: one 8-byte value copied to sp+8, passed with a3 = 0.
-    put(rt, frame.at(0x8u), word(rt, 0x08C8C6E4u));
-    put(rt, frame.at(0xCu), word(rt, 0x08C8C6E4u + 4u));
-    G[4] = object;
-    G[5] = 0x08CA5064u;
-    G[6] = frame.at(0x8u);
-    G[7] = 0u;
-    call_here(rt, ctx, 0x08BF7F14u);
-
-    G[18] = word(rt, frame.at(0x78u));
-    G[16] = word(rt, frame.at(0x70u));
-    G[17] = word(rt, frame.at(0x74u));
-}
 void func_08A04860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_08A04860(rt, ctx); }
 void func_089DB7D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_089DB7D0(rt, ctx); }
 void func_089A4648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_089A4648(rt, ctx); }
@@ -1097,7 +964,6 @@ HOT313(0x08AB6654u, func_08AB6654, Word);
 HOT313(0x08AB5B2Cu, func_08AB5B2C, Word);
 HOT313(0x089BE4BCu, func_089BE4BC, Word);
 HOT313(0x08A9B404u, func_08A9B404, Word);
-HOT313(0x089A76A4u, func_089A76A4, Word);
 HOT313(0x08A04860u, func_08A04860, Word);
 HOT313(0x089DB7D0u, func_089DB7D0, Word);
 HOT313(0x089A4648u, func_089A4648, Word);

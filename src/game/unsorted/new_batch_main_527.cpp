@@ -28,18 +28,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-// The value a relocated `lui` leaves in its register: the high half of the address it builds.
-inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-// A guest call with float arguments ($f12, $f13, ... in order).
-u32 call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-               std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
 
 // s0-s7 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
@@ -71,33 +59,6 @@ private:
 // On the early exit `v0` is the relocated `lui` base of the flag byte (0x08D70000).
 
 // --- 0x08BC1170 and 0x08BC1240: moves a reference from one slot to another through a virtual -----------------
-// (a0 = unused object, a1 = destination slot, a2 = holder of the source slot). The source is opened with the virtual at
-// +0xC (a1 = 0), the value moved into the destination, and the object the destination held is released through its
-// virtual at +4 as a tail call once the frame is popped.
-void move_reference(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[5];
-    u32 previous;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = slot;
-        const u32 source = word(rt, ctx.gpr[6]);
-        ctx.gpr[4] = source;
-        ctx.gpr[5] = 0u;
-        u32 value = 0u;
-        if (source != 0u) {
-            value = call_indirect(rt, ctx, word(rt, word(rt, source) + 0xCu), {source, 0u});
-            ctx.gpr[5] = value;
-        }
-        previous = word(rt, slot);
-        put(rt, slot, value);
-        ctx.gpr[2] = previous;
-        ctx.gpr[4] = previous;
-        if (previous == 0u) return;
-        ctx.gpr[3] = previous;
-    }
-    tail_call(ctx, word(rt, word(rt, previous) + 4u), {previous});
-}
 
 // --- 0x08C4B0D0: copies consecutive 0x70-byte blocks from a0 up to (not including) a1 into a2 ----------------
 // When a2 is zero the copy is skipped but the destination counter still advances; v0 ends at a2 + 0x70 per block.
@@ -144,71 +105,12 @@ void func_08AAD510(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08ACE96C: builds a rendering object and keeps it at +0xE4 of a1 ----------------------------------------
 
 // --- 0x08B0D510 and 0x08B0D790: sums (a virtual's 64-bit size >> 10) over a linked list -----------------------
-// The virtual answers in v0:v1 (a 64-bit byte count); the page count is its value + 0x3FF split into a carry into v1
-// and the low 10 bits shifted right by 10.
-u32 sum_pages_of_list(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, 0x08D7734Cu);
-    u32 total = 0u;
-    while (node != 0u) {
-        const u32 object = word(rt, node + 4u);
-        ctx.gpr[3] = word(rt, object);  // v1 = the class, the high word when the callee sets none
-        const u32 size = call_indirect(rt, ctx, word(rt, ctx.gpr[3] + member_offset), {object});
-        const u32 high = ctx.gpr[3];
-        const u32 rounded = size + 0x3FFu;
-        const u32 carry = rounded < size ? 1u : 0u;
-        node = word(rt, node);
-        total += ((carry + high) << 22) | (rounded >> 10);
-    }
-    return total;
-}
 
 // --- 0x08B10CC4 and 0x08B11434: locks two blocks, copies one member pair across, then the same teardown -------
-void relink_members(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[16] = other;
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = other + 4u;
-        ctx.gpr[19] = self + 0x14u;
-        call(rt, ctx, 0x08B34888u, {self + 0x14u});
-        call(rt, ctx, 0x08B34888u, {other + 4u});
-        call(rt, ctx, 0x08B1FCD4u, {self + member_offset, other + 0x3Cu});
-        put(rt, other + 0xA4u, 0u);
-        call(rt, ctx, 0x08B34B24u, {other + 4u});
-    }
-    tail_call(ctx, 0x08B34B24u, {self + 0x14u});
-}
 
 // --- 0x08B40080: three handler registrations on the object held at +0xB0, the last one as a tail call ----------
 
 // --- 0x0886F268: two base-class initialisers, a released reference at +0x70, then the teardown ----------------
-void func_0886F268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x70u;
-        put(rt, self, 0x08CBF7D8u);
-        call(rt, ctx, 0x0886AA0Cu, {self, 5u});
-        call(rt, ctx, 0x0886AA0Cu, {self, 2u});
-        const u32 link = self + 0x70u;
-        const u32 held = word(rt, link + 4u);
-        ctx.gpr[2] = held;
-        if (held != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, held)), {held, word(rt, link)});
-            put(rt, link + 4u, 0u);
-            put(rt, link, 0u);
-        }
-    }
-    tail_call(ctx, 0x0886A858u, {self});
-}
-
 // --- 0x088741E4: releases the reference at +0xC, then the second vtable word and the teardown ------------------
 
 // --- 0x0887F9E0: passes a float on to four members, the last one as a tail call --------------------------------
@@ -227,4 +129,3 @@ void func_0886F268(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN527(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_527::name, gt::ReturnKind::kind)
 MAIN527(0x08AAD510u, func_08AAD510, Word);
-MAIN527(0x0886F268u, func_0886F268, Word);

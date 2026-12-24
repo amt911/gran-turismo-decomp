@@ -189,46 +189,6 @@ void func_088223A4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x0883976C ----
-void func_0883976C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x220u);
-    (void)call_full(rt, ctx, 0x08838FBCu, {frame.at(0x4u)});
-    const u32 owner = word(rt, frame.at(0x4u));
-    if (owner == 0u) (void)call_full(rt, ctx, kReport, {0x08C9BBF8u});
-    const u32 key = call_v0(rt, ctx, 0x08838DC4u, {owner});
-    (void)call_full(rt, ctx, kHolderFree, {frame.at(0x4u)});
-    (void)call_full(rt, ctx, 0x08A98A70u, {frame.at(0x8u)});
-
-    if (call_v0(rt, ctx, 0x08930F8Cu, {key, frame.at(0x10u)}) != 0u) {
-        for (u32 pair = frame.at(0x10u); pair != frame.at(0x1F0u); pair += 8u) {
-            const u32 low = word(rt, pair);
-            const u32 high = word(rt, pair + 4u);
-            if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) continue;
-            u32 list = word(rt, frame.at(0x8u));
-            if (list == 0u) (void)call_full(rt, ctx, kReport, {0x08C9BC1Cu});
-            list += 0x14u;
-            ctx.gpr[6] = low;
-            ctx.gpr[7] = high;
-            (void)call_full(rt, ctx, 0x08A5DEE8u, {frame.at(0x0u)});
-            u32 end = word(rt, list + 4u);
-            if (end == word(rt, list + 8u)) {
-                (void)call_full(rt, ctx, 0x08B8A03Cu, {list, end, frame.at(0x0u)});
-            } else {
-                if (end != 0u) {
-                    (void)call_full(rt, ctx, 0x08A76ABCu, {end, frame.at(0x0u)});
-                    end = word(rt, list + 4u);
-                }
-                put(rt, list + 4u, end + 4u);
-            }
-            (void)call_full(rt, ctx, kHolderFree, {frame.at(0x0u)});
-        }
-    }
-    const u32 value = word(rt, frame.at(0x8u));
-    ctx.gpr[5] = value;
-    if (result != frame.at(0x8u)) (void)call_full(rt, ctx, 0x08A5BAD8u, {result, value});
-    (void)call_full(rt, ctx, kHolderFree, {frame.at(0x8u)});
-}
-
 // ---- 0x088B0C18 ----
 // Clears one (word, control block) pair of the current entry, releasing the block it held.
 void clear_entry_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 flag_offset, u32 block_offset) {
@@ -770,7 +730,6 @@ void func_08A63C5C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x0881B40Cu, gt::game::walls_e6::func_0881B40C, gt::ReturnKind::Word);
 GT_DECOMP(0x088223A4u, gt::game::walls_e6::func_088223A4, gt::ReturnKind::Word);
-GT_DECOMP(0x0883976Cu, gt::game::walls_e6::func_0883976C, gt::ReturnKind::Word);
 GT_DECOMP(0x088B0C18u, gt::game::walls_e6::func_088B0C18, gt::ReturnKind::Word);
 GT_DECOMP(0x0890E900u, gt::game::walls_e6::func_0890E900, gt::ReturnKind::Word);
 GT_DECOMP(0x089645C4u, gt::game::walls_e6::func_089645C4, gt::ReturnKind::Word);

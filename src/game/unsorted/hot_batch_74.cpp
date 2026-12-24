@@ -384,6 +384,7 @@ void func_08C10DE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ge
 
 // func_XXXXXXXX (target setting): see target_setting_row.
 void func_0882EB50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x08C9A2B4u, 0x0885E734u, 0x0885E728u); }
+
 void func_08848EB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A24u, 0x088D62FCu); }
 void func_08848FC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A14u, 0x088D6358u); }
 void func_088490D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { target_setting_row(rt, ctx, 0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A04u, 0x088D63D4u); }

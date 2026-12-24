@@ -30,9 +30,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.gpr[5] = result.a1;
     return result;
 }
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    return call_full(rt, ctx, target, arguments).v0;
-}
 // `lw v0, slot(vtable); jalr v0` and `lw v1, slot(v0); jalr v1`: the callee starts with the v0 / v1 the asm has at the jalr
 // (a callee that never writes v0 returns that value to its caller).
 GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, u32 v0_at_call, u32 v1_at_call,
@@ -41,9 +38,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, u32 v0_a
     ctx.gpr[3] = v1_at_call;
     return call_full(rt, ctx, target, arguments);
 }
-
-// wsbw: the bytes of a word reversed (these records are big-endian).
-u32 swapped(u32 value) { return __builtin_bswap32(value); }
 
 // s0-s3 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
@@ -61,26 +55,6 @@ private:
     AllegrexContext &ctx_;
     u32 saved_[4];
 };
-
-// 0x0880AEC4 (a0 = this): the vtables 0x08CBA3A0 (at +0) and 0x08CBA5D8 (at +0x38) are stored; the object the member at +0xE8
-// points to runs its first virtual with (it, the member's pointer) and both member words go to 0; then a tail call finishes.
-void func_0880AEC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 member = self + 0xE8u;
-    ctx.gpr[17] = member;
-    put(rt, self, 0x08CBA3A0u);
-    put(rt, self + 0x38u, 0x08CBA5D8u);
-    const u32 held = word(rt, member + 4u);
-    if (held != 0u) {
-        const u32 inner = word(rt, held);
-        call_virtual(rt, ctx, word(rt, inner), word(rt, inner), inner, {held, word(rt, member)});
-        put(rt, member + 4u, 0u);
-        put(rt, member, 0u);
-    }
-    tail_call(ctx, 0x0896BC0Cu, {self});
-}
 
 // 0x088152F8 (a1 = a holder, a2 = first, a3 = second): 0x0880F0C0(sp, holder) builds a new object into the stack word (a null
 // one is the error string 0x08C986F4, reported through 0x08A5BB7C); its member at +0xE8 takes (first, second) through
@@ -253,7 +227,6 @@ void func_08AF4294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW930(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_930::name, gt::ReturnKind::kind)
-NEW930(0x0880AEC4u, func_0880AEC4, Word);
 NEW930(0x088E0B78u, func_088E0B78, Word);
 NEW930(0x089176ECu, func_089176EC, Word);
 NEW930(0x089C6AB4u, func_089C6AB4, Word);

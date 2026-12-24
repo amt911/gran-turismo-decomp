@@ -27,9 +27,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// wsbw: the bytes of a word reversed (these records are big-endian).
-u32 swapped(u32 value) { return __builtin_bswap32(value); }
-
 // A byte passed as an argument sign-extended into its 32-bit register (`seb`).
 u32 sign_extended_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 
@@ -51,108 +48,13 @@ private:
 };
 
 // --- copying 36-byte records or arrays of objects ----------------------------------------------------------------
-// 0x08BF0E8C and 0x08BF100C (a0 = first, a1 = end, a2 = destination): each 36-byte record of [a0, a1) is copied (nine floats:
-// eight in pairs from +0, then the one at +0x20) to the destination when it is not null, source and destination advancing
-// together. v0 ends as the advanced destination (or a2 itself when the range is empty).
-void copy_records(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (begin == end) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    u32 source = begin;
-    do {
-        if (destination != 0u) {
-            for (unsigned i = 0u; i < 4u; ++i) {
-                put_float(rt, destination + i * 8u, float_at(rt, source + i * 8u));
-                put_float(rt, destination + i * 8u + 4u, float_at(rt, source + i * 8u + 4u));
-            }
-            put_float(rt, destination + 0x20u, float_at(rt, source + 0x20u));
-        }
-        source += 0x24u;
-        destination += 0x24u;
-    } while (source != end);
-    ctx.gpr[2] = destination;
-}
-
-// 0x08C026FC, 0x08C121C8, 0x08C25298, 0x08C2DC4C and 0x08C30A6C (a0 = first, a1 = end, a2 = destination): every element of
-// [a0, a1) — `stride` bytes each — is handed to `release` as (destination, element) when the destination is not null, both
-// pointers advancing together. v0 ends as the advanced destination (a2 when the range is empty).
-void copy_elements(Runtime &rt, AllegrexContext &ctx, u32 stride, u32 release) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (begin != end) {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[18] = end;
-        u32 source = begin;
-        do {
-            ctx.gpr[16] = source + stride;
-            ctx.gpr[17] = destination;
-            if (destination != 0u) call(rt, ctx, release, {destination, source});
-            source += stride;
-            destination += stride;
-        } while (source != end);
-    }
-    ctx.gpr[2] = destination;
-}
 
 // 0x08B89238 (a0 = first, a1 = end, a2 = destination): the same walk over 32-byte elements, where each copied element also
 // takes the word at +0x10 verbatim. v0 ends as the advanced destination.
 
 // --- the "advance a pointer inside a range pair" family ----------------------------------------------------------
-// 0x08C4130C, 0x08C41374, 0x08C415A4, 0x08C4160C, 0x08C41674, 0x08C41934 and 0x08C41A04 (a0 = four-word range table,
-// a1 = pointer to the advance): the word pointed at is moved into the range it falls in — the table's word 0 is the base of
-// the first range, word 1 of the second, word 2 and 3 delimit the two ranges — and the moved pointer is stored back; v0 is it
-// too. A zero advance stays zero (the store happens on that path as well).
-void advance_in_range(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 advance = word(rt, holder);
-    u32 result = 0u;
-    if (advance != 0u) {
-        const u32 first = word(rt, table);
-        const u32 second = word(rt, table + 4u);
-        const u32 third = word(rt, table + 8u);
-        const u32 fourth = word(rt, table + 0xCu);
-        u32 base = first;
-        if (fourth != 0u || second != 0u) {
-            if (third < fourth) {
-                base = advance < fourth ? first : second;
-            } else {
-                base = advance < third ? second : first;
-            }
-        }
-        result = base + advance;
-    }
-    put(rt, holder, result);
-    ctx.gpr[2] = result;
-}
 
 // --- objects whose inline member is released through its vtable ---------------------------------------------------
-// 0x0892B974, 0x0880A048, 0x0880AEC4 and 0x0880BDC8 (a0 = this, the member at this + member): the vtable word(s) are stored
-// (one, or two with the second at +0x38), the member — {pointer, owned} at this + member — is released through the first
-// virtual of its vtable when present, both words cleared, and the object finishes through `finish`.
-void store_vtables_and_release(Runtime &rt, AllegrexContext &ctx, u32 member, u32 first_vtable, u32 second_vtable, u32 finish) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + member;
-    put(rt, self, first_vtable);
-    if (second_vtable != 0u) put(rt, self + 0x38u, second_vtable);
-    const u32 held = word(rt, self + member + 4u);
-    if (held != 0u) {
-        const u32 inner = word(rt, held);
-        call_indirect(rt, ctx, word(rt, inner), {held, word(rt, self + member)});
-        put(rt, self + member + 4u, 0u);
-        put(rt, self + member, 0u);
-    }
-    tail_call(ctx, finish, {self});
-}
 // 0x08A3DB74 (a0 = this): like the four above with the member at +0x14, but the vtable 0x08CD13B0 is stored and the member's
 // pointer first goes through 0x08A3D718(this + 0x14's object) before the release.
 // 0x0880ABAC (a0 = this, a1 = a pointer to a value): when the word pointed at exists, the name from 0x0880AA4C(this) is
@@ -160,29 +62,6 @@ void store_vtables_and_release(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 
 
 // --- constructors that move two vtables of a source object into a destination ------------------------------------
-// 0x08C79E44 and 0x08C7978C (a0 = destination, a1 = source object): the primary vtable of the source is stored at the
-// destination with its secondary pointer at the displacement the vtable names (from source +0xC), the shared part is
-// initialised (0x08C786B4) with the destination's sub-object and the same for the source's second vtable (its pointer from
-// source +8 at its own displacement; 0x08C7978C also clears +4 and hands the sub-object at +8). v0 ends as the source's
-// second vtable pointer.
-void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool clear_word) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = self;
-    const u32 primary = word(rt, source);
-    put(rt, self, primary);
-    put(rt, self + word(rt, primary - 0xCu), word(rt, source + 0xCu));
-    call(rt, ctx, 0x08C786B4u, {self + sub_object});
-    const u32 secondary = word(rt, source + 4u);
-    const u32 displacement = word(rt, secondary - 0xCu);
-    put(rt, self, secondary);
-    if (clear_word) put(rt, self + 4u, 0u);
-    put(rt, self + displacement, word(rt, source + 8u));
-    ctx.gpr[2] = secondary;
-}
 
 // 0x08C7A688 (a0 = destination, a1 = source): the primary vtable with the word at source +0x20 at its displacement, the word
 // at source +0x24 at destination +8, the sub-object at destination +0xC initialised (0x08C786B4) and 0x08C553B0(destination,
@@ -219,24 +98,6 @@ void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool
 // at +0x5AC is flipped to 1 (0x088D7214) and back to 0 (0x088DAFBC), and the member at word(word(object) + 0x3F50) + 0x7C
 // finishes as a tail call.
 
-// 0x08869D70 (a0 = an object): 0x08869CCC(object, 0), 0x08869CE8(object, 0), then the block at word(object + 4) + 0x4238 is
-// initialised twice (0x0886BFC0, 0x0886BF44) and stepped four times (0x0886B600; no argument registers read).
-void func_08869D70(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08869CCCu, {self, 0u});
-    call(rt, ctx, 0x08869CE8u, {self, 0u});
-    call(rt, ctx, 0x0886BFC0u, {word(rt, self + 4u) + 0x4238u});
-    call(rt, ctx, 0x0886BF44u, {word(rt, self + 4u) + 0x4238u, 0u});
-    u32 remaining = 4u;
-    do {
-        remaining -= 1u;
-        ctx.gpr[17] = remaining;
-        call(rt, ctx, 0x0886B600u);
-    } while (remaining != 0u);
-}
-
 // 0x08885E48 (a0 = this): the vtable 0x08CC16E8 is stored, 0x0888598C(this) runs, the owned object at +0xC is released
 // (0x08885CEC, then 0x08B64654) and cleared, then the vtable 0x08CBF428 is stored and 0x08B64654(this) finishes.
 
@@ -256,27 +117,6 @@ void func_08869D70(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // comes back as the caller left it.
 
 // --- lookups through a vtable that answer a float ----------------------------------------------------------------
-// 0x089DA558 and 0x089DA768 (a0 = this, a1 = an index): the member at +0x8C may first correct the index through the
-// virtual at vtable +0x1C8 (answer - index - 1), then the virtual at +0x1D0(this, index) names an object whose float at
-// +0x14 (0x089DA558) or +0x18 (0x089DA768) is the answer, in f0.
-void lookup_float(Runtime &rt, AllegrexContext &ctx, u32 offset) {
-    const u32 self = ctx.gpr[4];
-    u32 index = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = index;
-    const u32 vtable = word(rt, self);
-    const u32 second_slot = word(rt, vtable + 0x1D0u);
-    ctx.gpr[18] = second_slot;
-    if (rt.memory().load8(self + 0x8Cu) != 0u) {
-        const u32 corrected = call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {self, index});
-        index = corrected - index - 1u;
-        ctx.gpr[17] = index;
-    }
-    const u32 object = call_indirect(rt, ctx, second_slot, {self, index});
-    ctx.fpr[0] = float_at(rt, object + offset);
-}
 
 // 0x08A2703C (a0 = this): the callback at +0x30, when present, runs with a0 = this and its answer (0 or a value) is kept;
 // the member at +0x30 is locked (0x08B344E0), the byte answer goes to +0x2D, a nonzero answer arms the timer 0x000F4240 at
@@ -295,22 +135,6 @@ void func_08A2703C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
     ctx.gpr[2] = 1u;
     rt.memory().store8(self + 0x2Cu, ctx.gpr[2]);
     tail_call(ctx, 0x08B3457Cu, {self});
-}
-
-// 0x08A562F0 and 0x08A563E8 (a0 = an answer object, a1 = holder): the holder's object at +0x14, or 0x08CAF798 when there is
-// none, gets the virtual at vtable +0x128 (0x08A562F0) or +0x14C (0x08A563E8) with (answer, object, holder). v0 = a0.
-void forward_virtual(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 answer = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = answer;
-    const u32 object = word(rt, holder + 0x14u);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    ctx.gpr[17] = holder;
-    call_indirect(rt, ctx, word(rt, word(rt, object) + slot), {answer, object, holder});
-    ctx.gpr[2] = answer;
 }
 
 // 0x08A60FB0 (a0 = an object): a smart pointer is filled from 0x08A60D90(sp) (null is an error, 0x08CB01D8), the object is
@@ -496,6 +320,13 @@ void func_088EABC8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // 0x089C6AB4 (a0 = this): the vtable 0x08CCD338 is stored and the member at +0x240 released through its first virtual (the
 // guard skips the empty range); 0x08B22AF0(this + 0x208) and 0x08978B04(this) run, then 0x08A5BC54(this, 0x4D0, 4) finishes.
 
+// 0x08AA5E24 (a0 = an object, a1 unused, a2 = a low word, a3 = a high word): eight bytes are built on the stack — byte i is
+// ((a3 << 1) << ((~8i) & 31)) | (a2 >> 8i), or a3 >> 8i when bit 0x20 of 8i is set (never for i < 8) — and handed to
+// 0x08AA5D2C(object, bytes, 8). v0 = that call's result.
+
+// 0x08AC45F4: 0x08C1A1B8(0x08CFFD10) gives a count, count * 0x9A00 bytes are obtained (0x08B2B4D8(0x80, size)) and filled
+// (0x08B2B760(0x08CFFCF4, buffer, size, 0x9A00)); 0x08B2EEB8(0x08CFFCB8) then 0x08C7ACD0(0x08CFFCB8) finish.
+
 // 0x08A9C70C (a0 = this, a1 = a key): the member at +0x4C is locked (0x08B344E0), the lookup 0x08C2FA50(this + 0xC, key)
 // answers; unless it is this + 0x10, its word at +0x14 is the answer (0 otherwise), and the member is released
 // (0x08B3457C). v0 = that answer.
@@ -516,19 +347,11 @@ void func_08A9C70C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
     ctx.gpr[2] = answer;
 }
 
-// 0x08AA5E24 (a0 = an object, a1 unused, a2 = a low word, a3 = a high word): eight bytes are built on the stack — byte i is
-// ((a3 << 1) << ((~8i) & 31)) | (a2 >> 8i), or a3 >> 8i when bit 0x20 of 8i is set (never for i < 8) — and handed to
-// 0x08AA5D2C(object, bytes, 8). v0 = that call's result.
-
-// 0x08AC45F4: 0x08C1A1B8(0x08CFFD10) gives a count, count * 0x9A00 bytes are obtained (0x08B2B4D8(0x80, size)) and filled
-// (0x08B2B760(0x08CFFCF4, buffer, size, 0x9A00)); 0x08B2EEB8(0x08CFFCB8) then 0x08C7ACD0(0x08CFFCB8) finish.
-
 } // namespace
 } // namespace new_batch_14_p7
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p7::name, gt::ReturnKind::kind)
-NEW14(0x08869D70u, func_08869D70, Word);
 NEW14(0x08A2703Cu, func_08A2703C, Word);
 NEW14(0x08B174D4u, func_08B174D4, Word);
 NEW14(0x08C6843Cu, func_08C6843C, Word);

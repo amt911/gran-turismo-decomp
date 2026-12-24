@@ -26,8 +26,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x089DA994 (selector = a0, id = a1): an engine table setup chosen by the two arguments.
@@ -44,148 +42,6 @@ void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address
 // descriptors (0x08D40614 and 0x08D40600 for the rings, 0x08D40610 the ring the reserve block is moved to). Three
 // reporting switches at 0x08CDFB3C gate the 0x08AD83B8 messages (bit 0, bit 1). v0 = -1 on every failure path and the
 // block's word +8 on success.
-
-// Takes `node` out of the ring it links itself into (a node that links to itself is alone).
-void unlink_node(Runtime &rt, u32 node) {
-    const u32 first = word(rt, node);
-    if (first == node) return;
-    const u32 next = word(rt, node + 4u);
-    put(rt, first + 4u, next);
-    const u32 previous = word(rt, node + 4u);
-    put(rt, node + 4u, node);
-    put(rt, previous, first);
-    put(rt, node, node);
-}
-// Links the (already unlinked) `node` in before the sentinel `ring`.
-void insert_before(Runtime &rt, u32 node, u32 ring) {
-    const u32 head = word(rt, ring);
-    put(rt, node + 4u, ring);
-    put(rt, head + 4u, node);
-    const u32 back = word(rt, node + 4u);
-    put(rt, node, head);
-    put(rt, back, node);
-}
-void func_08ADA094(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const s32 handle = static_cast<s32>(ctx.gpr[4]);
-    u32 spare = ctx.gpr[5];
-    const s32 size = static_cast<s32>(ctx.gpr[6]);
-    const u32 arg = ctx.gpr[7];
-    u32 found = 0u;  // the descriptor; stays 0 while the reserve ring is empty
-    u32 filled = 0u;
-    bool taken = false;
-    u32 reserve = 0u;
-    // The failure exit the asm reaches from everywhere: optional progress report, release of the fill block, and the
-    // reserve descriptor goes back into its ring.
-    const auto unwind = [&]() {
-        if (taken && handle >= 0) call_set(rt, ctx, 0x08ADA528u, {static_cast<u32>(handle)});
-        if (filled != 0u) call_set(rt, ctx, 0x08AD85C8u, {filled});
-        if (reserve != 0u) {
-            call_set(rt, ctx, 0x08AEB808u, {});
-            unlink_node(rt, reserve);
-            insert_before(rt, reserve, 0x08D40610u);
-            call_set(rt, ctx, 0x08AEB82Cu, {});
-        }
-        ctx.gpr[2] = 0xFFFFFFFFu;
-    };
-
-    if (handle >= 0 && static_cast<s32>(call_set(rt, ctx, 0x08ADA718u, {static_cast<u32>(handle)})) < size) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-            call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90B68u, 0xB0u, 0x08C90C18u});
-        unwind();
-        return;
-    }
-    call_set(rt, ctx, 0x08AEB808u, {});
-    const u32 reserve_ring = word(rt, 0x08D40614u);
-    if (static_cast<s32>(word(rt, reserve_ring + 8u)) >= 0) {
-        reserve = reserve_ring;
-        found = reserve;
-        unlink_node(rt, reserve);
-    }
-    call_set(rt, ctx, 0x08AEB82Cu, {});
-    if (found == 0u) {
-        if ((word(rt, 0x08CDFB3Cu) & 2u) != 0u)
-            call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB44u), 0x08C90B68u, 0xC2u, 0x08C90BFCu, spare,
-                                            static_cast<u32>(size)});
-        unwind();
-        return;
-    }
-    if (handle >= 0) {
-        if (call_set(rt, ctx, 0x08ADA4D8u, {static_cast<u32>(handle)}) == 0u) {
-            unwind();
-            return;
-        }
-        const s32 state = static_cast<s32>(call_set(rt, ctx, 0x08ADAB0Cu, {static_cast<u32>(handle)}));
-        taken = true;  // s7 = 1 sits in the branch's delay slot: both continuations have it
-        if (state <= 0) {
-            if (static_cast<s32>(call_set(rt, ctx, 0x08ADA718u, {static_cast<u32>(handle)})) >= size) {
-                goto carve;
-            }
-            if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-                call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90B68u, 0xDFu, 0x08C90BC0u,
-                                                static_cast<u32>(size)});
-            unwind();
-            return;
-        }
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-            call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90B68u, 0xD7u, 0x08C90BA0u});
-        unwind();
-        return;
-    }
-    if (spare == 0u) {
-        filled = call_set(rt, ctx, 0x08AD84B4u, {static_cast<u32>(size), 0u});
-        spare = filled;
-        if (filled == 0u) {
-            if ((word(rt, 0x08CDFB3Cu) & 2u) != 0u)
-                call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB44u), 0x08C90B68u, 0xF9u, 0x08C90BE0u,
-                                                static_cast<u32>(size)});
-            unwind();
-            return;
-        }
-    }
-    goto describe;
-
-carve:
-    {
-        const u32 carved = call_set(rt, ctx, 0x08AD9E74u, {static_cast<u32>(handle), 0u});
-        put(rt, carved + 0x20u, word(rt, carved + 0x20u) - static_cast<u32>(size));
-        spare = word(rt, carved + 0x28u) + (word(rt, carved + 0x2Cu) - static_cast<u32>(size));
-        put(rt, carved + 0x2Cu, word(rt, carved + 0x2Cu) - static_cast<u32>(size));
-        if (word(rt, carved + 0x30u) != 0u || word(rt, carved + 0x34u) != 0u)
-            call_set(rt, ctx, 0x08ADA644u, {static_cast<u32>(handle), word(rt, found + 0x30u),
-                                            word(rt, found + 0x34u)});
-    }
-describe:
-    // Descriptor setup: the fields every path shares, then the link into the used ring.
-    put_half(rt, found + 0x10u, 1u);
-    put_half(rt, found + 0x12u, static_cast<u32>(handle));
-    put(rt, found + 0x18u, filled);
-    put(rt, found + 0x28u, spare);
-    put(rt, found + 0x2Cu, static_cast<u32>(size));
-    put(rt, found + 0x44u, arg);
-    put(rt, found + 0x54u, 0xFFFFFFFFu);
-    put(rt, found + 0x0Cu, 1u);
-    put_byte(rt, found + 0x14u, 0u);
-    put_byte(rt, found + 0x15u, 0u);
-    put_byte(rt, found + 0x16u, 0u);
-    put_byte(rt, found + 0x17u, 0u);
-    put(rt, found + 0x1Cu, spare);
-    put(rt, found + 0x20u, static_cast<u32>(size));
-    put(rt, found + 0x24u, static_cast<u32>(size));
-    put(rt, found + 0x30u, 0u);
-    put(rt, found + 0x34u, 0u);
-    put(rt, found + 0x38u, 0u);
-    put(rt, found + 0x3Cu, 0u);
-    put(rt, found + 0x40u, 0u);
-    put(rt, found + 0x48u, 0u);
-    put(rt, found + 0x4Cu, 0u);
-    put(rt, found + 0x50u, 0xFFFFFFFFu);  // written in the lock call's delay slot, so before it
-    call_set(rt, ctx, 0x08AEB808u, {});
-    unlink_node(rt, found);
-    insert_before(rt, found, 0x08D40600u);
-    call_set(rt, ctx, 0x08AEB82Cu, {});
-    ctx.gpr[2] = word(rt, found + 8u);
-}
 
 // 0x0884865C (object = a3, count = a2, track = a1): builds the per-track block of a scene object. count <= 0 returns
 // the entry v0; the rest picks the object at +0 of `object` through 0x08A76F20 and fills the block with the values the
@@ -379,5 +235,4 @@ void func_08BAB0A0(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN35(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_35::name, gt::ReturnKind::kind)
 NEWMAIN35(0x0884865Cu, func_0884865C, Word);
-NEWMAIN35(0x08ADA094u, func_08ADA094, Word);
 NEWMAIN35(0x08BAB0A0u, func_08BAB0A0, Word);

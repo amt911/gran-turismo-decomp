@@ -181,39 +181,6 @@ void func_08890C38(Runtime &rt, AllegrexContext &ctx) {
 // 0x089C69FC (a0 = this): the vtable word 0x08CCD338 is stored; the object at this + 0x240, unless it is the one at this + 0x4D0, is
 // released through its vtable's first virtual (called with this + 0x240); 0x08B22AF0(this + 0x208) runs and 0x08978B04(this) finishes.
 
-// 0x0886A348 (a0 = this): the vtable word 0x08CBF680 is stored; a helper object held at this + 8 is released through its vtable's first
-// virtual (with the word at this + 4) and both fields are cleared. v0 = the call's result, or the vtable word when there is no helper.
-void func_0886A348(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self + 4u;
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CBF680u);
-    ctx.gpr[2] = 0x08CBF680u;
-    const u32 helper = word(rt, self + 8u);
-    ctx.gpr[3] = helper;
-    if (helper == 0u) return;
-    const u32 function = word(rt, word(rt, helper));
-    call_indirect(rt, ctx, function, {helper, word(rt, self + 4u)});
-    put(rt, self + 8u, 0u);
-    put(rt, self + 4u, 0u);
-}
-
-// 0x0880A7C4 (a0 = this): 0x08A5BC20(0xF0, 4) answers a block, 0x0880A574 is called with it, and the block is stored in a local that
-// 0x08969190(this, &local) receives. v0 = that last call's result.
-void func_0880A7C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0xF0u, 4u});
-    ctx.gpr[16] = block;
-    call(rt, ctx, 0x0880A574u, {block});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08969190u, {self, frame.at(0u)});
-}
-
 // A held helper object at `self + offset` (the object's address is the word at +4 of the slot, a value is the word at +0): released through the
 // first virtual of its vtable, called with the helper and the value, and both words cleared. The shape of many destructors.
 void release_held(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset) {
@@ -256,21 +223,6 @@ void release_with_two_vtables_then_tail(Runtime &rt, AllegrexContext &ctx, u32 f
     tail_call(ctx, tail_target, {self});
 }
 
-// 0x0882C16C (a0 = this): the vtable word 0x08CBBBC0 is stored, the field +0x14 cleared, the helper at +0x18 released and 0x08A2A4B0(this) finishes.
-void func_0882C16C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self + 0x18u;
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CBBBC0u);
-        ctx.gpr[2] = 0x08CBBBC0u;
-        put(rt, self + 0x14u, 0u);
-        release_held(rt, ctx, self, 0x18u);
-    }
-    tail_call(ctx, 0x08A2A4B0u, {self});
-}
 void func_0886FA90(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF840u, 0xCu, 0x08CBF428u); }
 // func_0886FA90 with other constants:
 void func_0887AD14(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBFDA8u, 0x4u, 0x08CBFDE8u); }
@@ -302,8 +254,6 @@ NEW8(0x08AE18A0u, func_08AE18A0, Float);
 NEW8(0x08AE18E0u, func_08AE18E0, Float);
 NEW8(0x08927AC0u, func_08927AC0, Word);
 NEW8(0x08890C38u, func_08890C38, Word);
-NEW8(0x0886A348u, func_0886A348, Word);
-NEW8(0x0880A7C4u, func_0880A7C4, Word);
 NEW8(0x0886FA90u, func_0886FA90, Word);
 NEW8(0x0887AD14u, func_0887AD14, Word);
 NEW8(0x0887C5DCu, func_0887C5DC, Word);
@@ -317,4 +267,3 @@ NEW8(0x088716C4u, func_088716C4, Word);
 NEW8(0x08880918u, func_08880918, Word);
 NEW8(0x0880AE58u, func_0880AE58, Word);
 NEW8(0x0880F55Cu, func_0880F55C, Word);
-NEW8(0x0882C16Cu, func_0882C16C, Word);

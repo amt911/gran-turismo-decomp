@@ -44,10 +44,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments).v0;
 }
-inline float call_float(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> float_arguments = {}) {
-    return call_keep(rt, ctx, address, arguments, float_arguments).f0;
-}
 
 // The callee-saved registers a body keeps values in; the caller's values come back on scope exit (the harness compares them).
 class SavedRegisters {
@@ -71,12 +67,6 @@ private:
     u32 values_[8]{};
     unsigned count_{};
 };
-
-// The original copies a stack record with `lw`/`sw` in 4-word blocks and a 3-word tail: the bytes are the same as a
-// straight word copy (its blocks and its tail never overlap the source).
-inline void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
-    for (u32 at = 0u; at < bytes; at += 4u) put(rt, destination + at, word(rt, source + at));
-}
 
 // 0x08B4D994 (a0 = out 4x4, a1 = A, a2 = B): out = A(transposed) * B over the top 3x3, row 3 copied from A. Every product
 // is a `mul.s` (psp_mul keeps the PSP's inf*0 NaN and no FMA contraction reorders it) and every sum is the original's
@@ -154,87 +144,6 @@ void func_08B4D994(Runtime &rt, AllegrexContext &ctx) {
 // 0x0897B364 (a0 = object, a1 = a pointer stored at +0x14): constructor — two vtables, a self-linked pair at +0x18, two
 // 0x58-byte tables copied from .rodata into +0x94 and +0xEC, the descriptor fields at +0x14A..+0x158, four one-argument
 // initialisers at +0x19C..+0x1A8 and a block of zeroed/1.0f fields. v0 ends as the 0xFFFFFFFF stored at +0x17C.
-
-// 0x08AB8104 (a0 = table object with its count at +0x1480, a1 = key, a2 = 32-byte record, a3 = 4-byte tag): a table of
-// 32 entries of 0xA4 bytes; a match for `key` (0x08B35FD8) gets the record at +0x80 and the tag at +0xA0, otherwise a new
-// entry is copied in (0x08B7C830 fills its first 0x80 bytes) and the count grows. v0 = 1 when something was written, 0
-// when the table is full.
-void func_08AB8104(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 record = ctx.gpr[6];
-    const u32 tag = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17, 18, 19, 20, 21, 22, 23});
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[20] = base;
-    ctx.gpr[22] = key;
-    ctx.gpr[23] = tag;
-    ctx.gpr[16] = record;
-    const s32 count = static_cast<s32>(word(rt, base + 0x1480u));
-    if (count >= 0x20) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    s32 found = -1;
-    for (s32 i = 0; i < count; ++i) {
-        const u32 offset = static_cast<u32>(i) * 0xA4u;
-        ctx.gpr[17] = base + offset;
-        ctx.gpr[19] = static_cast<u32>(i);
-        ctx.gpr[21] = offset;
-        if (call_set(rt, ctx, 0x08B35FD8u, {ctx.gpr[17], key}) == 0u) {
-            found = i;
-            break;
-        }
-    }
-    u32 slot;
-    if (found >= 0) {
-        slot = base + static_cast<u32>(found) * 0xA4u;
-    } else {
-        call_set(rt, ctx, 0x08B7C830u, {base + static_cast<u32>(count) * 0xA4u, key, 0x80u});
-        const u32 current = word(rt, base + 0x1480u);
-        slot = base + current * 0xA4u;
-        put(rt, base + 0x1480u, current + 1u);
-    }
-    copy_words(rt, slot + 0x80u, record, 0x20u);
-    put(rt, slot + 0xA0u, word(rt, tag));
-    ctx.gpr[2] = 1u;
-}
-
-// 0x08AFC55C (a0..a3 = four words handed to the builders): builds two 0x3C-byte stack records (0x08B37640 / 0x08B0CE58 /
-// 0x08B35F60 then 0x08B0F6F0, and 0x08B0EF1C with 12 * (a1 * a2)) and copies each into the block at sp+0x80; v0 = 1 when
-// that block ends as zero, 0 otherwise (and 0 as soon as the first record leaves it non-zero).
-void func_08AFC55C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 s6 = ctx.gpr[4];
-    const u32 s5 = ctx.gpr[5];
-    const u32 s4 = ctx.gpr[6];
-    const u32 s3 = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17, 18, 19, 20, 21, 22});
-    GuestFrame frame(ctx, 0x360u);
-    ctx.gpr[22] = s6;
-    ctx.gpr[21] = s5;
-    ctx.gpr[20] = s4;
-    ctx.gpr[19] = s3;
-    ctx.gpr[18] = frame.at(0x80u);
-    ctx.gpr[17] = frame.at(0x2C0u);
-    ctx.gpr[16] = frame.at(0xC0u);
-    call_set(rt, ctx, 0x08B37640u, {frame.at(0xC0u), 0x08CB4AC4u, s5, s4, ctx.gpr[8], ctx.gpr[9], ctx.gpr[10],
-                                    ctx.gpr[11]});
-    call_set(rt, ctx, 0x08B0CE58u, {frame.at(0x80u)});
-    const u32 answer = call_set(rt, ctx, 0x08B35F60u, {frame.at(0xC0u)});
-    call_set(rt, ctx, 0x08B0F6F0u, {frame.at(0x2C0u), s3, frame.at(0xC0u), answer});
-    copy_words(rt, frame.at(0x40u), frame.at(0x2C0u), 0x30u + 0xCu);
-    copy_words(rt, frame.at(0x80u), frame.at(0x40u), 0x30u + 0xCu);
-    if (word(rt, frame.at(0x80u)) != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 product = static_cast<u32>(s5) * static_cast<u32>(s4);
-    const u32 scaled = (product << 4u) - (product << 2u);
-    call_set(rt, ctx, 0x08B0EF1Cu, {frame.at(0x300u), s3, s6, scaled});
-    copy_words(rt, frame.at(0x00u), frame.at(0x300u), 0x30u + 0xCu);
-    copy_words(rt, frame.at(0x80u), frame.at(0x00u), 0x30u + 0xCu);
-    ctx.gpr[2] = word(rt, frame.at(0x80u)) == 0u ? 1u : 0u;
-}
 
 // 0x08C45270: the static-initialiser chain — five guarded one-time registrations (0x08B6441C asks, 0x08B64494 registers)
 // fill the .data records at 0x08D7728C..0x08D77324 with their vtable, back pointer and zero, in the original's nesting.
@@ -341,14 +250,6 @@ void func_08C458F0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B8E380, the 3.0f / 1.0f / 1/60 fields, a 0x20-word zero block at +0x198, sixteen 6-byte records at +0x2B8, three
 // container initialisers and four zeroed words. v0 ends as 2 (the last clear loop's counter).
 
-// The atomic refcount decrement the original does with `ll`/`sc` (single-threaded here: the `sc` always lands): returns
-// the value before the decrement.
-inline u32 release_count(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    return old;
-}
-
 // 0x08917300 (a0 = container, a1 = count): fills the container's array (word at +0) with `count` pairs — an object from
 // 08916A50(alloc(0x18)) and a 0x10 node (vtable 0x08CC5890, counts 1/1, +0xC = the object) assigned through 08B8E380 —
 // chains each new object to the previous at +0, and releases the node it replaced (count at +4, virtuals at +8/+0xC when
@@ -360,7 +261,5 @@ inline u32 release_count(Runtime &rt, u32 address) {
 
 #define NEW1928(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1928::name, gt::ReturnKind::kind)
 NEW1928(0x08B4D994u, func_08B4D994, Word);
-NEW1928(0x08AB8104u, func_08AB8104, Word);
-NEW1928(0x08AFC55Cu, func_08AFC55C, Word);
 NEW1928(0x08C45270u, func_08C45270, Word);
 NEW1928(0x08C458F0u, func_08C458F0, Word);

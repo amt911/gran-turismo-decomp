@@ -48,40 +48,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments);
 }
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// `lw v1, 0(object); lw v0, off(v1); jalr v0`: v1 = the table, v0 = the slot, then the call.
-inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-// `trunc.w.s`, exactly as the recompiled original converts (saturating, NaN -> INT_MAX).
-inline u32 trunc_word(AllegrexContext &ctx, float value) { return ctx.fpu_float_to_word_ct<1u>(value); }
-
-// `lw v1, 0x20(a0); bnez v1`: the reference count of a smart pointer's holder; dropping it to zero routes through
-// 0x08B60804 / 0x08B8542C unless the holder is the 0x08D74FD0 sentinel (its `- 0xC` is the vtable).
-inline void release_word(Runtime &rt, AllegrexContext &ctx, u32 head, u32 argument) {
-    if (head - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-            call_set(rt, ctx, 0x08B8542Cu, {head - 0xCu, argument});
-    }
-}
 
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.
@@ -248,102 +214,6 @@ void func_08ACB910(Runtime &rt, AllegrexContext &ctx) {
 // 0x089BD5D4(second) + 0x130 is 0x08B88F44(sp + 4, that), 0x08B89124(output, sp + 0xC, sp + 4) runs, then sp + 4, sp
 // + 0xC and sp + 8 are released. v0 = the output handle.
 
-// 0x08A44E1C / 0x08A44F5C / 0x08A95378 (a0 = this, a1 = the output handle, a3 = the other holder): the virtual +0xD8 of
-// this and of the other holder are compared. Equal: the virtual +0xDC(this, 0) and +0xDC(other, 0) answers and the
-// virtual +0xD8(this) answer go through 0x08B36170, whose answer becomes 0x08A97A6C(sp + 4, flag); otherwise
-// 0x08A97A6C(sp, mismatch_argument). The output is copied from the stack block when it is not already (0x08A5BAD8) and
-// the block released. The three differ in the panic message, in the flag (zero / non-zero) and in mismatch_argument.
-u32 compare_holders(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_on_zero, u32 mismatch_argument) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 holder = ctx.gpr[7];
-    ctx.gpr[20] = ctx.gpr[5];
-    ctx.gpr[19] = ctx.gpr[7];
-    const u32 first = call_virtual(rt, ctx, self, 0xD8u, {self});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 second = call_virtual(rt, ctx, object, 0xD8u, {object});
-    if (first != second) {
-        call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), mismatch_argument});
-        if (output != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return ctx.gpr[2];
-    }
-    const u32 table = word(rt, self);
-    const u32 dropper = word(rt, table + 0xDCu);
-    ctx.gpr[2] = dropper;
-    ctx.gpr[3] = table;
-    const GuestResult third = call_setf(rt, ctx, dropper, {self, 0u}, {});
-    ctx.gpr[21] = third.v0;
-    const u32 again = word(rt, holder);
-    if (again == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 again_table = word(rt, again);
-    const u32 again_dropper = word(rt, again_table + 0xDCu);
-    ctx.gpr[2] = again_dropper;
-    ctx.gpr[3] = again_table;
-    const GuestResult fourth = call_setf(rt, ctx, again_dropper, {again, 0u}, {});
-    ctx.gpr[16] = fourth.v0;
-    const u32 self_table = word(rt, self);
-    const u32 self_slot = word(rt, self_table + 0xD8u);
-    ctx.gpr[2] = self_slot;
-    ctx.gpr[3] = self_table;
-    const GuestResult fifth = call_setf(rt, ctx, self_slot, {self, fourth.a1}, {});
-    ctx.gpr[17] = frame.at(4u);
-    const u32 comparison = call_set(rt, ctx, 0x08B36170u,
-                                   {third.v0, fourth.v0, fifth.v0, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9],
-                                    ctx.gpr[10], ctx.gpr[11]});
-    const u32 flag = flag_on_zero ? (comparison == 0u ? 1u : 0u) : (comparison != 0u ? 1u : 0u);
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(4u), flag});
-    if (output != frame.at(4u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(4u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    return ctx.gpr[2];
-}
-
-
-// 0x08B062BC (a0 = this, a1 = the source object, a2 = the array): 0x08C45E40(float at word(source + 0xD8) + 0x60) is
-// 0x08C46718(this + 0x30, sp + 0xC, its v1), 0x08C4AC84(this + 0xC, source + 0x5C) is 0x08C4B5C8(this + 0x3C, its v0,
-// its v1); 0x08BBBEC4(this + 0x30, this) and (this + 0x3C, this + 0xC) are added and 1 / that is 0x08C4ACD0(this + 0x30,
-// sp) then (this + 0x3C, sp). The float at this + 0x64 is scaled by it, and 0x08B057F0(array + 24 * ((word(this + 0x6C)
-// >> 12) & 0x3FF), this, float at this + 0x60) finishes.
-void func_08B062BC(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 array = ctx.gpr[6];
-    ctx.gpr[21] = array;
-    ctx.gpr[20] = self + 0xCu;
-    ctx.gpr[19] = source;
-    ctx.gpr[18] = self + 0x30u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0x3Cu;
-    const GuestResult converted =
-        call_setf(rt, ctx, 0x08C45E40u, {self}, {float_at(rt, word(rt, source + 0xD8u) + 0x60u)});
-    put(rt, frame.at(0xCu), converted.v0);
-    put(rt, frame.at(0x10u), converted.v1);
-    put(rt, frame.at(0x20u), converted.v0);
-    put(rt, frame.at(0x24u), converted.v1);
-    call_set(rt, ctx, 0x08C46718u, {self + 0x30u, frame.at(0xCu), converted.v1});
-    const GuestResult packed = call_setf(rt, ctx, 0x08C4AC84u, {self + 0xCu, source + 0x5Cu}, {});
-    put(rt, frame.at(0x20u), packed.v0);
-    put(rt, frame.at(0x24u), packed.v1);
-    put(rt, frame.at(4u), packed.v0);
-    put(rt, frame.at(8u), packed.v1);
-    call_set(rt, ctx, 0x08C4B5C8u, {self + 0x3Cu, packed.v0, packed.v1});
-    float total = call_keep(rt, ctx, 0x08BBBEC4u, {self + 0x30u, self}, {}).f0;
-    total = total + call_keep(rt, ctx, 0x08BBBEC4u, {self + 0x3Cu, self + 0xCu}, {}).f0;
-    float scale = 1.0f / total;
-    put_float(rt, frame.at(0u), scale);
-    call_set(rt, ctx, 0x08C4ACD0u, {self + 0x30u, frame.at(0u)});
-    put_float(rt, frame.at(0u), scale);
-    call_set(rt, ctx, 0x08C4ACD0u, {self + 0x3Cu, frame.at(0u)});
-    scale = psp_mul(scale, float_at(rt, self + 0x64u));
-    const u32 index = (word(rt, self + 0x6Cu) >> 12) & 0x3FFu;
-    put_float(rt, self + 0x64u, scale);
-    call_setf(rt, ctx, 0x08B057F0u, {array + index * 24u, self}, {float_at(rt, self + 0x60u)});
-}
 
 // 0x08B7527C (a0 = a callback, a1 = kept at sp + 0xEB8): 0x08B7470C(sp, sp + 0xF20, ra) sets the 0xF20-byte block up.
 // 0x08B7394C(sp, sp + 0x4E8) is stored at sp + 0xEB0; 0 adds nothing and 5 keeps it, anything else makes it 3. The
@@ -411,55 +281,6 @@ void func_088E9258(Runtime &rt, AllegrexContext &ctx) {
 // fraction)) and (1 - amount) * scale, rotated. v0 is 0x08C93A40 + 4 * the rotation (0 when it is out of range) and is
 // left alone by the f13 == 0 return.
 
-// 0x08937918 (a0 = this, a2 / a3 = the two sources, t0 = the word written): 0x0893656C(this) answering 0 lets
-// 0x08936578(this, its a1, a2, a3) run, then 0x08939920(this + 0x1F4); -1 ends it with 0. 0x08938EF0(this + 0x1F4) is
-// the record, 0x08B0CC04(sp + 0x108), 0x08B7BB6C(sp + 8, this + 0xC), 0x08B7B9AC(sp + 8, 0x08CA2220) and
-// 0x08B0C99C(sp + 0x108, sp + 8, 0, 0) run, and when that is not negative 0x08B0C5C0(sp + 0x108, 0, word(record + 4), 0),
-// 0x08937AF4(word(record + 8)) (the answer) is 0x08B0C650(sp + 0x108, {answer, word(record + 8)}), 0x08B0C778(sp +
-// 0x108) and *t0 = word(record + 8). 0x08B0C808(sp + 0x108) always finishes; v0 = the answer (0 when nothing ran).
-void func_08937918(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x240u);
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 slot = ctx.gpr[8];
-    ctx.gpr[19] = self;
-    ctx.gpr[17] = third;
-    ctx.gpr[16] = second;
-    ctx.gpr[21] = slot;
-    ctx.gpr[20] = self + 0x1F4u;
-    const GuestResult first = call_setf(rt, ctx, 0x0893656Cu, {self}, {});
-    const GuestResult preparer = call_setf(rt, ctx, 0x08936578u, {self, first.a1, second, third}, {});
-    if (first.v0 != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const GuestResult gate = call_setf(rt, ctx, 0x08939920u, {self + 0x1F4u, preparer.v0}, {});
-    if (gate.v0 == 0xFFFFFFFFu) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 record = call_set(rt, ctx, 0x08938EF0u, {self + 0x1F4u, gate.v0});
-    call_set(rt, ctx, 0x08B0CC04u, {frame.at(0x108u)});
-    call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(8u), self + 0xCu});
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(8u), 0x08CA2220u});
-    const u32 opened = call_set(rt, ctx, 0x08B0C99Cu, {frame.at(0x108u), frame.at(8u), 0u, 0u});
-    u32 answer = 0u;
-    if (static_cast<s32>(opened) >= 0) {
-        call_set(rt, ctx, 0x08B0C5C0u, {frame.at(0x108u), 0u, word(rt, record + 4u), 0u});
-        answer = call_set(rt, ctx, 0x08937AF4u, {word(rt, record + 8u)});
-        // The pair 0x08B0C650 reads: {buffer, size} at sp + 0 / sp + 4 (the buffer is stored in the jal's delay slot).
-        put(rt, frame.at(4u), word(rt, record + 8u));
-        put(rt, frame.at(0u), answer);
-        call_set(rt, ctx, 0x08B0C650u, {frame.at(0x108u), frame.at(0u)});
-        call_set(rt, ctx, 0x08B0C778u, {frame.at(0x108u)});
-        put(rt, slot, word(rt, record + 8u));
-    }
-    call_set(rt, ctx, 0x08B0C808u, {frame.at(0x108u)});
-    ctx.gpr[2] = answer;
-}
-
 } // namespace
 } // namespace new_batch_main_971
 } // namespace gt::game
@@ -467,6 +288,4 @@ void func_08937918(Runtime &rt, AllegrexContext &ctx) {
 #define NEW971(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_971::name, gt::ReturnKind::kind)
 NEW971(0x08B6C020u, func_08B6C020, Float);
 NEW971(0x08ACB910u, func_08ACB910, Word);
-NEW971(0x08B062BCu, func_08B062BC, Word);
 NEW971(0x088E9258u, func_088E9258, Word);
-NEW971(0x08937918u, func_08937918, Word);

@@ -26,35 +26,11 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// A guest call with float arguments ($f12-$f15), result in `v0` and $f0.
-u32 call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-           std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
 // The two-word (v0, v1) result of a function returning a small struct.
 struct Words {
     u32 first;
     u32 second;
 };
-Words call_words(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return Words{result.v0, result.v1};
-}
-// A call whose result is a float in $f0.
-float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.f0;
-}
 
 // Callee-saved registers a body keeps its arguments in and puts back.
 struct SavedS0 {
@@ -112,17 +88,12 @@ struct SavedFp {
     ~SavedFp() { ctx.gpr[30] = value; }
 };
 
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-
 // The PSP's `ll`/`sc` refcount decrement: one word, minus one, always stored here (a real `sc` retries until it stores).
 u32 refcount_decrement(Runtime &rt, u32 address) {
     const u32 old = word(rt, address);
     put(rt, address, old - 1u);
     return old;
 }
-// The matching increment (`ll`/`sc` +1) used by the constructors.
-void refcount_increment(Runtime &rt, u32 address) { put(rt, address, word(rt, address) + 1u); }
 
 // A `lw v0, slot(vtable); jalr v0` virtual call on a refcounted object (v0/v1/f0 are the callee's afterwards).
 void virtual_call(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
@@ -315,97 +286,8 @@ void func_08AEF1D0(Runtime &rt, AllegrexContext &ctx) {
 // arrays and small blocks, copies a 14-byte run from 0x08C9F754, and parks the body at this+4. v0 = body + 0x330.
 
 // ---- 0x088D2098: a 0x1F5-byte structure copy (dst = a0, src = a1), byte for byte ----
-// The original copies the 12-byte header with sb/lwl/lwr and the rest in 0x10-byte chunks (loads before stores), leaving
-// dst+0x10C..0x14C untouched; v0 ends as the source's end pointer a1 + 0x1F5.
-void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 bytes) {
-    std::uint8_t buffer[16];
-    for (u32 done = 0; done < bytes;) {
-        const u32 chunk = bytes - done < 16u ? bytes - done : 16u;
-        for (u32 i = 0; i < chunk; ++i) buffer[i] = rt.memory().load8(source + done + i);
-        for (u32 i = 0; i < chunk; ++i) rt.memory().store8(destination + done + i, buffer[i]);
-        done += chunk;
-    }
-}
 
 // ---- 0x08B03448: the closest approach of two 2-D segments, both clamped into [0,1] ----
-// f22 = d(a1,a1), f21 = d(a3,a3), f24 = d(a1,&tmp), f23 = d(a3,&tmp) through 08BBBEC4 (float results). The three
-// degenerate cases write zeros, the general one solves for the parameter and recomputes the second from it; the outs are
-// t0 and t1. The 0x08BAC270/0x08BAC428 pair only fills a stack temporary. v0 ends as the last call's.
-float clamp01(float x) {
-    if (x < 0.0f) return 0.0f;
-    if (!(x < 1.0f)) return 1.0f;
-    return x;
-}
-void func_08B03448(Runtime &rt, AllegrexContext &ctx) {
-    const u32 p1 = ctx.gpr[5];
-    const u32 p2 = ctx.gpr[6];
-    const u32 p3 = ctx.gpr[7];
-    const u32 out1 = ctx.gpr[8];
-    const u32 out2 = ctx.gpr[9];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    SavedS4 saved4(ctx);
-    GuestFrame frame(ctx, 0x70u);
-    ctx.gpr[18] = p1;
-    ctx.gpr[20] = out2;
-    ctx.gpr[19] = out1;
-    ctx.gpr[17] = p3;
-    const u32 point = frame.at(8u);
-    ctx.gpr[16] = point;
-    const Words pair = call_words(rt, ctx, 0x08BAC270u, {ctx.gpr[4], p2});
-    put(rt, frame.at(0x20u), pair.first);
-    put(rt, frame.at(0x24u), pair.second);
-    put(rt, frame.at(0u), pair.first);
-    put(rt, frame.at(4u), pair.second);
-    call(rt, ctx, 0x08BAC428u, {point, pair.first, pair.second});
-    const float f22 = call_float(rt, ctx, 0x08BBBEC4u, {p1, p1});
-    const float f21 = call_float(rt, ctx, 0x08BBBEC4u, {p3, p3});
-    const float f24 = call_float(rt, ctx, 0x08BBBEC4u, {p1, point});
-    const float f23 = call_float(rt, ctx, 0x08BBBEC4u, {p3, point});
-    if (f22 == 0.0f) {
-        put_float(rt, out1, 0.0f);   // the delay slot of the second test, taken on both of its paths
-        if (f21 == 0.0f) {
-            put_float(rt, out2, 0.0f);
-            return;
-        }
-        put_float(rt, out2, clamp01(f23 / f21));
-        return;
-    }
-    if (f21 == 0.0f) {
-        put_float(rt, out1, clamp01(-f24 / f22));
-        put(rt, out2, 0u);
-        return;
-    }
-    const float distance = call_float(rt, ctx, 0x08BBBEC4u, {p1, p3});
-    const float denominator = f22 * f21 - distance * distance;
-    if (denominator == 0.0f) {
-        put_float(rt, out1, 0.0f);
-    } else {
-        put_float(rt, out1, clamp01((f23 * distance - f21 * f24) / denominator));
-    }
-    const float t = (f23 + distance * float_at(rt, out1)) / f21;
-    put_float(rt, out2, t);
-    if (t < 0.0f) {
-        const float u = -f24 / f22;
-        put_float(rt, out2, 0.0f);
-        if (u < 0.0f) {
-            put_float(rt, out1, 0.0f);
-        } else {
-            put_float(rt, out1, clamp01(u));
-        }
-    } else if (1.0f < t) {
-        const float u = (distance - f24) / f22;
-        put_float(rt, out2, 1.0f);
-        if (u < 0.0f) {
-            put_float(rt, out1, 0.0f);
-        } else {
-            put_float(rt, out1, clamp01(u));
-        }
-    }
-}
-
 // ---- 0x08BD972C / 0x08BD99B4: destructor of a class with refcounted members and one plain buffer ----
 // vtable 0x08CC5608, then the members at 0x148, 0x140, 0x50, 0x48 and 0x3C released, and the pointer at 0x54 freed by
 // 08B93554(this-0xC, frame) unless it sits on the sentinel 0x08D75298 or 08B60804(p-4, -1) still counts references.
@@ -553,7 +435,6 @@ NEW24(0x08BD045Cu, func_08BD045C, Word);
 NEW24(0x08BD06E8u, func_08BD06E8, Word);
 NEW24(0x08B4A198u, func_08B4A198, Float);
 NEW24(0x08AEF1D0u, func_08AEF1D0, Word);
-NEW24(0x08B03448u, func_08B03448, Word);
 NEW24(0x08BD972Cu, func_08BD972C, Word);
 NEW24(0x08BD99B4u, func_08BD99B4, Word);
 NEW24(0x08C789F4u, func_08C789F4, Word);

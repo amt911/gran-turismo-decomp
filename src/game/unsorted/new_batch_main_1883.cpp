@@ -27,20 +27,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
-// 0x0884CB98 (a0 = object, a1 = left as the allocator leaves it, a2, a3, t0): a 0x28-byte record is allocated and filled by
-// 0x0884C590, then 0x08A76AB4 takes the object and the stack word that holds the record.
-void func_0884CB98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 record = call(rt, ctx, 0x08A5BC20u, {0x28u, 4u});
-    call(rt, ctx, 0x0884C590u, {record, ctx.gpr[5], a2, a3, t0});
-    put(rt, frame.at(0), record);
-    call(rt, ctx, 0x08A76AB4u, {object, frame.at(0)});
-}
-
 // 0x08860484 (a0 = this, a1, a2): the engine at *this gets its busy byte (+0x3FDB) set around 0x088D7DFC.
 
 // 0x08869900 (a0 = this): the calls that set up the sub-objects, then the vtable word at +0x1A0 and the zeroed block at +0x1A4.
@@ -292,7 +278,6 @@ void func_08A57784(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1883::name, gt::ReturnKind::kind)
 
-NEW3(0x0884CB98u, func_0884CB98, Word);
 NEW3(0x088703D4u, func_088703D4, Word);
 NEW3(0x0894F0ACu, func_0894F0AC, Word);
 NEW3(0x08951280u, func_08951280, Word);

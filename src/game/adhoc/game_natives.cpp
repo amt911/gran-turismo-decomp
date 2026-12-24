@@ -322,28 +322,6 @@ void MRaceParameter_useLaunchData(psprecomp::Runtime &rt, psprecomp::AllegrexCon
     const auto use = static_cast<std::int32_t>(int_argument(rt, ctx, argv, 0u));
     (void)call_guest(rt, ctx, kRaceParameterUseLaunchData, {core, use > 0 ? 1u : 0u});
 }
-void MRaceParameter_setEventV(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    race_parameter_set(rt, ctx, kRaceParameterSetEventV, 0xFFFFFFFFu);
-}
-// MRaceParameter.setBoostParams(a0, a1, b0, b1, c0, c1): three boost settings for both sides.
-void MRaceParameter_setBoostParams(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame frame(ctx, 0x40u);
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    if (argc <= 5) return;
-    const std::uint32_t holder = frame.at(0u);
-    (void)call_guest(rt, ctx, kSelfAsRaceParameter, {holder});
-    const std::uint32_t core = call_guest(rt, ctx, kRaceParameterCore, {rt.memory().load32(holder)});
-    destroy(rt, ctx, holder);
-    std::uint32_t value[6];
-    for (std::uint32_t i = 0u; i < 6u; ++i) value[i] = int_argument(rt, ctx, argv, i);
-    const std::uint32_t setters[3] = {kRaceParameterSetBoostA, kRaceParameterSetBoostB, kRaceParameterSetBoostC};
-    for (std::uint32_t i = 0u; i < 3u; ++i) {
-        (void)call_guest(rt, ctx, setters[i], {core, 0u, value[i * 2u]});
-        (void)call_guest(rt, ctx, setters[i], {core, 1u, value[i * 2u + 1u]});
-    }
-}
-
 // --- system natives (module functions: result, argc, argv) ---
 void MSystemCondition_IsExitGame(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t result = ctx.gpr[4];
@@ -460,8 +438,6 @@ GT_DECOMP(0x08855E54u, gt::adhoc::game::MCarParameter_setRearTireCategory, gt::R
 GT_DECOMP(0x08855D78u, gt::adhoc::game::MCarParameter_setFrontTireCategory, gt::ReturnKind::Void);
 GT_DECOMP(0x0884BDA8u, gt::adhoc::game::MRaceParameter_getDelayStartSecond, gt::ReturnKind::Void);
 GT_DECOMP(0x08847144u, gt::adhoc::game::MRaceParameter_useLaunchData, gt::ReturnKind::Void);
-GT_DECOMP(0x088477A0u, gt::adhoc::game::MRaceParameter_setEventV, gt::ReturnKind::Void);
-GT_DECOMP(0x0884739Cu, gt::adhoc::game::MRaceParameter_setBoostParams, gt::ReturnKind::Void);
 GT_DECOMP(0x08A29540u, gt::adhoc::game::MSystemCondition_IsExitGame, gt::ReturnKind::Void);
 GT_DECOMP(0x08A29730u, gt::adhoc::game::MSystemConfiguration_SetTemporalAntialias, gt::ReturnKind::Void);
 GT_DECOMP(0x08A29FD8u, gt::adhoc::game::MSystemConfiguration_GetEnterButtonAssign, gt::ReturnKind::Void);

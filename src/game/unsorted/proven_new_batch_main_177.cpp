@@ -55,34 +55,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments);
 }
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// `jalr` through a register that is not v0: the callee starts with whatever v0 the caller already holds.
-inline u32 call_through(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, target, arguments);
-}
-// `lw v0, slot(vtable); jalr v0` on an object: v1 = the table, v0 = the slot (the callee starts with v0 = its own
-// address, which a virtual that never writes v0 returns).
-inline GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset,
-                                std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments, {});
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.
@@ -112,74 +84,9 @@ private:
 
 enum class Report { Word, Float };
 
-// a1 = a holder whose first word is the object (reported through 0x08A5BB7C(message) when null); slot `slot` of the
-// object's vtable answers, the answer is built into a stack temporary by 0x08A85B1C (word, a1) or 0x08A87EEC (float,
-// $f12) and handed to `out` by `finish`, then the temporary is released; the asm leaves v0 = out.
-void report_holder(Runtime &rt, AllegrexContext &ctx, u32 slot, Report reported, u32 message, u32 finish) {
-    const u32 out = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = out;
-    const u32 holder = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult answer = call_virtual(rt, ctx, holder, slot, {holder});
-    if (reported == Report::Float) {
-        call_setf(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {answer.f0});
-    } else {
-        call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), answer.v0});
-    }
-    call_set(rt, ctx, finish, {out, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = out;
-}
-
-// a2 = a holder whose first word is the object (reported through 0x08A5BB7C(0x08CB2BB8) when null); vtable slot 0x54
-// answers a float, the `transform` function (0x08B66524 and friends) takes it in $f12 and answers in $f0, that answer
-// is reported by 0x08A87EEC into a stack temporary, copied to `out` when out is not the temporary itself and the
-// temporary is released; v0 is the last call's answer, as in the asm.
-void report_transformed_float(Runtime &rt, AllegrexContext &ctx, u32 transform) {
-    const u32 out = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = out;
-    const u32 holder = word(rt, ctx.gpr[6]);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2BB8u});
-    const GuestResult answer = call_virtual(rt, ctx, holder, 0x54u, {holder});
-    ctx.fpr[12] = answer.f0;  // the transform call's delay slot
-    const GuestResult transformed = call_setf(rt, ctx, transform, {}, {answer.f0});
-    call_setf(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {transformed.f0});
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- the boxed-value reporters ---
 
 enum class Reported { Word, Float };
-
-// A constructor (`constructor`) fills a stack temporary; the object it leaves there (`object_below`: at sp, its value
-// at sp+4; otherwise at sp+4, its value at sp) is reported through 0x08A85B1C (word) or 0x08A87EEC (float, the field at
-// `offset`); a null object goes through 0x08A5BB7C(error_text). The value is moved into the caller's holder unless
-// the holder is the temporary itself (0x08A5BAD8) and both temporaries are released (0x08A5B9EC), the value first.
-void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_text, Reported reported, u32 offset,
-                  bool object_below) {
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object_slot = frame.at(object_below ? 0u : 4u);
-    const u32 value_slot = frame.at(object_below ? 4u : 0u);
-    call_set(rt, ctx, constructor, {object_slot});
-    const u32 object = word(rt, object_slot);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {error_text});
-    if (reported == Reported::Word) {
-        call_set(rt, ctx, 0x08A85B1Cu, {value_slot, word(rt, object + offset)});
-    } else {
-        call_setf(rt, ctx, 0x08A87EECu, {value_slot}, {float_at(rt, object + offset)});
-    }
-    if (holder != value_slot) call_set(rt, ctx, 0x08A5BAD8u, {holder, word(rt, value_slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {value_slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {object_slot});
-}
 
 // 0x08AA22BC (a0 = out, a1 = a holder): slot 0x54 of the holder's object answers a float, reported through
 // 0x08A87EEC and handed to out by 0x08A76ABC; v0 = out.
@@ -194,29 +101,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // +0x38, the two words, the globals 0x08CE0E08 / 0x08CE0E54 and the constants 0x432B2B00 / 0x474E5543 at +0x30), then
 // calls 0x08B758A4(record + 0x30, a1, a2, record), 0x08B62198(record + 0x30) and 0x08B6459C(). The last one does not
 // return: the original has no epilogue.
-
-// 0x0885E940 (a0 = this): ten steps on the object's word + 0x5AC, each `setter` taking the previous `getter`'s answer
-// in a0, then 0x08866FA8(*(this)) finishes: 0x088D6E9C(*(this)[0x5AC]), 0x088CBFD4, 0x088CBE6C(v0), 0x088CA548,
-// 0x088C9780(v0), 0x08916474, 0x08916194(v0), 0x088C7F64, 0x088C78B4(v0), 0x08B1C47C. The calls whose a0 the asm does
-// not set pass the previous answer, the closest model of a scratch register the harness does not replay.
-void func_0885E940(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    u32 last = word(rt, word(rt, self) + 0x5ACu);
-    call_set(rt, ctx, 0x088D6E9Cu, {last});
-    last = call_set(rt, ctx, 0x088CBFD4u, {last});
-    call_set(rt, ctx, 0x088CBE6Cu, {last});
-    last = call_set(rt, ctx, 0x088CA548u, {last});
-    call_set(rt, ctx, 0x088C9780u, {last});
-    last = call_set(rt, ctx, 0x08916474u, {last});
-    call_set(rt, ctx, 0x08916194u, {last});
-    last = call_set(rt, ctx, 0x088C7F64u, {last});
-    call_set(rt, ctx, 0x088C78B4u, {last});
-    call_set(rt, ctx, 0x08B1C47Cu, {last});
-    tail_call(ctx, 0x08866FA8u, {word(rt, self)});
-}
 
 // 0x08AC2BD8: the three registered static teardown slots (0x08CFFCA8, 0x08CFFCA4, 0x08CFFCA0). The first one's
 // function pointer (with its word +4 in a0) runs; when the second is set 0x08AC2BAC(second) finishes (a tail call);
@@ -344,6 +228,5 @@ void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
 NEWMAIN177(0x08805C70u, func_08805C70, Word);
-NEWMAIN177(0x0885E940u, func_0885E940, Word);
 NEWMAIN177(0x08918068u, func_08918068, Word);
 NEWMAIN177(0x089B22A4u, func_089B22A4, Word);

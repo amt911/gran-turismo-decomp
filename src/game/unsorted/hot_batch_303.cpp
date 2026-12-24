@@ -17,46 +17,12 @@ namespace {
 
 using namespace gt::game::hot;
 
-std::uint32_t sext(std::uint32_t value, unsigned bits) {
-    const unsigned shift = 32u - bits;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
-}
-std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
-void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -110,13 +76,6 @@ private:
     u32 fp_;
     float fpr_[12];
 };
-
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
 
 } // namespace
 
@@ -730,20 +689,10 @@ void func_089A4DB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT303(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_303::name, gt::ReturnKind::kind)
-HOT303(0x0899C0C4u, func_0899C0C4, Word);
 // HOT303(0x089B4614u, func_089B4614, Word);  // no comparable synthetic case yet
-HOT303(0x08A314B0u, func_08A314B0, Word);
 HOT303(0x08A5AA18u, func_08A5AA18, Word);
 // HOT303(0x08A44E1Cu, func_08A44E1C, Word);  // no comparable synthetic case yet
 // HOT303(0x08A44F5Cu, func_08A44F5C, Word);  // no comparable synthetic case yet
-HOT303(0x08A4AAA4u, func_08A4AAA4, Word);
 // HOT303(0x08A95378u, func_08A95378, Word);  // no comparable synthetic case yet
-HOT303(0x08AA0528u, func_08AA0528, Word);
-HOT303(0x08B0F264u, func_08B0F264, Word);
-HOT303(0x0881D994u, func_0881D994, Word);
-HOT303(0x0881DB64u, func_0881DB64, Word);
 // HOT303(0x08C27E30u, func_08C27E30, Word);  // no comparable synthetic case yet
-HOT303(0x0897FFA4u, func_0897FFA4, Word);
-HOT303(0x089E30BCu, func_089E30BC, Word);
-HOT303(0x089C8EE0u, func_089C8EE0, Word);
 // HOT303(0x089A4DB8u, func_089A4DB8, Word);  // compared equal, but the synthetic sabotage went undetected: not verified

@@ -222,18 +222,6 @@ void func_08B28BBC(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 40 bytes ---
 
-// 0x08A5BD0C: the varargs register-save area of a frame 0x20: a1-a3 and t0-t3 go to sp+4 .. sp+0x1C; v0 is the caller's.
-void func_08A5BD0C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x04u), ctx.gpr[5]);
-    put(rt, frame.at(0x08u), ctx.gpr[6]);
-    put(rt, frame.at(0x0Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x10u), ctx.gpr[8]);
-    put(rt, frame.at(0x14u), ctx.gpr[9]);
-    put(rt, frame.at(0x18u), ctx.gpr[10]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[11]);
-}
-
 // 0x08A5CC60 (a0 = a word): 0x08A5CB28(caller's a0) answers a slot and a0 is stored there; s0 carries a0 across the call
 // and comes back as the caller's. v0 stays the call's answer.
 void func_08A5CC60(Runtime &rt, AllegrexContext &ctx) {
@@ -289,6 +277,5 @@ NEW1109(0x08ADA4B4u, func_08ADA4B4, Word);
 NEW1109(0x08AFC460u, func_08AFC460, Word);
 NEW1109(0x08B21CE0u, func_08B21CE0, Word);
 NEW1109(0x08B28BBCu, func_08B28BBC, Word);
-NEW1109(0x08A5BD0Cu, func_08A5BD0C, Word);
 NEW1109(0x08A5CC60u, func_08A5CC60, Word);
 NEW1109(0x08AA03C0u, func_08AA03C0, Float);

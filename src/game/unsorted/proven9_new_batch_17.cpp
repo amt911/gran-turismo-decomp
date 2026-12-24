@@ -31,24 +31,6 @@ GuestResult call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     ctx.fpr[0] = result.f0;
     return result;
 }
-GuestResult call_with_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-u32 signed_byte_at(Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 sign_extend_byte(u32 value) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value)));
-}
 
 // A call through an Itanium-ABI pointer-to-member function: the low bit of `member` set means a virtual entry at
 // `adjust` of the vtable of `object + (member >> 1)`, clear means the function pointer in `adjust` itself.
@@ -82,50 +64,6 @@ private:
 };
 
 // --- 0x08853BF0, 0x08853CF4, 0x08853DF8, 0x08853EFC ---
-// (a0 = this, a2 = a count, a3 = a pointer to a word) A count of zero or less takes the second path. Above zero a
-// helper (0x088547C4) fills a local, 0x08854678 turns it into an object, the object is released and 0x088A6608
-// (0x088A65E8 on the other path) answers the object whose virtual +0x3C is called; the result is stored as a byte
-// into that object. The second path passes the byte at the same offset of the 0x088A65E8 object to 0x08A85B1C.
-void set_byte_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 byte_offset) {
-    const u32 arg0 = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = arg0;
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 slot = frame.at(8u);
-        ctx.gpr[17] = slot;
-        call(rt, ctx, 0x088547C4u, {slot});
-        const u32 first = word(rt, slot);
-        ctx.gpr[16] = first;
-        if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        ctx.gpr[16] = call(rt, ctx, 0x08854678u, {first}).v0;
-        call(rt, ctx, 0x08A5B9ECu, {slot});
-        const u32 object = call(rt, ctx, 0x088A6608u, {ctx.gpr[16]}).v0;
-        ctx.gpr[17] = object;
-        const u32 held = word(rt, ctx.gpr[18]);
-        ctx.gpr[16] = held;
-        if (held == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 function = word(rt, word(rt, held) + 0x3Cu);
-        const u32 value = call_indirect(rt, ctx, function, {held, held, word(rt, held)});
-        put_byte(rt, object + byte_offset, value);
-    } else {
-        const u32 slot = frame.at(4u);
-        ctx.gpr[18] = slot;
-        call(rt, ctx, 0x088547C4u, {slot});
-        const u32 first = word(rt, slot);
-        ctx.gpr[16] = first;
-        if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        ctx.gpr[16] = call(rt, ctx, 0x08854678u, {first}).v0;
-        call(rt, ctx, 0x08A5B9ECu, {slot});
-        const u32 object = call(rt, ctx, 0x088A65E8u, {ctx.gpr[16]}).v0;
-        const u32 byte = rt.memory().load8(object + byte_offset);
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), byte});
-        const u32 held = word(rt, frame.at(0u));
-        if (ctx.gpr[17] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], held});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
 
 
 // 0x0886BFC0 (a0 = this): the member at +4 plus 0x88 is passed to 0x0887D4E4; two named pieces are looked up with
@@ -139,37 +77,6 @@ void set_byte_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 byte_offset) {
 // last call's result otherwise.
 
 // --- 0x0896E8F0 and 0x089ADF70 ---
-// (a0 = this) A local pair is filled by `prepare`, 0x08A5BB7C reports a null one (its string), `lookup` fills two
-// floats from it, 0x08A98C1C waits for two entries, and two scaled values (0x08A87EEC) are released in turn before
-// the pair's three parts. v0 = the last release's result.
-void wait_pair_value(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u32 lookup, bool release_first) {
-    const u32 arg0 = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[20] = frame.at(8u);
-    ctx.gpr[19] = arg0;
-    ctx.gpr[18] = frame.at(0x14u);
-    ctx.gpr[17] = frame.at(4u);
-    call(rt, ctx, prepare, {frame.at(8u), ctx.gpr[5]});
-    const u32 object = word(rt, frame.at(8u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {name});
-    call(rt, ctx, lookup, {object, frame.at(0xCu), frame.at(0x10u)});
-    if (release_first) call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    call(rt, ctx, 0x08A98C1Cu, {frame.at(0x14u), 2u});
-    for (unsigned i = 0u; i != 2u; ++i) {
-        const u32 slot = (i == 0u) ? frame.at(4u) : frame.at(0u);
-        const u32 holder = word(rt, frame.at(0x14u));
-        const float scale = float_at(rt, (i == 0u) ? frame.at(0xCu) : frame.at(0x10u));
-        ctx.gpr[16] = word(rt, holder + 0x14u) + ((i == 0u) ? 0u : 4u);
-        call_with_floats(rt, ctx, 0x08A87EECu, {slot}, {scale});
-        if (ctx.gpr[16] != slot) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[16], word(rt, slot)});
-        call(rt, ctx, 0x08A5B9ECu, {slot});
-    }
-    if (ctx.gpr[19] != ctx.gpr[18]) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[19], word(rt, frame.at(0x14u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-}
 
 
 // 0x089D9A84 (a0 = this): 0x089D83F4 answers the float stored at +0x98 (and the word +0x94 is cleared), the virtual
@@ -190,52 +97,6 @@ void wait_pair_value(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u
 // next record is not in the second state.
 
 // --- 0x08A6DA50, 0x08A6DD60, 0x08A6DB54 ---
-// (a0 = this, a1 = pair, a3 = pointer to a member) The member at `a3` is asked for two pointers through its virtual
-// +0xC; the two 12-byte headers below them are compared with 0x08B36170 (whose answer, when nonzero, becomes the
-// difference); the pair gets a flag from the sign of the difference (0x08A97A6C), is released, and the second
-// pointer's header is released through 0x08B60804 / 0x08B8542C. v0 = 0x08D74FD0 when the header is the shared one,
-// else the last release's result.
-void compare_members(Runtime &rt, AllegrexContext &ctx, unsigned flag_kind) {
-    const u32 self = ctx.gpr[4];
-    const u32 pair = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[19] = pair;
-    ctx.gpr[18] = frame.at(8u);
-    ctx.gpr[17] = self;
-    const u32 member = word(rt, ctx.gpr[7]);
-    ctx.gpr[16] = member;
-    if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-    call_indirect(rt, ctx, word(rt, word(rt, member) + 0xCu), {frame.at(4u), member, ctx.gpr[6], ctx.gpr[7]});
-    const u32 left = word(rt, frame.at(4u));
-    const u32 own = word(rt, self + 0x14u);
-    const u32 lhead = word(rt, own - 0xCu);
-    ctx.gpr[16] = lhead;
-    const u32 right = word(rt, left);
-    const u32 rhead = word(rt, right - 0xCu);
-    ctx.gpr[17] = rhead;
-    const u32 low = (rhead < lhead) ? (frame.at(0xCu)) : (frame.at(0x10u));
-    put(rt, frame.at(0xCu), lhead);
-    put(rt, frame.at(0x10u), rhead);
-    u32 difference = lhead - rhead;
-    const u32 answer = call(rt, ctx, 0x08B36170u, {own, left, word(rt, low), low, ctx.gpr[5]}).v0;
-    if (answer != 0u) difference = answer;
-    u32 flag = 0u;
-    if (flag_kind == 0u) flag = (static_cast<s32>(difference) > 0) ? 1u : 0u;
-    else if (flag_kind == 1u) flag = (static_cast<s32>(difference) < 1) ? 1u : 0u;
-    else flag = (difference == 0u) ? 1u : 0u;
-    ctx.gpr[18] = frame.at(8u);
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(8u), flag, ctx.gpr[6], ctx.gpr[7]});
-    if (ctx.gpr[19] != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[19], word(rt, frame.at(8u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 header = word(rt, frame.at(4u));
-    ctx.gpr[16] = header - 0xCu;
-    ctx.gpr[2] = 0x08D74FD0u;
-    if (header - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu, header}).v0;
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B8542Cu, {header - 0xCu, frame.at(0u), header});
-    }
-}
 
 
 // 0x08AC800C (a0 = this, a1 = name, a2 = a flag byte, f12/f13/f14 = three floats): when a1 is null, v0 = 0.
@@ -250,51 +111,6 @@ void compare_members(Runtime &rt, AllegrexContext &ctx, unsigned flag_kind) {
 // top bit. v0 = the masked halfword.
 
 // --- 0x08BF7448 and 0x08C016FC ---
-// (a0 = this, a1 = a flag, a2 = an end pointer, a3 = a pointer to a member) When the flag is clear and the end is
-// not `this + 4`, the two 12-byte headers of the member and of the word at `end + 0x10` are compared with
-// 0x08B36170. A 0x18-byte block comes from 0x08A5BC20, is initialized from the member (0x08B88F44 and the second
-// target) and handed to 0x08B5F2B8 with the flag, the end and `this + 4`; the word +0x14 counts up. v0 = the block.
-void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[21] = ctx.gpr[6];
-    ctx.gpr[20] = self + 4u;
-    ctx.gpr[19] = ctx.gpr[7];
-    ctx.gpr[18] = self;
-    ctx.gpr[22] = 0u;
-    if (ctx.gpr[5] == 0u && ctx.gpr[6] != self + 4u) {
-        const u32 left = word(rt, ctx.gpr[7]);
-        const u32 right = word(rt, ctx.gpr[6] + 0x10u);
-        const u32 lhead = word(rt, left - 0xCu);
-        ctx.gpr[16] = lhead;
-        put(rt, frame.at(0u), lhead);
-        const u32 rhead = word(rt, right - 0xCu);
-        ctx.gpr[17] = rhead;
-        const u32 low = (rhead < lhead) ? frame.at(4u) : frame.at(0u);
-        put(rt, frame.at(4u), rhead);
-        u32 difference = lhead - rhead;
-        const u32 answer = call(rt, ctx, 0x08B36170u, {left, right, word(rt, low), low, ctx.gpr[6], ctx.gpr[7]}).v0;
-        if (answer != 0u) difference = answer;
-        ctx.gpr[16] = difference;
-        if (static_cast<s32>(difference) < 0) {
-            ctx.gpr[22] = 1u;
-        }
-    } else {
-        ctx.gpr[22] = 1u;
-    }
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u}).v0;
-    ctx.gpr[16] = block;
-    const u32 inner = block + 0x10u;
-    if (inner != 0u) {
-        call(rt, ctx, 0x08B88F44u, {inner, ctx.gpr[19], block});
-        call(rt, ctx, second_target, {block + 0x14u, ctx.gpr[19] + 4u, block});
-    }
-    call(rt, ctx, 0x08B5F2B8u, {ctx.gpr[22], block, ctx.gpr[21], ctx.gpr[20], block});
-    const u32 count = word(rt, ctx.gpr[18] + 0x14u) + 1u;
-    put(rt, ctx.gpr[18] + 0x14u, count);
-    ctx.gpr[2] = block;
-}
 
 
 // 0x08C5477C (a0 = this, a1 = a byte): the object at +0x7C holds a 256-byte table at +0x1D built once (the
@@ -339,37 +155,6 @@ void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
 // (0x08B60804 / 0x08C74884) and 0x08C7A8A8 plus 0x08B5C14C close. v0 = this.
 
 // --- 0x08C0C0E4, 0x08C0C8F4, 0x08C15B68, 0x08C27344 ---
-// (a0 = this, a1 = a tag, a2 = two words, a3 or t0 = two more words) 0x08A69B3C builds a local from the tag, a
-// 0x24-byte object comes from 0x08A5BC20 and its constructor (0x08A98220 / 0x08A80214) gets the local, the vtable
-// word is stored, the four words go to +0x14..+0x20, 0x08A69D68 destroys the local, 0x08A5D414 wraps the object in
-// a local and 0x08A7C5C8(this, that) runs; the local is released.
-void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, u32 constructor, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = frame.at(8u);
-    ctx.gpr[23] = self;
-    ctx.gpr[20] = frame.at(4u);
-    const u32 source = fifth_register ? ctx.gpr[8] : ctx.gpr[7];
-    ctx.gpr[18] = word(rt, ctx.gpr[6]);
-    ctx.gpr[19] = word(rt, ctx.gpr[6] + 4u);
-    ctx.gpr[22] = word(rt, source);
-    ctx.gpr[21] = word(rt, source + 4u);
-    call(rt, ctx, 0x08A69B3Cu, {frame.at(8u), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u}).v0;
-    ctx.gpr[17] = object;
-    call(rt, ctx, constructor, {object, frame.at(8u), ctx.gpr[5]});
-    put(rt, object, vtable);
-    put(rt, object + 0x14u, ctx.gpr[18]);
-    put(rt, object + 0x18u, ctx.gpr[19]);
-    put(rt, object + 0x1Cu, ctx.gpr[22]);
-    put(rt, object + 0x20u, ctx.gpr[21]);
-    call(rt, ctx, 0x08A69D68u, {frame.at(8u), ctx.gpr[18], ctx.gpr[5]});
-    put(rt, frame.at(0u), object);
-    call(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u), object});
-    call(rt, ctx, 0x08A7C5C8u, {self, frame.at(4u), object});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u), object});
-}
 
 
 // --- 0x08C0C414 and 0x08C10A58 ---
@@ -377,39 +162,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 // two Itanium-ABI pointer-to-member calls run on the holder's object (the members at this + 0x18 / + 0x14 and
 // this + 0x20 / + 0x1C), the second one with the first answer as its second argument. The answer then goes through
 // a pair-building call and a second call, releasing the locals. v0 = the last release's result.
-
-// 0x08C10A58: the same two pointer-to-member calls; the answer's word +0x10 goes into a 0x20-byte local, 0x08BEFE64
-// builds a value from it and the pair local, and the two locals are released.
-void func_08C10A58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 tag = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = tag;
-    ctx.gpr[20] = ctx.gpr[6];
-    ctx.gpr[19] = call(rt, ctx, 0x08AA2A30u, {ctx.gpr[8], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]}).v0;
-    const u32 object = word(rt, ctx.gpr[20]);
-    ctx.gpr[16] = object;
-    const u32 member0 = word(rt, self + 0x18u);
-    const u32 adjust0 = word(rt, self + 0x14u);
-    u32 this_pointer = 0u;
-    const u32 target0 = member_target(rt, object, member0, adjust0, this_pointer);
-    call_indirect(rt, ctx, target0, {this_pointer, member0, adjust0, target0});
-    const u32 result0 = ctx.gpr[2];
-    const u32 member1 = word(rt, self + 0x20u);
-    const u32 adjust1 = word(rt, self + 0x1Cu);
-    const u32 target1 = member_target(rt, result0, member1, adjust1, this_pointer);
-    const u32 result1 = call_indirect(rt, ctx, target1, {this_pointer, ctx.gpr[19], adjust0, target0});
-    ctx.gpr[17] = result1;
-    const u32 local = frame.at(0x10u);
-    ctx.gpr[16] = local;
-    call(rt, ctx, 0x0896418Cu, {local, result1, self});
-    put(rt, frame.at(0x20u), word(rt, result1 + 0x10u));
-    call(rt, ctx, 0x08BEFE64u, {frame.at(0u), local, self});
-    if (ctx.gpr[18] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(0u)), self});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u), self});
-}
 
 // 0x08C268C0 (a0 = this, a1 = a tag, a2 = pointer to the object holder, t0 = argument): 0x08A76ABC builds a local
 // from the tag and t0; two pointer-to-member calls run, the second one taking the local as its first argument and
@@ -480,42 +232,37 @@ struct member_pair {
     u32 final_target;
 };
 
-void member_pair_value(Runtime &rt, AllegrexContext &ctx, const member_pair &targets) {
+// 0x08C10A58: the same two pointer-to-member calls; the answer's word +0x10 goes into a 0x20-byte local, 0x08BEFE64
+// builds a value from it and the pair local, and the two locals are released.
+void func_08C10A58(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
+    const u32 tag = ctx.gpr[5];
     SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = ctx.gpr[7];
-    if (ctx.gpr[6] == 0u) {
-        ctx.gpr[17] = frame.at(0xCu);
-        call(rt, ctx, 0x088248E4u, {frame.at(0xCu)});
-        const u32 local = word(rt, frame.at(0xCu));
-        ctx.gpr[16] = local;
-        if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-        ctx.gpr[16] = word(rt, local + 0x14u);
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-        const u32 value = call(rt, ctx, targets.empty_first, {ctx.gpr[16]}).v0;
-        ctx.gpr[17] = frame.at(8u);
-        call(rt, ctx, targets.empty_second, {frame.at(8u), value});
-        if (ctx.gpr[18] != ctx.gpr[17]) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(8u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        return;
-    }
-    ctx.gpr[18] = frame.at(4u);
-    call(rt, ctx, 0x088248E4u, {frame.at(4u)});
-    const u32 local = word(rt, frame.at(4u));
+    GuestFrame frame(ctx, 0x50u);
+    ctx.gpr[17] = self;
+    ctx.gpr[18] = tag;
+    ctx.gpr[20] = ctx.gpr[6];
+    ctx.gpr[19] = call(rt, ctx, 0x08AA2A30u, {ctx.gpr[8], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]}).v0;
+    const u32 object = word(rt, ctx.gpr[20]);
+    ctx.gpr[16] = object;
+    const u32 member0 = word(rt, self + 0x18u);
+    const u32 adjust0 = word(rt, self + 0x14u);
+    u32 this_pointer = 0u;
+    const u32 target0 = member_target(rt, object, member0, adjust0, this_pointer);
+    call_indirect(rt, ctx, target0, {this_pointer, member0, adjust0, target0});
+    const u32 result0 = ctx.gpr[2];
+    const u32 member1 = word(rt, self + 0x20u);
+    const u32 adjust1 = word(rt, self + 0x1Cu);
+    const u32 target1 = member_target(rt, result0, member1, adjust1, this_pointer);
+    const u32 result1 = call_indirect(rt, ctx, target1, {this_pointer, ctx.gpr[19], adjust0, target0});
+    ctx.gpr[17] = result1;
+    const u32 local = frame.at(0x10u);
     ctx.gpr[16] = local;
-    if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 object = word(rt, local + 0x14u);
-    ctx.gpr[18] = object;
-    call(rt, ctx, targets.builder, {frame.at(0u), ctx.gpr[17]});
-    const u32 second = word(rt, frame.at(0u));
-    ctx.gpr[16] = second;
-    if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {targets.name});
-    const u32 made = call(rt, ctx, targets.object_maker, {second}).v0;
-    call(rt, ctx, targets.final_target, {ctx.gpr[18], made});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    call(rt, ctx, 0x0896418Cu, {local, result1, self});
+    put(rt, frame.at(0x20u), word(rt, result1 + 0x10u));
+    call(rt, ctx, 0x08BEFE64u, {frame.at(0u), local, self});
+    if (ctx.gpr[18] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(0u)), self});
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u), self});
 }
 
 
@@ -526,36 +273,6 @@ void member_pair_value(Runtime &rt, AllegrexContext &ctx, const member_pair &tar
 // v0 = the new count.
 
 // --- 0x088566E8 and 0x088569CC ---
-// (a0 = this) A local pair (0x088547C4 / 0x08854678, released) goes through `lookup`, which fills two floats at
-// sp+0xC and sp+0x10; two entries are waited for (0x08A98C1C), the first scaled value goes through 0x08A87EEC, the
-// second quantity through 0x08A85B1C, and the pair's three parts are released.
-void scaled_pair_value(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
-    const u32 arg0 = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[18] = frame.at(8u);
-    ctx.gpr[20] = arg0;
-    ctx.gpr[19] = frame.at(0x14u);
-    ctx.gpr[17] = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {frame.at(8u), ctx.gpr[5]});
-    const u32 local = word(rt, frame.at(8u));
-    ctx.gpr[16] = local;
-    if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 object = call(rt, ctx, 0x08854678u, {local}).v0;
-    call(rt, ctx, lookup, {object, frame.at(0xCu), frame.at(0x10u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    call(rt, ctx, 0x08A98C1Cu, {frame.at(0x14u), 2u});
-    ctx.gpr[16] = word(rt, word(rt, frame.at(0x14u)) + 0x14u);
-    call_with_floats(rt, ctx, 0x08A87EECu, {frame.at(4u)}, {float_at(rt, frame.at(0xCu))});
-    if (ctx.gpr[16] != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[16], word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    ctx.gpr[16] = word(rt, word(rt, frame.at(0x14u)) + 0x14u) + 4u;
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), word(rt, frame.at(0x10u))});
-    if (ctx.gpr[16] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[16], word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    if (ctx.gpr[20] != frame.at(0x14u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[20], word(rt, frame.at(0x14u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-}
 
 
 // 0x08861B20 (a0 = a pointer to a holder, a1, a2, a3, t0): the holder's words are handed to 0x08894098 (at +0x3F88),
@@ -588,46 +305,6 @@ void scaled_pair_value(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
 
 
 // --- 0x08849408, 0x08849628, 0x08849738, 0x08849A7C, 0x08849E5C, 0x08849F6C ---
-// (a0, a1, a2 = a count, a3 = a pointer to a member) A local pair (0x08847008 / 0x08846E50, released) is built;
-// above a zero count the member's virtual +0x3C answer goes through `first` with the converted value as the first
-// argument; otherwise the converted value goes through `second` and the answer to 0x08A85B1C with the local at sp,
-// which is released. v0 = the last call's result.
-void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u32 second_target) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = self;
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 slot = frame.at(8u);
-        ctx.gpr[19] = slot;
-        call(rt, ctx, 0x08847008u, {slot});
-        const u32 local = word(rt, slot);
-        ctx.gpr[16] = local;
-        if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-        ctx.gpr[17] = call(rt, ctx, 0x08846E50u, {local}).v0;
-        call(rt, ctx, 0x08A5B9ECu, {slot});
-        const u32 member = word(rt, ctx.gpr[18]);
-        ctx.gpr[16] = member;
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
-        const u32 value = call_indirect(rt, ctx, word(rt, word(rt, member) + 0x3Cu), {member, member});
-        call(rt, ctx, first_target, {ctx.gpr[17], value, member});
-        return;
-    }
-    const u32 slot = frame.at(4u);
-    ctx.gpr[18] = slot;
-    call(rt, ctx, 0x08847008u, {slot});
-    const u32 local = word(rt, slot);
-    ctx.gpr[16] = local;
-    if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 converted = call(rt, ctx, 0x08846E50u, {local}).v0;
-    ctx.gpr[16] = converted;
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-    const u32 value = call(rt, ctx, second_target, {converted, local}).v0;
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value, converted});
-    if (ctx.gpr[17] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], word(rt, frame.at(0u)), converted});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 
 } // namespace

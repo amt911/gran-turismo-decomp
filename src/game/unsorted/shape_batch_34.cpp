@@ -589,18 +589,6 @@ void func_089FD58C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = node;
 }
 
-// Stores the seven fields of the record.
-void func_08A33410(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    put(rt, self + 0x1Cu, ctx.gpr[11]);
-    rt.memory().store16(self + 0x14u, static_cast<std::uint16_t>(ctx.gpr[5]));
-    rt.memory().store8(self + 0x16u, static_cast<std::uint8_t>(ctx.gpr[6]));
-    rt.memory().store8(self + 0x17u, static_cast<std::uint8_t>(ctx.gpr[7]));
-    rt.memory().store8(self + 0x18u, static_cast<std::uint8_t>(ctx.gpr[8]));
-    rt.memory().store8(self + 0x19u, static_cast<std::uint8_t>(ctx.gpr[9]));
-    rt.memory().store8(self + 0x1Au, static_cast<std::uint8_t>(ctx.gpr[10]));
-}
-
 // Updates the flag word (bits 9 and 11 off, 10 on) and clears two counters.
 void func_08A4CFAC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -717,7 +705,6 @@ SHAPE34(0x089097C0u, func_089097C0, Word);
 SHAPE34(0x08931868u, func_08931868, Word);
 SHAPE34(0x08947AB8u, func_08947AB8, Float);
 SHAPE34(0x089FD58Cu, func_089FD58C, Word);
-SHAPE34(0x08A33410u, func_08A33410, Void);
 SHAPE34(0x08A4CFACu, func_08A4CFAC, Word);
 SHAPE34(0x08A5A4C8u, func_08A5A4C8, Word);
 SHAPE34(0x08A76A54u, func_08A76A54, Word);

@@ -170,37 +170,6 @@ void func_0892F95C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = 0xFFFFFFFFu;
 }
 
-// func_089CF6D4(a0, a1, mode, args): nothing unless mode is 3 (v0 = 3). Three value objects in the frame: o (+8) from
-// func_089CD62C, p (+0xC) = func_089AB244(&args->+4), q (+0x10) = func_08969188(&args->+8); then func_089CF330(o's word,
-// args->+0's virtual slot 0x3C, p's word, &q) (func_08A5BB7C(0x08CA69B8 / 0x08CA697C) when o's word / that object is 0);
-// q, p and o are destroyed.
-void func_089CF6D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t args = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t first = frame.at(8u);
-    const std::uint32_t second = frame.at(0xCu);
-    const std::uint32_t third = frame.at(0x10u);
-    ctx.gpr[2] = 3u;
-    ctx.gpr[4] = first;
-    if (ctx.gpr[6] != 3u) return;
-    call_set(rt, ctx, 0x089CD62Cu, {first});
-    put(rt, frame.at(4u), word(rt, args + 4u));
-    call_set(rt, ctx, 0x089AB244u, {second, frame.at(4u)});
-    put(rt, frame.at(0u), word(rt, args + 8u));
-    call_set(rt, ctx, 0x08969188u, {third, frame.at(0u)});
-    const std::uint32_t value = word(rt, first);
-    ctx.gpr[4] = 0x08CA69B8u;
-    if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA69B8u});
-    const std::uint32_t object = word(rt, args);
-    ctx.gpr[4] = 0x08CA697Cu;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA697Cu});
-    const std::uint32_t slot = call_virtual_at(rt, ctx, object, 0x3Cu, {object});
-    call_set(rt, ctx, 0x089CF330u, {value, slot, word(rt, second), third});
-    call_set(rt, ctx, kDestroy, {third});
-    call_set(rt, ctx, kDestroy, {second});
-    call_set(rt, ctx, kDestroy, {first});
-}
-
 // func_089D6284(target, a1, mode, holder): a record r is the word of a value object func_089D5DF4 fills
 // (func_08A5BB7C(0x08CA6E2C) when 0). Mode 0: func_08A85B1C(temp, r->+0x2C) builds a value object that goes to target.
 // Mode 1: r->+0x2C = holder->+0's virtual slot 0x3C (func_08A5BB7C(0x08CA6DE0) first when that object is 0). Other modes:
@@ -2321,47 +2290,6 @@ void func_08BBEA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_088F9CE4(self, a1, key, a3, t0, t1, t2, t3) -> an id, or 0: id = func_08B03BD0(o, a1, a3, t0 or the default name
-// 0x08C8A444, t1, t2, t3 & 0xFF, 0; stack: 0, 0x1000, 1) with o = self->+0->+0x1C (negative -> 0); its entry
-// e = func_08B03BB4(o, id) gets func_08AFFECC(e) when t0, t1 and t2 are all 0 and bit 4 of the halfword +0xE2 when t1 and
-// t2 are; then the word 0x80000000 | (key & 0x7FFF) << 16 | (id & 0xFFFF) is appended to the vector self->+0 + 4 (inline
-// when there is room, else func_08BBBA44).
-void func_088F9CE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[6];
-    const std::uint32_t name = ctx.gpr[8];
-    const std::uint32_t sixth = ctx.gpr[9];
-    const std::uint32_t seventh = ctx.gpr[10];
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(4u), 0x1000u);
-    put(rt, frame.at(8u), 1u);
-    put(rt, frame.at(0u), 0u);
-    const std::uint32_t id = call_set(rt, ctx, 0x08B03BD0u, {word(rt, word(rt, self) + 0x1Cu), ctx.gpr[5], ctx.gpr[7],
-                                                             name != 0u ? name : 0x08C8A444u, sixth, seventh, ctx.gpr[11] & 0xFFu, 0u});
-    if (signed_of(id) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t entry = call_set(rt, ctx, 0x08B03BB4u, {word(rt, word(rt, self) + 0x1Cu), id});
-    if ((name | sixth | seventh) == 0u) call_set(rt, ctx, 0x08AFFECCu, {entry});
-    if ((sixth | seventh) == 0u) put16(rt, entry + 0xE2u, half_u(rt, entry + 0xE2u) | 4u);
-    const std::uint32_t packed = (id & 0xFFFFu) | ((key & 0x7FFFu) << 16) | 0x80000000u;
-    put(rt, frame.at(0x10u), packed);
-    const std::uint32_t vector = word(rt, self) + 4u;
-    const std::uint32_t end = word(rt, vector + 4u);
-    if (end == word(rt, vector + 8u)) {
-        call_set(rt, ctx, 0x08BBBA44u, {vector, end, frame.at(0x10u)});
-    } else {
-        std::uint32_t next = 4u;
-        if (end != 0u) {
-            for (std::uint32_t offset = 0u; offset < 4u; ++offset) put8(rt, end + offset, packed >> (offset * 8u));
-            next = word(rt, vector + 4u) + 4u;
-        }
-        put(rt, vector + 4u, next);
-    }
-    ctx.gpr[2] = id;
-}
-
 // func_08A1FE40(target, count, holder): nothing when count <= 0. A time in milliseconds -- holder->+0's virtual slot 0x40
 // when func_08A76F20(o, func_08A82A5C()) says the object is of that kind, else its slot 0x3C (func_08A5BB7C(0x08CAA480)
 // for a null object) -- is formatted by func_08ABE090 into a 0x80-byte frame buffer; func_08A6D2D4(temp, &string) of that
@@ -2533,7 +2461,6 @@ void func_088FA42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT111(0x0885BFE0u, func_0885BFE0, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x0888D8B4u, func_0888D8B4, Word);
 HOT111(0x0892F95Cu, func_0892F95C, DoubleWord);
-HOT111(0x089CF6D4u, func_089CF6D4, Word);
 HOT111(0x089D6284u, func_089D6284, Word);
 HOT111(0x08C3DDB8u, func_08C3DDB8, Word);
 // HOT111(0x088AAE08u, func_088AAE08, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
@@ -2602,7 +2529,6 @@ HOT111(0x08AF07C8u, func_08AF07C8, Word);
 HOT111(0x0888E62Cu, func_0888E62C, Word);
 // HOT111(0x088B4178u, func_088B4178, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT111(0x08BBEA18u, func_08BBEA18, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT111(0x088F9CE4u, func_088F9CE4, Word);
 HOT111(0x08A1FE40u, func_08A1FE40, Word);
 // HOT111(0x08B93734u, func_08B93734, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08A01A24u, func_08A01A24, Word);

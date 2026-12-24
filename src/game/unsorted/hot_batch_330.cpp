@@ -27,12 +27,6 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 // `trunc.w.s` as the recompiled baseline does it: NaN and +inf give 0x7FFFFFFF, -inf 0x80000000, finite values
 // truncate toward zero and clamp to the int32 range.
@@ -44,33 +38,12 @@ std::uint32_t trunc_to_word(float value) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(t));
 }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -125,9 +98,6 @@ private:
     float fpr_[12];
 };
 
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
 u32 signed_half(psprecomp::Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
 }
@@ -204,75 +174,6 @@ void func_08B797F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (call_set(rt, ctx, 0x08B779E8u, {signed_half(rt, stream + 0xEu)}) == 0u) return;
     set_flags(flags() | 1u);
     ctx.gpr[2] = flags();
-}
-// 0x08C28918 (a0 = the map, a1 = a force-left flag, a2 = the parent node, a3 = the value (two strings at +0 / +4); v0 = the new node): the red-black tree header is map + 4, the node count map + 0x14 and
-// word(map + 0) holds a comparator object. The new node (0x18 bytes from 0x08A5BC20(0x18, 4), strings copy-constructed at +0x10 / +0x14 by 0x08A76ABC) is linked with 0x08B5F2B8(left, node,
-// parent, header) where `left` is 1 for a forced insert (a1 non-zero or the parent is the header) and otherwise decided by comparing: three strings on the stack (0x08A76AA0) get the value's first
-// string (0x08A5BAD8(frame + 4, word(value))) and the parent's key (0x08A5BAD8(frame + 8, word(parent + 0x10))), the comparator's facet word(word(map) + 0x2C) (0 reports 0x08A5BB7C(0x08CB15A0)) is called through its
-// virtual +0xCC with (facet, frame, 2, frame + 4), the object it leaves at frame + 0 answers its virtual +0x30 (also reported when 0), and the strings are destroyed (0x08A5B9EC, last to first);
-// left = 1 when that answer is non-zero. The map's count goes up by one.
-void func_08C28918(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 map = ctx.gpr[4];
-    const u32 force_left = ctx.gpr[5];
-    const u32 parent = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {20u, 0x20u}, {16u, 0x10u}});
-    const u32 header = map + 4u;
-    ctx.gpr[21] = parent;
-    ctx.gpr[19] = header;
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = map;
-    u32 left = 1u;
-    if (force_left == 0u && parent != header) {
-        const u32 first = frame.at(4u);
-        const u32 scratch_end = frame.at(0xCu);
-        ctx.gpr[23] = first;
-        const u32 comparator = word(rt, map);
-        ctx.gpr[22] = comparator;
-        const u32 key = parent + 0x10u;
-        ctx.gpr[20] = key;
-        call_set(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-        ctx.gpr[30] = scratch_end;
-        for (u32 string = first; string != scratch_end; string += 4u) {
-            ctx.gpr[16] = string + 4u;
-            call_set(rt, ctx, 0x08A76AA0u, {string});
-        }
-        if (first != value) call_set(rt, ctx, 0x08A5BAD8u, {first, word(rt, value)});
-        if (frame.at(8u) != key) call_set(rt, ctx, 0x08A5BAD8u, {frame.at(8u), word(rt, key)});
-        u32 facet = word(rt, comparator + 0x2Cu);
-        ctx.gpr[16] = facet;
-        if (facet == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
-        ctx.gpr[4] = facet;
-        ctx.gpr[5] = frame.at(0u);
-        ctx.gpr[6] = 2u;
-        ctx.gpr[7] = first;
-        call_indirect(rt, ctx, word(rt, word(rt, facet) + 0xCCu), {facet, frame.at(0u), 2u, first});
-        const u32 result_object = word(rt, frame.at(0u));
-        ctx.gpr[16] = result_object;
-        if (result_object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
-        ctx.gpr[4] = result_object;
-        const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, result_object) + 0x30u), {result_object});
-        ctx.gpr[22] = answer;
-        ctx.gpr[16] = scratch_end;
-        for (u32 string = scratch_end - 4u;; string -= 4u) {
-            ctx.gpr[16] = string;
-            call_set(rt, ctx, 0x08A5B9ECu, {string});
-            if (string == first) break;
-        }
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        left = answer != 0u ? 1u : 0u;
-    }
-    ctx.gpr[20] = left;
-    const u32 node = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    ctx.gpr[16] = node;
-    if (node + 0x10u != 0u) {
-        call_set(rt, ctx, 0x08A76ABCu, {node + 0x10u, value});
-        call_set(rt, ctx, 0x08A76ABCu, {node + 0x14u, value + 4u});
-    }
-    call_set(rt, ctx, 0x08B5F2B8u, {left, node, parent, header});
-    put(rt, map + 0x14u, word(rt, map + 0x14u) + 1u);
-    ctx.gpr[2] = node;
 }
 // 0x08806FA0 (a0 = destination string, a1 = key, a2 = count, a3 = pointer to a holder; v0 = 0 for an index of 90 or more, the negative index, or the last release's v0):
 // with a positive count the holder's object (null is reported through 0x08A5BB7C and then used anyway) answers virtual +0x50; 0x08930204(that, the answer's v1) gives an
@@ -547,61 +448,6 @@ void func_08A15BA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     bounds(word(rt, second), far_pair);
     compare(true);
 }
-// 0x08AEBB0C (a0 = the task record, a1 / a2 / a3 / t0 / t1 / t2 = fields +4 / +8 / +0x14 / +0x10 / +0x18 / +0x1C; v0 = 1 when the thread started, 0 otherwise): the record gets
-// its fields and +0xC = -1; a buffer of t0 * 8 + 0x40 bytes (0x08AD84B4(size, 1)) goes to +0x20 with its 64-aligned end at +0x24, and a thread is created with
-// 0x08C7AA18(name 0x08C91FC8, entry 0x08AEBD10, a2, the priority word 0x08D41B64, 0, 0) into +0xC and started with 0x08C7A9D0(thread, 0x28, record): started sets +0 = 1 and
-// answers 1. Each failure (no buffer, no thread, no start) reports through 0x08AD83B8 when the debug flag word 0x08CDFB3C has bit 0 (the file, the line 0x42A / 0x440 / 0x43A
-// and the message differ), frees the buffer with 0x08AD85C8 when there is one (clearing +0x20 / +0x24) and deletes a created thread with 0x08C7AAA0 (+0xC = -1), answering 0.
-void func_08AEBB0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 name_argument = ctx.gpr[6];
-    const u32 count = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    put(rt, record + 4u, ctx.gpr[5]);
-    put(rt, record + 0xCu, 0xFFFFFFFFu);
-    put(rt, record + 0x14u, ctx.gpr[7]);
-    put(rt, record + 0x18u, ctx.gpr[9]);
-    put(rt, record + 0x1Cu, ctx.gpr[10]);
-    put(rt, record + 8u, name_argument);
-    put(rt, record + 0x10u, count);
-    const auto report = [&](u32 line, u32 message) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, line, message, ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    };
-    const u32 buffer = call_set(rt, ctx, 0x08AD84B4u, {(count << 3) + 0x40u, 1u});
-    put(rt, record + 0x20u, buffer);
-    if (buffer != 0u) {
-        put(rt, record + 0x24u, (buffer + 0x3Fu) & ~0x3Fu);
-        const u32 thread = call_set(rt, ctx, 0x08C7AA18u, {0x08C91FC8u, 0x08AEBD10u, name_argument, word(rt, 0x08D41B64u), 0u, 0u});
-        put(rt, record + 0xCu, thread);
-        if (static_cast<s32>(thread) < 0) {
-            report(0x43Au, 0x08C91FF4u);
-        } else {
-            if (call_set(rt, ctx, 0x08C7A9D0u, {thread, 0x28u, record}) == 0u) {
-                put(rt, record, 1u);
-                ctx.gpr[3] = 1u;
-                ctx.gpr[2] = 1u;
-                return;
-            }
-            report(0x440u, 0x08C91FD8u);
-        }
-    } else {
-        report(0x42Au, 0x08C91FACu);
-    }
-    if (word(rt, record + 0x20u) != 0u) {
-        call_set(rt, ctx, 0x08AD85C8u, {word(rt, record + 0x20u)});
-        put(rt, record + 0x24u, 0u);
-        put(rt, record + 0x20u, 0u);
-    }
-    const u32 thread = word(rt, record + 0xCu);
-    if (static_cast<s32>(thread) >= 0) {
-        call_set(rt, ctx, 0x08C7AAA0u, {thread});
-        put(rt, record + 0xCu, 0xFFFFFFFFu);
-    }
-    ctx.gpr[3] = 0u;
-    ctx.gpr[2] = 0u;
-}
-void func_08B81B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); G[16] = G[5]; G[5] = G[6]; G[18] = G[4]; G[4] = G[16]; G[17] = G[6]; call_here(rt, ctx, 0x08B81B0Cu); { const bool tk = G[2] == 0u; G[4] = G[18]; if (tk) goto L_08B81CD0; } { const bool tk = static_cast<std::int32_t>(G[2]) < 0; G[19] = 0u; if (tk) goto L_08B81D08; } L_08B81BB0: ; G[5] = word(rt, G[16] + 0x4u); G[4] = G[18]; call_here(rt, ctx, 0x08B82260u); G[12] = G[2]; G[10] = word(rt, G[16] + 0x10u); G[2] = word(rt, G[17] + 0x10u); G[8] = G[16] + 0x14u; G[3] = G[10] << 2; G[2] = G[2] << 2; G[6] = G[17] + 0x14u; put(rt, G[12] + 0xCu, G[19]); G[13] = G[8] + G[3]; G[11] = G[6] + G[2]; G[7] = G[12] + 0x14u; G[9] = 0u; L_08B81BEC: ; G[2] = word(rt, G[8] + 0x0u); G[4] = word(rt, G[6] + 0x0u); G[6] = G[6] + 0x4u; G[5] = G[2] & 0xFFFFu; G[3] = G[4] & 0xFFFFu; G[5] = G[5] - G[3]; G[5] = G[5] + G[9]; G[4] = G[4] >> 16; G[2] = G[2] >> 16; G[2] = G[2] - G[4]; G[3] = sra(G[5], 16); G[2] = G[2] + G[3]; G[4] = G[6] < G[11] ? 1u : 0u; store16(G[7] + 0x2u, G[2]); G[8] = G[8] + 0x4u; G[9] = sra(G[2], 16); store16(G[7] + 0x0u, G[5]); { const bool tk = G[4] != 0u; G[7] = G[7] + 0x4u; if (tk) goto L_08B81BEC; } G[2] = G[8] < G[13] ? 1u : 0u; if (G[2] == 0u) { G[2] = word(rt, G[7] + 0xFFFFFFFCu); goto L_08B81C7C; } L_08B81C44: ; G[2] = word(rt, G[8] + 0x0u); G[8] = G[8] + 0x4u; G[5] = G[8] < G[13] ? 1u : 0u; G[4] = G[2] & 0xFFFFu; G[4] = G[4] + G[9]; G[2] = G[2] >> 16; G[3] = sra(G[4], 16); G[2] = G[2] + G[3]; store16(G[7] + 0x2u, G[2]); G[9] = sra(G[2], 16); store16(G[7] + 0x0u, G[4]); { const bool tk = G[5] != 0u; G[7] = G[7] + 0x4u; if (tk) goto L_08B81C44; } G[2] = word(rt, G[7] + 0xFFFFFFFCu); L_08B81C7C: ; { const bool tk = G[2] == 0u; G[3] = G[7] + 0xFFFFFFFCu; if (tk) goto L_08B81CA8; } L_08B81C84: ; put(rt, G[12] + 0x10u, G[10]); L_08B81C88: ; G[2] = G[12]; goto exit_; L_08B81CA8: ; G[3] = G[3] + 0xFFFFFFFCu; G[2] = word(rt, G[3] + 0x0u); { const bool tk = G[2] != 0u; G[10] = G[10] + 0xFFFFFFFFu; if (tk) goto L_08B81C84; } G[3] = G[3] + 0xFFFFFFFCu; G[2] = word(rt, G[3] + 0x0u); { const bool tk = G[2] == 0u; G[10] = G[10] + 0xFFFFFFFFu; if (tk) goto L_08B81CA8; } put(rt, G[12] + 0x10u, G[10]); goto L_08B81C88; L_08B81CD0: ; G[5] = 0u; call_here(rt, ctx, 0x08B82260u); G[12] = G[2]; G[2] = 0x1u; put(rt, G[12] + 0x10u, G[2]); G[2] = G[12]; put(rt, G[12] + 0x14u, 0u); goto exit_; L_08B81D08: ; G[2] = G[17]; G[19] = 0x1u; G[17] = G[16]; G[16] = G[2]; goto L_08B81BB0;  exit_: ; G[16] = word(rt, frame.at(0x0u)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[19] = word(rt, frame.at(0xCu)); } } if (tail != 0u) jump(ctx, tail); } }
 // 0x08B9CC90 (a0 = the object, a1 = the string argument; v0 = 0 or the last virtual's result): 0x08B9BD68 gives the source (none: return) and 0x08B19154(list, source) fills a
 // list on the frame (+0x34, its count at +0x38). For each index the object's virtual +0xC is asked (object, a slot word on the frame, the word at +8 of the list's
 // element holder +0x40); an answer makes a string from the argument (0x08B9CC58, 0x08B196B8) and a second string through the holder's virtual +0xC and that object's virtual +0xC
@@ -1087,14 +933,11 @@ void func_08A9A448(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT330(0x08AC4CB8u, func_08AC4CB8, Word);  // no comparable synthetic case yet
 // HOT330(0x08B6065Cu, func_08B6065C, Word);  // no comparable synthetic case yet
 HOT330(0x08B797F0u, func_08B797F0, Word);
-HOT330(0x08C28918u, func_08C28918, Word);
 HOT330(0x08806FA0u, func_08806FA0, Word);
 HOT330(0x0883F73Cu, func_0883F73C, Word);
 HOT330(0x088E4C28u, func_088E4C28, Word);
 HOT330(0x089B5E70u, func_089B5E70, Word);
 HOT330(0x08A15BA8u, func_08A15BA8, Word);
-HOT330(0x08AEBB0Cu, func_08AEBB0C, Word);
-HOT330(0x08B81B70u, func_08B81B70, Word);
 HOT330(0x08B9CC90u, func_08B9CC90, Word);
 // HOT330(0x08C252FCu, func_08C252FC, Word);  // no comparable synthetic case yet
 HOT330(0x08C779C8u, func_08C779C8, Word);

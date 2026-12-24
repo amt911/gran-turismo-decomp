@@ -22,17 +22,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-u32 call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-               std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result.v0;
-}
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-void put_half(Runtime &rt, u32 a, u32 value) { rt.memory().store16(a, static_cast<std::uint16_t>(value)); }
-void put_byte(Runtime &rt, u32 a, u32 value) { rt.memory().store8(a, static_cast<std::uint8_t>(value)); }
 // `srav`: the arithmetic shift the Allegrex does.
 u32 arithmetic_shift(u32 value, u32 amount) {
     return static_cast<u32>(static_cast<s32>(value) >> (amount & 31u));
@@ -42,9 +31,6 @@ u32 mult_low(u32 a, u32 b) {
     return static_cast<u32>(static_cast<std::int64_t>(static_cast<s32>(a)) *
                             static_cast<std::int64_t>(static_cast<s32>(b)));
 }
-
-// `wsbw` / the platform's byte swap of a word.
-u32 bswap32(u32 value) { return __builtin_bswap32(value); }
 
 // 0x08AE8FAC (a0 = an object, f12 = a scale): for the object at +0x1C (when its word +8 is not negative), walks the
 // chain through the vtable word at +4 while 0x08AE8EAC's answer has bit 0x10 clear, and for an answer with bit 0 set
@@ -291,17 +277,6 @@ void func_08B8B9E8(Runtime &rt, AllegrexContext &ctx) {
 // still has room; the count at +4 caps at 4), waits for the record's +0x1C state up to 21 times through 0x0885E4C4 (10 ms
 // sleeps), then hands the record to 0x0885DB58 with the two 0x0888EBE0 / 0x0888EBF4 values and waits again (1001 times)
 // before 0x0885E68C takes it. v0 = 1 when the record was dispatched, 0 on every failure.
-
-// A `lw v0, slot; jalr v0` call: the callee starts with v0 = its own address (its first instruction), and a1 keeps what
-// it left, which the next indirect call reads when the original did not reset it.
-u32 call_through(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, {}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
 
 // 0x08885F78 (a0 = object, a1 = a context, a2 = a filter, a3 = an argument): over the object's element table
 // (word(word(a0+0x40)+0x30), 48 bytes each, the count from the virtual +0x48 or the halfword +0x10 of the +0x40

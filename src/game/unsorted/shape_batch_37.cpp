@@ -302,15 +302,6 @@ void func_08C738E8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = outside;
 }
 
-// Returns five constants of a table through pointers.
-void func_08866980(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, ctx.gpr[5], word(rt, 0x08CE2DF4u));
-    put(rt, ctx.gpr[6], word(rt, 0x08CE2DF8u));
-    put(rt, ctx.gpr[7], word(rt, 0x08CE2DFCu));
-    put(rt, ctx.gpr[8], word(rt, 0x08CE2E00u));
-    put(rt, ctx.gpr[9], word(rt, 0x08CE2E04u));
-}
-
 // Clears two 16-byte blocks of the member at +0x5C.
 void func_08872514(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -863,7 +854,6 @@ SHAPE37(0x08B5F7BCu, func_08B5F7BC, Word);
 SHAPE37(0x08C72E34u, func_08C72E34, Word);
 SHAPE37(0x08C72E64u, func_08C72E64, Word);
 SHAPE37(0x08C738E8u, func_08C738E8, Word);
-SHAPE37(0x08866980u, func_08866980, Void);
 SHAPE37(0x08872514u, func_08872514, Void);
 SHAPE37(0x088ECE04u, func_088ECE04, Word);
 SHAPE37(0x08917624u, func_08917624, Float);

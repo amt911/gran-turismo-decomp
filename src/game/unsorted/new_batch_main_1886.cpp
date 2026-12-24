@@ -28,14 +28,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same, with `v1` and `f0` too (a callee that never writes `v1` leaves it).
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 // A call whose arguments are floats ($f12...) and whose answer may be in $f0.
 GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                        std::initializer_list<float> floats) {
@@ -46,11 +38,6 @@ GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initi
     return result;
 }
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-// The FPU's division: 0/0 and inf/inf give the PSP's default NaN (0x7FC00000), not the host's.
-float psp_div(float a, float b) {
-    if ((a == 0.0f && b == 0.0f) || (std::isinf(a) && std::isinf(b))) return std::bit_cast<float>(0x7FC00000u);
-    return a / b;
-}
 // The FPU's square root: a negative operand gives the default NaN.
 float psp_sqrt(float a) {
     if (a < 0.0f) return std::bit_cast<float>(0x7FC00000u);
@@ -92,65 +79,6 @@ private:
     AllegrexContext &ctx_;
     float saved_[12];
 };
-
-// 0x0881BAC0 (a0 = this, a1..a3 and t0 = a key plus a destination index): the 30 records of 8 bytes from this + 0x354 are
-// scanned; 0x088A5EE0(record) answers two words and 0x088A6164(record) a third. A record whose pair is (-1, -1) ends the
-// search at index s3 (0x1D through 0x0881ACC0(this, 1, 1) when that index is negative), one whose words are (a2, a3) and
-// whose third is the saved t0 answers 0, and an exhausted scan reports through 0x0881ACC0 too and uses index 0x1D. Then
-// 0x088A79AC(sp, 0), 0x088A58A4(sp, a2, a3), 0x088A599C(sp, t0), 0x088A6C18(this + 0x354 + index * 8, sp) and
-// 0x088A7548(sp) run and v0 = 1.
-void func_0881BAC0(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    ctx.gpr[30] = self;
-    ctx.gpr[23] = 0x1Eu;
-    ctx.gpr[22] = 0xFFFFFFFFu;
-    ctx.gpr[21] = third;
-    ctx.gpr[20] = second;
-    ctx.gpr[19] = 0u;
-    ctx.gpr[18] = self + 0x354u;
-    put(rt, frame.at(0x10u), fourth);
-    u32 index = 0u;
-    for (;;) {
-        const GuestResult pair = call_result(rt, ctx, 0x088A5EE0u, {ctx.gpr[18], first, second, third});
-        const u32 left = pair.v0;
-        const u32 right = pair.v1;
-        ctx.gpr[16] = left;
-        ctx.gpr[17] = right;
-        const u32 probe = call(rt, ctx, 0x088A6164u, {ctx.gpr[18], first, second, third});
-        ctx.gpr[18] += 8u;
-        if (left == 0xFFFFFFFFu && right == 0xFFFFFFFFu) {
-            if (static_cast<s32>(ctx.gpr[19]) >= 0) {
-                index = ctx.gpr[19];
-            } else {
-                call(rt, ctx, 0x0881ACC0u, {self, 1u, 1u});
-                index = 0x1Du;
-            }
-            break;
-        }
-        const u32 scanned = ctx.gpr[19] + 1u;
-        ctx.gpr[19] = scanned;
-        if (left == second && right == third && word(rt, frame.at(0x10u)) == probe) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (scanned != 0x1Eu) continue;
-        call(rt, ctx, 0x0881ACC0u, {self, 1u, 1u});
-        index = 0x1Du;
-        break;
-    }
-    call(rt, ctx, 0x088A79ACu, {frame.at(0u), 0u});
-    call(rt, ctx, 0x088A58A4u, {frame.at(0u), ctx.gpr[5], second, third});
-    call(rt, ctx, 0x088A599Cu, {frame.at(0u), word(rt, frame.at(0x10u))});
-    call(rt, ctx, 0x088A6C18u, {(index << 3) + self + 0x354u, frame.at(0u)});
-    call(rt, ctx, 0x088A7548u, {frame.at(0u)});
-    ctx.gpr[2] = 1u;
-}
 
 // 0x08B66D54 (f12 = a value): 0x08B6A1AC(f12) answers f21. With the mode word at 0x08C96698 not -1 and 0x08B6ECB0(f12)
 // answering 0, 0x08B663A4(f12) is compared with the float at 0x08CB62B4: above it the 0x28-byte request at sp is built (1
@@ -300,44 +228,6 @@ void func_08996CBC(Runtime &rt, AllegrexContext &ctx) {
 // +0x32C and +0x330, 0x08B28D34 on +0x334, +0x360, +0x38C, +0x448 and +0x474, 0x08B28DCC on +0x3B8, +0x420 and +0x4A0,
 // 4 at +0x510, -1 at +0x514, 0 at +0x518, 0x08B2EEB8 on +4, +0x18 and +0x2C, 0x08C7AD70(), and 0 at +0x240. v0 = its answer.
 
-// 0x089CB2B4 (a0 = this): the vtables 0x08CC9FD8 and 0x08CCA230 (at +0x38) are stored and the four containers at +0x150,
-// +0x144, +0x138 and +0x12C are released: 0x08C01F00 (the first two) or 0x08BEEA84 (the last two) on the block's begin and
-// end, then 0x08A5BC54 on the block when its begin is set (the byte distance for the first two, the word count times four
-// for the last two). 0x08A0DD40(this) finishes.
-void func_089CB2B4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    ctx.gpr[20] = self + 0x12Cu;
-    ctx.gpr[19] = self + 0x138u;
-    ctx.gpr[18] = self + 0x144u;
-    ctx.gpr[16] = self + 0x150u;
-    put(rt, self, 0x08CC9FD8u);
-    put(rt, self + 0x38u, 0x08CCA230u);
-    call(rt, ctx, 0x08C01F00u, {word(rt, self + 0x150u), word(rt, self + 0x154u), frame.at(3u)});
-    const u32 first = word(rt, self + 0x150u);
-    if (first != 0u)
-        call(rt, ctx, 0x08A5BC54u, {first, word(rt, self + 0x158u) - first, 4u});
-    call(rt, ctx, 0x08C01F00u, {word(rt, self + 0x144u), word(rt, self + 0x148u), frame.at(2u)});
-    const u32 second = word(rt, self + 0x144u);
-    if (second != 0u)
-        call(rt, ctx, 0x08A5BC54u, {second, word(rt, self + 0x14Cu) - second, 4u});
-    call(rt, ctx, 0x08BEEA84u, {word(rt, self + 0x138u), word(rt, self + 0x13Cu), frame.at(1u)});
-    const u32 third = word(rt, self + 0x138u);
-    if (third != 0u) {
-        const u32 count = static_cast<u32>(static_cast<s32>(word(rt, self + 0x140u) - third) >> 2) << 2;
-        call(rt, ctx, 0x08A5BC54u, {third, count, 4u});
-    }
-    call(rt, ctx, 0x08BEEA84u, {word(rt, self + 0x12Cu), word(rt, self + 0x130u), frame.at(0u)});
-    const u32 fourth = word(rt, self + 0x12Cu);
-    if (fourth != 0u) {
-        const u32 count = static_cast<u32>(static_cast<s32>(word(rt, self + 0x134u) - fourth) >> 2) << 2;
-        call(rt, ctx, 0x08A5BC54u, {fourth, count, 4u});
-    }
-    call(rt, ctx, 0x08A0DD40u, {self});
-}
-
 // 0x08918498 (a0 = an array, a1 = an index, a2 = three floats, a3 = two floats out): word(a0 + index * 4 + 8) is the
 // object. 0x08927A88(sp + 0x60, object) and 0x08B4A774(sp + 0x10, sp + 0x60, {x, y, z, 1}) build a matrix,
 // 0x08928D74(sp + 0x20, object) a second one that 0x08B4A774(sp, sp + 0x20, the first) combines. With the combined w
@@ -467,10 +357,8 @@ void func_08BD48FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1624(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1886::name, gt::ReturnKind::kind)
-NEW1624(0x0881BAC0u, func_0881BAC0, Word);
 NEW1624(0x08B66D54u, func_08B66D54, Float);
 NEW1624(0x08B73D9Cu, func_08B73D9C, Word);
 NEW1624(0x08996CBCu, func_08996CBC, Float);
-NEW1624(0x089CB2B4u, func_089CB2B4, Word);
 NEW1624(0x08A72364u, func_08A72364, Word);
 NEW1624(0x08BD48FCu, func_08BD48FC, Word);

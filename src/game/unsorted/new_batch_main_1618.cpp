@@ -40,7 +40,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 }
 u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 
@@ -249,33 +248,6 @@ void func_088D464C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B09290u, {frame.at(0u)});
 }
 
-// 0x089498F4 (a0 = this, a1, a2 and a3/t0 = four arguments): the signed half at +0x150 is replaced by a2's half while
-// 0x089494D4(this, a1, sp, 0) runs, then 0x08949730(byte +0x155, sp, a3, t0), and the old half is put back.
-// v0 = that second call's result.
-void func_089498F4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 half = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    // s0-s3 and ra are spilled above the 16-byte record 0x089494D4 fills; a longer record overwrites them and the
-    // epilogue hands what is there back to the caller.
-    const std::uint32_t slots[4] = {frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu)};
-    for (unsigned i = 0; i < 4u; ++i) rt.memory().store32(slots[i], ctx.gpr[16u + i]);
-    rt.memory().store32(frame.at(0x20u), ctx.gpr[31]);
-    const u16 saved = rt.memory().load16(self + 0x150u);
-    put_half(rt, self + 0x150u, half);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = fifth;
-    ctx.gpr[18] = fourth;
-    ctx.gpr[19] = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(saved)));
-    call(rt, ctx, 0x089494D4u, {self, second, frame.at(0u), 0u});
-    call(rt, ctx, 0x08949730u, {byte_at(rt, self + 0x155u), frame.at(0u), fourth, fifth});
-    put_half(rt, self + 0x150u, saved);
-    for (unsigned i = 0; i < 4u; ++i) ctx.gpr[16u + i] = rt.memory().load32(slots[i]);
-}
-
 // 0x08A12980 (a0 = a record of three words): (word(+8):word(+4)) * 1000000 is added to the 64-bit value
 // 0x08B6F518(low, high, word(+0x10), 0) answers. v0 = the low word, v1 = the high one.
 void func_08A12980(Runtime &rt, AllegrexContext &ctx) {
@@ -303,24 +275,6 @@ void func_08A12980(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B1CD20 (a0 = a buffer descriptor, a1 = a format, a2..t3 = six arguments): a six-word record of the arguments is built
 // at sp + 0x28 and its address is also the fifth argument on the stack; 0x08B375C8(buffer + word(+8), word(+4) - word(+8),
 // a1, &record) formats into the buffer ((+0) is its base, (+4) its end, (+8) the write offset), then 0x08B1CB80(this).
-
-// 0x0884C5F4 (a0 = this, a2, a3, t0, t1): 0x08A76ACC(this), vtable 0x08CBD348, +0x18 = a2, +0x1C = a3, half +0x20 = t0,
-// half +0x22 = t1. v0 = 0x08CBD348.
-void func_0884C5F4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CBD348u);
-    put_half(rt, self + 0x22u, fifth);
-    put(rt, self + 0x18u, second);
-    put(rt, self + 0x1Cu, third);
-    put_half(rt, self + 0x20u, fourth);
-    ctx.gpr[2] = 0x08CBD348u;
-}
 
 // 0x08857F54 (a0 = this, a1, a2 = a byte): a 0x1C-byte record is allocated by 0x08A5BC20(0x1C, 4), built by
 // 0x08857E1C(record, a1, byte), stored on the stack and handed to 0x08A76AB4(this, sp).
@@ -422,9 +376,7 @@ NEW1618(0x08A9E700u, func_08A9E700, Word);
 NEW1618(0x08AD0FD8u, func_08AD0FD8, Void);
 NEW1618(0x08B28E38u, func_08B28E38, Word);
 NEW1618(0x088D464Cu, func_088D464C, Word);
-NEW1618(0x089498F4u, func_089498F4, Word);
 NEW1618(0x08A12980u, func_08A12980, DoubleWord);
-NEW1618(0x0884C5F4u, func_0884C5F4, Word);
 NEW1618(0x08857F54u, func_08857F54, Word);
 NEW1618(0x088A28C4u, func_088A28C4, Word);
 NEW1618(0x089B41E8u, func_089B41E8, Word);

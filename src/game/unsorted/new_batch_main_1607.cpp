@@ -193,17 +193,6 @@ void func_088A63D4(Runtime &rt, AllegrexContext &ctx) {
 // 0x088A63F4: a1 stored as the byte at +0x198; v0 = table.
 void func_088A63F4(Runtime &rt, AllegrexContext &ctx) { store_record_byte(rt, ctx, 0x198u); }
 
-// 0x08A5BD34: stores a2..t3 at sp+8..sp+0x1C (the caller's home area); no result.
-void func_08A5BD34(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x8u), ctx.gpr[6]);
-    put(rt, frame.at(0xCu), ctx.gpr[7]);
-    put(rt, frame.at(0x10u), ctx.gpr[8]);
-    put(rt, frame.at(0x14u), ctx.gpr[9]);
-    put(rt, frame.at(0x18u), ctx.gpr[10]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[11]);
-}
-
 // 0x08AA60AC: 0x08AA5DE4(a0); v0 = a0.
 void func_08AA60AC(Runtime &rt, AllegrexContext &ctx) { call_and_return_self(rt, ctx, 0x08AA5DE4u); }
 // 0x08AA60D4: 0x08AA5E24(a0); v0 = a0.
@@ -256,7 +245,6 @@ NEWM(0x088A6324u, func_088A6324, Word);
 NEWM(0x088A6344u, func_088A6344, Word);
 NEWM(0x088A63D4u, func_088A63D4, Word);
 NEWM(0x088A63F4u, func_088A63F4, Word);
-NEWM(0x08A5BD34u, func_08A5BD34, Word);
 NEWM(0x08AA60ACu, func_08AA60AC, Word);
 NEWM(0x08AA60FCu, func_08AA60FC, Word);
 NEWM(0x08AC735Cu, func_08AC735C, Word);

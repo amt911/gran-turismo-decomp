@@ -99,34 +99,6 @@ private:
     float saved_;
 };
 
-// The ll / sc counters (one thread: a plain load and store). A decrement leaves the old value in a0, v0 = 1 (the sc's success
-// flag) and v1 = the address.
-u32 atomic_decrement(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    return old;
-}
-
-u32 atomic_increment(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
-    return 1u;
-}
-
-// The reference-counted release the original repeats: the strong counter at +4 down; when it was 1 the vtable word at +8 runs
-// with the object, then the weak counter at +8 down; when that was 1 the vtable word at +0xC runs. A null object does nothing.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    if (atomic_decrement(rt, ctx, object + 4u) != 1u) return;
-    (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-    if (atomic_decrement(rt, ctx, object + 8u) != 1u) return;
-    (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-}
-
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x08940BF8 (a0 = self): the initialiser of the agent's race state. Four per-lane records, each fetched with 0x08955300(self, lane),
 // get their counters cleared (0x28 / 0x2C / 0x30 / 0x34 / 0x38 = 1.0 / 0x53 / 0x70 / 0x74 / 0x78 / 0x7C / 0x88 / 0x8C, and later their
@@ -365,6 +337,7 @@ void func_08940BF8(Runtime &rt, AllegrexContext &ctx) {
 // self+0x10), and 0x08B4A774(self+0x1E4, self+0x10, sp) with a {0, 0, 0, 1.0} record; v0 is that last call's.
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
+// ----------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x08935640 (a0 = self, a1, a2, a3): builds the record a later lookup is keyed by. Two calls of 0x08936584 fill stack records -
 // the first at sp with the incoming a2 / a3, the second at sp+0x18 with the pair at sp+8 / sp+0xC - after 0x089363FC() (a global
 // holder) and 0x089368DC(holder, a1, pair) answer; a zero answer, or a pair of -1, returns 0. 0x089322CC(self) runs, the second
@@ -437,7 +410,6 @@ void func_08935640(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[3];
 }
 
-// ----------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x0894A600 (a0 = self): the agent's speed / progress state machine. The float at word(self+8)+0x590 is the accumulator kept
 // across frames and the byte at word(self+8)+0x5F9 selects the branch: 0 the plain accumulation through 0x0895549C(self),
 // 1 one step of 0x0894A0DC (its answer compared against 0x0895BBC4(word(self+0xC)+0x270) and scaled by word(self+8)+0x5F0),

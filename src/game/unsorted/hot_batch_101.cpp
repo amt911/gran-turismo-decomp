@@ -75,23 +75,6 @@ inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     }
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
-// A virtual call the way the compiler issues it: v1 = the vtable (object[0]), v0 = the slot's function, then jalr v0. A callee that returns without setting v0 hands the function's address on to the caller's code, so both registers are set like the original sets them.
-inline GuestResult call_virtual_full(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                     std::initializer_list<std::uint32_t> arguments) {
-    const std::uint32_t table = word(rt, object);
-    const std::uint32_t function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, function, arguments, {});
-}
-inline std::uint32_t call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                  std::initializer_list<std::uint32_t> arguments) {
-    return call_virtual_full(rt, ctx, object, offset, arguments).v0;
-}
 // MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
 inline std::uint32_t insert_bits(std::uint32_t target, std::uint32_t value, unsigned pos, unsigned size) {
     const std::uint32_t mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
@@ -102,19 +85,6 @@ inline std::uint32_t insert_bits(std::uint32_t target, std::uint32_t value, unsi
 
 // func_088693C4(object = a0, value = a1): the low byte of a1 goes to object[0x1C4]. v0 untouched.
 void func_088693C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put8(rt, ctx.gpr[4] + 0x1C4u, ctx.gpr[5]); }
-
-// func_08870448(object = a0, f12, f13, f14): object[0xC] points at a block; the three floats go to its +0x30 / +0x34 / +0x38 (the pointer is re-read before each store). v0 = the third read of object[0xC], v1 = the second.
-void func_08870448(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    std::uint32_t block = word(rt, object + 0xCu);
-    put_float(rt, block + 0x30u, ctx.fpr[12]);
-    block = word(rt, object + 0xCu);
-    ctx.gpr[3] = block;
-    put_float(rt, block + 0x34u, ctx.fpr[13]);
-    block = word(rt, object + 0xCu);
-    ctx.gpr[2] = block;
-    put_float(rt, block + 0x38u, ctx.fpr[14]);
-}
 
 // func_0887BD88(value = a0): the halfword at 0x08CE2F36 becomes a0 & 0xFFFF; v0 = 0x08CE0000 (the lui of the address pair).
 void func_0887BD88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -129,14 +99,6 @@ void func_088E43C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, 0x08CE9C54u, ctx.gpr[4]);
 }
 
-// func_0891FEF0(object = a0): func_08926C2C(object), then object[0x248] = -1; v0 = -1.
-void func_0891FEF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    (void)call_set(rt, ctx, 0x08926C2Cu, {object});
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    put(rt, object + 0x248u, 0xFFFFFFFFu);
-}
-
 // func_08965DDC(object = a0, value = a1): the low four bits of object[0xE0] become the low four bits of ((a1 & 0xFF) | (object[0xE0] & 0xE)); v0 = the new word, v1 = old & 0xE, a1 = the or'ed value.
 void func_08965DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t object = ctx.gpr[4];
@@ -148,13 +110,6 @@ void func_08965DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = merged;
     ctx.gpr[2] = result;
     put(rt, object + 0xE0u, result);
-}
-
-// func_0885E788(object = a0): object[0] points at a block whose byte +0x9C becomes 0. v0 = object[0].
-void func_0885E788(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t block = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = block;
-    put8(rt, block + 0x9Cu, 0u);
 }
 
 // func_0885E778(object = a0): the same with 1: block[0x9C] = 1. v0 = 1, v1 = object[0].
@@ -171,37 +126,6 @@ void func_08B54F24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object, ctx.gpr[5]);
     put(rt, object + 4u, ctx.gpr[6]);  // the delay slot of the j
     tail_call(ctx, 0x08B54E98u, {object, 0x200u, ctx.gpr[6]});
-}
-
-// func_08BD2D24(object = a0, delta = a1): when object[0] (the pointer v0) is zero returns (a0 = v0 + a1, v1 = the same, v0 = object[0]); otherwise object[0] = v0 + a1 and the tail jump func_08908F54(v0 + a1, a1, object).
-void func_08BD2D24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t pointer = word(rt, object);
-    const std::uint32_t moved = pointer + ctx.gpr[5];
-    ctx.gpr[2] = pointer;
-    ctx.gpr[3] = moved;
-    ctx.gpr[6] = object;
-    ctx.gpr[4] = moved;  // the delay slot of the beqz: both paths
-    if (pointer == 0u) return;
-    put(rt, object, moved);  // the delay slot of the j
-    tail_call(ctx, 0x08908F54u, {moved, ctx.gpr[5], object});
-}
-
-// func_08AC3308(object = a0): func_08AC31B4(object[0]); v0 is its answer.
-void func_08AC3308(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)call_set(rt, ctx, 0x08AC31B4u, {word(rt, ctx.gpr[4])});
-}
-
-// func_08AD08A4(): func_08B2F060(); then the object in the word 0x08CFFAAC (v0 = 0x08D00000, a0 = the object, v1 = its vtable) is handed to the virtual function in slot 0x20 of its vtable (t9) as a tail jump.
-void func_08AD08A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)call_set(rt, ctx, 0x08B2F060u, {});
-    const std::uint32_t object = word(rt, 0x08CFFAAC);
-    const std::uint32_t table = word(rt, object);
-    const std::uint32_t function = word(rt, table + 0x20u);
-    ctx.gpr[2] = lui_of(0x08CFFAACu);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {object});
 }
 
 // func_0885E91C(object = a0): v0 = (func_088D7FF8(object[0][0x5AC]) != 0).
@@ -273,55 +197,6 @@ void func_088D4824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = dest_ref;
 }
 
-// func_0892C034(object = a0): the four owned blocks at object[4], [8], [0xC], [0x10] are released one after the other (func_08B61FC0(block) when the pointer is not zero, then the pointer is cleared), and object[0] (a byte) is cleared. v0 is the last read pointer, or the last release's answer.
-void func_0892C034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    for (std::uint32_t offset = 4u; offset <= 0x10u; offset += 4u) {
-        const std::uint32_t block = word(rt, object + offset);
-        ctx.gpr[2] = block;
-        ctx.gpr[4] = block;  // the delay slot of the beqz: both paths
-        if (block != 0u) {
-            (void)call_set(rt, ctx, 0x08B61FC0u, {block});
-            put(rt, object + offset, 0u);
-        }
-    }
-    put8(rt, object, 0u);
-}
-
-// func_0892BF7C(object = a0, count = a1 (signed byte)): object[0] = count; four blocks from func_08B6461C are stored at object[4] (count * 576 bytes asked), object[8] (the byte re-read, times 576), object[0xC] and object[0x10] (the byte itself asked); when the byte is above zero the 'count' bytes of the last two blocks are set to 0xFF. v0 = 0 after the loop, the last block (v0) when the byte is zero or negative.
-// Branches the routes do not take (checked against the asm by hand): a count byte <= 0 (the early return, v0 = the last block); only the loop that fills the last two blocks with 0xFF ran.
-void func_0892BF7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t count = sext8(ctx.gpr[5]);
-    ctx.gpr[5] = count;
-    std::uint32_t triple = count + (count << 1);
-    put8(rt, object, count);  // the delay slot of the first jal
-    std::uint32_t answer = call_set(rt, ctx, 0x08B6461Cu, {(triple << 8) - (triple << 6)});
-    std::uint32_t current = sext8(byte_u(rt, object));
-    put(rt, object + 4u, answer);
-    triple = current + (current << 1);
-    answer = call_set(rt, ctx, 0x08B6461Cu, {(triple << 8) - (triple << 6)});
-    current = sext8(byte_u(rt, object));
-    put(rt, object + 8u, answer);  // the delay slot of the next jal
-    answer = call_set(rt, ctx, 0x08B6461Cu, {current});
-    current = sext8(byte_u(rt, object));
-    put(rt, object + 0xCu, answer);
-    answer = call_set(rt, ctx, 0x08B6461Cu, {current});
-    ctx.gpr[3] = sext8(byte_u(rt, object));
-    put(rt, object + 0x10u, answer);
-    if (signed_of(ctx.gpr[3]) <= 0) return;
-    std::uint32_t index = 0u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    do {
-        put8(rt, word(rt, object + 0xCu) + index, 0xFFu);
-        put8(rt, word(rt, object + 0x10u) + index, 0xFFu);
-        ++index;
-    } while (signed_of(index) < signed_of(sext8(byte_u(rt, object))));
-    ctx.gpr[4] = index;
-    ctx.gpr[2] = 0u;
-}
-
 // func_0888AB4C(object = a0, value = a1): twenty 0xA8-byte entries: byte [0x11 + 0xA8 * i] = 0 and word [0xD20 + 4 * i] = i; object[0xD70] = 0; then for i in 0..3 func_0888A9B8(object, i, 0x08C89A84, a3, 0, 0, 1) followed by the halfwords [0x1C2A + 2i] = 0, [0x1558 + 2i] = 0xFFFF and [0x1C20 + 2i] = 0; finally byte [0x1C35] = value & 0xFF, halfwords [0x1C28] and [0x1C32] = 0, byte [0x1C34] = 0.
 // v0 is the last func_0888A9B8's answer.
 void func_0888AB4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -384,32 +259,6 @@ void func_08930458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (found != 0u) result = call_set(rt, ctx, 0x0893273Cu, {frame.at(0u)});
     (void)call_set(rt, ctx, 0x08932448u, {frame.at(0u)});
     ctx.gpr[2] = result;
-}
-
-// func_08935B88(a0 = target, a1 = key): the pair (v0, v1) of func_089364AC(func_089363FC(), key, 0) is looked at; when it is not (-1, -1) func_08935B10(target, key, v0, v1) answers. Otherwise the same lookup with 0x26 as the third argument; when that pair is not (-1, -1) func_08935B10(target, key, v0, v1) answers, else v0 = 0. v0 is the answer.
-// Branches the routes do not take (checked against the asm by hand): the first lookup answering (-1, -1): the whole second half (the lookup with 0x26, its call and the v0 = 0 return) never ran.
-void func_08935B88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t target = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    std::uint32_t owner = call_set(rt, ctx, 0x089363FCu, {});
-    ctx.gpr[5] = key;
-    std::uint32_t low = call_set(rt, ctx, 0x089364ACu, {owner, key, 0u});
-    std::uint32_t high = ctx.gpr[3];
-    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        owner = call_set(rt, ctx, 0x089363FCu, {});
-        ctx.gpr[5] = key;
-        low = call_set(rt, ctx, 0x089364ACu, {owner, key, 0x26u});
-        high = ctx.gpr[3];
-        if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-            ctx.gpr[4] = 0u;
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    ctx.gpr[4] = target;
-    (void)call_set(rt, ctx, 0x08935B10u, {target, key, low, high});
-    ctx.gpr[4] = ctx.gpr[2];
 }
 
 // func_08930290(a0, a1): (s0, s1) = (v0, v1) of func_08930244(); the tail jump func_0893665C(func_089363FC(), a1, s0, s1).
@@ -783,26 +632,12 @@ void func_08BBC08C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
 }
 
-// func_08AD0974(): the tail jump func_08B2E98C() with the registers untouched.
-void func_08AD0974(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B2E98Cu, {}); }
-
 // func_0892C8B8(a0): the tail jump func_08B20968(0x08CF2958, a0) (a1 = a0 in the first instruction).
 void func_0892C8B8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t argument = ctx.gpr[4];
     ctx.gpr[5] = argument;
     ctx.gpr[4] = 0x08CF2958u;
     tail_call(ctx, 0x08B20968u, {0x08CF2958u, argument});
-}
-
-// func_08860058(object = a0): a0 = object[0]; the tail jump through slot 0x1C of its vtable (t9 = [[a0]+0x1C], v0 = the vtable).
-void func_08860058(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = word(rt, ctx.gpr[4]);
-    const std::uint32_t table = word(rt, target);
-    const std::uint32_t function = word(rt, table + 0x1Cu);
-    ctx.gpr[4] = target;
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {target});
 }
 
 // func_0885E794(object = a0) / func_0885E7B8(object = a0): v1 = object[0], v0 = v1[0x3F98] (a0 = v0), a1 = the flag (1 / 0, set first): when v0 is zero the function returns (v0 = 0), otherwise the tail jump func_08AB8858(v0, flag).
@@ -837,51 +672,6 @@ void func_0885E9F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088DAD54u, {word(rt, block + 0x5ACu)});
 }
 
-// func_08ABCC1C(object = a0): a1 = a0; with a0 and then object[0] not zero the tail jump through slot 0x28 of [object[0]]'s vtable with a0 = object[0], a1 = object (t9 = the slot, v0 = the vtable); a null object or a null object[0] returns (v0 untouched for a null a0, 0 for a null object[0]).
-void func_08ABCC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    ctx.gpr[5] = object;
-    if (object == 0u) return;
-    const std::uint32_t inner = word(rt, object);
-    ctx.gpr[2] = inner;
-    ctx.gpr[4] = inner;
-    if (inner == 0u) return;
-    const std::uint32_t table = word(rt, inner);
-    const std::uint32_t function = word(rt, table + 0x28u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {inner, object});
-}
-
-// func_08ABC9D0(object = a0, a1, a2, a3): v1 = a1, t1 = a2, t0 = a3 & 0xFF; a null object returns 0. Otherwise inner = object[0] (a0 = inner, a1 = object, a2 = v1, a3 = t1); a null inner returns 0, else the tail jump through slot 0x30 of inner's vtable (t9, v0 = the vtable).
-void func_08ABC9D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t second = ctx.gpr[5];
-    const std::uint32_t third = ctx.gpr[6];
-    const std::uint32_t flag = ctx.gpr[7] & 0xFFu;
-    ctx.gpr[3] = second;
-    ctx.gpr[9] = third;
-    ctx.gpr[8] = flag;
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t inner = word(rt, object);
-    ctx.gpr[5] = object;
-    ctx.gpr[6] = second;
-    ctx.gpr[4] = inner;
-    ctx.gpr[7] = third;  // the delay slot of the beqz: both paths
-    if (inner == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t table = word(rt, inner);
-    const std::uint32_t function = word(rt, table + 0x30u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {inner, object, second, third, flag});
-}
-
 // func_08B6E268(a0, a1): the pair (a0, a1 with bit 31 cleared): v0 = a0, v1 = a3 = a1 & 0x7FFFFFFF.
 void func_08B6E268(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[7] = ctx.gpr[5] & 0x7FFFFFFFu;
@@ -898,33 +688,6 @@ void func_08B6E4FC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = (0x7FF00000u - combined) >> 31;
     ctx.gpr[4] = combined;
     ctx.gpr[5] = high;
-}
-
-// func_08B93AE8(tree = a0, key_ref = a1): the lower-bound walk of a tree whose header (a0 + 4) holds the root at +4 (a0[8]) and whose nodes hold the key at +0x10 and the children at +0xC / +8: the node is the candidate (a0) whenever its key is not below *a1 (go left), else go right.
-// v0 = the last candidate (the header a0 + 4 when none).
-// Branches the routes do not take (checked against the asm by hand): the whole walk: the root pointer was zero in every compared case (6), so only the empty-tree return ran; unregistered for that reason.
-void func_08B93AE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t node = word(rt, ctx.gpr[4] + 8u);
-    std::uint32_t candidate = ctx.gpr[4] + 4u;
-    ctx.gpr[4] = candidate;
-    if (node != 0u) {
-        const std::uint32_t key = word(rt, ctx.gpr[5]);
-        ctx.gpr[5] = key;
-        for (;;) {
-            std::uint32_t next;
-            if (signed_of(word(rt, node + 0x10u)) < signed_of(key)) {
-                next = word(rt, node + 0xCu);
-            } else {
-                next = word(rt, node + 8u);
-                candidate = node;
-            }
-            ctx.gpr[4] = candidate;
-            ctx.gpr[2] = next;
-            node = next;
-            if (next == 0u) break;
-        }
-    }
-    ctx.gpr[2] = candidate;
 }
 
 // func_08B79998(s = a0, c = a1 & 0xFF, n = a2): the pointer to the first byte equal to c among the n bytes at s, or 0 (the original scans a word at a time when s is aligned and n >= 4; a word holding the byte is then scanned bytewise, so the result is the first match either way).
@@ -1179,12 +942,10 @@ HOT101(0x0885E91Cu, func_0885E91C, Word);
 HOT101(0x08A8798Cu, func_08A8798C, Word);
 HOT101(0x088D4824u, func_088D4824, Word);
 // HOT101(0x0892C034u, func_0892C034, Word);  // HOT101: writes memory but no compared case changed it (8 cases: every block pointer was already zero)
-HOT101(0x0892BF7Cu, func_0892BF7C, Word);
 HOT101(0x0888AB4Cu, func_0888AB4C, Word);
 HOT101(0x0896A4E0u, func_0896A4E0, Word);
 HOT101(0x089311ECu, func_089311EC, Word);
 HOT101(0x08930458u, func_08930458, Word);
-HOT101(0x08935B88u, func_08935B88, Word);
 HOT101(0x08930290u, func_08930290, Word);
 HOT101(0x08897470u, func_08897470, Word);
 HOT101(0x088D176Cu, func_088D176C, Word);
@@ -1205,7 +966,6 @@ HOT101(0x0881AF28u, func_0881AF28, Word);
 HOT101(0x08BBC08Cu, func_08BBC08C, DoubleWord);
 // HOT101(0x08AD0974u, func_08AD0974, Word);  // HOT101: compared 0 in every run: every case is not comparable (the tail callee reaches sce* imports that block or switch threads)
 HOT101(0x0892C8B8u, func_0892C8B8, Word);
-HOT101(0x08860058u, func_08860058, Word);
 HOT101(0x0885E794u, func_0885E794, Word);
 HOT101(0x0885E7B8u, func_0885E7B8, Word);
 HOT101(0x0885E9ECu, func_0885E9EC, Word);

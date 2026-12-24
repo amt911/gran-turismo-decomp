@@ -83,30 +83,7 @@ void func_08B322CC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = started;
 }
 
-void func_08B8A43C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    const u32 range = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    const u32 size = ctx.gpr[8];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = source;
-    ctx.gpr[16] = size;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = offset;
-    call(rt, ctx, 0x08B8634Cu, {self, offset, range, size, size});
-    if (size != 0u) {
-        const u32 destination = word(rt, self) + offset;
-        if (size == 1u) {
-            rt.memory().store8(destination, rt.memory().load8(source));
-            ctx.gpr[3] = destination;
-        } else {
-            call(rt, ctx, 0x08B79A88u, {destination, source, size});
-        }
-    }
-    ctx.gpr[2] = self;
-}
+
 
 void func_08B246F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -129,35 +106,6 @@ void func_08B246F4(Runtime &rt, AllegrexContext &ctx) {
     if (remaining != 0u) tail_call(ctx, 0x08B28C74u, {self + 0x70u});
 }
 
-
-void func_08B0F164(Runtime &rt, AllegrexContext &ctx) {
-    const u32 name = ctx.gpr[4];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x120u);
-    ctx.gpr[16] = name;
-    ctx.gpr[19] = second;
-    ctx.gpr[18] = first;
-    call(rt, ctx, 0x08B0E0CCu, {frame.at(0u)});
-    const u32 object = call(rt, ctx, 0x08B0EA48u, {frame.at(0u), name});
-    u32 answer = 0x15u;
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = answer;
-    if (object != 0u) {
-        put(rt, object + 0x7Cu, 5u);
-        put(rt, object + 0xB8u, first);
-        put(rt, object + 0xBCu, second);
-        call(rt, ctx, 0x08B0DE3Cu, {object});
-        answer = word(rt, object + 0xA8u);
-        ctx.gpr[17] = answer;
-        call(rt, ctx, 0x08B0EA58u, {object});
-    }
-    call(rt, ctx, 0x08B0DDF0u, {frame.at(0u)});
-    ctx.gpr[2] = answer;
-}
-
-
 } // namespace
 } // namespace new_batch_main_3566_p3
 } // namespace gt::game
@@ -165,6 +113,4 @@ void func_08B0F164(Runtime &rt, AllegrexContext &ctx) {
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3566_p3::name, gt::ReturnKind::Word)
 NEWM(0x089A4070u, func_089A4070);
 NEWM(0x08B322CCu, func_08B322CC);
-NEWM(0x08B8A43Cu, func_08B8A43C);
 NEWM(0x08B246F4u, func_08B246F4);
-NEWM(0x08B0F164u, func_08B0F164);

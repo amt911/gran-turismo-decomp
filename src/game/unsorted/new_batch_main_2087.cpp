@@ -77,52 +77,6 @@ void func_088F574C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08ACEBC4: constructs the object in a0 by initialising its three sub-blocks and every contained helper.
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 0x08AB8FD8 (a0 = row-pointer array, a1 = rows, a2 = columns, a3 = stride in words, t0/t1/t2 = float outs): per row
-// folds the min, max and sum of the floats at the row's stride, then writes |max|/|min|, maxsum/columns and
-// sum/(rows*columns) through the square-root helper 0x08B49D7C.
-void func_08AB8FD8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    (void)frame;
-    const u32 rows = ctx.gpr[5];
-    const u32 columns = ctx.gpr[6];
-    const u32 stride = ctx.gpr[7] << 2;
-    const u32 array = ctx.gpr[4];
-    float f20 = 0.0f;
-    float f3 = 0.0f;
-    float f4 = 0.0f;
-    float f5 = 0.0f;
-    if (static_cast<s32>(rows) > 0) {
-        for (u32 row = 0u; row < rows; ++row) {
-            const u32 base = word(rt, array + row * 4u);
-            float f2 = 0.0f;
-            if (static_cast<s32>(columns) > 0) {
-                for (u32 column = 0u; column < columns; ++column) {
-                    const float f1 = float_at(rt, base + column * stride);
-                    f2 = f2 + psp_mul(f1, f1);
-                    if (!(f3 < f1)) f3 = f1;
-                    if (f4 < f1) f4 = f1;
-                }
-            }
-            f20 = f20 + f2;
-            if (f5 < f2) f5 = f2;
-            // the column pointer the walk ends on stays in v0
-            ctx.gpr[2] = base + (static_cast<s32>(columns) > 0 ? columns * stride : 0u);
-        }
-    }
-    const float absmax = std::fabs(f4);
-    const float absmin = std::fabs(f3);
-    const float spread = (absmax < absmin) ? absmin : absmax;
-    put_float(rt, ctx.gpr[8], spread);
-    const float r1 = call_g(rt, ctx, 0x08B49D7Cu, {}, {f5 / static_cast<float>(static_cast<s32>(columns))}).f0;
-    put_float(rt, ctx.gpr[9], r1);
-    if (ctx.gpr[10] != 0u) {
-        const s32 total = static_cast<s32>(rows) * static_cast<s32>(columns);
-        ctx.gpr[2] = static_cast<u32>(total);
-        const float r2 = call_g(rt, ctx, 0x08B49D7Cu, {}, {f20 / static_cast<float>(total)}).f0;
-        put_float(rt, ctx.gpr[10], r2);
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B49014 (a0 = object, f12/f13 = floats): 0x08B48FA0(object, f13) answers a float; the object's mode at +0x10
 // (1/2 -> one scale, 3/4 -> another, else a third) then picks a small integer through clamped float ranges.
@@ -416,7 +370,6 @@ void func_08A643B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN2087(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2087::name, gt::ReturnKind::kind)
 NEWMAIN2087(0x088F574Cu, func_088F574C, Word);
-NEWMAIN2087(0x08AB8FD8u, func_08AB8FD8, Word);
 NEWMAIN2087(0x08B49014u, func_08B49014, Word);
 NEWMAIN2087(0x08939484u, func_08939484, Word);
 NEWMAIN2087(0x08B19948u, func_08B19948, Word);

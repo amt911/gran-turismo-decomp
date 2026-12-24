@@ -41,16 +41,6 @@ u32 call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-// `lw v0, slot(v1); jalr v0`: the callee starts with v0 = its own address.
-u32 call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
 
 // Callee-saved registers a body keeps values in (bit n = s_n), put back on scope exit.
 struct SavedRegisters {
@@ -229,45 +219,6 @@ void func_08B1CF70(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x34u, 0u);
 }
 
-// 0x08845A78 (a0 = this): vtable 0x08CBD678, then the block at word(this + 0x18) is destroyed through the first slot of
-// its vtable (call with the block and word(this + 0x14)) and both words are cleared, then 0x08A780B0(this) finishes (tail
-// call). With no block, v0 stays the vtable word.
-void func_08845A78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result = 0x08CBD678u;
-    {
-        SavedRegisters saved(ctx, kS0S1);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 slot = self + 0x14u;
-        ctx.gpr[17] = slot;
-        put(rt, self, 0x08CBD678u);
-        const u32 owned = word(rt, slot + 4u);
-        ctx.gpr[3] = owned;
-        if (owned != 0u) {
-            const u32 destroy = word(rt, word(rt, owned));
-            result = call_target(rt, ctx, destroy, {owned, word(rt, slot)});
-            put(rt, slot + 4u, 0u);
-            put(rt, slot, 0u);
-        }
-    }
-    ctx.gpr[2] = result;
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
-// The object a slot holds (at +offset+4, companion value at +offset) is released through the first virtual of its
-// vtable, called with the object and the companion word; both words are then cleared.
-void release_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset) {
-    const u32 object = word(rt, self + offset + 4u);
-    ctx.gpr[3] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[3] = vtable;
-    call_target(rt, ctx, word(rt, vtable), {object, word(rt, self + offset)});
-    put(rt, self + offset + 4u, 0u);
-    put(rt, self + offset, 0u);
-}
-
 // 0x08A1C49C (a0 = this): vtable 0x08CD0B38, the member at +0x14 released (object at +0x18), then 0x08A780B0(this).
 
 // 0x08AB9F60 (a0 = this, a1 = a value): vtable 0x08CD5FB8, the list node at +4 linked in front of the global list head
@@ -311,31 +262,6 @@ void func_08B3A584(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08A23E9C (a0 = this): vtable 0x08CD06F8, 0x08A23A2C(this), the member at +0x14 released (object at +0x18), then
 // 0x08A780B0(this). v0 is the first call's result when there is no member to release.
-
-// 0x0887EA1C (a0 = this): vtable 0x08CC10C8, the member built with 0x0886AA0C(this, 2), the object held at +0x70
-// released, then 0x0886A858(this) finishes (tail call).
-void func_0887EA1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result;
-    {
-        SavedRegisters saved(ctx, kS0S1);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 slot = self + 0x70u;
-        ctx.gpr[17] = slot;
-        put(rt, self, 0x08CC10C8u);
-        result = call(rt, ctx, 0x0886AA0Cu, {self, 2u});
-        const u32 owned = word(rt, slot + 4u);
-        ctx.gpr[3] = owned;
-        if (owned != 0u) {
-            result = call_target(rt, ctx, word(rt, word(rt, owned)), {owned, word(rt, slot)});
-            put(rt, slot + 4u, 0u);
-            put(rt, slot, 0u);
-        }
-    }
-    ctx.gpr[2] = result;
-    tail_call(ctx, 0x0886A858u, {self});
-}
 
 // 0x08C73A28 (a0 = holder of the buffer, a1 = a character, a2 = an offset): looks the byte up in the rest of the buffer
 // (0x08B79998) and answers its index relative to the buffer, or -1 when the offset is past the length stored at
@@ -431,32 +357,6 @@ void func_089BB87C(Runtime &rt, AllegrexContext &ctx) {
 // 0x088F200C (a0 = this): vtable 0x08CC3B48, 0x088F1C98(this), the member at +8 released (object at +0xC), then the
 // base vtable 0x08CBF518 goes to *this; v0 = 0x08CBF518.
 
-// 0x0886F1F4 (a0 = this): vtable 0x08CBF7D8, the member built twice (0x0886AA0C(this, 5), then (this, 2)), the object
-// held at +0x70 released, then 0x0886A858(this) finishes (tail call).
-void func_0886F1F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result;
-    {
-        SavedRegisters saved(ctx, kS0S1);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 slot = self + 0x70u;
-        ctx.gpr[17] = slot;
-        put(rt, self, 0x08CBF7D8u);
-        call(rt, ctx, 0x0886AA0Cu, {self, 5u});
-        result = call(rt, ctx, 0x0886AA0Cu, {self, 2u});
-        const u32 owned = word(rt, slot + 4u);
-        ctx.gpr[3] = owned;
-        if (owned != 0u) {
-            result = call_target(rt, ctx, word(rt, word(rt, owned)), {owned, word(rt, slot)});
-            put(rt, slot + 4u, 0u);
-            put(rt, slot, 0u);
-        }
-    }
-    ctx.gpr[2] = result;
-    tail_call(ctx, 0x0886A858u, {self});
-}
-
 // 0x089CC068 (a0 passed to 0x089CC040, which answers an object in the local at sp + 4): 0x08B1ABB0(object) answers the
 // result; then the block at object - 0xC is freed: nothing when it is the shared empty block 0x08D74FD0, otherwise only
 // when 0x08B60804(object - 4, -1) is <= 0 (0x08B8542C(block, sp)). v0 = that first result.
@@ -541,15 +441,12 @@ NEW2075(0x08ABA064u, func_08ABA064, Word);
 NEW2075(0x08B2C9B0u, func_08B2C9B0, Word);
 NEW2075(0x088C6454u, func_088C6454, Word);
 NEW2075(0x08B1CF70u, func_08B1CF70, Word);
-NEW2075(0x08845A78u, func_08845A78, Word);
 NEW2075(0x08AB9F60u, func_08AB9F60, Word);
 NEW2075(0x08B3A584u, func_08B3A584, Word);
-NEW2075(0x0887EA1Cu, func_0887EA1C, Word);
 NEW2075(0x08C73A28u, func_08C73A28, Word);
 NEW2075(0x08B2FEB4u, func_08B2FEB4, Word);
 NEW2075(0x08B118A4u, func_08B118A4, Word);
 NEW2075(0x089BB87Cu, func_089BB87C, Word);
-NEW2075(0x0886F1F4u, func_0886F1F4, Word);
 NEW2075(0x089CC068u, func_089CC068, Word);
 NEW2075(0x08A6B518u, func_08A6B518, Word);
 NEW2075(0x08B21BF8u, func_08B21BF8, Word);

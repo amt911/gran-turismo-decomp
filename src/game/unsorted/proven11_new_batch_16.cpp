@@ -46,36 +46,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments);
 }
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// `jalr` through the object's vtable: v1 = the table, v0 = the slot, then the call.
-inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-inline u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-inline u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
 
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back. f20-f31 are callee-saved too; the versions that touch them use SavedFpr.
@@ -175,26 +145,6 @@ private:
 // 0x0885E940 (a0 = this): ten steps on the object's word + 0x5AC, each `setter` taking the previous `getter`'s
 // answer, then 0x08866FA8(*this) finishes: 0x088D6E9C(word(*this + 0x5AC)), 0x088CBFD4, 0x088CBE6C(answer),
 // 0x088CA548, 0x088C9780(answer), 0x08916474, 0x08916194(answer), 0x088C7F64, 0x088C78B4(answer), 0x08B1C47C.
-
-// 0x0886DF90 (a0 = this, a1 = a value): 0x0886A9A0(this, 6) gates a preparatory 0x0886AAA4(this, *(this + 0x70) + 0x28);
-// then 0x08874BE0(*(this + 0x70) + 0x28, value) answers 1, or answers 0 after 0x0886AA0C(this, 6). v0 = that 1 or 0.
-void func_0886DF90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = value;
-    ctx.gpr[16] = self;
-    if (call_set(rt, ctx, 0x0886A9A0u, {self, 6u}) == 0u)
-        call_set(rt, ctx, 0x0886AAA4u, {self, word(rt, self + 0x70u) + 0x28u});
-    const u32 answer = call_set(rt, ctx, 0x08874BE0u, {word(rt, self + 0x70u) + 0x28u, value});
-    ctx.gpr[3] = 1u;  // the branch's delay slot
-    if (answer == 0u) {
-        call_set(rt, ctx, 0x0886AA0Cu, {self, 6u});
-        ctx.gpr[3] = 0u;
-    }
-    ctx.gpr[2] = ctx.gpr[3];
-}
 
 // 0x08882928 (a0 = object): stores vtable 0x08CC1460, 0x08882854(*(object + 0xC), *(object + 8)) prepares the member
 // at +0xC, the helper at +0x10 is released through its first virtual (0x08A5BA08-like arguments: its table and
@@ -437,7 +387,6 @@ void func_08AF1124(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p11::name, gt::ReturnKind::kind)
-NEW16(0x0886DF90u, func_0886DF90, Word);
 NEW16(0x08AF1124u, func_08AF1124, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot

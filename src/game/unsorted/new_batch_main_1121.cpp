@@ -145,22 +145,6 @@ void func_08AD8A30(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = call(rt, ctx, 0x08AD89ECu, {destination + used, source, size - used});
 }
 
-// 0x08ADFF20 (a0 = format, a1 = destination flag, a2-a3/t0-t3 = arguments): formats into a 0x430-byte frame
-// buffer with 0x08B373EC, then 0x08ADFEA0(buffer, destination). v0 = the last call's answer.
-void func_08ADFF20(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x430u);
-    const u32 format = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    put(rt, frame.at(0x418u), ctx.gpr[6]);
-    put(rt, frame.at(0x41Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x420u), ctx.gpr[8]);
-    put(rt, frame.at(0x424u), ctx.gpr[9]);
-    put(rt, frame.at(0x428u), ctx.gpr[10]);
-    put(rt, frame.at(0x42Cu), ctx.gpr[11]);
-    (void)call(rt, ctx, 0x08B373ECu, {frame.at(0u), format, frame.at(0x418u)});
-    ctx.gpr[2] = call(rt, ctx, 0x08ADFEA0u, {frame.at(0u), destination});
-}
-
 // 0x08B15BDC (a0 = object): 0x08B0CDC8 then five fields stored (vtable +0, +0x18, +0x34, +0x38 = 0x200, +0x1C = 0).
 // v0 ends as the last stored constant, v1 as 0x200.
 void func_08B15BDC(Runtime &rt, AllegrexContext &ctx) {
@@ -401,7 +385,6 @@ NEW1121(0x08A9E7CCu, func_08A9E7CC, Word);
 NEW1121(0x08AB0344u, func_08AB0344, Word);
 NEW1121(0x08AB1AC8u, func_08AB1AC8, Word);
 NEW1121(0x08AD8A30u, func_08AD8A30, Word);
-NEW1121(0x08ADFF20u, func_08ADFF20, Word);
 NEW1121(0x08B15BDCu, func_08B15BDC, Word);
 NEW1121(0x08B2BCD0u, func_08B2BCD0, Word);
 NEW1121(0x08B3E100u, func_08B3E100, Word);

@@ -99,24 +99,6 @@ void func_08AE1C2C(Runtime &rt, AllegrexContext &ctx) { lookup_index_then_call(r
 void func_08AE1C74(Runtime &rt, AllegrexContext &ctx) { lookup_index_then_call(rt, ctx, 0x08C9139Cu, 0x08ADAB0Cu); }
 
 // --- objects with a held pointer ---------------------------------------------------------------------------------------------------
-// 0x08884FA0 (a0 = object, a1 = a value): when the object at +0x40 exists, its word +0x4C is passed with the value's truth to
-// 0x08AFBDB0 and the value is stored at +0x70 of the object (the store sits in the call's delay slot, so it happens first).
-// v0 = the call's result, or the word at +0x40 (0) when there is none.
-void func_08884FA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = value;
-    const u32 held = word(rt, self + 0x40u);
-    ctx.gpr[2] = held;
-    if (held != 0u) {
-        const u32 argument = word(rt, held + 0x4Cu);
-        put(rt, self + 0x70u, value);
-        call(rt, ctx, 0x08AFBDB0u, {argument, value != 0u ? 1u : 0u});
-    }
-}
 // 0x08ABD144 (a0 = first node of a list: function pointer, argument, next): calls every node's function with its argument.
 void func_08ABD144(Runtime &rt, AllegrexContext &ctx) {
     u32 node = ctx.gpr[4];
@@ -280,7 +262,6 @@ void func_0889D910(Runtime &rt, AllegrexContext &ctx) {
 #define NEW7(address, name, kind) GT_DECOMP(address, gt::game::new_batch_7::name, gt::ReturnKind::kind)
 NEW7(0x08808908u, func_08808908, Word);
 NEW7(0x0881BF1Cu, func_0881BF1C, Word);
-NEW7(0x08884FA0u, func_08884FA0, Word);
 NEW7(0x0889D910u, func_0889D910, Word);
 NEW7(0x0889D940u, func_0889D940, Word);
 NEW7(0x08931BB8u, func_08931BB8, Word);

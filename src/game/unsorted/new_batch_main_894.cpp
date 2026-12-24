@@ -90,22 +90,6 @@ void func_08A55A70(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A55984u, {self, argument});
 }
 
-// 0x0880BD18 (a0 = object): base constructor 0x0896BDF8, then the primary vtable at +0 and a second one at +0x38, and
-// the words at +0xE8 / +0xEC cleared.
-void func_0880BD18(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_keep(rt, ctx, 0x0896BDF8u, {self});
-    put(rt, self, 0x08CBA148u);
-    put(rt, self + 0x38u, 0x08CBA380u);
-    put(rt, self + 0xECu, 0u);
-    put(rt, self + 0xE8u, 0u);
-    ctx.gpr[2] = 0x08CBA148u;
-    ctx.gpr[3] = 0x08CBA380u;
-}
-
 // 0x088704B0 (a0 = object, a1 = destination): reads the pointer at +0xC, copies its four floats at +0x30..+0x3C into the
 // frame, and calls 0x08B4B114(destination, source, x, y, z) -- that callee builds the matrix at a1 and never writes v0,
 // so v0 stays the source pointer.
@@ -262,22 +246,6 @@ void func_08A3EB50(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B215B8u, {self + 0x18u, 0u, 0u, 0u, 0u});
 }
 
-// 0x0887661C (a0 = object, a1 = a word): stores the word at +0 and clears +4 / +8, constructs the members at +0x10,
-// +0x3E0 and +0x814, then tail-calls 0x088763E8 with the member at +0x82C.
-void func_0887661C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    put(rt, self, ctx.gpr[5]);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    call_keep(rt, ctx, 0x08AD07B8u, {self + 0x10u});
-    call_keep(rt, ctx, 0x08AD04ACu, {self + 0x3E0u});
-    call_keep(rt, ctx, 0x0887BE64u, {self + 0x814u});
-    tail_call(ctx, 0x088763E8u, {self + 0x82Cu});
-}
-
 // 0x08898F30 (a0 = object): base 0x088F8884, vtable 0x08CC2020 at +0, the member at +0x20 constructed by 0x08897B8C,
 // then the derived vtable 0x08CC2190 and a zero byte at +0x50.
 void func_08898F30(Runtime &rt, AllegrexContext &ctx) {
@@ -389,25 +357,6 @@ void func_08A55058(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A7D4E4u, {self});
 }
 
-// 0x0886C74C (a0 = object): takes the pointer at +4, resets the list at +0x1F4 of it around the node at its +8 (into
-// 0x08B95120), then links the list at +0x1F8: head/tail at +0x0C / +0x10 of the 0x1F4 block, next/previous cleared.
-void func_0886C74C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 base = word(rt, ctx.gpr[4] + 4u);
-    const u32 block = base + 0x1F4u;
-    const u32 node = base + 0x1F8u;
-    ctx.gpr[16] = block;
-    ctx.gpr[17] = node;
-    const u32 argument = word(rt, block + 8u);
-    const u32 result = call_keep(rt, ctx, 0x08B95120u, {block, argument}).v0;
-    put(rt, block + 0x10u, node);
-    put(rt, block + 0x14u, 0u);
-    put(rt, block + 0x0Cu, node);
-    put(rt, block + 8u, 0u);
-    ctx.gpr[2] = result;
-}
-
 // 0x088F121C (a0 = object): 0x08B498AC(a0 = frame + 4, a1 = frame, f12 = the angle at +0x34), then
 // f0 = (+0x24) * frame[0] + (+0x28) * frame[1]; v0 stays the callee's.
 void func_088F121C(Runtime &rt, AllegrexContext &ctx) {
@@ -513,7 +462,6 @@ void func_089FE344(Runtime &rt, AllegrexContext &ctx) {
 #define NEW894(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_894::name, gt::ReturnKind::kind)
 NEW894(0x08A55338u, func_08A55338, Word);
 NEW894(0x08A55A70u, func_08A55A70, Word);
-NEW894(0x0880BD18u, func_0880BD18, Word);
 NEW894(0x088704B0u, func_088704B0, Word);
 NEW894(0x08921218u, func_08921218, Word);
 NEW894(0x08921290u, func_08921290, Word);
@@ -524,7 +472,6 @@ NEW894(0x089B92E8u, func_089B92E8, Word);
 NEW894(0x089F531Cu, func_089F531C, Word);
 NEW894(0x08A2150Cu, func_08A2150C, Word);
 NEW894(0x08A3EB50u, func_08A3EB50, Word);
-NEW894(0x0887661Cu, func_0887661C, Word);
 NEW894(0x08898F30u, func_08898F30, Word);
 NEW894(0x088EAA34u, func_088EAA34, Word);
 NEW894(0x0899501Cu, func_0899501C, Word);
@@ -532,7 +479,6 @@ NEW894(0x089CC760u, func_089CC760, Word);
 NEW894(0x089E4B34u, func_089E4B34, Word);
 NEW894(0x08A0E888u, func_08A0E888, Word);
 NEW894(0x08A55058u, func_08A55058, Word);
-NEW894(0x0886C74Cu, func_0886C74C, Word);
 NEW894(0x088F121Cu, func_088F121C, Word);
 NEW894(0x0890804Cu, func_0890804C, Word);
 NEW894(0x08932B28u, func_08932B28, Word);

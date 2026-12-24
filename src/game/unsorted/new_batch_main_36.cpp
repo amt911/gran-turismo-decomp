@@ -40,16 +40,6 @@ u32 call_at(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list
     return call_set(rt, ctx, target, arguments);
 }
 
-// The same with float arguments in $f12-$f15; v0 afterwards is the callee's, f0 its float result.
-u32 call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-              std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating one (32 + its number).
 struct SavedSlot {
     unsigned reg;
@@ -85,12 +75,6 @@ private:
     float fpr_[12];
 };
 
-std::uint32_t sext(std::uint32_t value, unsigned bits) {
-    const unsigned shift = 32u - bits;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
-}
-// The `lui` half of an address whose low half is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 // `ext rt, rs, position, size`: the `size` bits of rs from `position`.
 constexpr std::uint32_t ext(std::uint32_t value, unsigned position, unsigned size) {
     return (value >> position) & (size >= 32u ? 0xFFFFFFFFu : (1u << size) - 1u);
@@ -101,111 +85,6 @@ constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned 
     return (value & ~mask) | ((source << position) & mask);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// The four-character tags the original builds from a `lui` / `ori` pair, big-endian in the word ('LITD' -> 0x4C495444).
-constexpr std::uint32_t tag_of(char a, char b, char c, char d) {
-    return (static_cast<std::uint32_t>(a) << 24) | (static_cast<std::uint32_t>(b) << 16) |
-           (static_cast<std::uint32_t>(c) << 8) | static_cast<std::uint32_t>(d);
-}
-float float_bits(std::uint32_t bits) { return std::bit_cast<float>(bits); }
-
-// The counted objects of this batch (PSP libstdc++'s shared_ptr control block): two counts at +4 (strong) and +8 (weak), the object
-// below, and the vtable's +8 / +0xC slots (dispose, destroy). The original bumps a count with a `ll`/`sc` retry loop; the harness'
-// runs are single-threaded, so a plain read / write leaves the same word.
-void retain_counted(Runtime &rt, u32 object) {
-    if (object == 0u) return;
-    put(rt, object + 4u, word(rt, object + 4u) + 1u);
-}
-// A bare `ll` / `sc` bump of the word at `address`.
-void count_up(Runtime &rt, u32 address) { put(rt, address, word(rt, address) + 1u); }
-// Drops the strong count and returns the value it had: 1 means it is now zero and the object must be disposed of.
-u32 drop_strong_count(Runtime &rt, u32 object) {
-    const u32 before = word(rt, object + 4u);
-    put(rt, object + 4u, before - 1u);
-    return before;
-}
-u32 drop_weak_count(Runtime &rt, u32 object) {
-    const u32 before = word(rt, object + 8u);
-    put(rt, object + 8u, before - 1u);
-    return before;
-}
-// `if (--*strong == 0) { vtable[8](this); if (--*weak == 0) vtable[0xC](this); }`, the vtable reloaded for the second call as the asm does.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    if (drop_strong_count(rt, object) != 1u) return;
-    call_at(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-    if (drop_weak_count(rt, object) != 1u) return;
-    call_at(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-}
-
-// 0x0886E0E0 (a0 = the object, a1, a2 = a node): the object's +0x1C is decoded first (0x0886B1CC; a non-zero answer ends the
-// function), then 0x0886AFA8 gives a cursor four bytes into its result. The node's tag (0x08AC2690) picks the work:
-// 'LITD' / 'LITS' / 'LITV' / 'LITA' read the node's four children -- 0x08AC2730 selects one, 0x08AC28B8 gives child 0's value and
-// 0x08AC28E8 children 1-3's floats, which go into the frame quad at +0x40 (0x08AC26DC releases each element). With child 0 zero the
-// quad goes to 0x0887CAA0 / 0x0887CAC8 / 0x0887CA78 / 0x0887C90C; 'LITV' calls 0x0887CA78 or 0x0887C930 by child 0 instead. 'ANIM'
-// asks 0x0886A9A0(object, 5) for an entry, writes 2 into bits 5-7 of the word at frame +0x50 and runs 0x0886F854 / 0x0886F894 with it.
-// Any other tag ends the function with the constant the compare built in v0.
-void func_0886E0E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 node = ctx.gpr[6];
-    GuestFrame frame(ctx, 0xB0u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x9Cu}, {17u, 0x94u}, {16u, 0x90u}, {31u, 0xA4u}, {20u, 0xA0u}, {18u, 0x98u}});
-    const u32 quad = frame.at(0x40u);
-    ctx.gpr[19] = node;
-    ctx.gpr[17] = a1;
-    ctx.gpr[16] = object;
-    if (call_set(rt, ctx, 0x0886B1CCu, {word(rt, object + 0x1Cu), a1, node}) != 0u) return;
-    const u32 vector = call_set(rt, ctx, 0x0886AFA8u, {word(rt, object + 0x1Cu), a1, node}) + 4u;
-    ctx.gpr[20] = vector;
-    put(rt, frame.at(0x4Cu), 0u);
-    const u32 tag = call_set(rt, ctx, 0x08AC2690u, {node, a1, node});
-    ctx.gpr[3] = tag;
-    ctx.gpr[2] = tag_of('L', 'I', 'T', 'D');
-    const bool above_litd = tag > tag_of('L', 'I', 'T', 'D');
-    ctx.gpr[2] = above_litd ? 1u : 0u;
-    // The four children of the node: child 0's value as the selector, children 1-3's floats into the quad at +0x40.
-    auto read_children = [&](u32 first_element) {
-        call_set(rt, ctx, 0x08AC2730u, {first_element, node, 0u});
-        const u32 selector = call_set(rt, ctx, 0x08AC28B8u, {first_element});
-        call_set(rt, ctx, 0x08AC26DCu, {first_element});
-        for (unsigned index = 1u; index < 4u; ++index) {
-            const u32 element = first_element - 4u * index;
-            call_set(rt, ctx, 0x08AC2730u, {element, node, index});
-            call_set(rt, ctx, 0x08AC28E8u, {element});
-            put_float(rt, quad + 4u * (index - 1u), ctx.fpr[0]);
-            call_set(rt, ctx, 0x08AC26DCu, {element});
-        }
-        return selector;
-    };
-    if (tag == tag_of('L', 'I', 'T', 'D')) {
-        if (read_children(frame.at(0x1Cu)) == 0u) call_set(rt, ctx, 0x0887CAA0u, {vector, quad});
-    } else if (above_litd) {
-        ctx.gpr[2] = tag_of('L', 'I', 'T', 'S');
-        if (tag == tag_of('L', 'I', 'T', 'S')) {
-            if (read_children(frame.at(0x2Cu)) == 0u) call_set(rt, ctx, 0x0887CAC8u, {vector, quad});
-        } else if (tag == tag_of('L', 'I', 'T', 'V')) {
-            if (read_children(frame.at(0x3Cu)) == 0u) call_set(rt, ctx, 0x0887CA78u, {vector, quad});
-            else call_set(rt, ctx, 0x0887C930u, {vector, quad});
-        } else {
-            ctx.gpr[2] = tag_of('L', 'I', 'T', 'V');
-        }
-    } else {
-        if (tag == tag_of('A', 'N', 'I', 'M')) {
-            ctx.gpr[2] = tag_of('L', 'I', 'T', 'A');
-            const u32 entry = call_set(rt, ctx, 0x0886A9A0u, {object, 5u, node});
-            if (entry == 0u) return;
-            const u32 flags = ins(word(rt, frame.at(0x50u)), 2u, 5u, 3u);
-            put(rt, frame.at(0x50u), flags);
-            ctx.gpr[2] = flags;  // the callees write no v0 on this path
-            call_set(rt, ctx, 0x0886F854u, {frame.at(0x50u), a1, node});
-            call_set(rt, ctx, 0x0886F894u, {entry, frame.at(0x50u), node});
-        } else if (tag == tag_of('L', 'I', 'T', 'A')) {
-            if (read_children(frame.at(0x0Cu)) == 0u) call_set(rt, ctx, 0x0887C90Cu, {vector, quad});
-        } else {
-            ctx.gpr[2] = tag_of('L', 'I', 'T', 'A');
-        }
-    }
-}
 
 // 0x088F20E4 (a0 = the renderer, a1 = a settings block, f12 = a scale): the point at settings +0/+4/+8 is moved back along the
 // direction at settings +0x1C/+0x20/+0x24 by `scale` (the direction, normalised through 0x08B4A720 / sqrt / 0x08B4A5E8, stays at
@@ -690,6 +569,5 @@ void func_08860080(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN36(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_36::name, gt::ReturnKind::kind)
 NEWMAIN36(0x08860080u, func_08860080, Word);
-NEWMAIN36(0x0886E0E0u, func_0886E0E0, Word);
 NEWMAIN36(0x08AEDD28u, func_08AEDD28, Word);
 NEWMAIN36(0x08C5086Cu, func_08C5086C, Word);

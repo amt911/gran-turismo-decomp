@@ -38,49 +38,7 @@ u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-u32 signed_byte(u32 value) { return static_cast<u32>(static_cast<std::int8_t>(value)); }
 u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-
-// `lw a0, 0(a0); lw v0, 0(a0); lw t9, slot(v0); jr t9` (the object is one indirection away): v0 = the vtable, t9 = the target.
-void jump_through_slot(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object});
-}
-// The same with the target taken through v0 and the vtable left in v1 (the original's `lw v1,(a0); lw v0,slot(v1); move t9,v0`).
-void jump_through_slot_v1(Runtime &rt, AllegrexContext &ctx, u32 slot, bool mask_a1) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = target;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object, mask_a1 ? (ctx.gpr[5] & 0xFFu) : ctx.gpr[5]});
-}
-// `lw v0,0(a0); lw v0,-0xC(v0); addu a0,a0,v0; j target` (adjust this by the vtable's offset-to-top).
-void adjust_this_then_jump(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    const u32 table = word(rt, self);
-    const u32 delta = word(rt, table - 0xCu);
-    ctx.gpr[2] = delta;
-    tail_call(ctx, target, {self + delta});
-}
-// `v0 = *a0; a2 -= a1; a1 -= v0; j target` with an optional extra change of t0 before the jump.
-void rebase_then_jump(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    const u32 base = word(rt, self);
-    ctx.gpr[2] = base;
-    tail_call(ctx, target, {self, ctx.gpr[5] - base, ctx.gpr[6] - ctx.gpr[5]});
-}
-void rebase_t0_then_jump(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    const u32 base = word(rt, self);
-    ctx.gpr[2] = base;
-    tail_call(ctx, target, {self, ctx.gpr[5] - base, ctx.gpr[6] - ctx.gpr[5], ctx.gpr[7], ctx.gpr[8] - ctx.gpr[7]});
-}
 
 // `j 0x0885F430` with a0 = *a0 in the delay slot; the three instructions after it are not reached from this entry.
 
@@ -252,30 +210,6 @@ void func_08BD2D24(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 40 bytes
-void func_0885C0E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 scaled = (ctx.gpr[5] << 6) - (ctx.gpr[5] << 3);
-    const u32 base = word(rt, table);
-    const u32 element = ((scaled << 3) - scaled) + base;
-    ctx.gpr[7] = table;
-    ctx.gpr[3] = scaled;
-    ctx.gpr[4] = base;
-    ctx.gpr[5] = ctx.gpr[5] << 3;
-    ctx.gpr[2] = element;
-    put(rt, element + 0x18u, ctx.gpr[6]);
-}
-void func_0885C110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 scaled = (ctx.gpr[5] << 6) - (ctx.gpr[5] << 3);
-    const u32 base = word(rt, table);
-    const u32 element = ((scaled << 3) - scaled) + base;
-    ctx.gpr[6] = table;
-    ctx.gpr[3] = element;
-    ctx.gpr[4] = base;
-    ctx.gpr[5] = ctx.gpr[5] << 3;
-    ctx.gpr[2] = word(rt, element + 0x18u);
-}
-
 } // namespace
 } // namespace new_batch_main_54
 } // namespace gt::game
@@ -297,5 +231,3 @@ NEW_MAIN54(0x088D61E0u, func_088D61E0, Float);
 NEW_MAIN54(0x08A68C18u, func_08A68C18, Word);
 NEW_MAIN54(0x08B8A6D8u, func_08B8A6D8, Word);
 NEW_MAIN54(0x08BD2D24u, func_08BD2D24, Word);
-NEW_MAIN54(0x0885C0E8u, func_0885C0E8, Word);
-NEW_MAIN54(0x0885C110u, func_0885C110, Word);

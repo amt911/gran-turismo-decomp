@@ -146,38 +146,6 @@ void func_088F3790(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088F2BE8u, {self});
 }
 
-// 0x08934E38 (a0, a1 = a pair of ids, a2 = target): both -1 leave v0 = -1; else 0x08936584(ctx, a1, a0, a1, sp) filling a stack
-// buffer; when it answers 0, v0 = 0; else 0x08B7BB6C(a2, 0x089365F8(ctx, a1, a0, a1)); v0 = that result.
-void func_08934E38(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 target = ctx.gpr[6];
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (first == 0xFFFFFFFFu && second == 0xFFFFFFFFu) return;
-    u32 context = call(rt, ctx, 0x089363FCu);
-    const u32 found = call(rt, ctx, 0x08936584u, {context, ctx.gpr[5], first, second, frame.at(0)});
-    if (found == 0u) return;
-    context = call(rt, ctx, 0x089363FCu);
-    const u32 value = call(rt, ctx, 0x089365F8u, {context, ctx.gpr[5], first, second});
-    call(rt, ctx, 0x08B7BB6Cu, {target, value});
-}
-// func_08934E38 with other constants:
-void func_08934ED8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 target = ctx.gpr[6];
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (first == 0xFFFFFFFFu && second == 0xFFFFFFFFu) return;
-    u32 context = call(rt, ctx, 0x089363FCu);
-    const u32 found = call(rt, ctx, 0x08936584u, {context, ctx.gpr[5], first, second, frame.at(0)});
-    if (found == 0u) return;
-    context = call(rt, ctx, 0x089363FCu);
-    const u32 value = call(rt, ctx, 0x089365F8u, {context, ctx.gpr[5], first, second});
-    call(rt, ctx, 0x08B7BB6Cu, {target, value});
-}
-
 // 0x08AC1E18 (a0 = this, a1 = source): constructor. Source word +0 must be 0x45565346 and its halfword +8 0xFFFE; then
 // this+0x34 = source + the word at source+0xC, else this+0x34 / +0x30 = 0. v0 follows the path (magic, 0xFFFE, or the address).
 void func_08AC1E18(Runtime &rt, AllegrexContext &ctx) {
@@ -865,8 +833,6 @@ NEWMAIN120(0x088E7BECu, func_088E7BEC, Word);
 NEWMAIN120(0x088F3790u, func_088F3790, Word);
 NEWMAIN120(0x088F9A58u, func_088F9A58, Word);
 NEWMAIN120(0x08922DF4u, func_08922DF4, Word);
-NEWMAIN120(0x08934E38u, func_08934E38, Word);
-NEWMAIN120(0x08934ED8u, func_08934ED8, Word);
 NEWMAIN120(0x0893BCDCu, func_0893BCDC, Word);
 NEWMAIN120(0x089DC2C0u, func_089DC2C0, Word);
 NEWMAIN120(0x08A19C28u, func_08A19C28, Word);

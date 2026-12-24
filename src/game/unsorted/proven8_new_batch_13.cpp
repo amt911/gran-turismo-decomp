@@ -402,6 +402,16 @@ void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 // --- 100-byte functions ---------------------------------------------------------------------------------------------
 
+// 0x08805C0C: the teardown sequence 0x08B1F12C, 0x08AD0878, 0x08B0EC2C, 0x08AD0830, 0x08B340D0, 0x08B336F0, 0x08B2DD88,
+// 0x08B33294, 0x08AD0828, 0x08AD08D0, then 0x08AD096C as a tail call - all of them without arguments.
+
+// 0x0885ECF4 (a0 = object, a1 = an argument, a2 = an index; negative when not given): a negative index is looked up first by
+// 0x088F8A14(word(word(self) + 0x5B4)) and a still negative one answers 0. 0x088F8D0C(that, a1, index) then answers the entry;
+// v0 = entry + 0x20, or 0 when there is none.
+
+// 0x08860AD8 (a0 = object, a1 = an argument, a2 = a block or 0): when the block exists and its signed byte +3 is not -1,
+// 0x08860AD0(self, a1, that code) runs; then 0x088D7560(word(word(self) + 0x5AC), a1, the block) is the tail call.
+
 // 0x08805B1C (a0 = object, a1 = an argument): 0x08B2E434(self, a1), then 0x08B36264(word(self), a1), then 0x08805C70(),
 // 0x08B19FA4() and 0x08B19F10(its answer, &local, 0) with two cleared words in front of it.
 void func_08805B1C(Runtime &rt, AllegrexContext &ctx) {
@@ -419,54 +429,6 @@ void func_08805B1C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(4u), 0u);
     call(rt, ctx, 0x08B19F10u, {state, frame.at(0u), 0u});
 }
-
-// 0x08805C0C: the teardown sequence 0x08B1F12C, 0x08AD0878, 0x08B0EC2C, 0x08AD0830, 0x08B340D0, 0x08B336F0, 0x08B2DD88,
-// 0x08B33294, 0x08AD0828, 0x08AD08D0, then 0x08AD096C as a tail call - all of them without arguments.
-
-// 0x0881B950 (a0, a1 = two objects, a2, a3 = two output words): 0x0881B820(first, second, 1) is stored at a2 and
-// 0x0881B820(second, first, 1) at a3.
-void func_0881B950(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 out_first = ctx.gpr[6];
-    const u32 out_second = ctx.gpr[7];
-    SavedRegisters saved(ctx, 15u);  // s0, s1, s2, s3
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = out_first;
-    ctx.gpr[19] = out_second;
-    ctx.gpr[17] = first;
-    ctx.gpr[16] = second;
-    put(rt, out_first, call(rt, ctx, 0x0881B820u, {first, second, 1u}));
-    put(rt, out_second, call(rt, ctx, 0x0881B820u, {second, first, 1u}));
-}
-
-// 0x0884D550 (a0 passed on, a1 = a slot): 0x0884D3D8(a0, a1) answers an object; the slot's object - assert 0x08C9D158 when
-// null - answers its virtual +0xDC with (object, 0), and the pair (the first answer, that one) goes to 0x088972BC as a tail call.
-void func_0884D550(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[5];
-    u32 container;
-    u32 value;
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = slot;
-        container = call(rt, ctx, 0x0884D3D8u, {ctx.gpr[4], slot});
-        const u32 object = word(rt, slot);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-        const u32 function = word(rt, word(rt, object) + 0xDCu);
-        value = call_indirect(rt, ctx, function, {object, 0u});
-        ctx.gpr[17] = container;
-    }
-    tail_call(ctx, 0x088972BCu, {container, value});
-}
-
-// 0x0885ECF4 (a0 = object, a1 = an argument, a2 = an index; negative when not given): a negative index is looked up first by
-// 0x088F8A14(word(word(self) + 0x5B4)) and a still negative one answers 0. 0x088F8D0C(that, a1, index) then answers the entry;
-// v0 = entry + 0x20, or 0 when there is none.
-
-// 0x08860AD8 (a0 = object, a1 = an argument, a2 = a block or 0): when the block exists and its signed byte +3 is not -1,
-// 0x08860AD0(self, a1, that code) runs; then 0x088D7560(word(word(self) + 0x5AC), a1, the block) is the tail call.
 
 // Two functions (a0 = this): destructor - vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC released
 // twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428.
@@ -581,7 +543,5 @@ NEW13(0x08A4CD1Cu, func_08A4CD1C, Word);
 NEW13(0x08AC7428u, func_08AC7428, Word);
 NEW13(0x08B2DD88u, func_08B2DD88, Word);
 NEW13(0x08805B1Cu, func_08805B1C, Word);
-NEW13(0x0881B950u, func_0881B950, Word);
-NEW13(0x0884D550u, func_0884D550, Word);
 NEW13(0x089405ACu, func_089405AC, Word);
 NEW13(0x08A35978u, func_08A35978, Word);

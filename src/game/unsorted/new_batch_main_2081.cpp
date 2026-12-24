@@ -54,31 +54,9 @@ u32 bswap32(u32 v) {
     return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24);
 }
 
-// `trunc.w.s`: float to a signed word, truncating; out of range and NaN saturate as the FPU does.
-s32 trunc_word(float x) {
-    if (std::isnan(x) || x >= 2147483648.0f) return 0x7FFFFFFF;
-    if (x < -2147483648.0f) return static_cast<s32>(0x80000000u);
-    return static_cast<s32>(x);
-}
-
 // The 60-byte result block the copy helpers below move into the caller's output (15 words, in order).
 void copy_out(Runtime &rt, u32 dst, u32 src) {
     for (u32 i = 0; i < 60u; i += 4u) put(rt, dst + i, word(rt, src + i));
-}
-
-// 120 bytes: two calls-through of the same pattern (0x08B28ACC / 0x08B28B44): the first call, the vtable word, the
-// flag word cleared, then the tail call with the same arguments.
-void construct_then_tail(Runtime &rt, AllegrexContext &ctx, u32 init_call, u32 tail) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    call(rt, ctx, init_call, {self, a1, a2, a3});
-    put(rt, self, 0x08CD9678u);
-    put(rt, self + 0xA4u, 0u);
-    tail_call(ctx, tail, {self, a1, a2, a3, t0});
 }
 
 // The copy-with-temp family: a temp block of four words (the source pair at one of two offsets, zero at the other), the
@@ -97,49 +75,7 @@ void temp_pair(Runtime &rt, u32 sp, u32 src, bool pair_first) {
     }
 }
 
-// The rebase-then-copy shape of 0x08BB1B9C / 0x08BB1C2C: the first call gets the length, the second the copy, the pointer
-// field at +4 is moved back by the rounded difference.
-void rebase_then_copy(Runtime &rt, AllegrexContext &ctx, u32 copy_target) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 s2 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 s0 = (a2 - s2) & ~3u;
-    const u32 s1 = word(rt, self + 4u) - a2;
-    call(rt, ctx, 0x08B79BACu, {s2, a2, s1, ctx.gpr[7]});
-    const u32 field = word(rt, self + 4u);
-    call(rt, ctx, copy_target, {s1 + s2, field, ctx.gpr[29], ctx.gpr[7]});
-    put(rt, self + 4u, word(rt, self + 4u) - s0);
-    ctx.gpr[2] = s2;
-}
-
 }  // namespace
-
-// 0x08A4DAA0: the flag word at +0x58 (bit 0x200) decides whether the one-shot call runs; the call takes a pointer to six
-// stacked argument words. v0 is the flag when the call is skipped, else the call's result.
-void func_08A4DAA0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 block = ctx.gpr[29] + 0x28u;
-    put(rt, block, ctx.gpr[6]);
-    put(rt, block + 4u, ctx.gpr[7]);
-    put(rt, block + 8u, ctx.gpr[8]);
-    put(rt, block + 12u, ctx.gpr[9]);
-    put(rt, block + 16u, ctx.gpr[10]);
-    put(rt, block + 20u, ctx.gpr[11]);
-    const u32 flags = word(rt, self + 0x58u) & 0x200u;
-    ctx.fpr[0] = 0.0f;
-    u32 v0 = flags;
-    if (flags == 0u) {
-        const u32 saved = word(rt, self + 0x3Cu);
-        put_float(rt, self + 0x28u, 0.0f);
-        put(rt, ctx.gpr[29], block);
-        v0 = call(rt, ctx, 0x08A4D79Cu, {self, ctx.gpr[5], block, 0u, 1u, ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-        ctx.fpr[0] = float_at(rt, self + 0x28u);
-        put(rt, self + 0x3Cu, saved);
-    }
-    ctx.gpr[2] = v0;
-}
 
 // 0x08B28ACC: construct (vtable at +0, +0xA4 cleared) then tail call with the same arguments.
 
@@ -198,32 +134,6 @@ void func_08931350(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // 0x08BB1B9C: rebase-then-copy (see rebase_then_copy), callee 0x08BB1B8C; v0 = a1.
-
-// 0x08AE1418: a float argument in f12 is kept across two calls; the block at sp+0x428 holds the spilled arguments.
-void func_08AE1418(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x440u);
-    const u32 sp = ctx.gpr[29];
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a3 = ctx.gpr[7];
-    const u32 block = sp + 0x428u;
-    put(rt, block, ctx.gpr[6]);
-    put(rt, block + 4u, a3);
-    put(rt, block + 8u, ctx.gpr[8]);
-    put(rt, block + 12u, ctx.gpr[9]);
-    put(rt, block + 16u, ctx.gpr[10]);
-    put(rt, block + 20u, ctx.gpr[11]);
-    const float f12 = ctx.fpr[12];
-    call_result_f(rt, ctx, 0x08B373ECu, {sp, a0, block, a3}, {f12});
-    // a0 clamped to [-0x80, 0x80] (the slti/min pair of the original)
-    const s32 signed_a1 = static_cast<s32>(a1);
-    const s32 clamped = signed_a1 < -0x80 ? -0x80 : std::min(signed_a1, 0x80);
-    const u32 r = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(clamped), a0, block, a3});
-    ctx.fpr[12] = f12;
-    const GuestResult fin = call_result(rt, ctx, 0x08AE1280u, {sp, r, block, a3});
-    ctx.gpr[2] = fin.v0;
-    ctx.fpr[0] = fin.f0;
-}
 
 // 0x08BB1C2C: rebase-then-copy (see rebase_then_copy), callee 0x08BB1C1C.
 
@@ -463,10 +373,8 @@ void func_08AFA2BC(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW2081(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2081::name, gt::ReturnKind::kind)
-NEW2081(0x08A4DAA0u, func_08A4DAA0, Word);
 NEW2081(0x08B1B074u, func_08B1B074, Word);
 NEW2081(0x08931350u, func_08931350, Word);
-NEW2081(0x08AE1418u, func_08AE1418, Word);
 NEW2081(0x08B2B55Cu, func_08B2B55C, Word);
 NEW2081(0x0893215Cu, func_0893215C, Word);
 NEW2081(0x089FA1F4u, func_089FA1F4, Word);

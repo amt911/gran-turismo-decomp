@@ -35,7 +35,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-void set_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // The callee-saved registers s0-s7: the original saves and restores them, so the body may set them (a callee reads them
 // through the context) and they come back as they were.
@@ -198,83 +197,6 @@ void func_08B011F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         node = node_at(rt, container, next_index);
     }
     ctx.gpr[2] = 0u;
-}
-
-// Nodes of 8 bytes in an array whose base is the word +0x44 of the first argument; the list starts at the signed halfword
-// +0xEC of the second (a1 in 0x08B03E1C: a2), a node's next link is the signed halfword at +6 and its other link at +2.
-u32 small_node_at(Runtime &rt, u32 table_owner, s32 index) { return word(rt, table_owner + 0x44u) + (static_cast<u32>(index) << 3); }
-
-// 0x08B03E1C: for every node of the list a2 starts whose halfword +2 equals a1, calls 0x08B03CE4(a0, a1, a2, node, a3).
-void func_08B03E1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(ctx);
-    const u32 owner = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 object = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    ctx.gpr[21] = extra;
-    ctx.gpr[20] = object;
-    ctx.gpr[19] = key;
-    ctx.gpr[18] = owner;
-    const s32 first = signed_half_at(rt, object + 0xECu);
-    if (first < 0) return;
-    ctx.gpr[17] = owner + 0x44u;
-    u32 node = small_node_at(rt, owner, first);
-    ctx.gpr[16] = node;
-    ctx.gpr[2] = node;
-    while (node != 0u) {
-        ctx.gpr[4] = owner;
-        ctx.gpr[5] = key;
-        ctx.gpr[6] = object;
-        ctx.gpr[7] = node;
-        ctx.gpr[8] = extra;
-        ctx.gpr[2] = static_cast<u32>(signed_half_at(rt, node + 2u));
-        if (ctx.gpr[2] == key) call(rt, ctx, 0x08B03CE4u, {owner, key, object, node, extra});
-        const s32 next_index = signed_half_at(rt, node + 6u);
-        ctx.gpr[2] = static_cast<u32>(next_index);
-        if (next_index < 0) break;
-        node = small_node_at(rt, owner, next_index);
-        ctx.gpr[16] = node;
-    }
-}
-
-// 0x08B04A40: for every node of the list a1 starts: a node whose halfword +2 is non-negative goes to
-// 0x08B047D0(a0, a1, that halfword, node), any other to 0x08B046C0(a0, a1, node, a2).
-void func_08B04A40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(ctx);
-    const u32 owner = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 extra = ctx.gpr[6];
-    ctx.gpr[20] = extra;
-    ctx.gpr[19] = object;
-    ctx.gpr[18] = owner;
-    const s32 first = signed_half_at(rt, object + 0xECu);
-    if (first < 0) return;
-    ctx.gpr[17] = owner + 0x44u;
-    u32 node = small_node_at(rt, owner, first);
-    ctx.gpr[16] = node;
-    ctx.gpr[2] = node;
-    while (node != 0u) {
-        ctx.gpr[4] = owner;
-        ctx.gpr[5] = object;
-        ctx.gpr[6] = node;
-        ctx.gpr[7] = extra;
-        ctx.gpr[8] = extra;
-        const s32 link = signed_half_at(rt, node + 2u);
-        if (link >= 0) {
-            ctx.gpr[6] = static_cast<u32>(link);
-            ctx.gpr[7] = node;
-            call(rt, ctx, 0x08B047D0u, {owner, object, static_cast<u32>(link), node, extra});
-        } else {
-            call(rt, ctx, 0x08B046C0u, {owner, object, node, extra, extra});
-        }
-        const s32 next_index = signed_half_at(rt, node + 6u);
-        ctx.gpr[2] = static_cast<u32>(next_index);
-        if (next_index < 0) break;
-        node = small_node_at(rt, owner, next_index);
-        ctx.gpr[16] = node;
-    }
 }
 
 // 0x08C47208 / 0x08C47338: the search over an array of words that unrolls by four: the first element in [a0, a1) equal to the
@@ -467,8 +389,6 @@ HOT342(0x08ADAB7Cu, func_08ADAB7C, Word);
 HOT342(0x089AB5D8u, func_089AB5D8, Word);
 HOT342(0x089AFE00u, func_089AFE00, Word);
 HOT342(0x08B011F0u, func_08B011F0, Word);
-HOT342(0x08B03E1Cu, func_08B03E1C, Word);
-HOT342(0x08B04A40u, func_08B04A40, Word);
 HOT342(0x08C47208u, func_08C47208, Word);
 HOT342(0x08C47338u, func_08C47338, Word);
 HOT342(0x08B94A58u, func_08B94A58, Word);

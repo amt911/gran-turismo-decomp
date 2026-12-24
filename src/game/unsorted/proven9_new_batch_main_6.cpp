@@ -36,10 +36,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                 std::initializer_list<float> floats) {
-    return call_full(rt, ctx, target, arguments, floats).f0;
-}
 
 // `lw v1, (object); lw v0, slot(v1); jalr v0`: at the jalr v0 holds the target and v1 the vtable.
 GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
@@ -67,39 +63,15 @@ GuestResult call_virtual_in_a1(Runtime &rt, AllegrexContext &ctx, u32 object, u3
     return result;
 }
 
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
 u32 signed_byte(u32 value) { return static_cast<u32>(static_cast<std::int8_t>(value)); }
-u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << position;
-    return (target & ~mask) | ((value << position) & mask);
-}
 
 // The VFPU operands of the `vmmul.q M100, E200, M000` in 0x08B5661C: destination M100 (register 4), target M000 (0), and
 // the transposed source E200 (0x28: matrix 2 with bit 5 set). tools.disasm prints the mnemonic, not the vs/vt fields.
 constexpr u32 kTransposedMatrix2 = 0x28u;
 
 // --- a0 = an output block, a1 = a second word; the vararg registers are saved in the frame, the initializer runs and its
-// v0, a1 and a zero byte go into the block (v0 stays the callee's).
-void variadic_init(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 out = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x18), ctx.gpr[6]);
-    put(rt, frame.at(0x1C), ctx.gpr[7]);
-    put(rt, frame.at(0x20), ctx.gpr[8]);
-    put(rt, frame.at(0x24), ctx.gpr[9]);
-    put(rt, frame.at(0x28), ctx.gpr[10]);
-    put(rt, frame.at(0x2C), ctx.gpr[11]);
-    const u32 value = call(rt, ctx, target, {out, second});
-    put(rt, out, value);
-    put(rt, out + 4u, second);
-    put_byte(rt, out + 8u, 0u);
-}
 
 // --- script attribute, scalar: a0 = the parameter block, a1 = pointer to the object; the object is null-checked (assert
 // with `message`), its virtual getter's result is stored as a half or a byte at self + offset.
@@ -114,17 +86,6 @@ void store_scalar_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u
     if (kind == Scalar::Half) put_half(rt, self + offset, result.v0);
     else put_byte(rt, self + offset, result.v0);
 }
-// The same, but the getter's v0 and v1 both go into the block (two words at +0x18 / +0x1C).
-void store_pair_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult result = call_virtual(rt, ctx, object, slot, {object});
-    put(rt, self + 0x18u, result.v0);
-    put(rt, self + 0x1Cu, result.v1);
-}
 // The same shape with the slot taken through a1, so v0 holds the vtable at the jalr (the original's `lw v0, (s0)`).
 void store_pair_from_virtual_a1(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot) {
     const u32 self = ctx.gpr[4];
@@ -135,18 +96,6 @@ void store_pair_from_virtual_a1(Runtime &rt, AllegrexContext &ctx, u32 message, 
     const GuestResult result = call_virtual_in_a1(rt, ctx, object, slot, {object});
     put(rt, self + 0x18u, result.v0);
     put(rt, self + 0x1Cu, result.v1);
-}
-// The same, reduced to a flag: a byte at +0x14, 1 when the getter's v0 is non-zero (`sltu`).
-void store_flag_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult result = call_virtual(rt, ctx, object, slot, {object});
-    const u32 flag = result.v0 != 0u ? 1u : 0u;
-    put_byte(rt, self + 0x14u, flag);
-    ctx.gpr[2] = flag;
 }
 
 // --- a lookup in a scope on the frame: `open` fills the frame slot, the object it produced is null-checked (assert with
@@ -160,42 +109,8 @@ void scope_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message, u32 
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
     call(rt, ctx, action, {value});
 }
-// The same scope, but the object's two floats at +0xF0+0x40 / +0x44 are copied to +0xF0+0xBC / +0xC0.
-void scope_copy_float_pair(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 base = object + 0xF0u;
-    const float first = float_at(rt, base + 0x40u);
-    const float second = float_at(rt, base + 0x44u);
-    put_float(rt, base + 0xBCu, first);
-    put_float(rt, base + 0xC0u, second);
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
-// The same scope, but the object's member at +0x14 and a no-argument getter's result go to a two-argument action
-// (a0 = the member, a1 = the getter's value; the getter is called with a0 still the assert message, as the compiler left it).
-void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message, u32 getter, u32 action) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 member = word(rt, object + 0x14u);
-    const u32 value = call(rt, ctx, getter, {message});
-    call(rt, ctx, action, {member, value});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
 
 // --- fixed-point: (value * factor) as a 32-bit product, then the compiler's signed division by 1000 (`0x10624DD3`, shift 6).
-s32 scaled_by_1000(s32 value, u32 factor) {
-    const s32 product = static_cast<s32>(static_cast<u32>(value) * factor);
-    return product / 1000;
-}
-// The same for the compiler's signed division by 100 (`0x51EB851F`, shift 5, sign correction).
-s32 scaled_by_100(s32 value, u32 factor) {
-    const s32 product = static_cast<s32>(static_cast<u32>(value) * factor);
-    return product / 100;
-}
 
 // 0x08BC5178: builds a three-word block at a0 out of the initializer 0x08BC50AC's v0 and a1.
 
@@ -440,18 +355,6 @@ void func_088FE308(Runtime &rt, AllegrexContext &ctx) {
 // record's factors (u16 at +0, byte at +5) and divided by 1000 and 100; v0 is the first result.
 
 // --- 0x0892CF40 / 0x0892D108 / 0x0892D164 / 0x0892D648 / 0x0892D6A4: the u16 at +0x10A and +0x10C are each scaled by
-// (u16 at a2 + 0) / (u16 at a2 + 2), as a signed 32-bit product divided by 100; v0 is the first result.
-void scale_two_halves(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    const u32 factors = ctx.gpr[6];
-    const s32 first = scaled_by_100(static_cast<s32>(rt.memory().load16(self + 0x10Au)),
-                                    rt.memory().load16(factors));
-    const s32 second = scaled_by_100(static_cast<s32>(rt.memory().load16(self + 0x10Cu)),
-                                     rt.memory().load16(factors + 2u));
-    put_half(rt, self + 0x10Au, static_cast<u32>(first));
-    put_half(rt, self + 0x10Cu, static_cast<u32>(second));
-    ctx.gpr[2] = static_cast<u32>(first);
-}
 // 0x0892CF40.
 
 // 0x0892D108: byte-identical to 0x0892CF40.

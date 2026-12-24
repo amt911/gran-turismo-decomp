@@ -20,41 +20,12 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
-void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 // A guest call with the argument registers set as the original sets them before the jal; v0 / v1 / f0 afterwards are the callee's.
@@ -582,21 +553,10 @@ void func_089B93AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT242(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_242::name, gt::ReturnKind::kind)
-HOT242(0x08B4BCC0u, func_08B4BCC0, Word);
-HOT242(0x08B92E58u, func_08B92E58, Word);
 // HOT242(0x08BF0784u, func_08BF0784, Word);  // no comparable synthetic case yet
 // HOT242(0x08C0CA90u, func_08C0CA90, Word);  // no comparable synthetic case yet
 // HOT242(0x0884308Cu, func_0884308C, Word);  // no comparable synthetic case yet
 // HOT242(0x08855B74u, func_08855B74, Word);  // no comparable synthetic case yet
 // HOT242(0x0880D054u, func_0880D054, Word);  // no comparable synthetic case yet
-HOT242(0x08876C7Cu, func_08876C7C, Word);
-HOT242(0x08978F6Cu, func_08978F6C, Word);
-HOT242(0x08979060u, func_08979060, Word);
-HOT242(0x088E9520u, func_088E9520, Word);
+HOT242(0x08B4BCC0u, func_08B4BCC0, Word);
 HOT242(0x0895EE04u, func_0895EE04, Word);
-HOT242(0x08981E40u, func_08981E40, Word);
-HOT242(0x0898FC74u, func_0898FC74, Word);
-HOT242(0x0899F3D4u, func_0899F3D4, Word);
-HOT242(0x08978E78u, func_08978E78, Word);
-HOT242(0x089B5A3Cu, func_089B5A3C, Word);
-HOT242(0x089B93ACu, func_089B93AC, Word);

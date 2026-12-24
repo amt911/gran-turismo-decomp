@@ -38,15 +38,8 @@ inline GuestResult call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
 inline std::uint32_t call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 // The value `lui` leaves for an address built by a relocated lui/addiu (or lui/load/store) pair: the high half, rounded up when the low half is negative.
 inline constexpr std::uint32_t lui_of(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
 inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     unsigned reg = 4u;
@@ -55,66 +48,9 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments);
 }
-// A guest call with integer and float argument registers set like the original sets them before the jal (a0-a3, t0-t3 and f12-f15): v0 / v1 / f0 of the callee stay in the context.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// A virtual call the way the compiler issues it: v1 = the vtable (object[0]), v0 = the slot's function, then jalr v0. A callee that returns without setting v0 hands the function's address on to the caller's code, so both registers are set like the original sets them.
-inline GuestResult call_virtual_full(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                     std::initializer_list<std::uint32_t> arguments) {
-    const std::uint32_t table = word(rt, object);
-    const std::uint32_t function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, function, arguments, {});
-}
-inline std::uint32_t call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t offset,
-                                  std::initializer_list<std::uint32_t> arguments) {
-    return call_virtual_full(rt, ctx, object, offset, arguments).v0;
-}
 
 
 
-
-// The reference-count steps of the shared-object holder: `ll/sc` on a word of guest memory (single-threaded here, the host never preempts inside one). The decrement leaves a0 = the old value, v1 = the word's address and v0 = 1 (the successful `sc`); true when the old value was 1 (the count reached zero).
-inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
-    const std::uint32_t old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-
-// One shared object of func_08B8FE44's elements: its use count (+4) goes down; when that was the last use the virtual slot 8 runs, then the weak count (+8) goes down and when that was the last one slot 0xC runs (a0 = the object for both).
-inline void release_shared(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    if (count_down(rt, ctx, object + 4u)) {
-        (void)call_virtual_full(rt, ctx, object, 8u, {object});
-        if (count_down(rt, ctx, object + 8u)) (void)call_virtual_full(rt, ctx, object, 0xCu, {object});
-    }
-}
-
-// The end of a destructor that releases its last shared object with a tail jump: `jr t9` to the object's virtual slot 0xC with a0 = the object (v0 = its vtable, t9 = the slot's function), after the frame is gone.
-inline void tail_virtual_slot_c(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    const std::uint32_t vtable = word(rt, object);
-    const std::uint32_t function = word(rt, vtable + 0xCu);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {object});
-}
 
 // ---- functions ----
 
@@ -161,26 +97,6 @@ void func_08B4AD90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, frame.at(4u), ctx.fpr[0]);
     put_float(rt, frame.at(0u), ctx.fpr[1]);  // the jal's delay slot
     (void)call_set(rt, ctx, 0x08B4AC9Cu, {ctx.gpr[4], ctx.gpr[5], frame.at(0u)});
-}
-
-// func_08B572C8(mode, f12 = value): unless mode is 2, appends the GE command 0x5B with the value's float bits >> 8
-// to the graphics library's display list (state 0x08D6CE00: write pointer +0x5C).
-void func_08B572C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[6] = kGuState;
-    ctx.gpr[5] = 0x5B000000u;
-    if (ctx.gpr[4] == 2u) {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    const std::uint32_t bits = std::bit_cast<std::uint32_t>(ctx.fpr[12]);
-    const std::uint32_t list = word(rt, kGuListPointer);
-    ctx.gpr[7] = bits;
-    ctx.gpr[3] = list;
-    ctx.gpr[2] = bits >> 8;
-    ctx.gpr[4] = list + 4u;
-    ctx.gpr[5] = 0x5B000000u | (ctx.gpr[2] & 0x00FFFFFFu);
-    put(rt, list, ctx.gpr[5]);
-    put(rt, kGuListPointer, list + 4u);
 }
 
 // func_08B4BB00(out, axis, f12 = angle): func_08B498AC(&s, &c) with angle * 0.5 gives s and c (in a frame);
@@ -303,59 +219,6 @@ void func_08B58EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, state + 0x5Cu, next);
     if (ctx.gpr[2] != 0u) return;
     tail_call(ctx, 0x08C7AAD8u, {});
-}
-
-// func_08B5730C(mode, kind, value): unless mode is 2 or kind is past 4, appends GE commands with value to the display
-// list, by kind (jump table at 0x08C956B4, read from the ELF: 0x08B57360, 0x08B57384, 0x08B573DC, 0x08B5733C,
-// 0x08B573B8): 0 -> 0x55 | value; 1 -> 0x56 | value, 0x58 | value >> 24; 2 -> 0x55 | value, 0x56 | value,
-// 0x58 | value >> 24; 3 -> 0x54 | value; 4 -> 0x57 | value (each with value's low 24 bits).
-void func_08B5730C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t kind = ctx.gpr[5], value = ctx.gpr[6];
-    ctx.gpr[2] = 2u;
-    ctx.gpr[8] = value;
-    if (ctx.gpr[4] == 2u) return;
-    ctx.gpr[2] = kind < 5u ? 1u : 0u;
-    ctx.gpr[3] = lui_of(0x08C956B4u);
-    if (kind >= 5u) return;
-    static constexpr std::uint32_t kTargets[5] = {0x08B57360u, 0x08B57384u, 0x08B573DCu, 0x08B5733Cu, 0x08B573B8u};
-    ctx.gpr[4] = kTargets[kind];
-    const std::uint32_t list = word(rt, kGuListPointer);
-    const std::uint32_t low = value & 0x00FFFFFFu;
-    const auto one = [&](std::uint32_t command) {  // kinds 0, 3, 4
-        ctx.gpr[3] = kGuState;
-        ctx.gpr[5] = list;
-        ctx.gpr[2] = command | low;
-        ctx.gpr[4] = list + 4u;
-        put(rt, list, ctx.gpr[2]);
-        put(rt, kGuListPointer, list + 4u);
-    };
-    switch (kind) {
-    case 0u: one(0x55000000u); break;
-    case 3u: one(0x54000000u); break;
-    case 4u: one(0x57000000u); break;
-    case 1u:
-        ctx.gpr[5] = kGuState;
-        ctx.gpr[4] = list;
-        ctx.gpr[2] = 0x56000000u | low;
-        ctx.gpr[3] = 0x58000000u | (value >> 24);
-        ctx.gpr[6] = list + 8u;
-        put(rt, list, ctx.gpr[2]);
-        put(rt, list + 4u, ctx.gpr[3]);
-        put(rt, kGuListPointer, list + 8u);
-        break;
-    default:  // 2
-        ctx.gpr[6] = kGuState;
-        ctx.gpr[5] = list;
-        ctx.gpr[2] = 0x55000000u | low;
-        ctx.gpr[3] = 0x56000000u | low;
-        ctx.gpr[4] = 0x58000000u | (value >> 24);
-        ctx.gpr[7] = list + 12u;
-        put(rt, list, ctx.gpr[2]);
-        put(rt, list + 4u, ctx.gpr[3]);
-        put(rt, list + 8u, ctx.gpr[4]);
-        put(rt, kGuListPointer, list + 12u);
-        break;
-    }
 }
 
 // func_08B4FE74(out, u, v): the rotation (a quaternion, through func_08B4BB00) that takes u to v. d = dot(u, v)
@@ -867,52 +730,6 @@ void func_08B5606C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B55FD0u, {kGuCommandBlock});
 }
 
-// A word at an address of any alignment (lwl + lwr on its last and first byte), little endian.
-std::uint32_t unaligned_word(psprecomp::Runtime &rt, std::uint32_t address) {
-    return rt.memory().load8(address) | rt.memory().load8(address + 1u) << 8u | rt.memory().load8(address + 2u) << 16u |
-           static_cast<std::uint32_t>(rt.memory().load8(address + 3u)) << 24u;
-}
-
-// func_08B543B4(count, points): for each point (3 floats, any alignment) up to `count`, the matrix func_08B56C34
-// (0x08D6D0E0) returns transforms it (vhtfm4 with E100) and vscmp against -w / w, packed by vi2c, clears bits of two
-// masks that start at 0x808080; returns 1 as soon as both masks are 0, else 0 after the last point.
-void func_08B543B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    namespace v = gt::vfpu;
-    std::uint32_t count = ctx.gpr[4], points = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t matrix = call_set(rt, ctx, 0x08B56C34u, {kGuCommandBlock});
-    ctx.gpr[3] = 0x00800000u;
-    ctx.gpr[6] = 0x00808080u;
-    for (std::uint32_t column = 0u; column < 4u; ++column) v::load_quad(rt, ctx, 4u + column, matrix + 0x10u * column);
-    ctx.gpr[5] = ctx.gpr[6];
-    do {
-        ctx.gpr[2] = unaligned_word(rt, points);
-        ctx.gpr[3] = unaligned_word(rt, points + 4u);
-        ctx.gpr[4] = unaligned_word(rt, points + 8u);
-        v::move_to(ctx, ctx.gpr[2], 0x00u);
-        v::move_to(ctx, ctx.gpr[3], 0x20u);
-        v::move_to(ctx, ctx.gpr[4], 0x40u);
-        v::transform(ctx, 1u, 0x24u, 0u, 4u, 3u);      // vhtfm4.q C010, E100, C000
-        points += 0xCu;
-        count -= 1u;
-        v::prefix(ctx, 1u, 0xF00FFu);                  // vpfxt -W, -W, -W, -W
-        v::compare3(ctx, 0x00u, 0x01u, 0x01u, 4u, 5u);  // vscmp.q C000, C010, C010
-        v::prefix(ctx, 0u, 0xFFu);                     // vpfxs W, W, W, W
-        v::compare3(ctx, 0x01u, 0x01u, 0x01u, 4u, 5u);  // vscmp.q C010, C010, C010
-        v::pack_ints(ctx, 1u, 0x00u, 0x00u, 4u);       // vi2c.q S000, C000
-        v::pack_ints(ctx, 1u, 0x20u, 0x01u, 4u);       // vi2c.q S001, C010
-        ctx.gpr[2] = ctx.vfpu_scalar_bits(0x00u);      // mfv
-        ctx.gpr[3] = ctx.vfpu_scalar_bits(0x20u);
-        ctx.gpr[6] &= ctx.gpr[2];
-        ctx.gpr[5] &= ctx.gpr[3];
-        if ((ctx.gpr[6] | ctx.gpr[5]) == 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        ctx.gpr[2] = 0u;  // the bnez's delay slot
-    } while (count != 0u);
-}
-
 }  // namespace
 }  // namespace hot_batch_105
 }  // namespace gt::game
@@ -925,14 +742,12 @@ HOT105(0x08B4D0C8u, func_08B4D0C8, Word);
 HOT105(0x08B4ABCCu, func_08B4ABCC, Float);
 HOT105(0x08B4AC54u, func_08B4AC54, Word);
 HOT105(0x08B4AD90u, func_08B4AD90, Word);
-HOT105(0x08B572C8u, func_08B572C8, Word);
 HOT105(0x08B4BB00u, func_08B4BB00, Word);
 HOT105(0x08B4F71Cu, func_08B4F71C, Float);
 HOT105(0x08B4C0F8u, func_08B4C0F8, Word);
 HOT105(0x08B54288u, func_08B54288, Word);
 HOT105(0x08B54264u, func_08B54264, Word);
 HOT105(0x08B58EE4u, func_08B58EE4, Word);
-HOT105(0x08B5730Cu, func_08B5730C, Word);
 HOT105(0x08B4FE74u, func_08B4FE74, Word);
 HOT105(0x08B4E648u, func_08B4E648, Word);
 HOT105(0x08B4E734u, func_08B4E734, Word);
@@ -958,6 +773,5 @@ HOT105(0x08B4F174u, func_08B4F174, Word);
 HOT105(0x08B542ACu, func_08B542AC, Word);
 HOT105(0x08B56790u, func_08B56790, Word);
 HOT105(0x08B5606Cu, func_08B5606C, Word);
-HOT105(0x08B543B4u, func_08B543B4, Word);
 // HOT105(0x08B5A344u, func_08B5A344, Word);  // not written: the graphics library one-time init (11 calls, at boot), which registers GE callbacks through imports a case refuses
 // HOT105(0x08B599E0u, func_08B599E0, Word);  // not written: it waits for vblank (0x08C7AC18) a0 times, which a case refuses

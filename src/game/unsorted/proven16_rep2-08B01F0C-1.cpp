@@ -58,6 +58,11 @@ struct Saved {
 // Per row: row[i] = 0.25 * (sum of squares of the row's samples) + 0.75 * row[i]; then the peak magnitude of the samples goes
 // to t1 and 08B49D7C of the mean of the rows to t2.
 
+// Builds a string from the name 0x08CA6654, passes the argument to the object it names and hands the result to a0 (returned).
+
+// Walks the null-terminated list at a1, building a 0x3C-byte record per entry; answers the flag byte pointer (a2) of the first
+// entry whose record starts with 0, else 0.
+
 // Forwards to 08B01D1C with eight register and four stack arguments; when a3 >= t3 the two ranges are passed swapped, with a
 // value built from the fourth stack argument.
 void func_08B01F0C(Runtime &rt, AllegrexContext &ctx) {
@@ -129,11 +134,6 @@ void func_08B01F0C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[17] = word(rt, frame.at(0x24u));
     ctx.gpr[16] = word(rt, frame.at(0x20u));
 }
-
-// Builds a string from the name 0x08CA6654, passes the argument to the object it names and hands the result to a0 (returned).
-
-// Walks the null-terminated list at a1, building a 0x3C-byte record per entry; answers the flag byte pointer (a2) of the first
-// entry whose record starts with 0, else 0.
 
 } // namespace
 } // namespace new_batch_main_3571_p16

@@ -33,20 +33,6 @@ u32 unaligned_word(Runtime &rt, u32 address) {
 }
 } // namespace
 
-// Turns two extents into what is left after a1 steps and goes on to the general routine.
-void func_08863600(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 extent_a = word(rt, self + 0x68u);
-    const u32 step_a = word(rt, self + 0x6Cu);
-    const u32 extent_b = word(rt, self + 0x78u);
-    const u32 step_b = word(rt, self + 0x7Cu);
-    ctx.gpr[3] = count;
-    ctx.gpr[8] = step_b;
-    ctx.gpr[9] = step_a;
-    gt::tail_call(ctx, 0x08863348u, {self, extent_a - step_a * count, extent_b - count * step_b, extent_a});
-}
-
 // Copies four floats from a1 into a0+4, one by one.
 void func_0887BEFC(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = ctx.gpr[4];
@@ -804,7 +790,6 @@ void func_08C73790(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE36(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_36::name, gt::ReturnKind::kind)
 
-SHAPE36(0x08863600u, func_08863600, Word);
 SHAPE36(0x0887BEFCu, func_0887BEFC, Void);
 SHAPE36(0x08894118u, func_08894118, Word);
 SHAPE36(0x08897584u, func_08897584, Void);

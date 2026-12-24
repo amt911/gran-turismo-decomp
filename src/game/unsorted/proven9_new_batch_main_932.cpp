@@ -32,15 +32,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// A guest call whose 64-bit answer the caller reads in both `v0` and `v1` (0x08B2DEE4 returns one).
-u32 call_set_pair(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result.v0;
-}
-// `lh` / `lhu`-style reads: the 16-bit field sign-extended to a 32-bit word.
-u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
 
 // s0-s7 and $fp are callee-saved: the body sets them where the asm sets them and the caller's values come back. $ra is
 // left to call_guest and the harness, which own it natively.
@@ -84,91 +75,13 @@ private:
 // built from +0x14 around; v0 = 0x08C1F510's answer.
 
 // --- The wrappers around the property bag: a0 = destination, the object comes from the holder pointer (a1, or a2 in
-// the 08A733AC / 08A96120 / 08AB* ones), the object is asked through the virtual at `member_offset`, the answer is
-// wrapped by `constructor` into a temporary at sp, applied with 0x08A76ABC and the temporary released at the end.
-// "apply" answers the destination in v0; "assign" starts with `beq a0, sp`, so it copies into the caller's reference
-// only when the destination is not the temporary, and answers what the release returns.
-void apply_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 member_offset, u32 constructor,
-                              u32 assert_message) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {assert_message});
-    const u32 value = call_indirect(rt, ctx, word(rt, word(rt, object) + member_offset), {object});
-    call_set(rt, ctx, constructor, {frame.at(0u), value});
-    call_set(rt, ctx, 0x08A76ABCu, {self, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = self;
-}
-void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 member_offset, u32 constructor,
-                               u32 assert_message) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {assert_message});
-    const u32 value = call_indirect(rt, ctx, word(rt, word(rt, object) + member_offset), {object});
-    call_set(rt, ctx, constructor, {frame.at(0u), value});
-    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 // --- 0x08ABAB9C: links the node into the list at +0x44/+0x48 of this once (its byte at +0x10 guards it), then
 // finishes on the lock at +0x14 with v0 = its answer.
 
 // --- 0x08ACB484 and 0x08ACC640: locks the block at +0x60, waits out the flag byte at +0x8D (each pass releases and
-// takes the lock again), runs the virtual at +0x20, takes the word at +0x90 of this as the answer and unlocks.
-void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0x60u;
-    call_set(rt, ctx, 0x08B34888u, {self + 0x60u});
-    while (rt.memory().load8(self + 0x8Du) != 0u) call_set(rt, ctx, 0x08B34B2Cu, {self + 0x60u});
-    const u32 table = word(rt, self);
-    ctx.gpr[2] = table;
-    call_indirect(rt, ctx, word(rt, table + 0x20u), {self});
-    const u32 result = word(rt, self + 0x90u);
-    ctx.gpr[16] = result;  // s0 = word(this + 0x90), right after the virtual's call
-    call_set(rt, ctx, 0x08B34B24u, {self + 0x60u});
-    ctx.gpr[2] = result;
-}
 
 // --- 0x08B0A9F4: locks the block at +0x48, walks the 16-slot ring at +8 from the index at +4 up to (not including)
-// the one at +0, keeps the last slot read (each read sits in its branch's delay slot, so the exit iteration reads
-// too), unlocks and answers that word.
-void func_08B0A9F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[18] = self + 0x48u;
-        ctx.gpr[17] = 0u;
-        call_set(rt, ctx, 0x08B344E0u, {self + 0x48u});
-        const u32 first = word(rt, self + 4u);
-        const u32 end = word(rt, self);
-        if (first != end) {
-            u32 index = first;
-            for (;;) {
-                result = word(rt, self + index * 4u + 8u);
-                ctx.gpr[17] = result;
-                index = (index + 1u) & 0xFu;
-                if (index == end) break;
-            }
-        }
-        call_set(rt, ctx, 0x08B3457Cu, {self + 0x48u});
-    }
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08B2DEE4: three guest calls on three stack objects (0x08C7B008(&first), 0x08C7B000(&first, &second),
 // 0x08C7B010(&third, &second)). A nonzero answer either time returns -1 in v0 and v1; all zero goes on in
 // 0x08B2DE94(&third, &second) and answers its result.
@@ -203,6 +116,34 @@ void func_08B0A9F4(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08882928: stores vtable 0x08CC1460 and prepares the member at +0xC (0x08882854(*(this + 0xC), *(this + 8)));
 // the helper at +0x10 and the member are released through the first virtual of the helper's table (a1 = *(this +
 // 0xC)) and both words cleared; vtable 0x08CBF428 is stored and 0x08B64654(this) finishes.
+
+// the one at +0, keeps the last slot read (each read sits in its branch's delay slot, so the exit iteration reads
+// too), unlocks and answers that word.
+void func_08B0A9F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    u32 result = 0u;
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;
+        ctx.gpr[18] = self + 0x48u;
+        ctx.gpr[17] = 0u;
+        call_set(rt, ctx, 0x08B344E0u, {self + 0x48u});
+        const u32 first = word(rt, self + 4u);
+        const u32 end = word(rt, self);
+        if (first != end) {
+            u32 index = first;
+            for (;;) {
+                result = word(rt, self + index * 4u + 8u);
+                ctx.gpr[17] = result;
+                index = (index + 1u) & 0xFu;
+                if (index == end) break;
+            }
+        }
+        call_set(rt, ctx, 0x08B3457Cu, {self + 0x48u});
+    }
+    ctx.gpr[2] = result;
+}
 
 } // namespace
 } // namespace new_batch_main_932_p9

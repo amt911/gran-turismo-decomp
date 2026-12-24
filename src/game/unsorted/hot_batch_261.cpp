@@ -17,46 +17,13 @@ namespace {
 
 using namespace gt::game::hot;
 
-std::uint32_t sext(std::uint32_t value, unsigned bits) {
-    const unsigned shift = 32u - bits;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
-}
-std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -111,13 +78,6 @@ private:
     float fpr_[12];
 };
 
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
-
 } // namespace
 
 #define G ctx.gpr
@@ -140,21 +100,6 @@ void func_089010A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         else if (ctx.fpr[12] < negative_half) ctx.fpr[12] = ctx.fpr[12] + limit;
     }
     ctx.fpr[0] = ctx.fpr[12];
-}
-// 0x08930244: calls 0x089363FC(a0, a1), then 0x08936578 with v0 of the first call as a0, the entry a0 as a2 and the entry
-// a1 as a3 (a1 as the first call left it). Returns v1 = a1 = 0x28 and v0 as 0x08936578 left it.
-void func_08930244(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    ctx.gpr[16] = ctx.gpr[4];
-    ctx.gpr[17] = ctx.gpr[5];
-    call_here(rt, ctx, 0x089363FCu);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[6] = ctx.gpr[16];
-    ctx.gpr[7] = ctx.gpr[17];
-    call_here(rt, ctx, 0x08936578u);
-    ctx.gpr[5] = 0x28u;
-    ctx.gpr[3] = 0x28u;
 }
 // 0x0894D5F0: with a1 not below a0's word at +8 the function returns 0; otherwise 0x0894CF40(a0, a1) picks an entry
 // and the function returns 1 after clearing the entry's word at +8 — or 0 without clearing it when that entry's word
@@ -311,44 +256,6 @@ void func_08A6872C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A68700u, {block, ctx.gpr[5], object, index});
     ctx.gpr[2] = block;
 }
-// 0x08918C84: a1 is a header: count at +0x20, the entries from +0x24 (0x7C bytes each). Scans the entries in order: when
-// an entry's float at +4 is at most f12 and f12 is below its float at +8, returns that entry's address in v0. Returns 0
-// when no entry qualifies (or count <= 0).
-void func_08918C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    auto &F = ctx.fpr;
-    const u32 header = ctx.gpr[5];
-    const s32 count = static_cast<s32>(word(rt, header + 0x20u));
-    ctx.gpr[6] = static_cast<u32>(count);
-    ctx.gpr[2] = 0u;
-    if (count <= 0) return;
-
-    u32 entry = word(rt, header + 0x24u);
-    s32 index = 0;
-    F[0] = float_at(rt, entry + 4u);
-    for (;;) {
-        index += 1;
-        const u32 current = entry;
-        const bool low = F[0] <= F[12];
-        const bool more = index < count;
-        entry += 0x7Cu;
-        if (low) {
-            F[0] = float_at(rt, current + 8u);
-            if (F[12] < F[0]) {
-                ctx.gpr[2] = current;
-                ctx.gpr[3] = more ? 1u : 0u;
-                ctx.gpr[4] = static_cast<u32>(index);
-                ctx.gpr[5] = entry;
-                return;
-            }
-        }
-        if (!more) break;
-        F[0] = float_at(rt, entry + 4u);
-    }
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = 0u;
-    ctx.gpr[4] = static_cast<u32>(index);
-    ctx.gpr[5] = entry;
-}
 // 0x089190BC: calls 0x088DF13C(a1, a2) and takes its v0 as a pointer: word +0x18 becomes a1 and the float at +0 becomes
 // f12 of 0x08918FB0(object, a1, f12). That call's f0 is stored at a3 (the caller's out-pointer), and the function
 // tail-jumps to 0x08918C84 with f12 = that float, a0 = object and a1 = word(object+0x1F8).
@@ -365,7 +272,6 @@ void func_089190BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT261(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_261::name, gt::ReturnKind::kind)
 HOT261(0x089010A0u, func_089010A0, Float);
-HOT261(0x08930244u, func_08930244, Word);
 HOT261(0x0894D5F0u, func_0894D5F0, Word);
 HOT261(0x0895FF70u, func_0895FF70, Word);
 HOT261(0x0898D854u, func_0898D854, Word);
@@ -376,5 +282,4 @@ HOT261(0x08965C40u, func_08965C40, Word);
 HOT261(0x08965C90u, func_08965C90, Word);
 // HOT261(0x0892B9DCu, func_0892B9DC, Word);  // no comparable synthetic case yet
 HOT261(0x08A6872Cu, func_08A6872C, Word);
-HOT261(0x08918C84u, func_08918C84, Word);
 // HOT261(0x089190BCu, func_089190BC, Word);  // no comparable synthetic case yet

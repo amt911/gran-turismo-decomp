@@ -744,76 +744,11 @@ bool key_less(Runtime &rt, u32 a, u32 b) {
     return static_cast<s32>(word(rt, a + 4u)) < static_cast<s32>(word(rt, b + 4u));
 }
 
-// 0x08B92F48 (a0 = first, a1 = last, a2 = depth limit): libstdc++'s __introsort_loop over those 8-byte keys. A
-// range of 16 elements or fewer is left to the insertion sort that closes the caller's sort; with no depth left
-// the range is heap-sorted (0x08B92E58(first, last, last), a tail call). Otherwise the median of the first, the
-// middle and the last key is the pivot (by value: its two words go to the frame and 0x08B92AA4(first, last,
-// &pivot) partitions around them), the right part recurses with one level less, and the loop goes on with the
-// left part (last = cut). The original counts the loop's rounds and heap-sorts when they reach the starting depth
-// limit — the same point at which the depth would run out. The `subu` at the head of an exit leaves v0 as the byte
-// distance of the remaining range; the function itself returns nothing.
-void func_08B92F48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    u32 last = ctx.gpr[5];
-    const s32 depth_limit = static_cast<s32>(ctx.gpr[6]);
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[22] = first;                          // s6
-    ctx.gpr[17] = first;                          // s1
-    ctx.gpr[21] = static_cast<u32>(depth_limit);  // s5
-    ctx.gpr[18] = last;                           // s2
-    ctx.gpr[16] = last;                           // s0
-    s32 rounds = 0;                               // s4
-    s32 count = (static_cast<s32>(last - first)) >> 3;
-    if (count < 0x11) {
-        ctx.gpr[2] = last - first;
-        return;
-    }
-    if (depth_limit == 0) {
-        tail_call(ctx, 0x08B92E58u, {first, last, last});
-        return;
-    }
-    s32 remaining = depth_limit;  // s3
-    for (;;) {
-        // The pivot: `first + count / 2` elements (the original rounds the signed half-sum, which is the same for
-        // the positive counts this loop sees), then the median of first, middle and last - 1.
-        const u32 mid = first + static_cast<u32>(count / 2) * 8u;
-        const u32 final = last - 8u;
-        remaining -= 1;
-        u32 chosen = first;
-        if (key_less(rt, first, mid)) {
-            if (key_less(rt, mid, final)) chosen = mid;
-            else if (key_less(rt, first, final)) chosen = final;
-        } else if (key_less(rt, first, final)) {
-            chosen = first;
-        } else if (key_less(rt, mid, final)) {
-            chosen = final;
-        } else {
-            chosen = mid;
-        }
-        put(rt, frame.at(4u), word(rt, chosen + 4u));
-        put(rt, frame.at(0u), word(rt, chosen));
-        const u32 cut = call(rt, ctx, 0x08B92AA4u, {first, last, frame.at(0u)});
-        call(rt, ctx, 0x08B92F48u, {cut, last, static_cast<u32>(remaining)});
-        last = cut;
-        count = (static_cast<s32>(last - first)) >> 3;
-        if (count < 0x11) {
-            ctx.gpr[2] = last - first;
-            return;
-        }
-        rounds += 1;
-        if (rounds != depth_limit) continue;
-        tail_call(ctx, 0x08B92E58u, {first, last, last});
-        return;
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_212
 } // namespace gt::game
 
 #define NEW212(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_212::name, gt::ReturnKind::kind)
-NEW212(0x08B92F48u, func_08B92F48, Word);
 
 // ===== merged from draft batch 213 (mergedrafts.sh) =====
 // New batch main 213: functions the main session emitted that no src/ file defines or registers, written by hand

@@ -107,25 +107,6 @@ void func_08A4449C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CBE340u;
 }
 
-// 0x0884C52C (a0 = self, a1..a3 and t0 = the constructor arguments): 0x08A76ACC(self, a1, a2, a3); self+0 = vtable
-// 0x08CBD348, +0x18 = a2, +0x1C = a3, +0x20 = t0 (half), +0x22 = 0 (half). v0 = the vtable (the earlier draft left the
-// base constructor's 0x08CD3C58).
-void func_0884C52C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A76ACCu, {self, a1, a2, a3});
-    put(rt, self, 0x08CBD348u);
-    put(rt, self + 0x18u, a2);
-    put(rt, self + 0x1Cu, a3);
-    put_half(rt, self + 0x20u, t0);
-    put_half(rt, self + 0x22u, 0u);
-    ctx.gpr[2] = 0x08CBD348u;
-}
-
 // 0x08A87E8C (a0 = self, f12 = float): block = allocate(0x18, 4); 0x08A87708(block, f12); local = block;
 // 0x08A76AB4(self, &local). As in 0x0881A708 the delay slot of the constructor's jal captures the allocator's answer in
 // s0, so the local is the block, not the constructor's v0 (0x08CBBF20, the new object's vtable: the gate saw that vtable
@@ -332,5 +313,4 @@ NEW1894(0x08920154u, func_08920154, Word);
 NEW1894(0x08A3346Cu, func_08A3346C, Word);
 NEW1894(0x08A4449Cu, func_08A4449C, Word);
 NEW1894(0x08A87E8Cu, func_08A87E8C, Word);
-NEW1894(0x0884C52Cu, func_0884C52C, Word);
 NEW1894(0x08A4EE1Cu, func_08A4EE1C, Word);

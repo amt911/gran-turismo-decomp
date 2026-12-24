@@ -25,12 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 byte_s(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-s32 half_s(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
 // The callee-saved general registers: the originals save and restore them, the bodies set them because callees may read
 // them (the harness compares them at return).
 struct SavedRegisters {
@@ -107,48 +101,6 @@ struct ScopedStackPointer {
 // characters in this->count at +0x10), then moves the collected bit mask into the member at +8 when its length differs.
 
 // --- 0898310C / 0898325C: a destructor: stores two vtable words, releases the members at 0x1F8, 0x1F4 and the object at
-// 0x1E4, frees the blocks behind 0x1E0, 0x1D4, 0x1BC and 0x120 (each a reference-counted block with a 0xC-byte header,
-// released through 0x08B60804 / 0x08B8542C unless it is the shared empty block), then destroys the sub-objects at 0xF0
-// and `this`.
-void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = self;
-    const u32 empty = 0x08D74FD0u;
-    ctx.gpr[19] = empty;
-    put(rt, self, 0x08CCCAB8u);
-    put(rt, self + 0x38u, 0x08CCCCF4u);
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x1F8u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x1F4u});
-    call(rt, ctx, 0x08BEEE28u, {self + 0x1E4u});
-    u32 block = word(rt, self + 0x1E0u);
-    if (block - 0xCu != empty) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {block - 0xCu, frame.at(3u)});
-        }
-    }
-    put(rt, self + 0xF0u, 0x08CCE158u);
-    ctx.gpr[18] = self + 0xF0u;
-    call(rt, ctx, 0x08BEEA84u, {word(rt, self + 0x1D4u), word(rt, self + 0x1D8u), frame.at(2u)});
-    u32 count = word(rt, self + 0x1DCu) - word(rt, self + 0x1D4u);
-    if (word(rt, self + 0x1D4u) != 0u) {
-        call(rt, ctx, 0x08A5BC54u, {word(rt, self + 0x1D4u), (count >> 2u) << 2u, 4u});
-    }
-    call(rt, ctx, 0x08BEEA84u, {word(rt, self + 0x1BCu), word(rt, self + 0x1C0u), frame.at(1u)});
-    count = word(rt, self + 0x1C4u) - word(rt, self + 0x1BCu);
-    if (word(rt, self + 0x1BCu) != 0u) {
-        call(rt, ctx, 0x08A5BC54u, {word(rt, self + 0x1BCu), (count >> 2u) << 2u, 4u});
-    }
-    block = word(rt, self + 0x120u);
-    if (block - 0xCu != empty) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {block - 0xCu, frame.at(0u)});
-        }
-    }
-    call(rt, ctx, 0x0897D548u, {self + 0xF0u});
-    call(rt, ctx, 0x0896BC0Cu, {self});
-}
 
 
 // --- 08B20330: initializes a state block: four words at +0xC..+0x18 to zero, two 0x100-byte tables copied in at +0x10
@@ -188,60 +140,6 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
 // last word handled separately, then advances the cursor through 0x08BAAD78. Returns the original a1.
 
 // --- 08BAF270: a reference-counted virtual call: keeps the member at +0x2C alive, invokes the function at this+0x30
-// (or the table entry it selects through +0x28/+0x34) with the key at +0x28, releases the member at +8 when the state
-// says so, then drops the two references (the last release is a tail call).
-void release_with_virtual_call(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = state;
-    u32 reference = word(rt, self + 0x2Cu);
-    ctx.gpr[17] = reference;
-    if (reference != 0u) {
-        const u32 counter = reference + 4u;
-        put(rt, counter, word(rt, counter) + 1u);
-    }
-    ctx.gpr[16] = self;
-    const u32 selector = word(rt, self + 0x34u);
-    ctx.gpr[2] = 1u;
-    put_byte(rt, self + 0xCu, 1u);
-    const u32 key = word(rt, self + 0x28u);
-    put_byte(rt, self + 0xEu, 0u);
-    u32 target;
-    if ((selector & 1u) == 0u) {
-        target = word(rt, self + 0x30u);
-    } else {
-        const u32 entry = key + static_cast<u32>(static_cast<s32>(selector) >> 1);
-        target = word(rt, word(rt, entry) + word(rt, self + 0x30u));
-    }
-    call_indirect(rt, ctx, target, {key + static_cast<u32>(static_cast<s32>(selector) >> 1)});
-    ctx.gpr[2] = word(rt, state + 0xA8u);
-    if (ctx.gpr[2] == 0u) ctx.gpr[2] = byte_u(rt, self + 0xDu);
-    if (ctx.gpr[2] == 0u) ctx.gpr[2] = byte_u(rt, self + 0xEu);
-    if (ctx.gpr[2] == 0u) {
-        call_indirect(rt, ctx, word(rt, word(rt, word(rt, self + 8u)) + 0xCu), {word(rt, self + 8u), 0u});
-        call(rt, ctx, 0x08AC05F4u, {self});
-        put(rt, self + 8u, 0u);
-    }
-    if (reference == 0u) return;
-    {
-        const u32 counter = reference + 4u;
-        const u32 old = word(rt, counter);
-        put(rt, counter, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) return;
-    }
-    call_indirect(rt, ctx, word(rt, word(rt, reference) + 8u), {reference});
-    {
-        const u32 counter = reference + 8u;
-        const u32 old = word(rt, counter);
-        put(rt, counter, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) return;
-    }
-    tail_call(ctx, word(rt, word(rt, reference) + 0xCu), {reference});
-}
 
 
 // --- 08BC0DFC: assigns the reference in a1 to the member at +0x28/+0x2C (incrementing it and releasing the previous
@@ -256,16 +154,6 @@ void release_with_virtual_call(Runtime &rt, AllegrexContext &ctx) {
 // --- 088BC0C4: finds the point on the object at a0 nearest to (a2, f12) by sampling the virtual at vtable[0x1C]/[8] with
 // a growing parameter (0.5 per step, up to 10), stores it to a3 and reports the remaining distance to 0x08B4A430.
 
-// A guest call with float arguments ($f12...) whose result may be a float.
-GuestResult call_with_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
 // --- 0890FAD0: applies a track segment's state: reads the segment's id (virtual at +0x24), resets the state bytes when
 // it changed, asks the segment for its kind (+0x60) and sets the default scale/lengths, then hands the two frame vectors
 // to the engine calls (0x08AB8A28 / 0x08AB8930 / 0x08AB8A04 / 0x08AB897C).
@@ -278,6 +166,20 @@ GuestResult call_with_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std:
 // 0x08CB0C50, 0x08CB0C54 and 0x08CB0C5C, and stores the result through 0x08B88F44. Returns `self`.
 
 // --- 08A95220: combines the two objects at *a3 and in the frame (0x08A951B8) and swaps their state through the virtuals
+// --- 08AF56D8: copies the 16-byte vector at a1 into a0 and dispatches on a3 (0..5) to one of six transform helpers with
+// the vector at a2 (0x08B4C030/0x08B4BF18/0x08B4BE00 for case 0, then a tail call for the others).
+
+// --- 08B819B4: grows the bitset at a0 to hold a2 bits, shifts the words of the bitset at a1 in by (a2 & 31) and stores
+// the result through 0x08B82318. Returns the new bitset.
+
+// --- 08BDE70C: copies the array of 0x1C-byte records from a0 to a2 (each record is a word plus two vector members at +4
+// and +0x10, rebuilt through 0x08B35DA0 + 0x08BDD8D8 / 0x08BDD910). Returns the advanced destination.
+
+// --- 08885CEC: a destructor: releases the two objects at +0x190 and +0x194 through their virtual at +0x2C, runs
+// 0x08884B98, frees the blocks behind +0x188 and +0x184, drops the reference at +0x6C and finally destroys the
+// sub-object at +0x50 (vtable 0x08CC1798, 0x08AF86DC).
+
+// --- 08B948FC family: a tree lookup of the key object in *a1 through the comparison helper 0x08B36170 on the key bytes at
 // at vtable+0xD8 / +0xDC / +0xE0, then assigns the temporary to a1 and releases it.
 void func_08A95220(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -322,94 +224,6 @@ void func_08A95220(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = released.v0;
     ctx.gpr[3] = released.v1;
     ctx.fpr[0] = released.f0;
-}
-
-// --- 08AF56D8: copies the 16-byte vector at a1 into a0 and dispatches on a3 (0..5) to one of six transform helpers with
-// the vector at a2 (0x08B4C030/0x08B4BF18/0x08B4BE00 for case 0, then a tail call for the others).
-
-// --- 08B819B4: grows the bitset at a0 to hold a2 bits, shifts the words of the bitset at a1 in by (a2 & 31) and stores
-// the result through 0x08B82318. Returns the new bitset.
-
-// --- 08BDE70C: copies the array of 0x1C-byte records from a0 to a2 (each record is a word plus two vector members at +4
-// and +0x10, rebuilt through 0x08B35DA0 + 0x08BDD8D8 / 0x08BDD910). Returns the advanced destination.
-
-// --- 08885CEC: a destructor: releases the two objects at +0x190 and +0x194 through their virtual at +0x2C, runs
-// 0x08884B98, frees the blocks behind +0x188 and +0x184, drops the reference at +0x6C and finally destroys the
-// sub-object at +0x50 (vtable 0x08CC1798, 0x08AF86DC).
-
-// --- 08B948FC family: a tree lookup of the key object in *a1 through the comparison helper 0x08B36170 on the key bytes at
-// +0x10 (sizes from the object headers at -0xC), returning the node and, in v1, whether the entry was found (0) or the
-// tree would need a new node (1). `link` is the family's insertion helper.
-void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
-    const u32 self = ctx.gpr[4];
-    const u32 key_holder = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[30] = key_holder;
-    ctx.gpr[21] = self;
-    u32 node = word(rt, self + 8u);
-    u32 anchor = self + 4u;
-    bool negative = false;
-    bool found = false;
-    if (node != 0u) {
-        for (;;) {
-            ctx.gpr[19] = node;
-            const u32 key = word(rt, key_holder);
-            const u32 key_size = word(rt, key - 0xCu);
-            ctx.gpr[16] = key_size;
-            const u32 node_key = word(rt, node + 0x10u);
-            const u32 node_size = word(rt, node_key - 0xCu);
-            ctx.gpr[17] = node_size;
-            const u32 compare = call(rt, ctx, 0x08B36170u,
-                                     {key, node_key, node_size < key_size ? node_size : key_size});
-            ctx.gpr[16] = compare != 0u ? compare : key_size - node_size;
-            negative = (ctx.gpr[16] >> 31u) != 0u;
-            ctx.gpr[16] = negative ? 1u : 0u;
-            const u32 next = negative ? word(rt, node + 8u) : word(rt, node + 0xCu);
-            if (next == 0u) break;
-            node = next;
-            ctx.gpr[18] = node;
-        }
-        if (negative) {
-            if (anchor == word(rt, self + 0xCu)) {
-                found = true;
-            } else {
-                node = call(rt, ctx, 0x08B5F174u, {anchor});
-                ctx.gpr[18] = node;
-            }
-        } else {
-            anchor = node;
-            ctx.gpr[20] = anchor;
-        }
-    } else if (anchor == word(rt, self + 0xCu)) {
-        found = true;
-    } else {
-        node = call(rt, ctx, 0x08B5F174u, {anchor});
-        ctx.gpr[18] = node;
-    }
-    if (!found) {
-        const u32 node_key = word(rt, node + 0x10u);
-        const u32 key = word(rt, key_holder);
-        const u32 node_size = word(rt, node_key - 0xCu);
-        const u32 key_size = word(rt, key - 0xCu);
-        ctx.gpr[16] = node_size;
-        ctx.gpr[17] = key_size;
-        const u32 compare = call(rt, ctx, 0x08B36170u,
-                                 {node_key, key, key_size < node_size ? key_size : node_size});
-        ctx.gpr[16] = compare != 0u ? compare : node_size - key_size;
-        if (static_cast<s32>(ctx.gpr[16]) >= 0) {
-            ctx.gpr[2] = node;
-            ctx.gpr[3] = 0u;
-            return;
-        }
-        ctx.gpr[18] = call(rt, ctx, link, {self, 0u, anchor, key_holder});
-        ctx.gpr[2] = ctx.gpr[18];
-        ctx.gpr[3] = 1u;
-        return;
-    }
-    ctx.gpr[18] = call(rt, ctx, link, {self, 0u, anchor, key_holder});
-    ctx.gpr[2] = ctx.gpr[18];
-    ctx.gpr[3] = 1u;
 }
 
 

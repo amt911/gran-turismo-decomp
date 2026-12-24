@@ -84,138 +84,11 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offs
     ctx.gpr[2] = function;
     return call_keep(rt, ctx, function, arguments);
 }
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
-
-u32 sra1(u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 1); }
-bool signed_less(u32 left, u32 right) { return static_cast<s32>(left) < static_cast<s32>(right); }
-
-// `lw v1, 0(object); lw v0, offset(v1); jalr v0` with a null check site that asserts first.
-GuestResult call_virtual_checked(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, u32 site,
-                                 std::initializer_list<u32> arguments) {
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {site});
-    return call_virtual(rt, ctx, object, offset, arguments);
-}
-
-// The reference-count release the string helpers use: a temporary that is not the shared empty 0x08D74FD0 is passed to
-// 0x08B60804(&temporary - 4, -1) and, when that answers not-positive, to 0x08B8542C(&temporary - 0xC, scratch).
-void release_temporary(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    const u32 object = text - 0xCu;
-    ctx.gpr[2] = kEmpty;
-    if (object == kEmpty) return;
-    if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call_set(rt, ctx, 0x08B8542Cu, {object, scratch});
-    }
-}
 
 // --- holder constructors (21 functions) -----------------------------------------------------------------------------
-// a0 = self, a1 = text, a2 = a pair of words, a3 / t0 = two more pairs. 0x08A5BC20(0x2C, 4) allocates the holder,
-// 0x08A98220(holder, &temp) initialises it, the vtable goes in word 0, a2[0] -> +0x14, a2[1] -> +0x18, a3[1] -> +0x20,
-// a3[0] -> +0x1C, t0[1] -> +0x28, t0[0] -> +0x24; 0x08A69D68(&temp) finishes the temporary, the holder is stored into the
-// caller's slot (a stack word) by 0x08A5D414(&slot, &temp), 0x08A7C5C8(self, &slot) takes it and 0x08A5B9EC(&slot) releases
-// it. The original's branch is degenerate: its 0x08B867AC / zero test picks values that are both plain copies of a2's words.
-void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 pair = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 30u});
-    GuestFrame frame(ctx, 0x50u);
-    const u32 temp = frame.at(0x8u);
-    const u32 slot = frame.at(0x4u);
-    const u32 first = word(rt, pair);
-    const u32 second = word(rt, pair + 4u);
-    const u32 third_first = word(rt, third);
-    const u32 fourth_first = word(rt, fourth);
-    const u32 third_second = word(rt, third + 4u);
-    const u32 fourth_second = word(rt, fourth + 4u);
-    ctx.gpr[30] = frame.at(0u);  // fp = sp
-    ctx.gpr[16] = temp;
-    ctx.gpr[22] = second;
-    ctx.gpr[19] = second;
-    ctx.gpr[23] = third_first;
-    ctx.gpr[21] = third_second;
-    ctx.gpr[18] = fourth_second;
-    call_set(rt, ctx, 0x08A69B3Cu, {temp, text});
-    const u32 object = call_set_value(rt, ctx, 0x08A5BC20u, {0x2Cu, 4u});
-    ctx.gpr[17] = object;
-    call_set(rt, ctx, 0x08A98220u, {object, temp});
-    put(rt, object, vtable);
-    put(rt, object + 0x14u, first);
-    put(rt, object + 0x18u, second);
-    put(rt, object + 0x20u, third_second);
-    put(rt, object + 0x1Cu, third_first);
-    put(rt, object + 0x28u, fourth_second);
-    put(rt, object + 0x24u, fourth_first);
-    call_set(rt, ctx, 0x08A69D68u, {temp});
-    put(rt, frame.at(0u), object);
-    call_set(rt, ctx, 0x08A5D414u, {slot, frame.at(0u)});
-    call_set(rt, ctx, 0x08A7C5C8u, {self, slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-}
 
 
 // --- list walkers (16 functions) ------------------------------------------------------------------------------------
-// a0 = self. `first_call(self)` prepares, `list_call(0)` answers the head of a singly linked list (next at +0x0C); for
-// every node, a name is built from two stack temporaries (0x08B85EB8(&text, node->word, &flag) then
-// 0x08B88F44(&name, &text)) and handed to 0x08BE9D90(self, &name), then both temporaries are released: when a temporary is
-// not the shared empty 0x08D74FD0, 0x08B60804(&temporary - 4, -1) drops a reference and a non-positive answer goes on to
-// 0x08B8542C(&temporary - 0xC). The 16 functions differ only in the two getters they call.
-void walk_list(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32 list_call) {
-    constexpr u32 kEmptyTemporary = 0x08D74FD0u;
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x50u);
-    const u32 text = frame.at(0x4u);
-    const u32 flag = frame.at(0x2u);
-    const u32 name = frame.at(0x10u);
-    ctx.gpr[21] = self;
-    ctx.gpr[19] = text;
-    ctx.gpr[22] = flag;
-    ctx.gpr[20] = kEmptyTemporary;
-    ctx.gpr[18] = name;
-    call_set(rt, ctx, first_call, {self});
-    u32 node = call_set_value(rt, ctx, list_call, {0u});
-    ctx.gpr[17] = node;
-    if (node == 0u) return;
-    for (;;) {
-        call_set(rt, ctx, 0x08B85EB8u, {text, word(rt, node), flag});
-        call_set(rt, ctx, 0x08B88F44u, {name, text});
-        call_set(rt, ctx, 0x08BE9D90u, {self, name});
-        const u32 temporary = word(rt, name);
-        if (temporary - 0xCu != kEmptyTemporary) {
-            if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu})) <= 0) {
-                call_set(rt, ctx, 0x08B8542Cu, {temporary - 0xCu});
-            }
-        }
-        const u32 other = word(rt, text);
-        if (other - 0xCu != kEmptyTemporary) {
-            if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {other - 4u, 0xFFFFFFFFu})) <= 0) {
-                call_set(rt, ctx, 0x08B8542Cu, {other - 0xCu});
-            }
-        }
-        node = word(rt, node + 0xCu);
-        if (node == 0u) return;
-        ctx.gpr[17] = node;
-    }
-}
 
 
 // 0x08B945C4 (a0 = a string holder, a1 = a source begin, a2 = a count): assigns the count bytes at `begin` to the
@@ -224,19 +97,6 @@ void walk_list(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32 list_call)
 // Otherwise the bytes are copied (0x08B79A88, or 0x08B79BAC when the source overlaps and the count is above one, or one
 // byte inline), word(data - 4) = 0, word(data - 0xC) = count, byte(data + count) = the global terminator at 0x08CBF760,
 // and v0 = self.
-
-// 0x08BDD140 (a0 = this): the vtable word 0x08CC5EE0 is stored and three runs of three 0x2C-byte embedded objects are
-// destroyed through the first entry of each one's vtable (with the object's address), top-down: at this + 0x148, then
-// +0xC4, then +0x40. 0x08925F98(this) runs and 0x08B64654(this) finishes (tail call).
-void destroy_embedded_run(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first_offset) {
-    for (int index = 2; index >= 0; --index) {
-        const u32 slot = self + first_offset + static_cast<u32>(index) * 0x2Cu;
-        ctx.gpr[17] = slot + 0x2Cu;  // s1 walks the run downwards
-        ctx.gpr[16] = slot;
-        ctx.gpr[19] = 3u;
-        call_virtual(rt, ctx, slot, 0u, {slot});
-    }
-}
 
 // 0x0897B5C0 (a0 = this, a1 = a holder): destroys the first entry of the list at this + 0x18 (0x08B344E0 locks this + 0x20,
 // 0x08B3457C unlocks it) and walks the rest: each entry's payload at + 8 is compared with the holder through its virtual at
@@ -281,46 +141,39 @@ void destroy_embedded_run(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first
 // returns; otherwise 0x08B62318 must answer zero, word(base + 0x78) is asked through +0x18 and a -1 answer makes
 // 0x08C54CFC set the adjustment's +0x14 bit 0. v0 = this on every path.
 
-// 0x08937574 and 0x0893769C (a0 = this, a1 = an index): a name is built on the stack (0x08B7BB6C from this + 0xC, then
-// 0x08B7B9AC with the word of the 0x08CDDE40 table at the index), 0x08B62344(size) allocates and `init` prepares it, it is
-// stored at this + index * 4 + offset, and 0x08936498(this, index) decides: a nonzero answer takes 0x089372C8(this) and
-// 0x08937AFC(0x10, answer), appends two more names (the 0x08CDDE0C table at word(this + 8), then the same literal) and
-// calls `install` with the stored object, the buffer and both answers; otherwise one name and `fallback`. The two functions
-// differ in the size, the two calls and the stored offset only.
-void register_indexed_object(Runtime &rt, AllegrexContext &ctx, u32 size, u32 init, u32 store_offset, u32 name, u32 install,
-                             u32 fallback) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x120u);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = index;
-    ctx.gpr[20] = 0x08CA4000u;  // the relocated lui half behind the name literals
-    call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(0u), self + 0xCu});
-    const u32 table_entry = word(rt, 0x08CDDE40u + index * 4u);
-    ctx.gpr[19] = self + index * 4u;
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), table_entry, name});
-    const u32 created = call_set_value(rt, ctx, 0x08B62344u, {size});
-    ctx.gpr[16] = created;
-    call_set(rt, ctx, init, {created});
-    put(rt, self + index * 4u + store_offset, created);
-    if (call_set_value(rt, ctx, 0x08936498u, {self, index}) == 0u) {
-        call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), name, name});
-        call_set(rt, ctx, fallback, {word(rt, self + index * 4u + store_offset), frame.at(0u)});
-        return;
-    }
-    const u32 first = call_set_value(rt, ctx, 0x089372C8u, {self});
-    const u32 second = call_set_value(rt, ctx, 0x08937AFCu, {0x10u, first});
-    const u32 table2 = word(rt, 0x08CDDE0Cu + word(rt, self + 8u) * 4u);
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), table2, name});
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), name, name});
-    call_set(rt, ctx, install, {word(rt, self + index * 4u + store_offset), frame.at(0u), second, first});
-}
-
 // 0x089C8680 (a0 = this, a1 = a key, a2 = a value): 0x08C009CC(word(this + 0x2C) + 0x18, &key) answers an entry; the
 // sentinel word(this + 0x2C) + 0x1C, or a key below the entry's word +0x10, inserts one: a string temporary is built from
 // the key (0x08B88F44 with a pair holding the shared empty 0x08D74FD0 + 0xC and the key), 0x08C0154C(container, entry, &key)
 // answers the new entry, and both temporaries are released. 0x08B855E0(entry + 0x14, value) ends it either way.
+
+// 0x08A38418 (a0 = this, a1 = a holder, a2 = a count, a3 = an object): with a positive count 0x08A85940(&entry, a3) takes
+// an entry, its +0x3C virtual is asked, 0x08A38038(&element, holder) takes an element and 0x08B1ED7C(element + 0x14, answer)
+// receives it; both temporaries are released. Without a count the element's word +0x9D8 is copied into a stack holder
+// (0x08A85B1C) that this receives (0x08A5BAD8) and releases.
+
+// 0x08A8D1E0 (a0 = this, a1 = a value, a2 = a second value): four stack holders. 0x08A9DD14(&first) answers an object,
+// 0x08A9BC30(object) a property that 0x08A7C0F0(&second, property) holds; 0x08A7B544(&third, 0x08CF6F04, &second) builds
+// the third, whose +0x28 virtual receives (this); 0x08A8CE2C(&fourth, this, a2) answers a holder whose +0x1C virtual
+// receives a1, and all three are released.
+
+// 0x08AEEFD4 (a0 = the target word, a1 = whether to wait): takes the 0x08D41AD0 lock (0x08C7AA20), scans up to
+// word(+0x510) entries of the table (word(+0x500) + ((word(+0x50C) + index) mod word(+0x504)) * 32) for the target word,
+// and releases it (0x08C7AA08). v0 = 1 when the target was found or word(+0x514) holds it; with a nonzero a1 it then
+// signals 0x08C7AA10(word(+0x4FC), 1 << target, 0x20, 0, 0) and starts over, otherwise it returns that answer.
+
+// 0x08C1C304 (a0 = this, a1 = a begin node, a2 = an end node): when word(this + 0xC) is the begin and a2 is this + 4 the
+// whole list is dropped: 0x08B87AB0(this, word(this + 8)), the sentinel words are reset and v0 = that call's answer.
+// Otherwise, unless begin == end, 0x08B5F100(begin) is called and 0x08B5F444(begin, this + 4) answers the next node; its
+// +0x14 is released (0x08A5B9EC), its word +0x10 either belongs to the shared empty 0x08D74FD0 (skipped) or is dropped by
+// 0x08B60804 / 0x08B8542C, the node is released (0x08A5BC54 with 0x18 and 4), word(this + 0x14) is decremented and the walk
+// ends at a2. v0 = the decremented count.
+
+// 0x08A510B4 (a0 = a hash table, a1 = a value record): probes the 16-bit key table at word(this + 0x10) from
+// word(this + 0x20) (the count), wrapping at word(this + 0xC) to 0 and stopping at the slot word(this + 0x20) - 1 mod
+// word(this + 0x1C) or an empty slot. A match answers word(this + 0xC) + index * lhu(this + 0x1E); otherwise the count
+// becomes (count - 1) mod capacity (word(this + 0x20)), the block at word(this + 0xC) + count * element size is zeroed
+// (0x08B36018), the key goes into the table at the new count, byte(source + 4) * 2 into word(this + 0x28) at the new count
+// and byte(this + 0x5D) = 1; v0 = the block.
 
 // 0x08A2ADB4 (a0 = this, a1 = a mode, a2 = a holder): 0x08ACC220(&state) sets the state up. With mode 1 and a holder
 // holding an object, the object's +0xC virtual writes a stack temporary, 0x08ACBEB0(&state, temporary) answers, and the
@@ -376,6 +229,7 @@ void func_08A2ADB4(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {chosen});
     call_set(rt, ctx, 0x08ACC0F4u, {state});
 }
+
 // func_08A2ADB4 with other constants:
 void func_08A2AEDC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -427,129 +281,6 @@ void func_08A2AEDC(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08ACC0F4u, {state});
 }
 
-// 0x08A38418 (a0 = this, a1 = a holder, a2 = a count, a3 = an object): with a positive count 0x08A85940(&entry, a3) takes
-// an entry, its +0x3C virtual is asked, 0x08A38038(&element, holder) takes an element and 0x08B1ED7C(element + 0x14, answer)
-// receives it; both temporaries are released. Without a count the element's word +0x9D8 is copied into a stack holder
-// (0x08A85B1C) that this receives (0x08A5BAD8) and releases.
-
-// 0x08A8D1E0 (a0 = this, a1 = a value, a2 = a second value): four stack holders. 0x08A9DD14(&first) answers an object,
-// 0x08A9BC30(object) a property that 0x08A7C0F0(&second, property) holds; 0x08A7B544(&third, 0x08CF6F04, &second) builds
-// the third, whose +0x28 virtual receives (this); 0x08A8CE2C(&fourth, this, a2) answers a holder whose +0x1C virtual
-// receives a1, and all three are released.
-
-// 0x08AEEFD4 (a0 = the target word, a1 = whether to wait): takes the 0x08D41AD0 lock (0x08C7AA20), scans up to
-// word(+0x510) entries of the table (word(+0x500) + ((word(+0x50C) + index) mod word(+0x504)) * 32) for the target word,
-// and releases it (0x08C7AA08). v0 = 1 when the target was found or word(+0x514) holds it; with a nonzero a1 it then
-// signals 0x08C7AA10(word(+0x4FC), 1 << target, 0x20, 0, 0) and starts over, otherwise it returns that answer.
-
-// 0x08C1C304 (a0 = this, a1 = a begin node, a2 = an end node): when word(this + 0xC) is the begin and a2 is this + 4 the
-// whole list is dropped: 0x08B87AB0(this, word(this + 8)), the sentinel words are reset and v0 = that call's answer.
-// Otherwise, unless begin == end, 0x08B5F100(begin) is called and 0x08B5F444(begin, this + 4) answers the next node; its
-// +0x14 is released (0x08A5B9EC), its word +0x10 either belongs to the shared empty 0x08D74FD0 (skipped) or is dropped by
-// 0x08B60804 / 0x08B8542C, the node is released (0x08A5BC54 with 0x18 and 4), word(this + 0x14) is decremented and the walk
-// ends at a2. v0 = the decremented count.
-
-// 0x08A510B4 (a0 = a hash table, a1 = a value record): probes the 16-bit key table at word(this + 0x10) from
-// word(this + 0x20) (the count), wrapping at word(this + 0xC) to 0 and stopping at the slot word(this + 0x20) - 1 mod
-// word(this + 0x1C) or an empty slot. A match answers word(this + 0xC) + index * lhu(this + 0x1E); otherwise the count
-// becomes (count - 1) mod capacity (word(this + 0x20)), the block at word(this + 0xC) + count * element size is zeroed
-// (0x08B36018), the key goes into the table at the new count, byte(source + 4) * 2 into word(this + 0x28) at the new count
-// and byte(this + 0x5D) = 1; v0 = the block.
-
-// 0x08B65CB4 / 0x08B65DE0 (a0:a1 = a 64-bit double, result in v0:v1): reduce it. The magnitude word (a1 without its sign)
-// below 0x3FE921FB goes straight to one of the two kernels; above 0x7FEFFFFF it is 0x08B712B0's job. Otherwise
-// 0x08B6975C(a0, a1, &quadrant) picks one of the four kernels from its word & 3, the flipped one xors the high word with
-// 0x80000000. The two functions differ in which kernel each quadrant takes (sin vs cos), so which one goes first.
-GuestResult reduce_quadrant(Runtime &rt, AllegrexContext &ctx, bool swapped) {
-    const u32 low = ctx.gpr[4];
-    const u32 high = ctx.gpr[5];
-    const u32 magnitude = high & 0x7FFFFFFFu;
-    GuestFrame frame(ctx, 0x20u);
-    if (!signed_less(0x3FE921FBu, magnitude)) {
-        if (swapped) return call_set(rt, ctx, 0x08B6D284u, {low, high, 0u, 0u, 0u});
-        return call_set(rt, ctx, 0x08B6C158u, {low, high, 0u, 0u});
-    }
-    if (signed_less(0x7FEFFFFFu, magnitude)) return call_set(rt, ctx, 0x08B712B0u, {low, high, low, high});
-    call_set(rt, ctx, 0x08B6975Cu, {low, high, frame.at(0u)});
-    const u32 kind = ctx.gpr[2] & 3u;
-    const u32 a = word(rt, frame.at(0u));
-    const u32 b = word(rt, frame.at(4u));
-    const u32 c = word(rt, frame.at(8u));
-    const u32 d = word(rt, frame.at(0xCu));
-    GuestResult result{};
-    if (!swapped) {
-        if (kind == 0u) {
-            result = call_set(rt, ctx, 0x08B6C158u, {a, b, c, d});
-        } else if (kind == 1u) {
-            result = call_set(rt, ctx, 0x08B6D284u, {a, b, c, d, 1u});
-            result.v1 ^= 0x80000000u;
-        } else if (kind == 2u) {
-            result = call_set(rt, ctx, 0x08B6C158u, {a, b, c, d});
-            result.v1 ^= 0x80000000u;
-        } else {
-            result = call_set(rt, ctx, 0x08B6D284u, {a, b, c, d, 1u});
-        }
-    } else {
-        if (kind == 0u) {
-            result = call_set(rt, ctx, 0x08B6D284u, {a, b, c, d, 1u});
-        } else if (kind == 1u) {
-            result = call_set(rt, ctx, 0x08B6C158u, {a, b, c, d});
-        } else if (kind == 2u) {
-            result = call_set(rt, ctx, 0x08B6D284u, {a, b, c, d, 1u});
-            result.v1 ^= 0x80000000u;
-        } else {
-            result = call_set(rt, ctx, 0x08B6C158u, {a, b, c, d});
-            result.v1 ^= 0x80000000u;
-        }
-    }
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result;
-}
-
-// 0x08BD6274 / 0x08BD64D4 (a0 = this): a reference-counted object. 0x08B34888 takes the lock on word(this + 0x10) and the
-// count at +0x2C decides: with none, the lock is released (0x08B34B24), word(+0x38) is destroyed through its vtable's
-// first entry with word(+0x34), both cleared, and 0x08B28BE0 / 0x08B64654 finish. Otherwise the count drops by one; when it
-// reaches zero the held pair (+0x34 / +0x38) is detached, byte(+0x30) selects 0x08B34C1C, and after 0x08B34B24 the pair's
-// +8 and first virtuals run. 0x08BAEF88(this) takes over in both cases (tail call).
-void release_shared_object(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 inner = word(rt, self + 0x10u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = inner;
-    put(rt, self, vtable);
-    call_set(rt, ctx, 0x08B34888u, {inner});
-    if (word(rt, inner + 0x2Cu) == 0u) {
-        call_set(rt, ctx, 0x08B34B24u, {inner});
-        const u32 held = word(rt, inner + 0x38u);
-        if (held != 0u) {
-            call_virtual(rt, ctx, held, 0u, {held, word(rt, inner + 0x34u)});
-            put(rt, inner + 0x38u, 0u);
-            put(rt, inner + 0x34u, 0u);
-        }
-        call_set(rt, ctx, 0x08B28BE0u, {inner});
-        call_set(rt, ctx, 0x08B64654u, {inner});
-    } else {
-        put(rt, inner + 0x2Cu, word(rt, inner + 0x2Cu) - 1u);
-        if (word(rt, inner + 0x2Cu) == 0u) {
-            const u32 object = word(rt, inner + 0x34u);
-            if (object != 0u) {
-                ctx.gpr[19] = word(rt, inner + 0x38u);
-                ctx.gpr[18] = object;
-                put(rt, inner + 0x34u, 0u);
-                put(rt, inner + 0x38u, 0u);
-            }
-            if (byte_u(rt, inner + 0x30u) != 0u) call_set(rt, ctx, 0x08B34C1Cu, {inner});
-        }
-        call_set(rt, ctx, 0x08B34B24u, {inner});
-        if (ctx.gpr[18] != 0u) call_virtual(rt, ctx, ctx.gpr[18], 8u, {ctx.gpr[18]});
-        if (ctx.gpr[19] != 0u) call_virtual(rt, ctx, ctx.gpr[19], 0u, {ctx.gpr[19], ctx.gpr[18]});
-    }
-    tail_call(ctx, 0x08BAEF88u, {self});
-}
-
 // 0x08C2EA68 (a0 = a slot array, a1 = its size, a2 = a begin index, a3 = a holder, t0 = a comparator): a binary search.
 // The middle probe is array + middle * 4 (middle starts at (size - 1) / 2) and the comparator's +8 virtual receives it
 // with the holder: a zero answer takes the bound array + high * 4 as the answer slot, a nonzero one copies the probe into
@@ -590,52 +321,6 @@ void release_shared_object(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // 0x08A5BA08 retains; the old word(this + 0x38) is released (0x08A5B930) and the new one stored. 0x08B8850C(this,
 // 0x08CF6F14, 0x08A1CA40) and two 0x08B87108 registrations (0x08CAA278 / 0x08A1C704, 0x08CAA28C / 0x08A1C3B0) follow, and
 // 0x08B8D51C(this, 0x08CAA2A0, 0x08A1C408, 0).
-
-// 0x08A3397C / 0x08A33AA8 (a0 = this, a1 = a holder): two 64-bit answers are combined and stored. 0x08B2DFB4(this, holder)
-// answers the left pair, 0x08A33604(&temporary, holder) an entry whose +0x14 0x08B1B668 answers as the right pair, and
-// 0x08A337A8(&target) the destination object; 0x08B1B740 combines the halves (a sum, or a difference with the borrow) and
-// its pair goes to target + 0x14 / + 0x18 and four stack words. `this` receives the target (0x08A5BAD8) unless it is the
-// temporary, which is released.
-void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 21u, 22u});
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[22] = self;
-    ctx.gpr[16] = source;
-    ctx.gpr[21] = frame.at(0x4u);
-    const GuestResult left = call_set(rt, ctx, 0x08B2DFB4u, {self, source});
-    ctx.gpr[18] = left.v0;
-    ctx.gpr[19] = left.v1;
-    call_set(rt, ctx, 0x08A33604u, {frame.at(0u), source});
-    const u32 holder = word(rt, frame.at(0u));
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
-    const GuestResult right = call_set(rt, ctx, 0x08B1B668u, {holder + 0x14u});
-    ctx.gpr[16] = right.v0;
-    ctx.gpr[17] = right.v1;
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call_set(rt, ctx, 0x08A337A8u, {frame.at(0x4u)});
-    const u32 target = word(rt, frame.at(0x4u));
-    if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
-    u32 low;
-    u32 high;
-    if (subtract) {
-        low = right.v0 - left.v0;
-        high = right.v1 - left.v1 - (right.v0 < low ? 1u : 0u);
-    } else {
-        low = left.v0 + right.v0;
-        high = left.v1 + right.v1 + (low < left.v0 ? 1u : 0u);
-    }
-    const GuestResult sum = call_set(rt, ctx, 0x08B1B740u, {low, high});
-    put(rt, target + 0x14u, sum.v0);
-    put(rt, target + 0x18u, sum.v1);
-    put(rt, frame.at(0x10u), sum.v0);
-    put(rt, frame.at(0x14u), sum.v1);
-    put(rt, frame.at(0x8u), sum.v0);
-    put(rt, frame.at(0xCu), sum.v1);
-    if (self != frame.at(0x4u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0x4u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-}
 
 // 0x08C0FC84 (a0 = this, a1 = a holder): two dispatch words at this + 0x18 and this + 0x20 select a handler: bit 0 set
 // means the word is an index into the table the holder's word points at (handler = word(word(table + index) + base),

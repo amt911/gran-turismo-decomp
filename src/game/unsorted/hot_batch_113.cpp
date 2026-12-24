@@ -1058,94 +1058,6 @@ void func_08AACAF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B3457Cu, {lock});
     ctx.gpr[2] = result;
 }
-// func_088A66A4(self, a, b, c, d, e): mode = func_0893069C(b, c); a table of three 0x180-byte records at
-// (self->+0)->+0x38 is walked, asking func_08932D40(record) and func_08932DA0(record) for each. Mode 0 stops at the first
-// record where either answer equals d or e; modes 2 / 3 want both answers equal to d / e; other modes never stop. A stop
-// (mode 0) rebuilds the three records from func_08932558 -> func_08934F78 and the pairs of func_0893389C / func_089338B0
-// through func_089348D0; a mismatch in modes 2 / 3 calls func_088A5E54(self) and then re-keys each record with
-// func_0892F95C((self->+0)->+0x4C0, 0x19 / 0x1A, key) results through func_089348D0, ending in a tail jump to
-// func_088A5CD0(self). Walking all three records returns the last func_08932DA0 answer.
-void func_088A66A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t d = ctx.gpr[8];
-    const std::uint32_t e = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0u), self);
-    const std::uint32_t mode = call_set(rt, ctx, 0x0893069Cu, {ctx.gpr[6], ctx.gpr[7]});
-    const std::uint32_t records = word(rt, word(rt, frame.at(0u))) + 0x38u;
-    std::uint32_t record = records;
-    std::uint32_t walked = 0u;
-    std::uint32_t key = 0u;
-    std::uint32_t first = 0u;
-    bool match = false;
-    for (;;) {
-        call_set(rt, ctx, 0x08932D40u, {record});
-        first = ctx.gpr[2];
-        const std::uint32_t second = call_set(rt, ctx, 0x08932DA0u, {record});
-        ctx.gpr[3] = 2u;
-        if (mode == 0u) {
-            key = 0xFFFFFFFFu;
-            if (first == d || first == e || second == d || second == e) {
-                match = true;
-                break;
-            }
-            ++walked;
-        } else if (mode == 2u || mode == 3u) {
-            const std::uint32_t wanted = mode == 2u ? d : e;
-            key = d;
-            if (first == wanted && second == wanted) {
-                if (mode == 2u) first = 0xFFFFFFFFu;
-                ++walked;
-            } else {
-                first = 0xFFFFFFFFu;
-                ++walked;
-                if (key != first) break;
-            }
-        } else {
-            key = 0xFFFFFFFFu;
-            first = 0xFFFFFFFFu;
-            ++walked;
-        }
-        if (walked == 3u) return;
-        record += 0x180u;
-    }
-    if (match) {
-        record = records;
-        call_set(rt, ctx, 0x088A6608u, {self});
-        call_set(rt, ctx, 0x08932558u, {ctx.gpr[2]});
-        call_set(rt, ctx, 0x08934F78u, {ctx.gpr[2], ctx.gpr[3]});
-        call_set(rt, ctx, 0x0893389Cu, {});
-        const std::uint32_t low_a = ctx.gpr[2];
-        const std::uint32_t high_a = ctx.gpr[3];
-        call_set(rt, ctx, 0x089338B0u, {});
-        const std::uint32_t low_b = ctx.gpr[2];
-        const std::uint32_t high_b = ctx.gpr[3];
-        call_set(rt, ctx, 0x0893388Cu, {});
-        for (std::uint32_t index = 0u; index != 3u; ++index, record += 0x180u) {
-            call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low_a, high_a});
-            call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low_b, high_b});
-        }
-        ctx.gpr[2] = 3u; // the pair loop's bound
-        return;
-    }
-    const auto rekey = [&](std::uint32_t kind) {
-        const std::uint32_t table = word(rt, word(rt, frame.at(0u)));
-        return call_set(rt, ctx, 0x0892F95Cu, {word(rt, table + 0x4C0u), kind, key});
-    };
-    call_set(rt, ctx, 0x088A5E54u, {word(rt, frame.at(0u))});
-    std::uint32_t low = rekey(0x19u);
-    std::uint32_t high = ctx.gpr[3];
-    const auto rewrite = [&]() {
-        record = records;
-        for (std::uint32_t index = 0u; index != 3u; ++index, record += 0x180u) call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low, high});
-        ctx.gpr[2] = 3u;
-    };
-    if (!(first == low && high == 0xFFFFFFFFu)) rewrite();
-    low = rekey(0x1Au);
-    high = ctx.gpr[3];
-    if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) rewrite();
-    tail_call(ctx, 0x088A5CD0u, {word(rt, frame.at(0u))});
-}
 // func_08BB6964(request): a first-fit allocator over a circular free list of {next, size-in-8-byte-units} blocks. The state
 // block at 0x08D75F5C (list head +0x14, growth size +0x18, block vector +4 / +8 / +0xC, in use +0x1C / +0x20, peak +0x24)
 // is set up on first use behind the guard byte 0x08D75F50 (func_08B6441C / func_08B64494 / func_08B77B1C). need =
@@ -1536,6 +1448,7 @@ void func_08940610(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[20] = saved20;
     ctx.fpr[21] = saved21;
 }
+
 // func_08A993B4(self, list, a2, holder): holder->+0's virtual slot 0x78 decides (objects checked against 0x08CB2328).
 // Non-zero: n = self's slot 0x7C and m = holder->+0's slot 0x7C; func_08A98C1C(temp, n + m) sizes the list value (assigned to
 // `list`, temp destroyed); for each i < n the list->+0 object's slot 0x88(obj, i, temp') runs with temp' built by
@@ -1918,7 +1831,6 @@ HOT113(0x0888AF70u, func_0888AF70, Word);
 // HOT113(0x08A14D6Cu, func_08A14D6C, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT113(0x08AFFA70u, func_08AFFA70, Word);
 HOT113(0x08AACAF8u, func_08AACAF8, Word);
-HOT113(0x088A66A4u, func_088A66A4, Word);
 HOT113(0x08BB6964u, func_08BB6964, Word);
 HOT113(0x08BB2CFCu, func_08BB2CFC, Word);
 HOT113(0x089E1C90u, func_089E1C90, Word);

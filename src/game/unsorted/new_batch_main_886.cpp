@@ -46,11 +46,6 @@ void func_08866B24(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     ctx.gpr[2] = call_set(rt, ctx, 0x08866960u, {word(rt, ctx.gpr[4])});
 }
-// 0x0886724C: v0 = func_08867150(the word at +0).
-void func_0886724C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = call_set(rt, ctx, 0x08867150u, {word(rt, ctx.gpr[4]), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]});
-}
 // 0x088981FC: a0 + 0x20 (addiu in the jal delay slot) is the callee's object; v0 = func_088977E4(a0 + 0x20).
 void func_088981FC(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -244,7 +239,6 @@ NEW886(0x0885F390u, func_0885F390, Word);
 NEW886(0x0885F7F0u, func_0885F7F0, Word);
 NEW886(0x088669DCu, func_088669DC, Word);
 NEW886(0x08866B24u, func_08866B24, Word);
-NEW886(0x0886724Cu, func_0886724C, Word);
 NEW886(0x0886B6D0u, func_0886B6D0, Word);
 NEW886(0x08890BA4u, func_08890BA4, Word);
 NEW886(0x088981FCu, func_088981FC, Word);

@@ -28,8 +28,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 u32 vcall(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
     return call_indirect(rt, ctx, target, arguments);
 }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 
 // The callee-saved registers s0-s7 and fp: the original saves them in its frame and puts them back.
 struct Saved {
@@ -44,48 +42,6 @@ struct Saved {
         ctx.gpr[30] = value[8];
     }
 };
-
-// ostream-style inserter: a sentry is built at sp (0x08C55FDC); when it is true the stream's buffer object (+0x84 of the virtual base)
-// gets a virtual call `slot` with (buffer, sp+0x18, sp+0x10, base, sp+4, value); a non-zero error word in sp+4 is or-ed into the state
-// (0x08C54CFC); a null buffer calls 0x08B5A9FC. v0 = the stream.
-void stream_insert(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 stream = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sentry = frame.at(0x0u);
-    ctx.gpr[16] = stream;
-    ctx.gpr[17] = value;
-    call(rt, ctx, 0x08C55FDCu, {sentry, stream, 0u});
-    if (rt.memory().load8(sentry) == 0u) {
-        ctx.gpr[2] = stream;
-        return;
-    }
-    put(rt, frame.at(0x4u), 0u);
-    const u32 base = stream + word(rt, word(rt, stream) - 0xCu);
-    const u32 buffer = word(rt, base + 0x84u);
-    if (buffer == 0u) {
-        call(rt, ctx, 0x08B5A9FCu, {0u});
-        return;
-    }
-    put(rt, frame.at(0x18u), word(rt, base + 0x78u));
-    put(rt, frame.at(0x14u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x1Cu), 0xFFFFFFFFu);
-    put(rt, frame.at(0x10u), 0u);
-    const u32 target = word(rt, word(rt, buffer) + slot);
-    vcall(rt, ctx, target, {buffer, frame.at(0x18u), frame.at(0x10u), base, frame.at(0x4u), value});
-    put(rt, frame.at(0x8u), ctx.gpr[2]);
-    put(rt, frame.at(0xCu), ctx.gpr[3]);
-    put(rt, frame.at(0x20u), ctx.gpr[2]);
-    put(rt, frame.at(0x24u), ctx.gpr[3]);
-    const u32 error = word(rt, frame.at(0x4u));
-    ctx.gpr[3] = error;
-    if (error != 0u) {
-        const u32 state_base = stream + word(rt, word(rt, stream) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {state_base, word(rt, state_base + 0x14u) | error});
-    }
-    ctx.gpr[2] = stream;
-}
 
 // 0x0880D478 (a0 = object, a1 = argument): builds an object (0x08B62344, size 0x210) and installs it at +0xE8 of a0 (releasing the previous one
 // held at +0xEC through its virtual destructor), creates the shared singleton at 0x08D75100 on first use (guard 0x08D750F8), then
@@ -488,6 +444,10 @@ void func_08BDD458(Runtime &rt, AllegrexContext &ctx) {
 // 0x08444CDC(a0, sp, a2, a3) answers; else when a2's word +8 equals w2 it returns; otherwise 0x08442DAC runs for the node at +0xC of a0 (when set, with
 // the 16-bit index (w2 - *(*(a0 + 4))) / 16 * 0xEEEEEEEF) and then, as a tail call, for the one at +8 with the same index form.
 
+// 0x08B01F0C (a0..a3, t0..t3, three stack words at +0x50..): s0 = a2 == 2 ? 2 : a2 ^ 1. When a3 < t3 the call 0x082FDD1C gets the arguments as they came (stack
+// words copied to sp[0..0xC]); otherwise a value built by 0x08442D64(word +0x5C) / 0x083AA364 (stored at sp+0x14 / sp+0x10) goes in sp[0xC] and the arguments
+// are re-ordered (a2 = s0, a3 = t3, t0 = word +0x50, t3 = a3, stack = t0, t1, t2). v0 = the call's answer.
+
 // 0x08ACF390 (a0 = object): 0x082F0F24(+0xFC, word +0xF8), s4 = 0x08476A88(), 0x08476A50(0, 0x10), swaps the word at 0x08D00414 with 0x08355A24(word +0x18,
 // old, 1), 0x083171E4 / 0x08317198 over +0xB8 (the 64-bit answer goes to +0xF0 / +0xF4), flips the flag word +0xF8 (0x082F0F90), asks the virtual +8 and
 // calls 0x08354E84(0) when it answers; 0x0832A314(6, 0) -> 0x0832A0A4, 0x082B578C(word +0xF0 * 1e-6f) and a tail call of 0x08476A50(0, s4).
@@ -530,9 +490,18 @@ void func_08ACF390(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C7AA50u, {0u, token});
 }
 
-// 0x08B01F0C (a0..a3, t0..t3, three stack words at +0x50..): s0 = a2 == 2 ? 2 : a2 ^ 1. When a3 < t3 the call 0x082FDD1C gets the arguments as they came (stack
-// words copied to sp[0..0xC]); otherwise a value built by 0x08442D64(word +0x5C) / 0x083AA364 (stored at sp+0x14 / sp+0x10) goes in sp[0xC] and the arguments
-// are re-ordered (a2 = s0, a3 = t3, t0 = word +0x50, t3 = a3, stack = t0, t1, t2). v0 = the call's answer.
+// 0x08C01094 (a0 = tree {.., header at +4, count at +0x14}, a1 = force-left flag, a2 = parent node, a3 = key/value pair): allocates a 0x1C-byte node (0x08257C20),
+// constructs its string at +0x10 (0x08384F44) and the value at +0x18 (0x081B6C2C, word +0x14 = word +4 of the pair), links it (0x0835B2B8(left, node, parent,
+// header)) with left = flag != 0 || parent == header || compare(key, parent key) < 0 (0x08332170 over the shorter length, else the length difference),
+// and counts it. v0 = the node.
+
+// 0x0889DEE4 (a0 = object with vtable, a1 = float[3] point, a2 = float[3] margins): virtual +0x14(a0, sp+0x24) and +0x10(a0, sp) give two vectors; the first is
+// negated and transformed (0x08346A68(a1, a1, sp)), 0x08347AA8(sp+0x24, a1), then the virtual +0x2C(a0, sp+0xC, sp+0x18) gives centre and half extent:
+// v0 = 0 when a component of the point lies below centre - margin or above margin + extent, else 1.
+
+// 0x08978D3C (a0 = object, a1 = key): fills a list at sp (head = sp) through 0x083304E0(a0 + 0x20) / 0x083E9F34(a0 + 0x18, key, sp) / 0x0833057C, then for each
+// node of it, unless the bit range at +0x74 / +0x7C is empty, tests the bit (word(+0x7C + ..) index word(+0x7C + 4) - 1, signed, truncating) in the bit
+// array and, when it is set, runs the virtual +0x108 of the object at node + 8 (0x08A5BB7C(0x08CA2F7C) when that is null); the list is freed (0x083E9D64).
 
 // 0x08B952A8 (a0 = string object, a1 = chars, a2 = n): append of n chars (the rep header sits at -0xC: length, -8 capacity, -4 reference count): n == 0 returns
 // at once; a length above 0x3FFFFFFC - len calls 0x08356DDC(0x08C9F710); when the capacity is too small or the string is shared, 0x083911FC(a0, len + n) makes
@@ -592,146 +561,6 @@ void func_08B952A8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, rep - 0xCu, total);
     rt.memory().store8(rep + total, rt.memory().load8(0x08CBF760u));
     ctx.gpr[2] = self;
-}
-
-// 0x08BEB8D8, 0x08BF6CB4, 0x08BFC2B4, 0x08C038E4, 0x08C05EC0, 0x08C06220 (identical bodies; a0 = pointer-to-member holder, a1 = pointer to an object, a2 = argument): a first pointer-to-member call (words +0x14 / +0x18, bit 0 = virtual) on
-// *a1; a second (+0x24 / +0x28) on its result with a string temporary at sp+4 built by 0x083E5070(sp+4, a2); the temporary's reference-counted header is released.
-void member_pair_with_string(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 pointer = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_adjust = word(rt, holder + 0x18u);
-    const u32 object = word(rt, pointer);
-    const u32 first_function = word(rt, holder + 0x14u);
-    const u32 this_a = object + (static_cast<s32>(first_adjust) >> 1);
-    u32 first_target = first_function;
-    if ((first_adjust & 1u) != 0u) first_target = word(rt, word(rt, this_a) + first_function);
-    const u32 r = vcall(rt, ctx, first_target, {this_a, object, first_function, first_adjust});
-    const u32 second_adjust = word(rt, holder + 0x28u);
-    const u32 receiver = r + (static_cast<s32>(second_adjust) >> 1);
-    u32 second_target;
-    if ((second_adjust & 1u) != 0u) {
-        second_target = word(rt, word(rt, receiver) + word(rt, holder + 0x24u));
-    } else {
-        second_target = word(rt, holder + 0x24u);
-    }
-    const u32 temp = frame.at(0x4u);
-    call(rt, ctx, 0x08BE9070u, {temp, argument});
-    vcall(rt, ctx, second_target, {receiver, temp});
-    const u32 text = word(rt, temp);
-    const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x0u)});
-    }
-}
-
-// 0x08C01094 (a0 = tree {.., header at +4, count at +0x14}, a1 = force-left flag, a2 = parent node, a3 = key/value pair): allocates a 0x1C-byte node (0x08257C20),
-// constructs its string at +0x10 (0x08384F44) and the value at +0x18 (0x081B6C2C, word +0x14 = word +4 of the pair), links it (0x0835B2B8(left, node, parent,
-// header)) with left = flag != 0 || parent == header || compare(key, parent key) < 0 (0x08332170 over the shorter length, else the length difference),
-// and counts it. v0 = the node.
-
-// 0x0889DEE4 (a0 = object with vtable, a1 = float[3] point, a2 = float[3] margins): virtual +0x14(a0, sp+0x24) and +0x10(a0, sp) give two vectors; the first is
-// negated and transformed (0x08346A68(a1, a1, sp)), 0x08347AA8(sp+0x24, a1), then the virtual +0x2C(a0, sp+0xC, sp+0x18) gives centre and half extent:
-// v0 = 0 when a component of the point lies below centre - margin or above margin + extent, else 1.
-
-// 0x08978D3C (a0 = object, a1 = key): fills a list at sp (head = sp) through 0x083304E0(a0 + 0x20) / 0x083E9F34(a0 + 0x18, key, sp) / 0x0833057C, then for each
-// node of it, unless the bit range at +0x74 / +0x7C is empty, tests the bit (word(+0x7C + ..) index word(+0x7C + 4) - 1, signed, truncating) in the bit
-// array and, when it is set, runs the virtual +0x108 of the object at node + 8 (0x08A5BB7C(0x08CA2F7C) when that is null); the list is freed (0x083E9D64).
-
-// 0x088D30B0 (a0 = object): gets two helpers through 0x080CEB34 / 0x080AD330 (the second chained through virtual +8 twice with 0), and from the object found
-// (byte +0x1A * 5 when 0x080D2358(*a0 + 4) == 3, else byte +0x24) and 0x080D0FA8 / 0x080D0E34 returns a value: the answer of 0x080D0E34(a0 + 4, -(0x080D0FA8)) when
-// non-zero, else the byte value, with 0x50 when that is 0.
-void func_088D30B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 inner = word(rt, self) + 4u;
-    ctx.gpr[18] = inner;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x088D2B34u, {self});
-    const u32 holder = word(rt, word(rt, self + 4u));
-    u32 found = word(rt, holder + 8u);
-    ctx.gpr[17] = found;
-    u32 current = call(rt, ctx, 0x088B1330u, {self});
-    if (current != 0u) {
-        current = call(rt, ctx, 0x088B1330u, {self});
-        const u32 first = vcall(rt, ctx, word(rt, word(rt, current) + 8u), {current, 0u});
-        if (first != 0u) {
-            current = call(rt, ctx, 0x088B1330u, {self});
-            found = vcall(rt, ctx, word(rt, word(rt, current) + 8u), {current, 0u});
-            ctx.gpr[17] = found;
-        }
-    }
-    u32 value = 0u;
-    ctx.gpr[16] = 0u;
-    if (found != 0u) {
-        if (call(rt, ctx, 0x088D6358u, {inner}) == 3u) {
-            value = rt.memory().load8(found + 0x1Au) * 5u;
-        } else {
-            value = rt.memory().load8(found + 0x24u);
-        }
-        ctx.gpr[16] = value;
-    }
-    u32 argument = 0u;
-    if (static_cast<s32>(call(rt, ctx, 0x088D4FA8u, {inner})) >= 0) {
-        const u32 again = call(rt, ctx, 0x088D4FA8u, {inner});
-        argument = 0u - again;
-    }
-    const u32 answer = call(rt, ctx, 0x088D4E34u, {inner, argument});
-    if (answer == 0u) {
-        ctx.gpr[2] = 0x50u;
-        if (value == 0u) value = 0x50u;
-    } else {
-        value = answer;
-    }
-    ctx.gpr[16] = value;
-    ctx.gpr[2] = value;
-}
-
-// 0x088DFA68 (a0 = object, a1 = key, a2 = flag byte): 0x080D81F0(a0, a1) must answer non-zero (else v0 = 0); stores -1 at *(+0x130), 0x080E04BC(+0x640, key)
-// must too; then 0x080E0924(+0x640) -> 0x080D1108(+4, ..), 0x080DB790(a0); with an object at +0x148 the virtual +0x10 result goes to 0x080E03D0(+0x640, ., n)
-// (n = word +0x7C of the key when positive, else -1) and its virtual +0xC(1) runs; byte +0x5B5 = 0, 0x080D8784(a0, 1), v0 = 0x080D832C(a0, flag, 0).
-void func_088DFA68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 key = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = flag;
-    ctx.gpr[17] = key;
-    ctx.gpr[16] = self;
-    if (call(rt, ctx, 0x088DC1F0u, {self, key}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    rt.memory().store8(word(rt, self + 0x130u), 0xFFu);
-    if (call(rt, ctx, 0x088E44BCu, {word(rt, self + 0x640u), key}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 made = call(rt, ctx, 0x088E4924u, {word(rt, self + 0x640u)});
-    call(rt, ctx, 0x088D5108u, {self + 4u, made});
-    call(rt, ctx, 0x088DF790u, {self});
-    const u32 holder = word(rt, self + 0x148u);
-    if (holder != 0u) {
-        if (key == 0u) {
-            key = 0xFFFFFFFFu;
-        } else {
-            key = word(rt, key + 0x7Cu);
-            if (!(static_cast<s32>(key) > 0)) key = 0xFFFFFFFFu;
-        }
-        ctx.gpr[17] = key;
-        const u32 produced = vcall(rt, ctx, word(rt, word(rt, holder) + 0x10u), {holder});
-        call(rt, ctx, 0x088E43D0u, {word(rt, self + 0x640u), produced, key});
-        const u32 target = word(rt, self + 0x148u);
-        vcall(rt, ctx, word(rt, word(rt, target) + 0xCu), {target, 1u});
-    }
-    rt.memory().store8(self + 0x5B5u, 0u);
-    call(rt, ctx, 0x088DC784u, {self, 1u});
-    call(rt, ctx, 0x088DC32Cu, {self, flag, 0u});
 }
 
 // 0x0897AAB4, 0x089AEF20 (a2 = selector, a3 = pair of object pointers): a2 != 2 returns 2; otherwise a holder is made at sp+0xC (0x081C5C34; the
@@ -867,8 +696,6 @@ NEW58(0x08A32F9Cu, func_08A32F9C, Word);
 NEW58(0x08BDD458u, func_08BDD458, Word);
 NEW58(0x08ACF390u, func_08ACF390, Word);
 NEW58(0x08B952A8u, func_08B952A8, Word);
-NEW58(0x088D30B0u, func_088D30B0, Word);
-NEW58(0x088DFA68u, func_088DFA68, Word);
 NEW58(0x0897AAB4u, func_0897AAB4, Word);
 NEW58(0x089AEF20u, func_089AEF20, Word);
 NEW58(0x08C4636Cu, func_08C4636C, Word);

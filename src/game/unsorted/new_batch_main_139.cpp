@@ -58,7 +58,6 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initia
 inline u8 load8(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
 inline u16 load16(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
 inline void store32(Runtime &rt, u32 address, u32 value) { rt.memory().store32(address, value); }
-inline void store8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 
 // --- 0x08948324 ---
 
@@ -280,104 +279,9 @@ void func_08948324(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 0x08B456D0 ---
 
-// The epilogue both the armed path and every switch case reach (0x08B45DFC): an indirect call through vtable + 0xA0, then either a
-// plain return (v0 = the call's answer, or -1) or one of two tail calls selected by the id the object's record still holds.
-void finish(Runtime &rt, AllegrexContext &ctx, u32 self, u32 record, u32 entry) {
-    const u32 target = word(rt, word(rt, self) + 0xA0u);
-    const u32 answered = call_indirect(rt, ctx, target, {self});
-    if (answered == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (load8(rt, entry) == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 next = word(rt, entry + 4u);
-    store8(rt, entry, 0u);
-    const u32 id = word(rt, record + 0x14u);
-    if (next == 0xFFFFFFFFu) {
-        tail_call(ctx, 0x08B42A90u, {self, id, entry, load16(rt, record), 0u, 1u, word(rt, record + 8u),
-                                     word(rt, record + 0xCu)});
-        return;
-    }
-    tail_call(ctx, 0x08B411D4u, {self, next, id, entry, load16(rt, record), 1u});
-}
-
-// 0x08B456D0 (a0 = this, a1 = the object holding the record): dispatch, then finish.
-void func_08B456D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 record = word(rt, object + 0x10u);
-    const u32 entry = call_set(rt, ctx, 0x08B47B28u, {record, 0u}).v0;
-    u32 id;
-    if (load8(rt, entry) == 0u) {
-        id = word(rt, record + 0x14u);
-    } else {
-        const u32 next = word(rt, entry + 4u);
-        if (next == 0xFFFFFFFFu) {
-            id = word(rt, record + 0x14u);
-        } else {
-            const u32 taken = call_indirect(rt, ctx, word(rt, word(rt, self) + 0x90u), {self});
-            if (next != taken) {
-                finish(rt, ctx, self, record, entry);
-                return;
-            }
-            id = word(rt, record + 0x14u);
-        }
-    }
-
-    // The dispatch tree at 0x08B45740..0x08B458A4, as the id -> handler table it is; 0 means "no case matched" (straight to the
-    // epilogue). Every case but 6 and 0x2711 passes the object's word +0xC as a2 — those two pass the caller's s0, which the original
-    // never reloads on that path.
-    u32 handler = 0u;
-    bool from_memory = true;
-    switch (id) {
-    case 1u: handler = 0x08B4135Cu; break;
-    case 2u: handler = 0x08B42850u; break;
-    case 3u: handler = 0x08B43FC8u; break;
-    case 4u: handler = 0x08B40D30u; break;
-    case 5u: handler = 0x08B4257Cu; break;
-    case 6u: handler = 0x08B40D54u; from_memory = false; break;
-    case 7u: handler = 0x08B4173Cu; break;
-    case 8u: handler = 0x08B44E64u; break;
-    case 9u: handler = 0x08B434D0u; break;
-    case 0x0Au: handler = 0x08B4341Cu; break;
-    case 0x2711u: handler = 0x08B40D54u; from_memory = false; break;
-    case 0x2712u: handler = 0x08B413F0u; break;
-    case 0x2713u: handler = 0x08B40C48u; break;
-    case 0x2714u: handler = 0x08B40B7Cu; break;
-    case 0x2715u: handler = 0x08B436DCu; break;
-    case 0x4E21u: handler = 0x08B441C4u; break;
-    case 0x4E22u: handler = 0x08B40C18u; break;
-    case 0x4E23u: handler = 0x08B40D54u; break;
-    case 0x4E24u: handler = 0x08B44C10u; break;
-    case 0x4E25u: handler = 0x08B42060u; break;
-    case 0x4E26u: handler = 0x08B41320u; break;
-    case 0x4E27u: handler = 0x08B452ECu; break;
-    case 0x4E28u: handler = 0x08B42100u; break;
-    case 0x4E29u: handler = 0x08B41834u; break;
-    case 0x4E2Au: handler = 0x08B416B0u; break;
-    case 0x4E2Bu: handler = 0x08B40BE0u; break;
-    case 0x4E2Cu: handler = 0x08B40BA8u; break;
-    default: break;
-    }
-    if (handler != 0u) {
-        const u32 argument2 = from_memory ? word(rt, object + 0xCu) : ctx.gpr[16];
-        const u32 found = call_set(rt, ctx, 0x08B47B28u, {record, 0u}).v0;
-        ctx.gpr[8] = load16(rt, record);
-        ctx.gpr[10] = word(rt, record + 8u);
-        ctx.gpr[11] = word(rt, record + 0xCu);
-        (void)call_set(rt, ctx, handler, {self, object, argument2, found});
-    }
-    finish(rt, ctx, self, record, entry);
-}
-
 } // namespace
 } // namespace new_batch_main_139
 } // namespace gt::game
 
 #define MAIN139(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_139::name, gt::ReturnKind::kind)
 MAIN139(0x08948324u, func_08948324, Word);
-MAIN139(0x08B456D0u, func_08B456D0, Word);

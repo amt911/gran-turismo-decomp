@@ -30,9 +30,10 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.fpr[0] = result.f0;
     return result;
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 // A big-endian word of the loaded data (`lw` + `wsbw`).
 u32 swapped_word(Runtime &rt, u32 a) { return __builtin_bswap32(word(rt, a)); }
+
+// a0 = object, a1 = index. Returns a value in f0, limited to the range [global 0x08CE30AC, data + 0x1360].
 
 // a0 = object, a1 = data header, a2 = entry index, a3 = a context passed to every callee, t0, t1 = further objects,
 // t2 = mode byte. The two locals the callees fill are at sp + 0 and sp + 8.
@@ -127,8 +128,6 @@ void func_088921E0(Runtime &rt, AllegrexContext &ctx) {
     // a1 = s5 (the context) and a2 = s1 (the loop counter at its last test) are left set by the loop test.
     call_full(rt, ctx, 0x088A7548u, {state, context, static_cast<u32>(second)});
 }
-
-// a0 = object, a1 = index. Returns a value in f0, limited to the range [global 0x08CE30AC, data + 0x1360].
 
 } // namespace
 } // namespace new_batch_main_3581_f22

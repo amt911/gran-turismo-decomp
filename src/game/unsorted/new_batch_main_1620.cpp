@@ -24,8 +24,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
 void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
 
@@ -67,35 +65,6 @@ void func_0891E198(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x234u, 0u);
     put(rt, self + 0x238u, 0u);
     ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
-// 0x08932B74 (a0 = object with +0x40 / +0x44; a1..t0 = output words): calls, then the four bytes the second callee
-// wrote to the frame are stored out; v0 = the signed byte at sp+0x2A.
-void func_08932B74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out1 = ctx.gpr[5];
-    const u32 out2 = ctx.gpr[6];
-    const u32 out3 = ctx.gpr[7];
-    const u32 out4 = ctx.gpr[8];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 sp = frame.at(0);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = out1;
-    ctx.gpr[18] = out2;
-    ctx.gpr[19] = out3;
-    ctx.gpr[20] = out4;
-    const u32 first = call(rt, ctx, 0x089363FCu, {self});
-    call(rt, ctx, 0x08936584u, {first, ctx.gpr[5], word(rt, self + 0x40u), word(rt, self + 0x44u), sp});
-    const u32 b_unsigned_2c = rt.memory().load8(sp + 0x2Cu);
-    const u32 b_signed_2a = static_cast<u32>(signed_byte(rt, sp + 0x2Au));
-    const u32 b_signed_2b = static_cast<u32>(signed_byte(rt, sp + 0x2Bu));
-    const u32 b_unsigned_24 = rt.memory().load8(sp + 0x24u);
-    put(rt, out1, b_unsigned_2c);
-    put(rt, out2, b_signed_2a);
-    put(rt, out3, b_signed_2b);
-    put(rt, out4, b_unsigned_24);
-    ctx.gpr[2] = b_signed_2a;
 }
 
 // 0x0897D930 (a0 = object, a1 = source of 9 words): the vtable, a call, then the source words copied to +0x14..+0x34.
@@ -188,28 +157,6 @@ void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
 // 0x0884CC98 (a0 = arg0, a1..t1 = args): allocates 0x28 bytes, calls the builder with the block and the args, stores
 // its result in a frame slot and passes it to the final callee with arg0; v0 = that callee's result.
 
-// The two builders below differ only in their callees: allocate 0x2C bytes, call the builder with the block and the
-// pointer/word arguments, then store its result in a frame slot and pass it to the final callee with a0.
-void build_and_store(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 final_callee) {
-    const u32 arg0 = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0);
-    ctx.gpr[16] = arg1;
-    ctx.gpr[17] = a2;
-    ctx.gpr[18] = a3;
-    ctx.gpr[19] = t0;
-    ctx.gpr[20] = arg0;
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x2Cu, 4u});
-    const u32 built = call(rt, ctx, builder, {block, arg1, a2, a3, t0});
-    put(rt, sp, built);
-    call(rt, ctx, final_callee, {arg0, sp});
-}
-
 // 0x0899C7F4 and 0x0899CA0C: the same shape, calling 0x0899C6E0 / 0x0899C900 as the builder.
 
 // 0x089C3B74 (a0 = out, a1, a2 = args, f12 / f13 = floats): allocates 0x2C bytes, calls the builder with the block,
@@ -300,30 +247,6 @@ void func_089FA008(Runtime &rt, AllegrexContext &ctx) {
     const u32 new_end = word(rt, self) + 0x20u;
     put(rt, self + 0x4u, new_end);
     ctx.gpr[2] = new_end;
-}
-
-// 0x08A7DC44 (a0 = object with a virtual slot 0x118, a1, a2 = args): two out-parameters (sp, sp+4), the object's
-// virtual call, then the result word is tested against zero; v0 = (word != 0).
-void func_08A7DC44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0);
-    const u32 out = sp + 0x4u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = out;
-    ctx.gpr[18] = a1;
-    ctx.gpr[19] = a2;
-    call(rt, ctx, 0x08A5D438u, {out, a1});
-    call(rt, ctx, 0x08A7D710u, {sp, self, out, a1});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-    const u32 vtable = word(rt, self);
-    call_indirect(rt, ctx, word(rt, vtable + 0x118u), {self, out, a2});
-    const u32 flag = word(rt, sp + 0x4u);
-    call(rt, ctx, 0x08A5B9ECu, {out});
-    ctx.gpr[2] = flag != 0u ? 1u : 0u;
 }
 
 // 0x08B56FD8 (a0 = a 4x4 float matrix, with the rows at +0, +4 ... +0x2C): copies twelve of its floats into a frame
@@ -478,67 +401,6 @@ void func_08B4F548(Runtime &rt, AllegrexContext &ctx) {
 }
 void func_08B4F82C(Runtime &rt, AllegrexContext &ctx) {
     lerp_pair(rt, ctx, ctx.gpr[5], 0x08C524CCu, 0x08C52718u, 0x08C52670u, 0x08B4C6BCu);
-}
-
-// 0x08A5CCA8 (a0 = object, a1 = word, a2..t3 = variadic words kept in the frame): the base constructor, the vtable,
-// two builders on a frame block, then a call with the block's pointer; v0 = a0.
-void func_08A5CCA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const u32 t2 = ctx.gpr[10];
-    const u32 t3 = ctx.gpr[11];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 sp = frame.at(0);
-    ctx.gpr[16] = sp + 0x4u;
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = a1;
-    put(rt, sp + 0x48u, a2);
-    put(rt, sp + 0x4Cu, a3);
-    put(rt, sp + 0x50u, t0);
-    put(rt, sp + 0x54u, t1);
-    put(rt, sp + 0x58u, t2);
-    put(rt, sp + 0x5Cu, t3);
-    call(rt, ctx, 0x08A5CB28u, {self});
-    put(rt, self, 0x08D74FDCu);
-    call(rt, ctx, 0x08A9E138u, {sp + 4u, self});
-    put(rt, sp, sp + 0x48u);
-    call(rt, ctx, 0x08A9E20Cu, {sp + 4u, a1, sp + 0x48u});
-    put(rt, sp + 4u, 0x08CD48E0u);
-    call(rt, ctx, 0x08A9E848u, {sp + 4u});
-    ctx.gpr[2] = self;
-}
-
-// 0x08A75B38 (a0 = object with three words, a1 = argument): allocates 4 bytes, sets the three words, calls the
-// initialisers on the block and a frame slot, then the final call with the block and a1; v0 = its result.
-void func_08A75B38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0);
-    ctx.gpr[16] = 0;
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = sp + 4u;
-    ctx.gpr[19] = a1;
-    put(rt, self, 0u);
-    put(rt, self + 0x4u, 0u);
-    put(rt, self + 0x8u, 0u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {4u, 4u});
-    ctx.gpr[16] = block;
-    put(rt, self + 0x8u, block + 4u);
-    put(rt, self + 0x0u, block);
-    put(rt, self + 0x4u, block);
-    call(rt, ctx, 0x08A696E4u, {sp + 4u});
-    call(rt, ctx, 0x08C251D0u, {block, 1u, sp + 4u, sp});
-    call(rt, ctx, 0x08A69D68u, {sp + 4u});
-    const u32 current = word(rt, self);
-    put(rt, self + 0x4u, current + 4u);
-    call(rt, ctx, 0x08A6A23Cu, {current, a1});
 }
 
 // 0x08898DB4 (a0 = object): the base constructor, the vtable, the member slots at +0x30 / +0x38 built from two
@@ -705,14 +567,12 @@ void func_08B4AE1C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1620(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1620::name, gt::ReturnKind::kind)
 NEW1620(0x0891E198u, func_0891E198, Word);
-NEW1620(0x08932B74u, func_08932B74, Word);
 NEW1620(0x0897D930u, func_0897D930, Word);
 NEW1620(0x08A5102Cu, func_08A5102C, Word);
 NEW1620(0x08AC2168u, func_08AC2168, Word);
 NEW1620(0x0892145Cu, func_0892145C, Word);
 NEW1620(0x089CBA20u, func_089CBA20, Word);
 NEW1620(0x089FA008u, func_089FA008, Word);
-NEW1620(0x08A7DC44u, func_08A7DC44, Word);
 NEW1620(0x08B56FD8u, func_08B56FD8, Word);
 NEW1620(0x08896970u, func_08896970, Word);
 NEW1620(0x088F78CCu, func_088F78CC, Float);
@@ -720,8 +580,6 @@ NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);
 NEW1620(0x08AFB74Cu, func_08AFB74C, Word);
 NEW1620(0x08B4F548u, func_08B4F548, Word);
 NEW1620(0x08B4F82Cu, func_08B4F82C, Word);
-NEW1620(0x08A5CCA8u, func_08A5CCA8, Word);
-NEW1620(0x08A75B38u, func_08A75B38, Word);
 NEW1620(0x08898DB4u, func_08898DB4, Word);
 NEW1620(0x088CEDC4u, func_088CEDC4, Word);
 NEW1620(0x0898D3DCu, func_0898D3DC, Word);

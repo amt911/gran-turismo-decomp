@@ -58,24 +58,9 @@ inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std
     }
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
-// `jalr` through the object's vtable: v1 = the table, v0 = the slot, then the call.
-inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-inline u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-inline u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
 
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back. f20-f31 are callee-saved too; the versions that touch them use SavedFpr.
@@ -117,6 +102,14 @@ private:
     float saved_[12];
 };
 
+// 0x08B0A9F4 (a0 = object): locks object + 0x48 (0x08B344E0), walks a 16-slot ring at object + 8 from the index at
+// object + 4 up to (not including) the one at object + 0, keeps the last slot read, unlocks (0x08B3457C) and returns
+// that word. The load sits in the loop's branch delay slot, so it runs on the exit iteration too.
+
+// 0x08B2DEE4: three guest calls on three stack objects (0x08C7B008(&first), 0x08C7B000(&first),
+// 0x08C7B010(&third, &second)); a nonzero answer either time returns -1 in v0 and v1, everything zero goes on in
+// 0x08B2DE94(&third) and returns its answer.
+
 // 0x08AD6854 (a0 = object, a1 = count, a2 = stride): the count padded to a multiple of four times the stride, and
 // three steps over it: 0x08C3E138(object, count, stride), 0x08B2AE10(object + 0x1C, stride), 0x08B2B5E0(bytes); then
 // 0x08B2B760(object, answer, bytes, padded) finishes. v0 = its answer.
@@ -141,14 +134,6 @@ void func_08AD6854(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = answer;
     tail_call(ctx, 0x08B2B760u, {self, answer, bytes, padded});
 }
-
-// 0x08B0A9F4 (a0 = object): locks object + 0x48 (0x08B344E0), walks a 16-slot ring at object + 8 from the index at
-// object + 4 up to (not including) the one at object + 0, keeps the last slot read, unlocks (0x08B3457C) and returns
-// that word. The load sits in the loop's branch delay slot, so it runs on the exit iteration too.
-
-// 0x08B2DEE4: three guest calls on three stack objects (0x08C7B008(&first), 0x08C7B000(&first),
-// 0x08C7B010(&third, &second)); a nonzero answer either time returns -1 in v0 and v1, everything zero goes on in
-// 0x08B2DE94(&third) and returns its answer.
 
 // 0x08B2F060: one-time setup behind the byte at 0x08D6915C. The byte gates the body: a nonzero byte returns it in
 // v0; zero stores 1 there and runs 0x08B2E314(0, 0), 0x08B2E134(answer) and 0x08B1B92C(&block + 8, &block, answer, 0),
@@ -384,6 +369,22 @@ void func_089DA4E0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A41414 (a0 passed on, a1 / a3 = two values): 0x08A40E90(&local, a3) and 0x08A40CF8(&object, a1) prepare a pair,
 // an empty object is reported (0x08A5BB7C(0x08CADBCC)), 0x08A413B0(object, &local) runs and both locals are released.
 
+// 0x08A56F08 (a0 = this, a1 = a holder, a2 = a value): the helper at *holder (reported when null through
+// 0x08A5BB7C(0x08CAF778)) answers through slot 0x5C into a stack word; 0x08A565C0(this, &word, value) then
+// 0x08A69D68(&word) release it.
+
+// 0x08A5DF58 (a0 = out, a2 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0080))
+// answers through slot 0x50, 0x08A5DEE8(&word, a1, answer, table) builds a stack word, 0x08A76ABC(out, &word) copies it
+// and 0x08A5B9EC(&word) releases it. v0 = out.
+
+// 0x08A78F54 (a0 = this, a1 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0E38))
+// answers through slot 0x40, 0x08A83160(&word, a1, answer, table) builds a stack word, and unless this is the stack
+// itself 0x08A5BAD8(this, word) copies it; 0x08A5B9EC(&word) releases it.
+
+// 0x08A8B108 (a0 = out, a2 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB1BE8))
+// answers through slot 0x58, 0x08A8B098(&word, a1, answer, table) builds a stack word, 0x08A76ABC(out, &word) copies it
+// and 0x08A5B9EC(&word) releases it. v0 = out.
+
 // 0x08A56630 (a0 = out, a1 = holder, a2 = value): the helper at *(holder + 0x14) (reported when null through
 // 0x08A5BB7C(0x08CAF798)) answers through slot 0x140 with (out, helper, holder, value); v0 = out.
 void func_08A56630(Runtime &rt, AllegrexContext &ctx) {
@@ -404,22 +405,6 @@ void func_08A56630(Runtime &rt, AllegrexContext &ctx) {
     call_keep(rt, ctx, word(rt, table + 0x140u), {out, helper, holder, value});
     ctx.gpr[2] = out;
 }
-
-// 0x08A56F08 (a0 = this, a1 = a holder, a2 = a value): the helper at *holder (reported when null through
-// 0x08A5BB7C(0x08CAF778)) answers through slot 0x5C into a stack word; 0x08A565C0(this, &word, value) then
-// 0x08A69D68(&word) release it.
-
-// 0x08A5DF58 (a0 = out, a2 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0080))
-// answers through slot 0x50, 0x08A5DEE8(&word, a1, answer, table) builds a stack word, 0x08A76ABC(out, &word) copies it
-// and 0x08A5B9EC(&word) releases it. v0 = out.
-
-// 0x08A78F54 (a0 = this, a1 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0E38))
-// answers through slot 0x40, 0x08A83160(&word, a1, answer, table) builds a stack word, and unless this is the stack
-// itself 0x08A5BAD8(this, word) copies it; 0x08A5B9EC(&word) releases it.
-
-// 0x08A8B108 (a0 = out, a2 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB1BE8))
-// answers through slot 0x58, 0x08A8B098(&word, a1, answer, table) builds a stack word, 0x08A76ABC(out, &word) copies it
-// and 0x08A5B9EC(&word) releases it. v0 = out.
 
 // 0x08A93500 (a0 = this, a1 = a holder): the object at *(holder + 4)[0x30] (reported when null through
 // 0x08A5BB7C(0x08CB204C)), 0x08B88F44(this, object + 0x28) runs, and when *this[0xC] is zero 0x08B8A4C0(this,
@@ -581,30 +566,6 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 // 0x08805C70: the start-up sequence 0x08B2DBF0(0x14D), FPU control 31 cleared, then 0x08AD0974, 0x08AD0900,
 // 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0, 0x08AB9B04 and
 // 0x08B1F178 finishes.
-
-// 0x0880AF30 (a0 = object): vtables 0x08CBA3A0 (at 0) and 0x08CBA5D8 (at 0x38), the helper at +0xEC is released
-// through its first virtual (with *(object + 0xE8)), both words cleared, 0x0896BC0C(object) runs and
-// 0x08A5BC54(object, 0xF0, 4) finishes.
-void func_0880AF30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0xE8u;
-    put(rt, self, 0x08CBA3A0u);
-    put(rt, self + 0x38u, 0x08CBA5D8u);
-    const u32 helper = word(rt, self + 0xECu);
-    if (helper != 0u) {
-        const u32 table = word(rt, helper);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = word(rt, table);
-        call_keep(rt, ctx, word(rt, table), {helper, word(rt, self + 0xE8u)});
-        put(rt, self + 0xECu, 0u);
-        put(rt, self + 0xE8u, 0u);
-    }
-    call_set(rt, ctx, 0x0896BC0Cu, {self});
-    tail_call(ctx, 0x08A5BC54u, {self, 0xF0u, 4u});
-}
 
 // 0x08860500 (a0 = this, a1 / a2 / a3 = three values): marks *this[0x3FDB] = 1, runs 0x08860080(*this), then
 // 0x088D7DFC(*(*this + 0x5AC), a1, a2 & 0xFF, *this + 0x3E7C) and clears the mark.
@@ -801,23 +762,6 @@ void func_08AB4724(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B2E314(3, 0), 0x08B2E134(answer) and 0x08B1BA54(&block, answer) build it (the answer is kept at +8) and
 // 0x08B2E214(answer) runs with the bytes at +0xC cleared.
 
-// 0x08B35E3C (a0 = size, a1 = a source): 0x08B35DA0(source, source) answers a block; a nonzero block and size copy
-// the source into it (0x08B79A88(block, size, source)) and a nonzero size is released (0x08B35254(size)). v0 = block.
-void func_08B35E3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 size = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = size;
-    ctx.gpr[18] = source;
-    ctx.gpr[19] = size != 0u ? 1u : 0u;
-    const u32 block = call_set(rt, ctx, 0x08B35DA0u, {source, source});
-    ctx.gpr[16] = block;
-    if (block != 0u && size != 0u) call_set(rt, ctx, 0x08B79A88u, {block, size, source});
-    if (size != 0u) call_set(rt, ctx, 0x08B35254u, {size});
-    ctx.gpr[2] = block;
-}
-
 // 0x08B5D6B0 (a0 = out, a1 = state, a2 = a value): the index 0x08B5C2B0(value) must stay below the count at state + 8
 // minus one and select a nonzero entry of the table at *(state + 4); 0x08B5D3DC(out, value, entry) finishes. Every
 // invalid index goes on in 0x08B5AFDC(0x08CB57AC), which does not return.
@@ -848,10 +792,8 @@ NEW16(0x08A9893Cu, func_08A9893C, Word);
 NEW16(0x08B32228u, func_08B32228, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
-NEW16(0x0880AF30u, func_0880AF30, Word);
 NEW16(0x088A117Cu, func_088A117C, Word);
 NEW16(0x088D2C8Cu, func_088D2C8C, Float);
-NEW16(0x08B35E3Cu, func_08B35E3C, Word);
 NEW16(0x08A2E748u, func_08A2E748, Word);
 NEW16(0x08A70A48u, func_08A70A48, Word);
 NEW16(0x08AA3DD0u, func_08AA3DD0, Word);

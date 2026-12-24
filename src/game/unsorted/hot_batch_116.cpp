@@ -2408,7 +2408,6 @@ void func_08C4BD80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT116(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_116::name, gt::ReturnKind::kind)
-HOT116(0x088464ECu, func_088464EC, Word);
 // HOT116(0x08861CB0u, func_08861CB0, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x0886D88Cu, func_0886D88C, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08883E74u, func_08883E74, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

@@ -64,8 +64,6 @@ u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u16 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // The compiler's byte copies (a run of lwl/lwr pairs is one unaligned word copy).
 void copy_bytes(Runtime &rt, u32 to, u32 from, u32 bytes) {
@@ -359,36 +357,6 @@ void func_08905000(Runtime &rt, AllegrexContext &ctx) {
 // index up twice in the container, then either takes the object's virtual at +0x14 to grow, or sets the read area up through
 // the virtuals at +0x18 / +0x10, or resets the area when no stream object is left. The element goes to +0x90.
 
-// The intrusive holder the container at +0x44AC keeps: a retain counter at +4 and a shared counter at +8; the virtuals at +8
-// and +0xC of the object run when each counter falls to zero.
-void assign_holder(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
-    if (value == word(rt, slot)) return;
-    if (value != 0u) put(rt, value + 4u, word(rt, value + 4u) + 1u);
-    const u32 old = word(rt, slot);
-    if (old != 0u) {
-        const u32 count = word(rt, old + 4u);
-        put(rt, old + 4u, count - 1u);
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, old) + 0x08u), {old});
-            const u32 shared = word(rt, old + 8u);
-            put(rt, old + 8u, shared - 1u);
-            if (shared == 1u) call_indirect(rt, ctx, word(rt, word(rt, old) + 0x0Cu), {old});
-        }
-    }
-    put(rt, slot, value);
-}
-
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 value) {
-    if (value == 0u) return;
-    const u32 count = word(rt, value + 4u);
-    put(rt, value + 4u, count - 1u);
-    if (count != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, value) + 0x08u), {value});
-    const u32 shared = word(rt, value + 8u);
-    put(rt, value + 8u, shared - 1u);
-    if (shared == 1u) call_indirect(rt, ctx, word(rt, word(rt, value) + 0x0Cu), {value});
-}
-
 // 0x0886473C (a0 = the owner object): the destruction of the sub-container at +0x4490 / +0x44A0: its parts are moved into a
 // stack temporary, the recorded values at +0x44AC / +0x44B4 and the two holders at +0x44B0 / +0x44B8 take what the temporary
 // carries, and the temporary is released.
@@ -397,6 +365,16 @@ void release_holder(Runtime &rt, AllegrexContext &ctx, u32 value) {
 // key maps to): an existing key copies the node's object into the holder — through the object's virtual at +0x60 when its
 // +0x28 check answers, else by a plain holder assignment — and resets the holder to empty otherwise; a missing key inserts
 // the value the object supplies at +0xCC / +0x60 once the holder is empty. Only an empty holder (word 0) reaches the insert.
+
+// 0x08B518F4 (a0 = a command record: a format text at +0x20, lengths at +0x1C / +0x14, a kind at +0x18, a context at +0x10
+// and the two callbacks at +4 / +8): tokenises the command text with the library's tokenizer (0x08B52238 / 0x08B51F38), which
+// tracks the quotes and the '=' separator, builds the argument table out of the tokens on the stack, and hands the table to
+// the callback the kind selects (1: the +4 callback with the table, 2: the +8 callback, 3: both). v0 = 0 for no kind.
+
+// 0x0893D6A4 (a0 = a curve block with the piecewise breakpoints at +0x18..+0x34, a1 = a table index, f12 = x): maps x through
+// the block's curve. The byte at 0x08CDE655 selects the plain piecewise form; otherwise the shape is eased through the curve
+// at 0x08B49D7C and blended with the weights in the tables at 0x08CF2A28..0x08CF2A40 when the byte at 0x08CF2A48 is set.
+// v0 = f0 = the mapped value.
 
 // 0x08AED688 (a0 = owner, a1 = a byte, a2 = a mode, a3 = a byte, t0/t1/t2/t3 = words, the word at the caller's stack top):
 // takes a free entry (byte +0x38 clear) out of the global table at 0x08D41AD0 (+0x478 array, +0x47C count; stride 0x60B0),
@@ -498,16 +476,6 @@ void func_08AED688(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C7AA08u, {word(rt, found + 0x18u), 1u});
     ctx.gpr[2] = word(rt, found + 0x04u);
 }
-
-// 0x08B518F4 (a0 = a command record: a format text at +0x20, lengths at +0x1C / +0x14, a kind at +0x18, a context at +0x10
-// and the two callbacks at +4 / +8): tokenises the command text with the library's tokenizer (0x08B52238 / 0x08B51F38), which
-// tracks the quotes and the '=' separator, builds the argument table out of the tokens on the stack, and hands the table to
-// the callback the kind selects (1: the +4 callback with the table, 2: the +8 callback, 3: both). v0 = 0 for no kind.
-
-// 0x0893D6A4 (a0 = a curve block with the piecewise breakpoints at +0x18..+0x34, a1 = a table index, f12 = x): maps x through
-// the block's curve. The byte at 0x08CDE655 selects the plain piecewise form; otherwise the shape is eased through the curve
-// at 0x08B49D7C and blended with the weights in the tables at 0x08CF2A28..0x08CF2A40 when the byte at 0x08CF2A48 is set.
-// v0 = f0 = the mapped value.
 
 // 0x08977B14 (a0 = an object with its mode at +0x178, a1 = a second object, a2 / a3 = the two float outputs): the steering
 // factor: the two axle angles from 0x08977290 / 0x089771F1, the magnitude's cubed falloff against the weight at 0x08CDE764,

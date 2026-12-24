@@ -474,5 +474,4 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195_f1::name, gt::ReturnKind::kind)
-NEW195(0x08A39E64u, func_08A39E64, Word);
 NEW195(0x08ACECFCu, func_08ACECFC, Word);

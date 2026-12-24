@@ -364,5 +364,4 @@ void func_08AF5A4C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p10::name, gt::ReturnKind::kind)
 
-NEW551(0x08AAF720u, func_08AAF720, Word);
 NEW551(0x08AF5A4Cu, func_08AF5A4C, Word);
