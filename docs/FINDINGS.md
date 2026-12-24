@@ -4597,6 +4597,10 @@ more than one scene before its new body counts as equal.
 - **Computed inputs are not enough: fuzz every new body.** 3,389 rewrites had passed those inputs in two scenes, the static audits and the sabotage. The
   gate's own generated inputs over the eleven scenes then found 12 that differ, and five seconds of `tools.equiv.fuzz` per function found 296 (8.7 %;
   the two lists share five). About half of the 296 differ only in a word of the stack a callee gets to see; nobody sorted them: all 303 have their old body back.
+- **The routes still find what both miss.** The first full verdict of those rewrites found three more in 22 routes. `08B10598` ends with a jump
+  through a table: when the function it jumps to returns nothing, the original's v0 is still the table (`lw $v0, 0($s0)` before the `jr`); the
+  fuzz had passed it with every branch covered. `0899CB44` and `08818F28` have callees that read argument registers (a1, a2) nobody sets for them,
+  as the callee before left them. All three have their old body back.
 - **A dropped argument stays invisible** while the register still holds the right value from before. Two aids showed them: garbage in every register the
   function does not take, and `tools.call_audit` (it found a reference count that was not given its `-1`, which every comparison had passed).
 - **A new body loses its proof.** The lines of `config/proven.txt`, `fuzzed.txt` and `scripted.txt` speak of the text they were made for: take them out when

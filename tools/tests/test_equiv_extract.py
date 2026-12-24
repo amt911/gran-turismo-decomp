@@ -56,6 +56,49 @@ def test_a_callee_saved_float_spill_slot_is_a_spill_slot():
     assert "std::bit_cast<float>(aot_mem.equiv_spill_load32(ctx.gpr[29] + static_cast<std::uint32_t>(16)))" in e.code
 
 
+def _prologue_unit(prologue: str) -> str:
+    """The unit with the prologue of 0B012000 (up to its first call) replaced."""
+    start = UNIT.index("L_0B012000:\n") + len("L_0B012000:\n")
+    end = UNIT.index("    ctx.gpr[31] = (0x0B012014u);", start)
+    return UNIT[:start] + prologue + UNIT[end:]
+
+
+OPEN = "    ctx.gpr[29] = (ctx.gpr[29] + static_cast<std::uint32_t>(-32));\n"
+SAVE = "    aot_mem.aot_store32(ctx.gpr[29] + static_cast<std::uint32_t>({}), ctx.gpr[{}]);\n"
+SAVE_FLOAT = "    aot_mem.aot_store32(ctx.gpr[29] + static_cast<std::uint32_t>({}), std::bit_cast<std::uint32_t>(ctx.fpr[{}]));\n"
+MULT = ("    {{ const std::int64_t product = static_cast<std::int64_t>(static_cast<std::int32_t>(ctx.gpr[4])) * "
+        "static_cast<std::int64_t>(static_cast<std::int32_t>(ctx.gpr[5])); ctx.lo = static_cast<std::uint32_t>(product); "
+        "ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(product) >> 32u); }}\n").format()
+MUL_S = "    {{ const float fs = ctx.fpr[13]; const float ft = ctx.fpr[14]; ctx.fpr[{0}] = fs * ft; }}\n"
+
+
+def test_a_one_line_computation_does_not_end_the_prologue():
+    # 08B35DDC starts with `mult`, 08AD78C8 has a `mul.s` between two saves: both are one-line blocks
+    unit = _prologue_unit(MULT + OPEN + SAVE.format(0, 16) + MUL_S.format(12) + SAVE.format(8, 31))
+    e = extract_function(unit, 0x0B012000, 0x0B012030)
+    assert e.spill_offsets == [0, 8] and e.frame_size == 32
+
+
+def test_a_float_a_one_line_computation_wrote_is_data():
+    # after `mul.s $f20, ...` the store of $f20 is the function's own value, not the caller's
+    unit = _prologue_unit(OPEN + SAVE_FLOAT.format(16, 21) + MUL_S.format(20) + SAVE_FLOAT.format(20, 20) + SAVE.format(12, 31))
+    assert extract_function(unit, 0x0B012000, 0x0B012030).spill_offsets == [12, 16]
+
+
+def test_a_step_into_the_next_block_does_not_end_the_prologue():
+    # 088A3FF0 crosses the boundary of two recompiled units: a transfer to the label on the next line, which nothing else reaches
+    for step in ("    goto L_0B012008;\n", "    ctx.pc = 0x0B012008u; return;\n"):
+        unit = _prologue_unit(OPEN + SAVE.format(4, 17) + step + "L_0B012008:\n" + SAVE.format(8, 31))
+        assert extract_function(unit, 0x0B012000, 0x0B012030).spill_offsets == [4, 8]
+
+
+def test_a_block_with_another_way_in_ends_the_prologue():
+    # the head of a loop: what is stored there on the second round is no caller's value
+    unit = _prologue_unit(OPEN + SAVE.format(4, 17) + "    goto L_0B012008;\nL_0B012008:\n" + SAVE.format(8, 16)
+                          + "    if (ctx.gpr[4] != 0u) { goto L_0B012008; }\n")
+    assert extract_function(unit, 0x0B012000, 0x0B012030).spill_offsets == [4]
+
+
 def test_a_caller_saved_float_store_is_data():
     # $f12 is no callee-saved register: storing it is a data write, not a spill
     unit = UNIT.replace("std::bit_cast<std::uint32_t>(ctx.fpr[20]));\n    aot_mem.aot_store32(ctx.gpr[29] + static_cast<std::uint32_t>(12)",
