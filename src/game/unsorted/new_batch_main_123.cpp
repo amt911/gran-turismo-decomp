@@ -353,74 +353,6 @@ void func_08B37E30(Runtime &rt, AllegrexContext &ctx) {
 // from the word at +8 stores it and rebuilds the 0x2C slot descriptions: for every slot the checker 0x08936498 accepts, composes a
 // message from the object's name tables and hands it to the slot's handler. v0 = the last handler's result (or the index when unchanged).
 
-// 0x08BA5470 (a0 = vector {begin, end, capacity end} of 4-byte items, a1 = position, a2 = count, a3 = pointer to the value): the
-// compiler's insert(position, count, value). With room it moves the tail and fills the gap; otherwise it allocates (max(size, count) more),
-// copies the parts around the gap and swaps the buffer in. v0 = the last call's result (unchanged when count is 0).
-void func_08BA5470(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 vec = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    put(rt, frame.at(0x10u), count);
-    if (count == 0u) return;
-    const u32 capacity_end = word(rt, vec + 8u);
-    u32 end = word(rt, vec + 4u);
-    if (static_cast<u32>(static_cast<s32>(capacity_end - end) >> 2) >= count) {
-        const u32 value_word = word(rt, value);
-        const u32 tail = static_cast<u32>(static_cast<s32>(end - position) >> 2);
-        put(rt, frame.at(8u), value_word);
-        ctx.gpr[2] = end - position;  // v0 at each call: a callee over an empty range hands it back
-        if (count < tail) {
-            call(rt, ctx, 0x08BA5264u, {end - (count << 2), end, end, frame.at(6u)});
-            const u32 bytes = word(rt, frame.at(0x10u)) << 2;
-            const u32 old_end = word(rt, vec + 4u);
-            u32 move = end - bytes - position;
-            move &= ~3u;
-            put(rt, vec + 4u, old_end + bytes);
-            ctx.gpr[2] = bytes;
-            call(rt, ctx, 0x08B79BACu, {end - move, position, move});
-            call(rt, ctx, 0x08BA5240u, {position, position + (word(rt, frame.at(0x10u)) << 2), frame.at(8u)});
-        } else {
-            call(rt, ctx, 0x08BA52E8u, {end, count - tail, frame.at(8u), frame.at(5u)});
-            const u32 extra = (word(rt, frame.at(0x10u)) - tail) << 2;
-            const u32 new_end = word(rt, vec + 4u) + extra;
-            put(rt, vec + 4u, new_end);
-            ctx.gpr[2] = extra;
-            call(rt, ctx, 0x08BA52B8u, {position, end, new_end, frame.at(4u)});
-            put(rt, vec + 4u, word(rt, vec + 4u) + (tail << 2));
-            ctx.gpr[2] = tail << 2;
-            call(rt, ctx, 0x08BA5240u, {position, end, frame.at(8u)});
-        }
-        return;
-    }
-    u32 begin = word(rt, vec);
-    const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-    put(rt, frame.at(8u), size);
-    if (0x3FFFFFFFu - size < count) call(rt, ctx, 0x08B5ADDCu, {0x08CA0570u});
-    const u32 grow = size < count ? count : size; // std::max through the two stack slots
-    const u32 new_capacity = size + grow;
-    const bool overflow = new_capacity < size;
-    const u32 new_bytes = overflow ? 0xFFFFFFFCu : (new_capacity << 2);
-    u32 buffer = 0u;
-    if (overflow || new_capacity != 0u) {
-        buffer = call(rt, ctx, 0x08B35DA0u, {new_bytes});
-        begin = word(rt, vec);
-    }
-    const u32 copied = call(rt, ctx, 0x08B9A594u, {begin, position, buffer, frame.at(3u)});
-    const u32 s0_first = copied;
-    call(rt, ctx, 0x08BA5290u, {copied, word(rt, frame.at(0x10u)), value, frame.at(2u)});
-    const u32 second = call(rt, ctx, 0x08B9A594u,
-                            {position, word(rt, vec + 4u), (word(rt, frame.at(0x10u)) << 2) + s0_first, frame.at(1u)});
-    const u32 new_end = second;
-    call(rt, ctx, 0x08B9A574u, {word(rt, vec), word(rt, vec + 4u), frame.at(0u)});
-    if (word(rt, vec) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, vec)});
-    ctx.gpr[2] = buffer + new_bytes;
-    put(rt, vec + 8u, ctx.gpr[2]);
-    put(rt, vec + 4u, new_end);
-    put(rt, vec, buffer);
-}
-
 // Copies the 0xED bytes of the 13-byte-tailed block the compiler moves with a mix of word and halfword loops.
 void copy_block(Runtime &rt, u32 to, u32 from) {
     for (u32 i = 0; i < 0xEDu; ++i) rt.memory().store8(to + i, static_cast<std::uint8_t>(rt.memory().load8(from + i)));
@@ -762,7 +694,6 @@ NEWM123(0x088F9658u, func_088F9658);
 NEWM123(0x088A7CE8u, func_088A7CE8);
 NEWM123(0x088C64ACu, func_088C64AC);
 NEWM123(0x08B37E30u, func_08B37E30);
-NEWM123(0x08BA5470u, func_08BA5470);
 NEWM123(0x08B23454u, func_08B23454);
 NEWM123(0x08BCFAC0u, func_08BCFAC0);
 NEWM123(0x08B1554Cu, func_08B1554C);
