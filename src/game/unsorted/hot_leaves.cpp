@@ -16902,24 +16902,6 @@ void func_08958AD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store32(state + 1912u, std::bit_cast<std::uint32_t>(value));
 }
 
-// func_0893C320(this, int *flag, int *a, int *b, int *c) -> *c: *flag = the word at 0x08D6950C; *a = 50 or
-// (flag clear) 80 times a level 2..4 from the +0xC record's +0x1360 (1.1 x / 22.22, truncated, + 1); *b =
-// 100 x byte +0x140C; *c = 1000 x byte +0x140D.
-void func_0893C320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t record = word(rt, ctx.gpr[4] + 0xCu);
-    const std::uint32_t flag = word(rt, 0x08D6950Cu);
-    rt.memory().store32(ctx.gpr[5], flag);
-    const float scaled = psp_mul(float_at(rt, record + 4960u), std::bit_cast<float>(0x3F8CCCCDu)) / std::bit_cast<float>(0x41B1C71Du);
-    auto level = static_cast<std::int32_t>(static_cast<std::uint32_t>(trunc_word(scaled)) + 1u);
-    level = std::min(level, 4);
-    if (level < 2) level = 2;
-    const auto n = static_cast<std::uint32_t>(level);
-    rt.memory().store32(ctx.gpr[6], flag != 0u ? n * 50u : n * 80u);
-    rt.memory().store32(ctx.gpr[7], rt.memory().load8(record + 5132u) * 100u);
-    ctx.gpr[2] = rt.memory().load8(record + 5133u) * 1000u;
-    rt.memory().store32(ctx.gpr[8], ctx.gpr[2]);
-}
-
 // func_088D05BC(this, a, b): the value of func_088DCD28(a, b)'s virtual +0x1C, offered (func_088D04FC) to
 // the two maxima at +0x80 and +0x88 it exceeds, with func_088DA788(a, b)'s word beside it.
 void func_088D05BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -17725,7 +17707,6 @@ GT_DECOMP(0x08AF3170u, gt::game::func_08AF3170, gt::ReturnKind::Word);
 GT_DECOMP(0x088A9F98u, gt::game::func_088A9F98, gt::ReturnKind::Void);
 GT_DECOMP(0x08960EF0u, gt::game::func_08960EF0, gt::ReturnKind::Void);
 GT_DECOMP(0x08958AD8u, gt::game::func_08958AD8, gt::ReturnKind::Void);
-GT_DECOMP(0x0893C320u, gt::game::func_0893C320, gt::ReturnKind::Word);
 GT_DECOMP(0x088D05BCu, gt::game::func_088D05BC, gt::ReturnKind::Void);
 GT_DECOMP(0x089A89A0u, gt::game::func_089A89A0, gt::ReturnKind::Void);
 GT_DECOMP(0x0896890Cu, gt::game::func_0896890C, gt::ReturnKind::Void);
