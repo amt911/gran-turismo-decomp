@@ -136,39 +136,6 @@ void func_08847B38(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 0x08AF56D8 (340 bytes): copies the 16-byte vector at a1 into a0 and dispatches on a3 (0..5, 1 when it fits in v0)
 // --- 0x08C50F00 (86 insns): walks the tree at *a0 / +8 by the key record at a1 (+0 a marker byte, +4 the byte pointer,
-// to one of six transform helpers, each a tail call with the vector's components in f12-f14 (case 0 first runs two other
-// helpers and then jumps with only f12). The jump table leaves the case slot's address in v0 (table at 0x08C92734), so it
-// is set before each tail call.
-void func_08AF56D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 vector = ctx.gpr[6];
-    const u32 mode = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = vector;  // s1
-    ctx.gpr[16] = self;    // s0
-    put_float(rt, self, float_at(rt, source));
-    put_float(rt, self + 4u, float_at(rt, source + 4u));
-    put_float(rt, self + 8u, float_at(rt, source + 8u));
-    put_float(rt, self + 0xCu, float_at(rt, source + 0xCu));
-    ctx.gpr[2] = mode < 6u ? 1u : 0u;
-    if (mode >= 6u) return;
-    if (mode == 0u) {
-        call(rt, ctx, 0x08B4C030u, {self}, {float_at(rt, vector + 8u)});
-        call(rt, ctx, 0x08B4BF18u, {self}, {float_at(rt, vector + 4u)});
-        ctx.fpr[12] = float_at(rt, vector);
-        tail_call(ctx, 0x08B4BE00u, {self});
-        return;
-    }
-    static constexpr u32 kTarget[6] = {0x08B4BE00u, 0x08B4CB74u, 0x08B4CCBCu, 0x08B4C8E4u, 0x08B4CA2Cu, 0x08B4CE04u};
-    ctx.fpr[14] = float_at(rt, vector + 8u);
-    ctx.fpr[12] = float_at(rt, vector);
-    ctx.fpr[13] = float_at(rt, vector + 4u);
-    ctx.gpr[2] = 0x08C92734u + mode * 4u;  // the table slot the `lw a0` reads the case's address from
-    tail_call(ctx, kTarget[mode], {self});
-}
-
 // +8 its signed length). Per node: the flag byte at +0x10 decides against the marker, then the signed length at +0x18
 // against the key's; only equal lengths compare bytes (node +0x14 vs the key's pointer) and a shorter node key goes right.
 // Returns the node (or a0+4 when the walk goes right off the tree / the tree is empty).
@@ -360,7 +327,6 @@ void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW973(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_973::name, gt::ReturnKind::kind)
 NEW973(0x08847B38u, func_08847B38, Word);
-NEW973(0x08AF56D8u, func_08AF56D8, Word);
 NEW973(0x08C50F00u, func_08C50F00, Word);
 NEW973(0x08929ADCu, func_08929ADC, Void);
 NEW973(0x08B196B8u, func_08B196B8, Word);

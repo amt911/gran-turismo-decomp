@@ -311,41 +311,6 @@ void func_08B37D8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// 0x08B4B7B4 (a0 = out, a1 = A, a2 = B; four floats each at +0, +4, +8, +0xC): the four-component product of A and B, arithmetic
-// only (what it means is not known):
-//   out[0] = Bw*A0 + Aw*B0 - B4*A8 + A4*B8     out[4]  = Bw*A4 + Aw*B4 + B0*A8 - A0*B8
-//   out[8] = A0*B4 - B0*A4 + Bw*A8 + Aw*B8     out[12] = Bw*Aw - A0*B0 - B4*A4 - A8*B8
-void func_08B4B7B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float a0 = float_at(rt, G[5]);
-    const float a4 = float_at(rt, G[5] + 4u);
-    const float a8 = float_at(rt, G[5] + 8u);
-    const float aw = float_at(rt, G[5] + 0xCu);
-    const float b0 = float_at(rt, G[6]);
-    const float b4 = float_at(rt, G[6] + 4u);
-    const float b8 = float_at(rt, G[6] + 8u);
-    const float bw = float_at(rt, G[6] + 0xCu);
-    float x = psp_mul(bw, a0);
-    x = x + psp_mul(aw, b0);
-    x = x - psp_mul(b4, a8);
-    x = x + psp_mul(a4, b8);
-    float y = psp_mul(bw, a4);
-    y = y + psp_mul(aw, b4);
-    y = y + psp_mul(b0, a8);
-    y = y - psp_mul(a0, b8);
-    float z = psp_mul(a0, b4);
-    z = z - psp_mul(b0, a4);
-    z = z + psp_mul(bw, a8);
-    z = z + psp_mul(aw, b8);
-    float w = psp_mul(bw, aw);
-    w = w - psp_mul(a0, b0);
-    w = w - psp_mul(b4, a4);
-    w = w - psp_mul(a8, b8);
-    put_float(rt, G[4], x);
-    put_float(rt, G[4] + 4u, y);
-    put_float(rt, G[4] + 8u, z);
-    put_float(rt, G[4] + 0xCu, w);
-}
-
 void func_08C0E054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[5]; G[18] = G[4]; G[17] = G[6]; if (G[4] != G[5]) { do { G[16] = word(rt, G[18] + 4u); G[2] = word(rt, G[18]); put(rt, G[17] + 4u, 0u); G[4] = 0x10u; G[16] -= G[2]; G[16] &= ~0x1Fu; G[5] = G[16]; put(rt, G[17], 0u); put(rt, G[17] + 8u, 0u); call_here(rt, ctx, 0x08B35840u); G[16] = G[2] + G[16]; put(rt, G[17], G[2]); G[6] = G[2]; G[7] = frame.at(0u); put(rt, G[17] + 4u, G[2]); G[4] = word(rt, G[18]); G[5] = word(rt, G[18] + 4u); put(rt, G[17] + 8u, G[16]); G[18] += 0xCu; call_here(rt, ctx, 0x08C0D7F8u); put(rt, G[17] + 4u, G[2]); G[17] += 0xCu; } while (G[19] != G[18]); } G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 #undef G
 #undef load8
@@ -387,7 +352,6 @@ HOT206(0x08B778B0u, func_08B778B0, Word);
 HOT206(0x08AC6F3Cu, func_08AC6F3C, Float);
 HOT206(0x08AEDA20u, func_08AEDA20, Word);
 HOT206(0x08B37D8Cu, func_08B37D8C, Word);
-HOT206(0x08B4B7B4u, func_08B4B7B4, Word);
 // HOT206(0x08AC7384u, func_08AC7384, Word);  // no comparable synthetic case yet
 // HOT206(0x08B26E14u, func_08B26E14, Word);  // no comparable synthetic case yet
 // HOT206(0x08B28524u, func_08B28524, Word);  // no comparable synthetic case yet

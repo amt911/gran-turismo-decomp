@@ -324,57 +324,6 @@ void func_08813044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08AF86DCu, {stack_object});
 }
 
-// func_0889E01C(self, a1, b, c, flag): nothing happens when the virtual slot 0x20 of self answers zero. fp = the slot 0x60 of c, s4 = its slot 0x5C and s3 = the slot 0x30 of b; with s3 non-zero and the bit 0x800 of s4 clear nothing more happens. s5 = 1, or s4 & 1 when flag & 0xFF is non-zero. Unless bit 0x400 of s4 is set and flag non-zero: the slot 0x10 of c (c, sp + 0x18) fills the vector sp[0x18..0x20];
-// {f5, f6, f4} = {2.5f, 0x3D4CCCCD, 1.0f} when fp == 1 and (s3 != 0 or the slot 0x34 of b answers zero), else all 0x3E4CCCCD; f2 = 0.0f, or 0x3DCCCCCD when flag is zero; sp[0xC..0x14] = the vector, sp = {max(f2, f4), max(f2, f6), max(f2, f5)} and r = func_0889DEE4(b, sp + 0xC, sp) (the maxima keep the asm's compares: f4 < f2 gives f2, else f4); s5 = (r ^ 1) & s5.
-// a3 = 0, or (fp == 1 and the slot 0xFC of b answers non-zero) = 1, the second test only when flag is non-zero. func_0889A968(self + 0x28, a1, b, a3, flag & 0xFF, (s4 >> 4) & 1, s5) ends: v0 = its result.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (call_set_v0(rt, ctx, slot_of(rt, self, 0x20u), {self}) == 0u) return;`; `if (s3 != 0u && (s4 & 0x800u) == 0u) {`; `const bool direct = (s4 & 0x400u) != 0u && flag != 0u;`; `if (!direct) {`; `if (fp == 1u) bright = s3 != 0u || call_set_v0(rt, ctx, slot_of(rt, b, 0x34u), {b}) == 0u;`; `if (bright) {`; `const float x = f4 < f2 ? f2 : f4;`; `const float y = f6 < f2 ? f2 : f6;`; `if (!(f5 < f2)) f2 = f5;`; `if (check_c && fp == 1u) a3 = call_set_v0(rt, ctx, slot_of(rt, b, 0xFCu), {b}) != 0u ? 1u : 0u;`
-void func_0889E01C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], second = ctx.gpr[5], b = ctx.gpr[6], c = ctx.gpr[7], flag = ctx.gpr[8] & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    if (call_set_v0(rt, ctx, slot_of(rt, self, 0x20u), {self}) == 0u) return;
-    const std::uint32_t fp = call_set_v0(rt, ctx, slot_of(rt, c, 0x60u), {c});
-    const std::uint32_t s4 = call_set_v0(rt, ctx, slot_of(rt, c, 0x5Cu), {c});
-    const std::uint32_t s3 = call_set_v0(rt, ctx, slot_of(rt, b, 0x30u), {b});
-    if (s3 != 0u && (s4 & 0x800u) == 0u) {
-        ctx.gpr[2] = s4 & 0x800u;  // the andi v0 of the test: zero on this path
-        return;
-    }
-    std::uint32_t s5 = 1u;
-    if (flag != 0u) s5 = s4 & 1u;
-    std::uint32_t a3 = 0u;
-    const bool direct = (s4 & 0x400u) != 0u && flag != 0u;
-    bool check_c = direct;
-    if (!direct) {
-        (void)call_set(rt, ctx, slot_of(rt, c, 0x10u), {c, frame.at(0x18u)});
-        bool bright = false;
-        if (fp == 1u) bright = s3 != 0u || call_set_v0(rt, ctx, slot_of(rt, b, 0x34u), {b}) == 0u;
-        float f5, f6, f4;
-        if (bright) {
-            f5 = std::bit_cast<float>(0x40200000u);
-            f6 = std::bit_cast<float>(0x3D4CCCCDu);
-            f4 = 1.0f;
-        } else {
-            f5 = f6 = f4 = std::bit_cast<float>(0x3E4CCCCDu);
-        }
-        float f2 = 0.0f;
-        if (flag == 0u) f2 = std::bit_cast<float>(0x3DCCCCCDu);
-        put(rt, frame.at(0xCu), word(rt, frame.at(0x18u)));
-        put(rt, frame.at(0x14u), word(rt, frame.at(0x20u)));
-        put(rt, frame.at(0x10u), word(rt, frame.at(0x1Cu)));
-        const float x = f4 < f2 ? f2 : f4;
-        const float y = f6 < f2 ? f2 : f6;
-        if (!(f5 < f2)) f2 = f5;
-        put_float(rt, frame.at(0u), x);
-        put_float(rt, frame.at(4u), y);
-        put_float(rt, frame.at(8u), f2);
-        const std::uint32_t result = call_set(rt, ctx, 0x0889DEE4u, {b, frame.at(0xCu), frame.at(0u)});
-        s5 = (result ^ 1u) & s5;
-        check_c = flag != 0u;
-    }
-    if (check_c && fp == 1u) a3 = call_set_v0(rt, ctx, slot_of(rt, b, 0xFCu), {b}) != 0u ? 1u : 0u;
-    (void)call_set(rt, ctx, 0x0889A968u, {self + 0x28u, second, b, a3, flag, (s4 >> 4u) & 1u, s5});
-}
-
 // func_088AA230(self, f12 = dt): when self[0xC] is null only self[0x38] = 0 happens. Otherwise the virtual slot 0x10 of self fills the vector sp[4..0xC], slot 0x14 (self, self + 0x190) runs, func_08B4B114(self + 0x190, self + 0x150; f12..f14 = the vector) and func_0893C320(self[0xC], self + 0x1A0, + 0x1A4, + 0x1A8, + 0x1AC). With the byte self[0x1B0] == 0 or the byte self[0x38] != 0 func_0894CA04(self[0xC][0xC] + 0x170, sp + 0x10, 0) fills a record that is copied to self[0x1B4] / [0x1B8] (floats), self[0x1BC] / [0x1BE] (halfwords) and self[0x1B0] = 1.
 // level = func_0895711C(self[0xC], sp) with sp[0] = 0 (f0): v1 = (0.1f < level), the byte self[0x9C] = v1 and s4 = v1 && the old self[0x9C] was 0 && !(level < func_08B1EFF8(func_08B1ED60(self + 0xA0))). For the four particles k at self + 0x30 + 0x18 * k: an active one (byte +0x20) integrates c = p[0xC] + p[0x1C] * dt, byte +0x18 = (not (0.0f < old p[0xC]) and 0.0f < c), p[0xC] = c, and when 1.0f < c is deactivated (byte +0x20 = 0, word +0xC = 0); an inactive one with s4 set is activated (byte +0x20 = 1) from four draws r = func_08B1EFF8(func_08B1ED60(self + 0xA0)):
 // p[0x1C] = 1.0f / (r1 * 0.1f + 0.1f), p[0xC] = -p[0x1C] * (r2 * 0x3CA3D70A + 0x3C23D70A), p[0x14] = r3 * 360.0f, p[0x10] = r4 * 0x3ECCCCCD + 0x3F4CCCCD. Finally self[0x38] = 0.
@@ -1820,7 +1769,6 @@ HOT96(0x0880E1E0u, func_0880E1E0, Word);
 HOT96(0x08813044u, func_08813044, Word);
 // HOT96(0x088616A8u, func_088616A8, Void);  // HOT96: 3000 dense race cases (16,430 calls) and 98 fast-gate cases, none changed memory
 // HOT96(0x0889B810u, func_0889B810, Word);  // HOT96: 3000 dense race cases (11,810 calls) and 87 fast-gate cases, none changed memory
-HOT96(0x0889E01Cu, func_0889E01C, Word);
 HOT96(0x088AA230u, func_088AA230, Void);
 HOT96(0x088AB884u, func_088AB884, Word);
 HOT96(0x088CB9B0u, func_088CB9B0, Word);

@@ -256,29 +256,6 @@ void func_088B6600(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x088DB2E4: searches the indices below the count that 0x088D9F80 returns for a0 (re-asked each step) for the first one
-// that 0x088DB2C8 accepts (a0, index); returns that index, or -1 when the count runs out first.
-void func_088DB2E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    u32 index = 0u;
-    for (;;) {
-        const s32 count = static_cast<s32>(call_set(rt, ctx, 0x088D9F80u, {self}));
-        if (static_cast<s32>(index) >= count) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        const u32 accepted = call_set(rt, ctx, 0x088DB2C8u, {self, index});
-        if (accepted != 0u) {
-            ctx.gpr[2] = index;
-            return;
-        }
-        index += 1u;
-    }
-}
-
 // 0x088FD9F0: a big-endian table at a0. The word at +4 becomes swap(swap(word at +4) + a1) (a1 added to the big-endian value),
 // then for each entry i below the big-endian count at +0 the word at swap(word at +4) + 4 * i gets swap(a1 + its value) when
 // its value (swapped) is non-zero. Returns 0 with the final index in a3. Leaf function.
@@ -768,7 +745,6 @@ HOT190(0x088996D8u, func_088996D8, Word);
 // HOT190(0x088B0754u, func_088B0754, Word);  // no comparable synthetic case yet
 HOT190(0x088B6600u, func_088B6600, Word);
 // HOT190(0x088FD9F0u, func_088FD9F0, Word);  // no comparable synthetic case yet
-HOT190(0x088DB2E4u, func_088DB2E4, Word);
 HOT190(0x08900058u, func_08900058, Word);
 HOT190(0x089063A8u, func_089063A8, Word);
 HOT190(0x0889A090u, func_0889A090, Word);

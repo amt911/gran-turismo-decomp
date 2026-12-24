@@ -737,34 +737,6 @@ void func_088EFC00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08927278: calls slot +0x10 of the vtable of each of the 13 objects at self + 0x1F70 + 4k (k = 0..12), in order; then stores -1
 // at +0x1FB0 and the word at +0x1F70 (read again after the calls) at +0x1FA4. v0 = -1 on exit.
 void func_08927278(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4]; G[18] = 0xDu; G[17] = 0u; G[16] = G[4]; G[4] = word(rt, G[16] + 0x1F70u); for (;;) { G[17] += 1u; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x10u); G[16] += 4u; call_here(rt, ctx, G[2]); if (G[17] == G[18]) break; G[4] = word(rt, G[16] + 0x1F70u); } G[3] = word(rt, G[19] + 0x1F70u); G[2] = 0xFFFFFFFFu; put(rt, G[19] + 0x1FB0u, G[2]); put(rt, G[19] + 0x1FA4u, G[3]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// 0x08944304: fills ten floats at 0x08CF2AB0 (a leaf, no frame). For i = 5, 10, ..., 50 the index is (i - 5) / 5 (the signed
-// multiply-high by 0x66666667, then the arithmetic shift and the sign fix-up), the value (float)i * 0.01f while i < 50 and 1.0f after.
-void func_08944304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 table = 0x08CF2AB0u;
-    const float step = std::bit_cast<float>(0x3C23D70Au);
-    u32 i = 5u;
-    do {
-        const u32 d = i - 5u;
-        const s32 signed_d = static_cast<s32>(d);
-        const std::int64_t product = static_cast<std::int64_t>(signed_d) * static_cast<std::int32_t>(0x66666667u);
-        const u32 hi = static_cast<u32>(static_cast<std::uint64_t>(product) >> 32);
-        const u32 sign = static_cast<u32>(signed_d >> 31);
-        const float as_float = static_cast<float>(static_cast<s32>(i));
-        const bool below = static_cast<s32>(i) < 0x32;
-        const float value = below ? as_float * step : 1.0f;
-        const u32 index = static_cast<u32>(static_cast<s32>(hi) >> 1) - sign;
-        const u32 address = table + (index << 2);
-        put_float(rt, address, value);
-        ctx.gpr[2] = sign;
-        ctx.gpr[3] = address;
-        ctx.fpr[0] = value;
-        ctx.fpr[1] = as_float;
-        ctx.gpr[4] = below ? 1u : 0u;
-        i += 5u;
-        ctx.gpr[5] = i;
-    } while (i != 0x37u);
-}
-
 // 0x089C12F4: calls 0x08B344E0 on self + 0x2B0 and 0x08B855E0 on self + 0x230 (a1 = the argument); then, when the word at +0x264 is set,
 // calls its vtable slot +0x1C with that object and self + 0x22C as a1. Tail-calls 0x08B3457C on self + 0x2B0.
 void func_089C12F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4] + 0x2B0u; G[17] = G[5]; G[16] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x08B344E0u); G[4] = G[16] + 0x230u; G[5] = G[17]; call_here(rt, ctx, 0x08B855E0u); G[2] = word(rt, G[16] + 0x264u); G[16] += 0x22Cu; G[5] = G[16]; G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x1Cu); call_here(rt, ctx, G[3]); } G[4] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B3457Cu); }
@@ -1113,7 +1085,6 @@ HOT194(0x088EFC00u, func_088EFC00, Word);
 // HOT194(0x089DA370u, func_089DA370, Word);  // no comparable synthetic case yet
 // HOT194(0x08A60E5Cu, func_08A60E5C, Word);  // no comparable synthetic case yet
 // HOT194(0x08A6576Cu, func_08A6576C, Word);  // no comparable synthetic case yet
-HOT194(0x08944304u, func_08944304, Word);
 HOT194(0x08A81380u, func_08A81380, Word);
 // HOT194(0x08ABAB9Cu, func_08ABAB9C, Word);  // no comparable synthetic case yet
 HOT194(0x08AD3638u, func_08AD3638, Word);

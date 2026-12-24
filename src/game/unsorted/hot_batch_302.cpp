@@ -124,57 +124,6 @@ void func_08A98CDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = found;
 }
-// 0x088DC1F0: returns 1 when the object's slot at +0x640 is already set. Otherwise the slot is refilled from +0x63C after the calls
-// func_088E412C, func_08B344E0, func_08B3457C and func_088E4160, and if it is then set, func_088E58DC decides between a release
-// (virtual +0x70 of +0x148, then func_088E49D0, the slot cleared) and a finish (func_088E4B08, func_088E4B34, the same virtual, func_088E49C8,
-// func_088E5148, func_088E4718). Returns 1 for the finish, 0 otherwise.
-void func_088DC1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 pending = object + 0xC8u;
-    u32 result = 1u;
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    if (word(rt, object + 0x640u) == 0u) {
-        store8(object + 0x5BCu, 1u);
-        put(rt, object + 0x5B0u, 0u);
-        call_set(rt, ctx, 0x088E412Cu, {1u});
-        call_set(rt, ctx, 0x08B344E0u, {pending});
-        put(rt, object + 0x640u, word(rt, object + 0x63Cu));
-        call_set(rt, ctx, 0x08B3457Cu, {pending});
-        call_here(rt, ctx, 0x088E4160u);
-        const u32 slot = word(rt, object + 0x640u);
-        result = 0u;
-        if (slot != 0u) {
-            const u32 decided = call_set(rt, ctx, 0x088E58DCu, {slot});
-            ctx.gpr[5] = 0x088DE6F8u;
-            ctx.gpr[6] = 0x088DB990u;
-            ctx.gpr[7] = 0x088E15BCu;
-            ctx.gpr[8] = object;
-            if (decided == 0u) {
-                const u32 owner = word(rt, object + 0x148u);
-                const u32 fn = word(rt, word(rt, owner) + 0x70u);
-                const u32 kept = word(rt, object + 0x640u);
-                const u32 value = call_set(rt, ctx, fn, {owner});
-                call_set(rt, ctx, 0x088E49D0u, {kept, value});
-                put(rt, object + 0x640u, 0u);
-            } else {
-                ctx.gpr[9] = word(rt, object + 0x124u);
-                call_set(rt, ctx, 0x088E4B08u, {word(rt, object + 0x640u), 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, ctx.gpr[9]});
-                call_set(rt, ctx, 0x088E4B34u, {word(rt, object + 0x640u), 0x088DC128u, object});
-                const u32 owner = word(rt, object + 0x148u);
-                const u32 fn = word(rt, word(rt, owner) + 0x70u);
-                const u32 kept = word(rt, object + 0x640u);
-                const u32 value = call_set(rt, ctx, fn, {owner});
-                call_set(rt, ctx, 0x088E49C8u, {kept, value});
-                call_set(rt, ctx, 0x088E5148u, {word(rt, object + 0x640u), 0u, 0u});
-                call_set(rt, ctx, 0x088E4718u, {word(rt, object + 0x640u), 0x088DCBD4u, object});
-                result = 1u;
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08A36104: with two or more entries in the list at a3: the virtual +0xC of entry 0 writes frame+8, that of entry 1 writes frame+0xC;
 // func_08A354EC(frame+4, a1) fills frame+4 and func_08A351B4(*frame+4, frame+8, frame+0xC) takes it (null pointers go through 0x08CACF04).
 // Then func_08A5B9EC releases frame+4, and the two pieces at frame+0xC and frame+8 are released with func_08B60804 and func_08B8542C
@@ -350,7 +299,6 @@ void func_088666F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT302(0x08A3676Cu, func_08A3676C, Word);  // no comparable synthetic case yet
 // HOT302(0x08A8A034u, func_08A8A034, Word);  // no comparable synthetic case yet
 HOT302(0x08A98CDCu, func_08A98CDC, Word);
-HOT302(0x088DC1F0u, func_088DC1F0, Word);
 HOT302(0x08A36104u, func_08A36104, Word);
 // HOT302(0x08C2E3D8u, func_08C2E3D8, Word);  // no comparable synthetic case yet
 HOT302(0x08C36358u, func_08C36358, Word);

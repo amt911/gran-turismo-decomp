@@ -547,70 +547,6 @@ void func_0887D3BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail) jump(ctx, target);
 }
-// 0x088ACA78 (a0 = the object, a1 = the first point, a2 = the second point, a3 = three floats out): 0x08B4A708(first) measures the first point (kept in f20);
-// when it is not zero 0x08B4ABCC(second, first) refines it and the ratio (its float / f20) scales the first point. The difference from the second point, the
-// negated object's float at +0x44 as a third component, make a vector whose squared length (plus itself as a dot product) is rooted: zero leaves the three
-// floats zero, otherwise 1 / the root scaled by sqrt(f20) * 0x08CDD100, capped at the object's +0x42C float, multiplies the three components into the output
-// (+8 the negated height, +0 the second difference, +4 the first).
-void func_088ACA78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    auto &F = ctx.fpr;
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x10u), G[31]);
-    put_float(rt, frame.at(0x20u), F[20]);
-    const u32 object = G[4];
-    const u32 first = G[5];
-    const u32 second = G[6];
-    const u32 out = G[7];
-    G[19] = object;
-    G[16] = first;
-    G[17] = second;
-    G[18] = out;
-    G[4] = first;
-    call_here(rt, ctx, 0x08B4A708u);
-    const float dist = F[0];
-    F[20] = dist;
-    G[4] = second;
-    G[5] = first;
-    float ratio = 0.0f;
-    if (dist != 0.0f) {
-        call_here(rt, ctx, 0x08B4ABCCu);
-        ratio = F[0] / dist;
-    }
-    const float scaled_x = ratio * float_at(rt, first);
-    const float scaled_y = ratio * float_at(rt, first + 4u);
-    const float dx = scaled_x - float_at(rt, second);
-    const float dy = scaled_y - float_at(rt, second + 4u);
-    const float dz = -float_at(rt, object + 0x44u);
-    const float length_sq = (dx * dx + dy * dy) + dz * dz;
-    const float root_dot = std::sqrt(dist);
-    const float length = std::sqrt(length_sq);
-    if (length_sq == 0.0f) {
-        put_float(rt, out + 8u, 0.0f);
-        put_float(rt, out, 0.0f);
-        put_float(rt, out + 4u, 0.0f);
-    } else {
-        G[1] = 0x3F800000u;
-        G[2] = 0x08CE0000u;
-        const float unit = 1.0f / length;
-        const float scale = root_dot * float_at(rt, 0x08CDD100u);
-        float s = unit * scale;
-        const float cap = float_at(rt, object + 0x42Cu);
-        if (cap < s) s = cap;
-        put_float(rt, out + 8u, s * dz);
-        put_float(rt, out, s * dx);
-        put_float(rt, out + 4u, s * dy);
-    }
-    F[20] = float_at(rt, frame.at(0x20u));
-    G[19] = word(rt, frame.at(0xCu));
-    G[18] = word(rt, frame.at(0x8u));
-    G[17] = word(rt, frame.at(0x4u));
-    G[16] = word(rt, frame.at(0x0u));
-}
-
 void func_08937574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x120u); put(rt, frame.at(0x108u), G[18]); put(rt, frame.at(0x104u), G[17]); put(rt, frame.at(0x114u), G[31]); put(rt, frame.at(0x110u), G[20]); put(rt, frame.at(0x10Cu), G[19]); put(rt, frame.at(0x100u), G[16]); G[18] = G[4]; G[4] = frame.at(0u); G[17] = G[5]; G[5] = G[18] + 0xCu; G[20] = 0x08CA0000u; call_here(rt, ctx, 0x08B7BB6Cu); G[3] = G[17] << 2; G[2] = 0x08CDDE40u; G[2] = G[3] + G[2]; G[5] = word(rt, G[2]); G[4] = frame.at(0u); G[19] = G[3] + G[18]; call_here(rt, ctx, 0x08B7B9ACu); G[4] = 0xCu; call_here(rt, ctx, 0x08B62344u); G[16] = G[2]; G[4] = G[2]; call_here(rt, ctx, 0x08937E04u); G[5] = G[17]; G[4] = G[18]; put(rt, G[19] + 0x8Cu, G[16]); call_here(rt, ctx, 0x08936498u); G[6] = 0x08CA21D0u; G[4] = G[18]; G[5] = frame.at(0u); if (G[2] != 0u) { call_here(rt, ctx, 0x089372C8u); G[5] = G[2]; G[4] = 0x10u; G[16] = G[2]; call_here(rt, ctx, 0x08937AFCu); G[3] = word(rt, G[18] + 8u); G[17] = G[2]; G[2] = 0x08CDDE0Cu; G[3] <<= 2; G[3] += G[2]; G[5] = word(rt, G[3]); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B7B9ACu); G[4] = frame.at(0u); G[5] = 0x08CA21D0u; call_here(rt, ctx, 0x08B7B9ACu); G[4] = word(rt, G[19] + 0x8Cu); G[6] = G[17]; G[7] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08937F60u); } else { G[5] = 0x08CA21D0u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08B7B9ACu); G[4] = word(rt, G[19] + 0x8Cu); G[5] = frame.at(0u); call_here(rt, ctx, 0x08937EBCu); } G[18] = word(rt, frame.at(0x108u)); G[17] = word(rt, frame.at(0x104u)); G[20] = word(rt, frame.at(0x110u)); G[19] = word(rt, frame.at(0x10Cu)); G[16] = word(rt, frame.at(0x100u)); }  } }
 
 #undef G
@@ -625,5 +561,4 @@ void func_08937574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT286(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_286::name, gt::ReturnKind::kind)
 // HOT286(0x08C2E1DCu, func_08C2E1DC, Word);  // no comparable synthetic case yet
 // HOT286(0x08C7240Cu, func_08C7240C, Word);  // no comparable synthetic case yet
-HOT286(0x088ACA78u, func_088ACA78, Word);
 // HOT286(0x08937574u, func_08937574, Word);  // no comparable synthetic case yet

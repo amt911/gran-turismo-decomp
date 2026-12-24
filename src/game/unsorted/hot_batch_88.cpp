@@ -200,33 +200,6 @@ void func_088941A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = destination + size;
 }
 
-// func_088D5028(this, dest): size = func_088D4808(this); when size > 0x60, memset(dest, 0, size); then the 0x60 bytes at *this are copied to dest (words, four at a time); v0 = dest + size.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a size above 0x60 (the memset of the whole destination, 0x088D5054-0x088D505C) never occurred: the size was always 0x60 or less.
-void func_088D5028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], destination = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = destination;
-    const std::uint32_t size = call_keep(rt, ctx, 0x088D4808u, {self});
-    ctx.gpr[18] = size;
-    ctx.gpr[2] = size - 0x60u;
-    if (signed_of(size - 0x60u) > 0) {
-        ctx.gpr[4] = destination;
-        ctx.gpr[5] = 0u;
-        (void)call_keep(rt, ctx, 0x08B36018u, {destination, 0u, size});
-    }
-    const std::uint32_t source = word(rt, self);
-    for (std::uint32_t at = 0u; at < 0x60u; at += 0x10u) {
-        const std::uint32_t w0 = word(rt, source + at), w1 = word(rt, source + at + 4u), w2 = word(rt, source + at + 8u), w3 = word(rt, source + at + 0xCu);
-        put(rt, destination + at, w0);
-        put(rt, destination + at + 4u, w1);
-        put(rt, destination + at + 8u, w2);
-        put(rt, destination + at + 0xCu, w3);
-    }
-    ctx.gpr[2] = destination + size;
-}
-
 // func_088A1A3C(this, index, arg, flag): element = this[8] + 1072 * max(this[0x10] as halfwords [index], 0), 8 bytes in; with flag (low byte) set func_088A5814(element, arg) else func_088A6C48(element, arg); then func_088A6068(element, this[0x4C] + 1680 * k)
 // (k the clamped index again); v0 = the element.
 void func_088A1A3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -295,62 +268,6 @@ void func_088D7158(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[3] = 1u;
     ctx.gpr[2] = 1u;
-}
-
-// func_088F8BAC(this, out, max): walks the four 8-byte slots of this (slot i = this + 8 * i, skipping those whose bit i is set in the bit set at this + 0x2C); for each of the two object pointers at slot + 4 and slot + 8 that is set, the virtual slot 0x24 is called with
-// (object); when it answers non-zero the counter n grows (the object is stored at out[n] when `out` is set and n < max, out advances either way). v0 = n.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a slot whose bit is set in the bit set at this + 0x2C (skipped, 0x088F8C14) never occurred, and the store into `out` was always taken (`out` set and n < max).
-void func_088F8BAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], out = ctx.gpr[5], limit = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegs saved(ctx);
-    ctx.gpr[20] = self;
-    ctx.gpr[30] = out;
-    ctx.gpr[22] = 0u;
-    ctx.gpr[19] = 0u;
-    std::uint32_t count = 0u, slot = self, index = 0u;
-    std::uint32_t out_cursor = 0u;
-    do {
-        const std::uint32_t bits = word(rt, self + 0x2Cu + ((index >> 5u) << 2u));
-        ctx.gpr[3] = (bits >> (index & 31u)) & 1u;
-        if (ctx.gpr[3] == 0u) {
-            out_cursor = out + count * 4u;
-            ctx.gpr[21] = out_cursor;
-            ctx.gpr[18] = 0u;
-            ctx.gpr[23] = 2u;
-            std::uint32_t cursor = slot + 4u;
-            std::uint32_t object = word(rt, cursor);
-            for (std::uint32_t round = 1u; round <= 2u; ++round) {
-                ctx.gpr[17] = cursor + 4u;
-                ctx.gpr[18] = round;
-                ctx.gpr[16] = object;
-                cursor += 4u;
-                if (object != 0u) {
-                    const std::uint32_t vtable = word(rt, object);
-                    const std::uint32_t function = word(rt, vtable + 0x24u);
-                    ctx.gpr[4] = object;
-                    ctx.gpr[3] = vtable;
-                    ctx.gpr[2] = function;
-                    if (call_keep(rt, ctx, function, {object}) != 0u) {
-                        const bool below = signed_of(count) < signed_of(limit);
-                        ctx.gpr[3] = limit;
-                        ctx.gpr[2] = below ? 1u : 0u;
-                        ++count;
-                        ctx.gpr[22] = count;
-                        if (out != 0u && below) put(rt, out_cursor, object);
-                        out_cursor += 4u;
-                        ctx.gpr[21] = out_cursor;
-                    }
-                }
-                if (round != 2u) object = word(rt, cursor);
-            }
-        }
-        ++index;
-        ctx.gpr[19] = index;
-        slot += 8u;
-        ctx.gpr[20] = slot;
-    } while (index != 4u);
-    ctx.gpr[2] = count;
 }
 
 // func_08AB9B04(): sorts the nodes of the list at D_08D7717C (each node: next at +0, an object at +4) into the list at D_08CFFA10 (its head at +4, nodes of 12 bytes: object, ?, next at +8): for every source node the position is the first list node whose object's virtual slot 8 answer
@@ -1343,8 +1260,6 @@ void func_08A8712C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (never reached by the routes (calls 0) in the fast gates): HOT88(0x088A1A3Cu, func_088A1A3C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088D7158u, func_088D7158, Word);
 // Not registered (every case reaches an import stub (not comparable: sceUtility)): HOT88(0x08AB9B04u, func_08AB9B04, Word);
-HOT88(0x088D5028u, func_088D5028, Word);
-HOT88(0x088F8BACu, func_088F8BAC, Word);
 HOT88(0x08BB9C24u, func_08BB9C24, Word);
 HOT88(0x08BB9E4Cu, func_08BB9E4C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08BCF9E4u, func_08BCF9E4, Word);

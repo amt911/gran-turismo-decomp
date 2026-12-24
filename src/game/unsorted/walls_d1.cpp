@@ -364,46 +364,6 @@ constexpr u32 kFlagLock = 0x08CF4A7Cu;
 constexpr u32 kLock = 0x08B344E0u;
 constexpr u32 kUnlock = 0x08B3457Cu;
 
-void func_08A1E0BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    const s32 count = static_cast<s32>(ctx.gpr[7]);
-    const u32 objects = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x80u);
-    (void)call_full(rt, ctx, 0x08A1D50Cu, {frame.at(0xCu), key});
-    const u32 source = word(rt, frame.at(0xCu));
-    if (source == 0u) (void)call_full(rt, ctx, kAssert, {kAssertNoSource});
-    const u32 catalog = call_full(rt, ctx, 0x08A1CB14u, {source}).v0;
-    (void)call_full(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    u32 text;
-    if (count < 2) {
-        text = call_full(rt, ctx, 0x08A1D398u, {catalog, first, 0u, 0u}).v0;
-    } else {
-        u32 object = checked_object(rt, ctx, objects);
-        (void)call_slot(rt, ctx, object, 0xCu, {frame.at(0x10u), object});
-        object = checked_object(rt, ctx, objects + 4u);
-        (void)call_slot(rt, ctx, object, 0xCu, {frame.at(0x14u), object});
-        const u32 name0 = word(rt, frame.at(0x10u));
-        const u32 name1 = word(rt, frame.at(0x14u));
-        put(rt, frame.at(0x1Cu), name0);
-        put(rt, frame.at(0x20u), name1);
-        u32 names = 0u;
-        if (count == 3 && word(rt, objects + 8u) != 0u) {
-            names = collect_names(rt, ctx, objects + 8u, frame.at(8u), frame.at(0x18u), frame.at(2u));
-        }
-        text = call_full(rt, ctx, 0x08A1D398u, {catalog, first, frame.at(0x1Cu), names}).v0;
-        (void)call_full(rt, ctx, 0x08B64654u, {names});
-        release_string(rt, ctx, word(rt, frame.at(0x14u)), frame.at(1u));
-        release_string(rt, ctx, word(rt, frame.at(0x10u)), frame.at(0u));
-    }
-    const u32 result = frame.at(4u);
-    (void)call_full(rt, ctx, 0x08A85B1Cu, {result, text});
-    ctx.gpr[2] = out;
-    if (out != result) (void)call_full(rt, ctx, 0x08A5BAD8u, {out, word(rt, result)});
-    (void)call_full(rt, ctx, 0x08A5B9ECu, {result});
-}
-
 void func_08A1E4B4(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4];
     const u32 out = ctx.gpr[5];
@@ -623,7 +583,6 @@ void func_08A13BE0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08B5A018u, gt::game::walls_d1::func_08B5A018, gt::ReturnKind::Word);
 GT_DECOMP(0x08C6F004u, gt::game::walls_d1::func_08C6F004, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4D0E8u, gt::game::walls_d1::func_08A4D0E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A1E0BCu, gt::game::walls_d1::func_08A1E0BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1E4B4u, gt::game::walls_d1::func_08A1E4B4, gt::ReturnKind::Word);
 GT_DECOMP(0x089AFA10u, gt::game::walls_d1::func_089AFA10, gt::ReturnKind::Word);
 GT_DECOMP(0x08A13BE0u, gt::game::walls_d1::func_08A13BE0, gt::ReturnKind::Word);
