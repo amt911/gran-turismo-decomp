@@ -289,6 +289,68 @@ void destroy_handles(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, bo
 }
 
 void func_08B99974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_handles(rt, ctx, true); }
+// 0x08C49524 (a0 = first, a1 = middle, a2 = last, a3 = the comparer {+0 a column number, +4 a table pointer}): a partial sort of halfword values in the style of std::partial_sort, ordered by the
+// float at the table + value x 240 + column x 4 + 0x98 (smaller first). n = (middle - first) / 2; from 2 up the heap is made bottom up (0x08C4935C(first, hole, n, value, &comparer) for each parent index from
+// the last to 0). Then each value from middle to last whose key is below the first's is exchanged with the first (the first's value goes into its place) and sifted in
+// with 0x08C4935C(first, 0, n, old value, &comparer); 0x08C49480(first, middle, &comparer) ends it.
+void func_08C49524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4], middle = ctx.gpr[5], last = ctx.gpr[6], comparer = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x60u);
+    SavedRegisters saved(rt, ctx, frame, {{23u, 0x4Cu}, {20u, 0x40u}, {19u, 0x3Cu}, {31u, 0x54u}, {30u, 0x50u}, {22u, 0x48u}, {21u, 0x44u}, {18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
+    ctx.gpr[23] = middle;
+    const u32 count = sra(middle - first, 1u);
+    ctx.gpr[20] = count;
+    ctx.gpr[19] = first;
+    const u32 column = word(rt, comparer + 0x0u), table = word(rt, comparer + 0x4u);
+    ctx.gpr[30] = column;
+    ctx.gpr[22] = table;
+    put(rt, frame.at(0x20u), last);
+    put(rt, frame.at(0xCu), table);
+    put(rt, frame.at(0x8u), column);
+    ctx.gpr[3] = static_cast<s32>(count) < 2 ? 1u : 0u;
+    if (!(static_cast<s32>(count) < 2)) {
+        const u32 sum = count - 2u;
+        const u32 parent = sra((sum >> 31u) + sum, 1u);
+        ctx.gpr[18] = parent;
+        u32 at = first + (parent << 1u);
+        ctx.gpr[16] = at;
+        ctx.gpr[21] = frame.at(0x8u);
+        for (u32 done = 0u;; ++done) {
+            ctx.gpr[17] = done;
+            call_set(rt, ctx, 0x08C4935Cu, {first, parent - done, count, signed_half(rt, at), frame.at(0x8u)});
+            at -= 2u;
+            ctx.gpr[16] = at;
+            if (parent == done) break;
+        }
+    }
+    if (middle < word(rt, frame.at(0x20u))) {
+        u32 at = middle;
+        ctx.gpr[16] = at;
+        const u32 column_offset = column << 2u;
+        ctx.gpr[17] = column_offset;
+        do {
+            const u32 value = signed_half(rt, at), head = signed_half(rt, first);
+            const u32 rows = word(rt, table + 0x0u);
+            const float below = float_at(rt, rows + value * 240u + column_offset + 0x98u);
+            const float top = float_at(rt, rows + head * 240u + column_offset + 0x98u);
+            ctx.fpr[1] = below;
+            ctx.fpr[0] = top;
+            if (below < top) {
+                const u32 old = signed_half(rt, at);
+                put(rt, frame.at(0x4u), table);
+                put(rt, frame.at(0x0u), column);
+                store16(at, head);
+                call_set(rt, ctx, 0x08C4935Cu, {first, 0u, count, old, frame.at(0x0u)});
+            }
+            at += 2u;
+            ctx.gpr[16] = at;
+        } while (at < word(rt, frame.at(0x20u)));
+    }
+    put(rt, frame.at(0x10u), column);
+    put(rt, frame.at(0x14u), table);
+    call_set(rt, ctx, 0x08C49480u, {first, middle, frame.at(0x10u)});
+}
+
 #undef G
 #undef load8
 #undef load16
@@ -307,3 +369,4 @@ HOT326(0x08A068FCu, func_08A068FC, Word);
 // HOT326(0x08B0BB3Cu, func_08B0BB3C, Word);  // no comparable synthetic case yet
 // HOT326(0x08B4665Cu, func_08B4665C, Word);  // no comparable synthetic case yet
 HOT326(0x08B99974u, func_08B99974, Word);
+HOT326(0x08C49524u, func_08C49524, Word);

@@ -25,72 +25,6 @@ struct HeldRegisters_zr453 {
 
 } // namespace
 
-// Updates the record 0x08959180 returns for owner a0 with packet a1 (its first word an id) and new id a2: moves the
-// record's 0x34 bytes at +4 to +0x3C, sets the new id at +0x38, copies the packet's 0x34 bytes to +4, then advances the
-// state at +0xA0 and its counters; returns 1 for an id of 0 or -1, the packet's id when unchanged, -1/1/2 by state,
-// else the new +0xA4 count.
-void func_08959C9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 packet = argument(ctx, 1);
-    const u32 id = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    if (word(rt, packet) + 1u < 2u) {
-        give(ctx, 1u);
-        return;
-    }
-    const u32 record = call(rt, ctx, 0x08959180u, {word(rt, owner), u8_at(rt, word(rt, owner + 8u))});
-    if (word(rt, record + 4u) == word(rt, packet)) {
-        give(ctx, word(rt, packet));
-        return;
-    }
-    put(rt, record + 0x70u, word(rt, record + 0x38u));
-    for (u32 i = 0u; i < 0x34u; i += 4u) put(rt, record + 0x3Cu + i, word(rt, record + 4u + i));
-    put(rt, record + 0x38u, id);
-    for (u32 i = 0u; i < 0x34u; i += 4u) put(rt, record + 4u + i, word(rt, packet + i));
-    if (word(rt, record) == 0xFFFFFFFFu) put(rt, record, id);
-    const u32 state = word(rt, record + 0xA0u);
-    if (state == 0u) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    if (state == 3u) {
-        give(ctx, 1u);
-        return;
-    }
-    if (state == 1u) {
-        put(rt, record + 0xA0u, 2u);
-        give(ctx, 2u);
-        return;
-    }
-    const s32 first = s32_at(rt, record + 4u);
-    const s32 limit = s32_at(rt, record + 0x3Cu);
-    const s32 available = s32_at(rt, record + 0x38u);
-    const s32 previous = s32_at(rt, record + 0x70u);
-    if (first < limit && available > 0 && previous > 0 && first > 0 && limit > 0)
-        put(rt, record + 0xA8u, word(rt, record + 0xA8u) + 1u);
-    s32 left = available - previous;
-    if (left < 0) left = 0;
-    put(rt, record + 0xACu, word(rt, record + 0xACu) + static_cast<u32>(left));
-    if (s32_at(rt, record + 0xB0u) < left) put(rt, record + 0xB0u, static_cast<u32>(left));
-    if (left >= 0x258) put(rt, record + 0xB4u, word(rt, record + 0xB4u) + 1u);
-    s32 moved = static_cast<s32>(id - static_cast<u32>(first));
-    if (moved < 0) moved = 0;
-    put(rt, record + 0xB8u, word(rt, record + 0xB8u) + static_cast<u32>(moved));
-    if (s32_at(rt, record + 0xBCu) < moved) put(rt, record + 0xBCu, static_cast<u32>(moved));
-    if (moved >= 0x5DC) put(rt, record + 0xC0u, word(rt, record + 0xC0u) + 1u);
-    const u32 count = word(rt, record + 0xA4u);
-    const u32 next = count + 1u;
-    if (count != 0u) {
-        const s32 earlier = s32_at(rt, record + 0xCCu);
-        put(rt, record + 0xC4u, word(rt, record + 0xC4u) + static_cast<u32>(earlier));
-        if (s32_at(rt, record + 0xC8u) < earlier) put(rt, record + 0xC8u, static_cast<u32>(earlier));
-        if (earlier >= 0x708) put(rt, record + 0xD0u, word(rt, record + 0xD0u) + 1u);
-    }
-    put(rt, record + 0xA4u, next);
-    put(rt, record + 0xCCu, static_cast<u32>(moved));
-    give(ctx, next);
-}
-
 // Script property of four floats: with no arguments returns them to `out` (a0) as a new array, with one sets them from it.
 // a1 is the receiver, a2 the argument count and a3 the arguments. Returns 1 for a bad argument count.
 void func_0896E0EC(Runtime &rt, AllegrexContext &ctx) {
@@ -244,6 +178,5 @@ void func_0896E380(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08959C9C_zr453
 } // namespace gt::game
 
-GT_DECOMP(0x08959C9Cu, gt::game::st_08959C9C_zr453::func_08959C9C, gt::ReturnKind::Word);
 GT_DECOMP(0x0896E0ECu, gt::game::st_08959C9C_zr453::func_0896E0EC, gt::ReturnKind::Word);
 GT_DECOMP(0x0896E380u, gt::game::st_08959C9C_zr453::func_0896E380, gt::ReturnKind::Word);

@@ -45,99 +45,6 @@ static void copy_bytes_r276(Runtime &rt, u32 destination, u32 source, u32 count)
 
 } // namespace
 
-// (self, kind, low, high, radius, extra, point_out, normal_out): asks the world object at self + 0xC for a contact probe
-// (frame + 0x38: mode 3, sub-kind 2 when kind == 4 else 0, contact kind from method +0x24 or 6) and runs its query with
-// the 64-bit candidate at frame + 0x30. The listener at self + 0x14 may accept (frame + 0x2C cleared): point_out + 4
-// becomes the hit y, normal_out (when given) the normal at frame + 0x18 normalised, and the accepted pair is returned;
-// on rejection up to three candidates are tried (low/high, then frame + 0x58, then frame + 0x90). v0:v1 = the pair.
-void func_088CA2BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 kind = argument(ctx, 1);
-    u32 low = argument(ctx, 2);
-    u32 high = argument(ctx, 3);
-    const float radius = float_argument(ctx, 0);
-    const float extra = float_argument(ctx, 1);
-    const u32 point_out = argument(ctx, 4);
-    const u32 normal_out = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xE0u);
-    const Saved saved(rt, ctx, frame,
-                      {{31u, 0xC4u}, {30u, 0xC0u}, {23u, 0xBCu}, {22u, 0xB8u}, {21u, 0xB4u}, {20u, 0xB0u},
-                       {19u, 0xACu}, {18u, 0xA8u}, {17u, 0xA4u}, {16u, 0xA0u}});
-    put(rt, frame.at(0x38u), 3u);
-    put(rt, frame.at(0x3Cu), kind == 4u ? 2u : 0u);
-    const u32 world = word(rt, self + 0xCu);
-    if (call_virtual(rt, ctx, world, 0x18u, {world}) != 0u) {
-        const u32 queried = word(rt, self + 0xCu);
-        put(rt, frame.at(0x40u), call_virtual(rt, ctx, queried, 0x24u, {queried, kind}));
-    } else {
-        put(rt, frame.at(0x40u), 6u);
-    }
-    const u32 querier = word(rt, self + 0xCu);
-    put(rt, frame.at(0x48u), bits_of(extra));
-    put(rt, frame.at(0x44u), 0u);
-    put(rt, frame.at(0x4Cu), 0u);
-    const u32 helper = call_virtual(rt, ctx, querier, 0x1Cu, {querier});
-    call_virtual(rt, ctx, helper, 8u, {helper, word(rt, self + 0xCu), frame.at(0x38u)});
-    const float y = -float_at(rt, frame.at(0x64u));
-    const float x = float_at(rt, frame.at(0x60u));
-    const float z = float_at(rt, frame.at(0x68u));
-    const u32 first_low = word(rt, frame.at(0x50u));
-    const u32 first_high = word(rt, frame.at(0x54u));
-    const u32 second_low = word(rt, frame.at(0x58u));
-    const u32 second_high = word(rt, frame.at(0x5Cu));
-    put(rt, frame.at(0x90u), first_low);
-    put(rt, frame.at(0x94u), first_high);
-    call(rt, ctx, 0x089545BCu, {frame.at(0u)});
-    put8(rt, frame.at(0x2Cu), 1u);
-    put_float(rt, frame.at(4u), radius);
-    put_float(rt, point_out, x);
-    put_float(rt, point_out + 8u, y);
-    put_float(rt, frame.at(0u), x);
-    put_float(rt, frame.at(8u), y);
-    for (u32 attempt = 0u; attempt < 3u; ++attempt) {
-        if (attempt == 1u) {
-            put(rt, frame.at(0x30u), second_low);
-            put(rt, frame.at(0x34u), second_high);
-        } else if (attempt == 2u) {
-            put(rt, frame.at(0x30u), word(rt, frame.at(0x90u)));
-            put(rt, frame.at(0x34u), word(rt, frame.at(0x94u)));
-        } else {
-            put(rt, frame.at(0x30u), low);
-            put(rt, frame.at(0x34u), high);
-        }
-        const u32 listener = word(rt, self + 0x14u);
-        if (listener != 0u) call_virtual(rt, ctx, listener, 0x18u, {listener, frame.at(0u)});
-        if (u8_at(rt, frame.at(0x2Cu)) == 0u) {
-            const u32 reflect_y = word(rt, frame.at(0xCu));
-            low = word(rt, frame.at(0x30u));
-            high = word(rt, frame.at(0x34u));
-            put(rt, point_out + 4u, reflect_y);
-            if (normal_out != 0u) {
-                put(rt, frame.at(0x3Cu), word(rt, frame.at(0x1Cu)));
-                put(rt, frame.at(0x38u), word(rt, frame.at(0x18u)));
-                put(rt, frame.at(0x40u), word(rt, frame.at(0x20u)));
-                put(rt, frame.at(0x44u), 0u);
-                const float squared = call_float(rt, ctx, 0x08B4A744u, {frame.at(0x38u)});
-                const float scale = 1.0f / std::sqrt(squared);
-                call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x38u)}, {scale});
-                put_float(rt, normal_out + 4u, float_at(rt, frame.at(0x3Cu)));
-                put_float(rt, normal_out, float_at(rt, frame.at(0x38u)));
-                put_float(rt, normal_out + 8u, float_at(rt, frame.at(0x40u)));
-            }
-            break;
-        }
-        if (attempt == 2u) {
-            put_float(rt, point_out + 4u, z);
-            if (normal_out != 0u) {
-                put_float(rt, normal_out + 4u, 1.0f);
-                put(rt, normal_out + 8u, 0u);
-                put(rt, normal_out, 0u);
-            }
-        }
-    }
-    give_pair(ctx, low, high);
-}
-
 // (self, value): scales the float argument by 1/1000 then by 1/0.0167 and adds the increment at +0x154 into +0xCC
 // and, multiplied by the scaled rate, into +0xD4.
 void func_088CF2E0(Runtime &rt, AllegrexContext &ctx) {
@@ -150,23 +57,6 @@ void func_088CF2E0(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, self + 0xCCu, first + increment);
     scaled = scaled / float_of(0x3C88AB7Cu);
     put_float(rt, self + 0xD4u, second + increment * scaled);
-}
-
-// If word[+0xC0] < word[+0x64] (signed) leaves v0 = 1, else calls 0x088CF978 then 0x088CF2CC(self, word[+0xB4], its
-// result), stores that at +0xB4 and adds the float +0xD4 into +0xD0; always clears +0xD4 and +0xB8.
-void func_088CF9C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    if (s32_at(rt, object + 0xC0u) < s32_at(rt, object + 0x64u)) {
-        give(ctx, 1u);
-    } else {
-        call(rt, ctx, 0x088CF978u);
-        const u32 result = call(rt, ctx, 0x088CF2CCu, {object, word(rt, object + 0xB4u), given(ctx)});
-        put(rt, object + 0xB4u, result);
-        put_float(rt, object + 0xD0u, float_at(rt, object + 0xD0u) + float_at(rt, object + 0xD4u));
-    }
-    put(rt, object + 0xD4u, 0u);
-    put(rt, object + 0xB8u, 0u);
 }
 
 // (self, destination): size = 0x088D4800(self); when size > 0x82 memset(destination, 0, size); copies 0x60 bytes, then
@@ -189,7 +79,5 @@ void func_088D53FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088CA2BC
 } // namespace gt::game
 
-GT_DECOMP(0x088CA2BCu, gt::game::st_088CA2BC::func_088CA2BC, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x088CF2E0u, gt::game::st_088CA2BC::func_088CF2E0, gt::ReturnKind::Word);
-GT_DECOMP(0x088CF9C4u, gt::game::st_088CA2BC::func_088CF9C4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D53FCu, gt::game::st_088CA2BC::func_088D53FC, gt::ReturnKind::Word);

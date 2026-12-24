@@ -71,80 +71,6 @@ void func_08AE9E94(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, offset);
 }
 
-// Copies the text a0 into a1 (limit a2), skipping leading characters accepted by the set t0 and stopping at one accepted
-// by t1 or a3, then trims trailing characters of set t0 from the copy. Returns the source past the next run of set t0.
-void func_08AEAB24(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = argument(ctx, 0);
-    const u32 dest = argument(ctx, 1);
-    const u32 limit = argument(ctx, 2);
-    const u32 end_set = argument(ctx, 3);
-    const u32 skip_set = argument(ctx, 4);
-    const u32 abort_set = argument(ctx, 5);
-    GuestFrame frame(ctx, 0x30u);
-    const auto in_set = [&](u32 set, s32 character) {
-        return call(rt, ctx, 0x08B7BA50u, {set, static_cast<u32>(character)}) != 0u;
-    };
-    s32 c = s8_at(rt, source);
-    while (c != 0 && in_set(skip_set, c)) {
-        ++source;
-        c = s8_at(rt, source);
-    }
-    u32 out = dest;
-    s32 written = 0;
-    if (c != 0) {
-        const s32 room = signed_of(limit - 1u);
-        do {
-            if (in_set(abort_set, c)) {
-                source = 0x08C91D1Cu;
-                break;
-            }
-            if (in_set(end_set, s8_at(rt, source))) {
-                source += 1u;
-                break;
-            }
-            bool copy = false;
-            if (out != 0u) {
-                copy = written < room;
-                ++written;
-            }
-            if (copy) {
-                const u32 lead = u8_at(rt, source);
-                if (static_cast<s8>(lead) < 0) {
-                    put8(rt, out, lead);
-                    ++out;
-                    ++source;
-                }
-                put8(rt, out, u8_at(rt, source));
-                ++out;
-                ++source;
-            } else {
-                source += s8_at(rt, source) < 0 ? 2u : 1u;
-            }
-            c = s8_at(rt, source);
-        } while (c != 0);
-    }
-    if (dest != 0u) {
-        put8(rt, out, 0u);
-        u32 keep = dest;
-        if (s8_at(rt, dest) != 0) {
-            u32 cursor = dest;
-            do {
-                const bool trimmed = in_set(skip_set, s8_at(rt, cursor));
-                const u32 next = cursor + (s8_at(rt, cursor) < 0 ? 2u : 1u);
-                if (!trimmed) keep = cursor;
-                cursor = next;
-            } while (s8_at(rt, cursor) != 0);
-        }
-        put8(rt, keep + 1u, 0u);
-    }
-    for (;;) {
-        c = s8_at(rt, source);
-        if (c == 0 || !in_set(skip_set, c)) break;
-        ++source;
-    }
-    give(ctx, source);
-}
-
 // Shuts down the subsystem if it is running: deletes the handle, runs 0x08B84698 and frees the pending record block.
 // No arguments; state lives at 0x08D41AD0.
 void func_08AEC1A4(Runtime &rt, AllegrexContext &ctx) {
@@ -234,6 +160,5 @@ void func_08AEF714(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08AE6920u, gt::game::st_08AE6920_zr459::func_08AE6920, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE6B34u, gt::game::st_08AE6920_zr459::func_08AE6B34, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE9E94u, gt::game::st_08AE6920_zr459::func_08AE9E94, gt::ReturnKind::Word);
-GT_DECOMP(0x08AEAB24u, gt::game::st_08AE6920_zr459::func_08AEAB24, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEC1A4u, gt::game::st_08AE6920_zr459::func_08AEC1A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEF714u, gt::game::st_08AE6920_zr459::func_08AEF714, gt::ReturnKind::Word);

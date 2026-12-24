@@ -272,6 +272,72 @@ void func_08B6F518(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 
 
 
+// func_08C28D70(tree, hint, value) -> iterator: libstdc++'s insert_unique with a position hint for a red-black tree
+// (header at tree+4: leftmost +0xC, rightmost +0x10, count +0x14; node key at +0x10) whose keys are script values.
+// `less(a, b)` asks the comparator object (tree->0)->0x2C: both values are copied into a two-value argument array
+// (func_08A76AA0 / kAssign on the stack), its slot 0xCC called with (result, 2, arguments) and the result's slot 0x30
+// read as the answer; the temporaries are destroyed in reverse (kDestroy), and a missing object reports
+// func_08A5BB7C(0x08CB15A0). The cases are libstdc++'s: append after the rightmost, insert before the hint or after it
+// (func_08B5F174 / func_08B5F100 step the iterator), keep the hint for an equal key, else the plain insert_unique
+// func_08C28AC0; nodes are linked by func_08C28918(tree, at, parent, value).
+void func_08C28D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t tree = ctx.gpr[4];
+    const std::uint32_t hint = ctx.gpr[5];
+    const std::uint32_t value = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x70u);
+    const std::uint32_t result = frame.at(0u);
+    const std::uint32_t arguments = frame.at(0x1Cu);
+    const auto checked = [&](std::uint32_t object) {
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
+    };
+    const auto less = [&](std::uint32_t left, std::uint32_t right) {
+        const std::uint32_t comparator_owner = word(rt, tree);
+        call_set(rt, ctx, 0x08A76AA0u, {result});
+        call_set(rt, ctx, 0x08A76AA0u, {arguments});
+        call_set(rt, ctx, 0x08A76AA0u, {arguments + 4u});
+        if (arguments != left) call_set(rt, ctx, kAssign, {arguments, word(rt, left)});
+        if (arguments + 4u != right) call_set(rt, ctx, kAssign, {arguments + 4u, word(rt, right)});
+        const std::uint32_t comparator = word(rt, comparator_owner + 0x2Cu);
+        checked(comparator);
+        ctx.gpr[2] = word(rt, comparator);
+        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0xCCu);
+        call_set(rt, ctx, ctx.gpr[3], {comparator, result, 2u, arguments});
+        const std::uint32_t answer_object = word(rt, result);
+        checked(answer_object);
+        ctx.gpr[3] = word(rt, answer_object);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x30u);
+        const std::uint32_t answer = call_set(rt, ctx, ctx.gpr[2], {answer_object});
+        call_set(rt, ctx, kDestroy, {arguments + 4u});
+        call_set(rt, ctx, kDestroy, {arguments});
+        call_set(rt, ctx, kDestroy, {result});
+        return answer != 0u;
+    };
+    const auto link = [&](std::uint32_t at, std::uint32_t parent) {
+        ctx.gpr[2] = call_set(rt, ctx, 0x08C28918u, {tree, at, parent, value});
+    };
+    const auto insert_plain = [&] { ctx.gpr[2] = call_set(rt, ctx, 0x08C28AC0u, {tree, value}); };
+    if (hint == tree + 4u) {
+        if (word(rt, tree + 0x14u) != 0u && less(word(rt, tree + 0x10u) + 0x10u, value)) return link(0u, word(rt, tree + 0x10u));
+        return insert_plain();
+    }
+    if (less(value, hint + 0x10u)) {
+        if (word(rt, tree + 0xCu) == hint) return link(hint, hint);
+        const std::uint32_t before = call_set(rt, ctx, 0x08B5F174u, {hint, hint});
+        if (!less(before + 0x10u, value)) return insert_plain();
+        if (word(rt, before + 0xCu) != 0u) return link(hint, hint);
+        return link(0u, before);
+    }
+    if (!less(hint + 0x10u, value)) {
+        ctx.gpr[2] = hint;
+        return;
+    }
+    if (word(rt, tree + 0x10u) == hint) return link(0u, hint);
+    const std::uint32_t after = call_set(rt, ctx, 0x08B5F100u, {hint});
+    if (!less(value, after + 0x10u)) return insert_plain();
+    if (word(rt, hint + 0xCu) != 0u) return link(after, after);
+    link(0u, hint);
+}
+
 // func_0889F3A8(self, source, extended): fills self from the getters of `source` (virtual slots) after
 // func_088CDC48: an id pair (+0x54 -> +0x50/+0x54), thirteen floats (+0x58..), two halves (+0xAB4/+0xAB6) and the packed
 // flag words +0xAB8 / +0xABC (one getter per bit field), a vector pair (+0x2C into the stack, stored with x negated at
@@ -528,6 +594,251 @@ void func_089FBC08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
+
+// func_089193B8(self, car, unused, cut): plays the replay camera self along its current shot. Without a shot list
+// self+0x400 or with none active the shot comes from func_089190BC (when func_088DCD90(car, cut) and self+0x1F8
+// allow); a negative `cut` with no timer self+0x1FC instead resets the chase camera self+0x204 (func_088D2BC8 /
+// func_0891A6A0 / func_0892632C). A new shot (vs self+0x200) restarts it (func_08918BB8, random sway self+0x3F8). The
+// progress through the shot (timer, frame count self+0x1F4 or fixed by the shot's mode bits 0x30) samples the shot's
+// curves (func_08907A44 with the smoothing byte 0x08CF212C, func_08918CDC): position, two spring pairs (filtered by
+// func_08926384 / func_0892690C), the target (or the car's own, slot 0x38, raised by 0x08CDDBB4), roll and field of
+// view (fitted to the target's distance with bit 0x100). The view angles (pitch +0x60, yaw +0x64, roll +0x68, fov
+// +0x80) follow the spring filters for tracking shots (bits 0xC; mode 4 leads the pitch through func_089260FC), get the
+// sway, then the far plane +0x84, lens +0x8C, view matrix self+0x10 (func_08B4E648 .. func_08B4F47C) and the listener
+// self+0x1E4 are rebuilt; +0x410 gets the flags of 0x08C8A87C (bit 0x80 with shot bit 0x1000).
+void func_089193B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t car = ctx.gpr[5];
+    const std::uint32_t cut = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x160u);
+    const auto f = [&](std::uint32_t address) { return float_at(rt, address); };
+    const auto sp = [&](std::uint32_t offset) { return frame.at(offset); };
+    const auto call = [&](std::uint32_t function, std::initializer_list<std::uint32_t> arguments,
+                          std::initializer_list<float> float_arguments = {}) {
+        return call_setf(rt, ctx, function, arguments, float_arguments);
+    };
+    constexpr float kDegree = std::bit_cast<float>(0x3C8EFA35u);
+    constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
+    constexpr float kTwoPi = std::bit_cast<float>(0x40C90FDBu);
+    const std::uint32_t director = call(0x088DCD90u, {car, cut}).v0;
+    for (std::uint32_t offset : {0x64u, 0x68u, 0x6Cu, 0x70u, 0x84u, 0x88u, 0x8Cu, 0x90u, 0x94u, 0x98u, 0x9Cu, 0xA0u}) {
+        put(rt, sp(offset), 0u);
+    }
+    std::uint32_t shot = 0u;
+    bool have_shot = false;
+    const std::uint32_t list = word(rt, self + 0x400u);
+    ctx.gpr[2] = list;
+    if (list != 0u) {
+        const std::uint32_t timer = word(rt, self + 0x1FCu);
+        if (timer == 0u) {
+            if (signed_of(cut) < 0) {
+                const std::uint32_t chase = word(rt, self + 0x204u);
+                put(rt, chase + 8u, car);
+                put_float(rt, self + 0x208u, f(self + 0x208u) + 0.2f);
+                const float speed = call(0x088D2BC8u, {word(rt, car + 0x61Cu)}, {f(self + 0x208u)}).f0;
+                put_float(rt, self + 0x80u, 38.0f);
+                put_float(rt, self + 0x208u, speed);
+                call(0x0891A6A0u, {word(rt, self + 0x204u)}, {speed, 0.0f});
+                call(0x0892632Cu, {word(rt, self + 0x204u), self + 0x10u});
+                return;
+            }
+        } else {
+            const float now = f(self + 0x40Cu) + f(timer + 0x14u);
+            put_float(rt, sp(0u), now);
+            shot = call(0x08918C84u, {self, timer}, {now}).v0;  // a1 still holds the timer, as the asm leaves it
+            put_float(rt, self + 0x40Cu, f(self + 0x40Cu) + 0.5f);
+            const std::uint32_t span = word(rt, self + 0x1FCu);
+            if (f(span + 0x18u) - f(span + 0x14u) < f(self + 0x40Cu)) put(rt, self + 0x40Cu, 0u);
+            ctx.gpr[2] = word(rt, self + 0x400u);
+            have_shot = ctx.gpr[2] != 0u;
+        }
+    }
+    if (!have_shot) {
+        if (director == 0u) return;
+        ctx.gpr[2] = word(rt, self + 0x1F8u);
+        if (ctx.gpr[2] == 0u) return;
+        shot = call(0x089190BCu, {self, car, cut, sp(0u)}).v0;
+    }
+    if (shot == 0u) {
+        put8(rt, self + 0xCCu, 0u);
+        return;
+    }
+    bool refresh = false;
+    bool fresh = false;
+    if (shot != word(rt, self + 0x200u)) {
+        put(rt, self + 0x200u, shot);
+        call(0x08918BB8u, {self});
+        put8(rt, self + 0xC0u, 1u);
+        const std::uint32_t generator = call(0x08B1ED60u, {0x08CF28A8u}).v0;
+        put_float(rt, self + 0x3F8u, call(0x08B1EFF8u, {generator}).f0);
+        refresh = true;
+        fresh = true;
+    }
+    if (byte_u(rt, self + 0x3FCu) == 1u) {
+        put8(rt, self + 0x3FCu, 0u);
+        refresh = true;
+    }
+    float t;
+    const std::uint32_t timing = word(rt, shot) & 0x30u;
+    if (timing == 0u) {
+        t = (f(sp(0u)) - f(shot + 4u)) / (f(shot + 8u) - f(shot + 4u));
+    } else if (timing == 0x10u) {
+        t = psp_mul(static_cast<float>(signed_of(word(rt, self + 0x1F4u))) / f(shot + 8u), 60.0f);
+    } else {
+        t = 0.0f;
+    }
+    put8(rt, self + 0x408u, 0u);
+    if (t < 0.0f) put8(rt, self + 0x408u, 1u);
+    if (1.0f < t) put8(rt, self + 0x408u, 1u);
+    if (t < 0.0f) {
+        t = 0.0f;
+    } else if (1.0f < t) {
+        t = 1.0f;
+    }
+    if (fresh && 0.5f < t) fresh = false;
+    const auto curve = [&](std::uint32_t offset) {
+        return call(0x08907A44u, {word(rt, shot + offset), byte_u(rt, 0x08CF212Cu)}, {t}).f0;
+    };
+    const float px = curve(0x34u);
+    const float py = curve(0x38u);
+    const float pz = curve(0x3Cu);
+    put_float(rt, sp(0x6Cu), pz);
+    put_float(rt, sp(0x64u), px);
+    put_float(rt, sp(0x68u), py);
+    put(rt, sp(0x70u), 0u);
+    call(0x08918CDCu, {sp(0x54u), self, shot + 0x64u, 2u}, {t});
+    for (std::uint32_t k = 0u; k < 16u; k += 4u) put(rt, sp(0x84u) + k, word(rt, sp(0x54u) + k));
+    call(0x08918CDCu, {sp(0x44u), self, shot + 0x50u, 2u}, {t});
+    for (std::uint32_t k = 0u; k < 16u; k += 4u) put(rt, sp(0x94u) + k, word(rt, sp(0x44u) + k));
+    if (f(sp(0x84u)) < 0.0f) put_float(rt, sp(0x84u), 0.0f);
+    if (f(sp(0x88u)) < 0.0f) put_float(rt, sp(0x88u), 0.0f);
+    const float fov = curve(0x4Cu);
+    const float fov_low = f(shot + 0x5Cu);
+    const float fov_high = f(shot + 0x60u);
+    const std::uint32_t springs[4] = {self + 0x31Cu, self + 0x348u, self + 0x374u, self + 0x3A0u};
+    const std::uint32_t spring_values[4] = {sp(0x84u), sp(0x88u), sp(0x94u), sp(0x98u)};
+    if (refresh) {
+        for (int k = 0; k < 4; ++k) call(0x08926384u, {springs[k]}, {f(spring_values[k])});
+    }
+    for (int k = 0; k < 4; ++k) put_float(rt, spring_values[k], call(0x0892690Cu, {springs[k]}, {f(spring_values[k])}).f0);
+    put_float(rt, self + 0x50u, f(sp(0x64u)));
+    put_float(rt, self + 0x54u, f(sp(0x68u)));
+    put_float(rt, self + 0x58u, f(sp(0x6Cu)));
+    put_float(rt, self + 0x5Cu, f(sp(0x70u)));
+    const std::uint32_t target = sp(0xA4u);
+    const std::uint32_t mode = word(rt, shot);
+    if (((mode & 0x200u) != 0u && fresh) || (mode & 0xCu) == 0u) {
+        const float tx = curve(0x40u);
+        const float ty = curve(0x44u);
+        const float tz = curve(0x48u);
+        put_float(rt, target + 8u, tz);
+        put_float(rt, target, tx);
+        put_float(rt, target + 4u, ty);
+        put(rt, target + 0xCu, 0u);
+    } else {
+        ctx.gpr[3] = word(rt, director);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x38u);
+        const std::uint32_t own = call_set(rt, ctx, ctx.gpr[2], {director});
+        put_float(rt, target, f(own));
+        put_float(rt, target + 4u, f(own + 4u) + f(0x08CDDBB4u));
+        put_float(rt, target + 8u, f(own + 8u));
+        put_float(rt, target + 0xCu, f(own + 0xCu));
+    }
+    if ((word(rt, shot) & 0x400u) != 0u) put_float(rt, self + 0x3F8u, 1.0f);
+    const std::uint32_t view = self + 0x10u;
+    call(0x08918D88u, {self, view, shot});
+    const std::uint32_t offset_vector = sp(4u);
+    for (std::uint32_t k = 0u; k < 16u; k += 4u) put(rt, offset_vector + k, word(rt, sp(0x64u) + k));
+    call(0x08B4A8D4u, {offset_vector, offset_vector, target});
+    put_float(rt, self + 0xA8u, std::sqrt(call(0x08B4A744u, {offset_vector}).f0));
+    const std::uint32_t look = sp(0x34u);
+    for (std::uint32_t k = 0u; k < 16u; k += 4u) put(rt, look + k, word(rt, target + k));
+    call(0x08B4A8D4u, {look, look, sp(0x64u)});
+    const std::uint32_t direction = sp(0x74u);
+    for (std::uint32_t k = 0u; k < 16u; k += 4u) put(rt, direction + k, word(rt, look + k));
+    const float distance = std::sqrt(call(0x08B4A744u, {direction}).f0);
+    const float length = std::sqrt(call(0x08B4A744u, {direction}).f0);
+    call(0x08B4A6A0u, {direction}, {1.0f / length});
+    put_float(rt, self + 0x60u, call(0x08B66E88u, {}, {f(direction + 4u)}).f0);
+    put_float(rt, self + 0x64u, call(0x08B66FBCu, {}, {f(direction), f(direction + 8u)}).f0 - kPi);
+    const float sway = f(self + 0x3F8u);
+    call(0x08918CDCu, {sp(0x24u), self, shot + 0x6Cu, 1u}, {t});
+    put_float(rt, self + 0x68u, psp_mul(sway, psp_mul(f(sp(0x24u)), kDegree)));
+    const float yaw = f(self + 0x64u);
+    if (kPi < yaw) {
+        put_float(rt, self + 0x64u, yaw - kTwoPi);
+    } else if (yaw < -kPi) {
+        put_float(rt, self + 0x64u, yaw + kTwoPi);
+    }
+    if ((word(rt, shot) & 0x100u) != 0u) {
+        const float half = call(0x08B65F0Cu, {}, {1.0f / ((distance + distance) / fov)}).f0;
+        const float degrees = psp_mul(half + half, std::bit_cast<float>(0x42652EE1u));
+        put_float(rt, self + 0x80u, degrees);
+        if (degrees < fov_low) put_float(rt, self + 0x80u, fov_low);
+        float clamped = f(self + 0x80u);
+        if (fov_high < clamped) {
+            clamped = fov_high;
+            put_float(rt, self + 0x80u, fov_high);
+        }
+        put_float(rt, self + 0x80u, call(0x08926140u, {}, {clamped}).f0);
+    } else {
+        put_float(rt, self + 0x80u, fov);
+    }
+    if ((word(rt, shot) & 0xCu) != 0u) {
+        const std::uint32_t angles[4] = {self + 0x20Cu, self + 0x268u, self + 0x2C4u, self + 0x2F0u};
+        const std::uint32_t fields[4] = {self + 0x60u, self + 0x64u, self + 0x68u, self + 0x80u};
+        if (refresh) {
+            for (int k = 0; k < 4; ++k) call(0x08926384u, {angles[k]}, {f(fields[k])});
+        }
+        put_float(rt, fields[0], call(0x08926EA0u, {angles[0]}, {f(fields[0]), f(sp(0x84u))}).f0);
+        put_float(rt, fields[1], call(0x08926EA0u, {angles[1]}, {f(fields[1]), f(sp(0x88u))}).f0);
+        put_float(rt, fields[2], call(0x0892690Cu, {angles[2]}, {f(fields[2])}).f0);
+        put_float(rt, fields[3], call(0x0892690Cu, {angles[3]}, {f(fields[3])}).f0);
+    }
+    if ((word(rt, shot) & 0xCu) == 4u) {
+        const float pitch = f(self + 0x60u);
+        const float lead = call(0x089260FCu, {self}, {pitch, psp_mul(f(self + 0x80u), kDegree), f(0x08CDDBB0u)}).f0;
+        put_float(rt, self + 0x60u, pitch + lead);
+    }
+    const float scale = f(0x08C8A88Cu);
+    put_float(rt, self + 0x64u,
+              f(self + 0x64u) + psp_mul(psp_mul(psp_mul(f(sp(0x94u)), f(self + 0x80u)), 0.5f), kDegree));
+    put_float(rt, self + 0x60u,
+              f(self + 0x60u) - psp_mul(psp_mul(psp_mul(f(sp(0x98u)), f(self + 0x80u)), 0.5f), kDegree));
+    const float near_limit = f(self + 0x414u);
+    const float angle = psp_mul(f(self + 0x80u), kDegree);
+    const float far = psp_mul(near_limit, scale) / call(0x08B66604u, {}, {angle}).f0;
+    put_float(rt, self + 0x84u, far);
+    if (far < near_limit) put_float(rt, self + 0x84u, near_limit);
+    if (1000.0f < f(self + 0x84u)) put_float(rt, self + 0x84u, 1000.0f);
+    const float tangent = call(0x08B66604u, {}, {psp_mul(angle, 0.5f)}).f0;
+    const float lens = psp_mul(f(0x08C8A888u) / (tangent + tangent), f(0x08C8A880u));
+    put(rt, self + 0x8Cu, ctx.fpu_float_to_word(lens, 1u));
+    call(0x08B4E648u, {view});
+    const std::uint32_t matrix = sp(0xC0u);
+    for (std::uint32_t k = 0u; k < 0x40u; k += 4u) put(rt, matrix + k, 0u);
+    put_float(rt, matrix + 0x30u, f(self + 0x50u));
+    put_float(rt, matrix + 0x34u, f(self + 0x54u));
+    put_float(rt, matrix + 0x38u, f(self + 0x58u));
+    put_float(rt, matrix, 1.0f);
+    put_float(rt, matrix + 0x14u, 1.0f);
+    put_float(rt, matrix + 0x28u, 1.0f);
+    put_float(rt, matrix + 0x3Cu, 1.0f);
+    call(0x08B4E9D4u, {view, matrix});
+    call(0x08B4F3B0u, {view}, {f(self + 0x64u)});
+    call(0x08B4F2E4u, {view}, {f(self + 0x60u)});
+    call(0x08B4F47Cu, {view}, {-f(self + 0x68u)});
+    put_float(rt, sp(0x20u), 1.0f);
+    put(rt, sp(0x14u), 0u);
+    put(rt, sp(0x18u), 0u);
+    put(rt, sp(0x1Cu), 0u);
+    call(0x08B4A774u, {self + 0x1E4u, view, sp(0x14u)});
+    const std::uint32_t flags = word(rt, 0x08C8A87Cu);
+    put(rt, self + 0x410u, flags);
+    // the delay slot of the last branch: v0 = flags | 0x80 on both paths
+    ctx.gpr[2] = flags | 0x80u;
+    if ((word(rt, shot) & 0x1000u) != 0u) put(rt, self + 0x410u, ctx.gpr[2]);
+}
 
 // func_0894DD9C(world): one physics step for the world's cars (count world+8; func_0894CF40(world, i)->8 says the
 // slot is live, func_0894CFF8(world, i) gives the car; constants = car+8). Per car: func_08948184, the controller
@@ -1600,8 +1911,10 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT123(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_123::name, gt::ReturnKind::kind)
 HOT123(0x089223B8u, func_089223B8, Word);
 HOT123(0x08B6F518u, func_08B6F518, DoubleWord);
+HOT123(0x08C28D70u, func_08C28D70, Word);
 HOT123(0x0889F3A8u, func_0889F3A8, Word);
 HOT123(0x089FBC08u, func_089FBC08, Word);
+HOT123(0x089193B8u, func_089193B8, Word);
 HOT123(0x0894DD9Cu, func_0894DD9C, Word);
 // HOT123(0x08B708C4u, func_08B708C4, DoubleWord);  // batch 123: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT123(0x0894B310u, func_0894B310, Word);

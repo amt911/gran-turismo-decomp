@@ -406,6 +406,29 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B89BB0: the same as 0x08B85948 with the report message 0x08C98D34.
 
 // ---- end of batch 16 bodies ----
+// 0x088A117C (a0 = this): under the lock at this + 4, the record at *(this + 0x3C) plus i * 0x7C runs
+// 0x088A1004 for every i below *(this + 0x38); v0 = the unlock's answer.
+void func_088A117C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 lock = self + 4u;
+    ctx.gpr[19] = lock;
+    ctx.gpr[16] = self;
+    call_set(rt, ctx, 0x08B344E0u, {lock});
+    if (static_cast<s32>(word(rt, self + 0x38u)) > 0) {
+        u32 index = 0u;
+        u32 offset = 0u;
+        do {
+            const u32 record = word(rt, self + 0x3Cu) + offset;
+            ++index;
+            call_set(rt, ctx, 0x088A1004u, {record});
+            offset += 0x7Cu;
+        } while (static_cast<s32>(index) < static_cast<s32>(word(rt, self + 0x38u)));
+    }
+    tail_call(ctx, 0x08B3457Cu, {lock});
+}
+
 } // namespace
 } // namespace new_batch_16
 } // namespace gt::game
@@ -415,6 +438,7 @@ NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
+NEW16(0x088A117Cu, func_088A117C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

@@ -59,6 +59,18 @@ void func_08C73530(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = position;
 }
 
+// 0x08C7359C (a0 = pointer to the string data, a1 = position): the address of the character at the position, or throws.
+void func_08C7359C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 data = word(rt, ctx.gpr[4]);
+    const u32 position = ctx.gpr[5];
+    ctx.gpr[4] = data;
+    if (position < length_of(rt, data)) {
+        ctx.gpr[2] = data + position;
+        return;
+    }
+    throw_out_of_range(rt, ctx, 0x08CB581Cu, 0u);
+}
+
 // 0x08C73EFC (a0 = pointer to the string data, a1 = position, a2 = count, a3 = the helper's argument): v0 = 0 when
 // 0x3FFFFFFC - (length - position) is not below the count, else the length-error helper (0x08B5ADDC) is called with a3.
 void func_08C73EFC(Runtime &rt, AllegrexContext &ctx) {
@@ -602,6 +614,7 @@ void func_08C4F32C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1(address, name, kind) GT_DECOMP(address, gt::game::new_batch_1::name, gt::ReturnKind::kind)
 NEW1(0x08C73530u, func_08C73530, Word);
+NEW1(0x08C7359Cu, func_08C7359C, Word);
 NEW1(0x08C73EFCu, func_08C73EFC, Word);
 NEW1(0x08C75080u, func_08C75080, Word);
 NEW1(0x08C75118u, func_08C75118, Word);

@@ -53,8 +53,49 @@ s32 trunc_w_s(float value) {
 // Runs the static constructor list (cursor at 0x08CDC504) once, registers 0x08C7C430 with func_08B76A84 and
 // sets the done flag at 0x08CE1400.
 
+// Sum of the three floats at +0xC of the item the virtual +0x1D0 returns; with the flag at +0x8C set the index
+// counts from the end (virtual +0x1C8 gives the count).
+void func_089DA838(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 saved_s1 = ctx.gpr[17];
+    const u32 saved_s2 = ctx.gpr[18];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        u32 index = ctx.gpr[5];
+        const u32 table = word(rt, self);
+        const u32 reversed = rt.memory().load8(self + 0x8Cu);
+        const u32 item_at = word(rt, table + 0x1D0u);
+        ctx.gpr[2] = reversed;
+        ctx.gpr[3] = table;
+        ctx.gpr[16] = self;
+        ctx.gpr[17] = index;
+        ctx.gpr[18] = item_at;
+        if (reversed != 0u) {
+            const u32 count_of = word(rt, table + 0x1C8u);
+            const u32 count = call_indirect(rt, ctx, count_of, {self});
+            const u32 distance = count - index;
+            ctx.gpr[2] = distance;
+            index = distance - 1u;
+            ctx.gpr[17] = index;
+        }
+        const u32 item = call(rt, ctx, item_at, {self, index});
+        const float x = float_at(rt, item + 0xCu);
+        const float y = float_at(rt, item + 0x10u);
+        const float z = float_at(rt, item + 0x14u);
+        const float partial = x + y;
+        ctx.fpr[1] = y;
+        ctx.fpr[2] = z;
+        ctx.fpr[0] = partial + z;
+        ctx.gpr[16] = saved_s0;
+        ctx.gpr[17] = saved_s1;
+        ctx.gpr[18] = saved_s2;
+    }
+}
+
 } // namespace
 } // namespace new_batch_main_3565_p13
 } // namespace gt::game
 
 #define NEW3565(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3565_p13::name, gt::ReturnKind::kind)
+NEW3565(0x089DA838u, func_089DA838, Float);

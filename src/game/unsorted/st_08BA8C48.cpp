@@ -53,87 +53,6 @@ void func_08BA8C48(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CBF518u);
 }
 
-// Copies records of 0xAC bytes from source up to the end at self+4 into destination, calls 08BAAD78 with the end cursor and
-// self+4, lowers self+4 by the aligned moved byte count, and returns the original destination (a1).
-void func_08BAAD9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const s32 records = static_cast<s32>((static_cast<s32>(word(rt, self + 4u)) - static_cast<s32>(source)) >> 2) * 0x2FA0BE83;
-    u32 to = destination;
-    u32 from = source;
-    for (s32 i = 0; i < records; ++i) {
-        for (u32 k = 0u; k < 0xA0u; k += 4u) put(rt, to + k, word(rt, from + k));
-        put(rt, to + 0xA0u, word(rt, from + 0xA0u));
-        put(rt, to + 0xA8u, word(rt, from + 0xA8u));
-        from += 0xACu;
-        to += 0xACu;
-    }
-    call(rt, ctx, 0x08BAAD78u, {to, word(rt, self + 4u), frame.at(0u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~3u));
-    give(ctx, destination);
-}
-
-// Replaces count bytes at position in the buffer *self with the bytes at source. Reports out-of-range cases through
-// 0x08B5AEDC / 0x08B5ADDC(0x08CA09E0); tail-calls 0x08B94540(self, position, 0, source, count) when the source is outside
-// the buffer or it is shared, else reallocates with 0x08B943A0(self, position, 0, count) and moves the bytes
-// (memcpy, or a single byte inline). Returns self.
-void func_08BAFD74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 count = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 data = word(rt, self);
-    const u32 length = word(rt, data - 0xCu);
-    if (length < position) call(rt, ctx, 0x08B5AEDCu, {0x08CA09E0u});
-    if (0x3FFFFFFCu - length < count) call(rt, ctx, 0x08B5ADDCu, {0x08CA09E0u});
-    if (source < data || data + length < source || signed_of(word(rt, data - 4u)) > 0) {
-        tail_call(ctx, 0x08B94540u, {self, position, 0u, source, count});
-        return;
-    }
-    const u32 distance = source - data;
-    call(rt, ctx, 0x08B943A0u, {self, position, 0u, count});
-    const u32 new_data = word(rt, self);
-    const u32 new_source = new_data + distance;
-    const u32 end = new_source + count;
-    const u32 destination = new_data + position;
-    if (destination >= end) {
-        move_bytes_r419(rt, ctx, destination, new_source, count);
-    } else if (new_source >= destination) {
-        move_bytes_r419(rt, ctx, destination, end, count);
-    } else {
-        const u32 offset = destination - new_source;
-        move_bytes_r419(rt, ctx, destination, new_source, offset);
-        move_bytes_r419(rt, ctx, destination + offset, destination + count, count - offset);
-    }
-    give(ctx, self);
-}
-
-// Allocates a 0x14-byte holder (0x08B62344) with vtable 0x08CC3D88 and the four words of source, swaps it into *slot and
-// destroys the old holder through its virtual at +4 (tail call). Returns the new holder when the old one was null.
-void func_08BB9B04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = call(rt, ctx, 0x08B62344u, {0x14u});
-        put(rt, object, 0x08CC3D88u);
-        put(rt, object + 4u, word(rt, source));
-        put(rt, object + 8u, word(rt, source + 4u));
-        put(rt, object + 0xCu, word(rt, source + 8u));
-        put(rt, object + 0x10u, word(rt, source + 0xCu));
-        const u32 old = word(rt, slot);
-        put(rt, slot, object);
-        if (old == 0u) {
-            give(ctx, object);
-            return;
-        }
-        tail_call(ctx, word(rt, word(rt, old) + 4u), {old});
-    }
-}
-
 // Locked lookup of the string `key` in the circular list at +0x98 of *holder: result = {flag byte, object, control
 // block} with a new reference; a missing key gets a node inserted and flagged. Returns `result`.
 void func_08BC17C8(Runtime &rt, AllegrexContext &ctx) {
@@ -232,7 +151,4 @@ void func_08BC17C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BA8C48u, gt::game::st_08BA8C48::func_08BA8C48, gt::ReturnKind::Word);
-GT_DECOMP(0x08BAAD9Cu, gt::game::st_08BA8C48::func_08BAAD9C, gt::ReturnKind::Word);
-GT_DECOMP(0x08BAFD74u, gt::game::st_08BA8C48::func_08BAFD74, gt::ReturnKind::Word);
-GT_DECOMP(0x08BB9B04u, gt::game::st_08BA8C48::func_08BB9B04, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC17C8u, gt::game::st_08BA8C48::func_08BC17C8, gt::ReturnKind::Word);

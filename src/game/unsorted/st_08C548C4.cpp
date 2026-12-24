@@ -69,77 +69,6 @@ void func_08C55D88(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
-// Stream extraction into *out through the handler at +0x84 of the base object (virtual +0xC), OR-ing the flags it
-// reports into the state word; a missing handler throws. Returns the stream.
-void func_08C581D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
-    if (u8_at(rt, frame.at(0u)) == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    put(rt, frame.at(4u), 0u);  // the flags the handler reports
-    const u32 base = stream + word(rt, word(rt, stream) - 0xCu);
-    const u32 handler = word(rt, base + 0x84u);
-    if (handler == 0u) {
-        call(rt, ctx, 0x08B5A9FCu);
-        call(rt, ctx, 0x08B62198u);
-        return;
-    }
-    const u32 table = word(rt, handler);
-    put(rt, frame.at(0x1Cu), word(rt, base + 0x78u));
-    put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), 0u);
-    const u32 method = word(rt, table + 0xCu);
-    give_pair(ctx, method, 0xFFFFFFFFu);
-    const GuestResult parsed = call_full(rt, ctx, method,
-                                         {handler, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u), table});
-    put(rt, frame.at(0xCu), parsed.v0);
-    put(rt, frame.at(0x10u), parsed.v1);
-    put(rt, frame.at(0x30u), parsed.v0);
-    put(rt, frame.at(0x34u), parsed.v1);
-    u32 flags = word(rt, frame.at(4u));
-    if ((flags & 4u) == 0u) {
-        put(rt, out, word(rt, frame.at(8u)));
-    } else {
-        flags |= 4u;
-        put(rt, frame.at(4u), flags);
-    }
-    if (flags == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    const u32 object = stream + word(rt, word(rt, stream) - 0xCu);
-    call(rt, ctx, 0x08C54CFCu, {object, word(rt, object + 0x14u) | flags, flags});
-    give(ctx, stream);
-}
-
-// Calls virtual +0x20 of the object (a0) on a copy of the record at a1; a2, the signed byte a3, a4, a5 and a6 go on.
-// Returns the method's v0 and, in v1, the low byte of its v1.
-void func_08C59D8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 3))));
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, object);
-    const u32 tag = u8_at(rt, record + 4u);
-    const u32 value = word(rt, record);
-    const u32 method = word(rt, table + 0x20u);
-    put8(rt, frame.at(0xCu), tag);
-    put(rt, frame.at(8u), value);
-    give_pair(ctx, method, tag);  // what a method that leaves v0 / v1 alone gives back
-    const GuestResult result = call_full(rt, ctx, method,
-                                         {object, frame.at(8u), argument(ctx, 2), mode, argument(ctx, 4),
-                                          argument(ctx, 5), argument(ctx, 6)});
-    put(rt, frame.at(0x14u), result.v1);
-    const u32 low_byte = u8_at(rt, frame.at(0x14u));
-    put8(rt, frame.at(4u), low_byte);
-    give_pair(ctx, result.v0, low_byte);
-}
-
 // Format-string scanner over [t1, t2): plain characters go to the stream of the {stream, failed} state at a1; each '%'
 // conversion (optionally modified by E or O) goes to virtual +8 of a0 with a2, a3 and t0. Returns the state's stream.
 void func_08C5BA40(Runtime &rt, AllegrexContext &ctx) {
@@ -209,6 +138,4 @@ void func_08C5BA40(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C55D88u, gt::game::st_08C548C4::func_08C55D88, gt::ReturnKind::Word);
-GT_DECOMP(0x08C581D0u, gt::game::st_08C548C4::func_08C581D0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C59D8Cu, gt::game::st_08C548C4::func_08C59D8C, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C5BA40u, gt::game::st_08C548C4::func_08C5BA40, gt::ReturnKind::Word);

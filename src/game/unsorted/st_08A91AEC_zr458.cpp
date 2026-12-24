@@ -73,70 +73,6 @@ void func_08AAE4E4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {third_slot});
 }
 
-// a0 = this, a1 = four floats (w, x, y, z): fills a 4x4 matrix with the four rows from 0x08B4A6A0, adds 1 to the diagonal,
-// zeros the upper-right terms and the bottom row's first three, stores it at this + 0x40 and passes it to
-// 0x08B4E994(this, this + 0x40, this + 0x80 + this[+0x1C0] * 80). Returns the last call's v0.
-void func_08AD17C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x60u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {31u, 0x4Cu}});
-    put_float(rt, frame.at(0x50u), float_argument(ctx, 8));  // the caller's f20
-    const u32 matrix = self + 0x40u;
-    const float w = float_at(rt, source);
-    const float x = float_at(rt, source + 4u);
-    const float y = float_at(rt, source + 8u);
-    const float z = float_at(rt, source + 0xCu);
-    put_float(rt, frame.at(0x34u), x);
-    put_float(rt, frame.at(0x38u), y);
-    put_float(rt, frame.at(0x3Cu), z);
-    put_float(rt, frame.at(0x00u), w);
-    put_float(rt, frame.at(0x04u), x);
-    put_float(rt, frame.at(0x08u), y);
-    put_float(rt, frame.at(0x0Cu), z);
-    put_float(rt, frame.at(0x10u), w);
-    put_float(rt, frame.at(0x14u), x);
-    put_float(rt, frame.at(0x18u), y);
-    put_float(rt, frame.at(0x1Cu), z);
-    put_float(rt, frame.at(0x20u), w);
-    put_float(rt, frame.at(0x24u), x);
-    put_float(rt, frame.at(0x28u), y);
-    put_float(rt, frame.at(0x2Cu), z);
-    call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x00u)}, {psp_mul(w, -2.0f)});
-    call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x10u)}, {psp_mul(float_at(rt, source + 4u), -2.0f)});
-    call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x20u)}, {psp_mul(float_at(rt, source + 8u), -2.0f)});
-    call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x30u)}, {psp_mul(float_at(rt, source + 0xCu), -2.0f)});
-    const float m00 = float_at(rt, frame.at(0x00u)) + 1.0f;
-    const float m11 = float_at(rt, frame.at(0x14u)) + 1.0f;
-    const float m22 = float_at(rt, frame.at(0x28u)) + 1.0f;
-    put_float(rt, matrix + 0x00u, m00);
-    put_float(rt, matrix + 0x04u, float_at(rt, frame.at(0x04u)));
-    put_float(rt, matrix + 0x08u, float_at(rt, frame.at(0x08u)));
-    put_float(rt, matrix + 0x0Cu, 0.0f);
-    put_float(rt, matrix + 0x10u, float_at(rt, frame.at(0x10u)));
-    put_float(rt, matrix + 0x14u, m11);
-    put_float(rt, matrix + 0x18u, float_at(rt, frame.at(0x18u)));
-    put_float(rt, matrix + 0x1Cu, 0.0f);
-    put_float(rt, matrix + 0x20u, float_at(rt, frame.at(0x20u)));
-    put_float(rt, matrix + 0x24u, float_at(rt, frame.at(0x24u)));
-    put_float(rt, matrix + 0x28u, m22);
-    put_float(rt, matrix + 0x2Cu, 0.0f);
-    put_float(rt, matrix + 0x30u, float_at(rt, frame.at(0x30u)));
-    put_float(rt, matrix + 0x34u, float_at(rt, frame.at(0x34u)));
-    put_float(rt, matrix + 0x38u, float_at(rt, frame.at(0x38u)));
-    put_float(rt, matrix + 0x3Cu, 1.0f);
-    put_float(rt, frame.at(0x00u), m00);
-    put_float(rt, frame.at(0x14u), m11);
-    put_float(rt, frame.at(0x28u), m22);
-    put_float(rt, frame.at(0x3Cu), 1.0f);
-    put(rt, frame.at(0x0Cu), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    const u32 index = word(rt, self + 0x1C0u);
-    give(ctx, index * 64u);
-    call(rt, ctx, 0x08B4E994u, {self, matrix, self + index * 80u + 0x80u});
-}
-
 // Takes self (a0) and three floats x, y, z: 0x08B847A8(self) gets (y / z, y, z), then 0x08AD77F0(self) runs with
 // (x, sqrt(y * z), the first result), as the last thing the function does.
 void func_08AD78C8(Runtime &rt, AllegrexContext &ctx) {
@@ -161,5 +97,4 @@ void func_08AD78C8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08AA2244u, gt::game::st_08A91AEC_zr458::func_08AA2244, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAE4E4u, gt::game::st_08A91AEC_zr458::func_08AAE4E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD17C4u, gt::game::st_08A91AEC_zr458::func_08AD17C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD78C8u, gt::game::st_08A91AEC_zr458::func_08AD78C8, gt::ReturnKind::Word);

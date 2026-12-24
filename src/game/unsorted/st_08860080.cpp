@@ -161,40 +161,8 @@ void func_08884EF8(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Writes the signed halfword a1 to the bit writer at a0+0x28 through 0x08B1CA60: a 3-bit size class, a 1-bit sign,
-// then the magnitude in `width` bits. Returns what the final call returns.
-void func_08894CC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 writer = argument(ctx, 0) + 0x28u;
-    s32 magnitude = static_cast<s16>(argument(ctx, 1));
-    u32 width = 1u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        u32 negative = 0u;
-        if (magnitude < 0) {
-            magnitude = static_cast<s16>(0u - static_cast<u32>(magnitude));
-            negative = 1u;
-        }
-        u32 size_class = 0u;
-        if (magnitude >= 2) {
-            s32 step = 2;
-            for (;;) {
-                magnitude = static_cast<s16>(static_cast<u32>(magnitude) - static_cast<u32>(step));
-                width += 2u;
-                step = static_cast<s32>(1u << width);
-                if (magnitude < step) break;
-            }
-            size_class = width >> 1;
-        }
-        call(rt, ctx, 0x08B1CA60u, {writer, 0u, size_class, 0u, 3u});
-        call(rt, ctx, 0x08B1CA60u, {writer, 0u, negative, 0u, 1u});
-    }
-    tail_call(ctx, 0x08B1CA60u, {writer, 0u, static_cast<u32>(magnitude),
-                                 static_cast<u32>(magnitude >> 31), width});
-}
-
 } // namespace st_08860080
 } // namespace gt::game
 
 GT_DECOMP(0x08860080u, gt::game::st_08860080::func_08860080, gt::ReturnKind::Word);
 GT_DECOMP(0x08884EF8u, gt::game::st_08860080::func_08884EF8, gt::ReturnKind::Word);
-GT_DECOMP(0x08894CC8u, gt::game::st_08860080::func_08894CC8, gt::ReturnKind::Word);

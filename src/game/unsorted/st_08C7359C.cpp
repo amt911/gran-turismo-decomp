@@ -8,21 +8,6 @@ namespace st_08C7359C {
 
 using namespace gt::game::structured;
 
-// a0 = string object (characters pointer at +0), a1 = position: returns the address of the character at the position,
-// or throws std::out_of_range (0x08B5AEDC) with the text at 0x08CB581C when the position is not below the length.
-void func_08C7359C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 position = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{31u, 0x0u}});
-    if (position < word(rt, data - 0xCu)) {
-        give(ctx, data + position);
-        return;
-    }
-    give(ctx, 0x08CB581Cu);
-    call(rt, ctx, 0x08B5AEDCu, {0x08CB581Cu});
-}
-
 // Searches the string a0 points to (length at -0xC) for the range [offset, offset + size) via
 // 0x08B8D5D8(base + offset, end, value, size + value); returns the found address minus base, or -1 when the length is too
 // small or the result is the end with size non-zero.
@@ -67,6 +52,5 @@ void func_08C7452C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C7359C
 } // namespace gt::game
 
-GT_DECOMP(0x08C7359Cu, gt::game::st_08C7359C::func_08C7359C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C735D0u, gt::game::st_08C7359C::func_08C735D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C7452Cu, gt::game::st_08C7359C::func_08C7452C, gt::ReturnKind::Word);

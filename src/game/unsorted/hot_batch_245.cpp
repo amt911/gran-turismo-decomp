@@ -124,6 +124,59 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
+// Interpolates the segment at index i of the table at a0+0x1A8 (12-byte records, x, y, z floats) against the next record
+// (index i+1, mod 4), with the coefficients at a0+0x1AC and the scale table at a0+0x1A4 (8-byte records). Writes four
+// floats to a1 and leaves v0 = scale record i, v1 = scale record (i+1) mod 4.
+void func_088F3304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[5];
+    const u32 table = word(rt, ctx.gpr[4] + 0x1A8u);
+    const u32 coeff = word(rt, ctx.gpr[4] + 0x1ACu);
+    const u32 scale = word(rt, ctx.gpr[4] + 0x1A4u);
+    const u32 i = ctx.gpr[6];
+    const u32 j = (i + 1u) & 3u;
+    const u32 cur = table + 12u * i;
+    const u32 next = table + 12u * j;
+    const u32 scale_cur = scale + 8u * i;
+    const u32 scale_next = scale + 8u * j;
+
+    const float p0 = float_at(rt, cur);
+    const float p4 = float_at(rt, cur + 4u);
+    const float p8 = float_at(rt, cur + 8u);
+    const float b0 = float_at(rt, coeff);
+    const float b4 = float_at(rt, coeff + 4u);
+    const float b8 = float_at(rt, coeff + 8u);
+    const float b12 = float_at(rt, coeff + 0xCu);
+
+    float sum = psp_mul(p0, b0);
+    sum = sum + psp_mul(p4, b4);
+    sum = sum + psp_mul(p8, b8);
+    sum = sum + b12;
+    sum = -sum;
+
+    const float dx = float_at(rt, next) - p0;
+    const float dy = float_at(rt, next + 4u) - p4;
+    const float denom = psp_mul(dx, b0) + psp_mul(dy, b4);
+    const float q = sum / denom;
+
+    const float ex = float_at(rt, scale_next) - float_at(rt, scale_cur);
+    const float ey = float_at(rt, scale_next + 4u) - float_at(rt, scale_cur + 4u);
+
+    put_float(rt, out, p0 + psp_mul(dx, q));
+    put_float(rt, out + 4u, float_at(rt, cur + 4u) + psp_mul(dy, q));
+    put_float(rt, out + 8u, float_at(rt, cur + 8u));
+    put_float(rt, out + 0xCu, float_at(rt, scale_cur) + psp_mul(ex, q));
+    put_float(rt, out + 0x10u, float_at(rt, scale_cur + 4u) + psp_mul(ey, q));
+
+    ctx.gpr[2] = scale_cur;
+    ctx.gpr[3] = scale_next;
+    ctx.gpr[6] = 8u * i;
+    ctx.gpr[7] = 4u * j;
+    ctx.gpr[8] = cur;
+    ctx.gpr[9] = next;
+    ctx.gpr[10] = coeff;
+    ctx.fpr[0] = q;
+}
+
 // Releases two handles built from a0/a3 and a frame slot. With a2 <= 0 it returns at once (v0 unchanged). Otherwise 0x0881BD98
 // fills sp+8 (its handle goes through 0x0881B068 and is released; an empty handle reports 0x08C98F48 first); the same is done
 // for sp+4 with a3 as the second argument. 0x0881B820 combines the two results, 0x08A85B1C fills sp+0 from it, and sp+0 is
@@ -407,6 +460,7 @@ void func_089E68F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT245(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_245::name, gt::ReturnKind::kind)
+HOT245(0x088F3304u, func_088F3304, Word);
 HOT245(0x0881E35Cu, func_0881E35C, Word);
 HOT245(0x08833754u, func_08833754, Word);
 // HOT245(0x08867150u, func_08867150, Word);  // no comparable synthetic case yet

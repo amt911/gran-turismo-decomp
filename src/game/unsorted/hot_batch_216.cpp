@@ -399,6 +399,56 @@ void func_089418AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out_divided_second;
     ctx.gpr[3] = end;
 }
+// 0x08950314: the object's sub-object (+8) gets a damped step. Its scale is the object's +0x50C byte: when it is 3, the blend is the
+// sub-object's +0x80 float (of the object's +0xC part) times its +0x520 float; otherwise 11.25 times the +0x520 float. When 0x08958904(a0)
+// answers non-zero, the blend is divided by 0x08958AA0(a0)'s answer. Then the sub-object's +0x758 / +0x75C floats move toward the blend:
+// c = (blend - x) * 200 - 20 * y, stored at +0x760; y += c * 0.0167 (+0x75C), x += y * 0.0167 (+0x758). f0 is c at the end.
+void func_08950314(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {52u, 0x10u}});
+    const u32 owner = ctx.gpr[4];
+    const u32 sub = word(rt, owner + 8u);
+    ctx.gpr[17] = owner;
+    ctx.gpr[16] = sub;
+    const u32 mode = load8(sub + 0x50Cu);
+    const float scale = float_at(rt, sub + 0x520u);
+    float blend = 0.0f;
+    if (mode == 3u) {
+        const u32 part = word(rt, owner + 0xCu);
+        const float base = float_at(rt, part + 0x80u);
+        ctx.fpr[0] = base;
+        ctx.fpr[1] = scale;
+        blend = psp_mul(base, scale);
+    } else {
+        const float factor = std::bit_cast<float>(0x41340000u);
+        ctx.fpr[0] = factor;
+        ctx.fpr[1] = scale;
+        blend = psp_mul(scale, factor);
+    }
+    ctx.fpr[20] = blend;
+    ctx.gpr[4] = owner;
+    call_here(rt, ctx, 0x08958904u);
+    if (ctx.gpr[2] != 0u) {
+        ctx.gpr[4] = owner;
+        call_here(rt, ctx, 0x08958AA0u);
+        blend = blend / ctx.fpr[0];
+        ctx.fpr[20] = blend;
+    }
+    const float old_x = float_at(rt, sub + 0x758u);
+    const float old_y = float_at(rt, sub + 0x75Cu);
+    const float limit = std::bit_cast<float>(0x43480000u);
+    const float spring = std::bit_cast<float>(0xC1A00000u);
+    const float damping = std::bit_cast<float>(0x3C88AB7Cu);
+    const float error = blend - old_x;
+    const float velocity = psp_mul(error, limit) + psp_mul(old_y, spring);
+    const float y = old_y + psp_mul(velocity, damping);
+    const float x = old_x + psp_mul(y, damping);
+    put_float(rt, sub + 0x760u, velocity);
+    put_float(rt, sub + 0x75Cu, y);
+    put_float(rt, sub + 0x758u, x);
+    ctx.fpr[0] = velocity;
+}
+
 // 0x089513D8: two steps over four byte tables (0x08CDE0DC, 0x08CDE0D8, 0x08CDE0D4 and 0x08CDE0D0, one byte each): each byte divided
 // by 100 as a float goes to one of four float arrays (0x08CDE0C0, 0x08CDE0B8, 0x08CDE0B0 and 0x08CDE0A8, 4-byte steps). Ends with v0 = the
 // end sentinel 0x08CDE0DE, v1 = the last array pointer and f0 = the last value written.
@@ -680,6 +730,7 @@ HOT216(0x08C3A274u, func_08C3A274, Word);
 // HOT216(0x088C066Cu, func_088C066C, Word);  // no comparable synthetic case yet
 HOT216(0x088F6518u, func_088F6518, Word);
 HOT216(0x089418ACu, func_089418AC, Word);
+HOT216(0x08950314u, func_08950314, Word);
 HOT216(0x089513D8u, func_089513D8, Word);
 // HOT216(0x08A50AC0u, func_08A50AC0, Word);  // no comparable synthetic case yet
 // HOT216(0x08A79354u, func_08A79354, Word);  // no comparable synthetic case yet

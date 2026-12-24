@@ -128,6 +128,59 @@ private:
 // +0x10/+0x14 and +0x18/+0x1C/+0x20/+0x24, word +0x28, through the frame at sp+8..sp+0x28) and left advances once more.
 // The original's pointer-equality guards around the float blocks cannot fire for two distinct records. v0 = left.
 // --- the insert-one-element shape of 0x08C2B298 and 0x08C3548C ---------------------------------------------------------
+// func_08BAFD74(self = a0, position = a1, source = a2, count = a3): a string replace over the counted buffer at *self (its
+// length is the word 0xC before the data pointer): func_08B5AEDC(0x08CA09E0) when the length is smaller than the position,
+// func_08B5ADDC(0x08CA09E0) when the count does not fit 0x3FFFFFFC - length. When the source lies outside the buffer (before
+// it or past its end), or the word -4 of the data (its reference count) is positive, the work is a tail jump to func_08B94540(self, position, 0,
+// source, count). Otherwise the buffer is reallocated (func_08B943A0(self, position, 0, count)), the pointers recomputed,
+// and count bytes are copied with func_08B79A88 (a single byte inline) from the source, or - when the ranges overlap - in
+// two moves. v0 = self.
+void func_08BAFD74(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 position = ctx.gpr[5];
+    const u32 source = ctx.gpr[6];
+    const u32 count = ctx.gpr[7];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 data = word(rt, self);
+    const u32 length = word(rt, data - 0xCu);
+    ctx.gpr[19] = self;
+    ctx.gpr[18] = count;
+    if (length < position) call_set(rt, ctx, 0x08B5AEDCu, {0x08CA09E0u});
+    if (0x3FFFFFFCu - length < count) call_set(rt, ctx, 0x08B5ADDCu, {0x08CA09E0u});
+    bool tail = false;
+    if (source < data) tail = true;
+    else if (data + length < source) tail = true;
+    else if (signed_of(word(rt, data - 4u)) > 0) tail = true;
+    if (tail) {
+        tail_call(ctx, 0x08B94540u, {self, position, 0u, source, count});
+        return;
+    }
+    const u32 distance = source - data;
+    ctx.gpr[16] = distance;
+    call_set(rt, ctx, 0x08B943A0u, {self, position, 0u, count});
+    const u32 new_data = word(rt, self);
+    const u32 new_source = new_data + distance;
+    const u32 end = new_source + count;
+    const u32 destination = new_data + position;
+    const auto move = [&](u32 to, u32 from, u32 bytes) {
+        if (bytes == 1u) put8(rt, to, byte_u(rt, from));
+        else call_set(rt, ctx, 0x08B79A88u, {to, from, bytes});
+    };
+    if (destination < end) {
+        const u32 offset = destination - new_source;  // the bnez's delay slot: always computed
+        if (new_source < destination) {
+            move(destination, new_source, offset);
+            move(destination + offset, destination + count, count - offset);
+        } else {
+            move(destination, end, count);
+        }
+    } else {
+        move(destination, new_source, count);
+    }
+    ctx.gpr[2] = self;
+}
+
 // (a0 = a vector {begin, finish, end} of 4-byte slots, a1 = the position, a2 = the source object): with room at the end
 // (finish != end) the slot after finish is move-constructed from finish - 4 so finish can advance, the new element is
 // move-constructed from the source into a frame slot, the slots from the position up are shifted by one (assign at
@@ -274,6 +327,75 @@ void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
 // step ends with func_08AB897C(list, index, 0, 1.0).
 
 
+
+// func_08B3141C(self = a0, selector = a1, first = a2, second = a3, third = t0): dispatches on selector through the table at
+// 0x08C93B08 (0 and 1, 4, 5, 6 and anything from 11 up: func_08B30A6C(self, selector, first, second, third)). 2: when the
+// byte self + 6 is set the shared step runs; otherwise with word (self + 0x10000) + 0x963C not negative, second == 8 and
+// third's two words equal to +0x9638/+0x963C it runs too, else func_08B2FBEC(self, first, 0, 0). The shared step (the byte
+// self + 7): when it is set it is the answer; when clear func_08B2FE44(self, first, 0, 0) runs and the byte is read again,
+// zero ends in the same tail jump. 3, 8, 10: func_08B2F5D0 and func_08B31150 with (self, first), then a tail jump to
+// func_08B3120C(self). 7: func_08B2FA04(self, first), func_08B3120C(self), func_08B31328(self, first), then the tail jump.
+// 9: a tail jump to func_08B2F70C(self, 8).
+void func_08B3141C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 selector = ctx.gpr[5];
+    const u32 first = ctx.gpr[6];
+    const u32 second = ctx.gpr[7];
+    const u32 third = ctx.gpr[8];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[20] = second;
+    ctx.gpr[19] = third;
+    ctx.gpr[18] = first;
+    ctx.gpr[17] = selector;
+    ctx.gpr[16] = self;
+    // The step at 0x08B314E4: `flag` is self's byte +7.
+    const auto common_step = [&](u32 flag) {
+        if (flag == 0u) {
+            call_set(rt, ctx, 0x08B2FE44u, {self, first, 0u, 0u});
+            flag = byte_u(rt, self + 7u);
+        }
+        if (flag == 0u) {
+            tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
+            return;
+        }
+        ctx.gpr[2] = flag;
+    };
+    switch (selector) {
+    case 2u: {
+        if (byte_u(rt, self + 6u) == 0u) {
+            const u32 base = self + 0x10000u;
+            const u32 stored = word(rt, base + 0x963Cu);
+            if (signed_of(stored) < 0 || second != 8u || word(rt, third) != word(rt, base + 0x9638u) ||
+                word(rt, third + 4u) != stored) {
+                tail_call(ctx, 0x08B2FBECu, {self, first, 0u, 0u});
+                return;
+            }
+        }
+        common_step(byte_u(rt, self + 7u));
+        return;
+    }
+    case 3u:
+    case 8u:
+    case 10u:
+        call_set(rt, ctx, 0x08B2F5D0u, {self, first});
+        call_set(rt, ctx, 0x08B31150u, {self, first});
+        tail_call(ctx, 0x08B3120Cu, {self});
+        return;
+    case 7u:
+        call_set(rt, ctx, 0x08B2FA04u, {self, first});
+        call_set(rt, ctx, 0x08B3120Cu, {self});
+        call_set(rt, ctx, 0x08B31328u, {self, first});
+        tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
+        return;
+    case 9u:
+        tail_call(ctx, 0x08B2F70Cu, {self, 8u});
+        return;
+    default:
+        tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
+        return;
+    }
+}
 
 // func_08B5853C(selector = a0 - 0x42, value = a1): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
 // selector is 0x68 or more), each choosing the three codes handed to func_08B584D0 and the two colours handed to
@@ -519,7 +641,9 @@ void func_08C55FDC(Runtime &rt, AllegrexContext &ctx) { locale_digit_step(rt, ct
 } // namespace gt::game
 
 #define NEW24(address, name, kind) GT_DECOMP(address, gt::game::new_batch_24::name, gt::ReturnKind::kind)
+NEW24(0x08BAFD74u, func_08BAFD74, Word);
 NEW24(0x08C2B298u, func_08C2B298, Word);
 NEW24(0x08C3548Cu, func_08C3548C, Word);
+NEW24(0x08B3141Cu, func_08B3141C, Word);
 NEW24(0x08B5853Cu, func_08B5853C, Word);
 NEW24(0x08C55FDCu, func_08C55FDC, Word);

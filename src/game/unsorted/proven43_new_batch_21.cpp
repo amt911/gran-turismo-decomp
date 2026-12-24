@@ -186,6 +186,33 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 08BAAD9C: copies `count` (from (a0+4 - a2)/4 with the 0x2FA0BE83 magic) records of 0xAC bytes from a1 to a2 with the
 // --- 08BAF270: a reference-counted virtual call: keeps the member at +0x2C alive, invokes the function at this+0x30
+// last word handled separately, then advances the cursor through 0x08BAAD78. Returns the original a1.
+void func_08BAAD9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 destination = ctx.gpr[5];
+    const u32 source = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[18] = source;
+    ctx.gpr[17] = self;
+    ctx.gpr[16] = destination;
+    const u32 count = static_cast<u32>(static_cast<s32>(
+        (static_cast<s32>(word(rt, self + 4u)) - static_cast<s32>(source)) >> 2) * 0x2FA0BE83);
+    const s32 records = static_cast<s32>(count);
+    u32 to = destination;
+    u32 from = source;
+    for (s32 i = 0; i < records; ++i) {
+        for (u32 k = 0u; k < 0xA0u; k += 4u) put(rt, to + k, word(rt, from + k));
+        put(rt, to + 0xA0u, word(rt, from + 0xA0u));
+        put(rt, to + 0xA8u, word(rt, from + 0xA8u));
+        from += 0xACu;
+        to += 0xACu;
+    }
+    call(rt, ctx, 0x08BAAD78u, {to, word(rt, self + 4u)});
+    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~3u));
+    ctx.gpr[2] = destination;
+}
+
 // (or the table entry it selects through +0x28/+0x34) with the key at +0x28, releases the member at +8 when the state
 // says so, then drops the two references (the last release is a tail call).
 void release_with_virtual_call(Runtime &rt, AllegrexContext &ctx) {
@@ -384,3 +411,4 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p43::name, gt::ReturnKind::kind)
+NEW21(0x08BAAD9Cu, func_08BAAD9C, Word);

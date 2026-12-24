@@ -426,6 +426,37 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // of the holder's +0x50), copies it to sp and from there into the output (0x3C bytes in 4-word rows plus a last 3), finishing
 // the handle with 0x08B17AA8. v0 = the output.
 
+// 0x08BE81A0 (a0 = self, a1 = index): builds the 0x50-byte default element at sp (vtable 0x08CCFF88, eight 1.0 floats, -1 at
+// +0x30 and +0x50) and inserts it at the index into the vector at +0xA8 (0x08BE6244) or past the end (0x08BE7DCC), then
+// destroys the temporary (0x089D6684). v0 = that destroy call's result.
+void func_08BE81A0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    SavedCalleeSaved saved(ctx);
+    GuestFrame frame(ctx, 0x70u);
+    const u32 container = self + 0xA8u;
+    ctx.gpr[18] = container;
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = index;
+    call(rt, ctx, 0x089D76A8u, {frame.at(0u), index});
+    const u32 begin = word(rt, self + 0xA8u);
+    const u32 end = word(rt, container + 4u);
+    const s32 span = static_cast<s32>(end - begin);
+    const u32 count = static_cast<u32>(span >> 5) * 0xAAAAAAABu;
+    ctx.gpr[16] = 0x08CD0000u;
+    put(rt, frame.at(0u), 0x08CCFF88u);
+    for (u32 offset = 0x20u; offset <= 0x2Cu; offset += 4u) put_float(rt, frame.at(offset), 1.0f);
+    for (u32 offset = 0x40u; offset <= 0x4Cu; offset += 4u) put_float(rt, frame.at(offset), 1.0f);
+    put(rt, frame.at(0x30u), 0xFFFFFFFFu);
+    put(rt, frame.at(0x50u), 0xFFFFFFFFu);
+    if (index < count)
+        call(rt, ctx, 0x08BE6244u, {container, begin + (index * 0x60u), end, frame.at(0u)});
+    else
+        call(rt, ctx, 0x08BE7DCCu, {container, end, index - count, frame.at(0u)});   // a3 = sp, set before the branch
+    put(rt, frame.at(0u), 0x08CCFF88u);
+    ctx.gpr[2] = call(rt, ctx, 0x089D6684u, {frame.at(0u)});
+}
+
 // 0x08BD74BC and 0x08BD787C (same body, a0 = self): takes a counted object at +0x2C (bumping the count at its +4), clears the
 // byte at +0xE and the word at +0x1C, calls the array entry at (table + size/2, with one indirection through +0x30 when the size
 // is odd) and then releases the counted object (counts at +4 and +8, each release at one calls its virtual +8 or +0xC).
@@ -464,3 +495,4 @@ void release_counted_and_dispatch(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19_p8::name, gt::ReturnKind::kind)
+NEW19(0x08BE81A0u, func_08BE81A0, Word);

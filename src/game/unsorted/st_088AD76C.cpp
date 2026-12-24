@@ -77,30 +77,6 @@ void func_088AD76C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088AB45Cu, {object});
 }
 
-// Copies a transformed set of floats from the source at word(a1+4) into self: +0x28/+0x2C/+0x30 = (+0x10, +0x18, -+0x14),
-// +0x34/+0x38/+0x3C = (-+0x28, -+0x30, +0x2C), +0x40/+0x44/+0x48 = (+0x1C, +0x24, -+0x20), +0x64..+0x6C = (+0x6CC, +0x6D4,
-// -+0x6D0). Returns the source pointer in v0 and -source[0x6D0] in f0.
-void func_088B5534(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source_slot = argument(ctx, 1);
-    const u32 source = word(rt, source_slot + 4u);
-    put_float(rt, self + 0x28u, float_at(rt, source + 0x10u));
-    put_float(rt, self + 0x2Cu, float_at(rt, source + 0x18u));
-    put_float(rt, self + 0x30u, -float_at(rt, source + 0x14u));
-    put_float(rt, self + 0x34u, -float_at(rt, source + 0x28u));
-    put_float(rt, self + 0x38u, -float_at(rt, source + 0x30u));
-    put_float(rt, self + 0x3Cu, float_at(rt, source + 0x2Cu));
-    put_float(rt, self + 0x40u, float_at(rt, source + 0x1Cu));
-    put_float(rt, self + 0x44u, float_at(rt, source + 0x24u));
-    put_float(rt, self + 0x48u, -float_at(rt, source + 0x20u));
-    put_float(rt, self + 0x64u, float_at(rt, source + 0x6CCu));
-    put_float(rt, self + 0x68u, float_at(rt, source + 0x6D4u));
-    const float last = -float_at(rt, source + 0x6D0u);
-    put_float(rt, self + 0x6Cu, last);
-    give_float(ctx, last);
-    give(ctx, source);
-}
-
 // Scales the source vector at word(a1) into self: +0x4C = 0.5 * (+8), +0x50 = 0.9 * (+0xC), +0x54 = (+0),
 // +0x58 = 0.5 * (+8), +0x5C = 0.1 * (+0xC), +0x60 = (+4). Then tail-calls 0x088B5534(self, a1).
 void func_088B55EC(Runtime &rt, AllegrexContext &ctx) {
@@ -120,5 +96,4 @@ void func_088B55EC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088AD76Cu, gt::game::st_088AD76C::func_088AD76C, gt::ReturnKind::Word);
-GT_DECOMP(0x088B5534u, gt::game::st_088AD76C::func_088B5534, gt::ReturnKind::Word);
 GT_DECOMP(0x088B55ECu, gt::game::st_088AD76C::func_088B55EC, gt::ReturnKind::Word);

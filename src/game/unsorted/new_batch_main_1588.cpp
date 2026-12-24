@@ -237,6 +237,39 @@ void func_08ADCC14(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
+// 0x08ADD1EC: a pair-valued call chain; a0..a3 and t0/t1 are the original's; returns the pair of the last call.
+void func_08ADD1EC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 a0 = ctx.gpr[4];
+    const u32 a1 = ctx.gpr[5];
+    const u32 a2 = ctx.gpr[6];
+    const u32 a3 = ctx.gpr[7];
+    const u32 t0 = ctx.gpr[8];
+    const u32 t1 = ctx.gpr[9];
+    SavedRegs saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 obj = call_set(rt, ctx, 0x08ADBE98u, {a0, a1, 0u, a3});
+    if (obj == 0u) {
+        ctx.gpr[2] = word(rt, 0x08CB65D0u);
+        ctx.gpr[3] = word(rt, 0x08CB65D4u);
+        return;
+    }
+    const u32 field = word(rt, obj + 0xCu);
+    u32 lo = a2;
+    u32 hi = a3;
+    if (t0 != 0u) {
+        const u32 r = call_set(rt, ctx, 0x08ADCF48u, {obj, a1, a2, a3, t1});
+        lo = r;
+        hi = static_cast<u32>(static_cast<s32>(r) >> 31);
+    }
+    (void)call_set(rt, ctx, 0x08B6EE80u, {lo, hi});
+    lo = ctx.gpr[2];
+    hi = ctx.gpr[3];
+    (void)call_set(rt, ctx, 0x08B71CE0u, {field});
+    const u32 r0 = ctx.gpr[2];
+    const u32 r1 = ctx.gpr[3];
+    (void)call_set(rt, ctx, 0x08B71720u, {lo, hi, r0, r1});
+}
+
 // 0x08B47648: constructor of a 0x4800-byte block: vtable, three sub-objects, eight 0x16-byte records, clears a flag run and
 // ends in a tail call with the block at +0x8D.
 void func_08B47648(Runtime &rt, AllegrexContext &ctx) {
@@ -405,6 +438,7 @@ NEW1588(0x08B821A4u, func_08B821A4, DoubleWord);
 NEW1588(0x088618E8u, func_088618E8, Word);
 NEW1588(0x08A69BFCu, func_08A69BFC, Word);
 NEW1588(0x08ADCC14u, func_08ADCC14, Word);
+NEW1588(0x08ADD1ECu, func_08ADD1EC, DoubleWord);
 NEW1588(0x08B47648u, func_08B47648, Word);
 NEW1588(0x08927ED8u, func_08927ED8, Word);
 NEW1588(0x0892B180u, func_0892B180, Word);

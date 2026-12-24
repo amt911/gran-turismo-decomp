@@ -953,6 +953,28 @@ void func_08AE3C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, entry + 0x30u, value);
     ctx.gpr[2] = entry;
 }
+// Builds a 3-word block on the stack: kind (9 when a2 is 0, else 6), a1, and 0. A nonzero a3 calls 0x08AE4568 with the block as
+// a1 and a2 = a1; otherwise 0x08AE85E8 is called with a0 = the sign-extended halfword at a0+0x1A and a1 = the block.
+void func_08AE4634(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 kind = ctx.gpr[6] == 0u ? 9u : 6u;
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x50u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x40u}});
+    put(rt, frame.at(0u), kind);
+    put(rt, frame.at(4u), source);
+    put(rt, frame.at(8u), 0u);
+    if (ctx.gpr[7] != 0u) {
+        ctx.gpr[5] = frame.at(0u);
+        ctx.gpr[6] = source;
+        call_here(rt, ctx, 0x08AE4568u);
+    } else {
+        ctx.gpr[4] = sext(half_at(rt, self + 0x1Au), 16u);
+        ctx.gpr[5] = frame.at(0u);
+        call_here(rt, ctx, 0x08AE85E8u);
+    }
+}
+
 // Halfword table lookup. For a1 in 0xD..0x24 it returns the signed halfword at a0 + 2*a1 (v1 = that address). Otherwise it
 // tests bit a1 of the halfword at a0+2 (v1 = the bit): set gives the halfword at a0 + 2*a1, clear gives the word at 0x08CDFD84 + 4*a1.
 void func_08AE69A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1491,6 +1513,10 @@ void func_08C5541C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 namespace {
 } // namespace
+// 0x08C59D8C: calls the virtual at +0x20 of a0 on the record at a1 (see call_record_virtual);
+// v0 = its result, v1 = the frame word described there.
+void func_08C59D8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[10] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[11] = word(rt, G[5]); G[2] = word(rt, G[10] + 0x20u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
+
 // 0x08C59DE0: calls the virtual at +0x24 of a0 on the record at a1 (see call_record_virtual);
 // v0 = its result, v1 = the frame word described there.
 void func_08C59DE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[9] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[10] = word(rt, G[5]); G[2] = word(rt, G[9] + 0x24u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[10]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
@@ -1687,6 +1713,7 @@ HOT186(0x08AD23E4u, func_08AD23E4, Float);
 HOT186(0x08AD3BA4u, func_08AD3BA4, Word);
 HOT186(0x08AD8C5Cu, func_08AD8C5C, Word);
 HOT186(0x08AE3C84u, func_08AE3C84, Word);
+HOT186(0x08AE4634u, func_08AE4634, Word);
 HOT186(0x08AE69A0u, func_08AE69A0, Word);
 HOT186(0x08AFBAFCu, func_08AFBAFC, Word);
 HOT186(0x08B0162Cu, func_08B0162C, Word);
@@ -1724,6 +1751,7 @@ HOT186(0x08C3DAA0u, func_08C3DAA0, Word);
 HOT186(0x08C5201Cu, func_08C5201C, Word);
 HOT186(0x08C55090u, func_08C55090, Word);
 HOT186(0x08C5541Cu, func_08C5541C, Word);
+HOT186(0x08C59D8Cu, func_08C59D8C, DoubleWord);
 HOT186(0x08C59DE0u, func_08C59DE0, DoubleWord);
 HOT186(0x08C5DB58u, func_08C5DB58, Word);
 HOT186(0x08C5DBC0u, func_08C5DBC0, Word);

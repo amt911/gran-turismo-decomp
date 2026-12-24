@@ -93,6 +93,152 @@ void func_0892D1C0(Runtime &rt, AllegrexContext &ctx) { add_source_to_sums(rt, c
 // interpolates the records of (byte +0x678 - index + 2, +7 when negative) and (byte +0x679) by state / 20 and returns 0
 // (float out = state / 60). The copying cases set the float out to 0x3EAAAAAB. v0 ends as the last `sll v0, slot, 2`.
 
+// 0x0893B160 (a0 = this, a1 = key, a2 = out scale, a3 = out value): the entry 0x08955300(this) gives a mode byte at +0x10C
+// (zero: out value = the float at 0x08CF29D8, out scale = 0, v0 = 0x08CF0000); otherwise the float at this[+0xC] + 0x328 +
+// 4 * (key >> 1) (the `sra` sits in the delay slot of the mode test, so v0 = key >> 1 when the branch is taken) picks an axis
+// from the curve at 0x08CF2990 (+0x34 below the lower edge, +0x38 above the upper, interpolated between), then a scale from
+// |entry+0x34| / 100 squared times +0x3C times the axis, capped at +0x50, and a value interpolated over +0x40..+0x44.
+void func_0893B160(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kCurve = 0x08CF2990u;
+    constexpr u32 kFlat = 0x08CF29D8u;
+    const float lower_edge = std::bit_cast<float>(0x3E0A3D71u);
+    const float upper_edge = std::bit_cast<float>(0x3EB5C290u);
+    const float edge_span = std::bit_cast<float>(0x3E6147AFu);
+    const float hundred = std::bit_cast<float>(0x42C80000u);
+    const u32 self = ctx.gpr[4];
+    const u32 key = ctx.gpr[5];
+    const u32 out_scale = ctx.gpr[6];
+    const u32 out_value = ctx.gpr[7];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[16] = key;                       // s0
+    ctx.gpr[17] = word(rt, self + 0xCu);     // s1 (the delay slot of the call)
+    ctx.gpr[18] = out_value;                 // s2
+    ctx.gpr[19] = out_scale;                 // s3
+    const u32 entry = call(rt, ctx, 0x08955300u, {self});
+    ctx.gpr[3] = entry;
+    const u32 table = ctx.gpr[17];
+    if (byte_at(rt, entry + 0x10Cu) == 0u) {
+        ctx.gpr[2] = 0x08CF0000u;
+        const float flat = float_at(rt, kFlat);
+        ctx.fpr[0] = flat;
+        put_float(rt, out_value, flat);
+        put(rt, out_scale, 0u);
+        return;
+    }
+    const u32 index = static_cast<u32>(static_cast<s32>(key) >> 1);
+    const float input = float_at(rt, table + index * 4u + 0x328u);
+    const float low = float_at(rt, kCurve + 0x34u);
+    const float high = float_at(rt, kCurve + 0x38u);
+    float axis;
+    if (input < lower_edge) {
+        axis = low;
+    } else if (upper_edge < input) {
+        axis = high;
+    } else {
+        axis = low + ((input - lower_edge) * (high - low)) / edge_span;
+    }
+    float distance = float_at(rt, entry + 0x34u);
+    if (distance < 0.0f) distance = -distance;
+    const float normalized = distance / hundred;
+    const float gain = axis * ((normalized * normalized) * float_at(rt, kCurve + 0x3Cu));
+    const float upper = float_at(rt, kCurve + 0x40u);
+    float value;
+    if (distance < upper) {
+        value = float_at(rt, kCurve + 0x48u);
+    } else {
+        const float lower = float_at(rt, kCurve + 0x44u);
+        if (lower < distance) {
+            value = float_at(rt, kCurve + 0x4Cu);
+        } else {
+            const float start = float_at(rt, kCurve + 0x48u);
+            const float end = float_at(rt, kCurve + 0x4Cu);
+            value = start + ((distance - upper) * (end - start)) / (lower - upper);
+        }
+    }
+    float scale = gain;
+    const float cap = float_at(rt, kCurve + 0x50u);
+    if (cap < scale) scale = cap;
+    ctx.gpr[2] = kCurve;
+    ctx.fpr[0] = value;
+    put_float(rt, out_value, value);
+    put_float(rt, out_scale, scale);
+}
+
+// 0x08959C9C (a0 = the two pointers 0x08959180 needs, a1 = the packet whose first word is its id, a2 = the new id): with the
+// packet's id neither 0 nor -1 (else v0 = 1), 0x08959180(a0[0], byte of a0[8]) prepares the record; when the record's id at +4
+// differs from the packet's (else v0 = the packet's id) the 0x34 bytes at +4 move to +0x3C (the previous blob), the record's
+// +0x70 takes the old +0x38, +0x38 gets the new id, the packet's 0x34 bytes go to +4, and a -1 id at +0 is replaced. Then the
+// state at +0xA0: 0 returns -1, 3 returns 1, 1 becomes 2 (returns 2), anything else accumulates the counters at +0xA4..+0xD0
+// (signed compares throughout); v0 = the new +0xA4 count.
+void func_08959C9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 owner = ctx.gpr[4];
+    const u32 packet = ctx.gpr[5];
+    const u32 id = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[17] = id;      // s1
+    ctx.gpr[16] = packet;  // s0
+    if (word(rt, packet) + 1u < 2u) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    const u32 block = word(rt, owner + 8u);
+    ctx.gpr[2] = block;
+    const u32 record = call(rt, ctx, 0x08959180u, {word(rt, owner), byte_at(rt, block)});
+    if (word(rt, record + 4u) == word(rt, packet)) {
+        ctx.gpr[2] = word(rt, packet);
+        return;
+    }
+    put(rt, record + 0x70u, word(rt, record + 0x38u));
+    for (u32 i = 0u; i < 0x30u; i += 4u) put(rt, record + 0x3Cu + i, word(rt, record + 4u + i));
+    put(rt, record + 0x3Cu + 0x30u, word(rt, record + 0x34u));
+    put(rt, record + 0x38u, id);
+    for (u32 i = 0u; i < 0x30u; i += 4u) put(rt, record + 4u + i, word(rt, packet + i));
+    put(rt, record + 0x34u, word(rt, packet + 0x30u));
+    if (word(rt, record) == 0xFFFFFFFFu) put(rt, record, id);
+    const u32 state = word(rt, record + 0xA0u);
+    if (state == 0u) {
+        ctx.gpr[2] = 0xFFFFFFFFu;
+        return;
+    }
+    if (state == 3u) {
+        ctx.gpr[2] = 1u;  // 0x08959D98, the delay slot of the branch
+        return;
+    }
+    if (state == 1u) {
+        put(rt, record + 0xA0u, 2u);
+        ctx.gpr[2] = 2u;
+        return;
+    }
+    const s32 first = swd(rt, record + 4u);
+    const s32 limit = swd(rt, record + 0x3Cu);
+    const s32 available = swd(rt, record + 0x38u);
+    const s32 previous = swd(rt, record + 0x70u);
+    if (first < limit && available > 0 && previous > 0 && first > 0 && limit > 0)
+        put(rt, record + 0xA8u, word(rt, record + 0xA8u) + 1u);
+    s32 left = available - previous;
+    if (left < 0) left = 0;
+    put(rt, record + 0xACu, word(rt, record + 0xACu) + static_cast<u32>(left));
+    if (swd(rt, record + 0xB0u) < left) put(rt, record + 0xB0u, static_cast<u32>(left));
+    if (left >= 0x258) put(rt, record + 0xB4u, word(rt, record + 0xB4u) + 1u);
+    s32 moved = static_cast<s32>(id - static_cast<u32>(first));
+    if (moved < 0) moved = 0;
+    put(rt, record + 0xB8u, word(rt, record + 0xB8u) + static_cast<u32>(moved));
+    if (swd(rt, record + 0xBCu) < moved) put(rt, record + 0xBCu, static_cast<u32>(moved));
+    if (moved >= 0x5DC) put(rt, record + 0xC0u, word(rt, record + 0xC0u) + 1u);
+    const u32 count = word(rt, record + 0xA4u);
+    if (count != 0u) {
+        const s32 earlier = swd(rt, record + 0xCCu);
+        put(rt, record + 0xC4u, word(rt, record + 0xC4u) + static_cast<u32>(earlier));
+        if (swd(rt, record + 0xC8u) < earlier) put(rt, record + 0xC8u, static_cast<u32>(earlier));
+        if (earlier >= 0x708) put(rt, record + 0xD0u, word(rt, record + 0xD0u) + 1u);
+    }
+    put(rt, record + 0xA4u, count + 1u);
+    put(rt, record + 0xCCu, static_cast<u32>(moved));
+    ctx.gpr[2] = count + 1u;
+}
+
 // The list walkers (a0 = self): `prepare(self)`, then `head(0)` answers the head of a linked list (next at +0x0C); for every node
 // 0x08B85EB8(&text, node[0], &flag) and 0x08B88F44(&name, &text) build two temporaries, the node is stored at name + 4 (the delay
 // slot of the next call, which reads it) and 0x08BE9D90(self, &name) consumes it; then `name` and `text` are released: when the
@@ -182,6 +328,74 @@ void destroy_elements(Runtime &rt, AllegrexContext &ctx, u32 last, u32 first, u3
 // each (the loop stops when the element is the array start), its storage (array - 4) is freed (0x08B61FC0), the +0x118 block too
 // when set, and both words are cleared. The vtable word 0x08CD63D8 is stored last and stays in v0.
 
+// 0x08AD17C4 (a0 = this, a1 = four floats): the four floats fill the four rows of a local 4x4 matrix; each row goes to 0x08B4A6A0
+// with f12 = its component * -2 (f20 holds -2 and is restored at the end); the diagonal terms get 1 added, the three top-right terms
+// and the bottom row's first three are zeroed, and the result (also copied to this + 0x40) goes to 0x08B4E994(this, this + 0x40,
+// this + 0x80 + this[+0x1C0] * 80). v0 holds this[+0x1C0] * 64 at that call (the callee does not set it, so it is also the answer).
+void func_08AD17C4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    const float saved_f20 = ctx.fpr[20];
+    GuestFrame frame(ctx, 0x60u);
+    const u32 matrix = self + 0x40u;
+    ctx.gpr[18] = self;    // s2
+    ctx.gpr[17] = source;  // s1
+    ctx.gpr[16] = matrix;  // s0
+    ctx.fpr[20] = -2.0f;
+    const float w = float_at(rt, source);
+    const float x = float_at(rt, source + 4u);
+    const float y = float_at(rt, source + 8u);
+    const float z = float_at(rt, source + 0xCu);
+    for (u32 row = 0u; row < 0x40u; row += 0x10u) {
+        put_float(rt, frame.at(row), w);
+        put_float(rt, frame.at(row + 4u), x);
+        put_float(rt, frame.at(row + 8u), y);
+        put_float(rt, frame.at(row + 0xCu), z);
+    }
+    const auto call_row = [&](u32 row, float component) {
+        const GuestResult result = call_guest(rt, ctx, 0x08B4A6A0u, {frame.at(row)}, {psp_mul(component, ctx.fpr[20])});
+        ctx.gpr[2] = result.v0;
+        ctx.gpr[3] = result.v1;
+        ctx.fpr[0] = result.f0;
+    };
+    call_row(0x00u, w);
+    call_row(0x10u, float_at(rt, source + 4u));
+    call_row(0x20u, float_at(rt, source + 8u));
+    call_row(0x30u, float_at(rt, source + 0xCu));
+    const float one = 1.0f;
+    const float m00 = float_at(rt, frame.at(0x00u)) + one;
+    const float m11 = float_at(rt, frame.at(0x14u)) + one;
+    const float m22 = float_at(rt, frame.at(0x28u)) + one;
+    put_float(rt, matrix + 0x00u, m00);
+    put_float(rt, matrix + 0x04u, float_at(rt, frame.at(0x04u)));
+    put_float(rt, matrix + 0x08u, float_at(rt, frame.at(0x08u)));
+    put_float(rt, matrix + 0x10u, float_at(rt, frame.at(0x10u)));
+    put_float(rt, matrix + 0x14u, m11);
+    put_float(rt, matrix + 0x18u, float_at(rt, frame.at(0x18u)));
+    put_float(rt, matrix + 0x20u, float_at(rt, frame.at(0x20u)));
+    put_float(rt, matrix + 0x24u, float_at(rt, frame.at(0x24u)));
+    put_float(rt, matrix + 0x28u, m22);
+    put_float(rt, matrix + 0x2Cu, 0.0f);
+    put_float(rt, matrix + 0x30u, float_at(rt, frame.at(0x30u)));
+    put_float(rt, matrix + 0x34u, float_at(rt, frame.at(0x34u)));
+    put_float(rt, frame.at(0x00u), m00);
+    put_float(rt, frame.at(0x14u), m11);
+    put_float(rt, frame.at(0x28u), m22);
+    put_float(rt, frame.at(0x3Cu), one);
+    put(rt, frame.at(0x0Cu), 0u);
+    put(rt, frame.at(0x1Cu), 0u);
+    put(rt, frame.at(0x2Cu), 0u);
+    put_float(rt, matrix + 0x0Cu, 0.0f);
+    put_float(rt, matrix + 0x1Cu, 0.0f);
+    put_float(rt, matrix + 0x38u, float_at(rt, frame.at(0x38u)));
+    put_float(rt, matrix + 0x3Cu, one);
+    const u32 index = word(rt, self + 0x1C0u);
+    ctx.gpr[2] = index << 6;
+    call_keep(rt, ctx, 0x08B4E994u, {self, matrix, self + index * 80u + 0x80u});
+    ctx.fpr[20] = saved_f20;
+}
+
 } // namespace
 } // namespace new_batch_main_111
 } // namespace gt::game
@@ -189,9 +403,12 @@ void destroy_elements(Runtime &rt, AllegrexContext &ctx, u32 last, u32 first, u3
 #define NEW111(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_111::name, gt::ReturnKind::kind)
 NEW111(0x0892CF9Cu, func_0892CF9C, Word);
 NEW111(0x0892D1C0u, func_0892D1C0, Word);
+NEW111(0x0893B160u, func_0893B160, Word);
+NEW111(0x08959C9Cu, func_08959C9C, Word);
 NEW111(0x089A4AE4u, func_089A4AE4, Word);
 NEW111(0x089B8580u, func_089B8580, Word);
 NEW111(0x089B9B48u, func_089B9B48, Word);
 NEW111(0x089D0A5Cu, func_089D0A5C, Word);
 NEW111(0x089F88A0u, func_089F88A0, Word);
 NEW111(0x089FFE38u, func_089FFE38, Word);
+NEW111(0x08AD17C4u, func_08AD17C4, Word);

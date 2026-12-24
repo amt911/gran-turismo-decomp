@@ -63,23 +63,7 @@ void func_08AF5CE4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, result + 0x18u, third);
 }
 
-// (self, mode, a2, a3): object = 0x08B0A5F0(self, mode ^ 2); when non-null, answers its virtual +0xF0(object, mode == 2 ? a2 : -1, a3)
-// (also left in v1), else 0.
-void func_08B0A6E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 1) ^ 2u;
-    const u32 third = argument(ctx, 3);
-    const u32 middle = mode == 0u ? argument(ctx, 2) : 0xFFFFFFFFu;
-    u32 answer = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = call(rt, ctx, 0x08B0A5F0u, {argument(ctx, 0), mode});
-        if (object != 0u) answer = call_virtual(rt, ctx, object, 0xF0u, {object, middle, third});
-    }
-    give_pair(ctx, answer, answer);
-}
-
 } // namespace st_08AF3870
 } // namespace gt::game
 
 GT_DECOMP(0x08AF5CE4u, gt::game::st_08AF3870::func_08AF5CE4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0A6E0u, gt::game::st_08AF3870::func_08B0A6E0, gt::ReturnKind::Word);

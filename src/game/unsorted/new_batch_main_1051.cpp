@@ -127,8 +127,83 @@ private:
 
 // ---------------------------------------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------------------------
+// 0x08863D8C (a0 = object, a1 = count, a2/a3/t0/t1 = the four words of a block): the counted pair at +0x4490 is
+// replaced by the one 0x08963418 builds from (a2+a3, t0+t1) (and both temporaries released); a container at +0x44A0 is
+// refilled: 0x08B904D8 sets it up for `count` elements and `count` times 0x08962AC0 builds an element out of the pair
+// at +0x4490 and the quotients (a2/count, t0/count), which is pushed (0x08B8F81C grows the buffer); after the loop one
+// more element is made from the pair 0x089626C8 answers, assigned to the two counted pairs at +0x44AC / +0x44B4, and
+// the local container is moved into +0x44A0 (old range destroyed by 0x08B8FE44, old buffer freed by 0x08B35254,
+// 0x08B90024 takes the three words); the local's own range and buffer are freed the same way last.
+void func_08863D8C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 count = ctx.gpr[5];
+    const u32 block_x = ctx.gpr[6];
+    const u32 block_y = ctx.gpr[7];
+    const u32 block_z = ctx.gpr[8];
+    const u32 block_w = ctx.gpr[9];
+    SavedRegs saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 30u});
+    GuestFrame frame(ctx, 0xC0u);
+    if (call(rt, ctx, 0x089624FCu, {self + 0x4490u}) != 0u) return;
+
+    put(rt, frame.at(0x14u), block_x + block_y);
+    put(rt, frame.at(0x18u), block_z + block_w);
+    (void)call(rt, ctx, 0x08963418u, {frame.at(0x48u), frame.at(0x14u)});
+    assign_counted(rt, ctx, self + 0x4490u, word(rt, frame.at(0x48u)), word(rt, frame.at(0x4Cu)));
+    assign_counted(rt, ctx, self + 0x4490u + 8u, word(rt, frame.at(0x50u)), word(rt, frame.at(0x54u)));
+    release(rt, ctx, word(rt, frame.at(0x54u)));
+    release(rt, ctx, word(rt, frame.at(0x4Cu)));
+
+    for (u32 offset = 0x58u; offset <= 0x70u; offset += 4u) put(rt, frame.at(offset), 0u);
+    put(rt, frame.at(0x10u), static_cast<u32>(quotient(block_z, count)));
+    put(rt, frame.at(0xCu), static_cast<u32>(quotient(block_x, count)));
+    (void)call(rt, ctx, 0x08B904D8u, {frame.at(0x58u), count});
+
+    if (static_cast<s32>(count) > 0) {
+        for (u32 i = 0u; i != count; ++i) {
+            (void)call(rt, ctx, 0x08962AC0u, {frame.at(0x38u), self + 0x4490u, frame.at(0xCu)});
+            const u32 end = word(rt, frame.at(0x5Cu));
+            if (end == word(rt, frame.at(0x60u))) {
+                (void)call(rt, ctx, 0x08B8F81Cu, {frame.at(0x58u), end, frame.at(0x38u)});
+            } else {
+                push_element(rt, ctx, end, frame.at(0x38u));
+                put(rt, frame.at(0x5Cu), end + 0x10u);
+            }
+            release(rt, ctx, word(rt, frame.at(0x44u)));
+            release(rt, ctx, word(rt, frame.at(0x3Cu)));
+        }
+    }
+
+    call_g(rt, ctx, 0x089626C8u, {self + 0x4490u});
+    put(rt, frame.at(4u), ctx.gpr[2]);
+    put(rt, frame.at(8u), ctx.gpr[3]);
+    (void)call(rt, ctx, 0x08962AC0u, {frame.at(0x28u), self + 0x4490u, frame.at(4u)});
+    assign_counted(rt, ctx, frame.at(0x64u), word(rt, frame.at(0x28u)), word(rt, frame.at(0x2Cu)));
+    assign_counted(rt, ctx, frame.at(0x6Cu), word(rt, frame.at(0x30u)), word(rt, frame.at(0x34u)));
+    release(rt, ctx, word(rt, frame.at(0x34u)));
+    release(rt, ctx, word(rt, frame.at(0x2Cu)));
+
+    if (self + 0x44A0u != frame.at(0x58u)) {
+        const u32 old_begin = word(rt, self + 0x44A0u);
+        const u32 old_end = word(rt, self + 0x44A0u + 4u);
+        put(rt, self + 0x44A0u, 0u);
+        put(rt, self + 0x44A0u + 4u, 0u);
+        put(rt, self + 0x44A0u + 8u, 0u);
+        (void)call(rt, ctx, 0x08B8FE44u, {old_begin, old_end, frame.at(1u)});
+        if (old_begin != 0u) (void)call(rt, ctx, 0x08B35254u, {old_begin, frame.at(0x58u)});
+        (void)call(rt, ctx, 0x08B90024u, {self + 0x44A0u, frame.at(0x58u)});
+        assign_counted(rt, ctx, self + 0x44A0u + 0xCu, word(rt, frame.at(0x64u)), word(rt, frame.at(0x68u)));
+        ctx.gpr[2] = word(rt, frame.at(0x6Cu));  // lw v0 0x6C(sp): a swap or the releases below replace it
+        assign_counted(rt, ctx, self + 0x44A0u + 0x14u, word(rt, frame.at(0x6Cu)), word(rt, frame.at(0x70u)));
+    }
+    release(rt, ctx, word(rt, frame.at(0x70u)));
+    release(rt, ctx, word(rt, frame.at(0x68u)));
+    (void)call(rt, ctx, 0x08B8FE44u, {word(rt, frame.at(0x58u)), word(rt, frame.at(0x5Cu)), frame.at(0u)});
+    if (word(rt, frame.at(0x58u)) != 0u) (void)call(rt, ctx, 0x08B35254u, {word(rt, frame.at(0x58u))});
+}
+
 } // namespace
 } // namespace new_batch_main_1051
 } // namespace gt::game
 
 #define NEW1051(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1051::name, gt::ReturnKind::kind)
+NEW1051(0x08863D8Cu, func_08863D8C, Word);

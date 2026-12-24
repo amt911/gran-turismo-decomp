@@ -36,25 +36,6 @@ static void copy_vector_zr468(Runtime &rt, AllegrexContext &ctx, u32 vector, u32
 
 } // namespace
 
-// Constructs `count` (a1) records of 0x1C bytes at `records` (a0) as copies of the record at `source` (a2): the word at +0,
-// then the two vectors of 2-byte elements at +4 (copied with 0x08BDD8D8) and +0x10 (0x08BDD910). A null record is skipped.
-void func_08BDE2F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 records = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    put(rt, frame.at(0x10u), count);
-    for (u32 index = 0u; index != count; ++index) {
-        const u32 record = records + index * 0x1Cu;
-        if (record != 0u) {
-            put(rt, record, word(rt, source));
-            copy_vector_zr468(rt, ctx, record + 4u, source + 4u, 0x08BDD8D8u, frame.at(1u));
-            copy_vector_zr468(rt, ctx, record + 0x10u, source + 0x10u, 0x08BDD910u, frame.at(0u));
-        }
-    }
-    if (count != 0u) give(ctx, word(rt, frame.at(0x10u)));
-}
-
 // Stores the float argument f12 at frame+0 and calls 0x0896A9C4(a0, 0, 0, frame+0, 0); returns what the call leaves.
 void func_08BE96B0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -159,7 +140,6 @@ void func_08BF4814(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08BDE2F0
 } // namespace gt::game
 
-GT_DECOMP(0x08BDE2F0u, gt::game::st_08BDE2F0::func_08BDE2F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE96B0u, gt::game::st_08BDE2F0::func_08BE96B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEB7BCu, gt::game::st_08BDE2F0::func_08BEB7BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BECA44u, gt::game::st_08BDE2F0::func_08BECA44, gt::ReturnKind::Word);
