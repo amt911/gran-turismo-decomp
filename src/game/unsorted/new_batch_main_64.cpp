@@ -240,6 +240,54 @@ Pair call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, Pair first, Pair s
     return {result.v0, result.v1};
 }
 
+// 0x08B6D284 (a0:a1 = a double x, a2:a3 = a double y, t0 = flag): a polynomial in x^2 built from the soft-float helpers 0x08B71394 (product),
+// 0x08B712B0 and 0x08B71328 (sum / difference), with the constants at 0x08CB68A0.. . When |x| is at most 0x3E3FFFFF in the high word and
+// 0x08B71DC8(x, y) answers 0, the result is x itself. Returns the pair in v0:v1.
+void func_08B6D284(Runtime &rt, AllegrexContext &ctx) {
+    const Pair x = {ctx.gpr[4], ctx.gpr[5]};
+    const Pair y = {ctx.gpr[6], ctx.gpr[7]};
+    const u32 use_y = ctx.gpr[8];
+    GuestFrame frame(ctx, 0x40u);
+    const auto mul = [&](Pair a, Pair b) { return call_pair(rt, ctx, 0x08B71394u, a, b); };
+    const auto add = [&](Pair a, Pair b) { return call_pair(rt, ctx, 0x08B712B0u, a, b); };
+    const auto sub = [&](Pair a, Pair b) { return call_pair(rt, ctx, 0x08B71328u, a, b); };
+    if (!(static_cast<s32>(0x3E3FFFFF) < static_cast<s32>((x.hi << 1) >> 1))) {
+        if (call(rt, ctx, 0x08B71DC8u, {x.lo, x.hi, y.lo, y.hi}) == 0u) {
+            ctx.gpr[2] = x.lo;
+            ctx.gpr[3] = x.hi;
+            return;
+        }
+    }
+    const Pair square = mul(x, x);
+    const Pair cube = mul(x, square);
+    Pair poly = mul(square, constant_at(rt, 0x08CB68A0u));
+    poly = add(poly, constant_at(rt, 0x08CB68A8u));
+    poly = mul(square, poly);
+    poly = sub(poly, constant_at(rt, 0x08CB68B0u));
+    poly = mul(square, poly);
+    poly = add(poly, constant_at(rt, 0x08CB68B8u));
+    poly = mul(square, poly);
+    poly = sub(poly, constant_at(rt, 0x08CB68C0u));
+    Pair result;
+    if (use_y != 0u) {
+        const Pair half = mul(y, constant_at(rt, 0x08CB68D0u));
+        const Pair term = mul(cube, poly);
+        Pair mixed = add(half, term);
+        mixed = mul(square, mixed);
+        mixed = add(mixed, y);
+        const Pair scaled = mul(cube, constant_at(rt, 0x08CB68C8u));
+        const Pair correction = sub(mixed, scaled);
+        result = add(x, correction);
+    } else {
+        Pair correction = mul(square, poly);
+        correction = add(correction, constant_at(rt, 0x08CB68C8u));
+        correction = mul(cube, correction);
+        result = sub(x, correction);
+    }
+    ctx.gpr[2] = result.lo;
+    ctx.gpr[3] = result.hi;
+}
+
 // 0x08A3B5CC (a0 = object): a registration function. Asks the object's virtual +0x108 for a string through a stack slot (0x08B85EB8 builds
 // the name 0x08CAD544), drops the string, swaps the counted object at +0x38 for the one 0x08A76A94 answers (0x08A5BA08 counts a use of the
 // new one, 0x08A5B930 drops the old), then registers handlers on the object: one 0x08B8850C call, 18 name/handler pairs through 0x08B87108
@@ -1090,6 +1138,7 @@ NEW64(0x08BE1AD4u, func_08BE1AD4, Word);
 NEW64(0x08BE1DA4u, func_08BE1DA4, Word);
 NEW64(0x088FE6BCu, clear_record, Word);
 NEW64(0x0886D0CCu, destroy_deleting_subobject, Word);
+NEW64(0x08B6D284u, func_08B6D284, DoubleWord);
 NEW64(0x08A3B5CCu, func_08A3B5CC, Word);
 NEW64(0x08A1AC08u, legacy_113::func_08A1AC08, Word);
 NEW64(0x08BAC714u, legacy_113::func_08BAC714, Word);

@@ -297,6 +297,44 @@ void func_08ACDC00(Runtime &rt, AllegrexContext &ctx) {
 // 0x088D390C(answer's word at +0x61C, object, object + 0xC, 6, f12 = it, f13 = 0), 0x088FD9D0(answer) stores the word
 // at +0x1C and the byte 1 at +0x20. v0 = the object.
 
+// 0x08B75EDC (a0 = a selector byte, a1 = the object): the low byte 0xFF returns 0; the four high bits pick: 0x20 the
+// word at +4, 0x30 the word at +8, 0x50 zero, 0x00/0x10 zero. 0x40, 0x60 and 0x70 run 0x08B77B04(selector, object)
+// twice (the first's branch is always taken) and then return the word at +8.
+void func_08B75EDC(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 selector = ctx.gpr[4] & 0xFFu;
+    ctx.gpr[4] = selector;
+    if (selector == 0xFFu) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    const u32 kind = selector & 0x70u;
+    ctx.gpr[4] = kind;
+    const u32 object = ctx.gpr[5];
+    if (kind == 0x20u) {
+        ctx.gpr[2] = word(rt, object + 4u);
+        return;
+    }
+    if (kind < 0x21u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (kind == 0x30u) {
+        ctx.gpr[2] = word(rt, object + 8u);
+        return;
+    }
+    if (kind == 0x50u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    const GuestResult first = call_guest(rt, ctx, 0x08B77B04u, {kind, object}, {});
+    ctx.gpr[2] = first.v0;
+    ctx.gpr[3] = first.v1;
+    ctx.gpr[5] = first.a1;  // the second call gets a1 as the first one left it
+    call_set(rt, ctx, 0x08B77B04u, {kind});
+    ctx.gpr[2] = word(rt, object + 8u);
+}
+
 // 0x088D6114 (a0 = one record, a1 = another): both are compared by their 64-bit value at +0x28 (each word byte
 // reversed, `wsbw`, through the stack at sp) and by their signed byte at +0x4C; 1 when both agree, else 0.
 void func_088D6114(Runtime &rt, AllegrexContext &ctx) {
@@ -463,6 +501,32 @@ void func_08C2045C(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {first});
 }
 
+// 0x08C54DE4 (a0 = the object, a1 = a selector, a2 = a fallback): the table at +0x7C (its absence ends in the
+// no-return 0x08B5A9FC) holds the signed byte at +0x11D of the selector, which is the answer when it is not zero;
+// otherwise the table's virtual at +0x20(table, selector, fallback) answers, is stored there unless it equals the
+// fallback, and comes back sign extended.
+void func_08C54DE4(Runtime &rt, AllegrexContext &ctx) {
+    const s32 selector = static_cast<std::int8_t>(ctx.gpr[5]);
+    const s32 fallback = static_cast<std::int8_t>(ctx.gpr[6]);
+    SavedRegisters saved(ctx, {16, 17});
+    GuestFrame frame(ctx, 0x10u);
+    const u32 table = word(rt, ctx.gpr[4] + 0x7Cu);
+    if (table == 0u) {
+        call_set(rt, ctx, 0x08B5A9FCu, {0u});
+        return;
+    }
+    const u32 slot = table + (static_cast<u32>(selector) & 0xFFu);
+    const s32 stored = static_cast<std::int8_t>(rt.memory().load8(slot + 0x11Du));
+    if (stored != 0) {
+        ctx.gpr[2] = static_cast<u32>(stored);
+        return;
+    }
+    ctx.gpr[6] = static_cast<u32>(fallback);
+    const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, table) + 0x20u), {table, static_cast<u32>(selector)}, {}).v0;
+    if (static_cast<u32>(fallback) != answer) put_byte(rt, slot + 0x11Du, answer);
+    ctx.gpr[2] = static_cast<u32>(static_cast<std::int8_t>(answer));
+}
+
 } // namespace
 } // namespace new_batch_main_10
 } // namespace gt::game
@@ -476,5 +540,7 @@ MAIN10(0x089B3F78u, func_089B3F78, Word);
 MAIN10(0x089D02B8u, func_089D02B8, Word);
 MAIN10(0x08ABFFA0u, func_08ABFFA0, Word);
 MAIN10(0x08ACDC00u, func_08ACDC00, Word);
+MAIN10(0x08B75EDCu, func_08B75EDC, Word);
 MAIN10(0x08BE642Cu, func_08BE642C, Word);
 MAIN10(0x08C2045Cu, func_08C2045C, Word);
+MAIN10(0x08C54DE4u, func_08C54DE4, Word);

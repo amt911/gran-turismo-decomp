@@ -8,85 +8,6 @@ namespace st_08B7E014 {
 
 using namespace gt::game::structured;
 
-// strtoll with reentrancy block `a0`: text `a1`, optional end pointer `a2`, base `a3` (0 = from the prefix). On overflow
-// returns the 64-bit limit and sets errno to ERANGE.
-void func_08B7E014(Runtime &rt, AllegrexContext &ctx) {
-    const u32 errno_out = argument(ctx, 0);
-    const u32 text = argument(ctx, 1);
-    const u32 end_out = argument(ctx, 2);
-    u32 base = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(4u), errno_out);
-    put(rt, frame.at(8u), end_out);
-    const Saved saved(rt, ctx, frame, {{23u, 0x2Cu}, {22u, 0x28u}, {31u, 0x34u}, {30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u},
-                                       {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    constexpr u32 character_classes = 0x08C96BD9u;  // 1 upper, 2 lower, 4 digit, 8 space
-
-    u32 next = text;  // the position after `letter`
-    u32 letter = 0u;
-    do {
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-    } while ((u8_at(rt, character_classes + letter) & 8u) != 0u);
-    const bool negative = letter == '-';
-    if (letter == '-' || letter == '+') {
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-    }
-
-    bool hex_prefix = false;
-    if ((base == 0u || base == 16u) && letter == '0') {
-        const u32 mark = static_cast<u32>(s8_at(rt, next));
-        hex_prefix = mark == 'x' || mark == 'X';
-    }
-    if (hex_prefix) {
-        letter = static_cast<u32>(s8_at(rt, next + 1u));
-        next += 2u;
-        base = 16u;
-    } else if (base == 0u) {
-        base = letter == '0' ? 8u : 10u;
-    }
-
-    const u32 base_high = static_cast<u32>(signed_of(base) >> 31);
-    const u32 limit_low = negative ? 0u : 0xFFFFFFFFu;
-    const u32 limit_high = negative ? 0x80000000u : 0x7FFFFFFFu;
-    const s32 last_digit = signed_of(call(rt, ctx, 0x08B708C4u, {limit_low, limit_high, base, base_high}));
-    put(rt, frame.at(0u), static_cast<u32>(last_digit));
-    const u64 cutoff = call_wide(rt, ctx, 0x08B702B4u, {limit_low, limit_high, base, base_high});
-    const u64 wide_base = static_cast<u64>(base_high) << 32 | base;
-
-    u64 total = 0u;
-    s32 status = 0;  // 0 no digit yet, 1 digits, -1 overflow
-    for (;;) {
-        const u32 kind = u8_at(rt, character_classes + letter);
-        u32 digit = letter - '0';
-        if ((kind & 4u) == 0u) {
-            if ((kind & 3u) == 0u) break;
-            digit = letter - ((kind & 1u) != 0u ? 0x37u : 0x57u);
-        }
-        if (signed_of(digit) >= signed_of(base)) break;
-        const bool overflow = status < 0 || cutoff < total || (total == cutoff && last_digit < signed_of(digit));
-        letter = static_cast<u32>(s8_at(rt, next));
-        ++next;
-        if (overflow) {
-            status = -1;
-        } else {
-            status = 1;
-            total = total * wide_base + static_cast<u64>(static_cast<s64>(signed_of(digit)));
-        }
-    }
-
-    u64 result = total;
-    if (status < 0) {
-        result = static_cast<u64>(limit_high) << 32 | limit_low;
-        put(rt, errno_out, 0x22u);
-    } else if (negative) {
-        result = 0u - total;
-    }
-    if (end_out != 0u) put(rt, end_out, status != 0 ? next - 1u : text);
-    give_pair(ctx, static_cast<u32>(result), static_cast<u32>(result >> 32));
-}
-
 // Multiplies the count words of the growable array `record` (count +0x10, capacity +8, data +0x14) by `multiplier` with a
 // carry `carry` through the 16-bit halves; a nonzero final carry is appended (growing via 0x08B82260 / memcpy / 0x08B82318).
 // `owner` is the allocator object. Returns the array (its new block after a growth).
@@ -201,7 +122,6 @@ void func_08B82764(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B7E014
 } // namespace gt::game
 
-GT_DECOMP(0x08B7E014u, gt::game::st_08B7E014::func_08B7E014, gt::ReturnKind::Word);
 GT_DECOMP(0x08B81378u, gt::game::st_08B7E014::func_08B81378, gt::ReturnKind::Word);
 GT_DECOMP(0x08B826A0u, gt::game::st_08B7E014::func_08B826A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B82764u, gt::game::st_08B7E014::func_08B82764, gt::ReturnKind::Word);

@@ -48,20 +48,6 @@ static void release_string_r2146(Runtime &rt, AllegrexContext &ctx, u32 data, u3
 
 } // namespace
 
-// Dispatches on the mode (a1): 0 calls 0x08B77D5C(0); 1 calls the object at *a2's vtable slot 0x3C and passes its
-// result to 0x08B77D5C. v0 is 1 unless the last call left another value.
-void func_08AA0CAC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const FrameRegisters_r2146 saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    if (argument(ctx, 1) == 0u) call(rt, ctx, 0x08B77D5Cu, {0u});
-    give(ctx, 1u);
-    if (argument(ctx, 1) != 1u) return;
-    const u32 object = word(rt, argument(ctx, 2));
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB28D0u});
-    const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-    call(rt, ctx, 0x08B77D5Cu, {result});
-}
-
 // `self` (a0) and `ref` (a1, a pointer to an object): with a null *ref tail-calls 0x08AAAB6C(self, word(0x08CDF804)).
 // Otherwise gets r = (*ref)->vtable[0xEC](*ref), handler = 0x08AA9AC8(self, r), calls *ref's vtable +0xEC again
 // (reporting a null *ref through 0x08A5BB7C with 0x08CB30B8), hands that to 0x08AAAB6C(self, r2), and tail-calls
@@ -325,7 +311,6 @@ void func_08AE9CD8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AA0CAC
 } // namespace gt::game
 
-GT_DECOMP(0x08AA0CACu, gt::game::st_08AA0CAC::func_08AA0CAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAACF4u, gt::game::st_08AA0CAC::func_08AAACF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AAB0B4u, gt::game::st_08AA0CAC::func_08AAB0B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADDD88u, gt::game::st_08AA0CAC::func_08ADDD88, gt::ReturnKind::Word);
