@@ -73,57 +73,8 @@ void call_keeping(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
     ctx.gpr[5] = result.a1;
 }
 
-// 0x08AEED10 (a0, a1, a2, a3, t0, t1, t2): under the semaphore at global +0x4F4 (locked with (sema, 1, 0)) the seven
-// arguments are stored at entry `global +0x500 + (index << 5)` of a 32-byte record ring whose length is the word at +0x504,
-// with a zero closing word; the index (+0x508) wraps, the counter at +0x510 is bumped, the semaphore at +0x4F8 is signalled
-// and the one at +0x4F0 last, whose result is v0. A zero ring length makes the original break (div by zero).
-// 0x08A9DFEC (a0 = this): stores the vtable at 0, tells 0x08A9DCB0(1), releases +0x78, +0x74, +0x4C, then the allocator
-// blocks at +0x48 and +0x44 (each unless it is the empty sentinel 0x08D74FD0; 0x08B8542C takes the block with sp+1 or sp as
-// its second argument), the handles at +0x40, +0x3C, +0x38, +0x34, then +0x2C and +0x24, the pair at +0xC (+0x14 as the
-// second argument), and finally this to 0x08A5BB5C.
-void func_08A9DFEC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CD48C0u);
-    call_keeping(rt, ctx, 0x08A9DCB0u, {1u});
-    call_keeping(rt, ctx, 0x08A5B9ECu, {self + 0x78u});
-    call_keeping(rt, ctx, 0x08A5B9ECu, {self + 0x74u});
-    call_keeping(rt, ctx, 0x08B28DC4u, {self + 0x4Cu});
-    const u32 first = word(rt, self + 0x48u);
-    ctx.gpr[3] = first;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[18] = 0x08D74FD0u;
-    ctx.gpr[17] = first - 0xCu;
-    if (first - 0xCu != 0x08D74FD0u) {
-        call_keeping(rt, ctx, 0x08B60804u, {first - 4u, 0xFFFFFFFFu});
-        ctx.gpr[5] = frame.at(1u);  // set in the branch's delay slot, taken or not
-        if (static_cast<s32>(ctx.gpr[2]) <= 0)
-            call_keeping(rt, ctx, 0x08B8542Cu, {first - 0xCu, frame.at(1u)});
-    }
-    const u32 second = word(rt, self + 0x44u);
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[17] = second - 0xCu;
-    if (second - 0xCu != 0x08D74FD0u) {
-        call_keeping(rt, ctx, 0x08B60804u, {second - 4u, 0xFFFFFFFFu});
-        ctx.gpr[5] = frame.at(0u);  // set in the branch's delay slot, taken or not
-        if (static_cast<s32>(ctx.gpr[2]) <= 0)
-            call_keeping(rt, ctx, 0x08B8542Cu, {second - 0xCu, frame.at(0u)});
-    }
-    call_keeping(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
-    call_keeping(rt, ctx, 0x08A5B9ECu, {self + 0x3Cu});
-    call_keeping(rt, ctx, 0x08A5B9ECu, {self + 0x38u});
-    call_keeping(rt, ctx, 0x08A5B9ECu, {self + 0x34u});
-    call_keeping(rt, ctx, 0x08C2F9F0u, {self + 0x2Cu});
-    call_keeping(rt, ctx, 0x08C2F9A4u, {self + 0x24u});
-    call_keeping(rt, ctx, 0x08C301B0u, {self + 0x0Cu, word(rt, self + 0x14u)});
-    call_keeping(rt, ctx, 0x08A5BB5Cu, {self});
-}
-
 } // namespace
 } // namespace new_batch_main_192_p28
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p28::name, gt::ReturnKind::kind)
-NEW192(0x08A9DFECu, func_08A9DFEC, Word);
