@@ -1,5 +1,5 @@
 // Verification replacement for host/guest_call.hpp: call_guest routed to the equivalence oracle, with the real
-// call_guest's argument rules (a copy of the caller; EABI $a0-$a3, $t0-$t3 and $f12-$f19), and GuestFrame as is.
+// call_guest's argument rules (a copy of the caller; EABI $a0-$a3, $t0-$t3 and $f12-$f19), and the two frames as they are.
 #pragma once
 #include "equiv_oracle.hpp"
 #include "psprecomp/runtime.hpp"
@@ -59,5 +59,29 @@ public:
 private:
     psprecomp::AllegrexContext &ctx_;
     std::uint32_t saved_sp_;
+};
+
+// host/guest_call.hpp: a frame whose size is known only at run time. Without leave_by_throw, as GuestFrame above goes
+// without release: a body that ends in a throw does not compile here, because the original runs on past its last call.
+class GuestVarFrame {
+public:
+    GuestVarFrame(psprecomp::AllegrexContext &ctx, std::uint32_t bytes) : ctx_(ctx), saved_sp_(ctx.gpr[29]) {
+        ctx_.gpr[29] = (saved_sp_ - bytes) & ~15u;
+        base_ = ctx_.gpr[29];
+    }
+    ~GuestVarFrame() { ctx_.gpr[29] = saved_sp_; }
+    GuestVarFrame(const GuestVarFrame &) = delete;
+    GuestVarFrame &operator=(const GuestVarFrame &) = delete;
+    std::uint32_t base() const { return base_; }
+    std::uint32_t at(std::uint32_t offset) const { return base_ + offset; }
+    std::uint32_t alloca_bytes(std::uint32_t n, std::uint32_t add, unsigned align_bits) {
+        ctx_.gpr[29] -= (n + add) & ~((1u << align_bits) - 1u);
+        return ctx_.gpr[29];
+    }
+
+private:
+    psprecomp::AllegrexContext &ctx_;
+    std::uint32_t saved_sp_;
+    std::uint32_t base_{};
 };
 }  // namespace gt
