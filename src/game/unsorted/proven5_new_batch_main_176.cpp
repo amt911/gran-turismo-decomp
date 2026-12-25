@@ -37,20 +37,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same, with the registers the callee leaves behind: `v0`/`v1`/`f0` and `$a1` (caller-saved, but a
-// later call that does not pass `a1` hands the callee whatever the previous one left there).
-GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target,
-                      std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result;
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate (the disasm prints the
-// unrelocated half).
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 
 // Saves the caller's callee-saved registers selected by `mask` (bit n = s_n) and restores them on
 // scope exit.
@@ -122,44 +108,6 @@ void func_08C4B7A0(Runtime &rt, AllegrexContext &ctx) { drain_container(rt, ctx,
 // object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
 // (first, second) through 0x08813284, and the record is released (0x08A5B9EC(sp)). v0 is that release's result.
 
-// 0x0885D010 (a0 = this): the member at +8 is locked (0x08B344E0); the byte at vtable +0x17 picks 0x0885BF5C(this) or
-// 0x0885CF00(this), the member is released (0x08B3457C) and the pick's result is v0.
-void func_0885D010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self + 8u;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B344E0u, {self + 8u});
-    const u32 vtable = word(rt, self);
-    ctx.gpr[3] = vtable;
-    u32 result;
-    if (rt.memory().load8(vtable + 0x17u) != 0u) {
-        result = call(rt, ctx, 0x0885BF5Cu, {self});
-    } else {
-        result = call(rt, ctx, 0x0885CF00u, {self});
-    }
-    ctx.gpr[16] = result;
-    call(rt, ctx, 0x08B3457Cu, {self + 8u});
-    ctx.gpr[2] = result;
-}
-
-// 0x089B17B8 (a0 = this): 0x089B17AC(this) then five members are reset (0x089B0044, 0x089AB008, 0x089B05F8,
-// 0x089B08E4, 0x089AFF3C), each with a zero argument, and 0x089B0284(this, 0) finishes as the tail call.
-void func_089B17B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x089B17ACu, {self});
-    call(rt, ctx, 0x089B0044u, {self, 0u});
-    call(rt, ctx, 0x089AB008u, {self, 0u});
-    call(rt, ctx, 0x089B05F8u, {self, 0u});
-    call(rt, ctx, 0x089B08E4u, {self, 0u});
-    call(rt, ctx, 0x089AFF3Cu, {self, 0u});
-    tail_call(ctx, 0x089B0284u, {self, 0u});
-}
-
 // 0x08B180F4 (a0 = this): the first virtual (vtable +0x1C) runs with a1 = 0, the record at this + 0x1860 + index * 8
 // (index at +0x1874) goes to 0x08B24D84(this, second, third), the index flips between 0 and 1, and the second virtual
 // (vtable +0x18) finishes with this as the tail call.
@@ -168,50 +116,9 @@ void func_089B17B8(Runtime &rt, AllegrexContext &ctx) {
 // stack, 0x08B2E314(3, -6) and 0x08B2E134 feed 0x08B2E7DC(record + 8, record, size), and its result is stored to the
 // global 0x08D4744C and handed to 0x08B2E214 (the store happens before that call). v0 = the last call's result.
 
-// 0x0892EE54: 0x08936DBC and 0x089363FC set the table up and 0x089378D4(answer, word(0x08D69524), this) runs; then the
-// two register arrays at 0x08CF296C and 0x08CF297C (2 words each) are cleared. v0 ends as the loop's bound 0x08CF2984.
-void func_0892EE54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08936DBCu, {self});
-    const u32 answer = call(rt, ctx, 0x089363FCu);
-    call(rt, ctx, 0x089378D4u, {answer, word(rt, 0x08D69524u), self});
-    u32 first = 0x08CF297Cu;
-    u32 second = 0x08CF296Cu;
-    do {
-        put(rt, first, 0u);
-        first += 4u;
-        put(rt, second, 0u);
-        second += 4u;
-    } while (first != 0x08CF2984u);
-    ctx.gpr[2] = 0x08CF2984u;
-}
-
 // 0x08AC45F4: 0x08C1A1B8(0x08CFFD10) gives a count, count * 0x9A00 bytes are obtained (0x08B2B4D8(0x80, size)) and filled
 // (0x08B2B760(0x08CFFCF4, buffer, size, 0x9A00)); 0x08B2EEB8(0x08CFFCB8) then 0x08C7ACD0(0x08CFFCB8) finish as the tail
 // call.
-
-// 0x08B58E84 (a0 = an object or 0): the object is a0, or the one the graphics state keeps at 0x08D6CE00 + 0x2D4 when a0
-// is null (s0 holds the `lui` half until the add that sits in the first call's delay slot). 0x08C7AAD8() and
-// 0x08C7AC48(0) run, then 0x08C7AC40(object + 8, 0, word(0x08D6CE00 + 0x30), 0) answers the word stored at
-// 0x08D6CE00 + 0x34; v0 = that answer.
-void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    const u32 argument = ctx.gpr[4];
-    ctx.gpr[16] = high_half(kGuState);
-    ctx.gpr[2] = kGuState;
-    u32 object = argument;
-    if (object == 0u) object = word(rt, kGuState + 0x2D4u);
-    ctx.gpr[17] = object;
-    ctx.gpr[16] = kGuState;  // `addiu s0, s0, -0x3200` in the first call's delay slot
-    call_keep(rt, ctx, 0x08C7AAD8u, {});
-    call(rt, ctx, 0x08C7AC48u, {0u});
-    ctx.gpr[2] = call(rt, ctx, 0x08C7AC40u, {word(rt, object + 8u), 0u, word(rt, kGuState + 0x30u), 0u});
-    put(rt, kGuState + 0x34u, ctx.gpr[2]);
-}
 
 // 0x08B098A8 (a0 = a handle): while the word 0x08D4744C is non-zero, 0x08B2EFDC(-1, -1) runs; when the word is still
 // non-zero the handle goes to 0x08B09824, and the loop repeats. v0 is the word that ended the loop (0 on every exit).
@@ -234,8 +141,4 @@ void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p5::name, gt::ReturnKind::kind)
-NEW176(0x0885D010u, func_0885D010, Word);
-NEW176(0x0892EE54u, func_0892EE54, Word);
-NEW176(0x089B17B8u, func_089B17B8, Word);
-NEW176(0x08B58E84u, func_08B58E84, Word);
 NEW176(0x08C4B7A0u, func_08C4B7A0, Word);

@@ -90,6 +90,24 @@ void func_088EEF20(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B28DCCu, {owner + 8u});
 }
 
+// Tears down self: locks self+8, frees the pointer at +4 (0x08B61FC0), clears +4, calls the virtual slot 4 of the object at
+// self, unlocks, then tail-calls 0x08B28DC4(self+8).
+void func_088EEFC0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 mutex = self + 8u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x08B344E0u, {mutex});
+        const u32 buffer = word(rt, self + 4u);
+        if (buffer != 0u) call(rt, ctx, 0x08B61FC0u, {buffer});
+        const u32 owned = word(rt, self);
+        put(rt, self + 4u, 0u);
+        if (owned != 0u) call_virtual(rt, ctx, owned, 4u, {owned});
+        call(rt, ctx, 0x08B3457Cu, {mutex});
+    }
+    tail_call(ctx, 0x08B28DC4u, {mutex});
+}
+
 // Copies the 0x120 bytes at source into self+0x160 while holding the lock at self+4 (0x08B344E0), sets the byte flag at
 // self+0x280, returns 1, and tail-calls the unlock 0x08B3457C.
 void func_088EF2C4(Runtime &rt, AllegrexContext &ctx) {
@@ -214,6 +232,7 @@ GT_DECOMP(0x088ED1ECu, gt::game::st_088ED1EC::func_088ED1EC, gt::ReturnKind::Wor
 GT_DECOMP(0x088ED3F4u, gt::game::st_088ED1EC::func_088ED3F4, gt::ReturnKind::Word);
 GT_DECOMP(0x088EEE98u, gt::game::st_088ED1EC::func_088EEE98, gt::ReturnKind::Word);
 GT_DECOMP(0x088EEF20u, gt::game::st_088ED1EC::func_088EEF20, gt::ReturnKind::Word);
+GT_DECOMP(0x088EEFC0u, gt::game::st_088ED1EC::func_088EEFC0, gt::ReturnKind::Word);
 GT_DECOMP(0x088EF2C4u, gt::game::st_088ED1EC::func_088EF2C4, gt::ReturnKind::Word);
 GT_DECOMP(0x088EFD48u, gt::game::st_088ED1EC::func_088EFD48, gt::ReturnKind::Word);
 GT_DECOMP(0x088EFD54u, gt::game::st_088ED1EC::func_088EFD54, gt::ReturnKind::Word);

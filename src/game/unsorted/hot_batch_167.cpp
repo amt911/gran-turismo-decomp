@@ -36,11 +36,6 @@ bool positive(std::uint32_t value) { return static_cast<std::int32_t>(value) > 0
 
 #define G ctx.gpr
 
-// func_0880456C with other constants:
-void func_08B1A62C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08B1A5E8u); }
-
-void func_08B32A1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08B329D8u); }
-
 void func_0880B774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[4] += 0x30u; jump(ctx, 0x08869244u); }
 void func_08869230(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] += 0x1B0u; G[6] = 1u; jump(ctx, 0x0886A074u); }
 void func_088852C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -692,8 +687,6 @@ void func_08B47BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 #define HOT167(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_167::name, gt::ReturnKind::kind)
 // HOT167(0x0880B774u, func_0880B774, Word);  // no comparable synthetic case yet
 // HOT167(0x08869230u, func_08869230, Word);  // no comparable synthetic case yet
-HOT167(0x08B1A62Cu, func_08B1A62C, Word);
-HOT167(0x08B32A1Cu, func_08B32A1C, Word);
 HOT167(0x088852C4u, func_088852C4, Word);
 HOT167(0x0885E2C8u, func_0885E2C8, Word);
 HOT167(0x088A1438u, func_088A1438, Word);

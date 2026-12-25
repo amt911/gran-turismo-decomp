@@ -33,6 +33,17 @@ void func_089D5970(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B8D51Cu, {self, 0x08CA6DC0u, 0x089D57ECu, 0u});
 }
 
+// Builds the formatter 0x08C8D174 on the frame slot and parses word(a1) into self+0x7C (08B20920 / 08B20A54).
+void func_089D86E8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 holder = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, 0x08B20920u, {frame.at(0u), 0x08C8D174u});
+    const u32 parsed = call(rt, ctx, 0x08B20A54u, {frame.at(0u), word(rt, holder), 0u});
+    put(rt, self + 0x7Cu, parsed);
+    give(ctx, parsed);
+}
+
 // Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x18; with the byte at self+0x8C set the index counts
 // from the end: count(self) - index - 1. Leaves the entry in v0.
 void func_089DA210(Runtime &rt, AllegrexContext &ctx) {
@@ -124,6 +135,7 @@ void func_089DF050(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089D5970u, gt::game::st_089D4968::func_089D5970, gt::ReturnKind::Word);
+GT_DECOMP(0x089D86E8u, gt::game::st_089D4968::func_089D86E8, gt::ReturnKind::Word);
 GT_DECOMP(0x089DA210u, gt::game::st_089D4968::func_089DA210, gt::ReturnKind::Word);
 GT_DECOMP(0x089DC10Cu, gt::game::st_089D4968::func_089DC10C, gt::ReturnKind::Word);
 GT_DECOMP(0x089DF050u, gt::game::st_089D4968::func_089DF050, gt::ReturnKind::Word);

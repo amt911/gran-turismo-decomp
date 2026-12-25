@@ -212,25 +212,6 @@ void func_08C6F4DC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 // 0x08B77B04 and v0 is its result.
 
 
-// 0x08B31A64 (a0 = object): with the state test 0x08B319FC(a0) equal to 3, the word at +0x18 is used as it is when it
-// is not null, else filled by 0x08B318E4(0x2C00); the answer is `slt $a0, $zero, $v0` (signed: above zero), and 1 when
-// the state is not 3. v0 = a0 = the answer.
-void func_08B31A64(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 state = call(rt, ctx, 0x08B319FCu, {self});
-    u32 answer = 1u;
-    if (state == 3u) {
-        u32 value = word(rt, self + 0x18u);
-        if (value == 0u) {
-            value = call(rt, ctx, 0x08B318E4u, {0x2C00u});
-            put(rt, self + 0x18u, value);
-        }
-        answer = static_cast<s32>(value) > 0 ? 1u : 0u;
-    }
-    ctx.gpr[4] = answer;
-    ctx.gpr[2] = answer;
-}
-
 // 0x08C751C8 (a0 = a buffer holder, a1 = the position, a2 = the end): the distance of the position from the buffer
 // start (the word at +0) moves the tail in 0x08C74B68(holder, offset, end - position, 0), the word before the start
 // becomes -1 and v0 = the position. 0x08C75218 is the same with a length of 1.
@@ -285,6 +266,5 @@ void func_08C751C8(Runtime &rt, AllegrexContext &ctx) { close_off_tail(rt, ctx, 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p8::name, gt::ReturnKind::kind)
 NEW5(0x08C553B0u, func_08C553B0, Word);
 NEW5(0x08C6F4DCu, func_08C6F4DC, Word);
-NEW5(0x08B31A64u, func_08B31A64, Word);
 NEW5(0x08C751C8u, func_08C751C8, Word);
 NEW5(0x08B89EFCu, func_08B89EFC, Word);

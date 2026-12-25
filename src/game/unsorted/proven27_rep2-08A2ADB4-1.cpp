@@ -175,6 +175,90 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offs
 // (0x08B36018), the key goes into the table at the new count, byte(source + 4) * 2 into word(this + 0x28) at the new count
 // and byte(this + 0x5D) = 1; v0 = the block.
 
+// 0x08C2EA68 (a0 = a slot array, a1 = its size, a2 = a begin index, a3 = a holder, t0 = a comparator): a binary search.
+// The middle probe is array + middle * 4 (middle starts at (size - 1) / 2) and the comparator's +8 virtual receives it
+// with the holder: a zero answer takes the bound array + high * 4 as the answer slot, a nonzero one copies the probe into
+// the bound (0x08A5BAD8) when they differ and halves again while begin < the new high. When the holder is not the answer
+// slot, 0x08A5BAD8(slot, word(holder)) takes over (tail call).
+
+// 0x08C4FD6C (a0 = passed to the callback, a1 = a count, a2 = a source, a3 = a callback, t0 = a pair of bounds): for
+// (count - 1) rounds (nothing when that is zero, v0 then = count - word(t0 + 4)), 0x08B1EF70(source, count) answers a
+// scale that round r (from the last index down) multiplies by (index + 1), converted to an integer the signed way; the
+// integer wraps by word(t0 + 4) when below word(t0) and the callback receives (a0, the wrapped index, it, a3).
+
+// 0x088F574C: initialises four 0x84-byte records at 0x08CE9C88 and their names at 0x08CDD6E4: each name is cleared
+// (0x0893A814 with 0), each record is zeroed (0x08B36018 with 0x84) and three floats are set from the bytes of the table at
+// 0x08CDD700 (0x0893A854, 0x0893A8D8, 0x0893A9CC): byte / 164000.0f, then the next two bytes the same way.
+
+// 0x08805578: 0x08A9DD14(&temporary) takes the item at the global 0x08CE28A0 into a temporary that is stored there and
+// released. 0x08B36278 answers a count and 0x08B36284 a word array: for each of them a name is built from the array word
+// (0x08B85EB8 into a stack temporary) and given to the global's item (0x08A9C650), then released. 0x08A5BCF4 ends it.
+
+// 0x08818680 (a0 = a holder, a1 = a mode, a2 = a triple of holders): a mode below 3 makes a default-named empty holder
+// (0x08A76AAC with 0x08CF6ED8) that this receives. Otherwise the +0x3C virtual of each of the three objects answers, and
+// 0x08B1B2F4(second, third, first) then 0x08A5FA8C(&temporary, answer) build the result, which this receives and the
+// temporary is released.
+
+// 0x08830A78 (a0 = a holder): 0x088297A8(&temporary) fills it (assert 0x08C9A2F8) and it is released. The chain
+// 0x08B0979C(temporary) -> 0x08B0980C -> 0x08B089D4 -> 0x08B2B5E0 -> 0x08B36018(last, 0, third) ends in a buffer: when the
+// word at the fourth answer is nonzero, 0x08B79A88 copies it and 0x08A44D9C(&result, buffer, third, 1) builds the result
+// that this receives; otherwise 0x08B35254 releases the buffer and 0x08A76AAC(&result, 0x08CF6ED8) makes the empty one.
+// The chosen temporary is released either way.
+
+// 0x088424D8 (a0 = passed on, a1 = a key, a2 = a count, a3 = a pair of holders): 0x088418B4(&temporary, a1) takes an entry
+// (assert 0x08C9C584) that 0x0884177C answers and the temporary is released; 0x0888EB74(entry) answers a first value that
+// a positive count replaces with the +0x3C virtual of word(a3), and two or more units add the same virtual of
+// word(a3 + 4) as a third argument. 0x0888EBF4(entry, first, third) decides whether 0x0884F674(&result) is built into this.
+
+// 0x08A1C5CC (a0 = this): a name is built on the stack from the literal 0x08CAA224 (0x08B85EB8 with a flag byte), the
+// object's vtable word +0x108 handles (this, name) and the temporary is released. 0x08A76A94 answers a value that
+// 0x08A5BA08 retains; the old word(this + 0x38) is released (0x08A5B930) and the new one stored. 0x08B8850C(this,
+// 0x08CF6F14, 0x08A1CA40) and two 0x08B87108 registrations (0x08CAA278 / 0x08A1C704, 0x08CAA28C / 0x08A1C3B0) follow, and
+// 0x08B8D51C(this, 0x08CAA2A0, 0x08A1C408, 0).
+
+// 0x08C0FC84 (a0 = this, a1 = a holder): two dispatch words at this + 0x18 and this + 0x20 select a handler: bit 0 set
+// means the word is an index into the table the holder's word points at (handler = word(word(table + index) + base),
+// base = word(this + 0x14) / word(this + 0x1C)), clear means the base itself is the handler. Each handler is called with
+// a0 = the table + index and the second one with the first handler's answer as its table. The answer becomes a name
+// (0x08B88F44 then 0x08BE9EEC into a second stack temporary) that 0x08A5BAD8 hands to the holder unless the holder is
+// that temporary; both temporaries are released and v0 ends as the last release's answer (or the empty sentinel).
+
+// 0x08808690 (a0 = this, a1 = a pointer to a text): 0x08B10204 builds a 0x50-byte value on the stack from word(a1); its
+// 15 words are copied 60 bytes further down and, when the first word is nonzero, 0x08A40C14(self, 0x08CF6ED8) runs and
+// v0 = self. Otherwise 0x08A32A94(&length) publishes a length, 0x08A32350(block, item, word(sp + 0x18), 1) attaches the
+// item, 0x08B35254(item) finishes and 0x08A40C24(self, item + 0x14) is called; v0 = self either way.
+
+// 0x08828374 (a0 = this, a1/a2 = a range, a3 = an object): 0x088248E4 fills a stack temporary from (a1, a2); its item
+// (word + 0x14) is kept and the temporary released. With a non-positive count 0x0885BBD8(item) answers a word pair that
+// 0x08A5DEE8 copies into a second temporary, which is handed to this (0x08A5BAD8) and released. With a positive count an
+// inner temporary is taken (0x08847008), released (0x08846E50, 0x08A5B9EC), and the object's virtual at +0x50 decides:
+// 0x0885BBC8(item, ?, its answer, its vtable) is called. v0 = that call's answer.
+
+// 0x088BF82C (a0 = this): 0x088C50B8(&list, word(this + 0x1C), byte(word(this + 0x24) + 0x10)) fills a list, its first
+// word is the count; the float at 0x088DF13C(word(this + 8), word(this + 0xC))[0] is scaled by the entry picked there.
+// While the count is positive, the first entry (0x088C50C4(&list, i)) whose float at +0x14 exceeds the scale sets the
+// selection byte at word(this + 0x24) + 0x11; the entry at (count + selection - 1) mod count is taken (0x088C52A0 then
+// 0x088C50C4), its byte stored at +0x13 of the same object, and the float at this + 4 word 0x1360 or
+// 0x088BDEE0(this, entry) goes to that object's +0x1C. 0x088BE160(this) finishes.
+
+// 0x088EB410 (a0 = this): a descriptor on the stack (twelve halfwords of 0xFFFF at +0..+0x16, three zero bytes at
+// +0x18..+0x1A, 0x120 zero bytes at +0x20) is filled by two virtual calls at +0x68 of word(this + 0x538) (0x08CA0AD8 /
+// 0x08CA0B14, offsets this + 0x57C / this + 0x580, the descriptor as t0, 1 as t1), each followed by the object's +0x70
+// virtual; the answers land at this + 0x55C / +0x11C and +0x558. 0x088ED6F4(this, answer) runs and the +0x84 virtual
+// takes the sign-extended halfword of the third answer.
+
+// 0x08927F9C (a0 = this, a1 = a list): 0x089273D8(self) answers an object whose +0x2C virtual decides whether the list is
+// walked: with a nonzero answer the loop calls 0x088DD0E4(self, index) and, when that answers nonzero,
+// 0x088E1B90(list, index) is asked and a nonzero answer sets the flag; 0x088D9F80(list) is the count and the index stops
+// below it. 0x088D6358(list + 4) == 7 asks 0x089273B4(self); that, or the loop flag, toggles byte this + 0x1FCE. Finally
+// the object's +0xC virtual (0x80) increments a wrap-around counter at this + 0x1FC0 (0..2) and v0 = its new value.
+
+// 0x08AC0F08 (a0 = this, a1 = ?, a2 = ?, a3 = a pair, t0 = a pair, t1 = a flag byte): 0x08B0EA48(0) allocates. With an
+// allocation, byte(allocated + 0x68) = 1, word + 0x7C = 0, the a3 pair goes to (allocated + 0x128 header) + 0x28 / +0x2C,
+// the flag byte to +0x10C, the t0 pair to allocated + 0x6C..0x78, then 0x08B0DE84(allocated, a2, t0[2], t0[3]) runs and
+// 0x08B0E560(this, allocated) finishes (tail call). Without one, the function at t0[2] takes over (tail call with
+// t0[3]) when it is nonzero, else v0 = t0 + 8.
+
 // 0x08A2ADB4 (a0 = this, a1 = a mode, a2 = a holder): 0x08ACC220(&state) sets the state up. With mode 1 and a holder
 // holding an object, the object's +0xC virtual writes a stack temporary, 0x08ACBEB0(&state, temporary) answers, and the
 // temporary is released. Any other case answers 0x08ACBEB0(&state, 0). A zero answer converts to the stack holder at sp +
@@ -280,90 +364,6 @@ void func_08A2AEDC(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {chosen});
     call_set(rt, ctx, 0x08ACC0F4u, {state});
 }
-
-// 0x08C2EA68 (a0 = a slot array, a1 = its size, a2 = a begin index, a3 = a holder, t0 = a comparator): a binary search.
-// The middle probe is array + middle * 4 (middle starts at (size - 1) / 2) and the comparator's +8 virtual receives it
-// with the holder: a zero answer takes the bound array + high * 4 as the answer slot, a nonzero one copies the probe into
-// the bound (0x08A5BAD8) when they differ and halves again while begin < the new high. When the holder is not the answer
-// slot, 0x08A5BAD8(slot, word(holder)) takes over (tail call).
-
-// 0x08C4FD6C (a0 = passed to the callback, a1 = a count, a2 = a source, a3 = a callback, t0 = a pair of bounds): for
-// (count - 1) rounds (nothing when that is zero, v0 then = count - word(t0 + 4)), 0x08B1EF70(source, count) answers a
-// scale that round r (from the last index down) multiplies by (index + 1), converted to an integer the signed way; the
-// integer wraps by word(t0 + 4) when below word(t0) and the callback receives (a0, the wrapped index, it, a3).
-
-// 0x088F574C: initialises four 0x84-byte records at 0x08CE9C88 and their names at 0x08CDD6E4: each name is cleared
-// (0x0893A814 with 0), each record is zeroed (0x08B36018 with 0x84) and three floats are set from the bytes of the table at
-// 0x08CDD700 (0x0893A854, 0x0893A8D8, 0x0893A9CC): byte / 164000.0f, then the next two bytes the same way.
-
-// 0x08805578: 0x08A9DD14(&temporary) takes the item at the global 0x08CE28A0 into a temporary that is stored there and
-// released. 0x08B36278 answers a count and 0x08B36284 a word array: for each of them a name is built from the array word
-// (0x08B85EB8 into a stack temporary) and given to the global's item (0x08A9C650), then released. 0x08A5BCF4 ends it.
-
-// 0x08818680 (a0 = a holder, a1 = a mode, a2 = a triple of holders): a mode below 3 makes a default-named empty holder
-// (0x08A76AAC with 0x08CF6ED8) that this receives. Otherwise the +0x3C virtual of each of the three objects answers, and
-// 0x08B1B2F4(second, third, first) then 0x08A5FA8C(&temporary, answer) build the result, which this receives and the
-// temporary is released.
-
-// 0x08830A78 (a0 = a holder): 0x088297A8(&temporary) fills it (assert 0x08C9A2F8) and it is released. The chain
-// 0x08B0979C(temporary) -> 0x08B0980C -> 0x08B089D4 -> 0x08B2B5E0 -> 0x08B36018(last, 0, third) ends in a buffer: when the
-// word at the fourth answer is nonzero, 0x08B79A88 copies it and 0x08A44D9C(&result, buffer, third, 1) builds the result
-// that this receives; otherwise 0x08B35254 releases the buffer and 0x08A76AAC(&result, 0x08CF6ED8) makes the empty one.
-// The chosen temporary is released either way.
-
-// 0x088424D8 (a0 = passed on, a1 = a key, a2 = a count, a3 = a pair of holders): 0x088418B4(&temporary, a1) takes an entry
-// (assert 0x08C9C584) that 0x0884177C answers and the temporary is released; 0x0888EB74(entry) answers a first value that
-// a positive count replaces with the +0x3C virtual of word(a3), and two or more units add the same virtual of
-// word(a3 + 4) as a third argument. 0x0888EBF4(entry, first, third) decides whether 0x0884F674(&result) is built into this.
-
-// 0x08A1C5CC (a0 = this): a name is built on the stack from the literal 0x08CAA224 (0x08B85EB8 with a flag byte), the
-// object's vtable word +0x108 handles (this, name) and the temporary is released. 0x08A76A94 answers a value that
-// 0x08A5BA08 retains; the old word(this + 0x38) is released (0x08A5B930) and the new one stored. 0x08B8850C(this,
-// 0x08CF6F14, 0x08A1CA40) and two 0x08B87108 registrations (0x08CAA278 / 0x08A1C704, 0x08CAA28C / 0x08A1C3B0) follow, and
-// 0x08B8D51C(this, 0x08CAA2A0, 0x08A1C408, 0).
-
-// 0x08C0FC84 (a0 = this, a1 = a holder): two dispatch words at this + 0x18 and this + 0x20 select a handler: bit 0 set
-// means the word is an index into the table the holder's word points at (handler = word(word(table + index) + base),
-// base = word(this + 0x14) / word(this + 0x1C)), clear means the base itself is the handler. Each handler is called with
-// a0 = the table + index and the second one with the first handler's answer as its table. The answer becomes a name
-// (0x08B88F44 then 0x08BE9EEC into a second stack temporary) that 0x08A5BAD8 hands to the holder unless the holder is
-// that temporary; both temporaries are released and v0 ends as the last release's answer (or the empty sentinel).
-
-// 0x08808690 (a0 = this, a1 = a pointer to a text): 0x08B10204 builds a 0x50-byte value on the stack from word(a1); its
-// 15 words are copied 60 bytes further down and, when the first word is nonzero, 0x08A40C14(self, 0x08CF6ED8) runs and
-// v0 = self. Otherwise 0x08A32A94(&length) publishes a length, 0x08A32350(block, item, word(sp + 0x18), 1) attaches the
-// item, 0x08B35254(item) finishes and 0x08A40C24(self, item + 0x14) is called; v0 = self either way.
-
-// 0x08828374 (a0 = this, a1/a2 = a range, a3 = an object): 0x088248E4 fills a stack temporary from (a1, a2); its item
-// (word + 0x14) is kept and the temporary released. With a non-positive count 0x0885BBD8(item) answers a word pair that
-// 0x08A5DEE8 copies into a second temporary, which is handed to this (0x08A5BAD8) and released. With a positive count an
-// inner temporary is taken (0x08847008), released (0x08846E50, 0x08A5B9EC), and the object's virtual at +0x50 decides:
-// 0x0885BBC8(item, ?, its answer, its vtable) is called. v0 = that call's answer.
-
-// 0x088BF82C (a0 = this): 0x088C50B8(&list, word(this + 0x1C), byte(word(this + 0x24) + 0x10)) fills a list, its first
-// word is the count; the float at 0x088DF13C(word(this + 8), word(this + 0xC))[0] is scaled by the entry picked there.
-// While the count is positive, the first entry (0x088C50C4(&list, i)) whose float at +0x14 exceeds the scale sets the
-// selection byte at word(this + 0x24) + 0x11; the entry at (count + selection - 1) mod count is taken (0x088C52A0 then
-// 0x088C50C4), its byte stored at +0x13 of the same object, and the float at this + 4 word 0x1360 or
-// 0x088BDEE0(this, entry) goes to that object's +0x1C. 0x088BE160(this) finishes.
-
-// 0x088EB410 (a0 = this): a descriptor on the stack (twelve halfwords of 0xFFFF at +0..+0x16, three zero bytes at
-// +0x18..+0x1A, 0x120 zero bytes at +0x20) is filled by two virtual calls at +0x68 of word(this + 0x538) (0x08CA0AD8 /
-// 0x08CA0B14, offsets this + 0x57C / this + 0x580, the descriptor as t0, 1 as t1), each followed by the object's +0x70
-// virtual; the answers land at this + 0x55C / +0x11C and +0x558. 0x088ED6F4(this, answer) runs and the +0x84 virtual
-// takes the sign-extended halfword of the third answer.
-
-// 0x08927F9C (a0 = this, a1 = a list): 0x089273D8(self) answers an object whose +0x2C virtual decides whether the list is
-// walked: with a nonzero answer the loop calls 0x088DD0E4(self, index) and, when that answers nonzero,
-// 0x088E1B90(list, index) is asked and a nonzero answer sets the flag; 0x088D9F80(list) is the count and the index stops
-// below it. 0x088D6358(list + 4) == 7 asks 0x089273B4(self); that, or the loop flag, toggles byte this + 0x1FCE. Finally
-// the object's +0xC virtual (0x80) increments a wrap-around counter at this + 0x1FC0 (0..2) and v0 = its new value.
-
-// 0x08AC0F08 (a0 = this, a1 = ?, a2 = ?, a3 = a pair, t0 = a pair, t1 = a flag byte): 0x08B0EA48(0) allocates. With an
-// allocation, byte(allocated + 0x68) = 1, word + 0x7C = 0, the a3 pair goes to (allocated + 0x128 header) + 0x28 / +0x2C,
-// the flag byte to +0x10C, the t0 pair to allocated + 0x6C..0x78, then 0x08B0DE84(allocated, a2, t0[2], t0[3]) runs and
-// 0x08B0E560(this, allocated) finishes (tail call). Without one, the function at t0[2] takes over (tail call with
-// t0[3]) when it is nonzero, else v0 = t0 + 8.
 
 } // namespace
 } // namespace new_batch_19_p27

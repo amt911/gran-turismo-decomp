@@ -134,6 +134,23 @@ void func_088567F4(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// Puts into the holder a0 a new bool object with what 0x08932598 says about the selected block; a1 is the script context.
+void func_088578B0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 result = argument(ctx, 0), script = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 made_slot = frame.at(0u), spec_slot = frame.at(4u);
+    call(rt, ctx, 0x088547C4u, {spec_slot, script});
+    const u32 owner = word(rt, spec_slot);
+    if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E188u});
+    const u32 container = call(rt, ctx, 0x08854678u, {owner});
+    const u32 block = call(rt, ctx, guest::selected_block_address, {container});
+    call(rt, ctx, guest::holder_destroy, {spec_slot});
+    const u32 flag = call(rt, ctx, 0x08932598u, {block});
+    call(rt, ctx, guest::new_bool_object, {made_slot, flag});
+    if (result != made_slot) call(rt, ctx, guest::holder_reset, {result, word(rt, made_slot)});
+    call(rt, ctx, guest::holder_destroy, {made_slot});
+}
+
 // Calls 0x08858708 with (1, 0xFFFF).
 void func_08858758(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08858708u, {1u, 0xFFFFu});
@@ -151,5 +168,6 @@ void func_08858BD4(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088546E4u, gt::game::st_08852AAC::func_088546E4, gt::ReturnKind::Word);
 GT_DECOMP(0x088554CCu, gt::game::st_08852AAC::func_088554CC, gt::ReturnKind::Word);
 GT_DECOMP(0x088567F4u, gt::game::st_08852AAC::func_088567F4, gt::ReturnKind::Word);
+GT_DECOMP(0x088578B0u, gt::game::st_08852AAC::func_088578B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08858758u, gt::game::st_08852AAC::func_08858758, gt::ReturnKind::Word);
 GT_DECOMP(0x08858BD4u, gt::game::st_08852AAC::func_08858BD4, gt::ReturnKind::Word);

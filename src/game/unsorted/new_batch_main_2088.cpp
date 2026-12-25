@@ -95,60 +95,9 @@ void func_089DE688(Runtime &rt, AllegrexContext &ctx) {
 // sub-object, takes a 0x3C block and wraps it (0x08B62344, then 0x08B28D34 whose answer is stored at +0x2B0), sets
 // the constants, and clears three words at +0x2A4..+0x2AC. The answer is -1.
 
-// 0x08B82764: stores an eight-entry record (index 0..7, 0x40 bytes each, table at 0x08D73CD4). Index out of range,
-// or a failing check, answers a status word 0x8044000x; a success writes the record and answers 0.
-void func_08B82764(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 index = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 flags = ctx.gpr[7];
-    if (index >= 8u) {
-        ctx.gpr[2] = 0x80440005u;
-        return;
-    }
-    if (0x01800000u < second) {
-        ctx.gpr[2] = 0x80440007u;
-        return;
-    }
-    if (call(rt, ctx, 0x08B82B28u, {index, 0u, 0x80440000u, flags}) != 0u) {
-        ctx.gpr[2] = 0x80440009u;
-        return;
-    }
-    // flags & 0x400 set: the pointers must be present in the other order (non-null is the failure).
-    const bool shared = (flags & 0x400u) != 0u;
-    if (shared ? first != 0u : first == 0u) {
-        ctx.gpr[2] = 0x80440006u;
-        return;
-    }
-    if (shared ? second != 0u : second == 0u) {
-        ctx.gpr[2] = 0x80440007u;
-        return;
-    }
-    const u32 record = 0x08D73CD4u + (index << 6);
-    put(rt, record + 0x00u, shared ? 0u : first);
-    put(rt, record + 0x04u, shared ? 0u : second);
-    put(rt, record + 0x18u, flags);
-    put(rt, record + 0x0Cu, 0x1000u);
-    put(rt, record + 0x38u, 0x70u);
-    put(rt, record + 0x3Cu, 0u);
-    put(rt, record + 0x20u, 0u);
-    put(rt, record + 0x1Cu, 0u);
-    put(rt, record + 0x08u, 0x1000u);
-    store16(rt, record + 0x30u, 0u);
-    store16(rt, record + 0x32u, 0u);
-    put(rt, record + 0x28u, 0u);
-    put(rt, record + 0x2Cu, 0u);
-    put(rt, record + 0x24u, 0u);
-    put(rt, record + 0x10u, 0u);
-    put(rt, record + 0x14u, 0u);
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace
 } // namespace new_batch_main_2088
 } // namespace gt::game
 
 #define NEW2088(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2088::name, gt::ReturnKind::kind)
 NEW2088(0x089DE688u, func_089DE688, Word);
-NEW2088(0x08B82764u, func_08B82764, Word);

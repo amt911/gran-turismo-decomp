@@ -230,6 +230,25 @@ void func_088DCBD4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088D74DCu, {owner, first, second, 0u, fourth});
 }
 
+// Hands record `index` (760 bytes each, table at +0xC0), the object at +0x618 and the lookup of the key at +0x14
+// to 0x088E9054 with a float argument of 0.
+void func_088DCEF4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 index = argument(ctx, 1);
+    u32 record = 0u;
+    u32 target = 0u;
+    u32 found = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        record = word(rt, object + 0xC0u) + index * 760u;
+        const u32 key = word(rt, object + 0x14u);
+        target = word(rt, object + 0x618u);
+        found = call(rt, ctx, 0x088FE518u, {key});
+    }
+    // The last thing done, with the frame already closed: the original jumps there.
+    call(rt, ctx, 0x088E9054u, {record, target, found, 0u}, {0.0f});
+}
+
 } // namespace st_088D6D58
 } // namespace gt::game
 
@@ -244,3 +263,4 @@ GT_DECOMP(0x088DA964u, gt::game::st_088D6D58::func_088DA964, gt::ReturnKind::Wor
 GT_DECOMP(0x088DB810u, gt::game::st_088D6D58::func_088DB810, gt::ReturnKind::Word);
 GT_DECOMP(0x088DBE80u, gt::game::st_088D6D58::func_088DBE80, gt::ReturnKind::Word);
 GT_DECOMP(0x088DCBD4u, gt::game::st_088D6D58::func_088DCBD4, gt::ReturnKind::Word);
+GT_DECOMP(0x088DCEF4u, gt::game::st_088D6D58::func_088DCEF4, gt::ReturnKind::Word);

@@ -38,6 +38,20 @@ void func_0880BA98(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, guest::heap_unlock, {self});
 }
 
+// Under the lock of `self`: calls 0x08869BB4 on the member at +0x30 with the words at the two slots and the float scale.
+void func_0880BAD8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 first_slot = argument(ctx, 1);
+    const u32 second_slot = argument(ctx, 2);
+    const float scale = float_argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x20u);
+        call(rt, ctx, guest::heap_lock, {self});
+        call(rt, ctx, 0x08869BB4u, {self + 0x30u, word(rt, first_slot), word(rt, second_slot)}, {scale});
+    }
+    tail_call(ctx, guest::heap_unlock, {self});
+}
+
 // Under the lock of `self`: calls 0x08869B28 on the member at +0x30 with the words at the two slots and the float angle.
 void func_0880BB94(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -50,6 +64,22 @@ void func_0880BB94(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08869B28u, {self + 0x30u, word(rt, first_slot), word(rt, second_slot)}, {angle});
     }
     tail_call(ctx, guest::heap_unlock, {self});
+}
+
+// Binds `self` to `source`: sets up the members at +0x28 and +0x30, records the source at +0x204 and resets +0x200.
+void func_0880BFC8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x08B28DCCu, {self, source});
+        const u32 value = call(rt, ctx, 0x089BD4DCu, {source});
+        call(rt, ctx, 0x0880BEC4u, {self + 0x28u, value});
+        call(rt, ctx, 0x08869988u, {self + 0x30u});
+        put(rt, self + 0x204u, source);
+        put(rt, self + 0x200u, 0u);
+    }
+    tail_call(ctx, 0x08A76AA0u, {self + 0x208u});
 }
 
 // Looks up `text` (a leading '/' skipped) from the object at self+4, copies the found data to `out`, at most `limit`
@@ -219,7 +249,9 @@ void func_0881829C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x0880BA98u, gt::game::st_0880BA98::func_0880BA98, gt::ReturnKind::Word);
+GT_DECOMP(0x0880BAD8u, gt::game::st_0880BA98::func_0880BAD8, gt::ReturnKind::Word);
 GT_DECOMP(0x0880BB94u, gt::game::st_0880BA98::func_0880BB94, gt::ReturnKind::Word);
+GT_DECOMP(0x0880BFC8u, gt::game::st_0880BA98::func_0880BFC8, gt::ReturnKind::Word);
 GT_DECOMP(0x0880D054u, gt::game::st_0880BA98::func_0880D054, gt::ReturnKind::Word);
 GT_DECOMP(0x0880F1F4u, gt::game::st_0880BA98::func_0880F1F4, gt::ReturnKind::Word);
 GT_DECOMP(0x0880F5C8u, gt::game::st_0880BA98::func_0880F5C8, gt::ReturnKind::Word);

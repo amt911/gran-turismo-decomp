@@ -176,43 +176,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offs
 // (0x08B36018), the key goes into the table at the new count, byte(source + 4) * 2 into word(this + 0x28) at the new count
 // and byte(this + 0x5D) = 1; v0 = the block.
 
-// 0x08A8D1E0 (a0 = this, a1 = a value, a2 = a second value): four stack holders. 0x08A9DD14(&first) answers an object,
-// 0x08A9BC30(object) a property that 0x08A7C0F0(&second, property) holds; 0x08A7B544(&third, 0x08CF6F04, &second) builds
-// the third, whose +0x28 virtual receives (this); 0x08A8CE2C(&fourth, this, a2) answers a holder whose +0x1C virtual
-// receives a1, and all three are released.
-void func_08A8D1E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 other = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(0x4u);
-    const u32 third = frame.at(0x8u);
-    const u32 fourth = frame.at(0xCu);
-    ctx.gpr[17] = self;
-    ctx.gpr[22] = third;
-    ctx.gpr[21] = fourth;
-    ctx.gpr[20] = value;
-    ctx.gpr[19] = other;
-    call_set(rt, ctx, 0x08A9DD14u, {first});
-    const u32 object = word(rt, first);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1D6Cu});
-    const u32 property = call_set_value(rt, ctx, 0x08A9BC30u, {object});
-    call_set(rt, ctx, 0x08A7C0F0u, {second, property});
-    call_set(rt, ctx, 0x08A5B9ECu, {first});
-    call_set(rt, ctx, 0x08A7B544u, {third, 0x08CF6F04u, second});
-    const u32 wrapper = word(rt, third);
-    if (wrapper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1D74u});
-    call_virtual(rt, ctx, wrapper, 0x28u, {wrapper, self});
-    call_set(rt, ctx, 0x08A8CE2Cu, {fourth, self, other});
-    const u32 result = word(rt, fourth);
-    if (result != 0u) call_virtual(rt, ctx, result, 0x1Cu, {result, value});
-    call_set(rt, ctx, 0x08A5B9ECu, {fourth});
-    call_set(rt, ctx, 0x08A5B9ECu, {third});
-    call_set(rt, ctx, 0x08A5B9ECu, {second});
-}
-
 // 0x08C2EA68 (a0 = a slot array, a1 = its size, a2 = a begin index, a3 = a holder, t0 = a comparator): a binary search.
 // The middle probe is array + middle * 4 (middle starts at (size - 1) / 2) and the comparator's +8 virtual receives it
 // with the holder: a zero answer takes the bound array + high * 4 as the answer slot, a nonzero one copies the probe into
@@ -296,6 +259,43 @@ void func_08A8D1E0(Runtime &rt, AllegrexContext &ctx) {
 // the flag byte to +0x10C, the t0 pair to allocated + 0x6C..0x78, then 0x08B0DE84(allocated, a2, t0[2], t0[3]) runs and
 // 0x08B0E560(this, allocated) finishes (tail call). Without one, the function at t0[2] takes over (tail call with
 // t0[3]) when it is nonzero, else v0 = t0 + 8.
+
+// 0x08A8D1E0 (a0 = this, a1 = a value, a2 = a second value): four stack holders. 0x08A9DD14(&first) answers an object,
+// 0x08A9BC30(object) a property that 0x08A7C0F0(&second, property) holds; 0x08A7B544(&third, 0x08CF6F04, &second) builds
+// the third, whose +0x28 virtual receives (this); 0x08A8CE2C(&fourth, this, a2) answers a holder whose +0x1C virtual
+// receives a1, and all three are released.
+void func_08A8D1E0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 value = ctx.gpr[5];
+    const u32 other = ctx.gpr[6];
+    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
+    GuestFrame frame(ctx, 0x30u);
+    const u32 first = frame.at(0u);
+    const u32 second = frame.at(0x4u);
+    const u32 third = frame.at(0x8u);
+    const u32 fourth = frame.at(0xCu);
+    ctx.gpr[17] = self;
+    ctx.gpr[22] = third;
+    ctx.gpr[21] = fourth;
+    ctx.gpr[20] = value;
+    ctx.gpr[19] = other;
+    call_set(rt, ctx, 0x08A9DD14u, {first});
+    const u32 object = word(rt, first);
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1D6Cu});
+    const u32 property = call_set_value(rt, ctx, 0x08A9BC30u, {object});
+    call_set(rt, ctx, 0x08A7C0F0u, {second, property});
+    call_set(rt, ctx, 0x08A5B9ECu, {first});
+    call_set(rt, ctx, 0x08A7B544u, {third, 0x08CF6F04u, second});
+    const u32 wrapper = word(rt, third);
+    if (wrapper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1D74u});
+    call_virtual(rt, ctx, wrapper, 0x28u, {wrapper, self});
+    call_set(rt, ctx, 0x08A8CE2Cu, {fourth, self, other});
+    const u32 result = word(rt, fourth);
+    if (result != 0u) call_virtual(rt, ctx, result, 0x1Cu, {result, value});
+    call_set(rt, ctx, 0x08A5B9ECu, {fourth});
+    call_set(rt, ctx, 0x08A5B9ECu, {third});
+    call_set(rt, ctx, 0x08A5B9ECu, {second});
+}
 
 } // namespace
 } // namespace new_batch_19_p19

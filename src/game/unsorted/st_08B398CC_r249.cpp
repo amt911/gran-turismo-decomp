@@ -158,6 +158,48 @@ void func_08B416B0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// (self): clears self + 0xBC. With virtual +0xA0 nonzero, looks up the 64-bit id from the +0xB0 object's virtual +0x3C and
+// flags the entry; else passes its virtual +0x1C pair to 0x08B429D0. Returns 1, or 0 with self + 0xBC = -1.
+void func_08B44F40(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 lock = self + 0x12Cu;
+    put(rt, self + 0xBCu, 0u);
+    if (call_virtual(rt, ctx, self, 0xA0u, {self}) != 0u) {
+        call(rt, ctx, guest::heap_lock, {lock});
+        const u32 object = word(rt, self + 0xB0u);
+        call_virtual(rt, ctx, object, 0x3Cu, {object});
+        const u32 entry = call(rt, ctx, 0x08B3F098u, {self + 0x8DCu, 0u, given(ctx), given_high(ctx)});
+        if (entry != 0u) {
+            put8(rt, entry + 5u, 1u);
+            call(rt, ctx, guest::heap_unlock, {lock});
+            put8(rt, self + 0xB9u, 1u);
+            give(ctx, 1u);
+            return;
+        }
+        call(rt, ctx, guest::heap_unlock, {lock});
+        put(rt, self + 0xBCu, 0xFFFFFFFFu);
+        give(ctx, 0u);
+        return;
+    }
+    put(rt, frame.at(0u), 0u);
+    put(rt, frame.at(4u), 0u);
+    put(rt, frame.at(8u), 0u);
+    put(rt, frame.at(0xCu), 0u);
+    call(rt, ctx, guest::heap_lock, {lock});
+    const u32 object = word(rt, self + 0xB0u);
+    call_virtual(rt, ctx, object, 0x1Cu, {object});
+    put(rt, frame.at(0xCu), given_high(ctx));
+    put(rt, frame.at(8u), given(ctx));
+    call(rt, ctx, guest::heap_unlock, {lock});
+    if (call(rt, ctx, 0x08B429D0u, {self, 3u, frame.at(0u), 0x10u, 1u}) != 0u) {
+        give(ctx, 1u);
+    } else {
+        put(rt, self + 0xBCu, 0xFFFFFFFFu);
+        give(ctx, 0u);
+    }
+}
+
 // (mode, format, value pointer): appends the GE commands for one value to the display list and returns the new list pointer
 // (the float command returns the command word). Mode 2 returns 2, format >= 12 returns 0.
 void func_08B57598(Runtime &rt, AllegrexContext &ctx) {
@@ -232,4 +274,5 @@ GT_DECOMP(0x08B398CCu, gt::game::st_08B398CC_r249::func_08B398CC, gt::ReturnKind
 GT_DECOMP(0x08B40BE0u, gt::game::st_08B398CC_r249::func_08B40BE0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4135Cu, gt::game::st_08B398CC_r249::func_08B4135C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B416B0u, gt::game::st_08B398CC_r249::func_08B416B0, gt::ReturnKind::Word);
+GT_DECOMP(0x08B44F40u, gt::game::st_08B398CC_r249::func_08B44F40, gt::ReturnKind::Word);
 GT_DECOMP(0x08B57598u, gt::game::st_08B398CC_r249::func_08B57598, gt::ReturnKind::Word);

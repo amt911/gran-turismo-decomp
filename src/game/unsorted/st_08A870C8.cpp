@@ -31,6 +31,20 @@ void func_08A876C8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CBBF20u);
 }
 
+// If dst != src, calls 0x08A781D4(dst, src) and copies the float at src+0x14 to dst+0x14 (f0 = it); returns dst.
+void func_08A877D0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 dst = argument(ctx, 0);
+    const u32 src = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x10u);
+    if (dst != src) {
+        call(rt, ctx, 0x08A781D4u, {dst, src});
+        const float value = float_at(rt, src + 0x14u);
+        give_float(ctx, value);
+        put_float(rt, dst + 0x14u, value);
+    }
+    give(ctx, dst);
+}
+
 // Adds 1.0 to the float at self+0x14 (stored back), fills the slot with 0x08A87EEC(slot, f12), releases arg1 if it is
 // not the slot (0x08A5BAD8(arg1, slot)), then destroys the slot (0x08A5B9EC).
 void func_08A88838(Runtime &rt, AllegrexContext &ctx) {
@@ -129,6 +143,7 @@ void func_08A8AE70(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A870C8u, gt::game::st_08A870C8::func_08A870C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A876C8u, gt::game::st_08A870C8::func_08A876C8, gt::ReturnKind::Word);
+GT_DECOMP(0x08A877D0u, gt::game::st_08A870C8::func_08A877D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A88838u, gt::game::st_08A870C8::func_08A88838, gt::ReturnKind::Word);
 GT_DECOMP(0x08A88894u, gt::game::st_08A870C8::func_08A88894, gt::ReturnKind::Word);
 GT_DECOMP(0x08A89AA0u, gt::game::st_08A870C8::func_08A89AA0, gt::ReturnKind::Void);

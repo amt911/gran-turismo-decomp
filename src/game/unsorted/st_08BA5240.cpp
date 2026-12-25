@@ -102,6 +102,11 @@ void func_08BA90B8(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
+void func_08BAA4E0(Runtime &rt, AllegrexContext &ctx) {
+    set_record_vtables_877(rt, ctx, argument(ctx, 0), argument(ctx, 1));
+}
+
+// Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
 void func_08BAAD78(Runtime &rt, AllegrexContext &ctx) {
     set_record_vtables_877(rt, ctx, argument(ctx, 0), argument(ctx, 1));
 }
@@ -124,5 +129,6 @@ GT_DECOMP(0x08BA57B4u, gt::game::st_08BA5240::func_08BA57B4, gt::ReturnKind::Wor
 GT_DECOMP(0x08BA58F4u, gt::game::st_08BA5240::func_08BA58F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA7FD4u, gt::game::st_08BA5240::func_08BA7FD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA90B8u, gt::game::st_08BA5240::func_08BA90B8, gt::ReturnKind::Word);
+GT_DECOMP(0x08BAA4E0u, gt::game::st_08BA5240::func_08BAA4E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BAAD78u, gt::game::st_08BA5240::func_08BAAD78, gt::ReturnKind::Word);
 GT_DECOMP(0x08BABC90u, gt::game::st_08BA5240::func_08BABC90, gt::ReturnKind::Word);

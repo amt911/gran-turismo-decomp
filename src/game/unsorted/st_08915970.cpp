@@ -8,6 +8,18 @@ namespace st_08915970 {
 
 using namespace gt::game::structured;
 
+// Runs 0x089164E8(object, object + 0x60, float at object + 0x18), then copies object + 0x18 into object + 0xA0; returns
+// that float in f0.
+void func_089167B4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    call(rt, ctx, 0x089164E8u, {self, self + 0x60u}, {float_at(rt, self + 0x18u)});
+    const float value = float_at(rt, self + 0x18u);
+    put_float(rt, self + 0xA0u, value);
+    give_float(ctx, value);
+}
+
 // Returns 0.0f; when the holder's object (word at a0 + 4) is set, tail-calls its virtual at vtable + 0x48 with the object.
 void func_0891768C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, argument(ctx, 0) + 4u);
@@ -50,6 +62,31 @@ void func_08917F78(Runtime &rt, AllegrexContext &ctx) {
     Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     call(rt, ctx, 0x08928194u, {self, word(rt, table + index * 4u + 8u)});
     give(ctx, self);
+}
+
+// Tests the entry (word at a0 + a1 * 4 + 8): 1 when 0x089277BC(entry, entry address) is 0 and the object 0x08918040(a0, 0)
+// has a null word at +0x9C, or when 0x089277BC(entry, 0) is 0 and 0x0891FF94(entry) is non-zero; otherwise 0.
+void func_08918068(Runtime &rt, AllegrexContext &ctx) {
+    const u32 array = argument(ctx, 0);
+    const u32 index = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x10u);
+    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    const u32 address = array + index * 4u;
+    const u32 entry = word(rt, address + 8u);
+    if (call(rt, ctx, 0x089277BCu, {entry, address}) == 0u) {
+        const u32 found = call(rt, ctx, 0x08918040u, {array, 0u});
+        if (word(rt, found + 0x9Cu) == 0u) {
+            give(ctx, 1u);
+            return;
+        }
+    }
+    if (call(rt, ctx, 0x089277BCu, {entry, 0u}) == 0u) {
+        if (call(rt, ctx, 0x0891FF94u, {entry}) != 0u) {
+            give(ctx, 1u);
+            return;
+        }
+    }
+    give(ctx, 0u);
 }
 
 // Tears the object at a0 down: vtable 0x08CC58E0, and when the sub-object at +8 is set, resets its vtables and slots and
@@ -155,7 +192,7 @@ void func_08918B48(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Calls 0x08926384(part, 0.0f) on the object's parts at +0x20C, +0x268, +0x2C4, +0x2F0, +0x31C, +0x348 and +0x374, then
-// tail-calls it on the part at +0x3A0.
+// tail-calls it, with 0.0f too, on the part at +0x3A0.
 void func_08918BB8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     {
@@ -169,7 +206,7 @@ void func_08918BB8(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08926384u, {object + 0x348u}, {0.0f});
         call(rt, ctx, 0x08926384u, {object + 0x374u}, {0.0f});
     }
-    tail_call(ctx, 0x08926384u, {object + 0x3A0u});
+    tail_call(ctx, 0x08926384u, {object + 0x3A0u}, {0.0f});
 }
 
 // Calls 0x08918C84(object, word at +0x1FC, float at +0x40C), then adds 1.0f to the float at +0x40C; returns it in f0.
@@ -186,9 +223,11 @@ void func_08918F70(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08915970
 } // namespace gt::game
 
+GT_DECOMP(0x089167B4u, gt::game::st_08915970::func_089167B4, gt::ReturnKind::Float);
 GT_DECOMP(0x0891768Cu, gt::game::st_08915970::func_0891768C, gt::ReturnKind::Float);
 GT_DECOMP(0x089176ECu, gt::game::st_08915970::func_089176EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08917F78u, gt::game::st_08915970::func_08917F78, gt::ReturnKind::Word);
+GT_DECOMP(0x08918068u, gt::game::st_08915970::func_08918068, gt::ReturnKind::Word);
 GT_DECOMP(0x089185DCu, gt::game::st_08915970::func_089185DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08918998u, gt::game::st_08915970::func_08918998, gt::ReturnKind::Word);
 GT_DECOMP(0x08918B48u, gt::game::st_08915970::func_08918B48, gt::ReturnKind::Word);

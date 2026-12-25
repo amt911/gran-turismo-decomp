@@ -81,6 +81,37 @@ void func_088EBCFC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x11Cu, call_virtual(rt, ctx, helper, 0x74u, {helper}));
 }
 
+// Advances the counter at +0x560 of the object (a0). Returns 3 when the helper's virtual +0xA4 handles it (counter
+// restarts), 2 while the counter is within 60 * n, else 0 (calling 0x08B0A998 once past the limit unless virtual +0xB4).
+void func_088EBFDC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 manager = call(rt, ctx, 0x08B0979Cu, {self});
+    const u32 count = call(rt, ctx, 0x08B099A4u, {manager, 0u});
+    const u32 limit = count * 60u;
+    u32 helper = word(rt, self + 0x538u);
+    u32 elapsed = 0u;
+    u32 result = 3u;
+    if (call_virtual(rt, ctx, helper, 0xA4u, {helper, count * 64u}) != 0u) {
+        put(rt, self + 0x560u, 0u);
+    } else {
+        helper = word(rt, self + 0x538u);
+        const u32 ready = call_virtual(rt, ctx, helper, 0xB4u, {helper});
+        elapsed = word(rt, self + 0x560u);
+        result = 0u;
+        if (ready == 0u) {
+            if (limit < elapsed) {
+                call(rt, ctx, 0x08B0A998u, {0x1Du});
+                elapsed = word(rt, self + 0x560u);
+            } else {
+                result = 2u;
+            }
+        }
+    }
+    put(rt, self + 0x560u, elapsed + 1u);
+    give(ctx, result);
+}
+
 // Address of the current 32-byte element (index at +0x53C, base at +0x544), or 0 when the index equals the end at +0x540.
 void func_088ECA80(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -245,6 +276,7 @@ void func_088EF448(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088EB868u, gt::game::st_088EB868::func_088EB868, gt::ReturnKind::Word);
 GT_DECOMP(0x088EBCBCu, gt::game::st_088EB868::func_088EBCBC, gt::ReturnKind::Word);
 GT_DECOMP(0x088EBCFCu, gt::game::st_088EB868::func_088EBCFC, gt::ReturnKind::Word);
+GT_DECOMP(0x088EBFDCu, gt::game::st_088EB868::func_088EBFDC, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECA80u, gt::game::st_088EB868::func_088ECA80, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECF3Cu, gt::game::st_088EB868::func_088ECF3C, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECFB0u, gt::game::st_088EB868::func_088ECFB0, gt::ReturnKind::Word);

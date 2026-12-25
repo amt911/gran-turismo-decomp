@@ -504,32 +504,6 @@ void func_08C218D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {first});
 }
 
-// func_08BEDE74(list, key, extra): walks the circular list whose head node is `list` (empty: v0 = list). For each node s (its next pointer is read before the call) func_089FD6E0(key, s[2]) is
-// asked; when it answers non-zero a node of 0xC bytes is allocated (func_08A5BC20(0xC, 4)), its payload at +8 copy-constructed from s + 8 (func_089FDAC8), func_08B5C078(node, extra)
-// links it and func_08BEDE24(list, s) removes s. v0 = the head again.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null node address from the allocation (the payload copy func_089FDAC8 skipped).
-void func_08BEDE74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t list = ctx.gpr[4], key = ctx.gpr[5], extra = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t next = word(rt, list);
-    ctx.gpr[2] = next;
-    if (next == list) return;
-    std::uint32_t node = next;
-    for (;;) {
-        next = word(rt, node);
-        ctx.gpr[4] = key;
-        if (call_keep(rt, ctx, 0x089FD6E0u, {key, word(rt, node + 8u)}) != 0u) {
-            const std::uint32_t created = call_keep(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
-            if (created + 8u != 0u) (void)call_keep(rt, ctx, 0x089FDAC8u, {created + 8u, node + 8u});
-            (void)call_keep(rt, ctx, 0x08B5C078u, {created, extra});
-            (void)call_keep(rt, ctx, 0x08BEDE24u, {list, node});
-        }
-        node = next;
-        ctx.gpr[2] = next;
-        if (list == next) return;
-    }
-}
-
 // func_08B89CD4(object): the vtable D_08CBE300 and three zero words: object[0] = vtable, [3] = 0, [1] = 0, [2] = 0 (that order). v0 = the vtable.
 void func_08B89CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t object = ctx.gpr[4];
@@ -836,7 +810,6 @@ HOT82(0x08C338D4u, func_08C338D4, Word);
 HOT82(0x08C33F44u, func_08C33F44, Word);
 HOT82(0x08C218D0u, func_08C218D0, Word);
 // Not registered (no compared case changed memory (the erased range was empty or moved onto itself), so the gate cannot see its stores): HOT82(0x08C15E8Cu, func_08C15E8C, Word);
-HOT82(0x08BEDE74u, func_08BEDE74, Word);
 HOT82(0x08B89CD4u, func_08B89CD4, Word);
 HOT82(0x089455E0u, func_089455E0, Word);
 HOT82(0x08C19CECu, func_08C19CEC, Word);

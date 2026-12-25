@@ -232,39 +232,6 @@ struct member_pair {
     u32 final_target;
 };
 
-// 0x08C10A58: the same two pointer-to-member calls; the answer's word +0x10 goes into a 0x20-byte local, 0x08BEFE64
-// builds a value from it and the pair local, and the two locals are released.
-void func_08C10A58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 tag = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = tag;
-    ctx.gpr[20] = ctx.gpr[6];
-    ctx.gpr[19] = call(rt, ctx, 0x08AA2A30u, {ctx.gpr[8], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]}).v0;
-    const u32 object = word(rt, ctx.gpr[20]);
-    ctx.gpr[16] = object;
-    const u32 member0 = word(rt, self + 0x18u);
-    const u32 adjust0 = word(rt, self + 0x14u);
-    u32 this_pointer = 0u;
-    const u32 target0 = member_target(rt, object, member0, adjust0, this_pointer);
-    call_indirect(rt, ctx, target0, {this_pointer, member0, adjust0, target0});
-    const u32 result0 = ctx.gpr[2];
-    const u32 member1 = word(rt, self + 0x20u);
-    const u32 adjust1 = word(rt, self + 0x1Cu);
-    const u32 target1 = member_target(rt, result0, member1, adjust1, this_pointer);
-    const u32 result1 = call_indirect(rt, ctx, target1, {this_pointer, ctx.gpr[19], adjust0, target0});
-    ctx.gpr[17] = result1;
-    const u32 local = frame.at(0x10u);
-    ctx.gpr[16] = local;
-    call(rt, ctx, 0x0896418Cu, {local, result1, self});
-    put(rt, frame.at(0x20u), word(rt, result1 + 0x10u));
-    call(rt, ctx, 0x08BEFE64u, {frame.at(0u), local, self});
-    if (ctx.gpr[18] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(0u)), self});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u), self});
-}
-
 
 
 // 0x08850264 (a0 = a tag): 0x0884FE7C's sibling: a local pair (0x088547C4 / 0x08854678, released) leads through
@@ -306,6 +273,39 @@ void func_08C10A58(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 0x08849408, 0x08849628, 0x08849738, 0x08849A7C, 0x08849E5C, 0x08849F6C ---
 
+
+// 0x08C10A58: the same two pointer-to-member calls; the answer's word +0x10 goes into a 0x20-byte local, 0x08BEFE64
+// builds a value from it and the pair local, and the two locals are released.
+void func_08C10A58(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 tag = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x50u);
+    ctx.gpr[17] = self;
+    ctx.gpr[18] = tag;
+    ctx.gpr[20] = ctx.gpr[6];
+    ctx.gpr[19] = call(rt, ctx, 0x08AA2A30u, {ctx.gpr[8], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]}).v0;
+    const u32 object = word(rt, ctx.gpr[20]);
+    ctx.gpr[16] = object;
+    const u32 member0 = word(rt, self + 0x18u);
+    const u32 adjust0 = word(rt, self + 0x14u);
+    u32 this_pointer = 0u;
+    const u32 target0 = member_target(rt, object, member0, adjust0, this_pointer);
+    call_indirect(rt, ctx, target0, {this_pointer, member0, adjust0, target0});
+    const u32 result0 = ctx.gpr[2];
+    const u32 member1 = word(rt, self + 0x20u);
+    const u32 adjust1 = word(rt, self + 0x1Cu);
+    const u32 target1 = member_target(rt, result0, member1, adjust1, this_pointer);
+    const u32 result1 = call_indirect(rt, ctx, target1, {this_pointer, ctx.gpr[19], adjust0, target0});
+    ctx.gpr[17] = result1;
+    const u32 local = frame.at(0x10u);
+    ctx.gpr[16] = local;
+    call(rt, ctx, 0x0896418Cu, {local, result1, self});
+    put(rt, frame.at(0x20u), word(rt, result1 + 0x10u));
+    call(rt, ctx, 0x08BEFE64u, {frame.at(0u), local, self});
+    if (ctx.gpr[18] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(0u)), self});
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u), self});
+}
 
 } // namespace
 } // namespace new_batch_17_p9

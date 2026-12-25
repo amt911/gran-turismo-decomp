@@ -45,6 +45,30 @@ static void cast_handle_144(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 wa
 
 } // namespace
 
+// Tears down the holder at this + 0xC (its buffer at +0x118 and shared block at +0x114), then removes it from the record
+// at this + 0x10 under the record's lock at +0x6C and passes the record on to 0x08BBEA18. a0 = this.
+void func_08BC207C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 holder = word(rt, self + 0xCu);
+    const u32 flag = word(rt, holder + 0x110u);
+    give(ctx, flag);
+    if (flag != 0u) call(rt, ctx, 0x08905A94u, {holder, 0u});
+    call(rt, ctx, 0x08BC0750u, {word(rt, holder + 0x118u), word(rt, holder + 0x11Cu), frame.at(0u)});
+    const u32 buffer = word(rt, holder + 0x118u);
+    if (buffer != 0u) call(rt, ctx, guest::free, {buffer});
+    release_block(rt, ctx, word(rt, holder + 0x114u));
+    const u32 record = word(rt, self + 0x10u);
+    const u32 lock = record + 0x6Cu;
+    const u32 list = record + 8u;
+    call(rt, ctx, 0x08B34888u, {lock});
+    call(rt, ctx, 0x08B2CE7Cu, {list, holder});
+    const u32 probe = call(rt, ctx, 0x08B2D1A8u, {list});
+    if (probe == word(rt, record + 0x68u)) call(rt, ctx, 0x08B34CA0u, {lock});
+    call(rt, ctx, 0x08B34B24u, {lock});
+    call(rt, ctx, 0x08BBEA18u, {word(rt, self + 0x10u) + 0x98u, record});
+}
+
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D763D0, else 0.
 void func_08BCA5F8(Runtime &rt, AllegrexContext &ctx) {
     cast_handle_144(rt, ctx, 0x08D76358u, 0x08D763D0u);
@@ -98,6 +122,7 @@ void func_08BCB258(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08BC207C
 } // namespace gt::game
 
+GT_DECOMP(0x08BC207Cu, gt::game::st_08BC207C::func_08BC207C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BCA5F8u, gt::game::st_08BC207C::func_08BCA5F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BCA758u, gt::game::st_08BC207C::func_08BCA758, gt::ReturnKind::Word);
 GT_DECOMP(0x08BCA8B8u, gt::game::st_08BC207C::func_08BCA8B8, gt::ReturnKind::Word);

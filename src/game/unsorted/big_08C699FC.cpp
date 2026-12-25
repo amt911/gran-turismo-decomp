@@ -282,6 +282,7 @@ void func_08C699FC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = beg.sbuf;
     ctx.gpr[3] = static_cast<u32>(beg.c);
 }
+
 } // namespace
 } // namespace big_08C699FC
 } // namespace gt::game

@@ -66,6 +66,19 @@ void func_08C2DE90(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
+// Destroys a circular list whose head is a0 (the last node points back at the head): every node but the head is
+// released with 0x08A5BC54(node, 0xC, 4), reading the next node before the call.
+void func_08C2F9A4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 head = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    u32 node = word(rt, head);
+    while (node != head) {
+        const u32 next = word(rt, node);
+        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
+        node = next;
+    }
+}
+
 // Divides the 64-bit value out[4]:out[0] by d = hi:lo (a3:a2) in steps of 4d, 4d, 2d and d: writes the remainder
 // back to out[0] and out[4] and returns the quotient (v0) and the high word of the remainder (v1).
 void func_08C3029C(Runtime &rt, AllegrexContext &ctx) {
@@ -133,6 +146,7 @@ GT_DECOMP(0x08C29860u, gt::game::st_08C28D70::func_08C29860, gt::ReturnKind::Wor
 GT_DECOMP(0x08C2AA50u, gt::game::st_08C28D70::func_08C2AA50, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2BB2Cu, gt::game::st_08C28D70::func_08C2BB2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2DE90u, gt::game::st_08C28D70::func_08C2DE90, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2F9A4u, gt::game::st_08C28D70::func_08C2F9A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3029Cu, gt::game::st_08C28D70::func_08C3029C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C30E0Cu, gt::game::st_08C28D70::func_08C30E0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C31304u, gt::game::st_08C28D70::func_08C31304, gt::ReturnKind::Word);

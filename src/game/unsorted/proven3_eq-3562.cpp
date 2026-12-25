@@ -42,21 +42,6 @@ void call_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first, u32 second) {
 
 } // namespace
 
-// 0x08B2E030: the 64-bit result of 0x08B2DF58 plus 0x7E90.
-void func_08B2E030(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B2DF58u, {});
-    }
-    const u32 low = ctx.gpr[2];
-    const u32 sum = low + 0x7E90u;
-    const u32 carry = sum < low ? 1u : 0u;
-    ctx.gpr[4] = low;
-    ctx.gpr[6] = carry;
-    ctx.gpr[2] = sum;
-    ctx.gpr[3] += carry;
-}
-
 void func_0882A690(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x08A2A218u, 0x088296FCu); }
 
 // 0x0890F838: 0x0890F664(a0, a1, a3), then the object in a1 gets 0x08AB8774(object, 0) and a tail call of
@@ -96,4 +81,3 @@ NEW3562(0x089AB62Cu, func_089AB62C, Word);
 NEW3562(0x089BEF20u, func_089BEF20, Word);
 NEW3562(0x089CAE00u, func_089CAE00, Word);
 NEW3562(0x089CD66Cu, func_089CD66C, Word);
-NEW3562(0x08B2E030u, func_08B2E030, DoubleWord);

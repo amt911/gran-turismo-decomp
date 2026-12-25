@@ -125,6 +125,20 @@ void func_08AC0BB8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC0A14u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), block, flags});
 }
 
+// Builds a 16-byte block at sp from the pair at t0 (at +8/+0xC, zeros at +0/+4) and calls 08AC0F08(a0..a3, block, t1).
+void func_08AC1028(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 source = argument(ctx, 4);
+    const u32 block = frame.at(0u);
+    put(rt, block + 0xCu, word(rt, source + 4u));
+    put(rt, block + 8u, word(rt, source));
+    put(rt, block, 0u);
+    put(rt, block + 4u, 0u);
+    call(rt, ctx, 0x08AC0F08u,
+                {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), block,
+                 argument(ctx, 5) & 0xFFu});
+}
+
 // Tail-calls 08AC0F08(a0, a1, 0, a2, a3, t0 & 0xFF).
 void func_08AC1060(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AC0F08u,
@@ -138,6 +152,20 @@ void func_08AC10FC(Runtime &rt, AllegrexContext &ctx) {
     const u32 block = frame.at(0u);
     put(rt, block, 0u);
     put(rt, block + 4u, 0u);
+    put(rt, block + 8u, 0u);
+    put(rt, block + 0xCu, 0u);
+    call(rt, ctx, 0x08AC0F08u,
+                {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), block, flag});
+}
+
+// Builds a 16-byte block at sp from the pair at t0 (at +0/+4, zeros at +8/+0xC) and calls 08AC0F08(a0..a3, block, t1).
+void func_08AC1164(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 source = argument(ctx, 4);
+    const u32 flag = argument(ctx, 5) & 0xFFu;
+    const u32 block = frame.at(0u);
+    put(rt, block + 4u, word(rt, source + 4u));
+    put(rt, block, word(rt, source));
     put(rt, block + 8u, 0u);
     put(rt, block + 0xCu, 0u);
     call(rt, ctx, 0x08AC0F08u,
@@ -181,7 +209,9 @@ GT_DECOMP(0x08AC0764u, gt::game::st_08AC04B4::func_08AC0764, gt::ReturnKind::Voi
 GT_DECOMP(0x08AC0A44u, gt::game::st_08AC04B4::func_08AC0A44, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC0AACu, gt::game::st_08AC04B4::func_08AC0AAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC0BB8u, gt::game::st_08AC04B4::func_08AC0BB8, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC1028u, gt::game::st_08AC04B4::func_08AC1028, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC1060u, gt::game::st_08AC04B4::func_08AC1060, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC10FCu, gt::game::st_08AC04B4::func_08AC10FC, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC1164u, gt::game::st_08AC04B4::func_08AC1164, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC11E4u, gt::game::st_08AC04B4::func_08AC11E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC121Cu, gt::game::st_08AC04B4::func_08AC121C, gt::ReturnKind::Word);

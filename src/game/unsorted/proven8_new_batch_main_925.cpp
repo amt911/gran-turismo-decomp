@@ -37,9 +37,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return result.v0;
 }
 
-// The `lui` half of an absolute address whose `lo` is added as a signed 16-bit immediate.
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
 // s0 / s1 are callee-saved: the original keeps values in them across the calls and gives the caller's back.
 struct SavedS0 {
     AllegrexContext &ctx;
@@ -53,43 +50,6 @@ struct SavedS1 {
     explicit SavedS1(AllegrexContext &c) : ctx(c), value(c.gpr[17]) {}
     ~SavedS1() { ctx.gpr[17] = value; }
 };
-
-// The singleton accessor: getter(holder) fills the holder at sp; object = word(holder), asserted against `message`
-// when null; `action` runs on object + offset (or, with `through_pointer`, on the word at object + offset); the
-// holder is destroyed. v0 / v1 / f0 are the destructor's.
-void held_object_call(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 message, u32 action, u32 offset,
-                      bool through_pointer) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 holder = frame.at(0u);
-    call_set(rt, ctx, getter, {holder});
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    ctx.gpr[4] = message;  // `lui/addiu a0, message`, before the branch
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    call_set(rt, ctx, action, {through_pointer ? word(rt, object + offset) : object + offset});
-    call_set(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
-// A walk over the global intrusive list whose head is the word at `head`: for every node the object at
-// node + object_offset has the virtual at `slot` of its vtable called with the object; the next node is the word at
-// node + next_offset. v0 starts as the head load's `lui` half (what the original returns when the list is empty) and
-// v1 ends as the last next pointer (zero when the walk ends).
-void walk_list(Runtime &rt, AllegrexContext &ctx, u32 head, u32 object_offset, u32 slot, u32 next_offset) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = high_half(head);
-    for (u32 node = word(rt, head); node != 0u;) {
-        const u32 object = word(rt, node + object_offset);
-        ctx.gpr[4] = object;
-        const u32 table = word(rt, object);
-        ctx.gpr[3] = table;
-        call_indirect(rt, ctx, word(rt, table + slot), {object});
-        const u32 next = word(rt, node + next_offset);
-        ctx.gpr[3] = next;
-        node = next;
-    }
-}
 
 // Frees every node of the circular list whose sentinel is `self` (the node after the last one is the sentinel
 // again). v0 / v1 are the last release's.
@@ -142,27 +102,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 // delay slot, so the store always happens); when the loaded byte was clear, calls 0x08B1A9E4 with that a0. Then
 // unlocks 0x08D689E4 in a tail call.
 
-// 0x08B2D78C (a0 = a handle): 0x08C7A828(handle, 0x03416102, {1}, 4, 0, 0); a negative answer sets 0x08D68CF8 to 7
-// (v0 stays the answer).
-void func_08B2D78C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handle = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = handle;
-    ctx.gpr[5] = 0x03416102u;
-    ctx.gpr[2] = 1u;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = 4u;
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = 0u;
-    put(rt, frame.at(0u), 1u);
-    const u32 result = call_set(rt, ctx, 0x08C7A828u, {handle, 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (static_cast<s32>(result) < 0) {
-        ctx.gpr[4] = 7u;
-        ctx.gpr[3] = high_half(0x08D68CF8u);
-        put(rt, 0x08D68CF8u, 7u);
-    }
-}
-
 // 0x08B2D7D8: the same with the block holding 2.
 
 // 0x08B5A4FC: resets the graphics library's state block 0x08D6CE00 — 0x08C7AA38(state), 0x08C7AC28(state[0x30]),
@@ -186,6 +125,5 @@ void func_08C2AB4C(Runtime &rt, AllegrexContext &ctx) { clear_circular_list(rt, 
 } // namespace gt::game
 
 #define NEW925(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_925_p8::name, gt::ReturnKind::kind)
-NEW925(0x08B2D78Cu, func_08B2D78C, Word);
 NEW925(0x08C00980u, func_08C00980, Word);
 NEW925(0x08C2AB4Cu, func_08C2AB4C, Word);

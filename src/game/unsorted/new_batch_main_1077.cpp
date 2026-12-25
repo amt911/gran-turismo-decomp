@@ -421,6 +421,7 @@ void func_08C426A0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[6] = result;
     ctx.gpr[2] = result;
 }
+
 } // namespace
 } // namespace new_batch_main_1077
 } // namespace gt::game

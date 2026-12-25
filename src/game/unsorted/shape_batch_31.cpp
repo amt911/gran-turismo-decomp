@@ -131,13 +131,6 @@ void func_0888549C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, object + 0x40u);
 }
 
-// Forwards with the pointed-to object and a null seventh argument.
-void func_0889245C(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[4] = word(rt, ctx.gpr[4] + 0x0u);
-    ctx.gpr[10] = 0u;
-    gt::tail_call(ctx, 0x088921E0u, {});
-}
-
 // Stores a global byte flag.
 void func_08892C10(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08CE2FA4u, static_cast<std::uint8_t>(ctx.gpr[4]));
@@ -375,7 +368,6 @@ SHAPE31(0x0886B420u, func_0886B420, Word);
 SHAPE31(0x0886B58Cu, func_0886B58C, Void);
 SHAPE31(0x08885274u, func_08885274, Word);
 SHAPE31(0x0888549Cu, func_0888549C, Word);
-SHAPE31(0x0889245Cu, func_0889245C, Word);
 SHAPE31(0x08892C10u, func_08892C10, Void);
 SHAPE31(0x088A03C0u, func_088A03C0, Word);
 SHAPE31(0x088A03E8u, func_088A03E8, Word);

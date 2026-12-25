@@ -8,6 +8,38 @@ namespace st_0886978C {
 
 using namespace gt::game::structured;
 
+// Under the lock of `self`: looks up the object for key 0x08C9F650 in the table at self+0x1B0 and, if found, passes `value` to 0x0886E008.
+void func_0886978C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 value = argument(ctx, 1);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, guest::heap_lock, {self});
+        const u32 object = call(rt, ctx, 0x0886A020u, {self + 0x1B0u, 0x08C9F650u, 0u});
+        if (object != 0u) call(rt, ctx, 0x0886E008u, {object, value});
+    }
+    tail_call(ctx, guest::heap_unlock, {self});
+}
+
+// Under the lock of `self`: finds an object (key, subkey) in the table at self+0x1B0 and sets `angle` on the part reached through it.
+void func_08869B28(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 key = argument(ctx, 1);
+    const u32 subkey = argument(ctx, 2);
+    const float angle = float_argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x20u);
+        call(rt, ctx, guest::heap_lock, {self});
+        const u32 object = call(rt, ctx, 0x0886A020u, {self + 0x1B0u, key, subkey});
+        if (object != 0u) {
+            const u32 found = call(rt, ctx, 0x0886A9A0u, {object, 4u});
+            const u32 part = call(rt, ctx, 0x08B93734u, {found});
+            if (part != 0u) call(rt, ctx, 0x08870870u, {part}, {angle});
+        }
+    }
+    tail_call(ctx, guest::heap_unlock, {self});
+}
+
 // Turns state 6 of `self` on (`enable` != 0) or off if needed, then forwards `enable` to 0x088738DC for the member at self[0x70]+0x28.
 void func_0886E008(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -186,6 +218,8 @@ void func_089064D8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0886978C
 } // namespace gt::game
 
+GT_DECOMP_NESTED(0x0886978Cu, gt::game::st_0886978C::func_0886978C, gt::ReturnKind::Word);
+GT_DECOMP_NESTED(0x08869B28u, gt::game::st_0886978C::func_08869B28, gt::ReturnKind::Word);
 GT_DECOMP_NESTED(0x0886E008u, gt::game::st_0886978C::func_0886E008, gt::ReturnKind::Word);
 GT_DECOMP_NESTED(0x08870870u, gt::game::st_0886978C::func_08870870, gt::ReturnKind::Word);
 GT_DECOMP_NESTED(0x088710DCu, gt::game::st_0886978C::func_088710DC, gt::ReturnKind::Word);

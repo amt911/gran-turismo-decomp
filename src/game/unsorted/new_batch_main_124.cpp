@@ -107,107 +107,10 @@ constexpr FieldStep kFieldSteps[] = {
 // --- 0x08AD90AC (a0 = a host object): the one-time set-up of a subsystem whose state block is at 0x08D405D0 ----------------------------
 // --- 0x08806C44 (a0 = a string out, a1 = a key, a2 = a kind, a3 = a holder of seven objects): inserts a record into a sorted table of
 // --- 0x088175B8 (a0 = a host object): builds the table of 17 subsystem handles at 0x08CE2A38 once, registers each with the host and
-void func_08892C28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 rows = static_cast<s32>(ctx.gpr[5]);
-    const u32 columns = ctx.gpr[6];
-    constexpr u32 kFill = 0x481907FFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[21] = self;  // s5
-    put(rt, frame.at(4u), static_cast<u32>(rows));
-    put(rt, frame.at(8u), columns);
-
-    u32 half4 = half_at(rt, self + 4u);  // v1
-    if (signed16(half4) > 0) {
-        s32 index = 0;               // s2
-        u32 low = self + 0x988u;     // s0
-        u32 high = self + 0xA08u;    // s1
-        do {
-            call_set(rt, ctx, 0x08ABE178u, {kFill, low, 0x20u});
-            call_set(rt, ctx, 0x08ABE178u, {kFill, high, 0x20u});
-            half4 = half_at(rt, self + 4u);
-            ++index;
-            low += 0x20u;
-            high += 0x20u;
-        } while (index < signed16(half4));
-    }
-    if (signed_half_at(rt, self + 6u) > 0) {
-        const u32 first_slot = static_cast<u32>(signed_half_at(rt, self + 0x560u));
-        const u32 base = word(rt, self + (first_slot << 2) + 0x28u);  // s2, loaded in the call's delay slot
-        ctx.gpr[18] = base;
-        call_set(rt, ctx, 0x08ABE178u, {kFill, (first_slot << 5) + self + 0xA08u, 0x20u});
-        if (signed_half_at(rt, self + 6u) >= 2) {
-            s32 index = 1;  // s1
-            u32 cursor = self;  // s0
-            do {
-                const u32 slot = static_cast<u32>(signed_half_at(rt, cursor + 0x562u));
-                u32 value = word(rt, self + (slot << 2) + 0x28u);
-                if (value != kFill) value -= base;
-                call_set(rt, ctx, 0x08ABE178u, {value, (slot << 5) + self + 0xA08u, 0x20u});
-                ++index;
-                cursor += 2u;
-            } while (index < signed_half_at(rt, self + 6u));
-        }
-        half4 = half_at(rt, self + 4u);
-    }
-    if (signed16(half4) > 0) {
-        const u32 first_slot = static_cast<u32>(signed_half_at(rt, self + 0x558u));
-        const u32 base = word(rt, self + (first_slot << 2) + 0x18u);  // s2
-        ctx.gpr[18] = base;
-        call_set(rt, ctx, 0x08ABE178u, {kFill, (first_slot << 5) + self + 0x988u, 0x20u});
-        if (signed_half_at(rt, self + 4u) >= 2) {
-            s32 index = 1;
-            u32 cursor = self;
-            do {
-                const u32 slot = static_cast<u32>(signed_half_at(rt, cursor + 0x55Au));
-                u32 value = word(rt, self + (slot << 2) + 0x18u);
-                if (value != kFill) value -= base;
-                call_set(rt, ctx, 0x08ABE178u, {value, (slot << 5) + self + 0x988u, 0x20u});
-                ++index;
-                cursor += 2u;
-            } while (index < signed_half_at(rt, self + 4u));
-        }
-    }
-    if (rows > 0) {
-        s32 row = 0;
-        do {
-            const u32 u = static_cast<u32>(row);
-            const u32 row_word = self + 4u * u;      // s6
-            const u32 block = self + 0x200u * u;      // fp / sp+0x10 / sp+0x14
-            const u32 cell = u << 5;                  // s0
-            const u32 head = word(rt, row_word + 0x18u);
-            if (head == kFill) {
-                put8(rt, self + 0x20u * u + 0x788u, 0u);
-            } else {
-                call_set(rt, ctx, 0x08ABE090u, {head, cell + self + 0x788u, 0x20u});
-            }
-            call_set(rt, ctx, 0x08ABE090u, {word(rt, row_word + 0x28u), cell + self + 0x808u, 0x20u});
-            call_set(rt, ctx, 0x08ABE090u, {word(rt, row_word + 0x38u), cell + self + 0x888u, 0x20u});
-            call_set(rt, ctx, 0x08ABE090u, {word(rt, row_word + 0x48u), cell + self + 0x908u, 0x20u});
-            if (static_cast<s32>(columns) > 0) {
-                u32 source = self + 0x50u + 0x40u * u + 8u;  // s0
-                u32 first = block + 0x1288u;                  // s1
-                u32 second = block + 0x1A88u;                 // s2
-                u32 third = block + 0xA88u;                   // s3
-                u32 column = 0u;                              // s4
-                do {
-                    call_set(rt, ctx, 0x08ABE090u, {word(rt, source), first, 0x20u});
-                    call_set(rt, ctx, 0x08ABE090u, {word(rt, source + 0x200u), second, 0x20u});
-                    call_set(rt, ctx, 0x08ABE090u, {word(rt, source + 0x100u), third, 0x20u});
-                    ++column;
-                    first += 0x20u;
-                    second += 0x20u;
-                    third += 0x20u;
-                    source += 4u;
-                } while (column != columns);
-            }
-            ++row;
-        } while (row != rows);
-    }
-    ctx.gpr[2] = static_cast<u32>(rows);
-}
-
+// --- 0x08A4AFB4 (a0 = a string out, a1 = a count, a2 = a smart pointer): when the count is positive, asks the pointed object (virtual +0xC)
+// --- 0x088C2724 (a0 = this): sets up the record at this+0x24 from the three members at this+4.. and steers a follower object -----------
+// --- 0x089F2028 (a0 = a model, a1 = a sink object, a2 = a pair of floats at +0x18 / +0x1C, a3 / t0 = two weight tables): builds eight
+// --- 0x08904A8C (a0 = an output vector, a1 = a track object, a2 = a vector): finds the segment of the track the float at a2+4 falls in
 // runs the host's per-subsystem set-up calls ---------------------------------------------------------------------------------------------
 void func_088175B8(Runtime &rt, AllegrexContext &ctx) {
     constexpr u32 kGuard = 0x08CE2A30u;
@@ -280,16 +183,11 @@ void func_088175B8(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08820C98u, {host});
 }
 
-// --- 0x08A4AFB4 (a0 = a string out, a1 = a count, a2 = a smart pointer): when the count is positive, asks the pointed object (virtual +0xC)
-// --- 0x088C2724 (a0 = this): sets up the record at this+0x24 from the three members at this+4.. and steers a follower object -----------
-// --- 0x089F2028 (a0 = a model, a1 = a sink object, a2 = a pair of floats at +0x18 / +0x1C, a3 / t0 = two weight tables): builds eight
-// --- 0x08904A8C (a0 = an output vector, a1 = a track object, a2 = a vector): finds the segment of the track the float at a2+4 falls in
 } // namespace
 } // namespace new_batch_main_124
 } // namespace gt::game
 
 #define NEWMAIN124(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_124::name, gt::ReturnKind::kind)
-
-NEWMAIN124(0x08892C28u, func_08892C28, Word);
 NEWMAIN124(0x088175B8u, func_088175B8, Word);
+
 

@@ -200,6 +200,17 @@ void func_0897F134(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
+// Constructor of a0: base constructor 0x089ECAE0, its vtable, an empty string at +0x30 and zero at +0x34.
+void func_08985EE8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x089ECAE0u, {self});
+    put(rt, self, 0x08CCE1A8u);
+    put(rt, self + 0x30u, 0x08D74FDCu);
+    put(rt, self + 0x34u, 0u);
+    give(ctx, 0x08CCE1A8u);
+}
+
 // Destructor of a0: releases the string at +0x30 unless it is the shared empty one, then 0x089ECC78 and 0x08B64654.
 void func_08986058(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -268,6 +279,7 @@ GT_DECOMP(0x08979B08u, gt::game::st_08978080::func_08979B08, gt::ReturnKind::Wor
 GT_DECOMP(0x0897C460u, gt::game::st_08978080::func_0897C460, gt::ReturnKind::Word);
 GT_DECOMP(0x0897D930u, gt::game::st_08978080::func_0897D930, gt::ReturnKind::Word);
 GT_DECOMP(0x0897F134u, gt::game::st_08978080::func_0897F134, gt::ReturnKind::Word);
+GT_DECOMP(0x08985EE8u, gt::game::st_08978080::func_08985EE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08986058u, gt::game::st_08978080::func_08986058, gt::ReturnKind::Word);
 GT_DECOMP(0x08989060u, gt::game::st_08978080::func_08989060, gt::ReturnKind::Word);
 GT_DECOMP(0x089893A4u, gt::game::st_08978080::func_089893A4, gt::ReturnKind::Word);

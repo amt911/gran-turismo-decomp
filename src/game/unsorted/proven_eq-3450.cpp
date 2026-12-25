@@ -165,114 +165,6 @@ void func_08A72E00(Runtime &rt, AllegrexContext &ctx) { copy_field_at_14(rt, ctx
 // 0x08ABB16C is skipped: its v0 on the empty-list path comes from a lui whose relocated value the draft could not pin.
 
 // Registration: the function address, its body, and what the return value is (v0 is the result on every path).
-// 0x08985EE8: jal 0x089ECAE0(this); then *this = 0x08CCE1A8, this+0x30 = 0x08D74FDC, this+0x34 = 0; v0 = 0x08CCE1A8.
-void func_08985EE8(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x089ECAE0u, {self});
-    ctx.gpr[3] = 0x08D74FDCu;
-    rt.memory().store32(self, 0x08CCE1A8u);
-    rt.memory().store32(self + 0x30u, 0x08D74FDCu);
-    rt.memory().store32(self + 0x34u, 0u);
-    ctx.gpr[2] = 0x08CCE1A8u;
-}
-
-// 0x08B8FF64: jal 0x08B8FE44(*this, this+4 word, sp); then the object *this, when non-null, goes to 0x08B35254. v0 = the object.
-void func_08B8FF64(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 out = ctx.gpr[29];
-    call(rt, ctx, 0x08B8FE44u, {word(rt, self), word(rt, self + 4u), out});
-    const u32 object = word(rt, self);
-    ctx.gpr[2] = object;
-    if (object == 0u) {
-        return;
-    }
-    call(rt, ctx, 0x08B35254u, {object});
-}
-
-// 0x08B468BC: jal 0x08B46880(this); v0 = 0x08C7AED0(0x08B46868, this); v0 < 0 gives 0, else the word at +0x4898 = v0 and 1.
-void func_08B468BC(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B46880u, {self});
-    const s32 result = static_cast<s32>(call(rt, ctx, 0x08C7AED0u, {0x08B46868u, self}));
-    u32 flag = 0u;
-    if (result >= 0) {
-        rt.memory().store32(self + 0x4898u, static_cast<u32>(result));
-        flag = 1u;
-    }
-    ctx.gpr[3] = flag;
-    ctx.gpr[2] = flag;
-}
-
-// 0x08AC1264 (a2 = 8-byte source, a3 = flag): copies the source to a stack record, zeroes four more stack words and
-// calls 0x08AC1060(a0, a1, sp, sp+8, flag & 0xFF); v0 is the callee's result.
-void func_08AC1264(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    const u32 source = ctx.gpr[6];
-    const u32 low = word(rt, source);
-    const u32 high = word(rt, source + 4u);
-    ctx.gpr[3] = high;
-    ctx.gpr[2] = low;
-    rt.memory().store32(sp + 0x8u, low);
-    rt.memory().store32(sp + 0xCu, high);
-    rt.memory().store32(sp + 0x0u, 0u);
-    rt.memory().store32(sp + 0x4u, 0u);
-    rt.memory().store32(sp + 0x10u, 0u);
-    rt.memory().store32(sp + 0x14u, 0u);
-    ctx.gpr[6] = sp;
-    ctx.gpr[7] = sp + 0x8u;
-    call(rt, ctx, 0x08AC1060u, {ctx.gpr[4], ctx.gpr[5], sp, sp + 0x8u, flag});
-}
-
-// 0x08AC12E4 (a3 = source, a4 = flag): as 0x08AC1264 but the callee is 0x08AC0F08 and the flag goes in a5.
-void func_08AC12E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    const u32 flag = ctx.gpr[8] & 0xFFu;
-    ctx.gpr[9] = flag;
-    const u32 source = ctx.gpr[7];
-    const u32 low = word(rt, source);
-    const u32 high = word(rt, source + 4u);
-    ctx.gpr[3] = high;
-    ctx.gpr[2] = low;
-    rt.memory().store32(sp + 0x8u, low);
-    rt.memory().store32(sp + 0xCu, high);
-    rt.memory().store32(sp + 0x0u, 0u);
-    rt.memory().store32(sp + 0x4u, 0u);
-    rt.memory().store32(sp + 0x10u, 0u);
-    rt.memory().store32(sp + 0x14u, 0u);
-    ctx.gpr[8] = sp + 0x8u;
-    ctx.gpr[7] = sp;
-    call(rt, ctx, 0x08AC0F08u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], sp, sp + 0x8u, flag});
-}
-
-// 0x08A67074: *this = 0x26 in the byte at +4 and the vtable 0x08CD2E80 at +0; the word at +4 is the byte 0x26 with the
-// rest cleared; jal 0x08A75D04(this + 8); then the word at +0x14 = 0. v0 = 0x08CD2E80 before the call.
-void func_08A67074(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    rt.memory().store8(self + 0x4u, 0x26u);
-    ctx.gpr[2] = 0x08CD2E80u;
-    rt.memory().store32(self, 0x08CD2E80u);
-    const u32 flags = word(rt, self + 0x4u) & 0xFFu;
-    ctx.gpr[3] = flags;
-    rt.memory().store32(self + 0x4u, flags);
-    call(rt, ctx, 0x08A75D04u, {self + 0x8u});
-    rt.memory().store32(self + 0x14u, 0u);
-}
-
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3450::name, gt::ReturnKind::kind)
 NEWM(0x0899AF8Cu, func_0899AF8C, Word);
 NEWM(0x08A94FACu, func_08A94FAC, Word);
@@ -286,15 +178,9 @@ NEWM(0x08A97484u, func_08A97484, Word);
 NEWM(0x08A5F4C0u, func_08A5F4C0, Word);
 NEWM(0x08AAFCC0u, func_08AAFCC0, Word);
 NEWM(0x08A72E00u, func_08A72E00, Word);
-NEWM(0x08985EE8u, func_08985EE8, Word);
-NEWM(0x08B8FF64u, func_08B8FF64, Word);
-NEWM(0x08B468BCu, func_08B468BC, Word);
 NEWM(0x08ACC13Cu, func_08ACC13C, Word);
 NEWM(0x08ACB5BCu, func_08ACB5BC, Word);
 NEWM(0x08ACC9D0u, func_08ACC9D0, Word);
-NEWM(0x08AC1264u, func_08AC1264, Word);
-NEWM(0x08AC12E4u, func_08AC12E4, Word);
-NEWM(0x08A67074u, func_08A67074, Word);
 
 } // namespace new_batch_main_3450
 } // namespace gt::game
