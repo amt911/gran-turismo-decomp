@@ -28,7 +28,7 @@ import re
 import struct
 import sys
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -213,6 +213,15 @@ def flow(words: Sequence[int], address: int) -> Flow:
     return result
 
 
+def _callers(flows: Mapping[int, Flow]) -> dict[int, set[int]]:
+    callers: dict[int, set[int]] = defaultdict(set)
+    for function, body in flows.items():
+        for callee, _ in body.calls.values():
+            if callee in flows:
+                callers[callee].add(function)
+    return callers
+
+
 def _live(body: Flow, arguments: Mapping[int, int], results: int, unknown: int) -> tuple[int, dict[int, int]]:
     """(registers live at the entry, {callee: results read after a call to it}) of one function."""
     size = len(body.reads)
@@ -243,11 +252,7 @@ def solve(flows: Mapping[int, Flow], unknown: int = 0,
     """({function: argument registers it reads}, {function: results some caller reads}), at the fixed point over the call
     graph. `unknown` are the registers a callee behind a pointer is taken to read, and `returned` the results that a function
     gives to callers nobody knows."""
-    callers: dict[int, set[int]] = defaultdict(set)
-    for function, body in flows.items():
-        for callee, _ in body.calls.values():
-            if callee in flows:
-                callers[callee].add(function)
+    callers = _callers(flows)
     arguments: dict[int, int] = {}
     results: dict[int, int] = dict(returned or {})
     todo = set(flows)
@@ -266,42 +271,91 @@ def solve(flows: Mapping[int, Flow], unknown: int = 0,
     return arguments, results
 
 
-def left_unset(flows: Mapping[int, Flow]) -> dict[int, int]:
+def _unset(body: Flow, entry: int, after: Callable[[int | None], int | None]) -> dict[int, int]:
+    """{index: registers that may still be unset after that instruction}, for the instructions that can run. `entry` are the
+    registers nothing has set at the start; `after(callee)` those that a call leaves unset, None when it never returns."""
+    states = {0: entry} if body.reads else {}
+    work = list(states)
+    while work:
+        index = work.pop()
+        state, targets = states[index] & ~body.writes[index], body.successors[index]
+        if index in body.calls:
+            callee, back = body.calls[index]
+            left = after(callee)
+            targets = [] if back is None or left is None else [back]
+            state = left or 0
+        for target in targets:
+            if target < len(body.reads) and (target not in states or state & ~states[target]):
+                states[target] = states.get(target, 0) | state
+                work.append(target)
+    return {index: state & ~body.writes[index] for index, state in states.items()}
+
+
+def returning(flows: Mapping[int, Flow]) -> set[int]:
+    """The functions with a path to a return. The rest end in a throw or an abort: what follows a call to them does not run."""
+    callers = _callers(flows)
+    found: set[int] = set()
+    todo = set(flows)
+    while todo:
+        again: set[int] = set()
+        for function in todo - found:
+            body = flows[function]
+            runs = _unset(body, 0, lambda callee: None if callee in flows and callee not in found else 0)
+            if any(i in body.returns or i in body.calls and body.calls[i][1] is None
+                   and (body.calls[i][0] not in flows or body.calls[i][0] in found) for i in runs):
+                found.add(function)
+                again |= callers[function]
+        todo = again
+    return found
+
+
+def left_unset(flows: Mapping[int, Flow], returns: set[int]) -> dict[int, int]:
     """{function: result registers that it can return with without having set them on the way}. Such a register holds what was
     there by chance, so it is no result: a compiled function that returns a value sets it on every path. A callee nobody
     knows is taken to set them all."""
-    callers: dict[int, set[int]] = defaultdict(set)
-    for function, body in flows.items():
-        for callee, _ in body.calls.values():
-            callers[callee if callee is not None else 0].add(function)
+    callers = _callers(flows)
     unset: dict[int, int] = {}
-    todo = {function for function, body in flows.items() if body.reads}
+
+    def after(callee: int | None) -> int | None:
+        return None if callee in flows and callee not in returns else unset.get(callee or 0, 0)
+
+    todo = set(flows)
     while todo:
         again: set[int] = set()
-        for function in sorted(todo):
-            body = flows[function]
-            entry: dict[int, int] = {0: RESULTS}
-            work, out = [0], 0
-            while work:
-                index = work.pop()
-                state = entry[index] & ~body.writes[index]
+        for function in todo:
+            body, out = flows[function], 0
+            for index, state in _unset(body, RESULTS, after).items():
                 if index in body.returns:
                     out |= state
-                targets = body.successors[index]
-                if index in body.calls:
-                    callee, back = body.calls[index]
-                    state = unset.get(callee, 0) if callee is not None else 0
-                    targets = [] if back is None else [back]
-                    out |= state if back is None else 0
-                for target in targets:
-                    if target < len(body.reads) and (target not in entry or state & ~entry[target]):
-                        entry[target] = entry.get(target, 0) | state
-                        work.append(target)
+                elif index in body.calls and body.calls[index][1] is None:
+                    out |= after(body.calls[index][0]) or 0
             if out & ~unset.get(function, 0):
                 unset[function] = unset.get(function, 0) | out
                 again |= callers[function]
         todo = again
     return unset
+
+
+def not_passed(flows: Mapping[int, Flow], arguments: Mapping[int, int], returns: set[int]) -> dict[int, int]:
+    """{function: argument registers it reads although some caller calls it without having set them}. They are no parameters: the
+    copy of an empty object (a tag, a comparator), or the registers that a function with `...` saves. After a call every
+    argument register counts as unset, and at the entry those that are no parameter."""
+    found: dict[int, int] = {}
+    todo = set(flows)
+    while todo:
+        again: set[int] = set()
+        for function in todo:
+            body = flows[function]
+            entry = ARGUMENTS & ~(arguments.get(function, 0) & ~found.get(function, 0))
+            states = _unset(body, entry, lambda callee: None if callee in flows and callee not in returns else ARGUMENTS)
+            for index in body.calls.keys() & states.keys():
+                callee = body.calls[index][0]
+                junk = states[index] & arguments.get(callee or 0, 0)
+                if junk & ~found.get(callee or 0, 0):
+                    found[callee or 0] = found.get(callee or 0, 0) | junk
+                    again.add(callee or 0)
+        todo = again
+    return found
 
 
 def count(registers: int, order: Sequence[int]) -> int:
@@ -398,14 +452,17 @@ def signatures(image: TextImage, sizes: Mapping[int, int], registered: Mapping[i
     called = {callee for body in flows.values() for callee, _ in body.calls.values()}
     # A function with callers nobody knows returns what its registration declares, less what it may leave unset: so do the
     # callees it ends with.
-    unset = left_unset(flows)
+    returns = returning(flows)
+    unset = left_unset(flows, returns)
     returned = {a: KIND_RESULTS[registered[a]] & ~unset.get(a, 0) for a in flows
                 if a in registered and not (a in called and a not in built)}
     arguments, results = solve(flows, returned=returned)
     most, _ = solve(flows, ARGUMENTS)
+    extra = not_passed(flows, arguments, returns)
     table = {}
     for address in sorted(flows):
-        reads, at_most, read = arguments.get(address, 0), most.get(address, 0), results.get(address, 0)
+        reads, at_most = (found.get(address, 0) & ~extra.get(address, 0) for found in (arguments, most))
+        read = results.get(address, 0)
         known = address in called and address not in built
         names = " ".join(name for name, bit in (("v0", V0), ("v1", V1), ("f0", F0)) if read & bit)
         table[address] = Signature(address, result_kind(read),

@@ -891,3 +891,7 @@ callee behind a pointer is taken to read).
   the register holds what was there by chance and they return nothing either. Of all functions whose result a known caller does use, only 3 can
   leave it unset: `08804514` (empty), `08B62260` and `08B733F0` (the end of a catch), so the rule fits the code the compilers wrote.
 - 5,968 functions may hand an argument on to a callee behind a pointer; the table gives both counts.
+- 355 functions read an argument register that some caller never set (for 280 of them, no caller does): the copy of an empty object, such as the
+  comparator of a `lower_bound` (`08C40C04`), or the save area of a function with `...`. They are no parameters, nor are they in the callers
+  that only hand them on. With them out, the calls in `src/` that pass fewer arguments than the callee takes go from 2,411 to 1,371 of 64,928.
+- 32 functions have no path to a return (they end in a throw or an abort), e.g. `08AD093C`, `08B17104`, `08B5A960`.

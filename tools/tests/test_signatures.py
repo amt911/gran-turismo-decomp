@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 
 from tools.progress import LOAD_BASE
-from tools.signatures import (ARGUMENTS, F0, FLOAT, V0, V1, Signature, built_in, count, effects, flow, left_unset, main, mask,
-                              pointed_at, read_table, registered_kinds, result_kind, signatures, solve, with_hand_lines, FLOAT_ARGUMENTS,
+from tools.signatures import (ARGUMENTS, F0, FLOAT, V0, V1, Signature, built_in, count, effects, flow, left_unset, main, mask, not_passed,
+                              pointed_at, read_table, registered_kinds, result_kind, returning, signatures, solve, with_hand_lines, FLOAT_ARGUMENTS,
                               INT_ARGUMENTS)
 from tools.family_members import SHT_PRX_RELOC, TextImage
 
@@ -180,7 +180,7 @@ def test_a_result_that_some_path_does_not_set_is_none():
     sets, jumps = addu(V, A0, ZERO), beq(A0, ZERO, 2)
     def unset(*words):
         flows = {A: flow(words, A), B: flow([JR_RA, sets], B), C: flow([JR_RA, NOP], C)}
-        return left_unset(flows).get(A, 0) & (V0 | V1)
+        return left_unset(flows, returning(flows)).get(A, 0) & (V0 | V1)
     assert unset(JR_RA, NOP) == V0 | V1
     assert unset(JR_RA, sets) == V1
     assert unset(jumps, NOP, sets, JR_RA, NOP) == V0 | V1  # the jump goes past the only instruction that sets it
@@ -189,6 +189,25 @@ def test_a_result_that_some_path_does_not_set_is_none():
     assert unset(sets, jal(C), NOP, JR_RA, NOP) == V0 | V1  # a callee may use the register for itself
     assert unset(jalr(T9), NOP, JR_RA, NOP) == 0 and unset(j(0x08C00000), NOP) == 0  # nobody knows: it sets them
     assert unset(jal(A), NOP, JR_RA, NOP) == 0  # never returns: nothing is unset
+
+
+def test_a_function_without_a_path_to_a_return_never_returns():
+    flows = {A: flow([jal(B), NOP, JR_RA, NOP], A), B: flow([jal(B), NOP], B), C: flow([beq(A0, ZERO, 3), NOP, j(B), NOP, j(0x08C00000), NOP], C)}
+    assert returning(flows) == {C}  # a jump out to somebody nobody knows may return
+
+
+def test_an_argument_that_a_caller_does_not_set_is_no_parameter():
+    def extra(*words, callee=(JR_RA, addu(V, A0, A1))):  # the callee reads a0 and a1
+        flows = {A: flow(words, A), B: flow(callee, B), C: flow([jal(C), NOP], C)}
+        return not_passed(flows, solve(flows)[0], returning(flows)).get(B, 0)
+    sets = addu(A1, ZERO, ZERO)
+    assert extra(jal(B), sets, JR_RA, NOP) == 0  # a0 is a parameter of the caller
+    assert extra(sets, jal(B), addu(A0, S0, ZERO), jal(B), addu(A0, S0, ZERO), JR_RA, NOP) == 1 << A1  # gone after the first call
+    assert extra(jalr(T9), NOP, jal(B), sets, JR_RA, NOP) == 1 << A0
+    assert extra(beq(A0, ZERO, 3), sets, jal(C), NOP, jal(B), NOP, JR_RA, NOP) == 0  # what follows a call that never returns
+    # The caller reads a1 only to hand it on: when its own caller does not set it, it is no parameter of either.
+    flows = {A: flow([jalr(T9), NOP, jal(C), addu(A0, S0, ZERO), JR_RA, NOP], A), B: flow([JR_RA, addu(V, A0, A1)], B), C: flow([j(B), NOP], C)}
+    assert not_passed(flows, solve(flows)[0], returning(flows)) == {B: 1 << A1, C: 1 << A1}
 
 
 def test_an_open_function_returns_nothing_when_a_path_does_not_set_the_result():
