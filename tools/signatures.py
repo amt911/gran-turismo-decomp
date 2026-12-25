@@ -385,8 +385,9 @@ KIND_RESULTS = {"Void": 0, "Word": V0, "DoubleWord": V0 | V1, "Float": F0}  # gt
 
 
 def result_kind(read: int) -> str:
-    """The result of a function from the registers somebody reads after it."""
-    return "pair" if read & V1 else "float" if read & F0 else "u32" if read & V0 else "void"
+    """The result of a function from the registers somebody reads after it. One that gives a float leaves whatever it had in $v0 and
+    $v1, and a caller that hands its own result on seems to read all three, so $f0 decides."""
+    return "float" if read & F0 else "pair" if read & V1 else "u32" if read & V0 else "void"
 
 
 _MACRO = re.compile(r"^#define (\w+)\([^)]*\)((?:[^\n]*\\\n)*[^\n]*)", re.MULTILINE)

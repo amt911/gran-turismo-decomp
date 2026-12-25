@@ -147,7 +147,7 @@ def test_effects_of_one_instruction(word, reads, writes):
 
 
 def test_the_kind_of_result():
-    assert [result_kind(r) for r in (0, V0, V0 | V1, F0)] == ["void", "u32", "pair", "float"]
+    assert [result_kind(r) for r in (0, V0, V0 | V1, F0, V0 | V1 | F0)] == ["void", "u32", "pair", "float", "float"]
 
 
 def test_a_function_with_open_callers_returns_what_it_declares_and_so_does_the_callee_it_ends_with():
