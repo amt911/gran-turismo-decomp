@@ -8,6 +8,36 @@ namespace st_08B27780 {
 
 using namespace gt::game::structured;
 
+// Clamps the three settings of the objects at self+0x40, +0x48 and +0x50 and stores them at +0x44 (at least 0x101), +0x4C (at least 1)
+// and +0x54 (highest used entry of the byte table + 1, at least 4). Returns 1 when that last value had to be raised to 4.
+void func_08B27780(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+
+    s32 first = signed_of(call(rt, ctx, 0x08B26EB8u, {word(rt, self + 0x40u), 0x11Eu, 0xFu}) + 1u);
+    if (first < 0x101) first = 0x101;
+    const u32 first_object = word(rt, self + 0x40u);
+    put16(rt, self + 0x44u, static_cast<u32>(first));
+    call(rt, ctx, 0x08B276BCu, {self, first_object, static_cast<u32>(first)});
+
+    s32 second = signed_of(call(rt, ctx, 0x08B26EB8u, {word(rt, self + 0x48u), 0x1Eu, 0xFu}) + 1u);
+    if (second <= 0) second = 1;
+    const u32 second_object = word(rt, self + 0x48u);
+    put16(rt, self + 0x4Cu, static_cast<u32>(second));
+    call(rt, ctx, 0x08B276BCu, {self, second_object, static_cast<u32>(second)});
+
+    call(rt, ctx, 0x08B276B4u, {self});
+    call(rt, ctx, 0x08B26EB8u, {word(rt, self + 0x50u), 0x13u, 7u});
+
+    const u32 records = word(rt, self + 0x50u);
+    s32 index = 0x12;
+    while (index >= 0 && word(rt, (u8_at(rt, 0x08CE0C64u + static_cast<u32>(index)) * 16u) + records) == 0u) --index;
+    const s32 count = index + 1;
+    const bool raised = count < 4;
+    put16(rt, self + 0x54u, raised ? 4u : static_cast<u32>(count));
+    give(ctx, raised ? 1u : 0u);
+}
+
 // Validates the settings, the table entries and the byte stream [self+0x34, self+0x38) of self with 0x08B278A0(self, value, limit).
 // Returns 0 at the first failed check, else what 0x08B27AE8(self) returns.
 void func_08B27C28(Runtime &rt, AllegrexContext &ctx) {
@@ -247,6 +277,7 @@ void func_08B2A594(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B27780
 } // namespace gt::game
 
+GT_DECOMP(0x08B27780u, gt::game::st_08B27780::func_08B27780, gt::ReturnKind::Word);
 GT_DECOMP(0x08B27C28u, gt::game::st_08B27780::func_08B27C28, gt::ReturnKind::Word);
 GT_DECOMP(0x08B27F74u, gt::game::st_08B27780::func_08B27F74, gt::ReturnKind::Word);
 GT_DECOMP(0x08B285C8u, gt::game::st_08B27780::func_08B285C8, gt::ReturnKind::Word);

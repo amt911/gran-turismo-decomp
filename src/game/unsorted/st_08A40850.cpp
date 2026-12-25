@@ -88,6 +88,27 @@ void func_08A443D4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A442DCu, {word(rt, 0x08CF6894u)});
 }
 
+// Writes `length` bytes from `source` at `offset` of the growable buffer (data +0x14, capacity +0x18). When they do not
+// fit, a block of the needed size takes the old bytes and 0x08A44598 adopts it.
+void func_08A44614(Runtime &rt, AllegrexContext &ctx) {
+    const u32 buffer = argument(ctx, 0);
+    const u32 offset = argument(ctx, 1);
+    const u32 source = argument(ctx, 2);
+    const u32 length = argument(ctx, 3);
+    {
+        GuestFrame frame(ctx, 0x20u);
+        const u32 needed = offset + length;
+        const bool grow = word(rt, buffer + 0x18u) < needed;
+        give(ctx, grow ? 1u : 0u);
+        if (grow) {
+            const u32 new_data = call(rt, ctx, 0x08B2B5E0u, {needed});
+            call(rt, ctx, guest::memcpy, {new_data, word(rt, buffer + 0x14u), word(rt, buffer + 0x18u)});
+            call(rt, ctx, 0x08A44598u, {buffer, new_data, length, 1u});
+        }
+    }
+    tail_call(ctx, guest::memcpy, {word(rt, buffer + 0x14u) + offset, source, length});
+}
+
 // Calls 0x08A446B4 with the fixed arguments (1, 0xFFFF).
 void func_08A44704(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A446B4u, {1u, 0xFFFFu});
@@ -114,5 +135,6 @@ GT_DECOMP(0x08A42364u, gt::game::st_08A40850::func_08A42364, gt::ReturnKind::Wor
 GT_DECOMP(0x08A424A0u, gt::game::st_08A40850::func_08A424A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A43D84u, gt::game::st_08A40850::func_08A43D84, gt::ReturnKind::Word);
 GT_DECOMP(0x08A443D4u, gt::game::st_08A40850::func_08A443D4, gt::ReturnKind::Word);
+GT_DECOMP(0x08A44614u, gt::game::st_08A40850::func_08A44614, gt::ReturnKind::Word);
 GT_DECOMP(0x08A44704u, gt::game::st_08A40850::func_08A44704, gt::ReturnKind::Word);
 GT_DECOMP(0x08A44710u, gt::game::st_08A40850::func_08A44710, gt::ReturnKind::Word);

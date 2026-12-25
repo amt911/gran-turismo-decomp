@@ -36,6 +36,21 @@ void func_08AE4994(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
+// Gets a value from 0x08AE4A7C and sends the object (a0) the three-word block {2, value, 1} when a3 is non-zero,
+// {4, value, 0} otherwise.
+void func_08AE4AFC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 enabled = argument(ctx, 3);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 value = call(rt, ctx, 0x08AE4A7Cu, {object, argument(ctx, 1), argument(ctx, 2), enabled});
+    const u32 type = enabled != 0u ? 2u : 4u;
+    put(rt, frame.at(0u), type);
+    put(rt, frame.at(4u), value);
+    put(rt, frame.at(8u), enabled != 0u ? 1u : 0u);
+    give(ctx, enabled != 0u ? 1u : 4u);
+    call(rt, ctx, 0x08AE39C4u, {object, frame.at(0u)});
+}
+
 // Sends a note command for one channel of the object (a1): a2 = channel, a3 = payload, dropped when the second query is 0.
 // A channel set in the mask at +0x58 with no payload sends nothing; one set in +0x56 sends a 0xA marker first.
 void func_08AE577C(Runtime &rt, AllegrexContext &ctx) {
@@ -309,6 +324,7 @@ void func_08AED010(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AE4994u, gt::game::st_08AE4994::func_08AE4994, gt::ReturnKind::Word);
+GT_DECOMP(0x08AE4AFCu, gt::game::st_08AE4994::func_08AE4AFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE577Cu, gt::game::st_08AE4994::func_08AE577C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5BFCu, gt::game::st_08AE4994::func_08AE5BFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5C60u, gt::game::st_08AE4994::func_08AE5C60, gt::ReturnKind::Word);

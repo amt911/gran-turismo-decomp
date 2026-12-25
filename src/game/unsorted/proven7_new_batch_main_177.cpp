@@ -159,30 +159,6 @@ enum class Reported { Word, Float };
 // 0x08B1F178 finishes (a tail call). The calls after the first do not set a0, so they keep the value 0x14D the caller
 // put there.
 
-// 0x08B2DEE4: 0x08C7B008(sp) and 0x08C7B010(sp+0x10, sp+8) gate the body — a nonzero answer either time returns -1 in
-// v0 and v1; 0x08C7B000(sp, sp+8) runs in between and 0x08B2DE94(sp+0x10) finishes, its 64-bit answer returned.
-void func_08B2DEE4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(8u);
-    const u32 third = frame.at(0x10u);
-    ctx.gpr[18] = third;
-    ctx.gpr[16] = second;
-    if (call_set(rt, ctx, 0x08C7B008u, {first}) != 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        return;
-    }
-    call_set(rt, ctx, 0x08C7B000u, {first, second});
-    if (call_set(rt, ctx, 0x08C7B010u, {third, second}) != 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        return;
-    }
-    call_keep(rt, ctx, 0x08B2DE94u, {third});
-}
-
 // 0x08AA3568 (a0 = out, a2 = a holder): slot 0x54 of the holder's object answers a float, 0x08B66524 transforms it
 // ($f12), 0x08A87EEC reports the answer into a stack temporary, 0x08A5BAD8 copies it to out (unless out is the
 // temporary) and 0x08A5B9EC releases it; v0 is the last call's answer.
@@ -249,4 +225,3 @@ void func_08AA3568(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p7::name, gt::ReturnKind::kind)
 NEWMAIN177(0x08AA3568u, func_08AA3568, Word);
-NEWMAIN177(0x08B2DEE4u, func_08B2DEE4, DoubleWord);

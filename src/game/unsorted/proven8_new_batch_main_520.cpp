@@ -85,19 +85,6 @@ void func_08C318A0(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[12] = value;
     tail_call(ctx, 0x08C31878u, {second});
 }
-// 0x08C31B2C (a1, a2): func_08C31474(a2, a1) answers a value, which goes on as a1 to func_08C31B00(a1, value).
-// 0x08C31C34: the same through func_08C314BC and func_08C31C08.
-void func_08C31C34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    u32 answer;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        answer = call(rt, ctx, 0x08C314BCu, {ctx.gpr[6], second});
-    }
-    tail_call(ctx, 0x08C31C08u, {second, answer});
-}
 // 0x08C31D3C: the same through func_08B8C590 and func_08C31D10.
 // 0x08C3181C (a1, a2): func_08C31414(a2, a1) answers a 64-bit value, which goes on as (a2, a3) to
 // func_08C317F4(a1, a1 as the callee left it, v0, v1).
@@ -182,4 +169,3 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p8::name, gt::ReturnKind::kind)
 NEW520(0x08BF7BACu, func_08BF7BAC, Word);
 NEW520(0x08C318A0u, func_08C318A0, Word);
-NEW520(0x08C31C34u, func_08C31C34, Word);

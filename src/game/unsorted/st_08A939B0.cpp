@@ -139,6 +139,21 @@ void func_08A9893C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A780B0u, {self});
 }
 
+// Installs the vtable 0x08CB7108, prepares the vector at self+0x14 with 0x08B856B0(base, size, sp),
+// releases its buffer with 0x08A5BC54(base, byte size, 4) when the base is nonzero, then 0x08A780B0(self).
+void func_08A989B4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    Saved saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
+    const u32 range = self + 0x14u;
+    put(rt, self, 0x08CB7108u);
+    call(rt, ctx, 0x08B856B0u, {word(rt, range), word(rt, range + 4u), frame.at(0u)});
+    const u32 base = word(rt, self + 0x14u);
+    const u32 bytes = static_cast<u32>(static_cast<s32>(word(rt, range + 8u) - base) >> 2) << 2u;
+    if (base != 0u) call(rt, ctx, 0x08A5BC54u, {base, bytes, 4u});
+    call(rt, ctx, 0x08A780B0u, {self});
+}
+
 } // namespace st_08A939B0
 } // namespace gt::game
 
@@ -152,3 +167,4 @@ GT_DECOMP(0x08A98250u, gt::game::st_08A939B0::func_08A98250, gt::ReturnKind::Wor
 GT_DECOMP(0x08A983F0u, gt::game::st_08A939B0::func_08A983F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A984F8u, gt::game::st_08A939B0::func_08A984F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9893Cu, gt::game::st_08A939B0::func_08A9893C, gt::ReturnKind::Word);
+GT_DECOMP(0x08A989B4u, gt::game::st_08A939B0::func_08A989B4, gt::ReturnKind::Word);

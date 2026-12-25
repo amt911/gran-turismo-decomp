@@ -115,6 +115,7 @@ GuestResult call_indirect_result(Runtime &rt, AllegrexContext &ctx, u32 target,
 // broken by an unsigned value compare) keeps being smaller than the count, it is copied down into the hole; the last
 // element then fills the hole when the walk ended on the last index. The work goes on in 0x08BDB598.
 
+
 // 0x089C121C (a3 = pointer to a source): a temporary at sp+8 comes from 0x089BEE4C, the source's virtual +0xC fills
 // sp+4, 0x08B855E0 turns it into the target, the head at sp+4 drops its count and the temporary at sp+8 is destroyed.
 void func_089C121C(Runtime &rt, AllegrexContext &ctx) {
@@ -163,7 +164,6 @@ void func_089C121C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[18] = saved_s2;
     ctx.gpr[19] = saved_s3;
 }
-
 
 } // namespace
 } // namespace new_batch_main_539_p14

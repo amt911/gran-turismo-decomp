@@ -193,6 +193,26 @@ void func_08872054(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, marked & 1u);
 }
 
+// Destructor (vtable 0x08CBFA98): 0x088740A8 on the block at +0x0C, the owner at +0x10 releases it, then 0x08B64654(object).
+void func_088741E4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 held = word(rt, object + 0xCu);
+        put(rt, object, 0x08CBFA98u);
+        call(rt, ctx, 0x088740A8u, {held});
+        const u32 owner = word(rt, object + 0x10u);
+        if (owner != 0u) {
+            call_virtual(rt, ctx, owner, 0u, {owner, word(rt, object + 0xCu)});
+            put(rt, object + 0x10u, 0u);
+            put(rt, object + 0xCu, 0u);
+        }
+        put(rt, object, 0x08CBF428u);
+        give(ctx, 0x08CBF428u);
+    }
+    tail_call(ctx, 0x08B64654u, {object});
+}
+
 } // namespace st_0886B344
 } // namespace gt::game
 
@@ -207,3 +227,4 @@ GT_DECOMP(0x0886FE50u, gt::game::st_0886B344::func_0886FE50, gt::ReturnKind::Wor
 GT_DECOMP(0x0886FFFCu, gt::game::st_0886B344::func_0886FFFC, gt::ReturnKind::Word);
 GT_DECOMP(0x088701A8u, gt::game::st_0886B344::func_088701A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08872054u, gt::game::st_0886B344::func_08872054, gt::ReturnKind::Word);
+GT_DECOMP(0x088741E4u, gt::game::st_0886B344::func_088741E4, gt::ReturnKind::Word);

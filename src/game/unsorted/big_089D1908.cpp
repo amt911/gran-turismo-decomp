@@ -578,8 +578,9 @@ void func_089D1908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {second_list});
     call(rt, ctx, 0x08A5B9ECu, {first_list});
 }
+
 } // namespace
 } // namespace big_089D1908
 } // namespace gt::game
-
 GT_DECOMP(0x089D1908u, gt::game::big_089D1908::func_089D1908, gt::ReturnKind::Word);
+

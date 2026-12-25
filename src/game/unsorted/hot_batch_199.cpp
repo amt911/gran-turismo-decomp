@@ -249,10 +249,6 @@ void func_089F2D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08C02570(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
-void func_08C104F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_member_chain(rt, ctx);
-}
-
 void func_08C13DF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
@@ -376,49 +372,6 @@ void func_088E5148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // of obj is called with (obj, -1); a nonzero result gets a1 stored at +8, and obj+0x52F gets a1. Then obj+0xEC is
 // tail-called to 0x08B3457C. When equal it returns the sign-extended byte.
 void func_088E698C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; G[3] = word(rt, G[4]); G[2] = sext(load8(G[3] + 0x52Fu), 8); G[4] = G[3] + 0xECu; if (G[2] != G[5]) { call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[16]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x50u); G[5] = 0xFFFFFFFFu; call_here(rt, ctx, G[2]); if (G[2] != 0u) { store8(G[2] + 0x8u, G[17]); G[2] = word(rt, G[16]); store8(G[2] + 0x52Fu, G[17]); } G[4] = word(rt, G[16]); G[4] += 0xECu; tail = true; } } G[16] = s0; G[17] = s1; if (tail) jump(ctx, 0x08B3457Cu); }
-// Copies the 16-byte block at a1 to a0, then fills a0's fields from a2 (three floats at +0x10..+0x18) and a3 (floats at
-// +0x1C..+0x2C); clears word +0x30 and sets bit 8 / clears bit 9 of word +0x100 and clears bytes +0xFC and +0xFD.
-// Floats move as raw bits, so no NaN is canonicalised.
-void func_088F7364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 dst = G[4];
-    const u32 src = G[5];
-    const u32 pair = G[6];
-    const u32 ext = G[7];
-    G[2] = dst + 0x1Cu;
-    G[3] = dst + 0x10u;
-    ctx.fpr[0] = float_at(rt, src);
-    put_float(rt, dst, ctx.fpr[0]);
-    ctx.fpr[1] = float_at(rt, src + 4u);
-    put_float(rt, dst + 4u, ctx.fpr[1]);
-    ctx.fpr[0] = float_at(rt, src + 8u);
-    put_float(rt, dst + 8u, ctx.fpr[0]);
-    ctx.fpr[1] = float_at(rt, src + 0xCu);
-    put_float(rt, dst + 0xCu, ctx.fpr[1]);
-    ctx.fpr[0] = float_at(rt, ext + 4u);
-    ctx.fpr[1] = float_at(rt, ext + 0xCu);
-    ctx.fpr[2] = float_at(rt, ext + 0x10u);
-    ctx.fpr[3] = float_at(rt, ext + 8u);
-    ctx.fpr[4] = float_at(rt, ext);
-    put_float(rt, dst + 0x2Cu, ctx.fpr[2]);
-    put_float(rt, dst + 0x24u, ctx.fpr[3]);
-    put_float(rt, dst + 0x20u, ctx.fpr[0]);
-    put_float(rt, dst + 0x28u, ctx.fpr[1]);
-    put_float(rt, dst + 0x1Cu, ctx.fpr[4]);
-    ctx.fpr[0] = float_at(rt, pair);
-    put_float(rt, dst + 0x10u, ctx.fpr[0]);
-    ctx.fpr[1] = float_at(rt, pair + 4u);
-    put_float(rt, dst + 0x14u, ctx.fpr[1]);
-    ctx.fpr[0] = float_at(rt, pair + 8u);
-    put_float(rt, dst + 0x18u, ctx.fpr[0]);
-    G[2] = word(rt, dst + 0x100u);
-    put(rt, dst + 0x30u, 0u);
-    G[2] |= 0x100u;
-    G[2] &= ~(1u << 9);
-    put(rt, dst + 0x100u, G[2]);
-    store8(dst + 0xFCu, 0u);
-    store8(dst + 0xFDu, 0u);
-}
-
 // Vtable 0x08CC5DC8 at +0. For the 13 words at self+0x250 + 4i: a nonzero one gets its vtable slot +4 called on it
 // and is cleared. Then 0x08925FF8(self) and a tail call to 0x08B64654(self).
 void func_0891FE68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CC5DC8u; G[19] = G[4]; G[18] = 0xDu; G[17] = 0u; G[16] = G[4]; put(rt, G[4], G[2]); do { G[2] = word(rt, G[16] + 0x250u); G[17] += 1u; G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 4u); call_here(rt, ctx, G[3]); put(rt, G[16] + 0x250u, 0u); } G[16] += 4u; } while (G[17] != G[18]); G[4] = G[19]; call_here(rt, ctx, 0x08925FF8u); G[4] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B64654u); }
@@ -624,7 +577,6 @@ HOT199(0x08B71980u, func_08B71980, Word);
 // HOT199(0x089F2CB8u, func_089F2CB8, Word);  // no comparable synthetic case yet
 // HOT199(0x089F2D40u, func_089F2D40, Word);  // no comparable synthetic case yet
 HOT199(0x08C02570u, func_08C02570, Word);
-HOT199(0x08C104F0u, func_08C104F0, Word);
 HOT199(0x08C13DF0u, func_08C13DF0, Word);
 HOT199(0x08C13F8Cu, func_08C13F8C, Word);
 HOT199(0x08C140E0u, func_08C140E0, Word);
@@ -654,7 +606,6 @@ HOT199(0x088BBE4Cu, func_088BBE4C, Word);
 HOT199(0x088E5148u, func_088E5148, Word);
 // HOT199(0x088E698Cu, func_088E698C, Word);  // no comparable synthetic case yet
 // HOT199(0x0891FE68u, func_0891FE68, Word);  // no comparable synthetic case yet
-HOT199(0x088F7364u, func_088F7364, Word);
 HOT199(0x089274C8u, func_089274C8, Word);
 // HOT199(0x08930F8Cu, func_08930F8C, Word);  // no comparable synthetic case yet
 HOT199(0x08949B9Cu, func_08949B9C, Float);

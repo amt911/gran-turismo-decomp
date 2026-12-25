@@ -100,6 +100,48 @@ void func_08ACEA1C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, handle);
 }
 
+// Constructor of the large record self (a0): stores vtable 0x08CD6B28 at word(self), sets up the sub-objects at +4, +0x18,
+// +0x2C and +0x40, clears bytes +0x160 and +0x162, initialises the blocks from +0x164 on, links +0x244 = self + 0x240,
+// zeroes +0x300..+0x330, sets +0x510 = 4, +0x514 = -1, +0x518 = 0, releases +4/+0x18/+0x2C (0x08B2EEB8), calls
+// 0x08C7AD70() and clears word(self + 0x240). v0 = 0x08C7AD70's answer.
+void func_08ACECFC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, self, 0x08CD6B28u);
+    call(rt, ctx, 0x08B2EE10u, {self + 4u, 2u, 0x300u});
+    call(rt, ctx, 0x08B2EE10u, {self + 0x18u, 2u, 0x303u});
+    call(rt, ctx, 0x08B2EDD4u, {self + 0x2Cu, 0x08CB49D4u});
+    call(rt, ctx, 0x08B0CC04u, {self + 0x40u});
+    put8(rt, self + 0x160u, 0u);
+    put8(rt, self + 0x162u, 0u);
+    call(rt, ctx, 0x08B28DCCu, {self + 0x164u});
+    put(rt, self + 0x244u, self + 0x240u);
+    put(rt, self + 0x300u, 0u);
+    put(rt, self + 0x30Cu, 0u);
+    put(rt, self + 0x314u, 0u);
+    put(rt, self + 0x31Cu, 0u);
+    put(rt, self + 0x328u, 0u);
+    put(rt, self + 0x32Cu, 0u);
+    put(rt, self + 0x330u, 0u);
+    call(rt, ctx, 0x08B28D34u, {self + 0x334u});
+    call(rt, ctx, 0x08B28D34u, {self + 0x360u});
+    call(rt, ctx, 0x08B28D34u, {self + 0x38Cu});
+    call(rt, ctx, 0x08B28DCCu, {self + 0x3B8u});
+    call(rt, ctx, 0x08B28DCCu, {self + 0x420u});
+    call(rt, ctx, 0x08B28D34u, {self + 0x448u});
+    call(rt, ctx, 0x08B28D34u, {self + 0x474u});
+    call(rt, ctx, 0x08B28DCCu, {self + 0x4A0u});
+    put(rt, self + 0x510u, 4u);
+    put(rt, self + 0x514u, 0xFFFFFFFFu);
+    put(rt, self + 0x518u, 0u);
+    call(rt, ctx, 0x08B2EEB8u, {self + 4u});
+    call(rt, ctx, 0x08B2EEB8u, {self + 0x18u});
+    call(rt, ctx, 0x08B2EEB8u, {self + 0x2Cu});
+    const u32 result = call(rt, ctx, 0x08C7AD70u, {});
+    put(rt, self + 0x240u, 0u);
+    give(ctx, result);
+}
+
 // Fills the settings record self (a0): this[0] = -2, words +0x420/+0x424/+0x428 = 1, float +0x42C = 4.0f, bytes +0x10
 // and +0xC = 1, word +8 = 0x20, bytes +4, +6, +0xD, +0xE, +0xF and words +0x414, +0x418, +0x41C, +0x430 = 0; formats the
 // name at +0x11 via 0x08B2DE38(buf, 0x20) and 0x08B37640(self + 0x11, 0x08CB49E0, buf); copies the 5 bytes at 0x08CB4A00
@@ -189,6 +231,7 @@ GT_DECOMP(0x08ACD55Cu, gt::game::st_08ACBFF0::func_08ACD55C, gt::ReturnKind::Wor
 GT_DECOMP(0x08ACD7F4u, gt::game::st_08ACBFF0::func_08ACD7F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACDC90u, gt::game::st_08ACBFF0::func_08ACDC90, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACEA1Cu, gt::game::st_08ACBFF0::func_08ACEA1C, gt::ReturnKind::Word);
+GT_DECOMP(0x08ACECFCu, gt::game::st_08ACBFF0::func_08ACECFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD04ACu, gt::game::st_08ACBFF0::func_08AD04AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD1098u, gt::game::st_08ACBFF0::func_08AD1098, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD1168u, gt::game::st_08ACBFF0::func_08AD1168, gt::ReturnKind::Word);

@@ -359,60 +359,6 @@ void func_088B29FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088B2994u, {word(rt, ctx.gpr[4] + 4u)});
 }
 
-// func_08C3E4E8(first = a0, middle = a1, last = a2): the heap-building and replacement step of a partial sort over 8-byte records (a signed high word at +4, an unsigned low word at +0). With s5 = (middle - first) bytes >= 0x10 a heap is built over the first s5 / 8 records by calling func_08C3E380(first, i, count, a3, rec.lo, rec.hi, &rec) from the middle node
-// (s2 = (count - 2) / 2) down to 0; then every record from `middle` below `last` that orders before the root (high word less, or equal with a smaller low word) is swapped with the root (root = record, func_08C3E380(first, 0, count, a3, old.lo, old.hi, &record)); it ends in a tail jump func_08C3E450(first, middle, s0).
-// s0 is not initialised when the first loop is skipped or when middle >= last: the tail then passes the caller's s0 (or the first loop's last value), as the original does (a callee-saved register read before it is written).
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (signed_of(root_hi) < signed_of(a3)) {`; `} else if (a3 != root_hi) {`; `if (replace) {`.
-void func_08C3E4E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t first = ctx.gpr[4];
-    const std::uint32_t middle = ctx.gpr[5];
-    const std::uint32_t last = ctx.gpr[6];
-    const std::uint32_t bytes = middle - first;
-    std::uint32_t s0 = ctx.gpr[16];
-    if (!(signed_of(bytes) < 0x10)) {
-        const std::uint32_t count = static_cast<std::uint32_t>(signed_of(bytes) >> 3);
-        const std::uint32_t minus2 = count - 2u;
-        const std::uint32_t s2 = static_cast<std::uint32_t>(signed_of((minus2 >> 31) + minus2) >> 1);
-        s0 = first + (s2 << 3);
-        std::uint32_t s1 = 0u;
-        for (;;) {
-            const std::uint32_t lo = word(rt, s0);
-            const std::uint32_t hi = word(rt, s0 + 4u);
-            (void)call_set(rt, ctx, 0x08C3E380u, {first, s2 - s1, count, ctx.gpr[7], lo, hi, s0});
-            s0 -= 8u;
-            if (s2 == s1) break;
-            ++s1;
-        }
-    }
-    if (middle < last) {
-        const std::uint32_t count = static_cast<std::uint32_t>(signed_of(bytes) >> 3);
-        s0 = middle;
-        do {
-            const std::uint32_t a3 = word(rt, s0 + 4u);
-            const std::uint32_t root_hi = word(rt, first + 4u);
-            bool replace;
-            if (signed_of(root_hi) < signed_of(a3)) {
-                replace = true;
-            } else if (a3 != root_hi) {
-                replace = false;
-            } else {
-                replace = word(rt, first) < word(rt, s0);
-            }
-            if (replace) {
-                const std::uint32_t root_lo = word(rt, first);
-                const std::uint32_t lo = word(rt, s0);
-                const std::uint32_t hi = word(rt, s0 + 4u);
-                put(rt, s0, root_lo);
-                put(rt, s0 + 4u, root_hi);
-                (void)call_set(rt, ctx, 0x08C3E380u, {first, 0u, count, a3, lo, hi, s0});
-            }
-            s0 += 8u;
-        } while (s0 < last);
-    }
-    tail_call(ctx, 0x08C3E450u, {first, middle, s0});
-}
-
 // func_08B58218(mask = a0): pushes a six-word command block on the graphics display list (state = 0x08D6CE00, list pointer state[0x5C], the block pointer state[0x60] moves down 0x18). func_08B59118(state, 0x3C) is called first. t7 = 0 and t8 = 1; mask & 2: t7 = state[0xA4] with its top byte cleared and t8 = 0x101; mask & 0x10: t8 |= 0x200, t7 |= state[0xDC] << 24;
 // mask & 4: t8 |= 0x400 and s0 = trunc(state[0xC4] * state[0xC8]) & 0xFFFF (when the product is >= the float at 0x08CB61D4 the constant is subtracted first and bit 31 is set in the integer: the unsigned conversion), otherwise s0 = 0.
 // The block at a0 = state[0x60] - 0x18 gets halfwords 0 at +4 / +6 and s0 at +8, and the block at a2 = state[0x60] - 0xC halfwords state[0xB0] / state[0xB2] / s0 at +4 / +6 / +8; t7 is stored at a0[0] and a2[0]. The list gets 0xD3000000 | t8 & 0xFFFFFF, 0x10000000 | (a0 >> 24) << 16, 0x01000000 | a0 & 0xFFFFFF, 0x1280011C, 0x04060002, 0xD3000000 and the pointer moves on 0x18; v0 = the old list pointer.
@@ -972,97 +918,6 @@ void func_08B49D98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = f2;
 }
 
-// func_08C468E4(out = a0, m = a1, in = a2): out = in * m for a 3x3 float matrix (rows at m + 0 / 0xC / 0x18): out.x = ((in.x * m[0] + 0) + in.y * m[3]) + in.z * m[6], out.y likewise with m[1] / m[4] / m[7], out.z with m[2] / m[5] / m[8] (the "+ 0.0f" is real: it turns -0 into +0).
-// out == in: all three inputs are read first and the results stored x, z (via the stack), y at the end; otherwise each component is stored before the next one's inputs are read, as the original does.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (out == in) {`.
-void func_08C468E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t m = ctx.gpr[5];
-    const std::uint32_t in = ctx.gpr[6];
-    const float zero = 0.0f;
-    if (out == in) {
-        const float x = float_at(rt, out);
-        const float m2 = float_at(rt, m + 8u);
-        const float m0 = float_at(rt, m);
-        const float m1 = float_at(rt, m + 4u);
-        const float y = float_at(rt, out + 4u);
-        float f1 = psp_mul(x, m0);
-        float f2 = psp_mul(x, m1);
-        float f4 = psp_mul(x, m2);
-        const float m3 = float_at(rt, m + 0xCu);
-        const float m4 = float_at(rt, m + 0x10u);
-        const float m5 = float_at(rt, m + 0x14u);
-        f4 = f4 + zero;
-        f1 = f1 + zero;
-        const float f6 = psp_mul(y, m5);
-        const float f8 = psp_mul(y, m3);
-        f2 = f2 + zero;
-        const float f5 = psp_mul(y, m4);
-        const float m8 = float_at(rt, m + 0x20u);
-        const float z = float_at(rt, out + 8u);
-        const float m6 = float_at(rt, m + 0x18u);
-        const float m7 = float_at(rt, m + 0x1Cu);
-        f4 = f4 + f6;
-        const float f7a = psp_mul(z, m8);
-        const float f3 = psp_mul(z, m6);
-        f1 = f1 + f8;
-        f2 = f2 + f5;
-        const float f0 = psp_mul(z, m7);
-        const float f7 = f4 + f7a;
-        f1 = f1 + f3;
-        f2 = f2 + f0;
-        put_float(rt, out, f1);
-        put_float(rt, out + 8u, f7);
-        put_float(rt, out + 4u, f2);
-        return;
-    }
-    {
-        const float m0 = float_at(rt, m);
-        float f1 = float_at(rt, in);
-        const float m3 = float_at(rt, m + 0xCu);
-        float f2 = float_at(rt, in + 4u);
-        f1 = psp_mul(f1, m0);
-        float f0 = float_at(rt, in + 8u);
-        f2 = psp_mul(f2, m3);
-        const float m6 = float_at(rt, m + 0x18u);
-        f1 = f1 + zero;
-        f0 = psp_mul(f0, m6);
-        f1 = f1 + f2;
-        f1 = f1 + f0;
-        put_float(rt, out, f1);
-    }
-    {
-        const float m1 = float_at(rt, m + 4u);
-        float f0 = float_at(rt, in);
-        const float m4 = float_at(rt, m + 0x10u);
-        float f2 = float_at(rt, in + 4u);
-        f0 = psp_mul(f0, m1);
-        float f1 = float_at(rt, in + 8u);
-        f2 = psp_mul(f2, m4);
-        const float m7 = float_at(rt, m + 0x1Cu);
-        f0 = f0 + zero;
-        f1 = psp_mul(f1, m7);
-        f0 = f0 + f2;
-        f0 = f0 + f1;
-        put_float(rt, out + 4u, f0);
-    }
-    {
-        const float m2 = float_at(rt, m + 8u);
-        float f1 = float_at(rt, in);
-        float f2 = float_at(rt, in + 4u);
-        const float m5 = float_at(rt, m + 0x14u);
-        f1 = psp_mul(f1, m2);
-        float f0 = float_at(rt, in + 8u);
-        f2 = psp_mul(f2, m5);
-        const float m8 = float_at(rt, m + 0x20u);
-        f1 = f1 + zero;
-        f0 = psp_mul(f0, m8);
-        f1 = f1 + f2;
-        f0 = f1 + f0;
-        put_float(rt, out + 8u, f0);
-    }
-}
-
 // func_08BEF574(this = a0, other = a1): assignment of a vector of 4-byte elements (begin / end / capacity-end words at +0 / +4 / +8); v0 = this. n = other's element count s5. this == other: nothing. Capacity < n: a new block func_08A5BC20(n * 4, 4), func_08BEF08C(other.begin, other.end, block, sp) copies, func_08BEEA84(begin, end, sp+3) destroys the old range,
 // the old block is released with func_08A5BC54(begin, capacity bytes, 4) when it exists, begin = block, capacity-end = block + n * 4, end = begin + n * 4. Size >= n: func_08B79BAC(begin, other.begin, n * 4) (a memmove), func_08BEF140(begin + n * 4, end, sp+2) destroys the tail, end = begin + n * 4.
 // Size < n: func_08B79BAC(begin, other.begin, size * 4), then func_08BEF08C(other.begin + ((end - begin) & ~3), other.end, end, sp+1) copies the rest; end = begin + n * 4.
@@ -1512,7 +1367,6 @@ HOT99(0x08B7C830u, func_08B7C830, Word);
 HOT99(0x088B29FCu, func_088B29FC, Word);
 // HOT99(0x08B57968u, func_08B57968, Word);  // HOT99: 109 compared cases all take the f12 == constant arm of kind 7 (idempotent writes, none changed memory); the other four arms never ran
 // HOT99(0x08AE1D6Cu, func_08AE1D6C, Word);  // HOT99: the routes only reach the total <= 0 exit (the whole loop body never ran in 84 compared cases, none changed memory)
-HOT99(0x08C3E4E8u, func_08C3E4E8, Word);
 HOT99(0x08B58218u, func_08B58218, Word);
 HOT99(0x08C238F0u, func_08C238F0, Word);
 HOT99(0x08C1C1A8u, func_08C1C1A8, DoubleWord);
@@ -1526,7 +1380,6 @@ HOT99(0x08B6D564u, func_08B6D564, Float);
 HOT99(0x089A932Cu, func_089A932C, Word);
 HOT99(0x089DA5C0u, func_089DA5C0, Word);
 HOT99(0x08B49D98u, func_08B49D98, Float);
-HOT99(0x08C468E4u, func_08C468E4, Word);
 HOT99(0x08BEF574u, func_08BEF574, Word);
 HOT99(0x08B509ECu, func_08B509EC, Word);
 HOT99(0x08B23FA0u, func_08B23FA0, Word);

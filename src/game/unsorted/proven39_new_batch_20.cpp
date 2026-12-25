@@ -279,6 +279,12 @@ private:
 // room) fills it, this + 0x14 gets it under the lock, 0x08B35254(copy) releases it, the buffer advances and the loop asks
 // again after 0x08B2E2B8(0x4E20).
 
+// 0x08A72364 (a0 = this): 0x08B85EB8(sp + 4, 0x08CB0AC8, sp + 1) formats the class name and the virtual +0x108(this, sp + 4)
+// runs; the string at sp + 4 is released (0x08B60804 + maybe 0x08B8542C(sp)). 0x08A76A94() answers the new object (released
+// with 0x08A5BA08 when nonzero) that replaces word(this + 0x38) (0x08A5B930 on the old one). Then the native registrations
+// through 0x08B87108 (0x08CB0AD0 -> 0x08A71F70, 0x08CB0AD8 -> 0x08A7210C, 0x08CB0AE0 -> 0x08A71EC8, 0x08CB0AE8 ->
+// 0x08A71F1C) and 0x08B8D51C(0x08CB0AF0, 0x08A724B4, 0).
+
 // 0x08BA7990 (a0 = this): the vtable 0x08CC1918 is stored, the records of 0xC below this + 0x4C are walked from the end
 // with 0x08BA76B8(record, record + 4, &flag) and each held object released with 0x08B35254; then the vtable 0x08CC18E0,
 // the counts at node + 4 and node + 8 of word(this + 0x1C) (each virtual +8 / +0xC run when one drops to zero),
@@ -321,12 +327,6 @@ void func_08BA7990(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CBF518u);
     call(rt, ctx, 0x08B64654u, {self});
 }
-
-// 0x08A72364 (a0 = this): 0x08B85EB8(sp + 4, 0x08CB0AC8, sp + 1) formats the class name and the virtual +0x108(this, sp + 4)
-// runs; the string at sp + 4 is released (0x08B60804 + maybe 0x08B8542C(sp)). 0x08A76A94() answers the new object (released
-// with 0x08A5BA08 when nonzero) that replaces word(this + 0x38) (0x08A5B930 on the old one). Then the native registrations
-// through 0x08B87108 (0x08CB0AD0 -> 0x08A71F70, 0x08CB0AD8 -> 0x08A7210C, 0x08CB0AE0 -> 0x08A71EC8, 0x08CB0AE8 ->
-// 0x08A71F1C) and 0x08B8D51C(0x08CB0AF0, 0x08A724B4, 0).
 
 } // namespace
 } // namespace new_batch_20_p39

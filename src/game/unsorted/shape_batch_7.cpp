@@ -964,22 +964,6 @@ void func_089D6F88(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = ctx.fpr[13] - psp_mul(ctx.fpr[14], curve);
 }
 
-// func_08ABA964 with other constants:
-void func_08ABA9D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 node = word(rt, ctx.gpr[5] + 0x8u);
-    ctx.gpr[2] = node;
-    ctx.gpr[5] = node;
-    if (node != 0u) {
-        const u32 object = word(rt, node);
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x3Cu);
-        ctx.gpr[2] = object;
-        ctx.gpr[3] = table;
-        ctx.gpr[25] = method;
-        gt::tail_call(ctx, method, {object, node});
-    }
-}
-
 // Whether field +8 of the 44-byte entry a1 of the array at +0x38 is zero.
 void func_08AC1A8C(Runtime &rt, AllegrexContext &ctx) {
     const u32 index = ctx.gpr[5];
@@ -1202,7 +1186,6 @@ SHAPE7(0x0891AA0Cu, func_0891AA0C, Word);
 SHAPE7(0x089C5120u, func_089C5120, Word);
 SHAPE7(0x089D66D8u, func_089D66D8, Float);
 SHAPE7(0x089D6F88u, func_089D6F88, Float);
-SHAPE7(0x08ABA9D8u, func_08ABA9D8, Word);
 SHAPE7(0x08AC1A8Cu, func_08AC1A8C, Word);
 SHAPE7(0x08AC4690u, func_08AC4690, Word);
 SHAPE7(0x08ACFF00u, func_08ACFF00, Word);

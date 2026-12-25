@@ -238,27 +238,6 @@ void func_08A9D8AC(Runtime &rt, AllegrexContext &ctx) {
 // nothing else runs and v0 = 0. Otherwise the object's virtual at +0x6C(self, inner), 0x08B10CC4(self, inner),
 // 0x08B10A40(inner), 0x08B0E31C(inner) and a tail call of inner's virtual at +0x24.
 
-// 0x08B11EA0 (a0 = the object, a2 = the destination, a3 = the limit): the object's virtual at +0x9C(self),
-// 0x08B17A98 and 0x08B35F60 turn into an amount; below the limit 0x08B7BB6C(destination, member) runs and s4 = 1, else
-// 0; 0x08B17AA8 releases the first result and v0 = s4.
-void func_08B11EA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[6];
-    const u32 limit = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17, 18, 19, 20});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[20] = 0u;
-    const u32 first = call_indirect(rt, ctx, word(rt, word(rt, self) + 0x9Cu), {self}, {}).v0;
-    const u32 member = call_set(rt, ctx, 0x08B17A98u, {first});
-    const u32 amount = call_set(rt, ctx, 0x08B35F60u, {member});
-    if (amount < limit) {
-        call_set(rt, ctx, 0x08B7BB6Cu, {destination, member});
-        ctx.gpr[20] = 1u;
-    }
-    call_set(rt, ctx, 0x08B17AA8u, {first});
-    ctx.gpr[2] = ctx.gpr[20];
-}
-
 // 0x08B32138 (a1 = the output): 0x08C7AF10(sp) answers a status; a negative one leaves v0 = 0. Otherwise the word at
 // sp goes to the output, the words at sp + 4 and sp + 8 to +4 and +8, the word at sp + 0x8C to +0xC and the two bytes
 // at sp + 0x90 to +0x10 and +0x11 (the `lwl`/`lwr` and `swl`/`swr` pairs are aligned copies), and v0 = 1.
@@ -301,5 +280,4 @@ void func_08B32138(Runtime &rt, AllegrexContext &ctx) {
 MAIN181(0x089D8C20u, func_089D8C20, Word);
 MAIN181(0x08A5EE14u, func_08A5EE14, Word);
 MAIN181(0x08A9D8ACu, func_08A9D8AC, Word);
-MAIN181(0x08B11EA0u, func_08B11EA0, Word);
 MAIN181(0x08B32138u, func_08B32138, Word);

@@ -118,6 +118,35 @@ void func_08AB98E8(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// No arguments: walks the global list at 0x08D7717C, inserts each node's record into the table at 0x08CFFA10 (via 0x08B1FC10) before the
+// first entry whose +8 value is not below the record's virtual +8 value, calls virtual +0x10 on every table entry, then tail-calls 0x08ABA264.
+void func_08AB9B04(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kList = 0x08D7717Cu;
+    constexpr u32 kTable = 0x08CFFA10u;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        Saved saved(rt, ctx, frame, {{20u, 0x10u}, {31u, 0x18u}, {21u, 0x14u}, {19u, 0x0Cu},
+                                     {18u, 0x08u}, {17u, 0x04u}, {16u, 0x00u}});
+        for (u32 node = word(rt, kList); node != 0u; node = word(rt, node)) {
+            const u32 record = word(rt, node + 4u);
+            const u32 value = call_virtual(rt, ctx, record, 8u, {record});
+            u32 entry = word(rt, kTable + 4u);
+            while (entry != 0u) {
+                const u32 object = word(rt, entry);
+                const u32 other = call_virtual(rt, ctx, object, 8u, {object});
+                if (value < other) break;
+                entry = word(rt, entry + 8u);
+            }
+            call(rt, ctx, 0x08B1FC10u, {kTable, entry, record + 0xCu});
+        }
+        for (u32 entry = word(rt, kTable + 4u); entry != 0u; entry = word(rt, entry + 8u)) {
+            const u32 object = word(rt, entry);
+            call_virtual(rt, ctx, object, 0x10u, {object});
+        }
+    }
+    tail_call(ctx, 0x08ABA264u, {});
+}
+
 // Tail call 0x08B1F9B4(0x08CFF9BC, a0 + 8).
 void func_08AB9C28(Runtime &rt, AllegrexContext &ctx) {
     (void)rt;
@@ -141,5 +170,6 @@ GT_DECOMP(0x08AB95DCu, gt::game::st_08AB8AA0::func_08AB95DC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AB95ECu, gt::game::st_08AB8AA0::func_08AB95EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB9624u, gt::game::st_08AB8AA0::func_08AB9624, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB98E8u, gt::game::st_08AB8AA0::func_08AB98E8, gt::ReturnKind::Word);
+GT_DECOMP(0x08AB9B04u, gt::game::st_08AB8AA0::func_08AB9B04, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB9C28u, gt::game::st_08AB8AA0::func_08AB9C28, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB9C38u, gt::game::st_08AB8AA0::func_08AB9C38, gt::ReturnKind::Word);

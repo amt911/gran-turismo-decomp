@@ -25,16 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// A call whose v0 / v1 both go on (the 64-bit answer of a `jal`): the callee's values stay in the context and
-// come back too, as a `jal` leaves them. `a1` is the one the callee left.
-GuestResult call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result;
-}
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 
 // s0 is callee-saved and compared: the bodies that use it set it like the original and put the caller's value back.
 struct Saved {
@@ -59,20 +49,6 @@ void func_08BF7AB0(Runtime &rt, AllegrexContext &ctx) { init_with_zero_then_self
 
 // --- a value taken from a pointer, then a tail call ----------------------------------------------------------
 
-// 0x08909B30 (a0 = object, a1 = pointer): func_08AF26F0(a1[0], a1) answers a value (a0 is a1's first word, in
-// the call's delay slot); func_08909AF0(object, value) is a tail call.
-void func_08909B30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    u32 answer;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        answer = call(rt, ctx, 0x08AF26F0u, {word(rt, source), source});
-    }
-    tail_call(ctx, 0x08909AF0u, {self, answer});
-}
 // 0x0891A660 (a0 = object): slot 0x44 of the vtable (the object's first word, left in v0) is called with the
 // object, then the word at +0x1F8 is tail-called in func_089262EC; v0 is the virtual call's result.
 // 0x08AA643C (a0 = object): func_08AA61D8(a0, &two_bytes, 2) fills a two-byte frame buffer; v0 = the 16-bit value
@@ -93,59 +69,6 @@ void func_08ABCE64(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- a value from a call carried into a tail call, arguments swapped -----------------------------------------
-
-// 0x08C318A0 (a1 = object, a2 = value): func_08B8C5D4(a2, a1) answers a float in f0, which goes as $f12 with a1
-// to func_08C31878 (tail call).
-// 0x08C31B2C (a1, a2): func_08C31474(a2, a1) answers a value, which goes on as a1 to func_08C31B00(a1, value).
-void func_08C31B2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    u32 answer;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        answer = call(rt, ctx, 0x08C31474u, {ctx.gpr[6], second});
-    }
-    tail_call(ctx, 0x08C31B00u, {second, answer});
-}
-// 0x08C31C34: the same through func_08C314BC and func_08C31C08.
-// 0x08C31D3C: the same through func_08B8C590 and func_08C31D10.
-void func_08C31D3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    u32 answer;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        answer = call(rt, ctx, 0x08B8C590u, {ctx.gpr[6], second});
-    }
-    tail_call(ctx, 0x08C31D10u, {second, answer});
-}
-// 0x08C3181C (a1, a2): func_08C31414(a2, a1) answers a 64-bit value, which goes on as (a2, a3) to
-// func_08C317F4(a1, a1 as the callee left it, v0, v1).
-void func_08C3181C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    GuestResult answer;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        answer = call_pair(rt, ctx, 0x08C31414u, {ctx.gpr[6], second});
-    }
-    tail_call(ctx, 0x08C317F4u, {second, answer.a1, answer.v0, answer.v1});
-}
-// 0x08C319A4: the same through func_08C31504 and func_08C3197C.
-void func_08C319A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    GuestResult answer;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        answer = call_pair(rt, ctx, 0x08C31504u, {ctx.gpr[6], second});
-    }
-    tail_call(ctx, 0x08C3197Cu, {second, answer.a1, answer.v0, answer.v1});
-}
 
 // --- table entry copies ---------------------------------------------------------------------------------------
 
@@ -246,14 +169,9 @@ void func_08C55560(Runtime &rt, AllegrexContext &ctx) { call_through_second(rt, 
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p5::name, gt::ReturnKind::kind)
 NEW520(0x08BF7AB0u, func_08BF7AB0, Word);
-NEW520(0x08909B30u, func_08909B30, Word);
 NEW520(0x08ABCE64u, func_08ABCE64, Word);
-NEW520(0x08C31B2Cu, func_08C31B2C, Word);
-NEW520(0x08C31D3Cu, func_08C31D3C, Word);
 NEW520(0x088646E4u, func_088646E4, Word);
 NEW520(0x088659D0u, func_088659D0, Word);
 NEW520(0x08961374u, func_08961374, Word);
 NEW520(0x08B14EC0u, func_08B14EC0, Word);
-NEW520(0x08C3181Cu, func_08C3181C, Word);
-NEW520(0x08C319A4u, func_08C319A4, Word);
 NEW520(0x08C55560u, func_08C55560, Word);

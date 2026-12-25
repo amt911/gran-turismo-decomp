@@ -101,6 +101,31 @@ void func_08AF4478(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AF430Cu, {self}, {x, y, z});
 }
 
+// Walks node `index` of the tree (0x80-byte nodes at tree +0x9C): builds its 0x40-byte result in `work`, copies it to
+// out[index] and recurses into the children at +8 (before) and +6 (after). `keys` has 24 bytes per node.
+void func_08AF5A4C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 tree = argument(ctx, 0);
+    const u32 index = argument(ctx, 1);
+    const u32 work = argument(ctx, 2);
+    const u32 out = argument(ctx, 3);
+    const u32 keys = argument(ctx, 4);
+    GuestFrame frame(ctx, 0xB0u);
+    const u32 node = word(rt, tree + 0x9Cu) + index * 128u;
+    const s32 first_child = s16_at(rt, node + 8u);
+    const u32 key = index * 24u + keys;
+    if (first_child >= 0) {
+        call(rt, ctx, 0x08B4E734u, {frame.at(0x40u), work});
+        call(rt, ctx, 0x08AF5A4Cu, {tree, static_cast<u32>(first_child), frame.at(0x40u), out, keys});
+    }
+    call(rt, ctx, 0x08AF5830u, {work, key, node + 0x40u, key + 0xCu, u8_at(rt, node + 0xCu)});
+    call(rt, ctx, guest::memmove, {out + index * 64u, work, 0x40u});
+    const s32 second_child = s16_at(rt, node + 6u);
+    if (second_child >= 0) {
+        call(rt, ctx, 0x08B4E734u, {frame.at(0u), work});
+        call(rt, ctx, 0x08AF5A4Cu, {tree, static_cast<u32>(second_child), frame.at(0u), out, keys});
+    }
+}
+
 // Walks node `index` of the object's tree (0x80-byte nodes at +0x9C) with the matrix `matrix`: applies the node, recurses into the
 // children at +8 and +6, and when +0xA names an output slot copies the matrix to that 0x48-byte entry of the array at +0x50.
 void func_08AF5BF0(Runtime &rt, AllegrexContext &ctx) {
@@ -186,5 +211,6 @@ void func_08AF5D60(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08AEE744u, gt::game::st_08AEE744::func_08AEE744, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF23FCu, gt::game::st_08AEE744::func_08AF23FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF4478u, gt::game::st_08AEE744::func_08AF4478, gt::ReturnKind::Word);
+GT_DECOMP(0x08AF5A4Cu, gt::game::st_08AEE744::func_08AF5A4C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF5BF0u, gt::game::st_08AEE744::func_08AF5BF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF5D60u, gt::game::st_08AEE744::func_08AF5D60, gt::ReturnKind::Word);

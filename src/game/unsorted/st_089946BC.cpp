@@ -44,6 +44,20 @@ void func_089946BC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A0EB5Cu, {self + 0x11Cu, 0x08CF6ED8u});
 }
 
+// Destructor of the object in a0: its two vtables, the holders at +0x11C and +0x118, then the base destructor.
+void func_08994DC4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self, 0x08CC8EC0u);
+        put(rt, self + 0x38u, 0x08CC9118u);
+        give(ctx, 0x08CC9118u);
+        call(rt, ctx, guest::holder_destroy, {self + 0x11Cu});
+        call(rt, ctx, guest::holder_destroy, {self + 0x118u});
+    }
+    tail_call(ctx, 0x08A0298Cu, {self});
+}
+
 // Constructor of the object in a0: base 0x089946BC, its two vtables, and the words at +0x120..+0x128 cleared.
 void func_0899501C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -201,6 +215,7 @@ void func_0899C900(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089946BCu, gt::game::st_089946BC::func_089946BC, gt::ReturnKind::Word);
+GT_DECOMP(0x08994DC4u, gt::game::st_089946BC::func_08994DC4, gt::ReturnKind::Word);
 GT_DECOMP(0x0899501Cu, gt::game::st_089946BC::func_0899501C, gt::ReturnKind::Word);
 GT_DECOMP(0x08995794u, gt::game::st_089946BC::func_08995794, gt::ReturnKind::Word);
 GT_DECOMP(0x089963ECu, gt::game::st_089946BC::func_089963EC, gt::ReturnKind::Word);

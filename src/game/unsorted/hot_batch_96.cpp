@@ -1141,70 +1141,6 @@ void func_08954898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 2u;  // the addiu v0, zero, 2 of the loop test
 }
 
-// func_089AA708(self, f12 = dt): func_089A8920(self) runs; nothing more happens (v0 = the last value the asm loaded) when self[0xC0] is zero, the bytes self[0xFC] or self[0xFD] are zero, self[0x6D] is set or self[0xFA] is zero. Otherwise under the lock D_08CF4A2C (0x08CF4A2C, func_08B344E0, released by the tail call func_08B3457C): d1 = |self[0xE4] - self[0x7C]|, d2 = |self[0xE8] - self[0x88]|, step = dt * 60.0f * 0x3E666667.
-// d1 < 1.0f snaps self[0x7C] = self[0xE4] (self[0x74] = self[0x78] = 0), otherwise self[0x7C] = func_089A94EC(self[0xE4], self[0x7C], 8.0f, step) (and the same two zeros); d2 likewise with self[0x88] / self[0xE8] (self[0x80] = self[0x84] = 0). With both below 1.0f: e = |self[0xEC] - self[0x94]| < 1.0f snaps self[0x94] = self[0xEC] (self[0x90] = self[0x8C] = 0, self[0xFA] = 0), otherwise func_08B29034(self + 0x8C; f12 = self[0xEC], f13 = step) runs; then self[0xFB] = 1.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (ctx.gpr[2] == 0u) return;`; `if (ctx.gpr[2] != 0u) return;`; `if (d1 < one) {`; `if (d2 < one) {`; `if (d1 < one && d2 < one) {`; `if (std::fabs(target_z - float_at(rt, third + 8u)) < one) {`
-void func_089AA708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t self = ctx.gpr[4];
-    const float dt = ctx.fpr[12];
-    (void)call_set(rt, ctx, 0x089A8920u, {self});
-    ctx.gpr[2] = word(rt, self + 0xC0u);
-    if (ctx.gpr[2] == 0u) return;
-    ctx.gpr[2] = byte_u(rt, self + 0xFCu);
-    if (ctx.gpr[2] == 0u) return;
-    ctx.gpr[2] = byte_u(rt, self + 0xFDu);
-    if (ctx.gpr[2] == 0u) return;
-    ctx.gpr[2] = byte_u(rt, self + 0x6Du);
-    if (ctx.gpr[2] != 0u) return;
-    ctx.gpr[2] = byte_u(rt, self + 0xFAu);
-    if (ctx.gpr[2] == 0u) return;
-    const std::uint32_t lock = 0x08CF4A2Cu;
-    (void)call_set(rt, ctx, 0x08B344E0u, {lock});
-    const std::uint32_t first = self + 0x74u, second = self + 0x80u;
-    const float target_x = float_at(rt, self + 0xE4u);
-    const float one = 1.0f;
-    const float d1 = std::fabs(target_x - float_at(rt, first + 8u));
-    const float step = psp_mul(psp_mul(dt, 60.0f), std::bit_cast<float>(0x3E666667u));
-    const float target_y = float_at(rt, self + 0xE8u);
-    const float d2 = std::fabs(target_y - float_at(rt, second + 8u));
-    if (d1 < one) {
-        put_float(rt, first + 8u, target_x);
-        put(rt, self + 0x74u, 0u);
-        put(rt, first + 4u, 0u);
-    } else {
-        const float moved = call_setf(rt, ctx, 0x089A94ECu, {}, {target_x, float_at(rt, first + 8u), 8.0f, step}).f0;
-        put_float(rt, first + 8u, moved);
-        put(rt, self + 0x74u, 0u);
-        put(rt, first + 4u, 0u);
-    }
-    if (d2 < one) {
-        put(rt, second, 0u);
-        put_float(rt, second + 8u, float_at(rt, self + 0xE8u));
-        put(rt, second + 4u, 0u);
-    } else {
-        const float moved = call_setf(rt, ctx, 0x089A94ECu, {}, {float_at(rt, self + 0xE8u), float_at(rt, second + 8u), 8.0f, step}).f0;
-        put_float(rt, second + 8u, moved);
-        put(rt, second, 0u);
-        put(rt, second + 4u, 0u);
-    }
-    if (d1 < one && d2 < one) {
-        const std::uint32_t third = self + 0x8Cu;
-        const float target_z = float_at(rt, self + 0xECu);
-        if (std::fabs(target_z - float_at(rt, third + 8u)) < one) {
-            put_float(rt, third + 8u, target_z);
-            put(rt, third + 4u, 0u);
-            put(rt, self + 0x8Cu, 0u);
-            put8(rt, self + 0xFAu, 0u);
-        } else {
-            (void)call_setf(rt, ctx, 0x08B29034u, {third}, {target_z, step});
-        }
-        ctx.gpr[2] = 1u;
-        put8(rt, self + 0xFBu, 1u);
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 // func_089AAD34(self, obj): nothing happens when obj is null or func_089BD4DC(obj) differs from func_089AAC8C(self). changed = false; when the bit 0x1000000 of obj[0xE0] is set and func_08965CE0(obj) answers non-zero: the six words sp[8..0x18) are zeroed, func_08969B98(obj, sp + 8, sp + 0xC, sp + 0x10, sp + 0x14) fills the floats, sp[0x10] += sp[8], sp[0x14] += sp[0xC], the lock D_08CF4ACC (0x08CF4ACC) is taken (func_08B344E0)
 // and the four floats self[0xC8..0xD4] take sp[8], sp[0xC], sp[0x10], sp[0x14] when any of them differs from its old value by more than 0.1f (changed = true); self[0xD8], self[0xDC], self[0xE0] take obj[0xD4], obj[0xD8], obj[0xDC] when different (changed = true); the lock is released (func_08B3457C). Then, when the bytes self[0xF8] and self[0xF9] are both zero or changed is false nothing more happens.
 // Otherwise the other lock (0x08CF4A2C) is taken, p = (self[0xC8] + 1.0f, self[0xCC] + 1.0f) + ((self[0xD0] - 1.0f) - that, (self[0xD4] - 1.0f) - that) * (self[0xD8], self[0xDC]) goes to func_089A8A78(self, sp, sp + 4); self[0xE4] = sp[0] when self[0xF8] is set, self[0xE8] = sp[4] when self[0xF9] is set, self[0xEC] = self[0xE0], self[0xFA] = 1 and the lock is released.
@@ -1823,7 +1759,6 @@ HOT96(0x0894CA04u, func_0894CA04, Void);
 HOT96(0x08954898u, func_08954898, Word);
 // HOT96(0x0895B8C4u, func_0895B8C4, Word);  // HOT96: 3000 dense race cases (12,092 calls) and 83 fast-gate cases, none changed memory
 // HOT96(0x0895C140u, func_0895C140, Word);  // HOT96: 3000 dense race cases (12,088 calls) and 83 fast-gate cases, none changed memory
-HOT96(0x089AA708u, func_089AA708, Word);
 HOT96(0x089AAD34u, func_089AAD34, Void);
 HOT96(0x089F6748u, func_089F6748, Word);
 HOT96(0x08A07E28u, func_08A07E28, Word);

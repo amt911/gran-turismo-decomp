@@ -64,6 +64,15 @@ void func_08B2DE6C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, 0x08D68D6Cu, static_cast<u32>(result >> 32));
 }
 
+// Returns the 64-bit result of 0x08B2DF58 plus 0x7E90.
+void func_08B2E030(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call_wide(rt, ctx, 0x08B2DF58u);
+    const u64 result = static_cast<u64>(given_high(ctx)) << 32 | given(ctx);
+    const u64 sum = result + 0x7E90u;
+    give_pair(ctx, static_cast<u32>(sum), static_cast<u32>(sum >> 32));
+}
+
 // Clamps a0 + 0x3F (signed): 0x10 below 0x10, 0x6F at or above 0x71, else the value itself.
 void func_08B2E2C0(Runtime &rt, AllegrexContext &ctx) {
     (void)rt;
@@ -93,6 +102,7 @@ GT_DECOMP(0x08B2C484u, gt::game::st_08B2C2E0::func_08B2C484, gt::ReturnKind::Wor
 GT_DECOMP(0x08B2C4A4u, gt::game::st_08B2C2E0::func_08B2C4A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2DE00u, gt::game::st_08B2C2E0::func_08B2DE00, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2DE6Cu, gt::game::st_08B2C2E0::func_08B2DE6C, gt::ReturnKind::Word);
+GT_DECOMP(0x08B2E030u, gt::game::st_08B2C2E0::func_08B2E030, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08B2E2C0u, gt::game::st_08B2C2E0::func_08B2E2C0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2E964u, gt::game::st_08B2C2E0::func_08B2E964, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2EA7Cu, gt::game::st_08B2C2E0::func_08B2EA7C, gt::ReturnKind::Word);

@@ -90,6 +90,23 @@ void func_08BABCF4(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, target, static_cast<u32>(value) + amount);
 }
 
+// Calls 0x08961EF0 with the arguments rotated, the callback 0x0889B6B0 and, on the stack, a copy of the shared pointer at
+// t3; the copy is released afterwards.
+void func_08BAC9EC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 pair = argument(ctx, 7);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 block = word(rt, pair + 4u);
+    put(rt, frame.at(0x10u), word(rt, pair));
+    put(rt, frame.at(0x14u), block);
+    retain_block(rt, ctx, block);
+    put(rt, frame.at(0u), frame.at(0x10u));
+    give(ctx, frame.at(0x10u));
+    call(rt, ctx, 0x08961EF0u,
+         {argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), argument(ctx, 4), 0x0889B6B0u, argument(ctx, 0), argument(ctx, 5),
+          argument(ctx, 6)});
+    release_block(rt, ctx, word(rt, frame.at(0x14u)));
+}
+
 // Destructor: destroys the four 0xC-byte members ending at +0x144 and the four 0x1C-byte members ending at +0x114, last
 // first, and leaves the base vtables.
 void func_08BAE598(Runtime &rt, AllegrexContext &ctx) {
@@ -265,6 +282,7 @@ GT_DECOMP(0x08BAA70Cu, gt::game::st_08BA9338::func_08BAA70C, gt::ReturnKind::Wor
 GT_DECOMP(0x08BAABC8u, gt::game::st_08BA9338::func_08BAABC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BABCBCu, gt::game::st_08BA9338::func_08BABCBC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BABCF4u, gt::game::st_08BA9338::func_08BABCF4, gt::ReturnKind::Word);
+GT_DECOMP(0x08BAC9ECu, gt::game::st_08BA9338::func_08BAC9EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BAE598u, gt::game::st_08BA9338::func_08BAE598, gt::ReturnKind::Void);
 GT_DECOMP(0x08BAF270u, gt::game::st_08BA9338::func_08BAF270, gt::ReturnKind::Void);
 GT_DECOMP(0x08BAF588u, gt::game::st_08BA9338::func_08BAF588, gt::ReturnKind::Word);

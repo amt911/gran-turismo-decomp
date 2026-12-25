@@ -190,27 +190,6 @@ void func_08C1B07C(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx
 // 0x088EC328 (a0 = index, a1 = value, a2 = object): call the +0x74 virtual, store a1 and the result in the a0*4-selected
 // slot at +0x598/+0x5A8, then tail-call 0x08B0A338 with the +0xB and +0x38 fields of the stored result.
 
-// 0x08C74D38 (a0 = destination, a1 = offset, a2 = length, a3 = source, t0 = count): run 0x08C74B68, then copy `count`
-// bytes from a3 to word(a0)+a1 (one byte directly when count is 1); v0 = a0.
-void func_08C74D38(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    const u32 length = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    const u32 count = ctx.gpr[8];
-    call(rt, ctx, 0x08C74B68u, {self, offset, length, count});
-    if (count == 0u) { ctx.gpr[2] = self; return; }
-    const u32 destination = word(rt, self) + offset;
-    if (count == 1u) {
-        rt.memory().store8(destination, rt.memory().load8(source));
-        ctx.gpr[2] = self;
-        return;
-    }
-    call(rt, ctx, 0x08B79A88u, {destination, source, count});
-    ctx.gpr[2] = self;
-}
-
 // 0x0891AB20 (a0 = object, a1 = value): advance the a0+0x1F8 object's timer by 0.2 and set its float, store a1 at its
 // +8, then run 0x0892632C(a0+0x10) and 0x08B4A774(a0+0x1E4, a0+0x10, {0,0,0,1.0f}).
 void func_0891AB20(Runtime &rt, AllegrexContext &ctx) {
@@ -267,4 +246,3 @@ NEW535(0x08BFFC10u, func_08BFFC10, Word);
 NEW535(0x08C0B060u, func_08C0B060, Word);
 NEW535(0x08C0B204u, func_08C0B204, Word);
 NEW535(0x08C1B07Cu, func_08C1B07C, Word);
-NEW535(0x08C74D38u, func_08C74D38, Word);

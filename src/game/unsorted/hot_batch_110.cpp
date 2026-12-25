@@ -558,31 +558,6 @@ void func_08B327AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// func_0887871C(self): like func_08877354 with a second func_08AB856C value v: when the count at frame +0xC is positive,
-// e = func_088756F0(self, 0x08CA0088, v) and r = func_0886A9A0(e, 2) lead to func_08881A5C(r, f12 = the float) when both
-// are set. The string is released last.
-void func_0887871C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t text = frame.at(4u);
-    call_set(rt, ctx, 0x08AB85F0u, {text});
-    const std::uint32_t value = call_set(rt, ctx, 0x08AB856Cu, {text});
-    const std::uint32_t low = call_set(rt, ctx, 0x08B77BF4u, {value});
-    call_set(rt, ctx, 0x08B71EC8u, {low, ctx.gpr[3]});
-    const float number = ctx.fpr[0];
-    const std::uint32_t again = call_set(rt, ctx, 0x08AB856Cu, {text});
-    ctx.gpr[6] = again;
-    if (signed_of(word(rt, frame.at(0xCu))) > 0) {
-        const std::uint32_t entry = call_set(rt, ctx, 0x088756F0u, {self, 0x08CA0088u, again});
-        if (entry != 0u) {
-            const std::uint32_t part = call_set(rt, ctx, 0x0886A9A0u, {entry, 2u});
-            ctx.fpr[12] = number;
-            if (part != 0u) call_setf(rt, ctx, 0x08881A5Cu, {part}, {number});
-        }
-    }
-    release_string(rt, ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
-}
-
 // func_088A61A4(self): once per owner o = self->+0 (unless the byte o->+0x4CC is set): a zeroed 0x1CB0-byte block from
 // func_08B62344 becomes o->+0x4C8 and is set up: func_0892E51C(o + 0x38 + 0x180 x o->+8 (signed byte), block),
 // func_08944100(block + 0x690, block, o + 0xC, -1), func_08951304(block, block + 0x1C30, block + 0x1B30, o + 0xC), and
@@ -877,7 +852,6 @@ HOT110(0x089547A0u, func_089547A0, Word);
 // HOT110(0x08B0E6B0u, func_08B0E6B0, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08B327ACu, func_08B327AC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x088A61A4u, func_088A61A4, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT110(0x0887871Cu, func_0887871C, Word);
 HOT110(0x08C4624Cu, func_08C4624C, Word);
 // HOT110(0x088692E8u, func_088692E8, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x0885F46Cu, func_0885F46C, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

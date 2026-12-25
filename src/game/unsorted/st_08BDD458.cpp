@@ -102,6 +102,19 @@ void func_08BDD558(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {object});
 }
 
+// Walks the 16-byte records of [first, end): passes words +4 and +8 to 0x08BDD7D8, then frees the block at +4 if there is one.
+void func_08BDDC68(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = argument(ctx, 0);
+    const u32 end = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    for (u32 record = first; record != end; record += 0x10u) {
+        call(rt, ctx, 0x08BDD7D8u, {word(rt, record + 4u), word(rt, record + 8u), frame.at(0u)});
+        const u32 block = word(rt, record + 4u);
+        give(ctx, block);
+        if (block != 0u) call(rt, ctx, guest::free, {block});
+    }
+}
+
 // Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
 void func_08BE0010(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -183,6 +196,7 @@ void func_08BE0724(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08BDD458u, gt::game::st_08BDD458::func_08BDD458, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDD558u, gt::game::st_08BDD458::func_08BDD558, gt::ReturnKind::Word);
+GT_DECOMP(0x08BDDC68u, gt::game::st_08BDD458::func_08BDDC68, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE0010u, gt::game::st_08BDD458::func_08BE0010, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE0128u, gt::game::st_08BDD458::func_08BE0128, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE03BCu, gt::game::st_08BDD458::func_08BE03BC, gt::ReturnKind::Word);

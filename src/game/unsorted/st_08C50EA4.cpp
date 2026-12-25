@@ -22,6 +22,21 @@ void func_08C50EA4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CD9428u);
 }
 
+// Frees a circular list (head in a0): every node's member at +0x14 is released (0x08B61FC0) when present and the node is
+// freed (guest::free), walking the ring until the next node is the head again. v0 ends as the last call's result.
+void func_08C52288(Runtime &rt, AllegrexContext &ctx) {
+    const u32 head = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    u32 node = word(rt, head);
+    while (node != head) {
+        const u32 inner = word(rt, node + 0x14u);
+        const u32 next = word(rt, node);
+        if (inner != 0u) call(rt, ctx, 0x08B61FC0u, {inner});
+        call(rt, ctx, guest::free, {node});
+        node = next;
+    }
+}
+
 // Object constructor: base constructor 0x08B65660(object), vtable 0x08CDB088 at +0 and zeroed fields (words at +0x70,
 // +0x78, +0x7C, +0x80, +0x84; bytes at +0x74 and +0x75). v0 = the vtable.
 void func_08C546DC(Runtime &rt, AllegrexContext &ctx) {
@@ -156,6 +171,7 @@ void func_08C57034(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C50EA4u, gt::game::st_08C50EA4::func_08C50EA4, gt::ReturnKind::Word);
+GT_DECOMP(0x08C52288u, gt::game::st_08C50EA4::func_08C52288, gt::ReturnKind::Word);
 GT_DECOMP(0x08C546DCu, gt::game::st_08C50EA4::func_08C546DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C54728u, gt::game::st_08C50EA4::func_08C54728, gt::ReturnKind::Word);
 GT_DECOMP(0x08C55554u, gt::game::st_08C50EA4::func_08C55554, gt::ReturnKind::Word);

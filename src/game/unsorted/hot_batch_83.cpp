@@ -187,39 +187,6 @@ void func_08B8D96C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out, result);
 }
 
-// func_08BEE778(list, key): over the circular list whose head is `list` (links at node + 0): node[8] is the owner (0 calls func_08A5BB7C(D_08CA2F7C), the assertion); when func_08A76F20(owner, key) answers
-// non-zero the node is destroyed: func_08B5C094(node), func_08A5B9EC(node + 8) and func_08A5BC54(node, 0xC, 4) (a free of 12 bytes, alignment 4). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null owner (the func_08A5BB7C(D_08CA2F7C) assertion call).
-void func_08BEE778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t head = ctx.gpr[4], key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t current = word(rt, head);
-    ctx.gpr[4] = current;
-    if (current == head) return;
-    for (;;) {
-        const std::uint32_t node = current;
-        const std::uint32_t owner = word(rt, node + 8u);
-        const std::uint32_t next = word(rt, node);
-        ctx.gpr[4] = 0x08CA2F7Cu;
-        if (owner == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA2F7Cu});
-        ctx.gpr[4] = owner;
-        ctx.gpr[5] = key;
-        if (call_keep(rt, ctx, 0x08A76F20u, {owner, key}) != 0u) {
-            ctx.gpr[4] = node;
-            (void)call_keep(rt, ctx, 0x08B5C094u, {node});
-            ctx.gpr[4] = node + 8u;
-            (void)call_keep(rt, ctx, 0x08A5B9ECu, {node + 8u});
-            ctx.gpr[4] = node;
-            ctx.gpr[5] = 0xCu;
-            ctx.gpr[6] = 4u;
-            (void)call_keep(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-        }
-        current = next;
-        ctx.gpr[4] = next;
-        if (head == next) break;
-    }
-}
-
 // func_08C49140(first, last, comparator): a sort of the 16-bit values [first, last) with the comparator pair (comparator[0], comparator[1]) copied to the stack: func_08C49038(first, last, &copy) alone when the
 // range holds at most 16 values; otherwise the first 16 are sorted by func_08C49038(first, first + 0x20, &copy) and every following value is inserted with func_08C48FC4(&value, value, &copy) (the copy
 // rebuilt on the stack as {comparator[0], the second word reloaded from the first copy}).
@@ -261,22 +228,6 @@ void func_08C49140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         (void)call_keep(rt, ctx, 0x08C48FC4u, {at, value, frame.at(0u)});
         ctx.gpr[5] = cursor;
     } while (last != cursor);
-}
-
-// func_08C31920(a0, this, source): func_08C31444(source) answers a pair (v0, v1) and func_08C318F8(this, a1, v0, v1) is the tail call.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08C31920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[5], source = ctx.gpr[6];
-    GuestResult pair;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = source;
-        pair = call_keep(rt, ctx, 0x08C31444u, {source}, {});
-        ctx.gpr[6] = pair.v0;
-        ctx.gpr[4] = self;
-        ctx.gpr[7] = pair.v1;
-    }
-    tail_call(ctx, 0x08C318F8u, {self, ctx.gpr[5], pair.v0, pair.v1});
 }
 
 // func_08BF913C(tree, node): destroys a chain of 0x18-byte nodes: for each node, the subtree in node[0xC] first (recursively, func_08BF913C(tree, node[0xC])), then the node itself is freed by
@@ -429,9 +380,7 @@ HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
 HOT83(0x08B8D96Cu, func_08B8D96C, Word);
-HOT83(0x08BEE778u, func_08BEE778, Word);
 HOT83(0x08C49140u, func_08C49140, Word);
-HOT83(0x08C31920u, func_08C31920, Word);
 HOT83(0x08B93B20u, func_08B93B20, Word);
 HOT83(0x08BEEE28u, func_08BEEE28, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);

@@ -71,6 +71,17 @@ private:
 // answer + 4 (byte-reversed) decides: zero takes the word at s0-answer + 8, byte-reversed again and added to word(this); else
 // that word verbatim. The stack word is read back byte-reversed into v0.
 
+// 0x088E66C0 (a0 = this): the object word(this) has its member at +0xEC locked (0x08B344E0), its virtual at vtable +0x50 runs
+// with -1 and a found entry gets the byte +7 set to 1, the member is released (0x08B3457C) and 0x088E511C(this) answers; v0 is
+// that answer with its low bit flipped (`xori 1`), masked to a byte.
+
+// 0x088EABC8 (a0 = this, a1 = a byte): the member at +0x538 answers its virtual at +0xA0 (byte(this, a1, byte) as arguments);
+// when that is zero it answers its virtual at +0x38 with (word(this + 0xA8), byte). Either nonzero clears the word at +0x560
+// and makes v0 = 2, otherwise v0 = 0.
+
+// 0x088EC13C (a0 = this): the virtual at vtable +0xA4 runs; the member at +0x538 then answers its virtual at +0x44 and, when
+// that is nonzero, the word at +0x56C is cleared and v0 = 5, otherwise the virtual at vtable +0x10 runs and v0 = 0.
+
 // 0x088E0B78 (a0 = this, a1 = a value): when the words at +0x5D0 and +0x5D4 are not both set, the member at +0x5E8 is
 // locked and released (0x08B344E0, 0x08B3457C) and the value re-read; then the word at +0x5D4 takes the value through
 // 0x088F9E38 as a tail call.
@@ -91,17 +102,6 @@ void func_088E0B78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     ctx.gpr[2] = target;  // v0 as well as a0
     tail_call(ctx, 0x088F9E38u, {target, value});
 }
-
-// 0x088E66C0 (a0 = this): the object word(this) has its member at +0xEC locked (0x08B344E0), its virtual at vtable +0x50 runs
-// with -1 and a found entry gets the byte +7 set to 1, the member is released (0x08B3457C) and 0x088E511C(this) answers; v0 is
-// that answer with its low bit flipped (`xori 1`), masked to a byte.
-
-// 0x088EABC8 (a0 = this, a1 = a byte): the member at +0x538 answers its virtual at +0xA0 (byte(this, a1, byte) as arguments);
-// when that is zero it answers its virtual at +0x38 with (word(this + 0xA8), byte). Either nonzero clears the word at +0x560
-// and makes v0 = 2, otherwise v0 = 0.
-
-// 0x088EC13C (a0 = this): the virtual at vtable +0xA4 runs; the member at +0x538 then answers its virtual at +0x44 and, when
-// that is nonzero, the word at +0x56C is cleared and v0 = 5, otherwise the virtual at vtable +0x10 runs and v0 = 0.
 
 // 0x089176EC (a0 = a three-float destination, a1 = a holder): the holder's object at +4 fills three floats on the stack
 // through its virtual at vtable +0x58 (with (object, sp, a2)); they are copied into the destination (which is zeroed when

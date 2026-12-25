@@ -32,28 +32,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same where the code after the call reads `v1` or `f0`: those are the callee's (a callee that never writes v0 hands the
-// caller's own v0 on, which `call_guest` starts it with).
-GuestResult call_keeping(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {},
-                         std::initializer_list<float> floats = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate (the disasm prints the unrelocated half).
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-s32 sign_extend8(u32 value) { return static_cast<s8>(value & 0xFFu); }
-s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
-// Allegrex `wsbw`: the four bytes of a word reversed (records in this engine are stored big-endian).
-u32 wsbw(u32 value) { return __builtin_bswap32(value); }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
 
 // Saves the caller's callee-saved registers selected by `mask` (bit n = s_n) and restores them on scope exit.
 class SavedRegisters {
@@ -89,23 +67,6 @@ private:
 };
 
 // --- 92-byte functions ----------------------------------------------------------------------------------------------
-
-// 0x08B340D0: a counter at 0x08D69274: while it is positive, the block (0x08CB54FC, 0x02415822, &local, 4, 0, 0) is finished by
-// 0x08C7A820 and the counter's value is released by 0x08C7A9C0, then the counter is cleared.
-void func_08B340D0(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kCounter = 0x08D69274u;
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = high_half(kCounter);  // s0: the relocated lui half, used only for the counter
-    const s32 count = static_cast<s32>(word(rt, kCounter));
-    ctx.gpr[2] = static_cast<u32>(count);
-    if (count > 0) {
-        put(rt, frame.at(0u), static_cast<u32>(count));
-        call(rt, ctx, 0x08C7A820u, {0x08CB54FCu, 0x02415822u, frame.at(0u), 4u, 0u, 0u});
-        call(rt, ctx, 0x08C7A9C0u, {word(rt, kCounter)});
-        put(rt, kCounter, 0u);
-    }
-}
 
 // 0x08B3EA88 (a0 = object, a1 = a value): index = trunc(100 * a1 / word(a0 + 0x644)) clamped to [.., count - 1], 1 when not
 // positive; v0 / v1 = the pair at a0 + 0x320 + index * 8 (the arithmetic is the FPU's: divide, multiply, truncate toward zero).
@@ -146,47 +107,6 @@ void adjusted_tail(Runtime &rt, AllegrexContext &ctx, u32 tail_target) {
 }
 void func_08C572C8(Runtime &rt, AllegrexContext &ctx) { adjusted_tail(rt, ctx, 0x08C57080u); }
 
-// A table lookup by key: 0x08B5C2B0(key) answers an index; `self` holds the entries at +4 and the count at +8. The entry is
-// answered when the index is in range and set, otherwise 0x08B5A9FC throws (the original has no code after it).
-void facet(Runtime &rt, AllegrexContext &ctx, u32 key) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 index = call(rt, ctx, 0x08B5C2B0u, {key});
-    ctx.gpr[4] = index;
-    const u32 table = word(rt, self);
-    const u32 entries = word(rt, table + 4u);
-    ctx.gpr[3] = entries;
-    if (index < word(rt, table + 8u)) {
-        const u32 entry = word(rt, entries + index * 4u);
-        ctx.gpr[2] = entry;
-        if (entry != 0u) return;
-    }
-    call(rt, ctx, 0x08B5A9FCu, {index});
-}
-
-// A call through a {word, byte} pair: the pair at a1 is copied into a local (word at +0, byte at +4) and the target gets
-// (a0, &local, a2, a3 sign-extended to a byte). Afterwards the callee's v1 low byte lands at local + 4 and is read back as the
-// word starting there (the rest of those four bytes is the frame's stale content, as in the original), s0 keeps v0, and
-// v0 = s0 / v1 = that word.
-void call_through_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    const u32 pair = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = static_cast<u32>(sign_extend8(ctx.gpr[7]));
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[7] = fourth;
-    const u32 local = frame.at(8u);
-    rt.memory().store8(frame.at(0xCu), rt.memory().load8(pair + 4u));
-    put(rt, local, word(rt, pair));
-    const GuestResult result = call_keeping(rt, ctx, target, {self, local, third, fourth});
-    ctx.gpr[16] = result.v0;                            // s0
-    put(rt, frame.at(0x14u), result.v1);                // the callee's v1
-    rt.memory().store8(frame.at(4u), rt.memory().load8(frame.at(0x14u)));
-    ctx.gpr[2] = ctx.gpr[16];
-    ctx.gpr[3] = word(rt, frame.at(4u));
-}
-
 // --- 96-byte functions ----------------------------------------------------------------------------------------------
 
 // 0x0880BAD8 (a0 = object, a1 = a slot, a2 = a slot, f12 = a scale): 0x08B344E0 locks the object, 0x08869BB4(self + 0x30, the
@@ -209,25 +129,6 @@ void slot_conversion(Runtime &rt, AllegrexContext &ctx, u32 convert, u32 finish)
 }
 void func_08829DF8(Runtime &rt, AllegrexContext &ctx) { slot_conversion(rt, ctx, 0x0885EE70u, 0x08891574u); }
 
-// Three functions (a0 = destination slot, a1 = a count, a2 = a key): for a positive count the key goes through 0x0883B848 or
-// 0x0883B950 (which answers a pair in v0/v1), the pair through the row lookup, and the result is wrapped into a local that the
-// destination receives (0x08A5BAD8) unless it is the local itself; the local is then released.
-void keyed_lookup(Runtime &rt, AllegrexContext &ctx, u32 pair_of, u32 lookup) {
-    const u32 destination = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = destination;
-    if (count > 0) {
-        const GuestResult pair = call_keeping(rt, ctx, pair_of, {key, count});
-        const u32 value = call(rt, ctx, lookup, {pair.v0, pair.v1});
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-        if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
-
 // 0x088824F8 (a0 = object with a handler at +0xC, a1 = a block of four floats or 0): bit 0x10 of the handler's word 0x16E0 is set
 // and the four floats go to the handler's 0xDA8 / 0xE60 / 0xF18 / 0xFD0; a null block clears the bit instead.
 
@@ -236,28 +137,6 @@ void keyed_lookup(Runtime &rt, AllegrexContext &ctx, u32 pair_of, u32 lookup) {
 
 // 0x08893DD0 (a0 = holder, a1 = an output record): the count at word(*a0) + 4 is stored at a1 and that many 32-byte rows of
 // word(*a0) + 8 are copied after it (0x08B79A88); v0 = a1 + 4 + count * 32.
-
-// 0x088BBCF8 (a0 unused, a1 = an object, a2 = an output float or 0): 0x088BBC40(a1) decides; when it answers, an output is asked
-// for through 0x088BBC70(a1, 1) and the object's float field copied to it, and f0 = the float at word(a1 + 0x24) + 0x1C. Nothing
-// found leaves f0 = 0.
-void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field) {
-    const u32 object = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = out;
-    const u32 found = call(rt, ctx, 0x088BBC40u, {object});
-    ctx.fpr[0] = 0.0f;
-    if (found == 0u) return;
-    if (out != 0u) {
-        const u32 entry = call(rt, ctx, 0x088BBC70u, {object, selector});
-        put_float(rt, out, float_at(rt, entry + 0x14u));
-    }
-    const u32 holder = word(rt, object + 0x24u);
-    ctx.gpr[2] = holder;
-    ctx.fpr[0] = float_at(rt, holder + field);
-}
 
 // 0x088D2BC8 (a0 = holder, f12 = a scale): 0x088DB5C4(word(a0)) decides; when it answers, 0x088DB5C4(word(a0)) is called again
 // and the answer goes on to 0x088FB0C8(a0 = answer, f12 = the scale) as a tail call. f0 = the scale on the way out.
@@ -304,27 +183,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 // 0x08BDDC68 (a0 = first record, a1 = end): each 16-byte record of [a0, a1) is handed to 0x08BDD7D8(word +4, word +8, &local)
 // and the record's word +4, when it is still set, released by 0x08B35254.
 
-// Five functions (a0 = the list's sentinel): every node before the sentinel has its object at +8 released (0x08A5B9EC) and the
-// node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel.
-void destroy_list_nodes(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = ctx.gpr[4];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = sentinel;
-    u32 node = word(rt, sentinel);
-    ctx.gpr[17] = node;
-    u32 next = word(rt, node);
-    for (;;) {
-        ctx.gpr[16] = next;
-        call(rt, ctx, 0x08A5B9ECu, {node + 8u});
-        call(rt, ctx, 0x08A5BC54u, {node, 0x0000000Cu, 4u});
-        node = next;
-        ctx.gpr[17] = node;
-        if (node == sentinel) break;
-        next = word(rt, node);
-    }
-}
-
 // 0x08C0E814 (a0 = first element, a1 = end, a2 = an element to skip): every 12-byte element of [a0, a1) except a2 goes to
 // 0x08C0E654(element, a2); v0 = the end of the walk.
 
@@ -336,26 +194,6 @@ void destroy_list_nodes(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08C4B568 (a0 = first record, a1 = end, a2 = destination or 0): copies records of 0x18 bytes from [a0, a1) to a2 (a null
 // destination skips the copy of its first record) and answers the end of the destination.
-
-// Four functions (a0 = a 3-word container): the container is emptied into a local {unused, word +0, word +4, word +8} and the
-// target gets (word +0, word +4, &local); the word at +0 the call leaves in the local is released by 0x08B35254 when it is set.
-void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = word(rt, self);
-    const u32 second = word(rt, self + 4u);
-    const u32 third = word(rt, self + 8u);
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    put(rt, frame.at(4u), first);
-    put(rt, frame.at(8u), second);
-    put(rt, frame.at(0xCu), third);
-    call(rt, ctx, target, {first, second, frame.at(0u)});
-    const u32 leftover = word(rt, frame.at(4u));
-    ctx.gpr[2] = leftover;  // `lw v0, 0x4(sp)` before the release branch
-    if (leftover != 0u) call(rt, ctx, 0x08B35254u, {leftover});
-}
 
 // 0x08C769D8 (a0 = an output word, a1 = a slot, a2 = an offset, a3 = a count, t0 = an argument): when the object at word(a1)
 // holds at least `offset` bytes, `count` bytes from it are handed to 0x08C76750(base + offset, offset + base + count, t0) and
@@ -462,27 +300,6 @@ void func_0898E41C(Runtime &rt, AllegrexContext &ctx) { assign_from_local(rt, ct
 // 0x08A23F00 (a0 = this): vtable word 0x08CD06F8, the base setup 0x08A23A2C(self), the helper held at +0x18 (with the word at
 // +0x14) released through its first virtual and both words cleared, then 0x08A780B0(self) as a tail call.
 
-// 0x08A4D37C: the singleton at 0x08CF68E8, when it is set: 0x08A4DD4C(it), the word is cleared and the instance (read again)
-// goes to 0x08A4D308 and then to 0x08B64654 as a tail call (the release chain).
-void func_08A4D37C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kSingleton = 0x08CF68E8u;
-    u32 instance;
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = high_half(kSingleton);
-        instance = word(rt, kSingleton);
-        ctx.gpr[2] = instance;
-        if (instance == 0u) return;
-        call(rt, ctx, 0x08A4DD4Cu, {instance});
-        instance = word(rt, kSingleton);
-        ctx.gpr[16] = instance;
-        put(rt, kSingleton, 0u);
-        call(rt, ctx, 0x08A4D308u, {instance});
-    }
-    tail_call(ctx, 0x08B64654u, {instance});
-}
-
 // 0x08A6538C (a0 = this, a2 passed on): the class word 7 is stored at +4 and the table word 0x08CD29A8 at +0, then the members at
 // +8 (0x08A6972C) and +0xC (0x08A75D04 with a2) are set up and 0x08A5D438(self + 0x18) is the tail call.
 
@@ -501,10 +318,8 @@ void func_08A4D37C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p9::name, gt::ReturnKind::kind)
-NEW13(0x08B340D0u, func_08B340D0, Word);
 NEW13(0x08C572C8u, func_08C572C8, Word);
 NEW13(0x08829DF8u, func_08829DF8, Word);
 NEW13(0x08805C0Cu, func_08805C0C, Word);
 NEW13(0x08885EB0u, func_08885EB0, Word);
 NEW13(0x0898E41Cu, func_0898E41C, Word);
-NEW13(0x08A4D37Cu, func_08A4D37C, Word);

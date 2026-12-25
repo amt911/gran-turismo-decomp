@@ -56,6 +56,26 @@ void func_08B60FA4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
+// (a0, a1, a2 = count, a3, t0): when count is non-zero, 0x08B61484(0x08B61664(a0), a1, count) is the answer if it differs
+// from count; otherwise 0x08B61484(0x08B61664(a0), a3, t0) is added to the total.
+void func_08B617E4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 target = argument(ctx, 0), first_pointer = argument(ctx, 1), count = argument(ctx, 2);
+    const u32 second_pointer = argument(ctx, 3), second_count = argument(ctx, 4);
+    GuestFrame frame(ctx, 0x20u);
+    u32 total = 0u;
+    if (count != 0u) {
+        const u32 stream = call(rt, ctx, 0x08B61664u, {target});
+        total = call(rt, ctx, 0x08B61484u, {stream, first_pointer, count});
+        if (total != count) {
+            give(ctx, total);
+            return;
+        }
+    }
+    const u32 stream = call(rt, ctx, 0x08B61664u, {target});
+    total += call(rt, ctx, 0x08B61484u, {stream, second_pointer, second_count});
+    give(ctx, total);
+}
+
 } // namespace st_08B5C7D0
 } // namespace gt::game
 
@@ -63,3 +83,4 @@ GT_DECOMP(0x08B608A0u, gt::game::st_08B5C7D0::func_08B608A0, gt::ReturnKind::Wor
 GT_DECOMP(0x08B60AF8u, gt::game::st_08B5C7D0::func_08B60AF8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B60C2Cu, gt::game::st_08B5C7D0::func_08B60C2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B60FA4u, gt::game::st_08B5C7D0::func_08B60FA4, gt::ReturnKind::Word);
+GT_DECOMP(0x08B617E4u, gt::game::st_08B5C7D0::func_08B617E4, gt::ReturnKind::Word);

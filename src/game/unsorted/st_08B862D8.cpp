@@ -135,6 +135,22 @@ void func_08B89054(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
+// Copies 32-byte elements from [a0, a1) to a2 (each through 0x0896418C, plus the word at +0x10) when a2 is non-null.
+// Returns the advanced destination.
+void func_08B89238(Runtime &rt, AllegrexContext &ctx) {
+    const u32 begin = argument(ctx, 0);
+    const u32 end = argument(ctx, 1);
+    u32 destination = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    for (u32 source = begin; source != end; source += 0x20u, destination += 0x20u) {
+        if (destination != 0u) {
+            call(rt, ctx, 0x0896418Cu, {destination, source});
+            put(rt, destination + 0x10u, word(rt, source + 0x10u));
+        }
+    }
+    give(ctx, destination);
+}
+
 // Finds the first position in [first, last) where the needle [needle, needle_end) matches under predicate(position, needle)
 // (t0, non-zero on match). A one-character needle is a plain scan; a longer one scans for the first character, then checks
 // the rest and retries after that match. Returns the position found, or last.
@@ -225,4 +241,5 @@ GT_DECOMP(0x08B8782Cu, gt::game::st_08B862D8::func_08B8782C, gt::ReturnKind::Wor
 GT_DECOMP(0x08B88374u, gt::game::st_08B862D8::func_08B88374, gt::ReturnKind::Word);
 GT_DECOMP(0x08B88D14u, gt::game::st_08B862D8::func_08B88D14, gt::ReturnKind::Word);
 GT_DECOMP(0x08B89054u, gt::game::st_08B862D8::func_08B89054, gt::ReturnKind::Word);
+GT_DECOMP(0x08B89238u, gt::game::st_08B862D8::func_08B89238, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8D5D8u, gt::game::st_08B862D8::func_08B8D5D8, gt::ReturnKind::Word);

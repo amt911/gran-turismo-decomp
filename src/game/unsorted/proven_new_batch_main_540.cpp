@@ -26,16 +26,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// The same, keeping v1 and f0 (a caller that reads the callee's f0 and passes it on reads it after the jal).
-GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
 // A `lw v0, slot(vtable); jalr v0` call: keeps v1 and f0 as well (a caller reads the callee's f0).
 GuestResult call_indirect_result(Runtime &rt, AllegrexContext &ctx, u32 target,
                                  std::initializer_list<u32> arguments = {}) {
@@ -47,18 +37,7 @@ GuestResult call_indirect_result(Runtime &rt, AllegrexContext &ctx, u32 target,
     return result;
 }
 
-// `sra` (arithmetic) as the asm spells it; >> on an unsigned local would be a logical shift.
-u32 sra(u32 value, unsigned bits) { return static_cast<u32>(static_cast<s32>(value) >> bits); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
-// The reference counts the original bumps with an `ll`/`sc` pair: a load, an add and a store, retried only when the
-// store is lost to another thread (the single-threaded harness never contends). Answers the value before the add, which
-// the original compares with 1 to find the last release.
-u32 refcount_add(Runtime &rt, u32 address, s32 delta) {
-    const u32 previous = word(rt, address);
-    put(rt, address, previous + static_cast<u32>(delta));
-    return previous;
-}
 
 // --- the two copy-and-append loops ---
 
@@ -89,33 +68,6 @@ u32 refcount_add(Runtime &rt, u32 address, s32 delta) {
 
 // --- one builder picked by a count, then a finish and two destroys ---
 
-// The shared body of 0x089D0D4C / 0x089D0E28 / 0x089E9544 / 0x089E9620 / 0x089E96FC / 0x089E97D8 / 0x08A084D4
-// (a0 = output, a2 = a count, a3 = pointer to a source): a temporary at sp+4 comes from `make`, its value (the initial
-// one when the count is not positive, else the source's virtual +0x3C) goes through the site's own builder and
-// `finish`, which fills sp; the result is assigned to a0 when a0 is not sp and both temporaries are destroyed.
-// v0 = the last destroy's.
-void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert_source, u32 assert_temp, u32 build,
-                         u32 finish, u32 initial_value) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, make, {frame.at(4u)});
-    u32 value = initial_value;
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, source);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_source});
-        value = call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object}).v0;
-    }
-    const u32 temporary = word(rt, frame.at(4u));
-    if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_temp});
-    const u32 built = call(rt, ctx, build, {temporary, value});
-    call(rt, ctx, finish, {frame.at(0u), built});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 
 // 0x08A06BF8 (a0 = object, a1 = pointer to a source): a 0x34-byte record at sp+4 (vtable 0x08CCE190, a static head,
 // -1, four 1.0 floats and a pointer to sp+0x20) goes to the source's virtual +8; the head is released and 0x08A05490
@@ -144,38 +96,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // [a2, word(a0+4)) in 16-byte elements through 0x08B957D8 (which takes the first word) plus the three words after it,
 // appends through 0x08BBE6F0 and shrinks the container's size by the copied byte count with the low four bits cleared.
 // v0 = a1, v1 = the new size.
-
-// 0x08BCF9E4 (a0 = first, a1 = second, a2 = third, a3 = fourth, t0 = fifth, t1 = pointer to a pair of words): the pair
-// is copied to sp (the word at +4, when not null, has its count at +4 bumped first) and 0x08961928 is called with
-// a0-a3, t0, t1 = fifth and t2 = sp; the word at sp+4 then gives up a reference at +4 and, when that was the last, its
-// virtual +8 and the count at +8 (its virtual +0xC when that was the last as well). v0 = the call's / the virtual's,
-// or 1 when a count was not the last reference.
-void func_08BCF9E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    const u32 pair = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 second_word = word(rt, pair + 4u);
-    put(rt, frame.at(4u), second_word);
-    put(rt, frame.at(0u), word(rt, pair));
-    if (second_word != 0u) refcount_add(rt, second_word + 4u, 1);
-    call(rt, ctx, 0x08961928u, {second, third, 0x088FEFC0u, first, fourth, fifth, frame.at(0u)});
-    const u32 owned = word(rt, frame.at(4u));
-    if (owned == 0u) return;
-    if (refcount_add(rt, owned + 4u, -1) != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[2] = call_indirect_result(rt, ctx, word(rt, word(rt, owned) + 8u), {owned}).v0;
-    if (refcount_add(rt, owned + 8u, -1) != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[2] = call_indirect_result(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned}).v0;
-}
 
 // 0x08BF48E4 (a0 = object, a2 = pointer to a source word, t0 = an argument of the two 0x08AA2A30 / 0x08AA2898 calls):
 // the object's size/table pairs at +0x14/+0x18 and +0x1C/+0x20 select two indexed calls (an odd size selects a word from
@@ -240,5 +160,4 @@ void func_08A14418(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540::name, gt::ReturnKind::kind)
-NEW540(0x08BCF9E4, func_08BCF9E4, Word);
 NEW540(0x08A14418, func_08A14418, Word);

@@ -187,39 +187,6 @@ void func_08A4D308(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // when that gives non-zero, 0x08ACBC78(object, sp) with the word at sp + 0x30 cleared first. v0 = 0 on every path that does not reach
 // 0x08ACBC78, its result otherwise.
 void func_08ACC070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x60u); G[17] = G[4]; G[4] = 0x08D69170u; call_here(rt, ctx, 0x08B319A4u); G[4] = 0x08D69170u; G[5] = 1u; bool go = G[2] != 0u; if (!go) { call_here(rt, ctx, 0x08B327ACu); go = G[2] != 0u; if (!go) G[2] = 0u; } if (go) { G[4] = G[17]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08ACB910u); G[4] = G[17]; G[5] = frame.at(0u); if (G[2] == 0u) G[2] = 0u; else { put(rt, frame.at(0x30u), 0u); call_here(rt, ctx, 0x08ACBC78u); } } } G[16] = s0; G[17] = s1; }
-// 0x08AE87F8 (a0 = a record of 12-byte entries starting at +0x1A, a1 = a float array, f12 = a scale): for the four entries (index 3
-// down to 0) whose halfword at +6 is set, adds scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the float at a1 and stores its
-// fractional part back; a1 advances one float per entry.
-void func_08AE87F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // Four 12-byte records at a0 + 0x1A (+6: enabled when nonzero, +8: numerator, +0xA: divisor) and four floats at a1. For each enabled record
-    // the float gets scale (f12) * numerator * 0x08CB6140 * 0x08CB6144 / divisor added, and then only its fraction (x - trunc(x)) is kept.
-    // v0 = the divisor of the last record when it is enabled, 0 otherwise; v1 = -1.
-    const float scale = ctx.fpr[12];
-    const float k1 = float_at(rt, 0x08CB6140u);
-    const float k2 = float_at(rt, 0x08CB6144u);
-    u32 record = G[4] + 0x1Au;
-    u32 slot = G[5];
-    G[3] = 0xFFFFFFFFu;
-    for (u32 i = 0u; i < 4u; ++i) {
-        const u32 enable = signed_half(rt, record + 6u);
-        G[2] = 0u;
-        if (enable != 0u) {
-            const float numerator = static_cast<float>(static_cast<s32>(signed_half(rt, record + 8u)));
-            const u32 divisor = signed_half(rt, record + 0xAu);
-            const float scaled = psp_mul(psp_mul(psp_mul(scale, numerator), k1), k2);
-            const float term = scaled / static_cast<float>(static_cast<s32>(divisor));
-            float x = float_at(rt, slot) + term;
-            x = x - static_cast<float>(trunc_w_s(x));
-            put_float(rt, slot, x);
-            G[2] = divisor;
-        }
-        record += 0xCu;
-        slot += 4u;
-    }
-    G[4] = record;
-    G[5] = slot;
-}
-
 // 0x08AEDC78 (a0 = ?, v0 = a flag word): 0x08AEDA20(a0, 0) gives an object (none: 0). Its byte +0x38 must be set and its byte +0x3A clear (else 0);
 // then the signed bytes +0x39, +0x3B, +0x3C and +0x3D build the answer: bit 0 always, bit 1 when +0x39 is set, bit 2 when +0x3B is set, bit 4 when
 // +0x3C is set and +0x39 clear, bit 5 when +0x3D is set.
@@ -310,7 +277,6 @@ HOT196(0x08939178u, func_08939178, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet
 // HOT196(0x08ACC070u, func_08ACC070, Word);  // no comparable synthetic case yet
-HOT196(0x08AE87F8u, func_08AE87F8, Word);
 HOT196(0x08AEDC78u, func_08AEDC78, Word);
 // HOT196(0x08AF1124u, func_08AF1124, Word);  // no comparable synthetic case yet
 HOT196(0x08AFA974u, func_08AFA974, Word);

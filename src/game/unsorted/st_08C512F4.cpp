@@ -228,6 +228,30 @@ void func_08C5942C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, output);
 }
 
+// Writes a number's text to argument 5: the integer digits [argument 6, argument 4) grouped by 0x08C5942C (grouping = argument 1,
+// count = argument 2, separator = argument 3), then the rest from argument 4. argument 7 points at the length, updated to the
+// length written; argument 4 = 0 means there is no rest.
+void func_08C5B9A4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 grouping = argument(ctx, 1);
+    const u32 grouping_count = argument(ctx, 2);
+    const s32 separator = static_cast<s8>(argument(ctx, 3));
+    const u32 rest = argument(ctx, 4);
+    const u32 output = argument(ctx, 5);
+    const u32 digits = argument(ctx, 6);
+    const u32 length = argument(ctx, 7);
+    GuestFrame frame(ctx, 0x20u);
+    u32 integer_length = rest - digits;
+    if (rest == 0u) integer_length = word(rt, length);
+    const u32 grouped_end = call(rt, ctx, 0x08C5942Cu,
+                                 {output, static_cast<u32>(separator), grouping, grouping_count, digits, integer_length + digits});
+    u32 written = grouped_end - output;
+    if (rest != 0u) {
+        call(rt, ctx, guest::memcpy, {grouped_end, rest, word(rt, length) - integer_length});
+        written += word(rt, length) - integer_length;
+    }
+    put(rt, length, written);
+}
+
 // Destructor: releases the pointer at +0x10 unless it is what 0x08B5C274 returns, calls virtual +4 of the object at +8,
 // destroys the member at +0xC and ends in the base teardown 0x08B64654.
 void func_08C5A1C4(Runtime &rt, AllegrexContext &ctx) {
@@ -262,4 +286,5 @@ GT_DECOMP(0x08C57470u, gt::game::st_08C512F4::func_08C57470, gt::ReturnKind::Wor
 GT_DECOMP(0x08C5889Cu, gt::game::st_08C512F4::func_08C5889C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C588D4u, gt::game::st_08C512F4::func_08C588D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5942Cu, gt::game::st_08C512F4::func_08C5942C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C5B9A4u, gt::game::st_08C512F4::func_08C5B9A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5A1C4u, gt::game::st_08C512F4::func_08C5A1C4, gt::ReturnKind::Word);

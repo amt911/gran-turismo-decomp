@@ -63,6 +63,43 @@ void func_08C57324(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, stream);
 }
 
+// Skips the white space (class bit 3 of the locale table) at the front of a stream; reaching the end sets state bit 1.
+// Returns the stream.
+void func_08C58700(Runtime &rt, AllegrexContext &ctx) {
+    const u32 stream = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, 0x08B5C450u, {frame.at(0u), stream + word(rt, word(rt, stream) - 0xCu) + 0x6Cu});
+    const u32 classes = call(rt, ctx, 0x08B64C80u, {frame.at(0u)});
+    call(rt, ctx, 0x08B5D34Cu, {frame.at(0u)});
+    const u32 reader = word(rt, stream + word(rt, word(rt, stream) - 0xCu) + 0x78u);
+    u32 character = peek_byte_673(rt, ctx, reader);
+    if (character != 0xFFFFFFFFu) {
+        if ((s8_at(rt, word(rt, classes + 0x18u) + (character & 0xFFu)) & 8) == 0) {
+            give(ctx, stream);
+            return;
+        }
+        for (;;) {
+            const u32 position = word(rt, reader + 8u);
+            if (position < word(rt, reader + 0xCu)) {
+                character = u8_at(rt, position);
+                put(rt, reader + 8u, position + 1u);
+            } else {
+                character = call_virtual(rt, ctx, reader, 0x28u, {reader});
+            }
+            if (character == 0xFFFFFFFFu) break;
+            character = peek_byte_673(rt, ctx, reader);
+            if (character == 0xFFFFFFFFu) break;
+            if ((s8_at(rt, word(rt, classes + 0x18u) + (character & 0xFFu)) & 8) == 0) {
+                give(ctx, stream);
+                return;
+            }
+        }
+    }
+    const u32 base = stream + word(rt, word(rt, stream) - 0xCu);
+    call(rt, ctx, 0x08C54CFCu, {base, word(rt, base + 0x14u) | 2u});
+    give(ctx, stream);
+}
+
 // Calls virtual +8 of the object with copies of the two 8-byte values a1 and a2 point at, and the low byte of a3.
 void func_08C5921C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -176,6 +213,7 @@ void func_08C5B850(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08C57324u, gt::game::st_08C57324::func_08C57324, gt::ReturnKind::Word);
+GT_DECOMP(0x08C58700u, gt::game::st_08C57324::func_08C58700, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5921Cu, gt::game::st_08C57324::func_08C5921C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C596A4u, gt::game::st_08C57324::func_08C596A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C59BE8u, gt::game::st_08C57324::func_08C59BE8, gt::ReturnKind::DoubleWord);

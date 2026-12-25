@@ -51,8 +51,49 @@ void func_088E0C50(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3457Cu, {part});
 }
 
+// object = a0: when word +0x640 is set runs 0x088DBF0C, 0x088DBE80 and 0x088DBC40 on it; then one of the byte flags at
+// +0x20 / +0x22 / +0x23 (or word +0x30 == 2 with byte +0x1F) picks a handler, else loops over 0x088D636C(object+4) into
+// 0x088DD144(object, index, value, 0, 0); every path runs 0x088E06E8(object) and tail-calls 0x088DF63C(object).
+void func_088E1310(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    if (word(rt, object + 0x640u) != 0u) {
+        (void)call(rt, ctx, 0x088DBF0Cu, {object});
+        (void)call(rt, ctx, 0x088DBE80u, {object});
+        (void)call(rt, ctx, 0x088DBC40u, {object});
+    }
+    const auto finish = [&]() {
+        (void)call(rt, ctx, 0x088E06E8u, {object});
+        tail_call(ctx, 0x088DF63Cu, {object});
+    };
+    if (u8_at(rt, object + 0x20u) != 0u) {
+        (void)call(rt, ctx, 0x088DD7D8u, {object});
+        put8(rt, object + 0x20u, 0u);
+        finish();
+        return;
+    }
+    if (u8_at(rt, object + 0x22u) != 0u) {
+        (void)call(rt, ctx, 0x088E0CB8u, {object});
+        finish();
+        return;
+    }
+    if (u8_at(rt, object + 0x23u) != 0u || (word(rt, object + 0x30u) == 2u && u8_at(rt, object + 0x1Fu) != 0u)) {
+        (void)call(rt, ctx, 0x088DDB6Cu, {object});
+        finish();
+        return;
+    }
+    for (u32 index = 0u;; ++index) {
+        const s32 count = static_cast<s32>(call(rt, ctx, 0x088D9F80u, {object}));
+        if (!(static_cast<s32>(index) < count)) break;
+        const u32 value = call(rt, ctx, 0x088D636Cu, {object + 4u, index});
+        (void)call(rt, ctx, 0x088DD144u, {object, index, value, 0u, 0u});
+    }
+    finish();
+}
+
 } // namespace st_088DFF0C
 } // namespace gt::game
 
 GT_DECOMP(0x088E0984u, gt::game::st_088DFF0C::func_088E0984, gt::ReturnKind::Word);
 GT_DECOMP(0x088E0C50u, gt::game::st_088DFF0C::func_088E0C50, gt::ReturnKind::Word);
+GT_DECOMP(0x088E1310u, gt::game::st_088DFF0C::func_088E1310, gt::ReturnKind::Word);

@@ -305,6 +305,20 @@ void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
 void func_08C4B800(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 0x08C498D4u); }
 void func_08C4B860(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 0x08C499B0u); }
 
+// --- 100-byte functions ---------------------------------------------------------------------------------------------
+
+// 0x08805B1C (a0 = object, a1 = an argument): 0x08B2E434(self, a1), then 0x08B36264(word(self), a1), then 0x08805C70(),
+// 0x08B19FA4() and 0x08B19F10(its answer, &local, 0) with two cleared words in front of it.
+
+// 0x08805C0C: the teardown sequence 0x08B1F12C, 0x08AD0878, 0x08B0EC2C, 0x08AD0830, 0x08B340D0, 0x08B336F0, 0x08B2DD88,
+// 0x08B33294, 0x08AD0828, 0x08AD08D0, then 0x08AD096C as a tail call - all of them without arguments.
+
+// 0x0881B950 (a0, a1 = two objects, a2, a3 = two output words): 0x0881B820(first, second, 1) is stored at a2 and
+// 0x0881B820(second, first, 1) at a3.
+
+// 0x0884D550 (a0 passed on, a1 = a slot): 0x0884D3D8(a0, a1) answers an object; the slot's object - assert 0x08C9D158 when
+// null - answers its virtual +0xDC with (object, 0), and the pair (the first answer, that one) goes to 0x088972BC as a tail call.
+
 // 0x08C769D8 (a0 = an output word, a1 = a slot, a2 = an offset, a3 = a count, t0 = an argument): when the object at word(a1)
 // holds at least `offset` bytes, `count` bytes from it are handed to 0x08C76750(base + offset, offset + base + count, t0) and
 // its answer is stored at a0; a range past the object's end throws 0x08B5AEDC(0x08CB594C).
@@ -330,20 +344,6 @@ void func_08C769D8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out, call(rt, ctx, 0x08C76750u, {base + offset, offset + base + count, extra}));
     ctx.gpr[16] = saved_s0;
 }
-
-// --- 100-byte functions ---------------------------------------------------------------------------------------------
-
-// 0x08805B1C (a0 = object, a1 = an argument): 0x08B2E434(self, a1), then 0x08B36264(word(self), a1), then 0x08805C70(),
-// 0x08B19FA4() and 0x08B19F10(its answer, &local, 0) with two cleared words in front of it.
-
-// 0x08805C0C: the teardown sequence 0x08B1F12C, 0x08AD0878, 0x08B0EC2C, 0x08AD0830, 0x08B340D0, 0x08B336F0, 0x08B2DD88,
-// 0x08B33294, 0x08AD0828, 0x08AD08D0, then 0x08AD096C as a tail call - all of them without arguments.
-
-// 0x0881B950 (a0, a1 = two objects, a2, a3 = two output words): 0x0881B820(first, second, 1) is stored at a2 and
-// 0x0881B820(second, first, 1) at a3.
-
-// 0x0884D550 (a0 passed on, a1 = a slot): 0x0884D3D8(a0, a1) answers an object; the slot's object - assert 0x08C9D158 when
-// null - answers its virtual +0xDC with (object, 0), and the pair (the first answer, that one) goes to 0x088972BC as a tail call.
 
 // 0x0889722C (a0 = holder, a1 and a2 = two values): a1 lands at word(a0) + 0xAB and a2 at +0xA8, each 10 below 10, its low
 // byte below 201 and 200 from 201 on (the `movn` pair); the six bytes between the two are cleared.
