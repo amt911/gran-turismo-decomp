@@ -155,7 +155,6 @@ void func_0891352C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08912F40u, {self});
     call(rt, ctx, 0x08AB93B4u, {self + 0xB0u});
     put8(rt, self + 0x29u, 0u);
-    frame.release();
     tail_call(ctx, 0x08B3457Cu, {self});
 }
 
