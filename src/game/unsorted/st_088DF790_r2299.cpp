@@ -154,24 +154,6 @@ void func_088E0B78(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088F9E38u, {target, value});
 }
 
-// Evaluates a quadratic Bezier at t: a0 is the 3-float output, a1 / a2 the control-point triples, a3 the index used
-// for the two control points the parameter is compared against and f12 the parameter. f0..f2 and f12 are left as the asm leaves them.
-void func_088FB274(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 index = argument(ctx, 3) << 2;
-    give(ctx, index + first);
-    const float at_first = float_at(rt, index + first);
-    const float at_second = float_at(rt, index + second);
-    const float t = fdiv_r2299(fsub_r2299(float_argument(ctx, 0), at_first), at_second);
-    for (u32 offset = 0u; offset < 12u; offset += 4u) {
-        const float slope = float_at(rt, second + offset);
-        const float base = float_at(rt, first + offset);
-        put_float(rt, out + offset, fadd_r2299(base, fmul_r2299(t, slope)));
-    }
-}
-
 // Three parameters of entry a1 of the byte tables at a0 + 0x1C8..0x1E4: *a3 = 5 * byte +0x1C8 thousandths (10 when 0),
 // times the percentage byte +0x1E4 when neither 0 nor 100; *t0 = *a3 * byte +0x1CC * 0.05, less half the signed byte
 // +0x1E2 in units of 0.0254 when not 0 (bounded so the sum keeps 0.0254, result at least 0.0127); *a2, returned, =
@@ -212,5 +194,4 @@ void func_089514A4(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x088DF790u, gt::game::st_088DF790_r2299::func_088DF790, gt::ReturnKind::Word);
 GT_DECOMP(0x088E0B78u, gt::game::st_088DF790_r2299::func_088E0B78, gt::ReturnKind::Word);
-GT_DECOMP(0x088FB274u, gt::game::st_088DF790_r2299::func_088FB274, gt::ReturnKind::Word);
 GT_DECOMP(0x089514A4u, gt::game::st_088DF790_r2299::func_089514A4, gt::ReturnKind::Float);

@@ -83,24 +83,6 @@ void func_088A3EF0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Weighted sum of squares over count (byte at a0 + 0x149D) floats: sum of weight[i] * (x[i]^2 + y[i]^2), x = a1, y = a2,
-// weight = a3. Returns (f13 - sum) * f12 + sum, with the products kept as the asm orders them.
-void func_089424EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = u8_at(rt, argument(ctx, 0) + 0x149Du);
-    const u32 xs = argument(ctx, 1), ys = argument(ctx, 2), weights = argument(ctx, 3);
-    const float scale = float_argument(ctx, 0), target = float_argument(ctx, 1);
-    float sum = 0.0f;
-    if (signed_of(count) > 0) {
-        for (u32 index = 0u; index != count; ++index) {
-            const float x = float_at(rt, xs + index * 4u);
-            const float y = float_at(rt, ys + index * 4u);
-            const float weight = float_at(rt, weights + index * 4u);
-            sum = sum + psp_mul(weight, x * x + y * y);
-        }
-    }
-    give_float(ctx, psp_mul(target - sum, scale) + sum);
-}
-
 // Reads one value from the stream (a1) through its virtual +8 into a frame slot with a temporary reader, then drops the reader.
 void func_08970938(Runtime &rt, AllegrexContext &ctx) {
     const u32 stream = argument(ctx, 1);
@@ -138,6 +120,5 @@ void func_08970B80(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088A3EF0u, gt::game::st_088A3EF0::func_088A3EF0, gt::ReturnKind::Word);
-GT_DECOMP(0x089424ECu, gt::game::st_088A3EF0::func_089424EC, gt::ReturnKind::Float);
 GT_DECOMP(0x08970938u, gt::game::st_088A3EF0::func_08970938, gt::ReturnKind::Word);
 GT_DECOMP(0x08970B80u, gt::game::st_088A3EF0::func_08970B80, gt::ReturnKind::Word);
