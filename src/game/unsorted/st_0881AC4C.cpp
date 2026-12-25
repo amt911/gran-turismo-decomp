@@ -119,16 +119,6 @@ void func_0881EE14(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {made_holder});
 }
 
-// Script accessor (result, -, write, value holder) of the integer at +0x20.
-void func_0881F1DC(Runtime &rt, AllegrexContext &ctx) {
-    integer_field_accessor_704(rt, ctx, 0x20u);
-}
-
-// Script accessor (result, -, write, value holder) of the integer at +0x24.
-void func_0881F2D8(Runtime &rt, AllegrexContext &ctx) {
-    integer_field_accessor_704(rt, ctx, 0x24u);
-}
-
 // Forwards its two arguments to 0x0881F5CC with two zeros after them.
 void func_0881FAEC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0881F5CCu, {argument(ctx, 0), argument(ctx, 1), 0u, 0u});
@@ -176,8 +166,6 @@ GT_DECOMP(0x0881B0CCu, gt::game::st_0881AC4C::func_0881B0CC, gt::ReturnKind::Wor
 GT_DECOMP(0x0881BC1Cu, gt::game::st_0881AC4C::func_0881BC1C, gt::ReturnKind::Word);
 GT_DECOMP(0x0881C890u, gt::game::st_0881AC4C::func_0881C890, gt::ReturnKind::Word);
 GT_DECOMP(0x0881EE14u, gt::game::st_0881AC4C::func_0881EE14, gt::ReturnKind::Void);
-GT_DECOMP(0x0881F1DCu, gt::game::st_0881AC4C::func_0881F1DC, gt::ReturnKind::Word);
-GT_DECOMP(0x0881F2D8u, gt::game::st_0881AC4C::func_0881F2D8, gt::ReturnKind::Word);
 GT_DECOMP(0x0881FAECu, gt::game::st_0881AC4C::func_0881FAEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08820A3Cu, gt::game::st_0881AC4C::func_08820A3C, gt::ReturnKind::Word);
 GT_DECOMP(0x08820A48u, gt::game::st_0881AC4C::func_08820A48, gt::ReturnKind::Word);

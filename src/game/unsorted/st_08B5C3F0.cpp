@@ -231,13 +231,6 @@ void func_08B6197C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, state);
 }
 
-// Fatal report: 0x08B7E89C(2, 0x08CB5B50, 0x1B), then 0x08B6459C. No epilogue: runs on into 0x08B61FC0 with the frame live.
-void func_08B61F9C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B7E89Cu, {2u, 0x08CB5B50u, 0x1Bu});
-    throw_call(frame, ctx, 0x08B6459Cu, 0x08B61FC0u, {});
-}
-
 } // namespace st_08B5C3F0
 } // namespace gt::game
 
@@ -250,4 +243,3 @@ GT_DECOMP(0x08B6065Cu, gt::game::st_08B5C3F0::func_08B6065C, gt::ReturnKind::Wor
 GT_DECOMP(0x08B60864u, gt::game::st_08B5C3F0::func_08B60864, gt::ReturnKind::Word);
 GT_DECOMP(0x08B60DB8u, gt::game::st_08B5C3F0::func_08B60DB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6197Cu, gt::game::st_08B5C3F0::func_08B6197C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B61F9Cu, gt::game::st_08B5C3F0::func_08B61F9C, gt::ReturnKind::Word);

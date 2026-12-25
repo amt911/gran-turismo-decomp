@@ -159,11 +159,6 @@ void func_089D04F4(Runtime &rt, AllegrexContext &ctx) {
     destroy_object_with_vectors_573(rt, ctx);
 }
 
-// Destructor of the object in a0 (same code as 089D04F4).
-void func_089D05FC(Runtime &rt, AllegrexContext &ctx) {
-    destroy_object_with_vectors_573(rt, ctx);
-}
-
 // If the object (a2) exists and 0x089660E8 answers 0 for it, forwards to its virtual +0x1D8 as (object, source, self);
 // otherwise returns 0.
 void func_089D503C(Runtime &rt, AllegrexContext &ctx) {
@@ -240,7 +235,6 @@ GT_DECOMP(0x089CD9C0u, gt::game::st_089CD910::func_089CD9C0, gt::ReturnKind::Flo
 GT_DECOMP(0x089CDC0Cu, gt::game::st_089CD910::func_089CDC0C, gt::ReturnKind::Word);
 GT_DECOMP(0x089CFD28u, gt::game::st_089CD910::func_089CFD28, gt::ReturnKind::Word);
 GT_DECOMP(0x089D04F4u, gt::game::st_089CD910::func_089D04F4, gt::ReturnKind::Word);
-GT_DECOMP(0x089D05FCu, gt::game::st_089CD910::func_089D05FC, gt::ReturnKind::Word);
 GT_DECOMP(0x089D503Cu, gt::game::st_089CD910::func_089D503C, gt::ReturnKind::Word);
 GT_DECOMP(0x089D549Cu, gt::game::st_089CD910::func_089D549C, gt::ReturnKind::Word);
 GT_DECOMP(0x089D57ACu, gt::game::st_089CD910::func_089D57AC, gt::ReturnKind::Void);

@@ -113,76 +113,6 @@ void func_08BC09EC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, block + bytes);
 }
 
-// Looks a name (a1 = pointer to a 12-byte header + characters string) up in the list at impl+0x98 of the registry at a0
-// (impl = word(a0), 0: returns 0). Under 0x08B34888(impl+0x6C) .. 0x08BBCFA0(a0): compares entry names with 0x08B36170.
-// A found entry with flag byte +0x14 != 0 gets a 0x14-byte handler (vtable 0x08CC52D0, object a3, function a2->+0,
-// adjustment a2->+4, made by 0x08B62344) appended to its list at +0x18 (head, tail, count). Found without the flag: calls
-// a2->+0 on object + (adjustment >> 1), directly or through the vtable at that object + function when adjustment bit 0
-// is set. Returns 1 when found, else 0.
-void func_08BC1AFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 registry = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 member = argument(ctx, 2);
-    const u32 object = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 function = word(rt, member);
-    put(rt, frame.at(0x10u), function);
-    const u32 adjustment = word(rt, member + 4u);
-    const u32 implementation = word(rt, registry);
-    if (implementation == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, 0x08B34888u, {implementation + 0x6Cu});
-    const u32 impl = word(rt, registry);
-    const u32 sentinel = impl + 0x98u;
-    u32 entry = word(rt, impl + 0x98u);
-    // The name is only read when the list has entries.
-    const u32 key = entry != sentinel ? word(rt, name) : 0u;
-    while (entry != sentinel) {
-        const u32 entry_name = word(rt, entry + 8u);
-        const u32 entry_length = word(rt, entry_name - 0xCu);
-        put(rt, frame.at(0u), entry_length);
-        const u32 key_length = word(rt, key - 0xCu);
-        put(rt, frame.at(4u), key_length);
-        const u32 common = key_length < entry_length ? key_length : entry_length;
-        const u32 order = call(rt, ctx, 0x08B36170u, {entry_name, key, common});
-        if (order == 0u && entry_length == key_length) break;
-        entry = word(rt, entry);
-    }
-    u32 result = 0u;
-    if (entry != sentinel) {
-        if (u8_at(rt, entry + 0x14u) != 0u) {
-            const u32 handler = call(rt, ctx, 0x08B62344u, {0x14u});
-            put(rt, handler, 0x08CC52D0u);
-            put(rt, handler + 8u, object);
-            put(rt, handler + 0x10u, adjustment);
-            put(rt, handler + 0xCu, word(rt, frame.at(0x10u)));
-            put(rt, handler + 4u, 0u);
-            const u32 list = entry + 0x18u;
-            const u32 tail = word(rt, list + 4u);
-            put(rt, list + 4u, handler);
-            if (tail != 0u) put(rt, tail + 4u, handler);
-            else put(rt, list, handler);
-            put(rt, handler + 4u, 0u);
-            put(rt, list + 8u, word(rt, list + 8u) + 1u);
-            result = 1u;
-        } else {
-            const u32 target_object = object + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
-            u32 target;
-            if ((adjustment & 1u) == 0u) {
-                target = word(rt, frame.at(0x10u));
-            } else {
-                target = word(rt, word(rt, target_object) + word(rt, frame.at(0x10u)));
-            }
-            call_pointer(rt, ctx, target, {target_object});
-            result = 1u;
-        }
-    }
-    call(rt, ctx, 0x08BBCFA0u, {registry});
-    give(ctx, result);
-}
-
 // Copies argument 1 2-byte elements from argument 2 to argument 0 (every element copies the same source pair).
 void func_08BDD948(Runtime &rt, AllegrexContext &ctx) {
     copy_pairs_r139(rt, ctx, argument(ctx, 0), argument(ctx, 1), argument(ctx, 2));
@@ -207,7 +137,6 @@ void func_08BDDC38(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BC09ECu, gt::game::st_08BC09EC::func_08BC09EC, gt::ReturnKind::Word);
-GT_DECOMP(0x08BC1AFCu, gt::game::st_08BC09EC::func_08BC1AFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDD948u, gt::game::st_08BC09EC::func_08BDD948, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDD9ACu, gt::game::st_08BC09EC::func_08BDD9AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BDDB70u, gt::game::st_08BC09EC::func_08BDDB70, gt::ReturnKind::Word);

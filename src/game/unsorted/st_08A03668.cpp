@@ -55,41 +55,6 @@ void func_08A03CFC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, value);
 }
 
-// Builds a list entry from `key` (a1), `count` (a2) and the array of up to four object pointers `items` (a3): each item's
-// virtual slot 0x54 gives a float (1.0 otherwise), 0x08A03E58 fills the frame's pointer from the key, the four floats and
-// -1 go into the frame, 0x089641C4 copies them into the object at pointer + 0x20 (skipped if equal) and its +0x10 gets the -1;
-// 0x08A5B9EC ends it and v0 is its result (a null object or pointer reports through 0x08A5BB7C and is still used).
-void func_08A03FFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 items = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x60u);
-    float values[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    for (u32 i = 0u; i < 4u; ++i) {
-        if (count < static_cast<s32>(i + 1u)) continue;
-        const u32 object = word(rt, items + 4u * i);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA8D38u});
-        values[i] = call_full(rt, ctx, word(rt, word(rt, object) + 0x54u), {object}).f0;
-    }
-    call(rt, ctx, 0x08A03E58u, {frame.at(0u), key});
-    u32 entry = word(rt, frame.at(0u));
-    if (entry == 0u) {
-        call(rt, ctx, 0x08A5BB7Cu, {0x08CA8D40u});
-    }
-    give(ctx, 0xFFFFFFFFu);
-    entry += 0x20u;
-    put_float(rt, frame.at(0x10u), values[0]);
-    put_float(rt, frame.at(0x14u), values[1]);
-    put_float(rt, frame.at(0x18u), values[2]);
-    put_float(rt, frame.at(0x1Cu), values[3]);
-    put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-    if (entry != frame.at(0x10u)) {
-        call(rt, ctx, 0x089641C4u, {entry, frame.at(0x10u)});
-        put(rt, entry + 0x10u, word(rt, frame.at(0x20u)));
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // Tail call 0x08A04860 with the global pointer at 0x08CF5D8C; v0 is preset to 0x08CF0000.
 void func_08A04BC4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -141,7 +106,6 @@ GT_DECOMP(0x08A03A6Cu, gt::game::st_08A03668::func_08A03A6C, gt::ReturnKind::Wor
 GT_DECOMP(0x08A03B58u, gt::game::st_08A03668::func_08A03B58, gt::ReturnKind::Word);
 GT_DECOMP(0x08A03BB8u, gt::game::st_08A03668::func_08A03BB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A03CFCu, gt::game::st_08A03668::func_08A03CFC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A03FFCu, gt::game::st_08A03668::func_08A03FFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A04BC4u, gt::game::st_08A03668::func_08A04BC4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A04E78u, gt::game::st_08A03668::func_08A04E78, gt::ReturnKind::Word);
 GT_DECOMP(0x08A05BF4u, gt::game::st_08A03668::func_08A05BF4, gt::ReturnKind::Word);

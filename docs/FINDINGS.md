@@ -4607,3 +4607,50 @@ more than one scene before its new body counts as equal.
   the body is replaced and give the function inputs or a new fuzzing run.
 - **Reading C++ with a regular expression:** the digit separator in `0xC334'0000u` looks like the start of a character literal; a script that did not know it
   deleted half a file.
+
+## Rewriting 7,000 bodies: what the checks missed and what they reported wrongly (2026-12-24)
+
+- **A left-over `v0` is a difference.** The comparison reads `v0` of a function that returns nothing too: the drafter leaves the value that makes sense, the original
+  leaves whatever its last instruction wrote. Of the 696 rewrites that ever differed under fuzzing it was the first difference in 39 (6 %); memory was it in 324. What `v0`
+  holds at the `jr` can be computed from the asm, so the task for the second attempt now says it.
+- **A NaN is not a difference when only its bits differ.** The original (recompiled) and the C both produce a NaN, but x86 keeps the operand that comes first, and the host compiler
+  picks the order. Such a function never compares equal, whatever the C says. A second fuzzing pass that takes any NaN for any other separates them. Control for that pass: of 185
+  functions with a real difference 183 still differed; of 40 that seemed to differ only in a NaN, 4 had a real fault behind it. So the pass is needed: do not wave NaNs through by eye.
+- **Fuzzing for five seconds is not the scenes, and the scenes are not the routes.** 4,455 rewrites had passed five seconds of fuzzing each; the eleven scenes then showed ten that
+  differ and the 22 routes two (both among the ten). Run all three before opening the PR, not in the verdict.
+- **Count what nobody compared.** 325 of the 4,455 had passed "0 mismatched" because no scene and no route ever got to compare them. `compared 0` is not a pass; list them and hold them back.
+- **The dynamic checks still cannot see a dropped argument.** `tools.call_audit` and a float version of it found four in these rewrites (a loop index twice, a comparison function in
+  `t0`, a 0.0 in `f12`), after every comparison had passed. One of the four also passed 0 for 1 on a path no input takes.
+- **Giving a body back needs its surroundings.** The old file had lost its helpers, its `using`, or the `#undef` its place depended on. A script that puts a body back must
+  compile the file before the commit; 21 of 486 files failed the first time here.
+
+- **A scene that installs only the changed functions misses what they do to decompiled callees.** `0x08B41F70` was equal in all eleven
+  scenes with the 4,455 functions of the batch installed, and differed in one scene (`race`) of the verdict of #1621, which installs all 35,987.
+  The original holds two values in `s0` and `s1` across a call and the rewrite does not, so a decompiled callee sees other values there.
+  Before a PR that touches thousands of functions, run the scenes with everything installed.
+
+## A verdict of "build failed" hid a wrong body (2026-12-25)
+
+`func_0891352C` ended with `frame.release(); tail_call(...)`: the frame stayed open, while the original gives it back in the
+delay slot of its jump. The fuzzer and the prover never said so. Their copy of `GuestFrame` has no `release`, so the body did not
+compile and its verdict was UNKNOWN, one line among 97 others with that word. `release` and `leave_by_throw` are only for a body
+that ends in a throw, and such a body is not provable (the original runs on past its last call), so the copies keep them out on
+purpose. `GuestVarFrame` was missing for no reason and is there now.
+
+**Rule:** read the UNKNOWN verdicts that say "build failed" one by one. A body that uses `release` must have, in the asm, a path
+that ends in a `jal` without `addiu $sp, $sp, +N`.
+
+Found: 2026-12-25 · tools/equiv/include/guest_call.hpp, src/game/unsorted/st_0890A78C.cpp
+## A dropped argument passed the fuzzer, the scenes and the sabotage (2026-12-24)
+
+Six functions already on main called another one without an argument the original passes: `0x08918BB8`, `0x08949128`, `0x0894E9B4` and `0x08AC6C48` floats in `f12`..`f14`
+before a tail call, `0x08BA42D0` and `0x08B8F2B4` an integer in `a3`. Every check had passed.
+
+- **Why nothing saw it.** The callee runs on a copy of the caller's registers, so it reads whatever is left there, on both sides alike. The fuzzer compares the arguments
+  of a call as the C declares them: a register the C does not set is not compared. Sabotage flips `s0`, which proves that a function is compared, not that each argument is.
+- **What does see it: reading the asm.** An argument register that the original writes before a call, and that nothing reads before that call, is an argument. If the C passes fewer
+  at every call to that address, one is missing. Over all of `src/` that rule left 36 harmless hits, all read by hand, and those six.
+- **A tail call hides better than a call.** `tail_call(ctx, address)` took no floats at all, so a drafter could not even write the argument. It takes them now
+  (`tail_call(ctx, address, {integers}, {floats})` in `structured.hpp`).
+- **Let the drafter run the test itself.** A session that writes a body, compiles it, fuzzes it for 20 s and reads the difference solved about two thirds of the functions
+  that up to seven blind attempts had left wrong.

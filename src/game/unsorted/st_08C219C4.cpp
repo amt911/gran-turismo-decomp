@@ -8,79 +8,6 @@ namespace st_08C219C4 {
 
 using namespace gt::game::structured;
 
-// Red-black tree insert with a position hint (a1) of value (a2) into tree (a0): compares through the comparator
-// at (tree->0)->0x2C, links after the rightmost or checks the hint on either side, else 0x08C28AC0. Returns the node.
-void func_08C28D70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 tree = argument(ctx, 0), hint = argument(ctx, 1), value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x70u);
-    const u32 result = frame.at(0u), arguments = frame.at(0x1Cu);
-    const auto less = [&](u32 left, u32 right) {
-        const u32 header = word(rt, tree);
-        call(rt, ctx, 0x08A76AA0u, {result});
-        call(rt, ctx, 0x08A76AA0u, {arguments});
-        call(rt, ctx, 0x08A76AA0u, {arguments + 4u});
-        if (arguments != left) call(rt, ctx, 0x08A5BAD8u, {arguments, word(rt, left)});
-        if (arguments + 4u != right) call(rt, ctx, 0x08A5BAD8u, {arguments + 4u, word(rt, right)});
-        const u32 comparator = word(rt, header + 0x2Cu);
-        if (comparator == 0u) call(rt, ctx, guest::null_object_check, {0x08CB15A0u});
-        call_virtual(rt, ctx, comparator, 0xCCu, {comparator, result, 2u, arguments});
-        const u32 answer_object = word(rt, result);
-        if (answer_object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB15A0u});
-        const u32 answer = call_virtual(rt, ctx, answer_object, 0x30u, {answer_object});
-        call(rt, ctx, guest::holder_destroy, {arguments + 4u});
-        call(rt, ctx, guest::holder_destroy, {arguments});
-        call(rt, ctx, guest::holder_destroy, {result});
-        return answer != 0u;
-    };
-    const auto link = [&](u32 at, u32 parent) {
-        give(ctx, call(rt, ctx, 0x08C28918u, {tree, at, parent, value}));
-    };
-    const auto insert_plain = [&] { give(ctx, call(rt, ctx, 0x08C28AC0u, {tree, value})); };
-    if (hint == tree + 4u) {
-        if (word(rt, tree + 0x14u) != 0u && less(word(rt, tree + 0x10u) + 0x10u, value)) {
-            link(0u, word(rt, tree + 0x10u));
-            return;
-        }
-        insert_plain();
-        return;
-    }
-    if (less(value, hint + 0x10u)) {
-        if (word(rt, tree + 0xCu) == hint) {
-            link(hint, hint);
-            return;
-        }
-        const u32 before = call(rt, ctx, 0x08B5F174u, {hint, hint});
-        if (!less(before + 0x10u, value)) {
-            insert_plain();
-            return;
-        }
-        if (word(rt, before + 0xCu) != 0u) {
-            link(hint, hint);
-            return;
-        }
-        link(0u, before);
-        return;
-    }
-    if (!less(hint + 0x10u, value)) {
-        give(ctx, hint);
-        return;
-    }
-    if (word(rt, tree + 0x10u) == hint) {
-        link(0u, hint);
-        return;
-    }
-    const u32 after = call(rt, ctx, 0x08B5F100u, {hint});
-    if (!less(value, after + 0x10u)) {
-        insert_plain();
-        return;
-    }
-    if (word(rt, hint + 0xCu) != 0u) {
-        link(after, after);
-        return;
-    }
-    link(0u, hint);
-}
-
 // Calls two members of the class of a0 through computed-offset descriptors: the offset at a0+0x18 (low bit = virtual
 // slot at a0+0x14) selects the first member on *a2, the offset at a0+0x20 (slot at a0+0x1C) selects the second on the
 // first result, into frame temporaries; copies the temporary at frame+4 into a1 when different, then destroys both.
@@ -182,7 +109,6 @@ void func_08C33AE8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C219C4
 } // namespace gt::game
 
-GT_DECOMP(0x08C28D70u, gt::game::st_08C219C4::func_08C28D70, gt::ReturnKind::Word);
 GT_DECOMP(0x08C29CA4u, gt::game::st_08C219C4::func_08C29CA4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2F2E4u, gt::game::st_08C219C4::func_08C2F2E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C33AE8u, gt::game::st_08C219C4::func_08C33AE8, gt::ReturnKind::Word);

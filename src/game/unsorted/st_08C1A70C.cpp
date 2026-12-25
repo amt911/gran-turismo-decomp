@@ -68,23 +68,6 @@ void func_08C1F5E8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, method, {object});
 }
 
-// Looks up the object for a1 (0x08A6158C) and its argument (0x08A61594); if the object is null it reports it through
-// 0x08A5BB7C(0x08CB0284); tail-calls the object's virtual method at vtable offset 0xC4 with the argument.
-void func_08C20060(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 1);
-    u32 object, argument;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 holder = call(rt, ctx, 0x08A6158Cu, {key});
-        argument = call(rt, ctx, 0x08A61594u, {key});
-        object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-    }
-    const u32 vtable = word(rt, object);
-    give(ctx, vtable);  // the original jumps with the vtable still in v0: a method that returns nothing leaves it there
-    tail_call(ctx, word(rt, vtable + 0xC4u), {object, argument});
-}
-
 // Looks up the holder for a1 (0x08A61594); if the object at *holder is not null, tail-calls its virtual method at vtable
 // offset 0xC0 with (object, holder); otherwise returns the holder in v0.
 void func_08C2016C(Runtime &rt, AllegrexContext &ctx) {
@@ -174,7 +157,6 @@ void func_08C2815C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08C1A70Cu, gt::game::st_08C1A70C::func_08C1A70C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1B60Cu, gt::game::st_08C1A70C::func_08C1B60C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1F5E8u, gt::game::st_08C1A70C::func_08C1F5E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C20060u, gt::game::st_08C1A70C::func_08C20060, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2016Cu, gt::game::st_08C1A70C::func_08C2016C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C201ACu, gt::game::st_08C1A70C::func_08C201AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C24790u, gt::game::st_08C1A70C::func_08C24790, gt::ReturnKind::Word);

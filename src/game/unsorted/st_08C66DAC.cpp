@@ -162,77 +162,6 @@ void func_08C67154(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, target, status);
 }
 
-// put_num: formats the integer at t0 through the pair a0 (object, byte +4) and the format state a2 into the stream buffer of
-// iterator a1, with fill character a3: digits, grouping, prefix, padding, then the sink's virtual +0x30. Returns the iterator.
-void func_08C67404(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value_slot = argument(ctx, 0);
-    const u32 iterator = argument(ctx, 1);
-    const u32 format = argument(ctx, 2);
-    const u32 fill = static_cast<u32>(static_cast<s8>(argument(ctx, 3)));
-    const u32 value = argument(ctx, 4);
-    GuestVarFrame frame(ctx, 0x70u);
-    const u32 sink = word(rt, iterator);
-    const u32 failed_in = u8_at(rt, iterator + 4u);
-    put(rt, frame.at(0x18u), value_slot);
-    put(rt, frame.at(0x20u), value);
-    put(rt, frame.at(0x1Cu), fill);
-    put(rt, frame.at(0x14u), sink);
-    put(rt, frame.at(0x10u), failed_in);
-
-    const u32 index = call(rt, ctx, 0x08B5C2B0u, {0x08D77484u});
-    const u32 record = locale_cache_677(rt, ctx, format + 0x6Cu, index);
-    const u32 flags = word(rt, format + 0xCu);
-    const u32 atoms = record + 0x26u;
-    const u32 digits = frame.alloca_bytes(0x30u, 0u, 0u);
-    const u32 count = call(rt, ctx, 0x08C5B784u, {digits + 0x14u, word(rt, frame.at(0x20u)), atoms, flags, 0u});
-    put(rt, frame.at(0u), count);
-    u32 text = digits + 0x14u - count;
-    if (u8_at(rt, record + 0x10u) != 0u) {
-        const u32 buffer = frame.alloca_bytes(count * 2u, 0x20u, 4u) + 2u;
-        const u32 separator = static_cast<u32>(static_cast<s8>(u8_at(rt, record + 0x25u)));
-        call(rt, ctx, 0x08C59E34u,
-             {word(rt, frame.at(0x18u)), word(rt, record + 8u), word(rt, record + 0xCu), separator, format, buffer, text,
-              frame.base()});
-        text = buffer;
-    }
-
-    const u32 kind = flags & 0x4Au;
-    u32 total = word(rt, frame.at(0u));
-    if (kind == 0x40u) {
-        if ((flags & 0x200u) != 0u && word(rt, frame.at(0x20u)) != 0u) {
-            text -= 1u;
-            put8(rt, text, u8_at(rt, atoms + 4u));
-            put(rt, frame.at(0u), ++total);
-        }
-    } else if (kind == 8u) {
-        if ((flags & 0x200u) != 0u && word(rt, frame.at(0x20u)) != 0u) {
-            const u32 prefix = u8_at(rt, atoms + bit_field(flags, 14u, 1u) + 2u);
-            put8(rt, text - 1u, prefix);
-            text -= 2u;
-            put8(rt, text, u8_at(rt, atoms + 4u));
-            total += 2u;
-            put(rt, frame.at(0u), total);
-        }
-    }
-
-    const u32 width = word(rt, format + 8u);
-    if (signed_of(total) < signed_of(width)) {
-        const u32 buffer = frame.alloca_bytes(width, 0x1Eu, 4u);
-        call(rt, ctx, 0x08C5F858u, {word(rt, frame.at(0x18u)), word(rt, frame.at(0x1Cu)), width, format, buffer, text,
-                                    frame.base()});
-        total = word(rt, frame.at(0u));
-        text = buffer;
-    }
-
-    const u32 failed = word(rt, frame.at(0x10u));
-    put(rt, format + 8u, 0u);
-    const u32 target = word(rt, frame.at(0x14u));
-    u32 status = failed;
-    if (status == 0u) status = call_virtual(rt, ctx, target, 0x30u, {target, text, total}) != total ? 1u : 0u;
-    put8(rt, frame.at(8u), status);
-    give_pair(ctx, target, word(rt, frame.at(8u)));
-}
-
 // Formats the value in t0 with the format word's bits 0x5A/0x405A forced to 0x208 (base 8 and its flags) through
 // 0x08C67404 on the pair {word a1, byte a1+4}, then restores the format word. Returns 0x08C67404's result and the byte.
 void func_08C676F0(Runtime &rt, AllegrexContext &ctx) {
@@ -259,5 +188,4 @@ void func_08C676F0(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C66DACu, gt::game::st_08C66DAC::func_08C66DAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C67154u, gt::game::st_08C66DAC::func_08C67154, gt::ReturnKind::Word);
-GT_DECOMP(0x08C67404u, gt::game::st_08C66DAC::func_08C67404, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C676F0u, gt::game::st_08C66DAC::func_08C676F0, gt::ReturnKind::Word);

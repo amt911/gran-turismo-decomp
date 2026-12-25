@@ -173,47 +173,6 @@ void func_08C15DB8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A5BC54u, {self, 0x000001B0u, 4u});
 }
 
-// Copies the 0x2C-byte records between a2 and word(this + 4) to a1 (two words, eight floats at +8..+0x24, the word
-// at +0x28), calls 0x08C15E7C(end of the copy, word(this + 4), sp), then lowers word(this + 4) by (a2 - a1) with
-// the low 2 bits cleared. Returns a1.
-void func_08C15E8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 third = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const s32 words = signed_of(word(rt, self + 4u) - third) >> 2;
-    const s32 count = static_cast<s32>(static_cast<u32>(words) * 0xBA2E8BA3u);  // mult / mflo
-    u32 call_argument = destination;
-    if (count > 0) {
-        u32 target = destination;
-        u32 origin = third;
-        for (s32 index = 0; index < count; ++index) {
-            put(rt, target, word(rt, origin));
-            put(rt, target + 4u, word(rt, origin + 4u));
-            if (target + 8u != origin + 8u) {
-                put(rt, target + 0xCu, word(rt, origin + 0xCu));
-                put(rt, target + 8u, word(rt, origin + 8u));
-                put(rt, target + 0x14u, word(rt, origin + 0x14u));
-                put(rt, target + 0x10u, word(rt, origin + 0x10u));
-            }
-            if (target + 0x18u != origin + 0x18u) {
-                put(rt, target + 0x1Cu, word(rt, origin + 0x1Cu));
-                put(rt, target + 0x18u, word(rt, origin + 0x18u));
-                put(rt, target + 0x24u, word(rt, origin + 0x24u));
-                put(rt, target + 0x20u, word(rt, origin + 0x20u));
-            }
-            put(rt, target + 0x28u, word(rt, origin + 0x28u));
-            target += 0x2Cu;
-            origin += 0x2Cu;
-        }
-        call_argument = target;
-    }
-    call(rt, ctx, 0x08C15E7Cu, {call_argument, word(rt, self + 4u), frame.at(0u)});
-    const u32 distance = (third - destination) & ~3u;
-    put(rt, self + 4u, word(rt, self + 4u) - distance);
-    give(ctx, destination);
-}
-
 } // namespace st_08C07B50
 } // namespace gt::game
 
@@ -224,4 +183,3 @@ GT_DECOMP(0x08C10B60u, gt::game::st_08C07B50::func_08C10B60, gt::ReturnKind::Wor
 GT_DECOMP(0x08C12584u, gt::game::st_08C07B50::func_08C12584, gt::ReturnKind::Word);
 GT_DECOMP(0x08C13080u, gt::game::st_08C07B50::func_08C13080, gt::ReturnKind::Word);
 GT_DECOMP(0x08C15DB8u, gt::game::st_08C07B50::func_08C15DB8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C15E8Cu, gt::game::st_08C07B50::func_08C15E8C, gt::ReturnKind::Word);

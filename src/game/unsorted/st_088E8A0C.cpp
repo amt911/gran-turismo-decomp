@@ -58,76 +58,6 @@ void func_088EC28C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3457Cu, {region});
 }
 
-// Builds a message through the holder at self+0x538: runs its virtual +0xD4; when `record` (a1) has text (+0) and
-// length (+4), copies the text to a stack block, asks the holder's +0x68 (key at 0x08CDD3AC, table 0x08CA0B44) for an
-// id and its +0x74 result into *first_out (a2); asks +0x68 (key self+0x58C, table 0x08CA0B34) for a second id into
-// *second_out (a3); fills a 0x40-byte record at the frame; asks +0x68 (key self+0x578, table 0x08CA0B5C) with it for a
-// third id whose +0x74 result, stored at +4 when nonzero, is returned after the holder's +0xD8.
-void func_088EC7D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 first_out = argument(ctx, 2);
-    const u32 second_out = argument(ctx, 3);
-    GuestVarFrame frame(ctx, 0x70u);
-    const u32 fp = frame.base();
-    const u32 holder = word(rt, self + 0x538u);
-    call_virtual(rt, ctx, holder, 0xD4u, {holder, record, first_out, second_out});
-    s32 first_id = -1;
-    if (word(rt, record) != 0u && word(rt, record + 4u) != 0u) {
-        const u32 length = word(rt, record + 4u);
-        const u32 buffer = frame.alloca_bytes(word(rt, 0x08CE9C54u), 0x1Eu, 4);
-        const u32 tail = buffer + length;
-        put8(rt, buffer, 0u);
-        put8(rt, buffer + 1u, 0u);
-        put8(rt, buffer + 2u, 0u);
-        put8(rt, buffer + 3u, 0u);
-        put(rt, tail, 3u);
-        put8(rt, tail + 5u, 0u);
-        put8(rt, tail + 4u, 0u);
-        call(rt, ctx, 0x08B79A88u, {buffer, word(rt, record), length});
-        const u32 writer = word(rt, self + 0x538u);
-        first_id = static_cast<s32>(call_virtual(rt, ctx, writer, 0x68u,
-                                                 {writer, static_cast<u32>(s16_at(rt, 0x08CDD3ACu)), 0x08CA0B44u, 0u, buffer, 0u}));
-        const u32 answerer = word(rt, self + 0x538u);
-        put(rt, first_out, call_virtual(rt, ctx, answerer, 0x74u, {answerer, static_cast<u32>(first_id)}));
-    }
-    const u32 id_writer = word(rt, self + 0x538u);
-    const u32 second_id = call_virtual(rt, ctx, id_writer, 0x68u,
-                                       {id_writer, static_cast<u32>(s16_at(rt, self + 0x58Cu)), 0x08CA0B34u, 0u, 0u, 0u});
-    const u32 id_answerer = word(rt, self + 0x538u);
-    put(rt, second_out, call_virtual(rt, ctx, id_answerer, 0x74u, {id_answerer, second_id}));
-    call(rt, ctx, 0x08B36018u, {fp, 0u, 0x40u});
-    put8(rt, fp, 0xFFu);
-    const u32 source = word(rt, self + 0x538u);
-    const u32 flag = call_virtual(rt, ctx, source, 0x90u, {source, source, 0x40u, 0u});
-    put8(rt, fp + 2u, flag);
-    put(rt, fp + 0x18u, 0u);
-    put(rt, fp + 0x1Cu, 0u);
-    put(rt, fp + 8u, second_id);
-    put(rt, fp + 0xCu, static_cast<u32>(first_id));
-    put(rt, fp + 0x10u, word(rt, record + 4u));
-    put(rt, fp + 0x38u, 9u);
-    put8(rt, fp + 0x3Du, 0xFFu);
-    put8(rt, fp + 0x3Fu, 1u);
-    put8(rt, fp + 3u, 0u);
-    put(rt, fp + 0x14u, 0u);
-    put8(rt, fp + 0x35u, 1u);
-    put8(rt, fp + 0x34u, 0u);
-    put(rt, fp + 0x30u, 0u);
-    put8(rt, fp + 0x3Cu, 0xFFu);
-    put8(rt, fp + 0x3Eu, 0u);
-    if (u8_at(rt, record + 9u) != 0u) put(rt, fp + 0x30u, word(rt, record + 0x1Cu));
-    const u32 final_writer = word(rt, self + 0x538u);
-    const u32 third_id = call_virtual(rt, ctx, final_writer, 0x68u,
-                                      {final_writer, static_cast<u32>(s16_at(rt, self + 0x578u)), 0x08CA0B5Cu, 0u, fp, 0u});
-    const u32 final_answerer = word(rt, self + 0x538u);
-    const u32 answer = call_virtual(rt, ctx, final_answerer, 0x74u, {final_answerer, third_id});
-    if (answer != 0u) put(rt, answer + 4u, third_id);
-    const u32 last = word(rt, self + 0x538u);
-    call_virtual(rt, ctx, last, 0xD8u, {last});
-    give(ctx, answer);
-}
-
 // True when the signed half at table (self+0x11C) + index*2 is not -1; false when the table is null.
 void func_088ECB1C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -191,7 +121,6 @@ GT_DECOMP(0x088E8A0Cu, gt::game::st_088E8A0C::func_088E8A0C, gt::ReturnKind::Wor
 GT_DECOMP(0x088E8C88u, gt::game::st_088E8A0C::func_088E8C88, gt::ReturnKind::Word);
 GT_DECOMP(0x088EB35Cu, gt::game::st_088E8A0C::func_088EB35C, gt::ReturnKind::Word);
 GT_DECOMP(0x088EC28Cu, gt::game::st_088E8A0C::func_088EC28C, gt::ReturnKind::Word);
-GT_DECOMP(0x088EC7D8u, gt::game::st_088E8A0C::func_088EC7D8, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECB1Cu, gt::game::st_088E8A0C::func_088ECB1C, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECC74u, gt::game::st_088E8A0C::func_088ECC74, gt::ReturnKind::Word);
 GT_DECOMP(0x088ED12Cu, gt::game::st_088E8A0C::func_088ED12C, gt::ReturnKind::Word);

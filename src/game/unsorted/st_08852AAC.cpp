@@ -64,31 +64,6 @@ static void fetch_attribute_710(Runtime &rt, AllegrexContext &ctx, u32 object, u
 
 } // namespace
 
-// Script accessor of the byte field +0x127 (a0 result holder, a1 script context, a2 > 0 to write, a3 value holder).
-void func_08852AAC(Runtime &rt, AllegrexContext &ctx) {
-    field_accessor_710(rt, ctx, 0x127u, false);
-}
-
-// Script accessor of the byte field +0x128 (a0 result holder, a1 script context, a2 > 0 to write, a3 value holder).
-void func_08852BB0(Runtime &rt, AllegrexContext &ctx) {
-    field_accessor_710(rt, ctx, 0x128u, false);
-}
-
-// Script accessor of the byte field +0x129 (a0 result holder, a1 script context, a2 > 0 to write, a3 value holder).
-void func_08852CB4(Runtime &rt, AllegrexContext &ctx) {
-    field_accessor_710(rt, ctx, 0x129u, false);
-}
-
-// Script accessor of the halfword field +0x108 (a0 result holder, a1 script context, a2 > 0 to write, a3 value holder).
-void func_08852EBC(Runtime &rt, AllegrexContext &ctx) {
-    field_accessor_710(rt, ctx, 0x108u, true);
-}
-
-// Script accessor of the halfword field +0x10A (a0 result holder, a1 script context, a2 > 0 to write, a3 value holder).
-void func_08852FC0(Runtime &rt, AllegrexContext &ctx) {
-    field_accessor_710(rt, ctx, 0x10Au, true);
-}
-
 // Calls 0x08854694 with (1, 0xFFFF).
 void func_088546E4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08854694u, {1u, 0xFFFFu});
@@ -176,35 +151,6 @@ void func_088578B0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {made_slot});
 }
 
-// Reads the attribute named at 0x08C9E55C of the object *a1; if its virtual +0x3C equals what 0x088A57F4 returns, the
-// attribute named at 0x08C9E564 is passed (virtual +0xDC) to 0x088A6DE4 together with 0x08854678(a0).
-void func_088584A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), object_holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 kind_holder = frame.at(0x18u), data_holder = frame.at(0x1Cu);
-
-    const u32 object = word(rt, object_holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E14Cu});
-    fetch_attribute_710(rt, ctx, object, 0x08C9E55Cu, kind_holder, frame.at(8u), frame.at(0xCu), frame.at(0x14u));
-
-    const u32 kind_object = word(rt, kind_holder);
-    if (kind_object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E14Cu});
-    const u32 kind = call_virtual(rt, ctx, kind_object, 0x3Cu, {kind_object});
-    const u32 wanted = call(rt, ctx, 0x088A57F4u);
-    if (kind == wanted) {
-        const u32 source = word(rt, object_holder);
-        if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E14Cu});
-        fetch_attribute_710(rt, ctx, source, 0x08C9E564u, data_holder, frame.at(0u), frame.at(4u), frame.at(0x10u));
-        const u32 context = call(rt, ctx, 0x08854678u, {self});
-        const u32 data_object = word(rt, data_holder);
-        if (data_object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E14Cu});
-        const u32 data = call_virtual(rt, ctx, data_object, 0xDCu, {data_object, 0u});
-        call(rt, ctx, 0x088A6DE4u, {context, data});
-        call(rt, ctx, guest::holder_destroy, {data_holder});
-    }
-    call(rt, ctx, guest::holder_destroy, {kind_holder});
-}
-
 // Calls 0x08858708 with (1, 0xFFFF).
 void func_08858758(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08858708u, {1u, 0xFFFFu});
@@ -219,15 +165,9 @@ void func_08858BD4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08852AAC
 } // namespace gt::game
 
-GT_DECOMP(0x08852AACu, gt::game::st_08852AAC::func_08852AAC, gt::ReturnKind::Word);
-GT_DECOMP(0x08852BB0u, gt::game::st_08852AAC::func_08852BB0, gt::ReturnKind::Word);
-GT_DECOMP(0x08852CB4u, gt::game::st_08852AAC::func_08852CB4, gt::ReturnKind::Word);
-GT_DECOMP(0x08852EBCu, gt::game::st_08852AAC::func_08852EBC, gt::ReturnKind::Word);
-GT_DECOMP(0x08852FC0u, gt::game::st_08852AAC::func_08852FC0, gt::ReturnKind::Word);
 GT_DECOMP(0x088546E4u, gt::game::st_08852AAC::func_088546E4, gt::ReturnKind::Word);
 GT_DECOMP(0x088554CCu, gt::game::st_08852AAC::func_088554CC, gt::ReturnKind::Word);
 GT_DECOMP(0x088567F4u, gt::game::st_08852AAC::func_088567F4, gt::ReturnKind::Word);
 GT_DECOMP(0x088578B0u, gt::game::st_08852AAC::func_088578B0, gt::ReturnKind::Word);
-GT_DECOMP(0x088584A0u, gt::game::st_08852AAC::func_088584A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08858758u, gt::game::st_08852AAC::func_08858758, gt::ReturnKind::Word);
 GT_DECOMP(0x08858BD4u, gt::game::st_08852AAC::func_08858BD4, gt::ReturnKind::Word);

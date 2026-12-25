@@ -92,26 +92,6 @@ void func_08C1CDCC(Runtime &rt, AllegrexContext &ctx) {
     if (call(rt, ctx, guest::memcmp, {data, other, shorter}) == 0u) give(ctx, difference);
 }
 
-// Destroys the 8-byte entries [first, last): the holder at +4, then the reference-counted string at +0 (the shared empty
-// one is left alone).
-void func_08C1DA0C(Runtime &rt, AllegrexContext &ctx) {
-    u32 entry = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (entry == last) return;
-    do {
-        call(rt, ctx, guest::holder_destroy, {entry + 4u});
-        const u32 text = word(rt, entry);
-        give(ctx, text);
-        entry += 8u;
-        const u32 header = text - 0xCu;
-        if (header != 0x08D74FD0u) {
-            const u32 uses = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-            if (signed_of(uses) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-        }
-    } while (last != entry);
-}
-
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
 void func_08C1DD08(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -280,7 +260,6 @@ void func_08C28558(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C1CA2Cu, gt::game::st_08C1CA2C::func_08C1CA2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1CDCCu, gt::game::st_08C1CA2C::func_08C1CDCC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C1DA0Cu, gt::game::st_08C1CA2C::func_08C1DA0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1DD08u, gt::game::st_08C1CA2C::func_08C1DD08, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1EB1Cu, gt::game::st_08C1CA2C::func_08C1EB1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1ED14u, gt::game::st_08C1CA2C::func_08C1ED14, gt::ReturnKind::Word);

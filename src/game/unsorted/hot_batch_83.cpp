@@ -163,6 +163,35 @@ void func_08BAC284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = f0;
 }
 
+// func_08BEEE28(list): destroys a circular list of 12-byte nodes whose [8] is the characters of a string representation: for every node the representation (characters - 0xC) that is not the shared empty
+// one (D_08D74FD0) gets func_08B60804(characters - 4, -1) (the reference count decrement); a result of 0 or less runs func_08B8542C(representation, &local); the node is freed by func_08A5BC54(node, 0xC, 4).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty list, a representation other than the shared empty one (the func_08B60804 decrement and, for an answer of 0 or less, func_08B8542C) and a list of more than one node; every compared node held the shared empty representation.
+void func_08BEEE28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t head = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x30u);
+    std::uint32_t node = word(rt, head);
+    if (node == head) return;
+    for (;;) {
+        const std::uint32_t characters = word(rt, node + 8u);
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        const std::uint32_t next = word(rt, node);
+        const std::uint32_t representation = characters - 0xCu;
+        ctx.gpr[4] = characters - 4u;
+        if (representation != 0x08D74FD0u) {
+            const std::uint32_t answer = call_keep(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu});
+            ctx.gpr[4] = representation;
+            ctx.gpr[5] = frame.at(0u);
+            if (!(signed_of(answer) > 0)) (void)call_keep(rt, ctx, 0x08B8542Cu, {representation, frame.at(0u)});
+        }
+        ctx.gpr[4] = node;
+        ctx.gpr[5] = 0xCu;
+        ctx.gpr[6] = 4u;
+        (void)call_keep(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
+        node = next;
+        if (next == head) break;
+    }
+}
+
 // func_08A34DA8(this): f12 = this's float at +0x24, f13 = 0.0, f14 = 1.0 and the tail call func_08A34D78(this).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08A34DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -218,5 +247,6 @@ HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
+HOT83(0x08BEEE28u, func_08BEEE28, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08B66524u, func_08B66524, Float);

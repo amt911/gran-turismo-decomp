@@ -531,6 +531,28 @@ void func_08C40EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
+// func_08C1DA0C(first, last): destroys the 8-byte entries [first, last) (nothing when they are equal: v0 stays): the holder at +4 (func_08A5B9EC) and the string at +0, released
+// unless it is the shared empty one (func_08B60804(data - 4, -1) <= 0 frees it with func_08B8542C(rep, &frame)).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty range (v0 stays), the shared empty string, and a release that frees the string (func_08B60804 answering 0 or less: func_08B8542C(rep, &frame)).
+void func_08C1DA0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    std::uint32_t entry = ctx.gpr[4];
+    const std::uint32_t last = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    if (entry == last) return;
+    do {
+        (void)call_keep(rt, ctx, 0x08A5B9ECu, {entry + 4u});
+        const std::uint32_t chars = word(rt, entry);
+        ctx.gpr[2] = chars;
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        entry += 8u;
+        const std::uint32_t rep = chars - 0xCu;
+        if (rep != kStringEmpty) {
+            const std::uint32_t count = call_keep(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu});
+            if (!(static_cast<std::int32_t>(count) > 0)) (void)call_keep(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
+        }
+    } while (last != entry);
+}
+
 // func_08BE6098(target, a1, a2, a3): a holder on the frame (func_08A69B3C), a 0x1C-byte object from func_08A5BC20(0x1C, 4) built by func_08A725A0(object, &holder) gets the vtable D_08CCD5D8,
 // object[5] = a2 and object[6] = a3; the holder is destroyed (func_08A69D68), the object goes into a smart pointer (func_08A5D414(&p, &object)), func_08A7C5C8(target, &p) takes it and
 // func_08A5B9EC(&p) ends.
@@ -630,5 +652,6 @@ HOT82(0x08B86F3Cu, func_08B86F3C, Word);
 HOT82(0x08B882FCu, func_08B882FC, Word);
 HOT82(0x08C25CCCu, func_08C25CCC, Word);
 HOT82(0x08C40EBCu, func_08C40EBC, Word);
+HOT82(0x08C1DA0Cu, func_08C1DA0C, Word);
 HOT82(0x08BE6098u, func_08BE6098, Word);
 HOT82(0x08C1CFD0u, func_08C1CFD0, DoubleWord);

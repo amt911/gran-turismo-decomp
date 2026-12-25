@@ -31,42 +31,6 @@ void func_0898DB4C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0898DABCu, {1u, 0xFFFFu});
 }
 
-// (out, -, count, source): count > 0 copies source's object float into the holder's field block at +0x130 (+0xBC, +0x40,
-// flag +0xC4 = 1); otherwise appends the holder's float (+0x1EC) as a text object to `out`.
-void func_0898F454(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 count = argument(ctx, 2);
-    const u32 source = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    if (signed_of(count) > 0) {
-        const u32 handle = frame.at(0u);
-        call(rt, ctx, 0x0898E170u, {handle});
-        const u32 holder = word(rt, handle);
-        if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CA3CB8u});
-        const u32 object = word(rt, source);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA3C7Cu});
-        const u32 object_class = word(rt, object);
-        const float value = call_float(rt, ctx, word(rt, object_class + 0x54u), {object});
-        const u32 fields = holder + 0x130u;
-        put8(rt, fields + 0xC4u, 1u);
-        put_float(rt, fields + 0xBCu, value);
-        put_float(rt, fields + 0x40u, value);
-        call(rt, ctx, guest::holder_destroy, {handle});
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    call(rt, ctx, 0x0898E170u, {handle});
-    const u32 holder = word(rt, handle);
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CA3CB8u});
-    const float value = float_at(rt, holder + 0x1ECu);
-    const u32 text = frame.at(8u);
-    call_float(rt, ctx, guest::new_float_object, {text}, {value});
-    const u32 made = word(rt, text);
-    if (out != text) call(rt, ctx, guest::holder_reset, {out, made});
-    call(rt, ctx, guest::holder_destroy, {text});
-    call(rt, ctx, guest::holder_destroy, {handle});
-}
-
 // Tail call 0x08990190 with the word at 0x08CF4370; v0 holds 0x08CF0000 at entry.
 void func_089905C0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -122,7 +86,6 @@ GT_DECOMP(0x08985DD4u, gt::game::st_08985DD4::func_08985DD4, gt::ReturnKind::Wor
 GT_DECOMP(0x08989258u, gt::game::st_08985DD4::func_08989258, gt::ReturnKind::Word);
 GT_DECOMP(0x0898A0C0u, gt::game::st_08985DD4::func_0898A0C0, gt::ReturnKind::Word);
 GT_DECOMP(0x0898DB4Cu, gt::game::st_08985DD4::func_0898DB4C, gt::ReturnKind::Word);
-GT_DECOMP(0x0898F454u, gt::game::st_08985DD4::func_0898F454, gt::ReturnKind::Word);
 GT_DECOMP(0x089905C0u, gt::game::st_08985DD4::func_089905C0, gt::ReturnKind::Word);
 GT_DECOMP(0x08990FFCu, gt::game::st_08985DD4::func_08990FFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08991738u, gt::game::st_08985DD4::func_08991738, gt::ReturnKind::Word);

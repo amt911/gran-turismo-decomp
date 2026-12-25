@@ -111,10 +111,83 @@ constexpr FieldStep kFieldSteps[] = {
 // --- 0x088C2724 (a0 = this): sets up the record at this+0x24 from the three members at this+4.. and steers a follower object -----------
 // --- 0x089F2028 (a0 = a model, a1 = a sink object, a2 = a pair of floats at +0x18 / +0x1C, a3 / t0 = two weight tables): builds eight
 // --- 0x08904A8C (a0 = an output vector, a1 = a track object, a2 = a vector): finds the segment of the track the float at a2+4 falls in
+// runs the host's per-subsystem set-up calls ---------------------------------------------------------------------------------------------
+void func_088175B8(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kGuard = 0x08CE2A30u;
+    constexpr u32 kTable = 0x08CE2A38u;
+    constexpr u32 kBuilders[] = {0x0884D394u, 0x088586B4u, 0x08854634u, 0x0884C458u, 0x088292D0u, 0x0882462Cu,
+                                 0x088350A0u, 0x08846E0Cu, 0x08845754u, 0x088445F0u, 0x088433C0u, 0x08841738u,
+                                 0x08835934u, 0x088373F4u, 0x08838D64u, 0x0881A768u, 0x08817918u};
+    constexpr u32 kSetups[] = {
+        0x0882222Cu, 0x08822920u, 0x08823BBCu, 0x088541F0u, 0x08828D74u, 0x08834670u, 0x08834A8Cu, 0x0885B4CCu, 0x0885B5F8u, 0x0885B724u,
+        0x0885B850u, 0x0885B3A0u, 0x088592D0u, 0x088593FCu, 0x088591A4u, 0x0885A7E8u, 0x0885A914u, 0x0885AA40u, 0x0885AB6Cu, 0x0885AC98u,
+        0x0885ADC4u, 0x0885B01Cu, 0x0885B274u, 0x0885B148u, 0x0885A590u, 0x0885A464u, 0x0885A338u, 0x08859D5Cu, 0x08859E88u, 0x0885A20Cu,
+        0x08859FB4u, 0x0885A0E0u, 0x08859C30u, 0x088598ACu, 0x088599D8u, 0x08859B04u, 0x08859780u, 0x08859654u, 0x08859528u, 0x08859078u,
+        0x08858F4Cu, 0x08858E20u};
+    constexpr u32 kHostMessage = 0x08C98C78u;
+    const u32 host = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[19] = host;
+    ctx.gpr[18] = kGuard;
+    ctx.gpr[17] = kTable;
+    if (signed_byte_at(rt, kGuard) == 0) {
+        if (call_set(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
+            ctx.gpr[16] = kTable;
+            u32 slot = kTable;
+            for (const u32 builder : kBuilders) {
+                put(rt, slot, call_set(rt, ctx, builder, {}));
+                slot += 4u;
+            }
+            call_set(rt, ctx, 0x08B64494u, {kGuard});
+        }
+    }
+    if (word(rt, kTable) != 0u) {
+        u32 cursor = kTable;  // s1
+        u32 previous;         // s2
+        do {
+            const u32 object = word(rt, host);
+            ctx.gpr[16] = object;
+            previous = cursor;
+            ctx.gpr[18] = previous;
+            if (object == 0u) call_set(rt, ctx, kPanic, {kHostMessage});
+            call_set(rt, ctx, 0x08A7CC30u, {object, word(rt, cursor)});
+            cursor += 4u;
+            ctx.gpr[17] = cursor;
+        } while (word(rt, previous + 4u) != 0u);
+    }
+    u32 object = word(rt, host);
+    ctx.gpr[17] = object;
+    ctx.gpr[16] = frame.at(8u);
+    if (object == 0u) call_set(rt, ctx, kPanic, {kHostMessage});
+    call_set(rt, ctx, 0x0883A4D8u, {frame.at(8u)});
+    call_set(rt, ctx, 0x08A7CE50u, {object, frame.at(8u)});
+    call_set(rt, ctx, kRelease, {frame.at(8u)});
+    for (const u32 setup : kSetups) call_set(rt, ctx, setup, {host});
+
+    object = word(rt, host);
+    ctx.gpr[17] = object;
+    ctx.gpr[16] = frame.at(4u);
+    if (object == 0u) call_set(rt, ctx, kPanic, {kHostMessage});
+    call_set(rt, ctx, kMakeString, {frame.at(4u), 4u});
+    call_set(rt, ctx, 0x08B86E98u, {object, 0x08C98C80u, frame.at(4u)});
+    call_set(rt, ctx, kRelease, {frame.at(4u)});
+    object = word(rt, host);
+    ctx.gpr[16] = object;
+    if (object == 0u) call_set(rt, ctx, kPanic, {kHostMessage});
+    call_set(rt, ctx, kMakeString, {frame.at(0u), 2u});
+    call_set(rt, ctx, 0x08B86E98u, {object, 0x08C98C8Cu, frame.at(0u)});
+    call_set(rt, ctx, kRelease, {frame.at(0u)});
+    call_set(rt, ctx, 0x088213BCu, {host});
+    call_set(rt, ctx, 0x0881FDECu, {host});
+    call_set(rt, ctx, 0x08820C98u, {host});
+}
+
 } // namespace
 } // namespace new_batch_main_124
 } // namespace gt::game
 
 #define NEWMAIN124(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_124::name, gt::ReturnKind::kind)
+NEWMAIN124(0x088175B8u, func_088175B8, Word);
 
 

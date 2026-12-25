@@ -251,15 +251,6 @@ void func_08B63BEC(Runtime &rt, AllegrexContext &ctx) {
     gt::throw_call(frame, ctx, 0x08B75710u, 0x08B640F4u, {object});
 }
 
-// Runs a handler function (given itself as argument), then 0x08B77B04, which does not return.
-void func_08B64564(Runtime &rt, AllegrexContext &ctx) {
-    const u32 function = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    call(rt, ctx, function, {function});
-    gt::throw_call(frame, ctx, 0x08B77B04u, 0x08B6457Cu, {});
-}
-
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
 void func_08B6466C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, argument(ctx, 4), argument(ctx, 2));
@@ -321,7 +312,6 @@ GT_DECOMP(0x08B62100u, gt::game::st_08B618AC::func_08B62100, gt::ReturnKind::Wor
 GT_DECOMP(0x08B62778u, gt::game::st_08B618AC::func_08B62778, gt::ReturnKind::Word);
 GT_DECOMP(0x08B62804u, gt::game::st_08B618AC::func_08B62804, gt::ReturnKind::Word);
 GT_DECOMP(0x08B63BECu, gt::game::st_08B618AC::func_08B63BEC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B64564u, gt::game::st_08B618AC::func_08B64564, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6466Cu, gt::game::st_08B618AC::func_08B6466C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6467Cu, gt::game::st_08B618AC::func_08B6467C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B64688u, gt::game::st_08B618AC::func_08B64688, gt::ReturnKind::Word);

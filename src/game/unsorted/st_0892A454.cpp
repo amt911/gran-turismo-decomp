@@ -115,27 +115,8 @@ void func_08935640(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, accepted != 0u ? 1u : 0u);
 }
 
-// Writes the setup record's derived values: *flag = word 0x08D6950C; *a = 50 or (flag clear) 80 times a level 2..4 from
-// the +0xC record's float +0x1360; *b = 100 * byte +0x140C; *c = 1000 * byte +0x140D; returns *c.
-void func_0893C320(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = word(rt, argument(ctx, 0) + 0xCu);
-    const u32 flag = word(rt, 0x08D6950Cu);
-    put(rt, argument(ctx, 1), flag);
-    const float scaled = psp_mul(float_at(rt, record + 4960u), float_of(0x3F8CCCCDu)) / float_of(0x41B1C71Du);
-    // The + 1 wraps: an infinite or NaN value truncates to INT_MAX and ends up at level 2.
-    s32 level = signed_of(static_cast<u32>(trunc_word(scaled)) + 1u);
-    if (level >= 4) level = 4;
-    if (level < 2) level = 2;
-    put(rt, argument(ctx, 2), flag != 0u ? static_cast<u32>(level) * 50u : static_cast<u32>(level) * 80u);
-    put(rt, argument(ctx, 3), u8_at(rt, record + 5132u) * 100u);
-    const u32 value = u8_at(rt, record + 5133u) * 1000u;
-    put(rt, argument(ctx, 4), value);
-    give(ctx, value);
-}
-
 } // namespace st_0892A454
 } // namespace gt::game
 
 GT_DECOMP(0x089333A0u, gt::game::st_0892A454::func_089333A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08935640u, gt::game::st_0892A454::func_08935640, gt::ReturnKind::Word);
-GT_DECOMP(0x0893C320u, gt::game::st_0892A454::func_0893C320, gt::ReturnKind::Word);

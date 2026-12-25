@@ -146,18 +146,6 @@ void func_08911B80(Runtime &rt, AllegrexContext &ctx) {
     release_block(rt, ctx, word(rt, frame.at(4u)));
 }
 
-// Tears the object at a0 down: 0x08B344E0(a0), 0x08912F40(a0), 0x08AB93B4(a0+0xB0), clears byte a0+0x29, tail-calls 0x08B3457C(a0).
-void func_0891352C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    call(rt, ctx, 0x08B344E0u, {self});
-    call(rt, ctx, 0x08912F40u, {self});
-    call(rt, ctx, 0x08AB93B4u, {self + 0xB0u});
-    put8(rt, self + 0x29u, 0u);
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
 } // namespace st_0890A78C
 } // namespace gt::game
 
@@ -166,4 +154,3 @@ GT_DECOMP(0x0890B0B8u, gt::game::st_0890A78C::func_0890B0B8, gt::ReturnKind::Wor
 GT_DECOMP(0x0890B0F4u, gt::game::st_0890A78C::func_0890B0F4, gt::ReturnKind::Word);
 GT_DECOMP(0x089107A0u, gt::game::st_0890A78C::func_089107A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08911B80u, gt::game::st_0890A78C::func_08911B80, gt::ReturnKind::Word);
-GT_DECOMP(0x0891352Cu, gt::game::st_0890A78C::func_0891352C, gt::ReturnKind::Word);
