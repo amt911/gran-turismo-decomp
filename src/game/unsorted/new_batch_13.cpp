@@ -305,32 +305,6 @@ void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
 void func_08C4B800(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 0x08C498D4u); }
 void func_08C4B860(Runtime &rt, AllegrexContext &ctx) { container_step(rt, ctx, 0x08C499B0u); }
 
-// 0x08C769D8 (a0 = an output word, a1 = a slot, a2 = an offset, a3 = a count, t0 = an argument): when the object at word(a1)
-// holds at least `offset` bytes, `count` bytes from it are handed to 0x08C76750(base + offset, offset + base + count, t0) and
-// its answer is stored at a0; a range past the object's end throws 0x08B5AEDC(0x08CB594C).
-void func_08C769D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 slot = ctx.gpr[5];
-    const u32 offset = ctx.gpr[6];
-    u32 count = ctx.gpr[7];
-    const u32 extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 saved_s0 = ctx.gpr[16];
-    put(rt, frame.at(0x0u), ctx.gpr[16]);
-    put(rt, frame.at(0x4u), ctx.gpr[31]);
-    ctx.gpr[16] = out;
-    const u32 base = word(rt, slot);
-    const u32 size = word(rt, base - 0xCu);
-    if (size < offset) {
-        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C76A38u, {0x08CB594Cu});  // the out-of-range throw: does not return
-        return;
-    }
-    const u32 remaining = size - offset;
-    if (count > remaining) count = remaining;  // `movz a3, remaining, (count < remaining)`
-    put(rt, out, call(rt, ctx, 0x08C76750u, {base + offset, offset + base + count, extra}));
-    ctx.gpr[16] = saved_s0;
-}
-
 // --- 100-byte functions ---------------------------------------------------------------------------------------------
 
 // 0x08805B1C (a0 = object, a1 = an argument): 0x08B2E434(self, a1), then 0x08B36264(word(self), a1), then 0x08805C70(),
@@ -460,7 +434,6 @@ NEW13(0x088BBD58u, func_088BBD58, Float);
 NEW13(0x08C4B568u, func_08C4B568, Word);
 NEW13(0x08C4B800u, func_08C4B800, Word);
 NEW13(0x08C4B860u, func_08C4B860, Word);
-NEW13(0x08C769D8u, func_08C769D8, Word);
 NEW13(0x0889722Cu, func_0889722C, Word);
 NEW13(0x088F9C80u, func_088F9C80, Word);
 NEW13(0x088FD9F0u, func_088FD9F0, Word);

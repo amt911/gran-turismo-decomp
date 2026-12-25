@@ -183,55 +183,6 @@ void string_from_range(Runtime &rt, AllegrexContext &ctx) {
 void func_08C7488C(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ctx); }
 void func_08C76750(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ctx); }
 
-// 0x08C4F32C (a0 = a vector of 16-byte elements: begin, end, end of storage; a1 = the capacity wanted): the reserve member. More
-// than 0x0FFFFFFF elements throws the length error (0x08B5ADDC); a vector that is already big enough is left alone; else new
-// storage is allocated (0x08B35DA0), the elements are moved over (0x08C4F268) and destroyed in the old storage (0x08C4F218), the
-// old storage is freed (0x08B35254) and the three pointers are set. v0 = the new end pointer after a reallocation, else 0.
-void func_08C4F32C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved[6] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20], ctx.gpr[21]};
-    const u32 vector = ctx.gpr[4];
-    const u32 wanted = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[16] = vector;
-    const bool too_many = 0x0FFFFFFFu < wanted;
-    ctx.gpr[2] = too_many ? 1u : 0u;
-    if (too_many) call(rt, ctx, kThrowLengthError, {0x08CB538Cu});
-    const u32 begin = word(rt, vector);
-    ctx.gpr[17] = begin;
-    const u32 capacity = static_cast<u32>((static_cast<s32>(word(rt, vector + 8u) - begin)) >> 4);
-    ctx.gpr[2] = capacity < wanted ? 1u : 0u;
-    ctx.gpr[19] = 0u;
-    if (capacity < wanted) {
-        const u32 end = word(rt, vector + 4u);
-        const u32 size = static_cast<u32>((static_cast<s32>(end - begin)) >> 4);
-        u32 storage = 0u;
-        u32 bytes = 0u;
-        ctx.gpr[18] = end;
-        ctx.gpr[20] = 0u;
-        ctx.gpr[21] = size;
-        if (wanted != 0u) {
-            bytes = wanted << 4;
-            ctx.gpr[20] = bytes;
-            storage = call(rt, ctx, 0x08B35DA0u, {bytes});
-            ctx.gpr[19] = storage;
-        }
-        call(rt, ctx, 0x08C4F268u, {begin, end, storage, frame.at(0u)});
-        call(rt, ctx, 0x08C4F218u, {word(rt, vector), word(rt, vector + 4u), frame.at(1u)});
-        const u32 old_storage = word(rt, vector);
-        ctx.gpr[4] = old_storage;
-        ctx.gpr[2] = size << 4;
-        if (old_storage != 0u) {
-            call(rt, ctx, 0x08B35254u);
-            ctx.gpr[2] = size << 4;
-        }
-        put(rt, vector + 8u, storage + bytes);
-        ctx.gpr[2] = storage + (size << 4);
-        put(rt, vector + 4u, ctx.gpr[2]);
-        put(rt, vector, storage);
-    }
-    for (unsigned i = 0u; i < 6u; ++i) ctx.gpr[16u + i] = saved[i];
-}
-
 } // namespace
 } // namespace new_batch_1
 } // namespace gt::game
@@ -245,4 +196,3 @@ NEW1(0x08C54D8Cu, func_08C54D8C, Word);
 NEW1(0x08C54CFCu, func_08C54CFC, Word);
 NEW1(0x08C7488Cu, func_08C7488C, Word);
 NEW1(0x08C76750u, func_08C76750, Word);
-NEW1(0x08C4F32Cu, func_08C4F32C, Word);
