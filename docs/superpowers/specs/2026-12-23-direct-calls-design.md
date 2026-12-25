@@ -44,7 +44,8 @@ Task 1, measured on 2026-12-25:
   (4 %) fewer, 12,758 (20 %) go to an address that is not a literal at that place (macros, templates, tables), 657 to a library or a function that stays
   recompiled. The calls that pass more come from 1,996 callees; one of them, an empty check (`0x08A5BB7C`), is a third of them.
 - **Callers known.** 15,288 functions have a direct caller; 14,219 of those have their address stored nowhere (no data word, no `lui`/`addiu` pair),
-  so every caller is known. For 9,706 of them no caller reads `v0`, `v1` or `f0`: question 1 applies to these.
+  so every caller is known. For 6,828 of them nobody reads `v0`, `v1` or `f0`, not even a function that returns it to callers nobody knows: question 1
+  applies to these (`config/signatures.tsv`, #1624).
 
 ## Goals, non-goals, anti-goals
 
@@ -95,7 +96,7 @@ Task 1, measured on 2026-12-25:
 ## Questions for the user (both answered yes on 2026-12-25)
 
 1. **Registers nobody reads.** May the gate skip `v0`/`v1` for a function whose callers, all known, never read them? *Recommended: yes, only when every
-   caller is known: 9,706 functions (task 1). The rest keep being compared.*
+   caller is known: 6,828 functions (task 1). The rest keep being compared.*
 2. **When.** Start now, or after the structured rewrites are all on main? *Recommended: measure now (task 1), convert afterwards, so that each function
    changes once.*
 
