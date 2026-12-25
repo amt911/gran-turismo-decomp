@@ -214,6 +214,40 @@ void scaled_value(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, Load
 // is copied with func_08B79A88. s1 = t0 - t2, or word(t3) when t0 is 0; s0 = t1; the new cursor (t1 + the bytes
 // written) goes back through t3 and v0 is the copy's answer (the insert's when t0 is 0).
 
+// Written out apart from scaled_value: s0 (the object), s1 (the target) and f20 (the number) stay in their registers
+// across the calls, saved in the frame and reloaded from it as the original does.
+void func_08A9661C(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 message = 0x08CB21E8u;
+    GuestFrame frame(ctx, 0x30u);
+    put(rt, frame.at(0x14u), ctx.gpr[17]);
+    ctx.gpr[17] = ctx.gpr[5];  // target
+    put(rt, frame.at(0x10u), ctx.gpr[16]);
+    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
+    put(rt, frame.at(0x18u), ctx.gpr[31]);
+    const s32 number = signed_byte(rt, ctx.gpr[4] + 0x14u);
+    ctx.gpr[16] = word(rt, ctx.gpr[7]);  // object
+    ctx.fpr[0] = std::bit_cast<float>(number);
+    ctx.gpr[4] = message;
+    ctx.fpr[20] = static_cast<float>(number);
+    if (ctx.gpr[16] == 0u) call_keep(rt, ctx, kReportNull, {message});
+
+    const u32 method = call_virtual(rt, ctx, ctx.gpr[16], 0x34u, {ctx.gpr[16]}).v0;
+    ctx.fpr[0] = std::bit_cast<float>(method);
+    const float answer =
+        call_keep(rt, ctx, 0x08B67720u, {}, {ctx.fpr[20], static_cast<float>(signed_of(method))}).f0;
+    const s32 truncated = trunc_w_s_exact(answer);
+    ctx.fpr[0] = std::bit_cast<float>(truncated);
+    call_keep(rt, ctx, 0x08A85B1Cu, {ctx.gpr[29], static_cast<u32>(truncated)});
+
+    if (ctx.gpr[17] != ctx.gpr[29]) call_keep(rt, ctx, kAssign, {ctx.gpr[17], word(rt, ctx.gpr[29])});
+    call_keep(rt, ctx, kDestroy, {ctx.gpr[29]});
+
+    ctx.gpr[31] = word(rt, ctx.gpr[29] + 0x18u);
+    ctx.gpr[17] = word(rt, ctx.gpr[29] + 0x14u);
+    ctx.gpr[16] = word(rt, ctx.gpr[29] + 0x10u);
+    ctx.fpr[20] = float_at(rt, ctx.gpr[29] + 0x20u);
+}
+
 // 0x088288DC / 0x0882897C / 0x08828A1C(target, a1, guard): func_088248E4 builds the temporary at frame +4
 // (message 0x08C99B4C); its word's +0x14 is the handle and the temporary is destroyed right away; a positive guard
 // leaves at once, otherwise the getter turns the handle into the value object at frame +0 that the target receives.
@@ -253,3 +287,4 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p20::name, gt::ReturnKind::kind)
+NEW534(0x08A9661Cu, func_08A9661C, Word);

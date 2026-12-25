@@ -84,6 +84,150 @@ inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
+// func_08A83AC0(this, out, a2, ptr): o = *ptr (null: func_08A5BB7C(D_08CB168C) runs first); lo:hi = o's vtable slot 0x40 called with (o); flag = (this[0x1C]:this[0x18]) < lo:hi as a signed 64-bit compare; func_08A97A6C(sp, flag), unless `out` is sp func_08A5BAD8(out, [sp]);
+// func_08A5B9EC(sp). v0 is the last call's.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object *ptr is never null (the `bnez s0` at 0x08A83AEC), the flag is always 0: the high words are equal (`slt` at 0x08A83B10 never 1, the `bne s3, v1` at 0x08A83B20 never taken) and the low word of this is never below the answer's (`beqz v0` at 0x08A83B28 always taken: a1 = 1 at 0x08A83B30 never ran), and `out` is never the holder at sp (`beq s1, sp` at 0x08A83B3C).
+void func_08A83AC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[5], ptr = ctx.gpr[7], self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegs saved(ctx);
+    const std::uint32_t object = word(rt, ptr);
+    ctx.gpr[16] = object;
+    ctx.gpr[17] = out;
+    const std::uint32_t low = word(rt, self + 0x18u), high = word(rt, self + 0x1Cu);
+    ctx.gpr[18] = low;
+    ctx.gpr[19] = high;
+    ctx.gpr[4] = 0x08CB168Cu;
+    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB168Cu});
+    const std::uint32_t vtable = word(rt, object);
+    const std::uint32_t function = word(rt, vtable + 0x40u);
+    ctx.gpr[3] = vtable;
+    ctx.gpr[2] = function;
+    ctx.gpr[4] = object;
+    const GuestResult wide = call_keep(rt, ctx, function, {object}, {});
+    ctx.gpr[6] = wide.v0;
+    std::uint32_t flag = 0u;
+    if (signed_of(high) < signed_of(wide.v1)) flag = 1u;
+    else if (high == wide.v1 && low < wide.v0) flag = 1u;
+    ctx.gpr[4] = frame.at(0u);
+    ctx.gpr[5] = flag;
+    (void)call_keep(rt, ctx, 0x08A97A6Cu, {frame.at(0u), flag});
+    ctx.gpr[4] = out;
+    if (out != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
+    ctx.gpr[4] = frame.at(0u);
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
+// func_0881D450(out): a holder h at sp + 4 = func_0881BD98(sp + 4) (its object o = *h, null: func_08A5BB7C(D_08C98F48) first); r = func_0881B068(o); func_08A5B9EC(sp + 4); a record at sp + 8 = func_088A79AC(sp + 8, 0); with r[0x10] and r[0x14] not both -1 (the pair r[0x10]:r[0x14]):
+// func_088A58A4(sp + 8, -1, r[0x10], r[0x14]) and func_088A599C(sp + 8, r[0xC]); func_08857EE4(sp, sp + 8, 0); unless `out` is sp func_08A5BAD8(out, [sp]); func_08A5B9EC(sp) and func_088A7548(sp + 8). v0 is the last call's.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object (the assertion call skipped by `bnez s0` at 0x0881D484), a pair other than -1:-1 (the `bne v0, a1` at 0x0881D4C8 / `beql v1` at 0x0881D4D0 would run func_088A58A4 and func_088A599C, 0x0881D4D8-0x0881D4E8: read from the asm only) and `out` being sp (the copy skipped by `beq s3, sp`).
+void func_0881D450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegs saved(ctx);
+    const std::uint32_t holder = frame.at(4u), record = frame.at(8u);
+    ctx.gpr[19] = out;
+    ctx.gpr[18] = holder;
+    ctx.gpr[4] = holder;
+    ctx.gpr[17] = record;
+    (void)call_keep(rt, ctx, 0x0881BD98u, {holder});
+    const std::uint32_t object = word(rt, holder);
+    ctx.gpr[16] = object;
+    ctx.gpr[4] = 0x08C98F48u;
+    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
+    ctx.gpr[4] = object;
+    const std::uint32_t found = call_keep(rt, ctx, 0x0881B068u, {object});
+    ctx.gpr[4] = holder;
+    ctx.gpr[16] = found;
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder});
+    ctx.gpr[5] = 0u;
+    ctx.gpr[4] = record;
+    (void)call_keep(rt, ctx, 0x088A79ACu, {record, 0u});
+    const std::uint32_t low = word(rt, found + 0x10u), high = word(rt, found + 0x14u);
+    ctx.gpr[2] = low;
+    ctx.gpr[3] = high;
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    ctx.gpr[4] = record;
+    ctx.gpr[6] = low;
+    ctx.gpr[7] = high;
+    if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) {
+        (void)call_keep(rt, ctx, 0x088A58A4u, {record, 0xFFFFFFFFu, low, high});
+        const std::uint32_t color = word(rt, found + 0xCu);
+        ctx.gpr[5] = color;
+        ctx.gpr[4] = record;
+        (void)call_keep(rt, ctx, 0x088A599Cu, {record, color});
+    }
+    ctx.gpr[4] = frame.at(0u);
+    ctx.gpr[5] = record;
+    ctx.gpr[6] = 0u;
+    (void)call_keep(rt, ctx, 0x08857EE4u, {frame.at(0u), record, 0u});
+    ctx.gpr[4] = out;
+    if (out != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
+    ctx.gpr[4] = frame.at(0u);
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    ctx.gpr[4] = record;
+    (void)call_keep(rt, ctx, 0x088A7548u, {record});
+}
+
+// func_08C4A4AC(this, n): a vector of 16-bit elements (this[0] = begin, this[4] = end, this[8] = end of the capacity) grown to hold n: a negative n only calls func_08B5ADDC(D_08CB4AEC) (the length error; the original goes on with a0 clobbered, read from the asm only).
+// With the capacity (this[2] - this[0]) >> 1 below n (unsigned) a new block is allocated (func_08B35DA0(2 n), nothing for n = 0), the elements are moved into it (func_08C499C0(begin, end, block, sp)), the old range is destroyed (func_08C499B0(this[0], this[1], sp + 1))
+// and the old block freed (func_08B35254(this[0]), when set); this[0] = block, this[4] = block + 2 size, this[8] = block + 2 n. v0 = block + 2 size (0 without growth).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): n < 0 (the `bgez a1` at 0x08C4A4CC calls func_08B5ADDC with the original going on with a0 clobbered), n = 0 (`beqz a1` at 0x08C4A508), a vector that already holds enough (the `beqz v0` at 0x08C4A4F4 returns 0) and a non-null old block (the free func_08B35254, `beqz a0` at 0x08C4A548) never ran: every compared case grew an empty vector.
+void func_08C4A4AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], count = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegs saved(ctx);
+    ctx.gpr[16] = self;
+    if (signed_of(count) < 0) {
+        ctx.gpr[4] = 0x08CB4AECu;
+        (void)call_keep(rt, ctx, 0x08B5ADDCu, {0x08CB4AECu});
+        return;
+    }
+    const std::uint32_t begin = word(rt, self), end_of_storage = word(rt, self + 8u);
+    ctx.gpr[17] = begin;
+    const std::uint32_t capacity = static_cast<std::uint32_t>(signed_of(end_of_storage - begin) >> 1);
+    const std::uint32_t grow = capacity < count ? 1u : 0u;
+    ctx.gpr[2] = grow;
+    ctx.gpr[19] = 0u;
+    if (grow == 0u) return;
+    const std::uint32_t end = word(rt, self + 4u);
+    ctx.gpr[18] = end;
+    ctx.gpr[20] = 0u;
+    ctx.gpr[2] = end - begin;
+    const std::uint32_t size = static_cast<std::uint32_t>(signed_of(end - begin) >> 1);
+    std::uint32_t block = 0u, bytes = 0u;
+    ctx.gpr[21] = size;
+    if (count != 0u) {
+        bytes = count << 1;
+        ctx.gpr[20] = bytes;
+        ctx.gpr[4] = bytes;
+        block = call_keep(rt, ctx, 0x08B35DA0u, {bytes});
+        ctx.gpr[19] = block;
+    }
+    ctx.gpr[4] = begin;
+    ctx.gpr[5] = end;
+    ctx.gpr[6] = block;
+    ctx.gpr[7] = frame.at(0u);
+    (void)call_keep(rt, ctx, 0x08C499C0u, {begin, end, block, frame.at(0u)});
+    const std::uint32_t old_begin = word(rt, self), old_end = word(rt, self + 4u);
+    ctx.gpr[4] = old_begin;
+    ctx.gpr[5] = old_end;
+    ctx.gpr[6] = frame.at(1u);
+    (void)call_keep(rt, ctx, 0x08C499B0u, {old_begin, old_end, frame.at(1u)});
+    const std::uint32_t old_block = word(rt, self);
+    ctx.gpr[4] = old_block;
+    ctx.gpr[2] = size << 1;
+    if (old_block != 0u) {
+        (void)call_keep(rt, ctx, 0x08B35254u, {old_block});
+        ctx.gpr[2] = size << 1;
+    }
+    ctx.gpr[3] = block + bytes;
+    put(rt, self + 8u, block + bytes);
+    ctx.gpr[2] = block + (size << 1);
+    put(rt, self + 4u, block + (size << 1));
+    put(rt, self, block);
+}
+
 }  // namespace
 }  // namespace hot_batch_87
 }  // namespace gt::game
@@ -104,3 +248,6 @@ inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int
 // Not registered (every case reaches an import stub (not comparable: sceDisplay)): HOT87(0x0897BFECu, func_0897BFEC, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BD787Cu, func_08BD787C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BCFEF8u, func_08BCFEF8, Word);
+HOT87(0x08A83AC0u, func_08A83AC0, Word);
+HOT87(0x0881D450u, func_0881D450, Word);
+HOT87(0x08C4A4ACu, func_08C4A4AC, Word);

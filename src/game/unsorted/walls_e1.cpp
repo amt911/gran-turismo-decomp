@@ -122,7 +122,134 @@ void widen(Runtime &rt, AllegrexContext &ctx, u32 cache, u32 first, u32 length, 
 // ---- 0x08C773A4 -----------------------------------------------------------------------------------------------------
 constexpr u32 kFileWrite = 0x08B617A8u;
 
+void func_08C6304C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x170u);
+    const auto sp = [&](u32 offset) { return frame.at(offset); };
+
+    save_slots(rt, ctx, sp(0u), {{22u, 0x168u}, {18u, 0x158u}, {31u, 0x16Cu}, {21u, 0x164u}, {20u, 0x160u}, {19u, 0x15Cu},
+                                 {17u, 0x154u}, {16u, 0x150u}});
+    put8(rt, self + 0x43u, 1u);
+    const u32 entry = facet_entry(rt, ctx, source, 0x08D77490u);
+    if (entry == 0u) {
+        ctx.gpr[18] = self;
+        ctx.gpr[22] = source;
+        throw_call(frame, ctx, kThrowBadCast, 0x08C63468u, {});
+        return;
+    }
+
+    // One counted string: its length to `length_field`, a copy of its bytes to `buffer_field`.
+    const auto copy_string = [&](u32 slot, u32 length_field, u32 buffer_field, u32 first, u32 second, u32 first_scratch,
+                                 u32 second_scratch) {
+        (void)virtual_call(rt, ctx, entry, slot, {sp(first), entry});
+        const u32 data = word(rt, sp(first));
+        put(rt, self + length_field, word(rt, data - 0xCu));
+        release_string(rt, ctx, data, sp(first_scratch));
+        const u32 buffer = call_full(rt, ctx, kAllocate, {word(rt, self + length_field)}).v0;
+        (void)virtual_call(rt, ctx, entry, slot, {sp(second), entry});
+        (void)call_full(rt, ctx, kCopyChars, {sp(second), buffer, word(rt, self + length_field), 0u});
+        release_string(rt, ctx, word(rt, sp(second)), sp(second_scratch));
+        put(rt, self + buffer_field, buffer);
+    };
+
+    copy_string(0x10u, 0xCu, 8u, 0x34u, 0x30u, 8u, 7u);
+    bool named = false;
+    if (word(rt, self + 0xCu) != 0u) {
+        (void)virtual_call(rt, ctx, entry, 0x10u, {sp(0x2Cu), entry});
+        u32 data = word(rt, sp(0x2Cu));
+        if (static_cast<s32>(word(rt, data - 4u)) >= 0) {
+            (void)call_full(rt, ctx, 0x08C75524u, {sp(0x2Cu)});
+            data = word(rt, sp(0x2Cu));
+        }
+        named = byte_s(rt, data) > 0;
+        put8(rt, self + 0x10u, named ? 1u : 0u);
+        release_string(rt, ctx, word(rt, sp(0x2Cu)), sp(6u));
+    } else {
+        put8(rt, self + 0x10u, 0u);
+    }
+
+    put8(rt, self + 0x11u, virtual_call(rt, ctx, entry, 8u, {entry}));
+    put8(rt, self + 0x12u, virtual_call(rt, ctx, entry, 0xCu, {entry}));
+    put(rt, self + 0x2Cu, virtual_call(rt, ctx, entry, 0x20u, {entry}));
+    copy_string(0x14u, 0x18u, 0x14u, 0x28u, 0x24u, 5u, 4u);
+    copy_string(0x18u, 0x20u, 0x1Cu, 0x20u, 0x1Cu, 3u, 2u);
+    copy_string(0x1Cu, 0x28u, 0x24u, 0x18u, 0x14u, 1u, 0u);
+
+    // The two four-byte patterns of slots 0x24 / 0x28 pass through an unaligned local on their way to +0x30 / +0x34.
+    const auto copy_pattern = [&](u32 slot, u32 field, u32 local, u32 kept) {
+        const u32 pattern = virtual_call(rt, ctx, entry, slot, {entry});
+        put(rt, sp(0x140u), pattern);
+        for (u32 i = 0u; i != 4u; ++i) put8(rt, sp(local + i), pattern >> (8u * i));
+        put(rt, self + field, pattern);
+        put(rt, sp(kept), pattern);
+    };
+    copy_pattern(0x24u, 0x30u, 0xDu, 0x3Cu);
+    copy_pattern(0x28u, 0x34u, 9u, 0x38u);
+
+    const u32 cache = call_full(rt, ctx, kUseCtype, {source}).v0;
+    const u32 digits = word(rt, 0x08CE0E18u);
+    widen(rt, ctx, cache, digits, 0xBu, self + 0x38u, sp(0x40u), sp(0x140u));
+}
+
+void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x150u);
+    const auto sp = [&](u32 offset) { return frame.at(offset); };
+
+    save_slots(rt, ctx, sp(0u), {{21u, 0x144u}, {19u, 0x13Cu}, {31u, 0x14Cu}, {22u, 0x148u}, {20u, 0x140u}, {18u, 0x138u},
+                                 {17u, 0x134u}, {16u, 0x130u}});
+    put8(rt, self + 0x64u, 1u);
+    const u32 entry = facet_entry(rt, ctx, source, 0x08D77484u);
+    if (entry == 0u) {
+        ctx.gpr[19] = self;
+        ctx.gpr[21] = source;
+        throw_call(frame, ctx, kThrowBadCast, 0x08C66554u, {});
+        return;
+    }
+
+    const auto copy_string = [&](u32 slot, u32 length_field, u32 buffer_field, u32 first, u32 second, u32 first_scratch,
+                                 u32 second_scratch) {
+        (void)virtual_call(rt, ctx, entry, slot, {sp(first), entry});
+        const u32 data = word(rt, sp(first));
+        put(rt, self + length_field, word(rt, data - 0xCu));
+        release_string(rt, ctx, data, sp(first_scratch));
+        const u32 buffer = call_full(rt, ctx, kAllocate, {word(rt, self + length_field)}).v0;
+        (void)virtual_call(rt, ctx, entry, slot, {sp(second), entry});
+        (void)call_full(rt, ctx, kCopyChars, {sp(second), buffer, word(rt, self + length_field), 0u});
+        release_string(rt, ctx, word(rt, sp(second)), sp(second_scratch));
+        put(rt, self + buffer_field, buffer);
+    };
+
+    copy_string(0x10u, 0xCu, 8u, 0x20u, 0x1Cu, 6u, 5u);
+    if (word(rt, self + 0xCu) != 0u) {
+        (void)virtual_call(rt, ctx, entry, 0x10u, {sp(0x18u), entry});
+        u32 data = word(rt, sp(0x18u));
+        if (static_cast<s32>(word(rt, data - 4u)) >= 0) {
+            (void)call_full(rt, ctx, 0x08C75524u, {sp(0x18u)});
+            data = word(rt, sp(0x18u));
+        }
+        put8(rt, self + 0x10u, byte_s(rt, data) > 0 ? 1u : 0u);
+        release_string(rt, ctx, word(rt, sp(0x18u)), sp(4u));
+    } else {
+        put8(rt, self + 0x10u, 0u);
+    }
+    copy_string(0x14u, 0x18u, 0x14u, 0x14u, 0x10u, 3u, 2u);
+    copy_string(0x18u, 0x20u, 0x1Cu, 0xCu, 8u, 1u, 0u);
+    put8(rt, self + 0x24u, virtual_call(rt, ctx, entry, 8u, {entry}));
+    put8(rt, self + 0x25u, virtual_call(rt, ctx, entry, 0xCu, {entry}));
+
+    const u32 cache = call_full(rt, ctx, kUseCtype, {source}).v0;
+    const u32 first_table = word(rt, 0x08CE0E10u);
+    widen(rt, ctx, cache, first_table, 0x24u, self + 0x26u, sp(0x24u), sp(0x124u));
+    const u32 second_table = word(rt, 0x08CE0E14u);
+    widen(rt, ctx, cache, second_table, 0x1Au, self + 0x4Au, sp(0x24u), sp(0x124u));
+}
+
 }  // namespace
 }  // namespace walls_e1
 }  // namespace gt::game
+GT_DECOMP(0x08C6304Cu, gt::game::walls_e1::func_08C6304C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C661C4u, gt::game::walls_e1::func_08C661C4, gt::ReturnKind::Word);
 

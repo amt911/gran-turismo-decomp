@@ -1380,11 +1380,121 @@ void grow_record_chunk(Runtime &rt, AllegrexContext &ctx, u32 owner, u32 bytes, 
     }
 }
 
+// 0x08BB515C (a0 = out, a1 = the record's +0xC value): returns the class record in *a0 (v0 = a0).
+void func_08BB515C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x50u);
+    const u32 sp = frame.at(0u);
+    const u32 out = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    const u32 holder = call_set(rt, ctx, 0x08BB1F48u, {});
+    put(rt, sp + 0x00u, 0x14u);
+    u32 record = word(rt, holder + 0x30u);
+    if (record != 0u && word(rt, record + 0x10u) == 0x14u) {
+        if (word(rt, record + 0x0Cu) != 0u) {
+            const u32 block = word(rt, record + 0x0Cu);
+            put(rt, record + 0x0Cu, word(rt, block));
+            bump_counters(rt, record);
+            finish_record(rt, out, argument, block);
+            ctx.gpr[3] = 1u;
+            ctx.gpr[2] = out;
+            return;
+        }
+        grow_record_chunk(rt, ctx, record, word(rt, record + 0x14u) * 0x14u, 0x14u, sp + 0x04u, sp + 0x0Cu);
+        const u32 block = word(rt, record + 0x0Cu);
+        if (block != 0u) put(rt, record + 0x0Cu, word(rt, block));
+        bump_counters(rt, record);
+        finish_record(rt, out, argument, block);
+        ctx.gpr[3] = 1u;
+        ctx.gpr[2] = out;
+        return;
+    }
+
+    // The holder's map lookup: func_08BB1D0C(map, map_end, &slot, 0x08BB1B40) answers the slot it found or made.
+    const u32 found = call_set(rt, ctx, 0x08BB1D0Cu,
+                               {word(rt, holder + 0x24u), word(rt, holder + 0x28u), sp + 0x00u, 0x08BB1B40u});
+    const u32 sub = holder + 0x24u;
+    if (word(rt, holder + 0x28u) != found) {
+        record = word(rt, found);
+        if (word(rt, record + 0x10u) == word(rt, sp + 0x00u)) {
+            put(rt, holder + 0x30u, record);
+            if (word(rt, record + 0x0Cu) != 0u) {
+                const u32 block = word(rt, record + 0x0Cu);
+                put(rt, record + 0x0Cu, word(rt, block));
+                bump_counters(rt, record);
+                finish_record(rt, out, argument, block);
+                ctx.gpr[3] = 1u;
+                ctx.gpr[2] = out;
+                return;
+            }
+            const u32 unit = ((word(rt, record + 0x10u) - 1u) & ~3u) + 4u;
+            grow_record_chunk(rt, ctx, record, unit * word(rt, record + 0x14u), unit, sp + 0x0Cu, sp + 0x08u);
+            const u32 block = word(rt, record + 0x0Cu);
+            if (block != 0u) put(rt, record + 0x0Cu, word(rt, block));
+            bump_counters(rt, record);
+            finish_record(rt, out, argument, block);
+            ctx.gpr[3] = 1u;
+            ctx.gpr[2] = out;
+            return;
+        }
+    }
+
+    // The holder's own chunk at +0xC: pop it, or grow one of ((+0x10 - 1) & ~3) + 4 byte records; it becomes the class
+    // record and is registered through func_08BB3AE4(sub, key, &record).
+    u32 block = word(rt, holder + 0x0Cu);
+    if (block != 0u) {
+        put(rt, holder + 0x0Cu, word(rt, block));
+    } else {
+        const u32 unit = ((word(rt, holder + 0x10u) - 1u) & ~3u) + 4u;
+        grow_record_chunk(rt, ctx, holder, unit * word(rt, holder + 0x14u), unit, sp + 0x08u, sp + 0x0Cu);
+        block = word(rt, holder + 0x0Cu);
+        if (block != 0u) put(rt, holder + 0x0Cu, word(rt, block));
+    }
+    bump_counters(rt, holder);
+    put(rt, sp + 0x04u, block);
+    if (block == 0u) {
+        finish_record(rt, out, argument, 0u);
+        ctx.gpr[3] = 1u;
+        ctx.gpr[2] = out;
+        return;
+    }
+    put(rt, block + 0x14u, word(rt, holder + 0x38u));
+    put(rt, block + 0x20u, 0u);
+    put(rt, block + 0x10u, word(rt, sp + 0x00u));
+    put(rt, block + 0x00u, 0u);
+    put(rt, block + 0x04u, 0u);
+    put(rt, block + 0x08u, 0u);
+    put(rt, block + 0x0Cu, 0u);
+    put(rt, block + 0x18u, 0u);
+    put(rt, block + 0x1Cu, 0u);  // the callee's delay slot
+    const u32 slot = call_set(rt, ctx, 0x08BB3AE4u, {sub, found, sp + 0x04u});
+    put(rt, holder + 0x34u, word(rt, word(rt, sub)));
+    record = word(rt, slot);
+    put(rt, holder + 0x30u, record);
+
+    if (word(rt, record + 0x0Cu) != 0u) {
+        const u32 first = word(rt, record + 0x0Cu);
+        put(rt, record + 0x0Cu, word(rt, first));
+        bump_counters(rt, record);
+        finish_record(rt, out, argument, first);
+        ctx.gpr[3] = 1u;
+        ctx.gpr[2] = out;
+        return;
+    }
+    const u32 unit = ((word(rt, record + 0x10u) - 1u) & ~3u) + 4u;
+    grow_record_chunk(rt, ctx, record, unit * word(rt, record + 0x14u), unit, sp + 0x0Cu, sp + 0x08u);
+    const u32 first = word(rt, record + 0x0Cu);
+    if (first != 0u) put(rt, record + 0x0Cu, word(rt, first));
+    bump_counters(rt, record);
+    finish_record(rt, out, argument, first);
+    ctx.gpr[3] = 1u;
+    ctx.gpr[2] = out;
+}
+
 } // namespace
 } // namespace new_batch_main_318
 } // namespace gt::game
 
 #define NEW318(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_318::name, gt::ReturnKind::kind)
+NEW318(0x08BB515Cu, func_08BB515C, Word);
 
 // ---- from main-session batch 333 (draft af28808d41a13b178f2b799504b3203fbddb06c2) ----
 // Main-session batch 333: a state-machine method written from `tools.disasm` (structured C, not an emitter draft).

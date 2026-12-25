@@ -98,34 +98,6 @@ void func_08C46DDC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, at);
 }
 
-// Sorts the 16-bit values [first, last) with the two-word comparator: 0x08C49038 sorts up to the first 16, then
-// 0x08C48FC4 inserts each of the others.
-void func_08C49140(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0), last = argument(ctx, 1), comparator = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const bool small = (signed_of(last - first) >> 1) < 0x11;
-    const u32 second_word = word(rt, comparator + 4u);
-    const u32 first_word = word(rt, comparator);
-    put(rt, frame.at(0xCu), second_word);
-    put(rt, frame.at(8u), first_word);
-    give(ctx, small ? 1u : 0u);
-    if (small) {
-        call(rt, ctx, 0x08C49038u, {first, last, frame.at(8u)});
-        return;
-    }
-    u32 cursor = first + 0x20u;
-    call(rt, ctx, 0x08C49038u, {first, cursor, frame.at(8u)});
-    const u32 reloaded = word(rt, frame.at(0xCu));
-    give(ctx, reloaded);
-    put(rt, frame.at(0u), first_word);
-    put(rt, frame.at(4u), reloaded);
-    while (cursor != last) {
-        const u32 at = cursor;
-        cursor += 2u;
-        call(rt, ctx, 0x08C48FC4u, {at, static_cast<u32>(s16_at(rt, at)), frame.at(0u)});
-    }
-}
-
 // Fills `count` consecutive 0x18-byte records starting at `dest` with a copy of the one at `source`; a null slot is skipped.
 void func_08C4AEAC(Runtime &rt, AllegrexContext &ctx) {
     u32 slot = argument(ctx, 0);
@@ -295,7 +267,6 @@ GT_DECOMP(0x08C41BE4u, gt::game::st_08C41BE4::func_08C41BE4, gt::ReturnKind::Wor
 GT_DECOMP(0x08C44884u, gt::game::st_08C41BE4::func_08C44884, gt::ReturnKind::Word);
 GT_DECOMP(0x08C46DACu, gt::game::st_08C41BE4::func_08C46DAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C46DDCu, gt::game::st_08C41BE4::func_08C46DDC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C49140u, gt::game::st_08C41BE4::func_08C49140, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4AEACu, gt::game::st_08C41BE4::func_08C4AEAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4B174u, gt::game::st_08C41BE4::func_08C4B174, gt::ReturnKind::Word);
 GT_DECOMP(0x08C4E874u, gt::game::st_08C41BE4::func_08C4E874, gt::ReturnKind::Word);

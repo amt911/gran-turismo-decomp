@@ -82,6 +82,27 @@ private:
 // 0x088EC13C (a0 = this): the virtual at vtable +0xA4 runs; the member at +0x538 then answers its virtual at +0x44 and, when
 // that is nonzero, the word at +0x56C is cleared and v0 = 5, otherwise the virtual at vtable +0x10 runs and v0 = 0.
 
+// 0x088E0B78 (a0 = this, a1 = a value): when the words at +0x5D0 and +0x5D4 are not both set, the member at +0x5E8 is
+// locked and released (0x08B344E0, 0x08B3457C) and the value re-read; then the word at +0x5D4 takes the value through
+// 0x088F9E38 as a tail call.
+void func_088E0B78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    const u32 self = ctx.gpr[4];
+    const u32 value = ctx.gpr[5];
+    const u32 member = self + 0x5E8u;
+    ctx.gpr[18] = value;
+    ctx.gpr[17] = member;
+    ctx.gpr[16] = self;
+    u32 target = word(rt, self + 0x5D4u);
+    if (word(rt, self + 0x5D0u) == 0u || target == 0u) {
+        call_full(rt, ctx, 0x08B344E0u, {member});
+        call_full(rt, ctx, 0x08B3457Cu, {member});
+        target = word(rt, self + 0x5D4u);
+    }
+    ctx.gpr[2] = target;  // v0 as well as a0
+    tail_call(ctx, 0x088F9E38u, {target, value});
+}
+
 // 0x089176EC (a0 = a three-float destination, a1 = a holder): the holder's object at +4 fills three floats on the stack
 // through its virtual at vtable +0x58 (with (object, sp, a2)); they are copied into the destination (which is zeroed when
 // there is no object). v0 = the destination.
@@ -206,3 +227,4 @@ void func_08AF4294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW930(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_930::name, gt::ReturnKind::kind)
+NEW930(0x088E0B78u, func_088E0B78, Word);

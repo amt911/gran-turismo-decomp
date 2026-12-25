@@ -8,36 +8,6 @@ namespace st_08BAD7F0 {
 
 using namespace gt::game::structured;
 
-// Destructor of the object at self: installs the two vtable words 0x08CC2460 and 0x08CC2590/0x08CC26B4, destroys the 4
-// objects at self + 0x375C (stride -0x14) and the 4 at self + 0x3704 (stride -0x1C) through their first virtual, then
-// resets the block at self + 0x3698, calls 0x0889E9F4(self + 4) and returns the new vtable 0x08CC24F0.
-void func_08BAD7F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = self + 0x3698u;
-    put(rt, self, 0x08CC2460u);
-    put(rt, block, 0x08CC2590u);
-    put(rt, block + 4u, 0x08CC26B4u);
-    if (self + 0x3720u != 0u) {
-        for (u32 index = 0u; index < 4u; ++index) {
-            const u32 entry = self + 0x375Cu - index * 0x14u;
-            call_virtual(rt, ctx, entry, 0u, {entry});
-        }
-    }
-    const u32 first = block + 0x18u;
-    if (first != 0u && first != block + 0x88u) {
-        for (u32 index = 0u; index < 4u; ++index) {
-            const u32 entry = block + 0x6Cu - index * 0x1Cu;
-            call_virtual(rt, ctx, entry, 0u, {entry});
-        }
-    }
-    put(rt, block, 0x08CBF428u);
-    put(rt, block + 4u, 0x08CC16A0u);
-    call(rt, ctx, 0x0889E9F4u, {self + 4u});
-    put(rt, self, 0x08CC24F0u);
-    give(ctx, 0x08CC24F0u);
-}
-
 // Destructor: sets the vtable at +0 to 0x08CC2F78, releases the shared pointers at +0x28, +0x20, +0x14 and +0xC, then
 // tail-calls the base destructor 0x08B64654(self).
 void func_08BB017C(Runtime &rt, AllegrexContext &ctx) {
@@ -116,7 +86,6 @@ void func_08BB9AA8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08BAD7F0
 } // namespace gt::game
 
-GT_DECOMP(0x08BAD7F0u, gt::game::st_08BAD7F0::func_08BAD7F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB017Cu, gt::game::st_08BAD7F0::func_08BB017C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB0860u, gt::game::st_08BAD7F0::func_08BB0860, gt::ReturnKind::Word);
 GT_DECOMP(0x08BB3AE4u, gt::game::st_08BAD7F0::func_08BB3AE4, gt::ReturnKind::Word);

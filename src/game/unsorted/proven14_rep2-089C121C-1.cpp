@@ -116,8 +116,58 @@ GuestResult call_indirect_result(Runtime &rt, AllegrexContext &ctx, u32 target,
 // element then fills the hole when the walk ended on the last index. The work goes on in 0x08BDB598.
 
 
+// 0x089C121C (a3 = pointer to a source): a temporary at sp+8 comes from 0x089BEE4C, the source's virtual +0xC fills
+// sp+4, 0x08B855E0 turns it into the target, the head at sp+4 drops its count and the temporary at sp+8 is destroyed.
+void func_089C121C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 saved_s1 = ctx.gpr[17];
+    const u32 saved_s2 = ctx.gpr[18];
+    const u32 saved_s3 = ctx.gpr[19];
+    {
+        GuestFrame frame(ctx, 0x30u);
+        const u32 source = ctx.gpr[7];
+        rt.memory().store32(frame.at(0x1Cu), saved_s3);
+        rt.memory().store32(frame.at(0x18u), saved_s2);
+        rt.memory().store32(frame.at(0x14u), saved_s1);
+        rt.memory().store32(frame.at(0x10u), saved_s0);
+        rt.memory().store32(frame.at(0x20u), ctx.gpr[31]);
+        ctx.gpr[19] = frame.at(8u);
+        ctx.gpr[18] = frame.at(4u);
+        ctx.gpr[16] = source;
+        ctx.gpr[5] = call_result(rt, ctx, 0x089BEE4Cu, {frame.at(8u)}).a1;
+        const u32 first = word(rt, frame.at(8u));
+        ctx.gpr[17] = first;
+        if (first == 0u) ctx.gpr[5] = call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u}).a1;
+        const u32 object = word(rt, source);
+        ctx.gpr[16] = object;
+        if (object == 0u) ctx.gpr[5] = call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA5E6Cu}).a1;
+        const u32 table = word(rt, object);
+        ctx.gpr[3] = table;
+        ctx.gpr[5] = call_indirect_result(rt, ctx, word(rt, table + 0xCu), {frame.at(4u), object}).a1;
+        ctx.gpr[5] = call_result(rt, ctx, 0x08B855E0u, {first + 0x230u, frame.at(4u)}).a1;
+        const u32 temporary = word(rt, frame.at(4u));
+        const u32 head = temporary - 0xCu;
+        ctx.gpr[3] = temporary;
+        ctx.gpr[2] = 0x08D74FD0u;
+        ctx.gpr[16] = head;
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        if (head != 0x08D74FD0u) {
+            const GuestResult dropped = call_result(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
+            ctx.gpr[5] = frame.at(0u);  // the `bgtz` delay slot
+            if (static_cast<s32>(dropped.v0) <= 0)
+                ctx.gpr[5] = call_result(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)}).a1;
+        }
+        ctx.gpr[5] = call_result(rt, ctx, 0x08A5B9ECu, {frame.at(8u)}).a1;
+    }
+    ctx.gpr[16] = saved_s0;
+    ctx.gpr[17] = saved_s1;
+    ctx.gpr[18] = saved_s2;
+    ctx.gpr[19] = saved_s3;
+}
+
 } // namespace
 } // namespace new_batch_main_539_p14
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p14::name, gt::ReturnKind::kind)
+NEW539(0x089C121Cu, func_089C121C, Word);

@@ -8,38 +8,6 @@ namespace st_08AC79B0 {
 
 using namespace gt::game::structured;
 
-// Takes the first free one of six 0x1C-byte slots at 0x08CFFD90, fills it from request (a0) and extra (a1), starts
-// it through 0x08B28C74 and returns its first word; when all are busy, calls 0x08B1B92C(request, &{0, 0x3000}, extra, 0).
-void func_08AC79B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 request = argument(ctx, 0);
-    const u32 extra = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    for (u32 index = 0u; index != 6u; ++index) {
-        const u32 slot = 0x08CFFD90u + index * 0x1Cu;
-        const u32 lock = word(rt, slot + 8u);
-        call(rt, ctx, 0x08B34888u, {lock});
-        if (u8_at(rt, slot + 0x0Du) != 0u) {
-            call(rt, ctx, 0x08B34B24u, {lock});
-            continue;
-        }
-        put8(rt, slot + 0x0Du, 1u);
-        const u32 first = word(rt, request);
-        const u32 second = word(rt, request + 4u);
-        const u32 target = word(rt, slot + 4u);
-        put(rt, slot + 0x14u, second);
-        put(rt, slot + 0x10u, first);
-        put(rt, slot + 0x18u, extra);
-        call(rt, ctx, 0x08B28C74u, {target});
-        const u32 result = word(rt, slot);
-        call(rt, ctx, 0x08B34B24u, {lock});
-        give(ctx, result);
-        return;
-    }
-    put(rt, frame.at(4u), 0x3000u);
-    put(rt, frame.at(0u), 0u);
-    call(rt, ctx, 0x08B1B92Cu, {request, frame.at(0u), extra, 0u});
-}
-
 // a0 = holder of an object pointer, a1 = buffer, a3 passed through: with a null object returns 0x80001002,
 // otherwise tail-calls 0x08ACA378(object, [holder+4], buffer, a3).
 void func_08ACA438(Runtime &rt, AllegrexContext &ctx) {
@@ -52,25 +20,6 @@ void func_08ACA438(Runtime &rt, AllegrexContext &ctx) {
     const u32 extra = word(rt, holder + 4u);
     give(ctx, object);  // v0 still holds the object pointer
     tail_call(ctx, 0x08ACA378u, {object, extra, argument(ctx, 1), argument(ctx, 3)});
-}
-
-// Takes the global lock at 0x08D69170 (0x08B319A4, else 0x08B327AC), reads the record of self (a0) through
-// 0x08ACB910(self, frame), then sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 0 when either step fails.
-void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x60u);
-    if (call(rt, ctx, 0x08B319A4u, {0x08D69170u}) == 0u) {
-        const u32 locked = call(rt, ctx, 0x08B327ACu, {0x08D69170u, 1u});
-        give(ctx, 0u);
-        if (locked == 0u) return;
-    }
-    if (call(rt, ctx, 0x08ACB910u, {self, frame.at(0u)}) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, frame.at(0x30u), 1u);
-    give(ctx, 1u);
-    call(rt, ctx, 0x08ACBC78u, {self, frame.at(0u)});
 }
 
 // a0 = self, a1 = 8 name pointers: sizes every named resource, loads them (through a temporary area when memory allows)
@@ -249,9 +198,7 @@ void func_08AD9E74(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AC79B0
 } // namespace gt::game
 
-GT_DECOMP(0x08AC79B0u, gt::game::st_08AC79B0::func_08AC79B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACA438u, gt::game::st_08AC79B0::func_08ACA438, gt::ReturnKind::Word);
-GT_DECOMP(0x08ACBFF0u, gt::game::st_08AC79B0::func_08ACBFF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD0C9Cu, gt::game::st_08AC79B0::func_08AD0C9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD17C4u, gt::game::st_08AC79B0::func_08AD17C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD9E74u, gt::game::st_08AC79B0::func_08AD9E74, gt::ReturnKind::Word);

@@ -169,42 +169,6 @@ void func_08B43FC8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B42A90u, {self, 0x4E26u, frame.at(0x10u), 0x18u, 0u, 1u, key_low, key_high});
 }
 
-// Compares the clock of the member at +0xB0 with the stamp at +0x910; unless it is too recent (and argument 1's low byte is 0), stores the
-// new stamp and calls 0x08B429D0 with a cleared 12-byte block.
-void func_08B4485C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 flags = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 member = word(rt, self + 0xB0u);
-    const u32 now_low = call_virtual(rt, ctx, member, 0x1Cu, {member, flags});
-    const u32 now_high = given_high(ctx);
-    const u32 stamp_low = word(rt, self + 0x910u);
-    const u32 stamp_high = word(rt, self + 0x914u);
-    const u64 difference =
-        (static_cast<u64>(now_high) << 32 | now_low) - (static_cast<u64>(stamp_high) << 32 | stamp_low);
-    const u64 distance = static_cast<s64>(difference) < 0 ? 0u - difference : difference;
-    const u32 distance_low = static_cast<u32>(distance);
-    const s32 distance_high = signed_of(static_cast<u32>(distance >> 32));
-    const bool forced = (flags & 0xFFu) != 0u;
-    if (!forced && (distance_high < 0 || (distance_high == 0 && distance_low < 0xBB9u))) {
-        const u32 state = word(rt, self + 0x930u);
-        if (word(rt, state + 0x644u) == 0x64u) {
-            give(ctx, state);
-            return;
-        }
-        if (distance_high < 0 || distance_low < 0xC9u) {
-            give(ctx, distance_low < 0xC9u ? 1u : 0u);
-            return;
-        }
-    }
-    put(rt, self + 0x910u, now_low);
-    put(rt, self + 0x914u, now_high);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    call(rt, ctx, 0x08B429D0u, {self, 1u, frame.at(0u), 0xCu, 1u});
-}
-
 // With the flag at +0xAD set and a member at +0xB0: under the lock at +0x12C, records the clock (virtual +0x8C), runs the update
 // calls and the member's virtual +0x10, and counts the pass at +0xC4.
 void func_08B44B24(Runtime &rt, AllegrexContext &ctx) {
@@ -267,6 +231,5 @@ GT_DECOMP(0x08B4257Cu, gt::game::st_08B41F70::func_08B4257C, gt::ReturnKind::Wor
 GT_DECOMP(0x08B42974u, gt::game::st_08B41F70::func_08B42974, gt::ReturnKind::Word);
 GT_DECOMP(0x08B429D0u, gt::game::st_08B41F70::func_08B429D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B43FC8u, gt::game::st_08B41F70::func_08B43FC8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B4485Cu, gt::game::st_08B41F70::func_08B4485C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B44B24u, gt::game::st_08B41F70::func_08B44B24, gt::ReturnKind::Word);
 GT_DECOMP(0x08B46328u, gt::game::st_08B41F70::func_08B46328, gt::ReturnKind::Word);

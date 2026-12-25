@@ -418,6 +418,81 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
 // with the packed colour (alpha 0 on the first vertex of band 0, 204 otherwise).
 
 // -------------------------------------------------------------------------------------------------------------------
+// 0x088ACFD8 (a0 = the transform object, a1 = two floats out, a2 = a matrix, a3 = another, t0 = a third): the two-sided
+// slice through the plane the object's +0x42C / +0x430 scales define. Straight line, no branches.
+void func_088ACFD8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 out = ctx.gpr[5];
+    const u32 matrix_a = ctx.gpr[6];
+    const u32 matrix_b = ctx.gpr[7];
+    const u32 matrix_c = ctx.gpr[8];
+    GuestFrame frame(ctx, 0xF0u);
+    const float bend = float_at(rt, 0x08CDD10Cu);
+    constexpr float kOne = 1.0f;
+    constexpr float kNegativeOne = -1.0f;
+    const u32 band_c = self + 0x3F0u;
+    (void)call_set(rt, ctx, 0x08B4D080u, {frame.at(0x88u), matrix_b});   // a1 = a3: the matrix it copies from
+    const u32 slot_a = word(rt, self + 0x3CCu);
+    (void)call_set(rt, ctx, 0x08B4AD90u, {frame.at(0x40u), matrix_a, self + 0x294u + slot_a * 40u});
+    (void)call_set(rt, ctx, 0x088AB868u, {frame.at(0x50u), matrix_a, band_c});
+    put_float(rt, frame.at(0x30u), float_at(rt, frame.at(0x50u)));
+    put_float(rt, frame.at(0x34u), float_at(rt, frame.at(0x54u)));
+    (void)call_set(rt, ctx, 0x08B4A560u, {frame.at(0x30u)}, {float_at(rt, self + 0x48u)});
+    put_float(rt, frame.at(0x38u), float_at(rt, self + 0x3Cu));
+    put_float(rt, frame.at(0x3Cu), float_at(rt, self + 0x40u));
+    (void)call_set(rt, ctx, 0x08B4AC30u, {frame.at(0x38u), frame.at(0x38u), frame.at(0x30u)});
+    const u32 slot_b = word(rt, self + 0x3D0u);
+    const float edge_a = float_at(rt, frame.at(0x38u));
+    const float edge_b = float_at(rt, frame.at(0x3Cu));
+    (void)call_set(rt, ctx, 0x088AB868u, {frame.at(0x58u), matrix_b, matrix_c + 0x284u + slot_b * 40u});
+    put_float(rt, frame.at(0x20u), float_at(rt, frame.at(0x58u)));
+    put_float(rt, frame.at(0x24u), float_at(rt, frame.at(0x5Cu)));
+    (void)call_set(rt, ctx, 0x08B4A560u, {frame.at(0x20u)}, {float_at(rt, matrix_c + 0x48u)});
+    put_float(rt, frame.at(0x28u), float_at(rt, matrix_c + 0x3Cu));
+    put_float(rt, frame.at(0x2Cu), float_at(rt, matrix_c + 0x40u));
+    (void)call_set(rt, ctx, 0x08B4AC30u, {frame.at(0x28u), frame.at(0x28u), frame.at(0x20u)});
+    put_float(rt, frame.at(0x48u), float_at(rt, frame.at(0x28u)));
+    put_float(rt, frame.at(0x4Cu), float_at(rt, frame.at(0x2Cu)));
+    const u32 slot_c = word(rt, self + 0x3CCu);
+    const float scaled_a = call_set(rt, ctx, 0x08B4ABECu, {band_c, self + 0x294u + slot_c * 40u}).f0;
+    const float weight_a = scaled_a * (kNegativeOne / float_at(rt, self + 0x430u));
+    (void)call_set(rt, ctx, 0x088AB868u, {frame.at(0x60u), matrix_a, band_c});
+    (void)call_set(rt, ctx, 0x08B4AD90u, {frame.at(0x68u), frame.at(0x88u), frame.at(0x40u)});
+    const u32 slot_d = word(rt, self + 0x3D0u);
+    const float scaled_b = call_set(rt, ctx, 0x08B4ABECu, {matrix_c + 0x284u + slot_d * 40u, frame.at(0x68u)}).f0;
+    const float weight_b = scaled_b * (kNegativeOne / float_at(rt, matrix_c + 0x430u));
+    const u32 slot_e = word(rt, self + 0x3D0u);
+    (void)call_set(rt, ctx, 0x088AB868u, {frame.at(0x70u), matrix_b, matrix_c + 0x284u + slot_e * 40u});
+    put_float(rt, frame.at(0x10u), float_at(rt, frame.at(0x60u)));
+    put_float(rt, frame.at(0x14u), float_at(rt, frame.at(0x64u)));
+    (void)call_set(rt, ctx, 0x08B4A560u, {frame.at(0x10u)}, {weight_a});
+    put_float(rt, frame.at(8u), float_at(rt, frame.at(0x70u)));
+    put_float(rt, frame.at(0xCu), float_at(rt, frame.at(0x74u)));
+    (void)call_set(rt, ctx, 0x08B4A560u, {frame.at(8u)}, {weight_b});
+    put_float(rt, frame.at(0x18u), float_at(rt, frame.at(0x10u)));
+    put_float(rt, frame.at(0x1Cu), float_at(rt, frame.at(0x14u)));
+    (void)call_set(rt, ctx, 0x08B4AC0Cu, {frame.at(0x18u), frame.at(0x18u), frame.at(8u)});
+    const float sum = kOne / float_at(rt, self + 0x42Cu) + kOne / float_at(rt, matrix_c + 0x42Cu);
+    put_float(rt, frame.at(0x7Cu), float_at(rt, frame.at(0x1Cu)));
+    put_float(rt, frame.at(0x78u), float_at(rt, frame.at(0x18u)));
+    const float scaled = call_set(rt, ctx, 0x08B4ABCCu, {frame.at(0x78u), frame.at(0x40u)}).f0;
+    put_float(rt, frame.at(0x80u), edge_a);
+    put_float(rt, frame.at(0x84u), edge_b);
+    const float total = sum + scaled;
+    (void)call_set(rt, ctx, 0x08B4AC30u, {frame.at(0x80u), frame.at(0x80u), frame.at(0x48u)});
+    float ratio = 0.0f;
+    if (!(total == 0.0f)) {
+        const float along = call_set(rt, ctx, 0x08B4ABCCu, {frame.at(0x80u), frame.at(0x40u)}).f0;
+        ratio = ((-(bend + kOne)) * along) / total;
+    }
+    put_float(rt, frame.at(0u), float_at(rt, frame.at(0x40u)));
+    put_float(rt, frame.at(4u), float_at(rt, frame.at(0x44u)));
+    (void)call_set(rt, ctx, 0x08B4A560u, {frame.at(0u)}, {ratio});
+    put_float(rt, out + 4u, float_at(rt, frame.at(4u)));
+    put_float(rt, out, float_at(rt, frame.at(0u)));
+    ctx.fpr[0] = ratio;
+}
+
 // -------------------------------------------------------------------------------------------------------------------
 
 // -------------------------------------------------------------------------------------------------------------------
@@ -431,6 +506,7 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
 } // namespace gt::game
 
 #define NEW242(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_242::name, gt::ReturnKind::kind)
+NEW242(0x088ACFD8u, func_088ACFD8, Float);
 
 // ---- from main-session batch 243 (draft 0ccc3211a6ec2c4de5d5a4b75d80f2c6ff299e29) ----
 // New batch main 243 (main session): functions called by code already in src/ but never written by hand,

@@ -298,8 +298,26 @@ private:
     u32 text_;
 };
 
+void func_089868A8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 stream = ctx.gpr[4];
+    const u32 text = ctx.gpr[5];
+    u32 result;
+    {
+        SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u});
+        GuestFrame frame(ctx, 0x30u);
+        ctx.gpr[18] = stream;
+        ctx.gpr[19] = text;
+        Scanner scanner(rt, ctx, stream, text);
+        result = scanner.scan();
+        ctx.gpr[16] = result;
+        ctx.gpr[2] = result;
+    }
+    ctx.gpr[2] = result;
+}
+
 } // namespace
 } // namespace new_batch_main_1087
 } // namespace gt::game
 
 #define NEW1087(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1087::name, gt::ReturnKind::kind)
+NEW1087(0x089868A8u, func_089868A8, Word);

@@ -70,6 +70,30 @@ void func_08966BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, ctx.gpr[2] + 0x14u, 0.0f <= second ? second : 0.0f);
 }
 
+// func_08C20060(-, key): the object o = *func_08A6158C(key) and the argument b = func_08A61594(key); an o of 0 first runs func_08A5BB7C(D_08CB0284); the tail call is o's vtable slot 0xC4 with (o, b).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object is never null (that path calls func_08A5BB7C and then reads through address 0).
+void func_08C20060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t key = ctx.gpr[5];
+    std::uint32_t object, argument, function;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[4] = key;
+        const std::uint32_t holder = call_keep(rt, ctx, 0x08A6158Cu, {key});
+        ctx.gpr[4] = key;
+        argument = call_keep(rt, ctx, 0x08A61594u, {key});
+        object = word(rt, holder);
+        ctx.gpr[4] = 0x08CB0284u;
+        if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
+        const std::uint32_t vtable = word(rt, object);
+        function = word(rt, vtable + 0xC4u);
+        ctx.gpr[2] = vtable;
+        ctx.gpr[4] = object;
+        ctx.gpr[5] = argument;
+        ctx.gpr[25] = function;
+    }
+    tail_call(ctx, function, {object, argument});
+}
+
 // func_08C46508(a, b): a vector of three floats: a[i] += b[i] (a[0] first, then a[1], then a[2]).
 // Branches: none (a straight line).
 void func_08C46508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -122,6 +146,21 @@ void func_08BAE7A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out + 8u, ctx.fpr[0]);
 }
 
+// func_088AA698(this): func_0896275C(this[0]) and then the tail call func_0896275C(this[0] + 0x10).
+// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
+void func_088AA698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    std::uint32_t second;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[4] = word(rt, self);
+        (void)call_keep(rt, ctx, 0x0896275Cu, {ctx.gpr[4]});
+        second = word(rt, self) + 0x10u;
+        ctx.gpr[4] = second;
+    }
+    tail_call(ctx, 0x0896275Cu, {second});
+}
+
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -134,9 +173,11 @@ HOT84(0x08966BF0u, func_08966BF0, Word);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);
 // Not registered (compared only on its empty-range early exit): HOT84(0x08BDD7D8u, func_08BDD7D8, Word);
+HOT84(0x08C20060u, func_08C20060, Word);
 HOT84(0x08C46508u, func_08C46508, Word);
 HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
+HOT84N(0x088AA698u, func_088AA698, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);

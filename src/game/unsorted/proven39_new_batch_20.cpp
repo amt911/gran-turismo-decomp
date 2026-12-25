@@ -285,8 +285,52 @@ private:
 // through 0x08B87108 (0x08CB0AD0 -> 0x08A71F70, 0x08CB0AD8 -> 0x08A7210C, 0x08CB0AE0 -> 0x08A71EC8, 0x08CB0AE8 ->
 // 0x08A71F1C) and 0x08B8D51C(0x08CB0AF0, 0x08A724B4, 0).
 
+// 0x08BA7990 (a0 = this): the vtable 0x08CC1918 is stored, the records of 0xC below this + 0x4C are walked from the end
+// with 0x08BA76B8(record, record + 4, &flag) and each held object released with 0x08B35254; then the vtable 0x08CC18E0,
+// the counts at node + 4 and node + 8 of word(this + 0x1C) (each virtual +8 / +0xC run when one drops to zero),
+// 0x08B8E5D8(word + 8, word + 0xC, sp), 0x08B35254(word(this + 8)), the vtable 0x08CBF518 and 0x08B64654(this).
+void func_08BA7990(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 self = ctx.gpr[4];
+    const u32 begin = self + 0x28u;
+    ctx.gpr[18] = self;
+    put(rt, self, 0x08CC1918u);
+    ctx.gpr[19] = frame.at(1u);
+    if (begin != 0u) {
+        u32 node = self + 0x40u;
+        if (self + 0x4Cu != begin) {
+            for (;;) {
+                call(rt, ctx, 0x08BA76B8u, {word(rt, node), word(rt, node + 4u), frame.at(1u)});
+                const u32 held = word(rt, node);
+                if (held != 0u) call(rt, ctx, 0x08B35254u, {held});
+                if (node == begin) break;
+                node -= 0xCu;
+            }
+        }
+    }
+    const u32 element = word(rt, self + 0x1Cu);
+    put(rt, self, 0x08CC18E0u);
+    if (element != 0u) {
+        const u32 count = word(rt, element + 4u);
+        put(rt, element + 4u, count - 1u);
+        if (count == 1u) {
+            call_indirect(rt, ctx, word(rt, word(rt, element) + 8u), {element});
+            const u32 other = word(rt, element + 8u);
+            put(rt, element + 8u, other - 1u);
+            if (other == 1u) call_indirect(rt, ctx, word(rt, word(rt, element) + 0xCu), {element});
+        }
+    }
+    call(rt, ctx, 0x08B8E5D8u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
+    const u32 member = word(rt, self + 8u);
+    if (member != 0u) call(rt, ctx, 0x08B35254u, {member});
+    put(rt, self, 0x08CBF518u);
+    call(rt, ctx, 0x08B64654u, {self});
+}
+
 } // namespace
 } // namespace new_batch_20_p39
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p39::name, gt::ReturnKind::kind)
+NEW20(0x08BA7990, func_08BA7990, Word);

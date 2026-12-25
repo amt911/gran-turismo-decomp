@@ -746,9 +746,91 @@ void parse_tag(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame) {
     }
 }
 
+void func_08A47638(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x2E0u);
+    // The prologue's saves, reloaded by the epilogue (a callee can change them).
+    put(rt, frame.at(0x2C4u), ctx.gpr[31]);
+    put(rt, frame.at(0x2C0u), ctx.gpr[30]);
+    for (u32 i = 0u; i < 8u; ++i) put(rt, frame.at(0x2A0u + 4u * i), ctx.gpr[16u + i]);
+    put(rt, frame.at(0x2D0u), std::bit_cast<u32>(ctx.fpr[20]));
+    put(rt, frame.at(0x294u), ctx.gpr[4]);
+    const u32 input = frame.at(kInputSlot);
+    const u32 output = frame.at(kOutputSlot);
+
+    const u32 object = word(rt, ctx.gpr[6]);
+    if (object == 0u) (void)call(rt, ctx, kNullCheck, {kObjectTypeName});
+    const u32 vtable = word(rt, object);
+    const u32 to_string = word(rt, vtable + kToStringSlot);
+    ctx.gpr[2] = vtable;  // the original's jalr goes through v1, so the callee sees the vtable in v0
+    ctx.gpr[3] = to_string;
+    {
+        const GuestResult result = call_guest(rt, ctx, to_string, {input, object}, {});
+        ctx.gpr[2] = result.v0;
+        ctx.gpr[3] = result.v1;
+        ctx.fpr[0] = result.f0;
+    }
+    put(rt, frame.at(kMarkerSlot), 0u);
+    put(rt, output, kEmptyStringChars);
+
+    u32 position = 0u;
+    for (;;) {
+        const u32 input_length = word(rt, word(rt, input) - 0xCu);
+        if (!(position < input_length)) break;
+        const u32 less = call(rt, ctx, kStringFind, {input, 0x3Cu, position});
+        const u32 greater = call(rt, ctx, kStringFind, {input, 0x3Eu, less});
+        if (less == kNpos || greater == kNpos) {
+            // No tag: the rest of the text, then the result is built.
+            const u32 rest_length = word(rt, word(rt, input) - 0xCu);
+            if (rest_length < position) (void)call(rt, ctx, kThrowOutOfRange, {kTextSubstrWhat});
+            const u32 rest = frame.at(0x228u);
+            substr(rt, ctx, rest, input, position, rest_length - position);
+            append_string(rt, ctx, output, rest);
+            (void)release(rt, ctx, frame, rest);
+            break;
+        }
+        // The text before '<'.
+        const u32 before_length = word(rt, word(rt, input) - 0xCu);
+        if (before_length < position) (void)call(rt, ctx, kThrowOutOfRange, {kTextSubstrWhat});
+        const u32 before = frame.at(0x224u);
+        substr(rt, ctx, before, input, position, less - position);
+        append_string(rt, ctx, output, before);
+        (void)release(rt, ctx, frame, before);
+        // The tag body inside the brackets.
+        const u32 after_less = less + 1u;
+        const u32 inner_length = word(rt, word(rt, input) - 0xCu);
+        if (inner_length < after_less) (void)call(rt, ctx, kThrowOutOfRange, {kTextSubstrWhat});
+        const u32 inner = frame.at(0x220u);
+        substr(rt, ctx, inner, input, after_less, greater - less - 1u);
+        make_c_string(rt, ctx, frame, frame.at(kTagSlot), word(rt, inner));
+        (void)release(rt, ctx, frame, inner);
+        put(rt, frame.at(kNumberSlot), kEmptyStringChars);
+        put(rt, frame.at(kUnitSlot), kEmptyStringChars);
+        parse_tag(rt, ctx, frame);
+        convert_tag(rt, ctx, frame);
+        position = greater + 1u;
+    }
+
+    // Build the result: the output text as a new Adhoc string in the result holder, then release.
+    const u32 text = frame.at(0x214u);
+    make_c_string(rt, ctx, frame, text, word(rt, output));
+    const u32 holder = frame.at(0x218u);
+    (void)call(rt, ctx, kNewStringObject, {holder, text});
+    const u32 saved_result = word(rt, frame.at(0x294u));  // the spilled a0, re-read through the frame
+    if (saved_result != holder) (void)call(rt, ctx, kHolderReset, {saved_result, word(rt, holder)});
+    (void)call(rt, ctx, kHolderDestroy, {holder});
+    (void)release(rt, ctx, frame, text);
+    (void)release(rt, ctx, frame, output);
+    (void)release(rt, ctx, frame, input);
+    ctx.gpr[31] = word(rt, frame.at(0x2C4u));
+    ctx.gpr[30] = word(rt, frame.at(0x2C0u));
+    for (u32 i = 0u; i < 8u; ++i) ctx.gpr[16u + i] = word(rt, frame.at(0x2A0u + 4u * i));
+    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x2D0u)));
+}
+
 } // namespace
 } // namespace big_08A47638
 } // namespace gt::game
 
 // A native returning its value through the result holder (v0 is the original's last call, not its result).
 #define MAIN367(address, name, kind) GT_DECOMP(address, gt::game::big_08A47638::name, gt::ReturnKind::kind)
+MAIN367(0x08A47638u, func_08A47638, Void);

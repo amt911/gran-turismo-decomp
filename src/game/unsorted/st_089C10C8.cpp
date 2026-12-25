@@ -8,33 +8,6 @@ namespace st_089C10C8 {
 
 using namespace gt::game::structured;
 
-// Under the lock at object+0x2B0: refreshes the smart pointer at object+0x264 from the constant at 0x08CF6ED8 and assigns the
-// string built from 0x08C8CAE8 to object+0x230. Returns the unlock's result.
-void func_089C10C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 lock = object + 0x2B0u;
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, guest::heap_lock, {lock});
-    const u32 holder = frame.at(8u);
-    call(rt, ctx, 0x089C15FCu, {holder, 0x08CF6ED8u});
-    const u32 member = object + 0x264u;
-    if (member != holder) call(rt, ctx, guest::holder_reset, {member, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08C8CAE8u, frame.at(1u)});
-    call(rt, ctx, 0x08B855E0u, {object + 0x230u, text});
-    // Drop the temporary string: its header sits 0xC bytes before the characters; the empty one is static.
-    const u32 characters = word(rt, text);
-    const u32 header = characters - 0xCu;
-    constexpr u32 empty_header = 0x08D74FD0u;
-    give(ctx, empty_header);
-    if (header != empty_header) {
-        const s32 previous_count = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (previous_count <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    call(rt, ctx, guest::heap_unlock, {lock});
-}
-
 // When count (a2) is 2 or more, builds three smart pointers (one by itself, one from source (a3), one from source+4), checks
 // the first and third for null, passes them to 0x089C1440 and destroys them.
 void func_089C151C(Runtime &rt, AllegrexContext &ctx) {
@@ -148,7 +121,6 @@ void func_089C4DC0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089C10C8
 } // namespace gt::game
 
-GT_DECOMP(0x089C10C8u, gt::game::st_089C10C8::func_089C10C8, gt::ReturnKind::Word);
 GT_DECOMP(0x089C151Cu, gt::game::st_089C10C8::func_089C151C, gt::ReturnKind::Word);
 GT_DECOMP(0x089C19DCu, gt::game::st_089C10C8::func_089C19DC, gt::ReturnKind::Word);
 GT_DECOMP(0x089C1AD4u, gt::game::st_089C10C8::func_089C1AD4, gt::ReturnKind::Word);

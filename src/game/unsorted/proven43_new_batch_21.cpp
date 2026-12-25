@@ -193,8 +193,36 @@ struct ScopedStackPointer {
 
 // FUNCTIONS
 
+// last word handled separately, then advances the cursor through 0x08BAAD78. Returns the original a1.
+void func_08BAAD9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 destination = ctx.gpr[5];
+    const u32 source = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[18] = source;
+    ctx.gpr[17] = self;
+    ctx.gpr[16] = destination;
+    const u32 count = static_cast<u32>(static_cast<s32>(
+        (static_cast<s32>(word(rt, self + 4u)) - static_cast<s32>(source)) >> 2) * 0x2FA0BE83);
+    const s32 records = static_cast<s32>(count);
+    u32 to = destination;
+    u32 from = source;
+    for (s32 i = 0; i < records; ++i) {
+        for (u32 k = 0u; k < 0xA0u; k += 4u) put(rt, to + k, word(rt, from + k));
+        put(rt, to + 0xA0u, word(rt, from + 0xA0u));
+        put(rt, to + 0xA8u, word(rt, from + 0xA8u));
+        from += 0xACu;
+        to += 0xACu;
+    }
+    call(rt, ctx, 0x08BAAD78u, {to, word(rt, self + 4u)});
+    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~3u));
+    ctx.gpr[2] = destination;
+}
+
 } // namespace
 } // namespace new_batch_21_p43
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p43::name, gt::ReturnKind::kind)
+NEW21(0x08BAAD9Cu, func_08BAAD9C, Word);

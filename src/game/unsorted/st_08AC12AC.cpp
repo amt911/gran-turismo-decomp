@@ -211,71 +211,6 @@ void func_08AC45F4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C7ACD0u, {});
 }
 
-// Reads the next range of file (a0) from stream (a1), requiring it to lie in [a2, a2 + a3] and the position inside the
-// stream. Sets the byte at t0 (optional) on a short read. Returns the bytes read, 0 for nothing to read, -1 on failure.
-void func_08AC4CB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 file = argument(ctx, 0);
-    const u32 stream = argument(ctx, 1);
-    const u32 lower = argument(ctx, 2);
-    const u32 span = argument(ctx, 3);
-    const u32 short_flag = argument(ctx, 4);
-    constexpr u32 failed = 0xFFFFFFFFu;
-    GuestFrame frame(ctx, 0x30u);
-    if (short_flag != 0u) put8(rt, short_flag, 0u);
-    const u32 offset_slot = frame.at(0u), length_slot = frame.at(4u), position_slot = frame.at(8u);
-    put(rt, offset_slot, 0u);
-    put(rt, length_slot, 0u);
-    put(rt, position_slot, 0u);
-    if (signed_of(call(rt, ctx, 0x08C7AD00u, {file, offset_slot, length_slot, position_slot})) < 0) {
-        give(ctx, failed);
-        return;
-    }
-    const u32 offset = word(rt, offset_slot);
-    if (offset == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 length = word(rt, length_slot);
-    if (length == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 upper = span + lower;
-    const u32 end = offset + length;
-    if (offset < lower || offset >= upper || end < lower || upper < end) {
-        give(ctx, failed);
-        return;
-    }
-    const u32 info = call_virtual(rt, ctx, stream, 0x1Cu, {stream, 0u, 0u, upper});
-    const s32 position = s32_at(rt, position_slot);
-    const u32 size_low = word(rt, info + 0xB8u), size_high = word(rt, info + 0xBCu);
-    if (position < 0 || (size_high == 0u && static_cast<u32>(position) >= size_low)) {
-        give(ctx, failed);
-        return;
-    }
-    if (s32_at(rt, length_slot) <= 0) {
-        give(ctx, 0u);
-        return;
-    }
-    call_virtual(rt, ctx, stream, 0x14u, {stream, 0u, static_cast<u32>(position), 0u});
-    if (signed_of(given_high(ctx)) < 0) {
-        give(ctx, failed);
-        return;
-    }
-    const s32 count =
-        signed_of(call_virtual(rt, ctx, stream, 0x10u, {stream, word(rt, offset_slot), word(rt, length_slot)}));
-    if (count < 0) {
-        give(ctx, failed);
-        return;
-    }
-    if (short_flag != 0u && count < s32_at(rt, length_slot)) put8(rt, short_flag, 1u);
-    if (count > 0 && signed_of(call(rt, ctx, 0x08C7ACC8u, {file, static_cast<u32>(count)})) < 0) {
-        give(ctx, failed);
-        return;
-    }
-    give(ctx, static_cast<u32>(count));
-}
-
 } // namespace st_08AC12AC
 } // namespace gt::game
 
@@ -290,4 +225,3 @@ GT_DECOMP(0x08AC38ACu, gt::game::st_08AC12AC::func_08AC38AC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC3FD4u, gt::game::st_08AC12AC::func_08AC3FD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC4398u, gt::game::st_08AC12AC::func_08AC4398, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC45F4u, gt::game::st_08AC12AC::func_08AC45F4, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC4CB8u, gt::game::st_08AC12AC::func_08AC4CB8, gt::ReturnKind::Word);

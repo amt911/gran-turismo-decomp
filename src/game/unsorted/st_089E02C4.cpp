@@ -21,66 +21,6 @@ static void release_text_r2133(gt::game::structured::Runtime &rt, gt::game::stru
 
 } // namespace
 
-// Initialises a session object from a parameter block and runs it to completion. Writes to *result 0 or the session's
-// answer at +0x84; returns 0, the error of 0x08A1CB1C, or 14 when `check` is set and the answer is not accepted.
-void func_08A1CECC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 parameters = argument(ctx, 2);
-    const u32 option = argument(ctx, 3);
-    const u32 result = argument(ctx, 4);
-    const u32 check = argument(ctx, 5) & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 session = object + 8u;
-    const u32 first_text = word(rt, parameters);
-    const u32 second_text = word(rt, parameters + 4u);
-    const u32 third_text = word(rt, parameters + 8u);
-    const u32 field_10 = word(rt, parameters + 0x10u);
-    const u32 field_0C = word(rt, parameters + 0xCu);
-    put(rt, frame.at(0u), result);
-    put(rt, frame.at(4u), check);
-    call(rt, ctx, 0x08A1CDBCu, {session, owner, parameters, option, result, check});
-    put(rt, session + 0x30u, owner);
-    call(rt, ctx, 0x08B7C830u, {object + 0x44u, first_text, 0xDu});
-    call(rt, ctx, 0x08B7C830u, {object + 0x54u, second_text, 0x14u});
-    put(rt, session + 0x60u, option);
-    call(rt, ctx, 0x08B7C830u, {object + 0x6Cu, third_text, 0xDu});
-
-    const u32 source = 0x08C8E450u, key = object + 0x5E4u;
-    const u32 key_0 = word(rt, source);
-    const u32 key_1 = word(rt, source + 4u);
-    const u32 key_2 = word(rt, source + 8u);
-    const u32 key_3 = word(rt, source + 0xCu);
-    put_unaligned(rt, key, key_0);
-    put_unaligned(rt, key + 4u, key_1);
-    put_unaligned(rt, key + 8u, key_2);
-    put(rt, session + 0x74u, field_0C);
-    put(rt, session + 0x78u, field_10);
-    put(rt, session + 0x5ECu, 0u);
-    put_unaligned(rt, key + 0xCu, key_3);
-    give(ctx, key);
-    call(rt, ctx, 0x08ACB5B4u, {object, session, key_0, key_1, key_3, key_2});
-
-    while (call(rt, ctx, 0x08ACB1BCu, {object}) != 0u) {
-    }
-    const u32 error = call(rt, ctx, 0x08A1CB1Cu, {object});
-    // The result pointer and the check flag come back from the frame, where they were stored before the calls.
-    if (error != 0u) {
-        put(rt, word(rt, frame.at(0u)), 0u);
-        give(ctx, error);
-        return;
-    }
-    const bool checked = word(rt, frame.at(4u)) != 0u;
-    const u32 answer = word(rt, session + 0x7Cu);
-    if (checked && answer != 0x7530u && (word(rt, session + 0x34u) & 3u) != 1u) {
-        put(rt, word(rt, frame.at(0u)), 0u);
-        give(ctx, 0xEu);
-        return;
-    }
-    put(rt, word(rt, frame.at(0u)), answer);
-    give(ctx, 0u);
-}
-
 // Composes a value from the field objects of `source` (a0 context, a1 output holder, a2 lookup key, a3 field count,
 // t0 array of objects) and stores it in the holder; with fewer than nine fields it stores the integer 13.
 void func_08A1D910(Runtime &rt, AllegrexContext &ctx) {
@@ -196,5 +136,4 @@ void func_08A1D910(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089E02C4
 } // namespace gt::game
 
-GT_DECOMP(0x08A1CECCu, gt::game::st_089E02C4::func_08A1CECC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1D910u, gt::game::st_089E02C4::func_08A1D910, gt::ReturnKind::Void);

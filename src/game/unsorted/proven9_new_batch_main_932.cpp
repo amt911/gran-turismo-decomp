@@ -117,8 +117,37 @@ private:
 // the helper at +0x10 and the member are released through the first virtual of the helper's table (a1 = *(this +
 // 0xC)) and both words cleared; vtable 0x08CBF428 is stored and 0x08B64654(this) finishes.
 
+// the one at +0, keeps the last slot read (each read sits in its branch's delay slot, so the exit iteration reads
+// too), unlocks and answers that word.
+void func_08B0A9F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    u32 result = 0u;
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;
+        ctx.gpr[18] = self + 0x48u;
+        ctx.gpr[17] = 0u;
+        call_set(rt, ctx, 0x08B344E0u, {self + 0x48u});
+        const u32 first = word(rt, self + 4u);
+        const u32 end = word(rt, self);
+        if (first != end) {
+            u32 index = first;
+            for (;;) {
+                result = word(rt, self + index * 4u + 8u);
+                ctx.gpr[17] = result;
+                index = (index + 1u) & 0xFu;
+                if (index == end) break;
+            }
+        }
+        call_set(rt, ctx, 0x08B3457Cu, {self + 0x48u});
+    }
+    ctx.gpr[2] = result;
+}
+
 } // namespace
 } // namespace new_batch_main_932_p9
 } // namespace gt::game
 
 #define NEW932(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_932_p9::name, gt::ReturnKind::kind)
+NEW932(0x08B0A9F4u, func_08B0A9F4, Word);

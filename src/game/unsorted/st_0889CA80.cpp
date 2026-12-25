@@ -80,25 +80,6 @@ void func_0889E24C(Runtime &rt, AllegrexContext &ctx) {
                                   argument(ctx, 4) & 0xFFu});
 }
 
-// index, flag, value, buffer, size: picks the format string for `index` (0-10, else null), with 0x72 / 0x66 as the
-// extra argument for indices 8 and 9, and tail-calls 0x08B3767C(buffer, size, text, value, extra).
-void func_088A0DD4(Runtime &rt, AllegrexContext &ctx) {
-    static constexpr u32 kStrings[11] = {0x08CA08DCu, 0x08CA08E8u, 0x08CA08F8u, 0x08CA0908u, 0x08CA091Cu, 0x08CA092Cu,
-                                         0x08CA0938u, 0x08CA0948u, 0x08CA0958u, 0x08CA096Cu, 0x08CA08CCu};
-    const u32 index = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    const u32 buffer = argument(ctx, 3);
-    const u32 size = argument(ctx, 4);
-    u32 text = 0u;
-    u32 extra = size;
-    if (index < 11u) {
-        text = kStrings[index];
-        if (index == 8u || index == 9u) extra = flag != 0u ? 0x72u : 0x66u;
-    }
-    tail_call(ctx, 0x08B3767Cu, {buffer, size, text, value, extra});
-}
-
 } // namespace st_0889CA80
 } // namespace gt::game
 
@@ -107,4 +88,3 @@ GT_DECOMP(0x0889D940u, gt::game::st_0889CA80::func_0889D940, gt::ReturnKind::Wor
 GT_DECOMP(0x0889DC3Cu, gt::game::st_0889CA80::func_0889DC3C, gt::ReturnKind::Void);
 GT_DECOMP(0x0889DDA4u, gt::game::st_0889CA80::func_0889DDA4, gt::ReturnKind::Word);
 GT_DECOMP(0x0889E24Cu, gt::game::st_0889CA80::func_0889E24C, gt::ReturnKind::Word);
-GT_DECOMP(0x088A0DD4u, gt::game::st_0889CA80::func_088A0DD4, gt::ReturnKind::Word);

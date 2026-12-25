@@ -181,33 +181,6 @@ void func_08C2E0AC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, position);
 }
 
-// Copies the two holders (second and third arguments) to the stack, asks the object at +4 of the first argument (virtual
-// +0xCC, mode 2) to fill a third holder and returns what virtual +0x30 of its object answers.
-void func_08C2E1DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first_source = argument(ctx, 1);
-    const u32 second_source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 produced = frame.at(0u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    call(rt, ctx, 0x08A76AA0u, {first});
-    call(rt, ctx, 0x08A76AA0u, {second});
-    if (first != first_source) call(rt, ctx, guest::holder_reset, {first, word(rt, first_source)});
-    if (second != second_source) call(rt, ctx, guest::holder_reset, {second, word(rt, second_source)});
-    call(rt, ctx, 0x08A76AA0u, {produced});
-    const u32 object = word(rt, self + 4u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB2328u});
-    call_virtual(rt, ctx, object, 0xCCu, {object, produced, 2u, first});
-    const u32 made = word(rt, produced);
-    if (made == 0u) call(rt, ctx, guest::null_object_check, {0x08CB2328u});
-    const u32 result = call_virtual(rt, ctx, made, 0x30u, {made});
-    call(rt, ctx, guest::holder_destroy, {produced});
-    call(rt, ctx, guest::holder_destroy, {second});
-    call(rt, ctx, guest::holder_destroy, {first});
-    give(ctx, result);
-}
-
 } // namespace st_08C28418
 } // namespace gt::game
 
@@ -220,4 +193,3 @@ GT_DECOMP(0x08C2BA70u, gt::game::st_08C28418::func_08C2BA70, gt::ReturnKind::Wor
 GT_DECOMP(0x08C2C2F0u, gt::game::st_08C28418::func_08C2C2F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2C3F0u, gt::game::st_08C28418::func_08C2C3F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2E0ACu, gt::game::st_08C28418::func_08C2E0AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2E1DCu, gt::game::st_08C28418::func_08C2E1DC, gt::ReturnKind::Word);

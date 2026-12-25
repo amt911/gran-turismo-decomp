@@ -91,53 +91,6 @@ void func_089344D8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Unpacks a block into destination (a2) from packed (a1) for reader (a0): the top two bits of the header byte pick the kind.
-// Kind 1 copies the bytes that follow, kind 0 copies what 0x089396D8 finds, kind 2 also patches the flagged bytes.
-void func_089396F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 reader = argument(ctx, 0);
-    const u32 packed = argument(ctx, 1);
-    const u32 destination = argument(ctx, 2);
-    u32 tail_source = 0u;
-    u32 count = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        count = word(rt, word(rt, reader + 4u) + 0x18u);
-        const u32 header = u8_at(rt, packed);
-        const u32 kind = header >> 6;
-        const u32 masked = header & 0x3Fu;
-        if (kind == 1u) {
-            tail_source = packed + 1u;
-            give(ctx, 1u);
-        } else if (kind == 0u) {
-            tail_source = call(rt, ctx, 0x089396D8u, {reader, masked});
-        } else if (kind == 2u) {
-            const u32 length = call(rt, ctx, 0x089396D8u, {reader, masked});
-            call(rt, ctx, 0x08B79A88u, {destination, length, count});
-            const s32 total = signed_of(count);
-            // When count <= 0 v0 stays at (count & 7) != 0; the loop leaves it at 0.
-            u32 result = (count & 7u) != 0u ? 1u : 0u;
-            if (total > 0) {
-                u32 source = packed + 1u + static_cast<u32>((total + 7) / 8);
-                for (s32 i = 0; i != total; ++i) {
-                    const u32 bit_byte = u8_at(rt, packed + 1u + (i >> 3));
-                    if (((bit_byte >> (i & 7)) & 1u) != 0u) {
-                        put8(rt, destination + static_cast<u32>(i), u8_at(rt, source));
-                        source += 1u;
-                    }
-                    result = 0u;
-                }
-            }
-            give(ctx, result);
-            return;
-        } else {
-            // bnez jumps to the epilogue with v0 = 2 from the failed `kind == 2` test.
-            give(ctx, 2u);
-            return;
-        }
-    }
-    tail_call(ctx, 0x08B79A88u, {destination, tail_source, count});
-}
-
 // Fills a 12-byte transform from 0x0893C780(self, 0): the record's +0x10, +0x18 + 0.5 and -(+0x14) (record = word(self + 8)).
 void func_0893E0A4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -197,6 +150,5 @@ void func_08942548(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089343A8u, gt::game::st_089343A8_r2124::func_089343A8, gt::ReturnKind::Word);
 GT_DECOMP(0x089344D8u, gt::game::st_089343A8_r2124::func_089344D8, gt::ReturnKind::Word);
-GT_DECOMP(0x089396F8u, gt::game::st_089343A8_r2124::func_089396F8, gt::ReturnKind::Word);
 GT_DECOMP(0x0893E0A4u, gt::game::st_089343A8_r2124::func_0893E0A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08942548u, gt::game::st_089343A8_r2124::func_08942548, gt::ReturnKind::Word);

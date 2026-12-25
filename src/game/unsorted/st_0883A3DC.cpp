@@ -158,53 +158,6 @@ void func_08842018(Runtime &rt, AllegrexContext &ctx) {
     move_to_holder_707(rt, ctx, target, frame.at(0u));
 }
 
-// Puts into the holder `target` (a0) a new integer object with one entry of the word table at +0x78 of the object's
-// record: the index is 0x0888EB74's, or with a positive count (a2) the virtual +0x3C of the holder a3; never below 0.
-void func_08842604(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x088418B4u, {frame.at(4u), argument(ctx, 1)});
-    const u32 object = unwrap_707(rt, ctx, frame.at(4u));
-    const u32 record = call(rt, ctx, 0x0888EB9Cu, {object});
-    s32 index = signed_of(call(rt, ctx, 0x0888EB74u, {object}));
-    if (count > 0) {
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C520u});
-        index = signed_of(call_virtual(rt, ctx, subject, 0x3Cu, {subject}));
-    }
-    if (index < 0) index = 0;
-    const u32 value = reverse_bytes_707(word(rt, record + static_cast<u32>(index) * 4u + 0x78u));
-    give(ctx, 0u);
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), value});
-    move_to_holder_707(rt, ctx, target, frame.at(0u));
-}
-
-// Like 0x08842604 with the halfword table at +0x70: the entry is byte-reversed as a word and then shifted down 16
-// (arithmetic).
-void func_08842804(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x088418B4u, {frame.at(4u), argument(ctx, 1)});
-    const u32 object = unwrap_707(rt, ctx, frame.at(4u));
-    const u32 record = call(rt, ctx, 0x0888EB9Cu, {object});
-    s32 index = signed_of(call(rt, ctx, 0x0888EB74u, {object}));
-    if (count > 0) {
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C520u});
-        index = signed_of(call_virtual(rt, ctx, subject, 0x3Cu, {subject}));
-    }
-    if (index < 0) index = 0;
-    const u32 entry = u16_at(rt, record + static_cast<u32>(index) * 2u + 0x70u);
-    const s32 value = signed_of(reverse_bytes_707(entry)) >> 16;
-    give(ctx, 0u);
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), static_cast<u32>(value)});
-    move_to_holder_707(rt, ctx, target, frame.at(0u));
-}
-
 // Calls 0x088429A0 on the object held in the global at 0x08CE2C38.
 void func_08842CAC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CE0000u);
@@ -261,8 +214,6 @@ GT_DECOMP(0x0883F73Cu, gt::game::st_0883A3DC::func_0883F73C, gt::ReturnKind::Wor
 GT_DECOMP(0x088417D4u, gt::game::st_0883A3DC::func_088417D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08841BD4u, gt::game::st_0883A3DC::func_08841BD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08842018u, gt::game::st_0883A3DC::func_08842018, gt::ReturnKind::Word);
-GT_DECOMP(0x08842604u, gt::game::st_0883A3DC::func_08842604, gt::ReturnKind::Word);
-GT_DECOMP(0x08842804u, gt::game::st_0883A3DC::func_08842804, gt::ReturnKind::Word);
 GT_DECOMP(0x08842CACu, gt::game::st_0883A3DC::func_08842CAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08843464u, gt::game::st_0883A3DC::func_08843464, gt::ReturnKind::Word);
 GT_DECOMP(0x08843F8Cu, gt::game::st_0883A3DC::func_08843F8C, gt::ReturnKind::Word);

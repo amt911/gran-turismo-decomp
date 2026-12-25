@@ -173,31 +173,6 @@ void func_08A21EE4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B2095Cu, {0x08CF64C4u, 0x08C8E4D8u, 8u});
 }
 
-// (unused, key, count, objects): looks up a temporary for `key`; with 2 objects or more, passes 0x08AB87C0 the first one's float
-// (virtual +0x54) and the second one's value (virtual +0x30) for the temporary's +0x14.
-void func_08A22090(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    const u32 objects = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = frame.at(0u);
-    call(rt, ctx, 0x08A22050u, {holder, key, count, objects});
-    const u32 temporary = word(rt, holder);
-    if (temporary == 0u) call(rt, ctx, guest::null_object_check, {0x08CAAA84u});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    if (signed_of(count) < 2) {
-        give(ctx, 1u);
-        return;
-    }
-    const u32 first = word(rt, objects);
-    if (first == 0u) call(rt, ctx, guest::null_object_check, {0x08CAAA48u});
-    const float scale = call_full(rt, ctx, word(rt, word(rt, first) + 0x54u), {first}).f0;
-    const u32 second = word(rt, objects + 4u);
-    if (second == 0u) call(rt, ctx, guest::null_object_check, {0x08CAAA48u});
-    const u32 value = call_virtual(rt, ctx, second, 0x30u, {second});
-    call(rt, ctx, 0x08AB87C0u, {temporary + 0x14u, value}, {scale});
-}
-
 // Destructor of `self`: releases its helper, then tail calls the base destructor 0x08A780B0.
 void func_08A23E9C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -239,7 +214,6 @@ GT_DECOMP(0x08A208CCu, gt::game::st_08A1E4B4::func_08A208CC, gt::ReturnKind::Wor
 GT_DECOMP(0x08A2150Cu, gt::game::st_08A1E4B4::func_08A2150C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A21818u, gt::game::st_08A1E4B4::func_08A21818, gt::ReturnKind::Void);
 GT_DECOMP(0x08A21EE4u, gt::game::st_08A1E4B4::func_08A21EE4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A22090u, gt::game::st_08A1E4B4::func_08A22090, gt::ReturnKind::Word);
 GT_DECOMP(0x08A23E9Cu, gt::game::st_08A1E4B4::func_08A23E9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A23F00u, gt::game::st_08A1E4B4::func_08A23F00, gt::ReturnKind::Word);
 GT_DECOMP(0x08A23F64u, gt::game::st_08A1E4B4::func_08A23F64, gt::ReturnKind::Word);

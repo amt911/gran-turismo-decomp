@@ -33,36 +33,6 @@ void func_08A5F780(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A5F730u, {1u, 0xFFFFu});
 }
 
-// Stores into the holder target a new bool object from 0x08A97A6C telling whether self+0x14 equals virtual slot 0x4C
-// of the object at *holder (a null object is reported through 0x08A5BB7C), then destroys the temporary holder.
-void func_08A600E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 target = argument(ctx, 1);
-    const u32 object = word(rt, argument(ctx, 3));
-    GuestFrame frame(ctx, 0x20u);
-    const u32 expected = word(rt, self + 0x14u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB00F8u});
-    const u32 actual = call_virtual(rt, ctx, object, 0x4Cu, {object});
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), expected == actual ? 1u : 0u});
-    if (target != frame.at(0u)) call(rt, ctx, guest::holder_reset, {target, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
-// Stores into the holder out a new bool object from 0x08A97A6C telling whether self+0x14 differs from virtual slot 0x4C
-// of the object at *holder (a null object is reported through 0x08A5BB7C), then destroys the temporary holder.
-void func_08A60168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 object = word(rt, argument(ctx, 3));
-    GuestFrame frame(ctx, 0x20u);
-    const u32 mine = word(rt, self + 0x14u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB00F8u});
-    const u32 theirs = call_virtual(rt, ctx, object, 0x4Cu, {object});
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), mine != theirs ? 1u : 0u});
-    if (out != frame.at(0u)) call(rt, ctx, guest::holder_reset, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // Tail call to 0x08A608E4 with the object at 0x08CFF1B8; v0 is preset to 0x08D00000.
 void func_08A60A84(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08D00000u);
@@ -127,8 +97,6 @@ void func_08A62170(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A5F250u, gt::game::st_08A5F250::func_08A5F250, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5F780u, gt::game::st_08A5F250::func_08A5F780, gt::ReturnKind::Word);
-GT_DECOMP(0x08A600E4u, gt::game::st_08A5F250::func_08A600E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A60168u, gt::game::st_08A5F250::func_08A60168, gt::ReturnKind::Word);
 GT_DECOMP(0x08A60A84u, gt::game::st_08A5F250::func_08A60A84, gt::ReturnKind::Word);
 GT_DECOMP(0x08A60C4Cu, gt::game::st_08A5F250::func_08A60C4C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A60E10u, gt::game::st_08A5F250::func_08A60E10, gt::ReturnKind::Word);

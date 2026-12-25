@@ -138,8 +138,31 @@ private:
 // +8 the virtuals +8 and +0xC finish as they reach zero; the two-directory object at a1 + 0x780 reading back is a wild
 // pointer, so the caller's word stays as the asm leaves it.
 
+// 0x0880410C (a0 = the thread's argument, a1 = the other): 0x08C7A940(0x05050010) and 0x08C7A958(0x00030306) size the
+// module's memory, then 0x08C7AA18 builds a thread named 0x08C87C78 that starts at 0x08804220 with the stack size at
+// 0x08CDC59C, the priority word 0x08CDC598 shifted by 10, the attributes word 0x08CDC594 with bit 31 set and t1 = 0.
+// 0x08C7A9D0(thread, a0, a1) starts it. v0 = 0. The block after the first two calls is statically dead (both of its
+// guards read a `lui 0x0000` pointer), so only its `a0 = 0x08C87C78` survives here.
+void func_0880410C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = first;   // s3
+    ctx.gpr[18] = second;  // s2
+    call_set(rt, ctx, 0x08C7A940u, {0x05050010u});
+    call_set(rt, ctx, 0x08C7A958u, {0x00030306u});
+    const u32 stack_size = word(rt, 0x08CDC59Cu);
+    const u32 priority = word(rt, 0x08CDC598u) << 10;
+    const u32 attributes = word(rt, 0x08CDC594u) | 0x80000000u;
+    const u32 thread = call_set(rt, ctx, 0x08C7AA18u, {0x08C87C78u, 0x08804220u, stack_size, priority, attributes, 0u});
+    call_set(rt, ctx, 0x08C7A9D0u, {thread, first, second});
+    ctx.gpr[2] = 0u;
+}
+
 } // namespace
 } // namespace new_batch_main_550
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550::name, gt::ReturnKind::kind)
+NEWMAIN550(0x0880410Cu, func_0880410C, Word);

@@ -27,29 +27,6 @@ static s32 compare_strings_669(Runtime &rt, AllegrexContext &ctx, u32 left, u32 
 
 } // namespace
 
-// Reads two values from the source holder (virtual +0xD8, +0xDC), hands the first to 0x08C31A00(target, value) and
-// tail-calls virtual +0x10C of the target's member at +4 with (second, first). a1 = target, a2 = source holder.
-void func_08C31FB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    u32 destination, method, first, second;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        u32 object = word(rt, source);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
-        first = call_virtual(rt, ctx, object, 0xD8u, {object});
-        call(rt, ctx, 0x08C31A00u, {target, first});
-        object = word(rt, source);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
-        second = call_virtual(rt, ctx, object, 0xDCu, {object, 0u});
-        destination = word(rt, target + 4u);
-        if (destination == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B0u});
-        method = word(rt, word(rt, destination) + 0x10Cu);
-    }
-    give(ctx, method);
-    tail_call(ctx, method, {destination, second, first});
-}
-
 // Calls the member function at this+0x14 on *a2, then the one at this+0x1C on its result to get a string, converts it
 // with 0x08BE9EEC and stores the holder in a1. a0 = this.
 void func_08C37320(Runtime &rt, AllegrexContext &ctx) {
@@ -236,7 +213,6 @@ void func_08C3D0C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C31FB4
 } // namespace gt::game
 
-GT_DECOMP(0x08C31FB4u, gt::game::st_08C31FB4::func_08C31FB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C37320u, gt::game::st_08C31FB4::func_08C37320, gt::ReturnKind::Word);
 GT_DECOMP(0x08C38048u, gt::game::st_08C31FB4::func_08C38048, gt::ReturnKind::Word);
 GT_DECOMP(0x08C38110u, gt::game::st_08C31FB4::func_08C38110, gt::ReturnKind::Word);

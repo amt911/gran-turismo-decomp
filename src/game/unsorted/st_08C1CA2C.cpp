@@ -92,26 +92,6 @@ void func_08C1CDCC(Runtime &rt, AllegrexContext &ctx) {
     if (call(rt, ctx, guest::memcmp, {data, other, shorter}) == 0u) give(ctx, difference);
 }
 
-// Destroys the 8-byte entries [first, last): the holder at +4, then the reference-counted string at +0 (the shared empty
-// one is left alone).
-void func_08C1DA0C(Runtime &rt, AllegrexContext &ctx) {
-    u32 entry = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    if (entry == last) return;
-    do {
-        call(rt, ctx, guest::holder_destroy, {entry + 4u});
-        const u32 text = word(rt, entry);
-        give(ctx, text);
-        entry += 8u;
-        const u32 header = text - 0xCu;
-        if (header != 0x08D74FD0u) {
-            const u32 uses = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-            if (signed_of(uses) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-        }
-    } while (last != entry);
-}
-
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
 void func_08C1DD08(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -182,28 +162,6 @@ void func_08C1FB10(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Builds two temporary holders from argument 1 and object + 8 (argument 0), hands them to the virtual slots 0xC0 / 0xC4
-// of the first one's object, stores the second through 0x08A61584 and destroys both.
-void func_08C20224(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 context = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 source = frame.at(0u), result = frame.at(4u);
-    const u32 found = call(rt, ctx, 0x08A6159Cu, {context, 2u});
-    call(rt, ctx, 0x08A76ABCu, {source, found});
-    u32 target = word(rt, source);
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0284u});
-    call_virtual(rt, ctx, target, 0xC0u, {target, found});
-    call(rt, ctx, 0x08A76AA0u, {result});
-    call(rt, ctx, 0x08A7858Cu, {result, object + 8u, 2u, found});
-    target = word(rt, source);
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0284u});
-    call_virtual(rt, ctx, target, 0xC4u, {target, result});
-    call(rt, ctx, 0x08A61584u, {context, result});
-    call(rt, ctx, guest::holder_destroy, {result});
-    call(rt, ctx, guest::holder_destroy, {source});
-}
-
 // Builds temporaries from the key at object + 8 (argument 0) and the table of argument 1, stores the last one through
 // 0x08A61584 and destroys them.
 void func_08C20838(Runtime &rt, AllegrexContext &ctx) {
@@ -222,22 +180,6 @@ void func_08C20838(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {result});
     call(rt, ctx, 0x08A69D68u, {lookup});
     call(rt, ctx, guest::holder_destroy, {holder});
-}
-
-// When the owner's virtual slot 0xC (table offset 0x30) answers non-zero for argument 1, tail-calls 0x08A61DD4 with
-// object[+8] (argument 0); otherwise gives 0.
-void func_08C217F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 context = argument(ctx, 1);
-    u32 value;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 owner = word(rt, call(rt, ctx, 0x08A6158Cu, {context}));
-        if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0284u});
-        if (call_virtual(rt, ctx, owner, 0x30u, {owner}) == 0u) return;
-        value = word(rt, object + 8u);
-    }
-    tail_call(ctx, 0x08A61DD4u, {context, value});
 }
 
 // Fills a temporary holder (refreshed from the table of argument 1 when the owner's state +0x34 is 7 or more) and hands a
@@ -280,13 +222,10 @@ void func_08C28558(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C1CA2Cu, gt::game::st_08C1CA2C::func_08C1CA2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1CDCCu, gt::game::st_08C1CA2C::func_08C1CDCC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C1DA0Cu, gt::game::st_08C1CA2C::func_08C1DA0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1DD08u, gt::game::st_08C1CA2C::func_08C1DD08, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1EB1Cu, gt::game::st_08C1CA2C::func_08C1EB1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1ED14u, gt::game::st_08C1CA2C::func_08C1ED14, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1FB10u, gt::game::st_08C1CA2C::func_08C1FB10, gt::ReturnKind::Word);
-GT_DECOMP(0x08C20224u, gt::game::st_08C1CA2C::func_08C20224, gt::ReturnKind::Word);
 GT_DECOMP(0x08C20838u, gt::game::st_08C1CA2C::func_08C20838, gt::ReturnKind::Word);
-GT_DECOMP(0x08C217F4u, gt::game::st_08C1CA2C::func_08C217F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C21C84u, gt::game::st_08C1CA2C::func_08C21C84, gt::ReturnKind::Word);
 GT_DECOMP(0x08C28558u, gt::game::st_08C1CA2C::func_08C28558, gt::ReturnKind::Word);

@@ -1,6 +1,7 @@
 # Functions verified only through scripted imports (the synthetic gate answered a blocking import itself): a weaker tier,
 # counted apart by tools.progress. ADDRESS<TAB>note. docs/superpowers/specs/2026-12-21-synth-blocking-imports-design.md
 08B10EF0	pilot: tail path reaches sceKernelDelayThread; compared with GT_SYNTH scripted imports
+08AEED10	pilot: WaitSema x2 and SignalSema x2 on semaphores the scene leaves held; ring length poked by scene_pokes
 08A4F784	sceFont calls answered by the gate
 08AB7754	sceImposeSetLanguageMode answered by the gate
 08ACDEF0	movie open: file read over a fake mount list, every sceMpeg / scePsmf call answered by the gate (17 a case)

@@ -68,22 +68,6 @@ void func_08C1F5E8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, method, {object});
 }
 
-// Looks up the object for a1 (0x08A6158C) and its argument (0x08A61594); if the object is null it reports it through
-// 0x08A5BB7C(0x08CB0284); tail-calls the object's virtual method at vtable offset 0xC4 with the argument.
-void func_08C20060(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 1);
-    u32 object, argument;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 holder = call(rt, ctx, 0x08A6158Cu, {key});
-        argument = call(rt, ctx, 0x08A61594u, {key});
-        object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-    }
-    const u32 method = word(rt, word(rt, object) + 0xC4u);
-    tail_call(ctx, method, {object, argument});
-}
-
 // Looks up the holder for a1 (0x08A61594); if the object at *holder is not null, tail-calls its virtual method at vtable
 // offset 0xC0 with (object, holder); otherwise returns the holder in v0.
 void func_08C2016C(Runtime &rt, AllegrexContext &ctx) {
@@ -100,34 +84,6 @@ void func_08C2016C(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 method = word(rt, word(rt, object) + 0xC0u);
     tail_call(ctx, method, {object, holder});
-}
-
-// With value = a1: calls 0x08A6158C twice (the first answer is kept); the object at the second answer's word 0 is
-// reported when null (0x08A5BB7C), runs its virtual method at offset 0xC4 with the first answer, then tail-calls
-// 0x08A61584(value, first answer).
-void func_08C201AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = argument(ctx, 1);
-    u32 first, holder;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        first = call(rt, ctx, 0x08A6158Cu, {value});
-        holder = call(rt, ctx, 0x08A6158Cu, {value});
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-        call_virtual(rt, ctx, object, 0xC4u, {object, first});
-    }
-    tail_call(ctx, 0x08A61584u, {value, first});
-}
-
-// Takes the object at *a1 (reported when null through 0x08A5BB7C(0x08CB06B8)), calls its virtual method at offset 0x48
-// and stores the low half of the answer at a0+0x14; returns the answer.
-void func_08C24790(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = word(rt, argument(ctx, 1));
-    GuestFrame frame(ctx, 0x10u);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-    const u32 value = call_virtual(rt, ctx, object, 0x48u, {object});
-    put16(rt, self + 0x14u, value);
 }
 
 // Builds a string local at the frame from t0 (0x08A76ABC), calls the member pointer at self+0x14 (offset at self+0x18,
@@ -173,9 +129,6 @@ void func_08C2815C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08C1A70Cu, gt::game::st_08C1A70C::func_08C1A70C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1B60Cu, gt::game::st_08C1A70C::func_08C1B60C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1F5E8u, gt::game::st_08C1A70C::func_08C1F5E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C20060u, gt::game::st_08C1A70C::func_08C20060, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2016Cu, gt::game::st_08C1A70C::func_08C2016C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C201ACu, gt::game::st_08C1A70C::func_08C201AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C24790u, gt::game::st_08C1A70C::func_08C24790, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2626Cu, gt::game::st_08C1A70C::func_08C2626C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2815Cu, gt::game::st_08C1A70C::func_08C2815C, gt::ReturnKind::Word);

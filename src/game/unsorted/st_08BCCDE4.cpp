@@ -103,12 +103,6 @@ static void forward_pair_436(Runtime &rt, AllegrexContext &ctx, u32 self, u32 fi
 
 } // namespace
 
-// The destructor of the composite object a0: its members are released and its owner at +4 is detached (see destroy_composite_436).
-// Returns the last call's v0; a block handed out at the end is tail-called with the table of that block.
-void func_08BCCDE4(Runtime &rt, AllegrexContext &ctx) {
-    destroy_composite_436(rt, ctx, argument(ctx, 0));
-}
-
 // The same destructor as 0x08BCCDE4, a second copy of the same code: a0 is the composite object (see destroy_composite_436).
 void func_08BCD6A8(Runtime &rt, AllegrexContext &ctx) {
     destroy_composite_436(rt, ctx, argument(ctx, 0));
@@ -167,7 +161,6 @@ void func_08BD311C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08BCCDE4
 } // namespace gt::game
 
-GT_DECOMP(0x08BCCDE4u, gt::game::st_08BCCDE4::func_08BCCDE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08BCD6A8u, gt::game::st_08BCCDE4::func_08BCD6A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BCF5D8u, gt::game::st_08BCCDE4::func_08BCF5D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BD0364u, gt::game::st_08BCCDE4::func_08BD0364, gt::ReturnKind::Word);

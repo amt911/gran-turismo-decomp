@@ -63,63 +63,6 @@ void func_088D0B0C(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, object + 0xCu, float_at(rt, object));
 }
 
-// (object, vector, context, source, t0 = mode, f12 = step): adds 3.0 to vector[1], evaluates 0x088FBA1C(source, vector, pair
-// {0, -1}) and, when the answer is not negative, stores it (clamped to 0) in object[0] and [4] and marks object[0x10..0x1C]
-// with 1 when 0x088FB100(source, 0, object[0], 0x088FAFD8(source)) is above zero; a non-zero step writes a count there, mode 1
-// zeroes them; then 0x088FB1B4 goes to object[0x30] and [0x2C], 0x088D201C(context) to [0x70], 0x481907FF to [0x184..0x190].
-void func_088D1BD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 vector = argument(ctx, 1);
-    const u32 context = argument(ctx, 2);
-    const u32 source = argument(ctx, 3);
-    const u32 mode = argument(ctx, 4) & 0xFFu;
-    const float step = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
-    put_float(rt, vector + 4u, float_at(rt, vector + 4u) + 3.0f);
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    put(rt, frame.at(0xCu), 0u);
-    const float answer = call_float(rt, ctx, 0x088FBA1Cu, {source, vector, frame.at(0xCu)});
-    put_float(rt, frame.at(8u), answer);
-    if (0.0f <= answer) {
-        const float clipped = 0.0f < answer ? answer : 0.0f;
-        put_float(rt, frame.at(4u), 0.0f);
-        put(rt, frame.at(0u), 0u);
-        put_float(rt, object, clipped);
-        const float stored = float_at(rt, object);
-        put_float(rt, object + 4u, clipped);
-        const float second = call_float(rt, ctx, 0x088FAFD8u, {source});
-        const float reached = call_float(rt, ctx, 0x088FB100u, {source, 0u}, {stored, second});
-        if (0.0f < reached) {
-            put(rt, object + 0x10u, 1u);
-            put(rt, object + 0x14u, 1u);
-            put(rt, object + 0x18u, 1u);
-            put(rt, object + 0x1Cu, 1u);
-        }
-    }
-    if (!(step == 0.0f)) {
-        const float scale = call_float(rt, ctx, 0x088FB028u, {source});
-        u32 count = static_cast<u32>(gt::trunc_word(step / scale));
-        if (0.0f < step) ++count;
-        put(rt, object + 0x10u, count);
-        put(rt, object + 0x14u, count);
-        put(rt, object + 0x18u, count);
-        put(rt, object + 0x1Cu, count);
-    }
-    if (mode == 1u) {
-        put(rt, object + 0x10u, 0u);
-        put(rt, object + 0x14u, 0u);
-        put(rt, object + 0x18u, 0u);
-        put(rt, object + 0x1Cu, 0u);
-    }
-    const u32 made = call(rt, ctx, 0x088FB1B4u, {source}, {float_at(rt, object)});
-    put(rt, object + 0x30u, made);
-    put(rt, object + 0x2Cu, made);
-    const u32 third = call(rt, ctx, 0x088D201Cu, {context});
-    put(rt, object + 0x70u, third);
-    for (u32 i = 0u; i < 4u; ++i) put(rt, object + 0x184u + i * 4u, 0x481907FFu);
-    give(ctx, 0x481907FFu);
-}
-
 // Starts slot `index` of `self`: prepares it when needed, runs 0x088E84B0 and, when 0x088E8A84 accepts `arg`, runs the slot
 // with `flag` (low byte). Returns 1 when it ran, else 0.
 void func_088D7B04(Runtime &rt, AllegrexContext &ctx) {
@@ -248,7 +191,6 @@ void func_088E46F0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088D0B0Cu, gt::game::st_088D0B0C_r216::func_088D0B0C, gt::ReturnKind::Word);
-GT_DECOMP(0x088D1BD0u, gt::game::st_088D0B0C_r216::func_088D1BD0, gt::ReturnKind::Word);
 GT_DECOMP(0x088D7B04u, gt::game::st_088D0B0C_r216::func_088D7B04, gt::ReturnKind::Word);
 GT_DECOMP(0x088DAA64u, gt::game::st_088D0B0C_r216::func_088DAA64, gt::ReturnKind::Word);
 GT_DECOMP(0x088DF63Cu, gt::game::st_088D0B0C_r216::func_088DF63C, gt::ReturnKind::Word);

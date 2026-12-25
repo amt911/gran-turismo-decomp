@@ -49,12 +49,26 @@ inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     }
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
+// A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
+inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
+                                     std::initializer_list<std::uint32_t> arguments) {
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
+    return call_set(rt, ctx, ctx.gpr[2], arguments);
+}
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
+inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
+// The Allegrex div's quotient: -1 (numerator >= 0) or 1 when dividing by zero, 0x80000000 for 0x80000000 / -1.
+inline std::int32_t allegrex_div(std::int32_t numerator, std::int32_t denominator) {
+    if (denominator == 0) return numerator >= 0 ? -1 : 1;
+    if (numerator == INT32_MIN && denominator == -1) return INT32_MIN;
+    return numerator / denominator;
+}
 
 // The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
 constexpr std::uint32_t kLock = 0x08B344E0u;
@@ -63,8 +77,27 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
 
-} // namespace
+// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
+// target is that temporary itself), then the temporary is destroyed.
+inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
+    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
+    call_set(rt, ctx, kDestroy, {temporary});
+}
 
+// Releases the shared string whose data pointer sits at `slot` (the libstdc++ copy-on-write layout: the rep 0xC bytes
+// before the data, its count at -4): unless it is the empty rep `empty`, func_08B60804(&count, -1) steps the count and
+// `release`(rep, frame) frees it when the old count was not positive.
+inline void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t empty,
+                           std::uint32_t release, std::uint32_t frame_base) {
+    const std::uint32_t text = word(rt, slot);
+    const std::uint32_t rep = text - 0xCu;
+    ctx.gpr[4] = text - 4u;
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    if (rep == empty) return;
+    if (signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
+    call_set(rt, ctx, release, {rep, frame_base});
+}
+} // namespace
 
 
 // func_089223B8(self, target): one step of the camera shake applied to `target` (func_08B4F3B0 pitch,
@@ -214,6 +247,7 @@ void func_089223B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_setf(rt, ctx, 0x08B4F2E4u, {target}, {psp_mul(yaw_sway + (yaw_engine + (yaw_slip + yaw_ground)), degree)});
 }
 
+
 // func_08B6F518(a0:a1 = n, a2:a3 = d) -> v0:v1: signed 64-bit division, libgcc's divdi3 shape over the same unsigned
 // core as func_08B702B4: the magnitudes are divided and the quotient negated when exactly one sign is negative; a zero
 // divisor takes the core's `d0 = 1 / d0` step, which the Allegrex divu answers with 0xFFFFFFFF.
@@ -236,7 +270,172 @@ void func_08B6F518(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 }
 
 
+// func_08C28D70(tree, hint, value) -> iterator: libstdc++'s insert_unique with a position hint for a red-black tree
+// (header at tree+4: leftmost +0xC, rightmost +0x10, count +0x14; node key at +0x10) whose keys are script values.
+// `less(a, b)` asks the comparator object (tree->0)->0x2C: both values are copied into a two-value argument array
+// (func_08A76AA0 / kAssign on the stack), its slot 0xCC called with (result, 2, arguments) and the result's slot 0x30
+// read as the answer; the temporaries are destroyed in reverse (kDestroy), and a missing object reports
+// func_08A5BB7C(0x08CB15A0). The cases are libstdc++'s: append after the rightmost, insert before the hint or after it
+// (func_08B5F174 / func_08B5F100 step the iterator), keep the hint for an equal key, else the plain insert_unique
+// func_08C28AC0; nodes are linked by func_08C28918(tree, at, parent, value).
+void func_08C28D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t tree = ctx.gpr[4];
+    const std::uint32_t hint = ctx.gpr[5];
+    const std::uint32_t value = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x70u);
+    const std::uint32_t result = frame.at(0u);
+    const std::uint32_t arguments = frame.at(0x1Cu);
+    const auto checked = [&](std::uint32_t object) {
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
+    };
+    const auto less = [&](std::uint32_t left, std::uint32_t right) {
+        const std::uint32_t comparator_owner = word(rt, tree);
+        call_set(rt, ctx, 0x08A76AA0u, {result});
+        call_set(rt, ctx, 0x08A76AA0u, {arguments});
+        call_set(rt, ctx, 0x08A76AA0u, {arguments + 4u});
+        if (arguments != left) call_set(rt, ctx, kAssign, {arguments, word(rt, left)});
+        if (arguments + 4u != right) call_set(rt, ctx, kAssign, {arguments + 4u, word(rt, right)});
+        const std::uint32_t comparator = word(rt, comparator_owner + 0x2Cu);
+        checked(comparator);
+        ctx.gpr[2] = word(rt, comparator);
+        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0xCCu);
+        call_set(rt, ctx, ctx.gpr[3], {comparator, result, 2u, arguments});
+        const std::uint32_t answer_object = word(rt, result);
+        checked(answer_object);
+        ctx.gpr[3] = word(rt, answer_object);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x30u);
+        const std::uint32_t answer = call_set(rt, ctx, ctx.gpr[2], {answer_object});
+        call_set(rt, ctx, kDestroy, {arguments + 4u});
+        call_set(rt, ctx, kDestroy, {arguments});
+        call_set(rt, ctx, kDestroy, {result});
+        return answer != 0u;
+    };
+    const auto link = [&](std::uint32_t at, std::uint32_t parent) {
+        ctx.gpr[2] = call_set(rt, ctx, 0x08C28918u, {tree, at, parent, value});
+    };
+    const auto insert_plain = [&] { ctx.gpr[2] = call_set(rt, ctx, 0x08C28AC0u, {tree, value}); };
+    if (hint == tree + 4u) {
+        if (word(rt, tree + 0x14u) != 0u && less(word(rt, tree + 0x10u) + 0x10u, value)) return link(0u, word(rt, tree + 0x10u));
+        return insert_plain();
+    }
+    if (less(value, hint + 0x10u)) {
+        if (word(rt, tree + 0xCu) == hint) return link(hint, hint);
+        const std::uint32_t before = call_set(rt, ctx, 0x08B5F174u, {hint, hint});
+        if (!less(before + 0x10u, value)) return insert_plain();
+        if (word(rt, before + 0xCu) != 0u) return link(hint, hint);
+        return link(0u, before);
+    }
+    if (!less(hint + 0x10u, value)) {
+        ctx.gpr[2] = hint;
+        return;
+    }
+    if (word(rt, tree + 0x10u) == hint) return link(0u, hint);
+    const std::uint32_t after = call_set(rt, ctx, 0x08B5F100u, {hint});
+    if (!less(value, after + 0x10u)) return insert_plain();
+    if (word(rt, hint + 0xCu) != 0u) return link(after, after);
+    link(0u, hint);
+}
 
+
+// func_0889F3A8(self, source, extended): fills self from the getters of `source` (virtual slots) after
+// func_088CDC48: an id pair (+0x54 -> +0x50/+0x54), thirteen floats (+0x58..), two halves (+0xAB4/+0xAB6) and the packed
+// flag words +0xAB8 / +0xABC (one getter per bit field), a vector pair (+0x2C into the stack, stored with x negated at
+// +0x90..), then up to 4 / 4 / 4 / 4 / 32 / 8 entries whose counts are packed into +0xABC: floats +0xB8 (+0x74) and +0xC8
+// (+0x9C), records +0x138 (+0xA8), parts +0x178 / +0x458 copied by func_088A84B0 / func_088CDD7C (+0x40 / +0x44) with
+// floats +0x4E8 (+0xA4), 32-byte entries +0x4F0 (+0xF8) and 48-byte blocks +0x8F8 from the sub-object at source+4; a
+// byte +0xAC0 (+0x100), +0x8C into +0xA0, +0x110 into +0xA78, and with `extended` the 24-bit +0xAC0 field (+0x108), byte
+// +0xAC4 (+0x10C) and the 16-character name +0xAC5 (+0x104 through func_08B7C830).
+void func_0889F3A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t source = ctx.gpr[5];
+    const std::uint32_t extended = ctx.gpr[6] & 0xFFu;
+    GuestFrame frame(ctx, 0x70u);
+    call_set(rt, ctx, 0x088CDC48u, {});
+    // object->slot(arguments), the table left in register `table_register` as the original loads it
+    const auto method = [&](std::uint32_t object, std::uint32_t slot, std::initializer_list<std::uint32_t> arguments,
+                            unsigned table_register) {
+        const std::uint32_t table = word(rt, object);
+        ctx.gpr[table_register] = table;
+        return call_setf(rt, ctx, word(rt, table + slot), arguments, {});
+    };
+    const auto get = [&](std::uint32_t slot, unsigned table_register = 3u) { return method(source, slot, {source}, table_register); };
+    const auto insert = [&](std::uint32_t address, std::uint32_t value, unsigned position, unsigned size) {
+        const std::uint32_t mask = (size == 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << position;
+        put(rt, address, (word(rt, address) & ~mask) | ((value << position) & mask));
+    };
+    const auto field = [&](std::uint32_t address, unsigned position, unsigned size) {
+        return (word(rt, address) >> position) & ((1u << size) - 1u);
+    };
+    const auto capped = [](std::uint32_t value, std::int32_t limit) {
+        return signed_of(value) < limit ? value : static_cast<std::uint32_t>(limit);
+    };
+    const GuestResult id = get(0x54u);
+    put(rt, self + 0x50u, id.v0);
+    put(rt, self + 0x54u, id.v1);
+    constexpr std::uint32_t kFloats[][2] = {{0x58u, 0x58u}, {0x5Cu, 0x5Cu}, {0x60u, 0x60u}, {0x64u, 0x64u}, {0x68u, 0x68u},
+                                            {0x6Cu, 0x6Cu}, {0x70u, 0x70u}, {0x7Cu, 0x74u}, {0x90u, 0x78u}, {0xE0u, 0x7Cu},
+                                            {0xE4u, 0x80u}, {0xE8u, 0x84u}, {0xECu, 0x88u}};
+    for (const auto &entry : kFloats) put_float(rt, self + entry[1], get(entry[0]).f0);
+    put16(rt, self + 0xAB4u, get(0x80u).v0);
+    put16(rt, self + 0xAB6u, get(0x84u).v0);
+    const std::uint32_t flags = self + 0xAB8u;
+    const std::uint32_t counts = self + 0xABCu;
+    insert(flags, get(0x98u).v0, 0u, 10u);
+    insert(flags, get(0x94u, 5u).v0, 25u, 1u);
+    insert(flags, get(0xB4u, 5u).v0, 10u, 4u);
+    insert(flags, get(0xB8u, 5u).v0, 14u, 7u);
+    insert(flags, get(0xBCu, 5u).v0, 21u, 4u);
+    for (unsigned bit = 26u; bit < 32u; ++bit) insert(flags, get(0xC0u + (bit - 26u) * 4u, 5u).v0, bit, 1u);
+    insert(counts, get(0xD8u, 5u).v0, 0u, 1u);
+    insert(counts, get(0xDCu, 5u).v0, 1u, 1u);
+    insert(counts, get(0xFCu, 5u).v0, 2u, 1u);
+    put_float(rt, self + 0x8Cu, get(0xF0u).f0);
+    method(source, 0x2Cu, {source, frame.at(0x30u), frame.at(0x3Cu)}, 3u);
+    put_float(rt, self + 0x98u, float_at(rt, frame.at(0x3Cu)));
+    put_float(rt, self + 0x94u, float_at(rt, frame.at(0x44u)));
+    put_float(rt, self + 0x90u, -float_at(rt, frame.at(0x38u)));
+    put_float(rt, self + 0x9Cu, float_at(rt, frame.at(0x40u)));
+    insert(counts, capped(get(0x78u).v0, 4), 3u, 3u);
+    for (std::uint32_t index = 0u; index < field(counts, 3u, 3u); ++index) {
+        put_float(rt, self + 0xB8u + index * 4u, method(source, 0x74u, {source, index}, 3u).f0);
+    }
+    insert(counts, capped(get(0xA0u).v0, 4), 6u, 3u);
+    for (std::uint32_t index = 0u; index < field(counts, 6u, 3u); ++index) {
+        put_float(rt, self + 0xC8u + index * 4u, method(source, 0x9Cu, {source, index}, 3u).f0);
+    }
+    insert(counts, capped(get(0xACu).v0, 4), 9u, 4u);
+    for (std::uint32_t index = 0u; index < field(counts, 9u, 4u); ++index) {
+        method(source, 0xA8u, {source, self + 0x138u + index * 0x10u, index}, 3u);
+    }
+    insert(counts, capped(get(0x3Cu).v0, 4), 13u, 3u);
+    for (std::uint32_t index = 0u; index < field(counts, 13u, 3u); ++index) {
+        const std::uint32_t part = method(source, 0x40u, {source, index}, 3u).v0;
+        if (part != 0u) call_set(rt, ctx, 0x088A84B0u, {self + 0x178u + index * 0xB8u, part});
+        const std::uint32_t shape = method(source, 0x44u, {source, index}, 3u).v0;
+        if (shape != 0u) call_set(rt, ctx, 0x088CDD7Cu, {self + 0x458u + index * 0x24u, shape});
+        put_float(rt, self + 0x4E8u + index * 4u, method(source, 0xA4u, {source, index}, 3u).f0);
+    }
+    insert(counts, capped(get(0xF4u).v0, 0x20), 16u, 6u);
+    for (std::uint32_t index = 0u; index < field(counts, 16u, 6u); ++index) {
+        const std::uint32_t entry = self + 0x4F0u + index * 0x20u;
+        put8(rt, entry + 0x24u, method(source, 0xF8u, {source, index, entry + 8u, entry + 0x18u}, 3u).v0);
+    }
+    const std::uint32_t sub = source + 4u;
+    insert(counts, capped(method(sub, 8u, {sub}, 3u).v0, 8), 22u, 4u);
+    for (std::uint32_t index = 0u; index < field(counts, 22u, 4u); ++index) {
+        const std::uint32_t block = method(sub, 0xCu, {sub, index}, 3u).v0;
+        const std::uint32_t to = self + 0x8F8u + index * 0x30u;
+        for (std::uint32_t offset = 0u; offset < 0x30u; ++offset) put8(rt, to + offset, byte_u(rt, block + offset));
+    }
+    put8(rt, self + 0xAC0u, get(0x100u).v0);
+    method(source, 0x8Cu, {source, self + 0xA0u}, 2u);
+    method(source, 0x110u, {source, self + 0xA78u}, 6u);
+    if (extended == 0u) return;
+    insert(self + 0xAC0u, get(0x108u).v0, 8u, 24u);
+    put8(rt, self + 0xAC4u, get(0x10Cu, 5u).v0);
+    const std::uint32_t name = get(0x104u).v0;
+    call_set(rt, ctx, 0x08B7C830u, {self + 0xAC5u, name, 0x10u});
+}
 
 
 // func_0889BAB0(self, scene): draws the car model self+4 (`car`; its body car->0x20->8->0x68, model list `list`): only
@@ -411,6 +610,7 @@ void func_0889BAB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (ctx.gpr[2] != 0u) vcall(light, 0xCu, {light, scene});
 }
 
+
 // func_089FBC08(self, parent): lays out the children of a box widget (func_089673F4; otherwise func_08A01C30 only).
 // The box's padding (func_08A0D048: left, right, top, bottom) and size (func_0896A35C) give the free area; each child
 // accepted by func_08A00448 reads its position, size (func_0896B7AC), margins (func_08966B20), fill (func_0896726C),
@@ -564,7 +764,6 @@ void func_089FBC08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08A01B7Cu, {self, parent, child});
     }
 }
-
 
 
 // func_0894DD9C(world): one physics step for the world's cars (count world+8; func_0894CF40(world, i)->8 says the
@@ -1638,6 +1837,8 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT123(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_123::name, gt::ReturnKind::kind)
 HOT123(0x089223B8u, func_089223B8, Word);
 HOT123(0x08B6F518u, func_08B6F518, DoubleWord);
+HOT123(0x08C28D70u, func_08C28D70, Word);
+HOT123(0x0889F3A8u, func_0889F3A8, Word);
 HOT123(0x0889BAB0u, func_0889BAB0, Word);
 HOT123(0x089FBC08u, func_089FBC08, Word);
 HOT123(0x0894DD9Cu, func_0894DD9C, Word);

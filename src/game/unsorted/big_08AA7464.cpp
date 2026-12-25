@@ -151,8 +151,187 @@ void pack_bytes(Runtime &rt, AllegrexContext &ctx, u32 reversed, u32 slot, u32 w
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
 
+// 0x08AA7464: the format packer described at the top of this file.
+void func_08AA7464(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved_ra = ctx.gpr[31];
+    const u32 out = ctx.gpr[4];
+    const u32 holder = ctx.gpr[6];
+    u32 cursor = word(rt, ctx.gpr[5]);
+    GuestFrame frame(ctx, 0x70u);
+    // Prologue 0x08AA7464..0x08AA74A4: the callee-saved registers and the destination go to the frame; a callee may
+    // rewrite any frame word not stored since, so the epilogue and the final `lw v0, 0x3C(sp)` read them back.
+    put(rt, frame.at(0x64u), saved_ra);
+    put(rt, frame.at(0x60u), ctx.gpr[30]);
+    for (u32 reg = 0; reg < 8u; ++reg) put(rt, frame.at(0x40u + 4u * reg), ctx.gpr[16 + reg]);
+    put(rt, frame.at(0x3Cu), out);
+    const u32 out_string = frame.at(0x1Cu);  // the packed text
+    const u32 scratch = frame.at(0x20u);     // the number being read
+    put(rt, out_string, kEmptyText);
+
+    const u32 count = element_count(rt, ctx, holder);
+    u32 index = 0u;
+    s32 pending = 0;  // a token character an earlier path already read (0: read the next one from the text)
+
+    // Every remaining element as its type letter says (0x08AA7938).
+    const auto pack_rest_typed = [&](s32 type_char, s32 end) -> s32 {
+        for (;;) {
+            const u32 at = index;
+            ++index;
+            element_at(rt, ctx, holder, frame.at(0x14u), at);
+            pack_typed(rt, ctx, type_char, frame.at(0x14u), out_string);
+            if (!(index < count)) return end;
+        }
+    };
+    // Up to `elements` of them (0x08AA78C0); the asm counts the elements it packed in s2.
+    const auto pack_typed_run = [&](s32 type_char, s32 end) -> s32 {
+        u32 done = 0u;
+        for (;;) {
+            const u32 at = index;
+            ++index;
+            ++done;
+            element_at(rt, ctx, holder, frame.at(0x18u), at);
+            pack_typed(rt, ctx, type_char, frame.at(0x18u), out_string);
+            if (!(index < count) || !(done < word(rt, frame.at(0x38u)))) return end;
+        }
+    };
+    // Every remaining element as raw bytes (0x08AA7E60).
+    const auto pack_rest_bytes = [&](u32 reversed, s32 end) -> s32 {
+        for (;;) {
+            const u32 at = index;
+            ++index;
+            element_at(rt, ctx, holder, frame.at(8u), at);
+            pack_bytes(rt, ctx, reversed, frame.at(8u), word(rt, frame.at(0x34u)), out_string);
+            if (!(index < count)) return end;
+        }
+    };
+    // Up to `elements` of them (0x08AA7DE4).
+    const auto pack_bytes_run = [&](u32 reversed, s32 end) -> s32 {
+        u32 done = 0u;
+        for (;;) {
+            const u32 at = index;
+            ++index;
+            ++done;
+            element_at(rt, ctx, holder, frame.at(0xCu), at);
+            pack_bytes(rt, ctx, reversed, frame.at(0xCu), word(rt, frame.at(0x34u)), out_string);
+            if (!(index < count) || !(done < word(rt, frame.at(0x30u)))) return end;
+        }
+    };
+    // One element at the current index, packed as its type letter says (0x08AA799C).
+    const auto pack_one_typed = [&](s32 type_char) {
+        const u32 at = index;
+        ++index;
+        element_at(rt, ctx, holder, frame.at(0x10u), at);
+        pack_typed(rt, ctx, type_char, frame.at(0x10u), out_string);
+    };
+    // One element at the current index, packed as raw bytes (0x08AA7ECC).
+    const auto pack_one_bytes = [&](u32 reversed) {
+        const u32 at = index;
+        ++index;
+        element_at(rt, ctx, holder, frame.at(4u), at);
+        pack_bytes(rt, ctx, reversed, frame.at(4u), word(rt, frame.at(0x34u)), out_string);
+    };
+
+    // The asm enters the token loop directly (0x08AA7F54) and checks the element count only at its tail (0x08AA7F40),
+    // so an empty container still parses one token — and packs its element 0, as the original does.
+    for (bool after_a_token = false;; after_a_token = true) {
+        if (after_a_token && !(index < count)) break;
+        s32 type_char;
+        if (pending != 0) {
+            type_char = pending;
+        } else {
+            s32 c = char_at(rt, cursor);  // 0x08AA7F54
+            if (c == 0) break;
+            c = next_token(rt, cursor, c);
+            if (c == 0) break;
+            type_char = c;
+        }
+
+        // `u`/`U` (0x08AA74DC): the raw form's byte order, skipped before a type letter.
+        s32 u_flag = 0;
+        if (type_char == 0x75 || type_char == 0x55) {
+            u_flag = type_char;
+            const s32 after = char_at(rt, cursor);
+            type_char = after == 0 ? 0 : next_token(rt, cursor, after);
+        }
+        const u32 reversed = u_flag == 0x75 ? 1u : 0u;
+
+        if (call(rt, ctx, 0x08B7BA50u, {kTypeLetters, static_cast<u32>(type_char)}) == 0u) {
+            // No type letter (0x08AA79F4): a token without a `u` packs nothing.
+            if (u_flag == 0) {
+                pending = 0;
+                continue;
+            }
+            put(rt, frame.at(0x34u), 0xFFFFFFFFu);  // 0x08AA7A0C: the asm's -1, the value's own size
+            s32 end = type_char;
+            if (is_digit(type_char)) read_number(rt, ctx, cursor, type_char, scratch, frame.at(2u), end, frame.at(0x34u), frame.at(3u));
+            if (end != kTab) {
+                pack_one_bytes(reversed);  // 0x08AA7ECC
+                pending = end;
+                continue;
+            }
+            // `<u-form>*` (0x08AA7B90): every remaining element when no number follows, else that many of them.
+            s32 next = char_at(rt, cursor);
+            if (next == 0) {
+                pending = pack_rest_bytes(reversed, 0);
+                continue;
+            }
+            next = next_token(rt, cursor, next);
+            if (!is_digit(next)) {
+                pending = pack_rest_bytes(reversed, next);
+                continue;
+            }
+            s32 end_of_count = next;
+            const u32 elements = read_number(rt, ctx, cursor, next, scratch, frame.at(1u), end_of_count, frame.at(0x30u), frame.at(3u));
+            pending = elements == 0u ? end_of_count : pack_bytes_run(reversed, end_of_count);
+            continue;
+        }
+
+        // A type letter (0x08AA75BC): the character behind it picks the form.
+        s32 next = char_at(rt, cursor);
+        if (next == 0) {
+            pack_one_typed(type_char);  // 0x08AA7998
+            pending = 0;
+            continue;
+        }
+        next = next_token(rt, cursor, next);
+        if (next != kTab) {
+            pack_one_typed(type_char);  // 0x08AA799C
+            pending = next;
+            continue;
+        }
+        // `<type>*` (0x08AA7674): every remaining element, or the number of them read behind the `*`.
+        s32 count_char = char_at(rt, cursor);
+        if (count_char == 0) {
+            pending = pack_rest_typed(type_char, 0);
+            continue;
+        }
+        count_char = next_token(rt, cursor, count_char);
+        if (!is_digit(count_char)) {
+            pending = pack_rest_typed(type_char, count_char);
+            continue;
+        }
+        s32 end_of_count = count_char;
+        const u32 elements = read_number(rt, ctx, cursor, count_char, scratch, frame.at(3u), end_of_count, frame.at(0x38u), frame.at(3u));
+        pending = elements == 0u ? end_of_count : pack_typed_run(type_char, end_of_count);
+    }
+
+    // 0x08AA800C: the packed text becomes a value of type 0x10, then its reference is dropped.
+    const u32 text = word(rt, out_string);
+    call(rt, ctx, 0x08A950D0u, {word(rt, frame.at(0x3Cu)), text, word(rt, text - 0xCu), 0x10u});
+    const u32 packed = word(rt, out_string);
+    if (packed - 0xCu != kEmptyString) {
+        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {packed - 4u, 0xFFFFFFFFu})) <= 0)
+            call(rt, ctx, 0x08B8542Cu, {packed - 0xCu, frame.at(0u)});
+    }
+    ctx.gpr[2] = word(rt, frame.at(0x3Cu));  // the original's last `lw v0, 0x3C(sp)`
+    ctx.gpr[31] = word(rt, frame.at(0x64u));
+    ctx.gpr[30] = word(rt, frame.at(0x60u));
+    for (u32 reg = 0; reg < 8u; ++reg) ctx.gpr[16 + reg] = word(rt, frame.at(0x40u + 4u * reg));
+}
+
 } // namespace
 } // namespace big_08AA7464
 } // namespace gt::game
 
 #define BIG_08AA7464(address, name, kind) GT_DECOMP(address, gt::game::big_08AA7464::name, gt::ReturnKind::kind)
+BIG_08AA7464(0x08AA7464u, func_08AA7464, Word);

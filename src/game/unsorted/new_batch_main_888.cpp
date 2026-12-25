@@ -113,6 +113,20 @@ void func_08A31848(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A
 // 0x0880BF34: three member destructors (+0x208, +0x30, +0x28 of this), then the frame is dropped and the object
 // destructor at 0x08B28DC4 runs as a tail call.
 
+// 0x0888FEB4: the callee's v0 is the base of a table at +0xDC whose entries are 32 bytes per a1 and byte-swapped
+// both ends (`wsbw v1, v1` on the base and `wsbw v0, v0` in the return delay slot).
+void func_0888FEB4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 index = ctx.gpr[5];
+    const u32 base = [&] {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = index;
+        return call(rt, ctx, 0x0888F550u, {ctx.gpr[4]});
+    }();
+    const u32 table = __builtin_bswap32(word(rt, base + 0xDCu));
+    ctx.gpr[2] = __builtin_bswap32(word(rt, table + (index << 5)));
+}
+
 } // namespace
 } // namespace new_batch_main_888
 } // namespace gt::game
@@ -139,3 +153,4 @@ NEW888(0x08991634u, func_08991634, Word);
 NEW888(0x08A124FCu, func_08A124FC, Word);
 NEW888(0x089FD9B0u, func_089FD9B0, Word);
 NEW888(0x08A31848u, func_08A31848, Word);
+NEW888(0x0888FEB4u, func_0888FEB4, Word);
