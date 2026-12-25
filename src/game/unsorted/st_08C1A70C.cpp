@@ -80,8 +80,9 @@ void func_08C20060(Runtime &rt, AllegrexContext &ctx) {
         object = word(rt, holder);
         if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
     }
-    const u32 method = word(rt, word(rt, object) + 0xC4u);
-    tail_call(ctx, method, {object, argument});
+    const u32 vtable = word(rt, object);
+    give(ctx, vtable);  // the original jumps with the vtable still in v0: a method that returns nothing leaves it there
+    tail_call(ctx, word(rt, vtable + 0xC4u), {object, argument});
 }
 
 // Looks up the holder for a1 (0x08A61594); if the object at *holder is not null, tail-calls its virtual method at vtable
