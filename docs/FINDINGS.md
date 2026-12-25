@@ -4629,6 +4629,18 @@ more than one scene before its new body counts as equal.
   The original holds two values in `s0` and `s1` across a call and the rewrite does not, so a decompiled callee sees other values there.
   Before a PR that touches thousands of functions, run the scenes with everything installed.
 
+## A verdict of "build failed" hid a wrong body (2026-12-25)
+
+`func_0891352C` ended with `frame.release(); tail_call(...)`: the frame stayed open, while the original gives it back in the
+delay slot of its jump. The fuzzer and the prover never said so. Their copy of `GuestFrame` has no `release`, so the body did not
+compile and its verdict was UNKNOWN, one line among 97 others with that word. `release` and `leave_by_throw` are only for a body
+that ends in a throw, and such a body is not provable (the original runs on past its last call), so the copies keep them out on
+purpose. `GuestVarFrame` was missing for no reason and is there now.
+
+**Rule:** read the UNKNOWN verdicts that say "build failed" one by one. A body that uses `release` must have, in the asm, a path
+that ends in a `jal` without `addiu $sp, $sp, +N`.
+
+Found: 2026-12-25 · tools/equiv/include/guest_call.hpp, src/game/unsorted/st_0890A78C.cpp
 ## A dropped argument passed the fuzzer, the scenes and the sabotage (2026-12-24)
 
 Six functions already on main called another one without an argument the original passes: `0x08918BB8`, `0x08949128`, `0x0894E9B4` and `0x08AC6C48` floats in `f12`..`f14`
