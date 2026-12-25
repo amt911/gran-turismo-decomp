@@ -44,24 +44,6 @@ void call_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first, u32 second) {
 
 void func_0882A690(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x08A2A218u, 0x088296FCu); }
 
-// 0x0890F838: 0x0890F664(a0, a1, a3), then the object in a1 gets 0x08AB8774(object, 0) and a tail call of
-// 0x08AB8768(object) with f12 = 30.0f.
-void func_0890F838(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[6] = ctx.gpr[7];
-        ctx.gpr[16] = object;
-        call(rt, ctx, 0x0890F664u, {ctx.gpr[4], object, ctx.gpr[6], ctx.gpr[7]});
-        call(rt, ctx, 0x08AB8774u, {object, 0u});
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[1] = 0x41F00000u;
-    ctx.fpr[12] = 30.0f;
-    tail_call(ctx, 0x08AB8768u, {object});
-}
-
 void func_08995594(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x089948F4u, 0x089953B4u); }
 void func_089A3704(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x089A274Cu, 0x089A34A0u); }
 void func_089AB62C(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x08A76AB4u, 0x089AB2C4u); }
@@ -74,7 +56,6 @@ void func_089CD66C(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 
 
 #define NEW3562(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3562_p3::name, gt::ReturnKind::kind)
 NEW3562(0x0882A690u, func_0882A690, Word);
-NEW3562(0x0890F838u, func_0890F838, Word);
 NEW3562(0x08995594u, func_08995594, Word);
 NEW3562(0x089A3704u, func_089A3704, Word);
 NEW3562(0x089AB62Cu, func_089AB62C, Word);

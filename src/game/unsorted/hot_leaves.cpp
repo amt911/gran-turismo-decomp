@@ -17637,9 +17637,6 @@ void func_08A881E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, kReleaseLocal, {frame.at(0u)});
 }
 
-// func_08A85D78: int_value_op (sum).
-void func_08A85D78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { int_value_op(rt, ctx, '+'); }
-
 // Property readers (read_property) applied by a setter: bytes — func_08972368 (func_0896A7B0), func_08971E58
 // (func_089665BC), func_08971CE8 (func_089663BC), func_08971DA0 (func_08966480), func_08971B78
 // (func_089662A4), func_08972708 (func_0896601C), func_08971C30 (func_089662F8); ints — func_08970FB4
@@ -17764,7 +17761,6 @@ GT_DECOMP(0x08AB37F0u, gt::game::func_08AB37F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD2D48u, gt::game::func_08AD2D48, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7E914u, gt::game::func_08A7E914, gt::ReturnKind::Void);
 GT_DECOMP(0x08A881E0u, gt::game::func_08A881E0, gt::ReturnKind::Void);
-GT_DECOMP(0x08A85D78u, gt::game::func_08A85D78, gt::ReturnKind::Void);
 GT_DECOMP(0x08972368u, gt::game::func_08972368, gt::ReturnKind::Void);
 GT_DECOMP(0x08971E58u, gt::game::func_08971E58, gt::ReturnKind::Void);
 GT_DECOMP(0x08971CE8u, gt::game::func_08971CE8, gt::ReturnKind::Void);

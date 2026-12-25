@@ -163,26 +163,6 @@ void func_089C95D4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A780B0u, {self});
 }
 
-// 0x089D60F4(target): func_089D5DF4 builds a value object at frame +0 (message 0x08CA6E2C); its node at +0x24,
-// when that node's +4 is set, goes into frame +4 and func_08A76AAC builds the value object at frame +8 from it; the
-// target receives it and both temporaries are destroyed.
-void func_089D60F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(8u);
-    call(rt, ctx, 0x089D5DF4u, {first, a1});
-    const u32 value = word(rt, first);
-    ctx.gpr[4] = 0x08CA6E2Cu;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08CA6E2Cu});
-    const u32 node = word(rt, value + 0x24u);
-    put(rt, frame.at(4u), node != 0u && word(rt, node + 4u) != 0u ? node : 0u);
-    call(rt, ctx, 0x08A76AACu, {second, frame.at(4u)});
-    keep_temporary(rt, ctx, target, second);
-    call(rt, ctx, kDestroy, {first});
-}
-
 // 0x08A14650(hole, argument, count, holder): with count > 0 the holder's object (a null one reported as 0x08CA9A08)
 // answers its virtual slot 0x3C and that is the flag (1 when non-zero), otherwise the flag stays 1. func_08A14610
 // builds the value object at frame +0 (message 0x08CA9A6C) that func_08A14374 gets with the flag, then it is
@@ -273,4 +253,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p6::name, gt::ReturnKind::kind)
 NEW534(0x089C95D4u, func_089C95D4, Word);
-NEW534(0x089D60F4u, func_089D60F4, Word);

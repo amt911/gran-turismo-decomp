@@ -22,6 +22,25 @@ void func_08ACA438(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08ACA378u, {object, extra, argument(ctx, 1), argument(ctx, 3)});
 }
 
+// Takes the global lock at 0x08D69170 (0x08B319A4, else 0x08B327AC), reads the record of self (a0) through
+// 0x08ACB910(self, frame), then sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 0 when either step fails.
+void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x60u);
+    if (call(rt, ctx, 0x08B319A4u, {0x08D69170u}) == 0u) {
+        const u32 locked = call(rt, ctx, 0x08B327ACu, {0x08D69170u, 1u});
+        give(ctx, 0u);
+        if (locked == 0u) return;
+    }
+    if (call(rt, ctx, 0x08ACB910u, {self, frame.at(0u)}) == 0u) {
+        give(ctx, 0u);
+        return;
+    }
+    put(rt, frame.at(0x30u), 1u);
+    give(ctx, 1u);
+    call(rt, ctx, 0x08ACBC78u, {self, frame.at(0u)});
+}
+
 // a0 = self, a1 = 8 name pointers: sizes every named resource, loads them (through a temporary area when memory allows)
 // and creates one object per loaded name at self+0x74+4*i. Ends in the unlock tail call 0x08B34B24(self + 4).
 void func_08AD0C9C(Runtime &rt, AllegrexContext &ctx) {
@@ -199,6 +218,7 @@ void func_08AD9E74(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08ACA438u, gt::game::st_08AC79B0::func_08ACA438, gt::ReturnKind::Word);
+GT_DECOMP(0x08ACBFF0u, gt::game::st_08AC79B0::func_08ACBFF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD0C9Cu, gt::game::st_08AC79B0::func_08AD0C9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD17C4u, gt::game::st_08AC79B0::func_08AD17C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD9E74u, gt::game::st_08AC79B0::func_08AD9E74, gt::ReturnKind::Word);

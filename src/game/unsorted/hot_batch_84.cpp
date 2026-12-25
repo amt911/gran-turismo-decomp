@@ -146,21 +146,6 @@ void func_08BAE7A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out + 8u, ctx.fpr[0]);
 }
 
-// func_088AA698(this): func_0896275C(this[0]) and then the tail call func_0896275C(this[0] + 0x10).
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_088AA698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t second;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = word(rt, self);
-        (void)call_keep(rt, ctx, 0x0896275Cu, {ctx.gpr[4]});
-        second = word(rt, self) + 0x10u;
-        ctx.gpr[4] = second;
-    }
-    tail_call(ctx, 0x0896275Cu, {second});
-}
-
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -177,7 +162,6 @@ HOT84(0x08C20060u, func_08C20060, Word);
 HOT84(0x08C46508u, func_08C46508, Word);
 HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
-HOT84N(0x088AA698u, func_088AA698, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);

@@ -48,6 +48,36 @@ static void release_string_r2146(Runtime &rt, AllegrexContext &ctx, u32 data, u3
 
 } // namespace
 
+// `self` (a0) and `ref` (a1, a pointer to an object): with a null *ref tail-calls 0x08AAAB6C(self, word(0x08CDF804)).
+// Otherwise gets r = (*ref)->vtable[0xEC](*ref), handler = 0x08AA9AC8(self, r), calls *ref's vtable +0xEC again
+// (reporting a null *ref through 0x08A5BB7C with 0x08CB30B8), hands that to 0x08AAAB6C(self, r2), and tail-calls
+// handler->vtable[8](handler, self, ref).
+void func_08AAACF4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 ref = argument(ctx, 1);
+    if (word(rt, ref) == 0u) {
+        give(ctx, 0u);
+        tail_call(ctx, 0x08AAAB6Cu, {self, word(rt, 0x08CDF804u)});
+        return;
+    }
+    u32 target, handler;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        const FrameRegisters_r2146 saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+        const u32 first = word(rt, ref);
+        const u32 value = call_virtual(rt, ctx, first, 0xECu, {first});
+        handler = call(rt, ctx, 0x08AA9AC8u, {self, value});
+        const u32 second = word(rt, ref);
+        if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
+        const u32 again = call_virtual(rt, ctx, second, 0xECu, {second});
+        (void)call(rt, ctx, 0x08AAAB6Cu, {self, again});
+        const u32 table = word(rt, handler);
+        give(ctx, table);
+        target = word(rt, table + 8u);
+    }
+    tail_call(ctx, target, {handler, self, ref});
+}
+
 // Looks up slot `index` (a0) in the pool table at 0x08D40674 (count at +0x28, base at +0x24, 0x100 bytes per slot): a
 // valid index whose slot has bit 0 of +0xC set and bit 1 of +0x8B clear is returned. Otherwise reports through
 // 0x08AD83B8 when `report` (a1) is set and the flag word at 0x08CDFB3C has bit 1, then returns 0.
@@ -156,6 +186,7 @@ void func_08AE9CD8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AA0CAC
 } // namespace gt::game
 
+GT_DECOMP(0x08AAACF4u, gt::game::st_08AA0CAC::func_08AAACF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADDD88u, gt::game::st_08AA0CAC::func_08ADDD88, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE4634u, gt::game::st_08AA0CAC::func_08AE4634, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE9CD8u, gt::game::st_08AA0CAC::func_08AE9CD8, gt::ReturnKind::Word);

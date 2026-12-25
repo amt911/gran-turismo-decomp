@@ -345,84 +345,6 @@ void func_08A30F24(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08BFA3E0 (frame 0x40): a merge step over 8-byte elements (first a0, middle a1, last a2, lengths a3 / t0, scratch buffer t1 with room for t2 elements, t3 a pass-through).
 
 // --- 0x08B931BC (frame 0x50): a vector of 8-byte elements (start +0, finish +4, end of storage +8) fill-insert: a0 = the vector, a1 = the position,
-// a2 = how many, a3 = pointer to the value. In place when the spare room is enough (shifting the tail up, or filling past the old end), else a new
-// block is allocated (0x08B35DA0), the parts copied across and the old block freed. v0 = the new end of storage after a reallocation, the last fill
-// call's v0 in place, untouched for a zero count.
-void func_08B931BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    put(rt, frame.at(0x20), count);
-    if (count == 0u) return;
-    const u32 finish = word(rt, vector + 4u);
-    if (!(static_cast<u32>(static_cast<s32>(word(rt, vector + 8u) - finish) >> 3) < count)) {  // sra, then sltu
-        const u32 value_low = word(rt, value);
-        const u32 value_high = word(rt, value + 4u);
-        const u32 after = static_cast<u32>(static_cast<s32>(finish - position) >> 3);
-        put(rt, frame.at(0xC), value_low);
-        put(rt, frame.at(0x10), value_high);
-        if (count < after) {
-            call(rt, ctx, 0x08B8E770u, {finish - (count << 3), finish, finish, frame.at(6)});
-            const u32 tail_start = finish - (count << 3);
-            put(rt, vector + 4u, word(rt, vector + 4u) + (count << 3));
-            const s32 moved = static_cast<s32>(tail_start - position) >> 3;
-            u32 from = tail_start;
-            u32 to = finish;
-            ctx.gpr[2] = word(rt, vector + 4u); // v0 at the fill below when nothing moves
-            for (s32 i = 0; i < moved; ++i) {
-                from -= 8u;
-                to -= 8u;
-                ctx.gpr[2] = word(rt, from);
-                put(rt, to, ctx.gpr[2]);
-                put(rt, to + 4u, word(rt, from + 4u));
-            }
-            call(rt, ctx, 0x08B92974u, {position, position + (count << 3), frame.at(0xC)});
-        } else {
-            call(rt, ctx, 0x08B92BF8u, {finish, count - after, frame.at(0xC), frame.at(5)});
-            const u32 new_finish = word(rt, vector + 4u) + ((count - after) << 3);
-            put(rt, vector + 4u, new_finish);
-            call(rt, ctx, 0x08B92BC0u, {position, finish, new_finish, frame.at(4)});
-            put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));
-            ctx.gpr[2] = after << 3; // the fill leaves v0 alone for an empty range
-            call(rt, ctx, 0x08B92974u, {position, finish, frame.at(0xC)});
-        }
-        return;
-    }
-    const u32 start = word(rt, vector);
-    const u32 size = static_cast<u32>(static_cast<s32>(finish - start) >> 3);
-    put(rt, frame.at(8), size);
-    if (0x1FFFFFFFu - size < count) call(rt, ctx, 0x08B5ADDCu, {0x08C9F600u});
-    const u32 grow = word(rt, size < count ? frame.at(0x20) : frame.at(8));
-    const u32 length = size + grow;
-    u32 bytes = 0u;
-    u32 block = 0u;
-    u32 old_start = start;
-    if (length < size) {
-        bytes = 0xFFFFFFF8u;
-    } else if (length != 0u) {
-        bytes = length << 3;
-    }
-    if (length < size || length != 0u) {
-        block = call(rt, ctx, 0x08B35DA0u, {bytes});
-        old_start = word(rt, vector);
-    }
-    const u32 copied = call(rt, ctx, 0x08B92B58u, {old_start, position, block, frame.at(3)});
-    call(rt, ctx, 0x08B92B90u, {copied, word(rt, frame.at(0x20)), value, frame.at(2)});
-    const u32 inserted_end = (word(rt, frame.at(0x20)) << 3) + copied;
-    const u32 new_finish = call(rt, ctx, 0x08B92B58u, {position, word(rt, vector + 4u), inserted_end, frame.at(1)});
-    call(rt, ctx, 0x08B8E584u, {word(rt, vector), word(rt, vector + 4u), frame.at(0)});
-    ctx.gpr[2] = block + bytes;
-    if (word(rt, vector) != 0u) {
-        call(rt, ctx, 0x08B35254u, {word(rt, vector)});
-        ctx.gpr[2] = block + bytes;
-    }
-    put(rt, vector + 8u, block + bytes);
-    put(rt, vector + 4u, new_finish);
-    put(rt, vector, block);
-}
-
 } // namespace
 } // namespace new_batch_main_62
 } // namespace gt::game
@@ -433,5 +355,4 @@ NEW62(0x088D4988u, func_088D4988, Word);
 NEW62(0x08A6FDF0u, func_08A6FDF0, Word);
 NEW62(0x08A3449Cu, func_08A3449C, Word);
 NEW62(0x08A30F24u, func_08A30F24, Word);
-NEW62(0x08B931BCu, func_08B931BC, Word);
 // REGS-END

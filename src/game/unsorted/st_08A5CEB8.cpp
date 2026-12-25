@@ -72,6 +72,22 @@ void func_08A5DCF8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A5DC48u, {out, source});
 }
 
+// Asks the object held at *holder (a2) for a 64-bit value (virtual +0x50), boxes it in a temporary and copies that into
+// out (a0) with 0x08A76ABC. Returns out.
+void func_08A5DF58(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = argument(ctx, 0);
+    const u32 holder = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 object = word(rt, holder);
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0080u});
+    const u32 low = call_virtual(rt, ctx, object, 0x50u, {object});
+    const u32 high = given_high(ctx);
+    call(rt, ctx, guest::new_long_object, {frame.at(0u), 0u, low, high});
+    call(rt, ctx, 0x08A76ABCu, {out, frame.at(0u)});
+    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+    give(ctx, out);
+}
+
 // Stores into the holder (a1) a new boolean object that says whether the 64-bit value at +0x18 of object (a0) is zero.
 void func_08A5EA7C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -180,6 +196,7 @@ GT_DECOMP(0x08A5CEB8u, gt::game::st_08A5CEB8::func_08A5CEB8, gt::ReturnKind::Wor
 GT_DECOMP(0x08A5D544u, gt::game::st_08A5CEB8::func_08A5D544, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5D888u, gt::game::st_08A5CEB8::func_08A5D888, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5DCF8u, gt::game::st_08A5CEB8::func_08A5DCF8, gt::ReturnKind::Void);
+GT_DECOMP(0x08A5DF58u, gt::game::st_08A5CEB8::func_08A5DF58, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5EA7Cu, gt::game::st_08A5CEB8::func_08A5EA7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5EBCCu, gt::game::st_08A5CEB8::func_08A5EBCC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5EC90u, gt::game::st_08A5CEB8::func_08A5EC90, gt::ReturnKind::Word);

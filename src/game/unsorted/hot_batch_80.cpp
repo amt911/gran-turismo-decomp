@@ -573,28 +573,6 @@ void func_08C209F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     take(ctx, call_keep(rt, ctx, kReleaseLocal, {frame.at(4u)}, {}));
 }
 
-// func_08C21548(this, handle): the object behind func_08A6158C(handle) answers its slot 0x30; a non-zero answer is the result. Otherwise func_08A61DD4(handle,
-// this[2]) runs, a temporary holder is filled (func_08A97A6C(&holder, 0)), handed to func_08A61584(handle, &holder) and released. v0 / v1 / f0 are the
-// release's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the null object (the assert func_08A5BB7C, then the code goes
-// on with a null object).
-void func_08C21548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], handle = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t slot_address = call_keep(rt, ctx, 0x08A6158Cu, {handle});
-    const std::uint32_t object = word(rt, slot_address);
-    if (object == 0u) (void)call_keep(rt, ctx, kReportNull, {kNullMessage});
-    const GuestResult answer = call_keep(rt, ctx, word(rt, word(rt, object) + 0x30u), {object}, {});
-    if (answer.v0 != 0u) {
-        take(ctx, answer);
-        return;
-    }
-    (void)call_keep(rt, ctx, 0x08A61DD4u, {handle, word(rt, self + 8u)});
-    (void)call_keep(rt, ctx, 0x08A97A6Cu, {frame.at(0u), 0u});
-    (void)call_keep(rt, ctx, 0x08A61584u, {handle, frame.at(0u)});
-    take(ctx, call_keep(rt, ctx, kReleaseLocal, {frame.at(0u)}, {}));
-}
-
 // func_08C21AC0(this, out): func_08A98A70(&holder, out) fills a holder on the frame; its object (null: the assert func_08A5BB7C with another message) is
 // handed to func_08C219C4(object + 0x14, this[2]); then func_08A61584(out, &holder) and the release of the holder. v0 / v1 / f0 are the release's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the null object (the assert, then the code goes on with a
@@ -1923,7 +1901,6 @@ HOT80(0x0888A058u, func_0888A058, Word);
 HOT80(0x08C4677Cu, func_08C4677C, Word);
 HOT80(0x08C2176Cu, func_08C2176C, Word);
 HOT80(0x08C209F0u, func_08C209F0, Word);
-HOT80(0x08C21548u, func_08C21548, Word);
 HOT80(0x08C21AC0u, func_08C21AC0, Word);
 HOT80(0x08C21C08u, func_08C21C08, Word);
 HOT80(0x088B476Cu, func_088B476C, Word);

@@ -491,40 +491,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 // +0x20 / +0x38 / +0x50 at +8 / +0x10 / +0x14 and — unless the object's word at +0xE2 has bit 0 — the object's
 // +0xB0 at +0xC. v0 = 1 when the object's bit 2 of +0xE2 is clear or the entry's +2 has bit 15 set, else 0.
 
-// 0x08BD5D54 (a0 = the map's holder, a1 = a key holder): walk the list at a0 + 0x98 while its nodes' strings (word at
-// +8, length at -0xC) compare below the key's string (func_08B36170 over the shorter length); a node whose length
-// equals the key's ends the walk, and a non-zero compare moves to the node's next word. v0 = the node reached (the
-// sentinel a0 + 0x98 when the walk ends).
-void func_08BD5D54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key_holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sentinel = self + 0x98u;
-    u32 node = word(rt, self + 0x98u);
-    if (node != sentinel) {
-        const u32 key = word(rt, key_holder);
-        do {
-            const u32 value_length = word(rt, word(rt, node + 8u) - 0xCu);
-            put(rt, frame.at(0u), value_length);
-            const u32 key_length = word(rt, key - 0xCu);
-            const bool key_shorter = key_length < value_length;
-            put(rt, frame.at(4u), key_length);
-            const u32 shortest_at = frame.at(key_shorter ? 4u : 0u);
-            const u32 shortest = word(rt, shortest_at);
-            // the callee never writes v1, so the walk leaves this comparison's result in it
-            ctx.gpr[2] = shortest_at;
-            ctx.gpr[3] = key_shorter ? 1u : 0u;
-            // that callee's t3 is copied to t2 and compared with itself; the registers between are passed as they stand
-            const u32 value = word(rt, node + 8u);
-            const u32 compared =
-                call_set(rt, ctx, 0x08B36170u, {value, key, shortest, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-            if (compared == 0u && value_length == key_length) break;
-            node = word(rt, node);
-        } while (node != sentinel);
-    }
-    ctx.gpr[2] = node;
-}
-
 // 0x08BDA6D8 (a0 = a range, a1 = the range's end, a2 = a key holder, a3 = a byte): a partition step. The left cursor
 // advances while func_08B35FD8(range's word, key) < 0, the right one steps back while func_08B35FD8(key, its word) < 0;
 // while the left is below the right the two 8-byte elements are swapped and the walk goes on. v0 = the left cursor
@@ -569,6 +535,40 @@ void func_08BD5D54(Runtime &rt, AllegrexContext &ctx) {
 // the word at +0x80, func_08968F98 on the word at +0xD0, then the object at +0xCC - 0xC is released when it is not the
 // table 0x08D74FD0 (func_08B60804 answers > 0, else func_08B8542C); release +0xA0, func_089B8884(+0x84),
 // func_089BBAC8(a0), and func_08A5BC54(a0, 0xF0, 4). v0 = the last answer.
+
+// 0x08BD5D54 (a0 = the map's holder, a1 = a key holder): walk the list at a0 + 0x98 while its nodes' strings (word at
+// +8, length at -0xC) compare below the key's string (func_08B36170 over the shorter length); a node whose length
+// equals the key's ends the walk, and a non-zero compare moves to the node's next word. v0 = the node reached (the
+// sentinel a0 + 0x98 when the walk ends).
+void func_08BD5D54(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 key_holder = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    const u32 sentinel = self + 0x98u;
+    u32 node = word(rt, self + 0x98u);
+    if (node != sentinel) {
+        const u32 key = word(rt, key_holder);
+        do {
+            const u32 value_length = word(rt, word(rt, node + 8u) - 0xCu);
+            put(rt, frame.at(0u), value_length);
+            const u32 key_length = word(rt, key - 0xCu);
+            const bool key_shorter = key_length < value_length;
+            put(rt, frame.at(4u), key_length);
+            const u32 shortest_at = frame.at(key_shorter ? 4u : 0u);
+            const u32 shortest = word(rt, shortest_at);
+            // the callee never writes v1, so the walk leaves this comparison's result in it
+            ctx.gpr[2] = shortest_at;
+            ctx.gpr[3] = key_shorter ? 1u : 0u;
+            // that callee's t3 is copied to t2 and compared with itself; the registers between are passed as they stand
+            const u32 value = word(rt, node + 8u);
+            const u32 compared =
+                call_set(rt, ctx, 0x08B36170u, {value, key, shortest, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
+            if (compared == 0u && value_length == key_length) break;
+            node = word(rt, node);
+        } while (node != sentinel);
+    }
+    ctx.gpr[2] = node;
+}
 
 } // namespace
 } // namespace new_batch_main_13_p26

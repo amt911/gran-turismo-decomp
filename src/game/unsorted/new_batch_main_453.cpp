@@ -379,62 +379,11 @@ inline void guarded_holder(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 // 0x08B8542C(body, sp + 1) for the value and 0x08B8542C(body, sp) for the name). v0 is the last call's.
 
 // ---------------------------------------------------------------------------------------------------------
-// func_0880D478 (a0 = this, a1 = an argument): func_0896B0E4(this, a1); source = func_089BD4DC(this),
-// block = func_08B62344(0x210), func_0880BF70(block, source). With block different from the word at 0xE8:
-// the object at 0xEC, when set, has its vtable slot 0 called with (object) and both words are cleared; the
-// word at 0xE8 = block; the guarded static 0x08D750F8 (0x08D75100 set to 0x08CBCD90 on the first call) and
-// the word at 0xEC = 0x08D75100; the tail call is func_0880B5E8(the word at 0xE8, a1). (Same body as the
-// fixed draft of hot_batch_87: the allocation must not be captured in the delay slot of the next call.)
-void func_0880D478(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegs saved(ctx);
-        ctx.gpr[18] = self;
-        ctx.gpr[19] = argument;
-        call_set(rt, ctx, 0x0896B0E4u, {self, argument});
-        ctx.gpr[4] = self;
-        const u32 source = call_set(rt, ctx, 0x089BD4DCu, {self});
-        ctx.gpr[4] = 0x210u;
-        ctx.gpr[16] = source;
-        const u32 block = call_set(rt, ctx, 0x08B62344u, {0x210u});
-        ctx.gpr[4] = block;
-        ctx.gpr[5] = source;
-        ctx.gpr[17] = block;
-        call_set(rt, ctx, 0x0880BF70u, {block, source});
-        const u32 current = word(rt, self + 0xE8u);
-        ctx.gpr[5] = current;
-        ctx.gpr[16] = self + 0xE8u;
-        if (block != current) {
-            const u32 object = word(rt, self + 0xECu);
-            ctx.gpr[4] = object;
-            if (object == 0u) {
-                put(rt, self + 0xE8u, block);
-            } else {
-                const u32 table = word(rt, object);
-                const u32 function = word(rt, table);
-                ctx.gpr[3] = table;
-                ctx.gpr[2] = function;
-                (void)call_keep(rt, ctx, function, {object});
-                put(rt, self + 0xECu, 0u);
-                put(rt, self + 0xE8u, 0u);
-                put(rt, self + 0xE8u, block);
-            }
-            guarded_holder(rt, ctx, self + 0xECu);
-        }
-        ctx.gpr[4] = word(rt, self + 0xE8u);
-        ctx.gpr[5] = argument;
-    }
-    tail_call(ctx, 0x0880B5E8u, {word(rt, self + 0xE8u), argument});
-}
-
 } // namespace
 } // namespace new_batch_main_441
 } // namespace gt::game
 
 #define MAIN441(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_441::name, gt::ReturnKind::kind)
-MAIN441(0x0880D478u, func_0880D478, Word);
 
 // ---- from main-session batch 442 (draft 4f9ab7cda59e83ff6ff239f82a66a91fc94d4017) ----
 // Main-session batch 442: functions an earlier draft mismatched in the gate (fix_info), rewritten by hand from

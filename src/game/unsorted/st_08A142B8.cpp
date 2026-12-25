@@ -15,6 +15,26 @@ void func_08A142B8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B7C830u, {base + 0x10Du, entry, 0x80u});
 }
 
+// When count > 0, asks the holder's object (null reported through 0x08A5BB7C with class 0x08CA9A08) for virtual slot 0x3C and
+// keeps the flag 1 if it is non-zero; builds a value with 0x08A14610, passes it and the flag to 0x08A14374, then destroys it.
+void func_08A14650(Runtime &rt, AllegrexContext &ctx) {
+    const u32 value_arg = argument(ctx, 1);
+    const u32 count = argument(ctx, 2);
+    const u32 holder = argument(ctx, 3);
+    GuestFrame frame(ctx, 0x20u);
+    u32 flag = 1u;
+    if (signed_of(count) > 0) {
+        const u32 object = word(rt, holder);
+        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA9A08u});
+        flag = call_virtual(rt, ctx, object, 0x3Cu, {object}) != 0u ? 1u : 0u;
+    }
+    call(rt, ctx, 0x08A14610u, {frame.at(0u), value_arg});
+    const u32 value = word(rt, frame.at(0u));
+    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CA9A6Cu});
+    call(rt, ctx, 0x08A14374u, {value, flag});
+    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+}
+
 // Tail call to 0x08A14980 with a0 = *0x08CF6230; v0 = 0x08CF0000 on entry (the tail callee's return).
 void func_08A14B08(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -128,6 +148,7 @@ void func_08A17A28(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A142B8u, gt::game::st_08A142B8::func_08A142B8, gt::ReturnKind::Word);
+GT_DECOMP(0x08A14650u, gt::game::st_08A142B8::func_08A14650, gt::ReturnKind::Word);
 GT_DECOMP(0x08A14B08u, gt::game::st_08A142B8::func_08A14B08, gt::ReturnKind::Word);
 GT_DECOMP(0x08A15BA8u, gt::game::st_08A142B8::func_08A15BA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A15D54u, gt::game::st_08A142B8::func_08A15D54, gt::ReturnKind::Word);
