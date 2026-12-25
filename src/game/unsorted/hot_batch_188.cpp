@@ -135,10 +135,6 @@ void func_088F8DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 entry = (((index << 1) + byte) << 2) + base;
     G[2] = word(rt, entry + 4u);
 }
-// 0x088FB274: with a1, a2 float triples and i = a3, t = (f12 - a1[i]) / a2[i]; stores a0[k] = a1[k] + t * a2[k] for k = 0..2.
-// f0..f2 and f12 and v0 = a1 + 4i keep the values the asm leaves.
-void func_088FB274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] <<= 2; G[2] = G[7] + G[5]; ctx.fpr[0] = float_at(rt, G[2]); G[7] += G[6]; ctx.fpr[2] = float_at(rt, G[7]); ctx.fpr[12] = ctx.fpr[12] - ctx.fpr[0]; ctx.fpr[0] = float_at(rt, G[6]); ctx.fpr[1] = float_at(rt, G[5]); ctx.fpr[12] = ctx.fpr[12] / ctx.fpr[2]; ctx.fpr[0] = psp_mul(ctx.fpr[12], ctx.fpr[0]); ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; put_float(rt, G[4], ctx.fpr[1]); ctx.fpr[0] = float_at(rt, G[6] + 4u); ctx.fpr[1] = float_at(rt, G[5] + 4u); ctx.fpr[0] = psp_mul(ctx.fpr[12], ctx.fpr[0]); ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; put_float(rt, G[4] + 4u, ctx.fpr[1]); ctx.fpr[2] = float_at(rt, G[6] + 8u); ctx.fpr[0] = float_at(rt, G[5] + 8u); ctx.fpr[12] = psp_mul(ctx.fpr[12], ctx.fpr[2]); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[12]; put_float(rt, G[4] + 8u, ctx.fpr[0]); }
-
 // 0x088FDFE0: a0 is a node of a circular list whose word at +0 is the link. Nothing happens when a0 is 0 or linked to itself
 // (v0 = the link then). Otherwise delta = a0 - link, the words at +4..+0x14 each get delta added, and the link becomes a0.
 // v0 and v1 end as the new +0x14 and +4 words.
@@ -166,10 +162,6 @@ void func_088FDFE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x088FE308: calls 0x08B344E0(block) with block = a0 + 0x10, clears the byte at +0xB, calls 0x0896275C(word(a0) + 0x10), then
 // 0x08B36018(word(a0) + 0x44, 0, 0x20); tail-calls 0x08B3457C(block).
 void func_088FE308(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x10u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[16]); store8(G[16] + 0xBu, 0u); G[4] += 0x10u; call_here(rt, ctx, 0x0896275Cu); G[4] = word(rt, G[16]); G[5] = 0u; G[6] = 0x20u; G[4] += 0x44u; call_here(rt, ctx, 0x08B36018u); G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B3457Cu); }
-// 0x089424EC: with n = the byte at a0+0x149D (n > 0), sums c[i] * (a[i]^2 + b[i]^2) over the floats of a1, a2, a3 (a1 + 4i, ...).
-// Returns (f13 - sum) * f12 + sum; with n <= 0 the sum is 0.
-void func_089424EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[9] = load8(G[4] + 0x149Du); ctx.fpr[3] = 0.0f; if (static_cast<std::int32_t>(G[9]) > 0) { G[8] = 0u; G[4] = 0u; do { G[2] = G[5] + G[4]; G[3] = G[4] + G[6]; ctx.fpr[1] = float_at(rt, G[2]); ctx.fpr[2] = float_at(rt, G[3]); G[2] = G[7] + G[4]; ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[1]); ctx.fpr[2] = psp_mul(ctx.fpr[2], ctx.fpr[2]); ctx.fpr[0] = float_at(rt, G[2]); G[8] += 1u; G[4] += 4u; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[2]; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]); ctx.fpr[3] = ctx.fpr[3] + ctx.fpr[0]; } while (G[9] != G[8]); } ctx.fpr[0] = ctx.fpr[13] - ctx.fpr[3]; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[12]); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[3]; }
-
 void func_0899E2A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CCB5F8u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CCB850u; put(rt, G[16] + 0x38u, G[2]); G[4] += 0x16Cu; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x168u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x164u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x160u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x089A29E4u); }
 // 0x089C6A58 (a0 = object): the object's word 0 becomes the vtable 0x08CCD338. When its pointer at +0x240 is set and is neither
 // the object's end pointer (+0x4D0, kept in a1 as the asm does) nor zero, the function at the first word of that pointer is called
@@ -654,12 +646,10 @@ void func_08C75524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT188(0x088183D4u, func_088183D4, Word);  // no comparable synthetic case yet
 // HOT188(0x0885EC98u, func_0885EC98, Word);  // no comparable synthetic case yet
 HOT188(0x088F8DB4u, func_088F8DB4, Word);
-HOT188(0x088FB274u, func_088FB274, Word);
 HOT188(0x088FDFE0u, func_088FDFE0, Word);
 // HOT188(0x088FE308u, func_088FE308, Word);  // no comparable synthetic case yet
 // HOT188(0x0899E2A8u, func_0899E2A8, Word);  // no comparable synthetic case yet
 // HOT188(0x089C6A58u, func_089C6A58, Word);  // no comparable synthetic case yet
-HOT188(0x089424ECu, func_089424EC, Float);
 HOT188(0x089CE09Cu, func_089CE09C, Word);
 HOT188(0x089CE508u, func_089CE508, Word);
 HOT188(0x089CE694u, func_089CE694, Word);
