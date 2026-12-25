@@ -14,7 +14,7 @@ void func_08AC6C48(Runtime &rt, AllegrexContext &ctx) {
     const u32 table = word(rt, object);
     const u32 target = word(rt, table + 0x2Cu);
     give(ctx, table);
-    tail_call(ctx, target, {object, argument(ctx, 1), argument(ctx, 2) & 0xFFu, 0u});
+    tail_call(ctx, target, {object, argument(ctx, 1), argument(ctx, 2) & 0xFFu, 0u}, {float_argument(ctx, 0), float_argument(ctx, 1), 0.0f});
 }
 
 // Walks from the node at self+4 while its +8 word is non-negative, calling 0x08AE6DCC on it; v0 = 1 when the loop ends.

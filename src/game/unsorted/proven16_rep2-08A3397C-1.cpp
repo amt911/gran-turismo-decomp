@@ -123,52 +123,6 @@ constexpr u32 kEmptyString = 0x08D74FD0u;
 // angle helper 08B4A430(x, y) once or twice depending on whether that answer is zero. The `-2.0f` variants fold the
 // negated product into the argument instead of into the angle input (`lui 0xC000` is -2.0f).
 // ---------------------------------------------------------------------------------------------------------------
-// The adder, written out on its own: every callee's v0 / v1 / f0 is carried on, the combined pair is also stored in
-// the frame, and v0..a3 hold what the ins/ext sequence leaves when the last two calls are made. s0..s6 hold the
-// original's values at each call.
-void func_08A3397C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = source;
-    ctx.gpr[22] = self;
-    ctx.gpr[21] = frame.at(4u);
-    const GuestResult left = call_result(rt, ctx, 0x08B2DFB4u, {self, source});
-    ctx.gpr[18] = left.v0;
-    ctx.gpr[19] = left.v1;
-    call_result(rt, ctx, 0x08A33604u, {frame.at(0u), source});
-    const u32 holder = word(rt, frame.at(0u));
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
-    const GuestResult right = call_result(rt, ctx, 0x08B1B668u, {holder + 0x14u});
-    ctx.gpr[16] = right.v0;
-    ctx.gpr[17] = right.v1;
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call_result(rt, ctx, 0x08A337A8u, {frame.at(4u)});
-    const u32 target = word(rt, frame.at(4u));
-    ctx.gpr[20] = target;
-    if (target == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
-    const u32 low = left.v0 + right.v0;
-    const u32 high = (low < left.v0 ? 1u : 0u) + (left.v1 + right.v1);
-    const GuestResult sum = call_result(rt, ctx, 0x08B1B740u, {low, high});
-    // Each answer word is rebuilt from its two halves (net value: the word itself); v0 / v1 end as the high halves.
-    ctx.gpr[2] = sum.v0 >> 16u;
-    ctx.gpr[3] = sum.v1 >> 16u;
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = sum.v1;
-    ctx.gpr[6] = sum.v0;
-    ctx.gpr[7] = sum.v1 & 0xFFFFu;
-    put(rt, frame.at(0x10u), sum.v0);
-    put(rt, frame.at(0x14u), sum.v1);
-    put(rt, frame.at(8u), sum.v0);
-    put(rt, frame.at(0xCu), sum.v1);
-    put(rt, target + 0x18u, sum.v1);
-    put(rt, target + 0x14u, sum.v0);
-    if (self != frame.at(4u)) call_result(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(4u))});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 // p0..p3 are the four inputs (read before any call: an output may alias a0). Each product and each difference is its
 // own statement, so every one rounds once, as the PSP's scalar operations did.
 struct Quat {
@@ -235,6 +189,52 @@ struct Quat {
 // this same address whose answer goes to the copy's +0xC. The node's +8 chain is copied the same way, each copy
 // linked through +8 and back through the previous copy's +4. v0 = the first copy.
 // ---------------------------------------------------------------------------------------------------------------
+
+// The adder, written out on its own: every callee's v0 / v1 / f0 is carried on, the combined pair is also stored in
+// the frame, and v0..a3 hold what the ins/ext sequence leaves when the last two calls are made. s0..s6 hold the
+// original's values at each call.
+void func_08A3397C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
+    GuestFrame frame(ctx, 0x40u);
+    ctx.gpr[16] = source;
+    ctx.gpr[22] = self;
+    ctx.gpr[21] = frame.at(4u);
+    const GuestResult left = call_result(rt, ctx, 0x08B2DFB4u, {self, source});
+    ctx.gpr[18] = left.v0;
+    ctx.gpr[19] = left.v1;
+    call_result(rt, ctx, 0x08A33604u, {frame.at(0u), source});
+    const u32 holder = word(rt, frame.at(0u));
+    ctx.gpr[16] = holder;
+    if (holder == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
+    const GuestResult right = call_result(rt, ctx, 0x08B1B668u, {holder + 0x14u});
+    ctx.gpr[16] = right.v0;
+    ctx.gpr[17] = right.v1;
+    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    call_result(rt, ctx, 0x08A337A8u, {frame.at(4u)});
+    const u32 target = word(rt, frame.at(4u));
+    ctx.gpr[20] = target;
+    if (target == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
+    const u32 low = left.v0 + right.v0;
+    const u32 high = (low < left.v0 ? 1u : 0u) + (left.v1 + right.v1);
+    const GuestResult sum = call_result(rt, ctx, 0x08B1B740u, {low, high});
+    // Each answer word is rebuilt from its two halves (net value: the word itself); v0 / v1 end as the high halves.
+    ctx.gpr[2] = sum.v0 >> 16u;
+    ctx.gpr[3] = sum.v1 >> 16u;
+    ctx.gpr[4] = self;
+    ctx.gpr[5] = sum.v1;
+    ctx.gpr[6] = sum.v0;
+    ctx.gpr[7] = sum.v1 & 0xFFFFu;
+    put(rt, frame.at(0x10u), sum.v0);
+    put(rt, frame.at(0x14u), sum.v1);
+    put(rt, frame.at(8u), sum.v0);
+    put(rt, frame.at(0xCu), sum.v1);
+    put(rt, target + 0x18u, sum.v1);
+    put(rt, target + 0x14u, sum.v0);
+    if (self != frame.at(4u)) call_result(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(4u))});
+    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
+}
 
 } // namespace
 } // namespace new_batch_main_194_p16

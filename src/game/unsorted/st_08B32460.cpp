@@ -8,6 +8,23 @@ namespace st_08B32460 {
 
 using namespace gt::game::structured;
 
+// Resets the subsystem at self: clears self+4, ends the session at 0x08CE0C84 when it is active, queries
+// 0x08C7AEF0(&flag) and ends the stream when the status and the flag are both non-zero, then tears down
+// self+0x18 with 0x08B323E4 and calls 0x08C7AE40.
+void func_08B32460(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, self + 4u, 0u);
+    const u32 handle = word(rt, 0x08CE0C84u);
+    if (static_cast<s32>(handle) >= 0) call(rt, ctx, 0x08C7AEE8u, {handle});
+    const s32 status = static_cast<s32>(call(rt, ctx, 0x08C7AEF0u, {frame.at(0u)}));
+    const u32 flag = word(rt, frame.at(0u));
+    give(ctx, flag);
+    if (status >= 0 && flag != 0u) call(rt, ctx, 0x08C7AED8u, {});
+    call(rt, ctx, 0x08B323E4u, {self + 0x18u});
+    call(rt, ctx, 0x08C7AE40u, {});
+}
+
 // Constructor for the object at self: installs the vtable 0x08CDA730, clears self+4 and self+8, allocates
 // 0x2C00 bytes with 0x08B318E4 into self+0x18, and clears the nine bytes at self+0xC..self+0x14.
 void func_08B328E8(Runtime &rt, AllegrexContext &ctx) {
@@ -75,6 +92,20 @@ void func_08B33B30(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, low, high);
 }
 
+// If the counter at 0x08D69274 is positive, writes it into a stack slot, runs 0x08C7A820(0x08CB54FC,
+// 0x02415822, &slot, 4, 0, 0), releases the counter through 0x08C7A9C0 and clears it.
+void func_08B340D0(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kCounter = 0x08D69274u;
+    GuestFrame frame(ctx, 0x20u);
+    const s32 count = static_cast<s32>(word(rt, kCounter));
+    give(ctx, static_cast<u32>(count));
+    if (count <= 0) return;
+    put(rt, frame.at(0u), static_cast<u32>(count));
+    call(rt, ctx, 0x08C7A820u, {0x08CB54FCu, 0x02415822u, frame.at(0u), 4u, 0u, 0u});
+    call(rt, ctx, 0x08C7A9C0u, {word(rt, kCounter)});
+    put(rt, kCounter, 0u);
+}
+
 // Destructor: installs the vtable 0x08CDA928 at self+0, destroys the members at self+0x1C and self+0x14 with
 // 0x08C50CCC, stores 0x08CDA8F8 at self+0xC, releases the shared object at self+0x10 (virtual slot 4 when
 // its count reaches zero), then installs the base vtable 0x08CD9428 at self+0 (v0 = that vtable).
@@ -98,8 +129,10 @@ void func_08B38D70(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B32460
 } // namespace gt::game
 
+GT_DECOMP(0x08B32460u, gt::game::st_08B32460::func_08B32460, gt::ReturnKind::Word);
 GT_DECOMP(0x08B328E8u, gt::game::st_08B32460::func_08B328E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B32AD0u, gt::game::st_08B32460::func_08B32AD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B331E4u, gt::game::st_08B32460::func_08B331E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B33B30u, gt::game::st_08B32460::func_08B33B30, gt::ReturnKind::Word);
+GT_DECOMP(0x08B340D0u, gt::game::st_08B32460::func_08B340D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B38D70u, gt::game::st_08B32460::func_08B38D70, gt::ReturnKind::Word);

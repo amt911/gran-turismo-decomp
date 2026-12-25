@@ -8,6 +8,19 @@ namespace st_088DF790 {
 
 using namespace gt::game::structured;
 
+// Calls 0x088D390C(owner->+0x61C, &first, &second, 6) with floats f12 = the f12 argument and f13 = 0, then
+// 0x088E7894(self, a1, &first, &second) with float f12 = the f13 argument.
+void func_088E798C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 value = argument(ctx, 1);
+    const float weight = float_argument(ctx, 1);
+    GuestFrame frame(ctx, 0x40u);
+    const u32 owner = word(rt, self);
+    give(ctx, owner);
+    call(rt, ctx, 0x088D390Cu, {word(rt, owner + 0x61Cu), frame.at(0u), frame.at(0xCu), 6u}, {float_argument(ctx, 0), 0.0f});
+    call(rt, ctx, 0x088E7894u, {self, value, frame.at(0u), frame.at(0xCu)}, {weight});
+}
+
 // Attaches (`owner` (a1) nonzero: waits while +0x11 is set, sets +0x2C4 and +0xC; 0 when busy) or detaches
 // (`owner` zero: clears +0x2C4 / +0xC, calls the old owner's virtual +0xD0, resets through 0x088E7EBC and 0x088E8A44),
 // then resets the state block and the record at +0x2E4; returns 1 (0 when attach finds it busy).
@@ -88,4 +101,5 @@ void func_088E8A84(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088DF790
 } // namespace gt::game
 
+GT_DECOMP(0x088E798Cu, gt::game::st_088DF790::func_088E798C, gt::ReturnKind::Word);
 GT_DECOMP(0x088E8A84u, gt::game::st_088DF790::func_088E8A84, gt::ReturnKind::Word);

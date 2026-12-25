@@ -83,6 +83,18 @@ void func_0893EEC4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
+// Runs 0x0894052C, 0x08940328 and 0x08940290 on (a0, a1, a2) / (a0, a1), then tail-calls 0x08940218(a0, a1, 1).
+void func_089405AC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0), second = argument(ctx, 1), third = argument(ctx, 2);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x0894052Cu, {self, second, third});
+        call(rt, ctx, 0x08940328u, {self, second, third});
+        call(rt, ctx, 0x08940290u, {self, second});
+    }
+    tail_call(ctx, 0x08940218u, {self, second, 1u});
+}
+
 // Resets the car at self (state = word(self + 8), setup = word(self + 0xC)): clears the flags, runs the start state
 // 0x0894106C (mode 2 for modes 0 / 8), the component resets, the boost from setup + 0x1474, then tail-calls 0x08949DC4.
 void func_08941510(Runtime &rt, AllegrexContext &ctx) {
@@ -120,4 +132,5 @@ void func_08941510(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x0893C6A8u, gt::game::st_0893B6EC::func_0893C6A8, gt::ReturnKind::Float);
 GT_DECOMP(0x0893EEC4u, gt::game::st_0893B6EC::func_0893EEC4, gt::ReturnKind::Word);
+GT_DECOMP(0x089405ACu, gt::game::st_0893B6EC::func_089405AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08941510u, gt::game::st_0893B6EC::func_08941510, gt::ReturnKind::Void);

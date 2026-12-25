@@ -141,46 +141,8 @@ void func_08ABE044(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08D
 
 // 0x08C2AB4C: the same loop.
 
-// 0x08B2D7D8: the same with the block holding 2.
-void func_08B2D7D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handle = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = handle;
-    ctx.gpr[5] = 0x03416102u;
-    ctx.gpr[2] = 2u;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = 4u;
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = 0u;
-    put(rt, frame.at(0u), 2u);
-    const u32 result = call_set(rt, ctx, 0x08C7A828u, {handle, 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (static_cast<s32>(result) < 0) {
-        ctx.gpr[4] = 7u;
-        ctx.gpr[3] = high_half(0x08D68CF8u);
-        put(rt, 0x08D68CF8u, 7u);
-    }
-}
-
 // 0x08C2AB98: the same loop.
 void func_08C2AB98(Runtime &rt, AllegrexContext &ctx) { clear_circular_list(rt, ctx); }
-
-// 0x08C24790 (a0 = object, a1 = holder of the object): the object at word(a1) is asserted against 0x08CB06B8, its
-// vtable's slot 0x48 is called with the object, and the half result goes to object + 0x14 (a0). v0 is the answer.
-void func_08C24790(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, ctx.gpr[5]);
-    SavedS0 saved_s0(ctx);
-    SavedS1 saved_s1(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = self;
-    ctx.gpr[4] = 0x08CB06B8u;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    const u32 value = call_indirect(rt, ctx, word(rt, table + 0x48u), {object});
-    rt.memory().store16(self + 0x14u, static_cast<std::uint16_t>(value));
-}
 
 } // namespace
 } // namespace new_batch_main_925_p5
@@ -190,6 +152,4 @@ void func_08C24790(Runtime &rt, AllegrexContext &ctx) {
 NEW925(0x08B0D8C0u, func_08B0D8C0, Word);
 NEW925(0x08AB96F4u, func_08AB96F4, Word);
 NEW925(0x08ABE044u, func_08ABE044, Word);
-NEW925(0x08B2D7D8u, func_08B2D7D8, Word);
 NEW925(0x08C2AB98u, func_08C2AB98, Word);
-NEW925(0x08C24790u, func_08C24790, Word);

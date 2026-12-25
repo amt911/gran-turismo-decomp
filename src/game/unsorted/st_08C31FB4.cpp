@@ -27,6 +27,29 @@ static s32 compare_strings_669(Runtime &rt, AllegrexContext &ctx, u32 left, u32 
 
 } // namespace
 
+// Reads two values from the source holder (virtual +0xD8, +0xDC), hands the first to 0x08C31A00(target, value) and
+// tail-calls virtual +0x10C of the target's member at +4 with (second, first). a1 = target, a2 = source holder.
+void func_08C31FB4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 target = argument(ctx, 1);
+    const u32 source = argument(ctx, 2);
+    u32 destination, method, first, second;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        u32 object = word(rt, source);
+        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
+        first = call_virtual(rt, ctx, object, 0xD8u, {object});
+        call(rt, ctx, 0x08C31A00u, {target, first});
+        object = word(rt, source);
+        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
+        second = call_virtual(rt, ctx, object, 0xDCu, {object, 0u});
+        destination = word(rt, target + 4u);
+        if (destination == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B0u});
+        method = word(rt, word(rt, destination) + 0x10Cu);
+    }
+    give(ctx, method);
+    tail_call(ctx, method, {destination, second, first});
+}
+
 // Calls the member function at this+0x14 on *a2, then the one at this+0x1C on its result to get a string, converts it
 // with 0x08BE9EEC and stores the holder in a1. a0 = this.
 void func_08C37320(Runtime &rt, AllegrexContext &ctx) {
@@ -57,6 +80,31 @@ void func_08C37320(Runtime &rt, AllegrexContext &ctx) {
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {block, frame.at(0u)});
+}
+
+// Gets a pair from 0x08AA2854(t0), calls the member function at this+0x14 on *a2 and tail-calls the one at this+0x1C
+// on its result with (result, pair). a0 = this.
+void func_08C38048(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 holder = argument(ctx, 2);
+    const u32 key = argument(ctx, 4);
+    u64 pair;
+    u32 result, next_object, next;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        pair = call_wide(rt, ctx, 0x08AA2854u, {key});
+        const u32 adjust = word(rt, self + 0x18u);
+        const u32 base = word(rt, holder);
+        const u32 entry = word(rt, self + 0x14u);
+        const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
+        const u32 getter = member_function_669(rt, ctx, object, adjust, entry);
+        result = call(rt, ctx, getter, {object, adjust, entry, getter});
+        const u32 next_adjust = word(rt, self + 0x20u);
+        give(ctx, next_adjust & 1u);
+        next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
+        next = member_function_669(rt, ctx, next_object, next_adjust, word(rt, self + 0x1Cu));
+    }
+    tail_call(ctx, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)});
 }
 
 // Gets a float from 0x08AA2898(t0), calls the member function at this+0x14 on *a2 and ends in the one at this+0x1C on
@@ -188,7 +236,9 @@ void func_08C3D0C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C31FB4
 } // namespace gt::game
 
+GT_DECOMP(0x08C31FB4u, gt::game::st_08C31FB4::func_08C31FB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C37320u, gt::game::st_08C31FB4::func_08C37320, gt::ReturnKind::Word);
+GT_DECOMP(0x08C38048u, gt::game::st_08C31FB4::func_08C38048, gt::ReturnKind::Word);
 GT_DECOMP(0x08C38110u, gt::game::st_08C31FB4::func_08C38110, gt::ReturnKind::Word);
 GT_DECOMP(0x08C381C8u, gt::game::st_08C31FB4::func_08C381C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C384B8u, gt::game::st_08C31FB4::func_08C384B8, gt::ReturnKind::Word);

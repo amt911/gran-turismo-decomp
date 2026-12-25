@@ -137,6 +137,23 @@ void func_08B09618(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B0957Cu, {self, value});
 }
 
+// While the word at 0x08D4744C is non-zero: calls 0x08B2EFDC(-1, -1), re-reads the word and, if still non-zero, calls 0x08B09824(a0).
+// Returns that word (v0).
+void func_08B098A8(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kFlag = 0x08D4744Cu;
+    const u32 handle = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    u32 flag = word(rt, kFlag);
+    while (flag != 0u) {
+        call(rt, ctx, 0x08B2EFDCu, {0xFFFFFFFFu, 0xFFFFFFFFu});
+        flag = word(rt, kFlag);
+        if (flag == 0u) break;
+        call(rt, ctx, 0x08B09824u, {handle});
+        flag = word(rt, kFlag);
+    }
+    give(ctx, flag);
+}
+
 // Builds a record from a1 into a frame buffer with 0x08B09F98(buffer, a1), tests 0x08B09438(a0, buffer), and if it is non-zero
 // returns 0x08B096DC(a1, buffer); otherwise returns 0.
 void func_08B0A034(Runtime &rt, AllegrexContext &ctx) {
@@ -209,6 +226,7 @@ GT_DECOMP(0x08B09220u, gt::game::st_08B088F0::func_08B09220, gt::ReturnKind::Wor
 GT_DECOMP(0x08B09298u, gt::game::st_08B088F0::func_08B09298, gt::ReturnKind::Word);
 GT_DECOMP(0x08B093D4u, gt::game::st_08B088F0::func_08B093D4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B09618u, gt::game::st_08B088F0::func_08B09618, gt::ReturnKind::Word);
+GT_DECOMP(0x08B098A8u, gt::game::st_08B088F0::func_08B098A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A034u, gt::game::st_08B088F0::func_08B0A034, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A340u, gt::game::st_08B088F0::func_08B0A340, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A5F0u, gt::game::st_08B088F0::func_08B0A5F0, gt::ReturnKind::Word);

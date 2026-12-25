@@ -178,6 +178,51 @@ void func_08A1A8C0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08ABFF0Cu, {object + 0x30u, 1u});
 }
 
+// Status of the object (a0) after 0x08ACB4F8: translates the code at +0x24 into a small number, 0xD when unknown.
+void func_08A1CB1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08ACB4F8u, {object});
+    u32 status;
+    switch (word(rt, object + 0x24u)) {
+    case 0u: status = 0u; break;
+    case 1u: status = 1u; break;
+    case 2u: status = 2u; break;
+    case 0x80110301u:
+    case 0x80110341u:
+    case 0x80110381u:
+    case 0x801103C1u: status = 3u; break;
+    case 0x80110302u:
+    case 0x80110342u:
+    case 0x80110382u:
+    case 0x801103C2u: status = 4u; break;
+    case 0x80110383u: status = 5u; break;
+    case 0x80110344u:
+    case 0x80110384u: status = 6u; break;
+    case 0x80110305u:
+    case 0x80110345u:
+    case 0x80110385u:
+    case 0x801103C5u: status = 7u; break;
+    case 0x80110306u:
+    case 0x80110386u:
+    case 0x801103C6u: status = 8u; break;
+    case 0x80110307u:
+    case 0x80110347u:
+    case 0x801103C7u: status = 9u; break;
+    case 0x80110308u:
+    case 0x80110348u:
+    case 0x80110388u:
+    case 0x801103C8u: status = 0xAu; break;
+    case 0x8011030Bu:
+    case 0x8011034Bu:
+    case 0x8011038Bu:
+    case 0x801103CBu: status = 0xBu; break;
+    case 0x80110309u: status = 0xCu; break;
+    default: status = 0xDu; break;
+    }
+    give(ctx, status);
+}
+
 } // namespace st_08A17014
 } // namespace gt::game
 
@@ -190,3 +235,4 @@ GT_DECOMP(0x08A18270u, gt::game::st_08A17014::func_08A18270, gt::ReturnKind::Wor
 GT_DECOMP(0x08A1845Cu, gt::game::st_08A17014::func_08A1845C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A19728u, gt::game::st_08A17014::func_08A19728, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1A8C0u, gt::game::st_08A17014::func_08A1A8C0, gt::ReturnKind::Word);
+GT_DECOMP(0x08A1CB1Cu, gt::game::st_08A17014::func_08A1CB1C, gt::ReturnKind::Word);

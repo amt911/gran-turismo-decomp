@@ -320,68 +320,6 @@ void func_08BB1D9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     result(last);
 }
 
-// func_08AE9CD8(a0 = group, a1, a2 = slot, a3 = key, t0, t1, t2, t3): fills an entry of the 56-byte table (the pointer word at 0x08D40A3C). s2 = 0x08D40AC4 + ((group * 32 + slot) * 16) is a 16-byte header; s1 = t0, forced to 0 when t3 != 0 or a3 < 0. With s1 != 0 the entry index is func_08AE991C(s2, key, s1), else func_08AE9798(s2, key); a negative index returns -1. The header's word +0xC takes entry[0] + 1, or header[0] when header[4] is below that. When the entry has bit 0 of byte +4 set and a function pointer at +0x10 it is first released through that function (entry[0], entry[0x14], the flag "index of a replacement >= 0"; with s1 != 0 the replacement is searched with func_08AE9798(s2, key) and the entry address recomputed from its index when it is not negative). Then byte +4 |= 1, words +0x28 / +0x2C / +0x30 / +0x34 = 0, halfword +6 = key, +8 = s1, +0x18 = group, halfword +0x20 = a1, +0x22 = t3, words +0xC / +0x10 / +0x14 = 0; v0 = entry[0].
-// Branches the routes do not take (checked against the asm by hand): s1 != 0 (t0 non-zero with t3 zero and key >= 0: the func_08AE991C search), a negative index (-1), entries with bit 0 set and a release function (the call and the replacement entry).
-void func_08AE9CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t group = ctx.gpr[4], second = ctx.gpr[5], slot = ctx.gpr[6], key = ctx.gpr[7];
-    const std::uint32_t t0 = ctx.gpr[8], t1 = ctx.gpr[9], t2 = ctx.gpr[10], t3 = ctx.gpr[11];
-    const std::uint32_t header = ((group << 5) + slot) * 16u + 0x08D40AC4u;
-    std::uint32_t s1 = t0;
-    if (t3 != 0u) s1 = 0u;
-    if (signed_of(key) < 0) s1 = 0u;
-    ctx.gpr[8] = t2;
-    ctx.gpr[7] = t1;
-    std::uint32_t index;
-    if (s1 != 0u) {
-        index = call_set(rt, ctx, 0x08AE991Cu, {header, key, s1});
-    } else {
-        index = call_set(rt, ctx, 0x08AE9798u, {header, key});
-    }
-    ctx.gpr[5] = index;
-    if (signed_of(index) < 0) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const auto entry_of = [&](std::uint32_t number) { return word(rt, 0x08D40A38u + 4u) + (number * 8u - number) * 8u; };
-    std::uint32_t entry = entry_of(index);
-    const std::uint32_t id = word(rt, entry);
-    const std::uint32_t shared = word(rt, header + 4u);
-    ctx.gpr[3] = id + 1u;
-    put(rt, header + 0xCu, signed_of(shared) < signed_of(id + 1u) ? word(rt, header) : id + 1u);
-    std::uint32_t flags = byte_u(rt, entry + 4u);
-    std::uint32_t merged = flags | 1u;
-    if ((flags & 1u) != 0u) {
-        std::uint32_t function = word(rt, entry + 0x10u);
-        if (function != 0u) {
-            std::int32_t replacement = -1;
-            if (s1 != 0u) {
-                replacement = signed_of(call_set(rt, ctx, 0x08AE9798u, {header, key}));
-                function = word(rt, entry + 0x10u);
-            }
-            ctx.gpr[2] = function;
-            (void)call_set(rt, ctx, function, {word(rt, entry), word(rt, entry + 0x14u), replacement >= 0 ? 1u : 0u});
-            if (replacement >= 0) entry = entry_of(static_cast<std::uint32_t>(replacement));
-            flags = byte_u(rt, entry + 4u);
-            merged = flags | 1u;
-        }
-    }
-    put8(rt, entry + 4u, merged);
-    put(rt, entry + 0x28u, 0u);
-    put(rt, entry + 0x2Cu, 0u);
-    put(rt, entry + 0x30u, 0u);
-    put(rt, entry + 0x34u, 0u);
-    put16(rt, entry + 6u, key);
-    put(rt, entry + 8u, s1);
-    put(rt, entry + 0x18u, group);
-    put16(rt, entry + 0x20u, second);
-    put16(rt, entry + 0x22u, t3);
-    put(rt, entry + 0xCu, 0u);
-    put(rt, entry + 0x10u, 0u);
-    put(rt, entry + 0x14u, 0u);
-    ctx.gpr[2] = word(rt, entry);
-}
-
 // func_08A03FFC(a0, key = a1, count = a2, items = a3): four floats start at 1.0; for each of the first `count` (up to four) pointers items[i], virtual slot 0x54 of that object (a0 = it) answers the float (a null pointer first reports through func_08A5BB7C(0x08CA8D38) and then reads through it anyway, as the original). func_08A03E58(sp, key) fills a pointer s0 at sp + 0 (null: func_08A5BB7C(0x08CA8D40)); the four floats go to the frame at sp + 0x10, -1 at sp + 0x20, func_089641C4(s0 + 0x20, sp + 0x10) copies them (skipped when the two addresses are equal), s0[0x10] = the word at sp + 0x20, func_08A5B9EC(sp) ends it. v0 = its answer.
 // Branches the routes do not take (checked against the asm by hand): a null item pointer (the func_08A5BB7C reports), a null frame pointer and the equal-address case of the copy.
 void func_08A03FFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -475,28 +413,6 @@ void func_089594D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, 0x08CF356Cu, f10 * tenth);
     put_float(rt, 0x08CF3564u, f11 * tenth);
     ctx.gpr[2] = lui_of(0x08CF3564u);
-}
-
-// func_088A0DD4(index = a0, flag = a1, value = a2, a3, t0, t1): picks a string by `index` (0-10; anything else gives a2 = 0) and tail-jumps to func_08B3767C(a3, t0, string, value) (t1 in t0's slot... the original moves a3 = t1 and a2 = the string pointer, a0 = a3, a1 = t0, a3 = value). Indices 8 and 9 also load t0 = 0x72 when `flag` is non-zero and 0x66 when it is zero. The jump table is at 0x08C89CB0 (entries 0..10 -> 0x08CA08DC, E8, F8, 0908, 091C, 092C, 0938, 0948, 0958, 096C, 08CC). Nothing is stored.
-// Branches the routes do not take (checked against the asm by hand): indices 8 and 9 (t0 = 0x72 / 0x66 by `flag`) and indices of 11 and above.
-void func_088A0DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    static constexpr std::uint32_t kStrings[11] = {0x08CA08DCu, 0x08CA08E8u, 0x08CA08F8u, 0x08CA0908u, 0x08CA091Cu, 0x08CA092Cu,
-                                                    0x08CA0938u, 0x08CA0948u, 0x08CA0958u, 0x08CA096Cu, 0x08CA08CCu};
-    const std::uint32_t index = ctx.gpr[4], flag = ctx.gpr[5], value = ctx.gpr[6], a3 = ctx.gpr[7], t0 = ctx.gpr[8], t1 = ctx.gpr[9];
-    std::uint32_t text = 0u, fifth = t0;
-    ctx.gpr[9] = value;
-    if (index < 11u) {
-        text = kStrings[index];
-        ctx.gpr[2] = lui_of(text);
-        if (index == 8u || index == 9u) {
-            ctx.gpr[3] = flag != 0u ? 0x72u : 0x66u;
-            fifth = ctx.gpr[3];
-        }
-    }
-    (void)t1;
-    ctx.gpr[6] = text;
-    tail_call(ctx, 0x08B3767Cu, {a3, t0, text, value, fifth});
 }
 
 // func_088D1BD0(object = a0, vector = a1, a2, source = a3, t0, f12 = step): vector[1] += 3.0f; r = func_088FBA1C(source, vector, sp + 0xC) (the frame words at +0xC / +0x10 start as 0 / -1); when r >= 0 object[0] and object[1] = r (0.0f when r is not above zero), g = func_088FAFD8(source), and when func_088FB100(source, 0, f12 = object[0], f13 = g) is above zero the four words +0x10 .. +0x1C are 1. With step != 0: n = trunc(step / func_088FB028(source)) + (step > 0) goes to the four words, otherwise nothing (step == 0 leaves them); with byte t0 == 1 the four words are zeroed. Then v = func_088FB1B4(source, f12 = object[0]) goes to object[0x30] and [0x2C], func_088D201C(a2) to [0x70] and the four words +0x184 .. +0x190 become 0x481907FF (v0).
@@ -917,11 +833,9 @@ HOT102(0x088AAC74u, func_088AAC74, Word);
 HOT102(0x08C3EEE0u, func_08C3EEE0, Word);
 HOT102(0x08BDBB44u, func_08BDBB44, Word);
 HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
-HOT102(0x08AE9CD8u, func_08AE9CD8, Word);
 HOT102(0x08A03FFCu, func_08A03FFC, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
-HOT102(0x088A0DD4u, func_088A0DD4, Word);
 HOT102(0x088D1BD0u, func_088D1BD0, Word);
 HOT102(0x0895F7C0u, func_0895F7C0, Word);
 HOT102(0x08A77940u, func_08A77940, Word);

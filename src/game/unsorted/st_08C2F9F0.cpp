@@ -35,6 +35,11 @@ static void write_halfword_445(Runtime &rt, AllegrexContext &ctx, u32 object, s3
 
 } // namespace
 
+// Destroys every node of the list whose sentinel is the argument.
+void func_08C2F9F0(Runtime &rt, AllegrexContext &ctx) {
+    destroy_nodes_445(rt, ctx, argument(ctx, 0));
+}
+
 // Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared
 // empty text.
 void func_08C308D4(Runtime &rt, AllegrexContext &ctx) {
@@ -59,6 +64,20 @@ void func_08C308D4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, text);
 }
 
+// Calls 0x08B88F44(destination, source) for each word in [first, end), skipping the call while destination is null; returns
+// the destination after the last word.
+void func_08C30DAC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = argument(ctx, 0);
+    const u32 end = argument(ctx, 1);
+    u32 destination = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    for (u32 source = first; source != end; source += 4u) {
+        if (destination != 0u) call(rt, ctx, 0x08B88F44u, {destination, source});
+        destination += 4u;
+    }
+    give(ctx, destination);
+}
+
 // Calls 0x08B855E0(element, extra) for each 4-byte element in [begin, end).
 void func_08C30ED8(Runtime &rt, AllegrexContext &ctx) {
     const u32 begin = argument(ctx, 0);
@@ -66,6 +85,19 @@ void func_08C30ED8(Runtime &rt, AllegrexContext &ctx) {
     const u32 extra = argument(ctx, 2);
     GuestFrame frame(ctx, 0x10u);
     for (u32 element = begin; element != end; element += 4u) call(rt, ctx, 0x08B855E0u, {element, extra});
+}
+
+// Turns `source` into a pair with 0x08C31444 and passes it on to 0x08C318F8 for `object` (the second argument).
+void func_08C31920(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 1);
+    const u32 source = argument(ctx, 2);
+    u64 pair = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        pair = call_wide(rt, ctx, 0x08C31444u, {source});
+    }
+    // The second argument register is whatever 0x08C31444 left in it.
+    tail_call(ctx, 0x08C318F8u, {object, argument(ctx, 1), static_cast<u32>(pair), static_cast<u32>(pair >> 32)});
 }
 
 // Passes `holder` to 0x08C32AD4(target, ...). When the held object's virtual slot 0xEC answers the word at 0x08CDF7C4, an
@@ -94,6 +126,11 @@ void func_08C32FCC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
 }
 
+// Destroys every node of the list whose sentinel is the argument.
+void func_08C35220(Runtime &rt, AllegrexContext &ctx) {
+    destroy_nodes_445(rt, ctx, argument(ctx, 0));
+}
+
 // Writes the signed 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
 void func_08C37B00(Runtime &rt, AllegrexContext &ctx) {
     write_halfword_445(rt, ctx, argument(ctx, 0), static_cast<s16>(argument(ctx, 1)));
@@ -107,8 +144,12 @@ void func_08C37C64(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C2F9F0
 } // namespace gt::game
 
+GT_DECOMP(0x08C2F9F0u, gt::game::st_08C2F9F0::func_08C2F9F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C308D4u, gt::game::st_08C2F9F0::func_08C308D4, gt::ReturnKind::Word);
+GT_DECOMP(0x08C30DACu, gt::game::st_08C2F9F0::func_08C30DAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C30ED8u, gt::game::st_08C2F9F0::func_08C30ED8, gt::ReturnKind::Word);
+GT_DECOMP(0x08C31920u, gt::game::st_08C2F9F0::func_08C31920, gt::ReturnKind::Word);
 GT_DECOMP(0x08C32FCCu, gt::game::st_08C2F9F0::func_08C32FCC, gt::ReturnKind::Word);
+GT_DECOMP(0x08C35220u, gt::game::st_08C2F9F0::func_08C35220, gt::ReturnKind::Word);
 GT_DECOMP(0x08C37B00u, gt::game::st_08C2F9F0::func_08C37B00, gt::ReturnKind::Word);
 GT_DECOMP(0x08C37C64u, gt::game::st_08C2F9F0::func_08C37C64, gt::ReturnKind::Word);

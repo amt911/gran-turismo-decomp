@@ -173,6 +173,26 @@ void func_08A21EE4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B2095Cu, {0x08CF64C4u, 0x08C8E4D8u, 8u});
 }
 
+// Destructor of `self`: releases its helper, then tail calls the base destructor 0x08A780B0.
+void func_08A23E9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        release_helper_581(rt, ctx, self);
+    }
+    tail_call(ctx, 0x08A780B0u, {self});
+}
+
+// Destructor of `self` (same code as 0x08A23E9C): releases its helper, then tail calls 0x08A780B0.
+void func_08A23F00(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        release_helper_581(rt, ctx, self);
+    }
+    tail_call(ctx, 0x08A780B0u, {self});
+}
+
 // Deleting destructor of `self`: releases its helper, runs 0x08A780B0 and frees the 0x1C bytes through 0x08A5BC54.
 void func_08A23F64(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -194,4 +214,6 @@ GT_DECOMP(0x08A208CCu, gt::game::st_08A1E4B4::func_08A208CC, gt::ReturnKind::Wor
 GT_DECOMP(0x08A2150Cu, gt::game::st_08A1E4B4::func_08A2150C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A21818u, gt::game::st_08A1E4B4::func_08A21818, gt::ReturnKind::Void);
 GT_DECOMP(0x08A21EE4u, gt::game::st_08A1E4B4::func_08A21EE4, gt::ReturnKind::Word);
+GT_DECOMP(0x08A23E9Cu, gt::game::st_08A1E4B4::func_08A23E9C, gt::ReturnKind::Word);
+GT_DECOMP(0x08A23F00u, gt::game::st_08A1E4B4::func_08A23F00, gt::ReturnKind::Word);
 GT_DECOMP(0x08A23F64u, gt::game::st_08A1E4B4::func_08A23F64, gt::ReturnKind::Word);

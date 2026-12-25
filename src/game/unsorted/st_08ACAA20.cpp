@@ -108,6 +108,36 @@ void func_08ACB548(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B34B24u, {member});
 }
 
+// Makes sure the object at 0x08D69170 is open, lets 0x08ACB910 fill a block for this object (a0) and, if it does, hands the
+// block to 0x08ACBC78 with its word +0x30 cleared.
+void func_08ACC070(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x60u);
+    if (call(rt, ctx, 0x08B319A4u, {0x08D69170u}) == 0u) {
+        const u32 opened = call(rt, ctx, 0x08B327ACu, {0x08D69170u, 1u});
+        give(ctx, 0u);
+        if (opened == 0u) return;
+    }
+    const u32 block = frame.at(0u);
+    if (call(rt, ctx, 0x08ACB910u, {object, block}) == 0u) {
+        give(ctx, 0u);
+        return;
+    }
+    put(rt, frame.at(0x30u), 0u);
+    call(rt, ctx, 0x08ACBC78u, {object, block});
+}
+
+// Runs 0x08C7AF90 on the member at +0x2C8 of the object (a0) and, if that succeeds, 0x08C7AFB0 with `value` (a2) and a scratch
+// buffer. Returns 1 only when both returned 0.
+void func_08ACCE9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 member = argument(ctx, 0) + 0x2C8u;
+    const u32 value = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    bool done = false;
+    if (call(rt, ctx, 0x08C7AF90u, {member}) == 0u) done = call(rt, ctx, 0x08C7AFB0u, {member, value, frame.at(0u)}) == 0u;
+    give(ctx, done ? 1u : 0u);
+}
+
 // Sets (flag a1 nonzero) or clears the byte at +0x50C of every 0xF0-byte entry of the object (a0, count at +0x32C) under the
 // entry's mutex at +0x4A0; when clearing, 0x08B28C74 then runs on every entry at +0x448.
 void func_08ACD2EC(Runtime &rt, AllegrexContext &ctx) {
@@ -171,6 +201,17 @@ void func_08AD083C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B319B8u, {0x08D69170u, found});
 }
 
+// Runs 0x08B2F0D4 with the caller's arguments, then the virtual function at +0x24 of the singleton at 0x08CFFAAC.
+void func_08AD0878(Runtime &rt, AllegrexContext &ctx) {
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x08B2F0D4u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
+    }
+    const u32 object = word(rt, 0x08CFFAACu);
+    give(ctx, 0x08D00000u);  // the high half of the singleton's address
+    tail_call(ctx, word(rt, word(rt, object) + 0x24u), {object});
+}
+
 // Level follower in decibels for the state (a0) over time step f12: moves the level (+4) toward the target made from +0 and the
 // rate (+0xC), at the attack (+0x14) or release (+0x10) speed, capped at +0x1C / +0. A zero rate sets the level to 1.
 void func_08AD1374(Runtime &rt, AllegrexContext &ctx) {
@@ -212,8 +253,11 @@ GT_DECOMP(0x08ACAA20u, gt::game::st_08ACAA20::func_08ACAA20, gt::ReturnKind::Wor
 GT_DECOMP(0x08ACAD3Cu, gt::game::st_08ACAA20::func_08ACAD3C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACAE20u, gt::game::st_08ACAA20::func_08ACAE20, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACB548u, gt::game::st_08ACAA20::func_08ACB548, gt::ReturnKind::Word);
+GT_DECOMP(0x08ACC070u, gt::game::st_08ACAA20::func_08ACC070, gt::ReturnKind::Word);
+GT_DECOMP(0x08ACCE9Cu, gt::game::st_08ACAA20::func_08ACCE9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACD2ECu, gt::game::st_08ACAA20::func_08ACD2EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACE96Cu, gt::game::st_08ACAA20::func_08ACE96C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD0028u, gt::game::st_08ACAA20::func_08AD0028, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD083Cu, gt::game::st_08ACAA20::func_08AD083C, gt::ReturnKind::Word);
+GT_DECOMP(0x08AD0878u, gt::game::st_08ACAA20::func_08AD0878, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD1374u, gt::game::st_08ACAA20::func_08AD1374, gt::ReturnKind::Word);

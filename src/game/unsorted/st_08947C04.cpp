@@ -49,14 +49,12 @@ void func_08949128(Runtime &rt, AllegrexContext &ctx) {
     float scaled = 0.0f;
     const float second = float_at(rt, self + 0x580u);
     if (sum) {
-        scaled = (float_at(rt, self + 0x57Cu) + second) * factor;
+        scaled = psp_mul(float_at(rt, self + 0x57Cu) + second, factor);
     }
     scaled = scaled - second;
     const float extra = float_at(rt, self + 0x590u);
     give(ctx, 0u);
-    tail_call(ctx, 0x0894BFF4u, {cfg, self});
-    give_float(ctx, scaled);
-    give_float(ctx, extra);
+    tail_call(ctx, 0x0894BFF4u, {cfg, self}, {scaled, extra});
 }
 
 // Returns the float of the table at [a0+0xC]+0x270 entry n * +0x58 times the scale 0x08949D40(a0), where n is the byte
@@ -178,7 +176,7 @@ void func_0894E87C(Runtime &rt, AllegrexContext &ctx) {
 
 // Calls 0x0894E87C with the same a0 and a1, a2 = 0 and y (f13) = 0.
 void func_0894E9B4(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x0894E87Cu, {argument(ctx, 0), argument(ctx, 1), 0u});
+    tail_call(ctx, 0x0894E87Cu, {argument(ctx, 0), argument(ctx, 1), 0u}, {float_argument(ctx, 0), 0.0f});
 }
 
 } // namespace st_08947C04

@@ -69,6 +69,20 @@ void func_0881B0CC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0881B07Cu, {1u, 0xFFFFu});
 }
 
+// Passes to 0x0881B40C the result of 0x0881B068 and what the object of *holder (second argument) returns from virtual +0xDC.
+void func_0881BC1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 holder = argument(ctx, 1);
+    u32 owner, value;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        owner = call(rt, ctx, 0x0881B068u);
+        const u32 object = word(rt, holder);
+        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C98EFCu});
+        value = call_virtual(rt, ctx, object, 0xDCu, {object, 0u});
+    }
+    tail_call(ctx, 0x0881B40Cu, {owner, value});
+}
+
 // Forwards to 0x0881C3E8 with the global word at 0x08CE2AC0.
 void func_0881C890(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CE0000u);
@@ -149,6 +163,7 @@ void func_08820C0C(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x0881AC4Cu, gt::game::st_0881AC4C::func_0881AC4C, gt::ReturnKind::Word);
 GT_DECOMP(0x0881AEC8u, gt::game::st_0881AC4C::func_0881AEC8, gt::ReturnKind::Word);
 GT_DECOMP(0x0881B0CCu, gt::game::st_0881AC4C::func_0881B0CC, gt::ReturnKind::Word);
+GT_DECOMP(0x0881BC1Cu, gt::game::st_0881AC4C::func_0881BC1C, gt::ReturnKind::Word);
 GT_DECOMP(0x0881C890u, gt::game::st_0881AC4C::func_0881C890, gt::ReturnKind::Word);
 GT_DECOMP(0x0881EE14u, gt::game::st_0881AC4C::func_0881EE14, gt::ReturnKind::Void);
 GT_DECOMP(0x0881FAECu, gt::game::st_0881AC4C::func_0881FAEC, gt::ReturnKind::Word);

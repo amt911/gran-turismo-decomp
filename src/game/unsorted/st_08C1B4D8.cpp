@@ -146,6 +146,22 @@ void func_08C1ED4C(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, node, size);
 }
 
+// Empties the list with sentinel `list`: destroys the holder at +8 of each node and frees the node (0xC bytes).
+void func_08C1F510(Runtime &rt, AllegrexContext &ctx) {
+    const u32 list = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    u32 node = word(rt, list);
+    if (node == list) return;
+    u32 next = word(rt, node);
+    for (;;) {
+        call(rt, ctx, guest::holder_destroy, {node + 8u});
+        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
+        node = next;
+        if (node == list) break;
+        next = word(rt, node);
+    }
+}
+
 // Converts `source` with 0x08A61624 and hands the result, with the object's member at +8, to 0x08A7DF34.
 void func_08C1F830(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -221,6 +237,7 @@ GT_DECOMP(0x08C1C89Cu, gt::game::st_08C1B4D8::func_08C1C89C, gt::ReturnKind::Wor
 GT_DECOMP(0x08C1CF0Cu, gt::game::st_08C1B4D8::func_08C1CF0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1EC60u, gt::game::st_08C1B4D8::func_08C1EC60, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1ED4Cu, gt::game::st_08C1B4D8::func_08C1ED4C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C1F510u, gt::game::st_08C1B4D8::func_08C1F510, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1F830u, gt::game::st_08C1B4D8::func_08C1F830, gt::ReturnKind::Word);
 GT_DECOMP(0x08C203C8u, gt::game::st_08C1B4D8::func_08C203C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C211D0u, gt::game::st_08C1B4D8::func_08C211D0, gt::ReturnKind::Word);

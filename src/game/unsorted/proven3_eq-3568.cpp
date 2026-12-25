@@ -46,46 +46,8 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // Per-update step: keeps the new value at +0x84, accumulates its change at +0x8C and, past the thresholds, writes the
 // clamped fraction (value * 64, truncated, / 64) to +0x88.
 
-// 1 when the 64-bit id at self is valid, its record is found, `kind` is 20 and the record's words +0x98/+0x9C are -1.
-void func_089343A8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x100u);
-    const u32 self = ctx.gpr[4];
-    const u32 kind = ctx.gpr[5];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = kind;
-    u32 answer = 0u;
-    {
-        const u32 manager = call(rt, ctx, 0x089363FCu, {self});
-        const u32 low = word(rt, self);
-        const u32 high = word(rt, self + 4u);
-        call(rt, ctx, 0x08936584u, {manager, ctx.gpr[5], low, high, frame.at(0u)});
-    }
-    const u32 id_low = word(rt, frame.at(0u));
-    const u32 id_high = word(rt, frame.at(4u));
-    if (id_low != 0xFFFFFFFFu || id_high != id_low) {
-        const u32 manager = call(rt, ctx, 0x089363FCu);
-        const u32 low = word(rt, frame.at(0u));
-        const u32 high = word(rt, frame.at(4u));
-        if (call(rt, ctx, 0x089368DCu, {manager, ctx.gpr[5], low, high}) != 0u) {
-            const u32 owner = call(rt, ctx, 0x089363FCu);
-            const u32 again_low = word(rt, frame.at(0u));
-            const u32 again_high = word(rt, frame.at(4u));
-            call(rt, ctx, 0x08936584u, {owner, ctx.gpr[5], again_low, again_high, frame.at(0x20u)});
-            if (kind == 20u && word(rt, frame.at(0xB8u)) == 0xFFFFFFFFu && word(rt, frame.at(0xBCu)) == 0xFFFFFFFFu) {
-                answer = 1u;
-            }
-        }
-    }
-    ctx.gpr[2] = answer;
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-}
-
 } // namespace
 } // namespace new_batch_main_3568_p3
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3568_p3::name, gt::ReturnKind::kind)
-NEWM(0x089343A8u, func_089343A8, Word);

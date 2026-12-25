@@ -180,6 +180,19 @@ struct ScopedStackPointer {
 // sub-object at +0x50 (vtable 0x08CC1798, 0x08AF86DC).
 
 // --- 08B948FC family: a tree lookup of the key object in *a1 through the comparison helper 0x08B36170 on the key bytes at
+
+// --- 08929ADC: the one-time registration of the shared objects at 0x08CF28D0..0x08CF28F0 (mode 1 registers, mode 0
+// releases); each step is a constructor/destructor pair from the same family. Returns nothing observable.
+
+// --- 08A3EC10: copies the 0xED-byte state of the object at this+0x14 (read through its virtual at vtable+8 into the
+// frame) into this+0x18; with no such object it clears the destination through 0x08B215B8.
+
+// --- 08ABD44C: walks the list at this+0x20 while the word at +0xC is set, accumulating a 3x3 transform into the 0x20
+// bytes at sp+0x24 and applying it (0x08B79A88 / 0x08B24A60 / 0x08B3457C / 0x08B24A8C), then runs the deferred
+// callbacks stored at sp+0 and releases the scratch object at sp+8.
+
+// FUNCTIONS
+
 // at vtable+0xD8 / +0xDC / +0xE0, then assigns the temporary to a1 and releases it.
 void func_08A95220(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -225,19 +238,6 @@ void func_08A95220(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = released.v1;
     ctx.fpr[0] = released.f0;
 }
-
-
-// --- 08929ADC: the one-time registration of the shared objects at 0x08CF28D0..0x08CF28F0 (mode 1 registers, mode 0
-// releases); each step is a constructor/destructor pair from the same family. Returns nothing observable.
-
-// --- 08A3EC10: copies the 0xED-byte state of the object at this+0x14 (read through its virtual at vtable+8 into the
-// frame) into this+0x18; with no such object it clears the destination through 0x08B215B8.
-
-// --- 08ABD44C: walks the list at this+0x20 while the word at +0xC is set, accumulating a 3x3 transform into the 0x20
-// bytes at sp+0x24 and applying it (0x08B79A88 / 0x08B24A60 / 0x08B3457C / 0x08B24A8C), then runs the deferred
-// callbacks stored at sp+0 and releases the scratch object at sp+8.
-
-// FUNCTIONS
 
 } // namespace
 } // namespace new_batch_21_p51

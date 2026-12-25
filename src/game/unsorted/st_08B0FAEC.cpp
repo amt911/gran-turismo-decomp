@@ -8,6 +8,21 @@ namespace st_08B0FAEC {
 
 using namespace gt::game::structured;
 
+// Builds a block {0, 0, w0, w1} from the record at a3 and calls 0x08B0F840(a0, a1, a2, &block, t0 & 0xFF).
+void func_08B0FBC8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 value0 = argument(ctx, 0);
+    const u32 value1 = argument(ctx, 1);
+    const u32 value2 = argument(ctx, 2);
+    const u32 record = argument(ctx, 3);
+    const u32 mode = argument(ctx, 4) & 0xFFu;
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0u), 0u);
+    put(rt, frame.at(4u), 0u);
+    put(rt, frame.at(8u), word(rt, record));
+    put(rt, frame.at(0xCu), word(rt, record + 4u));
+    call(rt, ctx, 0x08B0F840u, {value0, value1, value2, frame.at(0u), mode});
+}
+
 // Copies the record at a3 to the top of a block {w0, w1, 0, 0} and calls 0x08B0F840(a0, a1, a2, &block, t0 & 0xFF).
 void func_08B0FE24(Runtime &rt, AllegrexContext &ctx) {
     const u32 value0 = argument(ctx, 0);
@@ -62,6 +77,7 @@ void func_08B102D0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B0FAEC
 } // namespace gt::game
 
+GT_DECOMP(0x08B0FBC8u, gt::game::st_08B0FAEC::func_08B0FBC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0FE24u, gt::game::st_08B0FAEC::func_08B0FE24, gt::ReturnKind::Word);
 GT_DECOMP(0x08B10048u, gt::game::st_08B0FAEC::func_08B10048, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1007Cu, gt::game::st_08B0FAEC::func_08B1007C, gt::ReturnKind::Word);

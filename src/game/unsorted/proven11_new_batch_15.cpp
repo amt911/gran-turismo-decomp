@@ -69,22 +69,6 @@ private:
 // --- 0x08BAC354: the same copy, 0x20 bytes per step ---------------------------------------------------------------------------
 
 // --- 0x08BC1170 and 0x08BC1240: moves a reference from one slot to another through a virtual ---------------------------------
-void func_08B32460(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    put(rt, self + 4u, 0u);
-    const u32 handle = word(rt, 0x08CE0C84u);
-    if (static_cast<s32>(handle) >= 0) call_set(rt, ctx, 0x08C7AEE8u, {handle});
-    const s32 status = static_cast<s32>(call_set(rt, ctx, 0x08C7AEF0u, {frame.at(0u)}));
-    const u32 value = word(rt, frame.at(0u));
-    ctx.gpr[2] = value;  // the `bltz` delay slot loads it
-    if (status >= 0 && value != 0u) call_set(rt, ctx, 0x08C7AED8u, {});
-    call_set(rt, ctx, 0x08B323E4u, {self + 0x18u});
-    call_set(rt, ctx, 0x08C7AE40u, {});
-}
-
 // (a0 = unused object, a1 = destination slot, a2 = holder of the source slot). The source is opened with the virtual at +0xC,
 // the value moved into the destination, and the held object the destination had is released through its virtual at +4.
 void move_reference(Runtime &rt, AllegrexContext &ctx) {
@@ -124,22 +108,6 @@ void func_08BC1240(Runtime &rt, AllegrexContext &ctx) { move_reference(rt, ctx);
 // --- 0x088DD870: how many of the first N entries have a type word of 1 and a field at +0x1FC that is not below -1 -----------
 
 // --- 0x088E6A9C: stores two words in the object a member lookup returns, then finishes on the member ----------------------
-void func_08879FC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = argument;
-        const u32 found = call_set(rt, ctx, 0x0886B2F4u, {word(rt, self)});
-        ctx.gpr[16] = found;
-        if (found != 0u && call_set(rt, ctx, 0x0886A950u, {found, 0x08CA008Cu}) != 0u)
-            call_set(rt, ctx, 0x0886AB7Cu, {found});
-    }
-    tail_call(ctx, 0x08879E14u, {self, argument});
-}
-
 // --- 0x088E6F94: the same lookup, returning the signed halfword at +0x1C of what it found (0 when nothing) ------------------
 
 // --- 0x088F1CC0: two vtable words around a released reference at +8 -----------------------------------------------------------
@@ -166,47 +134,6 @@ void func_08879FC8(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x089E63F0: three calls on a temporary, then two state words ----------------------------------------------------------
 
 // --- 0x08A39B70: locks a block, clears three members of the object the accessor answers --------------------------------------
-void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    u32 member;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[18] = first;
-        ctx.gpr[19] = second;
-        call_set(rt, ctx, 0x08B344E0u, {word(rt, self) + 0xECu});
-        const u32 object = word(rt, self);
-        const u32 found = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object, 0xFFFFFFFFu});
-        if (found != 0u) {
-            put(rt, found + 0x28u, first);
-            put(rt, found + 0x2Cu, second);
-        }
-        member = word(rt, self) + 0xECu;
-    }
-    tail_call(ctx, 0x08B3457Cu, {member});
-}
-
-void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x2B0u;
-        ctx.gpr[18] = argument;
-        call_set(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
-        const u32 member = word(rt, self + 0x264u);
-        ctx.gpr[16] = member;
-        if (member == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5EA4u});
-        call_indirect(rt, ctx, word(rt, word(rt, member) + 0x78u), {member, argument});
-    }
-    tail_call(ctx, 0x08B3457Cu, {self + 0x2B0u});
-}
-
 // --- 0x08A5A28C and 0x08AAC738: stores a virtual's byte answer at the entry a property bag holds -------------------------------
 
 // --- 0x08AAD510: tears down 26 sub-objects of a block at +0x68 ----------------------------------------------------------------
@@ -255,88 +182,9 @@ void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
 
 // @@APPEND@@
 
-void func_08A39B70(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08A39AF0u, {frame.at(0u), ctx.gpr[5]});  // a1 = the caller's own second argument
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD480u});
-    const u32 member = object + 0x124u;
-    ctx.gpr[17] = member;
-    ctx.gpr[16] = object + 0x14u;
-    call_set(rt, ctx, 0x08B344E0u, {member});
-    put(rt, object + 0x20u, 0u);
-    put(rt, object + 0x18u, 0u);
-    put(rt, object + 0x1Cu, 0u);
-    ctx.gpr[4] = member;
-    call_set(rt, ctx, 0x08B3457Cu, {member});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-void func_08AC77B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self + 8u;
-    ctx.gpr[17] = self;
-    call_set(rt, ctx, 0x08B34888u, {self + 8u});
-    if (float_at(rt, self + 0x560u) == 0.0f) rt.memory().store8(self + 0x566u, 0u);
-    const u32 pending = word(rt, self + 0x56Cu);
-    ctx.gpr[16] = pending;
-    put(rt, self + 0x56Cu, 0u);
-    call_set(rt, ctx, 0x08B34B24u, {self + 8u});
-    if (pending != 0u) call_set(rt, ctx, 0x08AC69C0u, {pending});
-    put(rt, self + 0x5A4u, 0u);
-}
-
-void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 target;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 first = word(rt, self + 0xB0u);
-        ctx.gpr[4] = first;
-        call_indirect(rt, ctx, word(rt, word(rt, first) + 0x74u), {first, 0x08B41AD0u, self});
-        const u32 second = word(rt, self + 0xB0u);
-        ctx.gpr[4] = second;
-        call_indirect(rt, ctx, word(rt, word(rt, second) + 0x78u), {second, 0x08B447B0u, self});
-        const u32 third = word(rt, self + 0xB0u);
-        ctx.gpr[4] = third;
-        target = word(rt, word(rt, third) + 0x6Cu);
-    }
-    tail_call(ctx, target, {ctx.gpr[4], 0x08B45EB8u, self});
-}
-
-void func_08A60E5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = self + 0x18u;
-    call_set(rt, ctx, 0x08A77FF8u, {self});
-    const u32 slot = self + 0x14u;
-    ctx.gpr[16] = slot;
-    call_set(rt, ctx, 0x08A61BC0u, {frame.at(0u), 0x08CF6ED8u});
-    if (slot != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call_set(rt, ctx, 0x08C1F510u, {self + 0x18u});
-    put(rt, self + 0x18u, self + 0x18u);
-    put(rt, self + 0x1Cu, self + 0x18u);
-}
-
 } // namespace
 } // namespace new_batch_15_p11
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p11::name, gt::ReturnKind::kind)
-NEW15(0x08B32460u, func_08B32460, Word);
 NEW15(0x08BC1240u, func_08BC1240, Word);
-NEW15(0x08879FC8u, func_08879FC8, Word);
-NEW15(0x088E6A9Cu, func_088E6A9C, Word);
-NEW15(0x089BF71Cu, func_089BF71C, Word);
-NEW15(0x08A39B70u, func_08A39B70, Word);
-NEW15(0x08AC77B0u, func_08AC77B0, Word);
-NEW15(0x08B40080u, func_08B40080, Word);
-NEW15(0x08A60E5Cu, func_08A60E5C, Word);

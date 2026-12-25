@@ -135,6 +135,21 @@ void func_089B5134(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089B50E4u, {1u, 0xFFFFu});
 }
 
+// For each node of the list at a0+0x84 (link +0x54): virtual +0x19C, then +0x1B4 if bit 19 of a0+0x60 is set, else +0x1B0.
+void func_089B527C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    u32 node = word(rt, self + 0x84u);
+    if (node == 0u) return;
+    do {
+        call_virtual(rt, ctx, node, 0x19Cu, {node});
+        const bool alternate = (word(rt, self + 0x60u) & 0x00080000u) != 0u;
+        call_virtual(rt, ctx, node, alternate ? 0x1B4u : 0x1B0u, {node});
+        node = word(rt, node + 0x54u);
+    } while (node != 0u);
+    give(ctx, 0u);
+}
+
 // Tail call of 0x089B56F8 on the global object at 0x08CF4BD4.
 void func_089B57D8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -158,5 +173,6 @@ GT_DECOMP(0x089B3CD8u, gt::game::st_089B02F0::func_089B3CD8, gt::ReturnKind::Wor
 GT_DECOMP(0x089B4890u, gt::game::st_089B02F0::func_089B4890, gt::ReturnKind::Word);
 GT_DECOMP(0x089B4FB8u, gt::game::st_089B02F0::func_089B4FB8, gt::ReturnKind::Word);
 GT_DECOMP(0x089B5134u, gt::game::st_089B02F0::func_089B5134, gt::ReturnKind::Word);
+GT_DECOMP(0x089B527Cu, gt::game::st_089B02F0::func_089B527C, gt::ReturnKind::Word);
 GT_DECOMP(0x089B57D8u, gt::game::st_089B02F0::func_089B57D8, gt::ReturnKind::Word);
 GT_DECOMP(0x089B5B30u, gt::game::st_089B02F0::func_089B5B30, gt::ReturnKind::Word);

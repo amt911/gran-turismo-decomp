@@ -99,6 +99,14 @@ void func_08AA5D90(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AA5D2Cu, {argument(ctx, 0), frame.at(0u), 1u});
 }
 
+// self = a0, half = a1: calls 0x08AA5DB4(self, half & 0xFFFF) and returns self.
+void func_08AA602C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08AA5DB4u, {self, argument(ctx, 1) & 0xFFFFu});
+    give(ctx, self);
+}
+
 // kind = a0 (format letter), holder = a1 (pointer to object), destination = a2: converts the object's value to the type
 // named by kind and passes it to 0x08BEED1C(destination, bytes, size); returns that call's result.
 void func_08AA72CC(Runtime &rt, AllegrexContext &ctx) {
@@ -185,5 +193,6 @@ GT_DECOMP(0x08AA27A4u, gt::game::st_08A9FE54::func_08AA27A4, gt::ReturnKind::Wor
 GT_DECOMP(0x08AA2964u, gt::game::st_08A9FE54::func_08AA2964, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA5944u, gt::game::st_08A9FE54::func_08AA5944, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA5D90u, gt::game::st_08A9FE54::func_08AA5D90, gt::ReturnKind::Word);
+GT_DECOMP(0x08AA602Cu, gt::game::st_08A9FE54::func_08AA602C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA72CCu, gt::game::st_08A9FE54::func_08AA72CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA8F10u, gt::game::st_08A9FE54::func_08AA8F10, gt::ReturnKind::Word);

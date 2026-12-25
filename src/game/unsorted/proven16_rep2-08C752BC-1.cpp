@@ -224,64 +224,6 @@ void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address,
 // after it (with wrap-around, 0x088C52A0 / 0x088C5324) with 0x088BD8F8(keyframe, a1, a3's holder, a2, f12 = the float at word(a3) + 0x1360).
 // f0 = the smaller of the two results (the first one when they compare as not less).
 
-// 0x08C752BC (a0 = string object (data pointer at +0, length at data - 0xC, count at data - 4), a1 = position, a2 = source characters,
-// a3 = count): the string insert of characters. A position past the length reports 0x08B5AEDC and a count that does not fit
-// 0x08B5ADDC (neither is expected to return); a source outside the string's own buffer, or a shared buffer, is a tail call of 0x08C74D38(this, pos, 0,
-// source, count); otherwise the buffer is opened by 0x08C74B68(this, pos, 0, count) and the source (which may lie in it, moved by the
-// gap) is copied to data + pos with 0x08B79A88 (one byte directly, a source that straddles the gap in two pieces). v0 = this.
-void func_08C752BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 data = word(rt, self);
-        const u32 length = word(rt, data - 0xCu);
-        const bool bad_position = length < position;
-        if (bad_position || 0x3FFFFFFCu - length < count) {
-            // The reports are not expected to return, but the asm falls through: 0x08B5AEDC into 0x08B5ADDC, then into the
-            // copy call at 0x08C753F4 (a2 = count, a0 / a1 as the report left them), and out with v0 = this.
-            if (bad_position) call(rt, ctx, 0x08B5AEDCu, {0x08CB58F0u});
-            ctx.gpr[4] = 0x08CB58F0u;
-            const GuestResult report = call_full(rt, ctx, 0x08B5ADDCu);
-            ctx.gpr[5] = report.a1;
-            ctx.gpr[6] = count;
-            call(rt, ctx, 0x08B79A88u);
-            ctx.gpr[2] = self;
-            return;
-        }
-        const bool outside = source < data || data + length < source;
-        if (outside || static_cast<s32>(word(rt, data - 4u)) > 0) goto tail;
-        {
-            const u32 offset = source - data;
-            call(rt, ctx, 0x08C74B68u, {self, position, 0u, count});
-            const u32 buffer = word(rt, self);
-            const u32 moved = buffer + offset;
-            const u32 source_end = moved + count;
-            const u32 destination = buffer + position;
-            if (!(destination < source_end)) {
-                if (count != 1u) call(rt, ctx, 0x08B79A88u, {destination, moved, count});
-                else put_byte(rt, destination, byte_at(rt, moved));
-            } else if (moved < destination) {
-                const u32 head = destination - moved;
-                if (head != 1u) call(rt, ctx, 0x08B79A88u, {destination, moved, head});
-                else put_byte(rt, destination, byte_at(rt, moved));
-                const u32 rest = count - head;
-                if (rest != 1u) call(rt, ctx, 0x08B79A88u, {destination + head, destination + count, rest});
-                else put_byte(rt, destination + head, byte_at(rt, destination + count));
-            } else {
-                if (count != 1u) call(rt, ctx, 0x08B79A88u, {destination, source_end, count});
-                else put_byte(rt, destination, byte_at(rt, source_end));
-            }
-            ctx.gpr[2] = self;
-            return;
-        }
-    }
-tail:
-    tail_call(ctx, 0x08C74D38u, {self, position, 0u, source, count});
-}
-
 // 0x088E44BC (a0 = pair of objects (word +0 = A, word +4 = B or 0), a1 = a record): the virtual slot 0x34 of A answers non-zero (B's, when A's is
 // zero): A's word +0x530 is set to 3 when it was zero (and 1 is returned either way); otherwise a state is read from A's world (0x08B089F8(A + 0xA8),
 // a byte at record + 0x81 after 0x088ED3F4), 0x08B0979C / 0x08B09A7C and 0x088ECAC8 refresh A and B, and slot 0x24 of A and of B (arguments the
@@ -428,4 +370,3 @@ tail:
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p16::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08C752BCu, func_08C752BC, Word);

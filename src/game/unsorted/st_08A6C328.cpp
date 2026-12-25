@@ -76,6 +76,21 @@ void func_08A6F4CC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A6F010u, {word(rt, 0x08CFF360u)});
 }
 
+// (target): 0x08A6C410 makes a holder, 0x08A6FA6C builds a second one from its value, and that one is stored in *target.
+void func_08A6FBD0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 target = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 source = frame.at(0u);
+    const u32 built = frame.at(4u);
+    call(rt, ctx, 0x08A6C410u, {source});
+    const u32 value = word(rt, source);
+    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0754u});
+    call(rt, ctx, 0x08A6FA6Cu, {built, value});
+    if (target != built) call(rt, ctx, guest::holder_reset, {target, word(rt, built)});
+    call(rt, ctx, guest::holder_destroy, {built});
+    call(rt, ctx, guest::holder_destroy, {source});
+}
+
 // Calls 0x08A701FC with (1, 0xFFFF).
 void func_08A7024C(Runtime &rt, AllegrexContext &ctx) {
     (void)rt;
@@ -132,6 +147,7 @@ GT_DECOMP(0x08A6C328u, gt::game::st_08A6C328::func_08A6C328, gt::ReturnKind::Wor
 GT_DECOMP(0x08A6C334u, gt::game::st_08A6C328::func_08A6C334, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6EB58u, gt::game::st_08A6C328::func_08A6EB58, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6F4CCu, gt::game::st_08A6C328::func_08A6F4CC, gt::ReturnKind::Word);
+GT_DECOMP(0x08A6FBD0u, gt::game::st_08A6C328::func_08A6FBD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7024Cu, gt::game::st_08A6C328::func_08A7024C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A70934u, gt::game::st_08A6C328::func_08A70934, gt::ReturnKind::Word);
 GT_DECOMP(0x08A70CD8u, gt::game::st_08A6C328::func_08A70CD8, gt::ReturnKind::Word);

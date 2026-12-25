@@ -461,5 +461,5 @@ void func_08AC524C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define SHAPE50(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_50::name, gt::ReturnKind::kind)
-
 SHAPE50(0x08AC524Cu, func_08AC524C, Word);
+

@@ -35,6 +35,22 @@ void func_089F7B08(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089F7944u, {1u, 0xFFFFu});
 }
 
+// Constructor of the object at a0: writes the vtable 0x08CC7C38 and the slot +0x38 = 0x08CC7E24, builds the array at
+// +0xA8 with 0x08BE5B74, frees it with 0x08A5BC54 when non-empty, then runs the base constructor 0x089D8D30(a0).
+void func_089F86F8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, self, 0x08CC7C38u);
+    put(rt, self + 0x38u, 0x08CC7E24u);
+    const u32 begin = word(rt, self + 0xA8u);
+    call(rt, ctx, 0x08BE5B74u, {begin, word(rt, self + 0xACu)});
+    const u32 data = word(rt, self + 0xA8u);
+    const s32 count = signed_of(word(rt, self + 0xB0u) - data) >> 6;
+    const u32 bytes = static_cast<u32>(count) << 6;
+    if (data != 0u) call(rt, ctx, 0x08A5BC54u, {data, bytes, 4u});
+    call(rt, ctx, 0x089D8D30u, {self});
+}
+
 // Tail call to 0x089F8F9C with a0 = the word at 0x08CF5AB0; v0 holds 0x08CF0000 on entry.
 void func_089F9164(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -78,6 +94,7 @@ GT_DECOMP(0x089F5EF4u, gt::game::st_089F5B50::func_089F5EF4, gt::ReturnKind::Wor
 GT_DECOMP(0x089F65E4u, gt::game::st_089F5B50::func_089F65E4, gt::ReturnKind::Word);
 GT_DECOMP(0x089F7534u, gt::game::st_089F5B50::func_089F7534, gt::ReturnKind::Word);
 GT_DECOMP(0x089F7B08u, gt::game::st_089F5B50::func_089F7B08, gt::ReturnKind::Word);
+GT_DECOMP(0x089F86F8u, gt::game::st_089F5B50::func_089F86F8, gt::ReturnKind::Word);
 GT_DECOMP(0x089F9164u, gt::game::st_089F5B50::func_089F9164, gt::ReturnKind::Word);
 GT_DECOMP(0x089F9170u, gt::game::st_089F5B50::func_089F9170, gt::ReturnKind::Word);
 GT_DECOMP(0x089FAEC0u, gt::game::st_089F5B50::func_089FAEC0, gt::ReturnKind::Word);

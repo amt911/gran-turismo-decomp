@@ -41,6 +41,29 @@ void func_08AD8294(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// Logs a message: (buffer, path, four format values). Formats the header with the text after the path's first '/' (the whole path
+// if there is none), expands it with the values at sp+0x820 and hands the result to 0x08AD8464.
+void func_08AD83B8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 buffer = argument(ctx, 0);
+    const u32 path = argument(ctx, 1);
+    const u32 first = argument(ctx, 2);
+    const u32 second = argument(ctx, 3);
+    const u32 extra_a = argument(ctx, 6);
+    const u32 extra_b = argument(ctx, 7);
+    GuestFrame frame(ctx, 0x830u);
+    put(rt, frame.at(0x820u), argument(ctx, 4));
+    put(rt, frame.at(0x824u), argument(ctx, 5));
+    put(rt, frame.at(0x828u), extra_a);
+    put(rt, frame.at(0x82Cu), extra_b);
+    const u32 slash = call(rt, ctx, 0x08B7C9E4u, {path, 0x2Fu});
+    const u32 name = slash != 0u ? slash + 1u : path;
+    call(rt, ctx, guest::sprintf, {frame.at(0u), 0x08C9084Cu, buffer, name, first, second});
+    call(rt, ctx, guest::vsprintf, {frame.at(0x400u), frame.at(0u), frame.at(0x820u)});
+    // The logger is variadic and saves these registers: what the earlier calls left in them is passed on.
+    call(rt, ctx, 0x08AD8464u,
+         {frame.at(0x400u), frame.at(0u), frame.at(0x820u), name, first, second, extra_a, extra_b});
+}
+
 // (list, wanted, out): steps through `list` with 0x08AD8754, decoding each name with 0x08AD85F0 until one equals `wanted`;
 // that decoded value goes to 0x08B7BB6C(out, value) and the result is 1. Returns 0 when there is no match.
 void func_08AD8800(Runtime &rt, AllegrexContext &ctx) {
@@ -294,6 +317,7 @@ void func_08ADD114(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AD8294u, gt::game::st_08AD8294::func_08AD8294, gt::ReturnKind::Word);
+GT_DECOMP(0x08AD83B8u, gt::game::st_08AD8294::func_08AD83B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD8800u, gt::game::st_08AD8294::func_08AD8800, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD9958u, gt::game::st_08AD8294::func_08AD9958, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD9FF0u, gt::game::st_08AD8294::func_08AD9FF0, gt::ReturnKind::Word);

@@ -670,26 +670,6 @@ void func_08AFCFAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, source + 0x1Cu);
     put(rt, self + 0x18u, ctx.gpr[3]);
 }
-// Of the records a1 and a2 (halfword at +2, shifted left 18), swaps the two pointers when a1's value is below a2's, then jumps to 0x08B02D8C.
-// Equal pointers return a1 at once.
-void func_08B02F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    ctx.gpr[8] = first;
-    if (first == second) {
-        ctx.gpr[2] = first;
-        return;
-    }
-    ctx.gpr[3] = static_cast<u32>(load16(first + 2u)) << 18;
-    ctx.gpr[2] = static_cast<u32>(load16(second + 2u)) << 18;
-    ctx.gpr[2] = static_cast<s32>(ctx.gpr[3]) < static_cast<s32>(ctx.gpr[2]) ? 1u : 0u;
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = first;
-    }
-    jump(ctx, 0x08B02D8Cu);
-}
-
 void func_08B18B18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; call_here(rt, ctx, 0x08B18A98u); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08B18A58u); G[2] = G[16]; } G[16] = s0; G[17] = s1; }
 void func_08B1A02C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; call_here(rt, ctx, 0x08B34888u); G[4] = G[17]; G[16] = load8(G[17] + 0x2Cu); call_here(rt, ctx, 0x08B34B24u); G[2] = G[16]; } G[16] = s0; G[17] = s1; }
 // Binary search of the signed key a0 over the halfwords at a1, with a2 as the end: lo = 0, hi = a2; while lo + 1 < hi, mid = (lo + hi) >> 1,
@@ -1009,7 +989,6 @@ HOT181(0x08AFCE94u, func_08AFCE94, Word);
 HOT181(0x08AFCFACu, func_08AFCFAC, Word);
 // HOT181(0x08B18B18u, func_08B18B18, Word);  // no comparable synthetic case yet
 // HOT181(0x08B1A02Cu, func_08B1A02C, Word);  // no comparable synthetic case yet
-HOT181(0x08B02F64u, func_08B02F64, Word);
 HOT181(0x08B1B268u, func_08B1B268, Word);
 HOT181(0x08B1CB80u, func_08B1CB80, Word);
 HOT181(0x08B273CCu, func_08B273CC, Word);

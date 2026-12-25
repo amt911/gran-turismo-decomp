@@ -71,6 +71,20 @@ void func_088ECB1C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, value != 0u ? 1u : 0u);
 }
 
+// Packs `second` (a2), `third` (a3) and the 4 bytes at self+0x4AC into a frame block and passes it to the virtual
+// +0xF4 of the component at self+0x538 as (component, 0, -1, 0xC, block, 0x10).
+void func_088ECC74(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 second = argument(ctx, 2);
+    const u32 third = argument(ctx, 3);
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0u), second);
+    put(rt, frame.at(4u), third);
+    for (u32 i = 0u; i != 4u; ++i) put8(rt, frame.at(8u) + i, u8_at(rt, self + 0x4ACu + i));
+    const u32 component = word(rt, self + 0x538u);
+    call_virtual(rt, ctx, component, 0xF4u, {component, 0u, 0xFFFFFFFFu, 0xCu, frame.at(0u), 0x10u});
+}
+
 // Destructor: sets the vtable at self to 0x08CC3970, frees the objects at +0x120 and +0x544, releases +0x118 and +0xAC,
 // calls the virtual +4 of +0x114, then resets the holders at +0x1C8 and +0xEC and tail-jumps to reset +0xC4.
 void func_088ED12C(Runtime &rt, AllegrexContext &ctx) {
@@ -108,4 +122,5 @@ GT_DECOMP(0x088E8C88u, gt::game::st_088E8A0C::func_088E8C88, gt::ReturnKind::Wor
 GT_DECOMP(0x088EB35Cu, gt::game::st_088E8A0C::func_088EB35C, gt::ReturnKind::Word);
 GT_DECOMP(0x088EC28Cu, gt::game::st_088E8A0C::func_088EC28C, gt::ReturnKind::Word);
 GT_DECOMP(0x088ECB1Cu, gt::game::st_088E8A0C::func_088ECB1C, gt::ReturnKind::Word);
+GT_DECOMP(0x088ECC74u, gt::game::st_088E8A0C::func_088ECC74, gt::ReturnKind::Word);
 GT_DECOMP(0x088ED12Cu, gt::game::st_088E8A0C::func_088ED12C, gt::ReturnKind::Word);

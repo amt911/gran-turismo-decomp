@@ -251,6 +251,49 @@ void func_088CD2F4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088CD208u, {argument(ctx, 0), argument(ctx, 2)});
 }
 
+// Copies what the virtual getters of the source (a1) answer into the record (a0): flags, numbers, a float and, for each
+// of a2 entries, two words.
+void func_088CD9C8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 record = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    const s32 count = signed_of(argument(ctx, 2));
+    GuestFrame frame(ctx, 0x20u);
+    const auto get = [&](u32 slot) { return call_virtual(rt, ctx, source, slot, {source}); };
+    // These calls also carry the source's table in a1.
+    const auto get_with_table = [&](u32 slot) {
+        return call_virtual(rt, ctx, source, slot, {source, word(rt, source)});
+    };
+
+    put8(rt, record + 1u, get(0x08u));
+    set_flag_732(rt, record, 0u, get(0x0Cu));
+    set_flag_732(rt, record, 1u, get_with_table(0x10u));
+    set_flag_732(rt, record, 2u, get_with_table(0x14u));
+    set_flag_732(rt, record, 3u, get_with_table(0x3Cu));
+    set_flag_732(rt, record, 4u, get_with_table(0x40u));
+    set_flag_732(rt, record, 5u, get_with_table(0x44u));
+    set_flag_732(rt, record, 6u, get_with_table(0x48u));
+    set_flag_732(rt, record, 7u, get_with_table(0x4Cu));
+    put8(rt, record + 2u, get_with_table(0x18u));
+    put16(rt, record + 4u, get(0x1Cu));
+    put(rt, record + 8u, get(0x20u));
+    put(rt, record + 0xCu, get(0x24u));
+    put(rt, record + 0x10u, get(0x28u));
+    put(rt, record + 0x14u, get(0x2Cu));
+    put(rt, record + 0x18u, get(0x30u));
+    const u32 float_getter = word(rt, word(rt, source) + 0x50u);
+    put_float(rt, record + 0x9Cu, call_float(rt, ctx, float_getter, {source}));
+    set_flag_732(rt, record + 0xA0u, 0u, get(0x54u));
+    put8(rt, record + 0xA1u, get_with_table(0x58u));
+    set_flag_732(rt, record + 0xA0u, 16u, get(0x5Cu));
+    set_flag_732(rt, record + 0xA0u, 17u, get_with_table(0x60u));
+
+    for (s32 index = 0; index < count; ++index) {
+        const u32 entry = record + static_cast<u32>(index) * 4u;
+        put(rt, entry + 0x1Cu, call_virtual(rt, ctx, source, 0x34u, {source, static_cast<u32>(index)}));
+        put(rt, entry + 0x5Cu, call_virtual(rt, ctx, source, 0x38u, {source, static_cast<u32>(index)}));
+    }
+}
+
 // The 64-bit field at +8 of the object at a0+4, 0 without one.
 void func_088CE3CC(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, argument(ctx, 0) + 4u);
@@ -287,6 +330,7 @@ GT_DECOMP(0x088CB26Cu, gt::game::st_088C98E4::func_088CB26C, gt::ReturnKind::Wor
 GT_DECOMP(0x088CBE54u, gt::game::st_088C98E4::func_088CBE54, gt::ReturnKind::Word);
 GT_DECOMP(0x088CBE60u, gt::game::st_088C98E4::func_088CBE60, gt::ReturnKind::Word);
 GT_DECOMP(0x088CD2F4u, gt::game::st_088C98E4::func_088CD2F4, gt::ReturnKind::Word);
+GT_DECOMP(0x088CD9C8u, gt::game::st_088C98E4::func_088CD9C8, gt::ReturnKind::Word);
 GT_DECOMP(0x088CE3CCu, gt::game::st_088C98E4::func_088CE3CC, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x088CE50Cu, gt::game::st_088C98E4::func_088CE50C, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x088CE810u, gt::game::st_088C98E4::func_088CE810, gt::ReturnKind::DoubleWord);

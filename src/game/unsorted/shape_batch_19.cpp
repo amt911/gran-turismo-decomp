@@ -250,39 +250,6 @@ void func_08BC1048(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B64654u, {self});
 }
 
-// Draws one item of a list with a state chosen from its flags, then the two optional overlays.
-void func_088A25A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 forced = ctx.gpr[6] & 0xFFu;
-    const u32 object = ctx.gpr[7];
-    const u32 first = ctx.gpr[8];
-    const u32 second = ctx.gpr[9];
-    {
-        gt::GuestFrame frame(ctx, 0x20u);
-        u32 state = 0u;
-        u32 extra = 0u;
-        if (forced != 0u) {
-            state = 4u;
-            if (object != 0u) extra = call(rt, ctx, 0x088970D4u, {object + 0x20u});
-        } else if (object != 0u) {
-            if (call_indirect(rt, ctx, word(rt, word(rt, object) + 0x60u), {object}) != 0u) state = 2u;
-            extra = call(rt, ctx, 0x088970D4u, {object + 0x20u});
-        }
-        const u32 entries = word(rt, self + 0x10u);
-        const u32 records = word(rt, self + 0x4Cu);
-        const s32 kind = static_cast<std::int16_t>(rt.memory().load16(entries + (index << 1)));
-        const u32 number = static_cast<u32>(kind);
-        const u32 scaled = (number << 7) - (number << 4);
-        const u32 record = records + ((scaled << 4) - scaled);
-        call(rt, ctx, 0x0894D9D0u, {word(rt, self + 0x54u), index, state, extra, record});
-        if (rt.memory().load8(self + 0x18u) == 0u) return;
-        call(rt, ctx, 0x088A24D0u, {word(rt, self + 0x3Cu), index, first});
-        if (second == 0u) return;
-    }
-    gt::tail_call(ctx, 0x088A258Cu, {word(rt, self + 0x3Cu), first, second});
-}
-
 // Destructor: frees the four buffers, destroys the 1 KiB element array backwards and frees the object.
 void func_088B230C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -701,7 +668,6 @@ SHAPE19(0x0884509Cu, func_0884509C, Void);
 SHAPE19(0x08BC23E8u, func_08BC23E8, Word);
 SHAPE19(0x088FBF58u, func_088FBF58, Word);
 SHAPE19(0x08BC1048u, func_08BC1048, Word);
-SHAPE19(0x088A25A8u, func_088A25A8, Word);
 SHAPE19(0x088B230Cu, func_088B230C, Word);
 SHAPE19(0x08AC6D38u, func_08AC6D38, Word);
 SHAPE19(0x0892A7F0u, func_0892A7F0, Word);

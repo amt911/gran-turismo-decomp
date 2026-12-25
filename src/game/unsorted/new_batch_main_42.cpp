@@ -338,78 +338,6 @@ void func_08940BF8(Runtime &rt, AllegrexContext &ctx) {
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x08935640 (a0 = self, a1, a2, a3): builds the record a later lookup is keyed by. Two calls of 0x08936584 fill stack records -
-// the first at sp with the incoming a2 / a3, the second at sp+0x18 with the pair at sp+8 / sp+0xC - after 0x089363FC() (a global
-// holder) and 0x089368DC(holder, a1, pair) answer; a zero answer, or a pair of -1, returns 0. 0x089322CC(self) runs, the second
-// record is copied into self field by field (0x00 / 0x04, 0x08 / 0x0C from a2 / a3, 0x18-0x6C straight, 0x70-0x94 from the record's
-// 0xF8-0x11C, then the reordered 0x98-0xE4 block), and the last two words 0xE8 / 0xEC take -1. Each pair of the fields 0x20-0x64
-// that is all -1 returns 0; then 0x08934238(self), byte +0x10 cleared, 0x089354CC(self) unless the pair at sp+0x10 is all -1, and
-// 0x0892ED70(self) answer: v0 = 1 when it is not zero, else 0.
-void func_08935640(Runtime &rt, AllegrexContext &ctx) {
-    static constexpr u32 kCopy[][2] = {
-        {0x00u, 0x00u}, {0x04u, 0x04u},   {0x08u, 0xF0u},   {0x0Cu, 0xF4u},   {0x18u, 0x18u},   {0x1Cu, 0x1Cu},
-        {0x20u, 0x20u}, {0x24u, 0x24u},   {0x28u, 0x28u},   {0x2Cu, 0x2Cu},   {0x30u, 0x30u},   {0x34u, 0x34u},
-        {0x38u, 0x38u}, {0x3Cu, 0x3Cu},   {0x40u, 0x40u},   {0x44u, 0x44u},   {0x48u, 0x48u},   {0x4Cu, 0x4Cu},
-        {0x50u, 0x50u}, {0x54u, 0x54u},   {0x58u, 0x58u},   {0x5Cu, 0x5Cu},   {0x60u, 0x60u},   {0x64u, 0x64u},
-        {0x68u, 0x68u}, {0x6Cu, 0x6Cu},   {0x70u, 0x50u},   {0x74u, 0x54u},   {0x78u, 0x100u},  {0x7Cu, 0x104u},
-        {0x80u, 0x108u}, {0x84u, 0x10Cu}, {0x88u, 0x110u},  {0x8Cu, 0x114u},  {0x90u, 0x118u},  {0x94u, 0x11Cu},
-        {0x98u, 0xA0u}, {0x9Cu, 0xA4u},   {0xA0u, 0x78u},   {0xA4u, 0x7Cu},   {0xA8u, 0x80u},   {0xACu, 0x84u},
-        {0xB0u, 0xC0u}, {0xB4u, 0xC4u},   {0xB8u, 0xB8u},   {0xBCu, 0xBCu},   {0xC0u, 0xC8u},   {0xC4u, 0xCCu},
-        {0xC8u, 0xB0u}, {0xCCu, 0xB4u},   {0xD0u, 0xA8u},   {0xD4u, 0xACu},   {0xD8u, 0x30u},   {0xDCu, 0x34u},
-        {0xE0u, 0x38u}, {0xE4u, 0x3Cu},
-    };
-    const u32 self = ctx.gpr[4];  // fp
-    const u32 key_hi = ctx.gpr[6];
-    const u32 key_lo = ctx.gpr[7];
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x150u);
-    put(rt, frame.at(0xF0u), key_hi);
-    put(rt, frame.at(0xF4u), key_lo);
-    const u32 holder = call(rt, ctx, 0x089363FCu, {self});
-    if (call(rt, ctx, 0x089368DCu, {holder, ctx.gpr[5], key_hi, key_lo}) == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    // The second 0x089363FC() is handed the a0 the previous callee left: the callee reads none of its arguments.
-    const u32 again = call(rt, ctx, 0x089363FCu, {ctx.gpr[4]});
-    (void)call_keep(rt, ctx, 0x08936584u, {again, ctx.gpr[5], key_hi, key_lo, frame.at(0u)}, {});
-    const u32 id_hi = word(rt, frame.at(8u));
-    const u32 id_lo = word(rt, frame.at(0xCu));
-    if (id_hi == 0xFFFFFFFFu && id_lo == 0xFFFFFFFFu) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    const u32 third = call(rt, ctx, 0x089363FCu, {ctx.gpr[4]});
-    if (call(rt, ctx, 0x089368DCu, {third, ctx.gpr[5], id_hi, id_lo}) == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    const u32 holder2 = call(rt, ctx, 0x089363FCu, {ctx.gpr[4]});
-    (void)call_keep(rt, ctx, 0x08936584u, {holder2, ctx.gpr[5], id_hi, id_lo, frame.at(0x18u)}, {});
-    (void)call(rt, ctx, 0x089322CCu, {self});
-    for (const auto &pair : kCopy) put(rt, self + pair[0], word(rt, frame.at(pair[1])));
-    put(rt, self + 0xE8u, 0xFFFFFFFFu);
-    put(rt, self + 0xECu, 0xFFFFFFFFu);
-    for (u32 offset = 0x20u; offset <= 0x60u; offset += 8u) {
-        if (word(rt, self + offset) == 0xFFFFFFFFu && word(rt, self + offset + 4u) == 0xFFFFFFFFu) {
-            ctx.gpr[2] = 0u;
-            ctx.gpr[3] = 0u;
-            return;
-        }
-    }
-    (void)call(rt, ctx, 0x08934238u, {self});
-    const u32 tail_hi = word(rt, frame.at(0x10u));
-    const u32 tail_lo = word(rt, frame.at(0x14u));
-    put8(rt, self + 0x10u, 0u);
-    if (tail_hi != 0xFFFFFFFFu || tail_lo != 0xFFFFFFFFu) (void)call(rt, ctx, 0x089354CCu, {self, ctx.gpr[5], tail_hi, tail_lo});
-    const u32 answer = call(rt, ctx, 0x0892ED70u, {self});
-    ctx.gpr[3] = answer != 0u ? 1u : 0u;
-    ctx.gpr[2] = ctx.gpr[3];
-}
-
 // 0x0894A600 (a0 = self): the agent's speed / progress state machine. The float at word(self+8)+0x590 is the accumulator kept
 // across frames and the byte at word(self+8)+0x5F9 selects the branch: 0 the plain accumulation through 0x0895549C(self),
 // 1 one step of 0x0894A0DC (its answer compared against 0x0895BBC4(word(self+0xC)+0x270) and scaled by word(self+8)+0x5F0),
@@ -711,6 +639,5 @@ void func_088EE1EC(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW42(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_42::name, gt::ReturnKind::kind)
 NEW42(0x08940BF8u, func_08940BF8, Word);
-NEW42(0x08935640u, func_08935640, Word);
 NEW42(0x088EE1ECu, func_088EE1EC, Word);
 NEW42(0x0894A600u, func_0894A600, Word);

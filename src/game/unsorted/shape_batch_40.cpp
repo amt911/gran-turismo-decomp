@@ -599,22 +599,6 @@ void func_08B4D54C(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, third, float_at(rt, third) + z);
 }
 
-// func_08B840F8 with other constants:
-void func_08B84164(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x10u);
-    u32 status = 0x80420100u;
-    if (word(rt, 0x08D740F8u) != 0u) {
-        status = call(rt, ctx, 0x08C7B090u, {0x08D74100u, a0, a1, a2, a3, t0, t1, ctx.gpr[10]});
-    }
-    ctx.gpr[2] = status;
-}
-
 // Resets the state block behind the object.
 void func_08AF2B9C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1114,7 +1098,6 @@ SHAPE40(0x08B1A0BCu, func_08B1A0BC, Word);
 SHAPE40(0x08B49B60u, func_08B49B60, Float);
 SHAPE40(0x08B49BCCu, func_08B49BCC, Float);
 SHAPE40(0x08B4D54Cu, func_08B4D54C, Void);
-SHAPE40(0x08B84164u, func_08B84164, Word);
 SHAPE40(0x08AF2B9Cu, func_08AF2B9C, Word);
 SHAPE40(0x08AF8BE4u, func_08AF8BE4, Word);
 SHAPE40(0x08AB4E18u, func_08AB4E18, Void);

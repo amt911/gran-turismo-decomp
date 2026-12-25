@@ -178,6 +178,22 @@ void func_08930F10(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08930338u, {entry.v0, entry.v1, field, argument(ctx, 3)});
 }
 
+// 1 when 0x08938CB4 accepts the value of the 64-bit entry of object a0 together with a1, else 0 (also for entry -1).
+void func_08930F8C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 second = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x10u);
+    const GuestResult entry = call_full(rt, ctx, 0x08931900u, {object});
+    if (entry.v0 == 0xFFFFFFFFu && entry.v1 == 0xFFFFFFFFu) {
+        give(ctx, 0u);
+        return;
+    }
+    const u32 manager = call(rt, ctx, 0x089363FCu, {});
+    const u32 value = call(rt, ctx, 0x08936578u, {manager, argument(ctx, 1), entry.v0, entry.v1});
+    const u32 found = call(rt, ctx, 0x08938CB4u, {word(rt, 0x08CF2980u), value, second});
+    give(ctx, found != 0u ? 1u : 0u);
+}
+
 // Ten times the byte at +0x89 of the record at object+4.
 void func_089318C4(Runtime &rt, AllegrexContext &ctx) {
     const u32 record = word(rt, argument(ctx, 0) + 4u);
@@ -207,6 +223,7 @@ GT_DECOMP(0x08930170u, gt::game::st_0892F878::func_08930170, gt::ReturnKind::Dou
 GT_DECOMP(0x08930888u, gt::game::st_0892F878::func_08930888, gt::ReturnKind::Word);
 GT_DECOMP(0x08930DD8u, gt::game::st_0892F878::func_08930DD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08930F10u, gt::game::st_0892F878::func_08930F10, gt::ReturnKind::Word);
+GT_DECOMP(0x08930F8Cu, gt::game::st_0892F878::func_08930F8C, gt::ReturnKind::Word);
 GT_DECOMP(0x089318C4u, gt::game::st_0892F878::func_089318C4, gt::ReturnKind::Word);
 GT_DECOMP(0x089318DCu, gt::game::st_0892F878::func_089318DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08931900u, gt::game::st_0892F878::func_08931900, gt::ReturnKind::DoubleWord);

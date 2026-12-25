@@ -206,29 +206,6 @@ void func_08AA2F1C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A76AA0(+4)), 0x08A76AAC(+8, frame word = a1), an empty list at +0xC (head +0x10) filled by 0x08A7D1F8(a1, list); the first
 // and last links go to +0x24 / +0x28 and 0x08A851CC(result, object) takes it; v0 = the result.
 
-// 0x08B617E4 (a0, a1, a2 = count, a3, t0): when a2 is non-zero, 0x08B61484(0x08B61664(a0), a1, a2) is tried first and its
-// result is the answer if it differs from a2; otherwise 0x08B61484(0x08B61664(a0), a3, t0) is added to the total.
-void func_08B617E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first_target = ctx.gpr[4];
-    const u32 first_pointer = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 second_pointer = ctx.gpr[7];
-    const u32 second_count = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    u32 total = 0u;
-    if (count != 0u) {
-        const u32 stream = call(rt, ctx, 0x08B61664u, {first_target});
-        total = call(rt, ctx, 0x08B61484u, {stream, first_pointer, count});
-        if (count != total) {
-            ctx.gpr[2] = total;
-            return;
-        }
-    }
-    const u32 stream = call(rt, ctx, 0x08B61664u, {first_target});
-    total += call(rt, ctx, 0x08B61484u, {stream, second_pointer, second_count});
-    ctx.gpr[2] = total;
-}
-
 // 0x08A83758 (a0 = a pair holder, a1 = a result slot, a3 = pointer to an object): the 64-bit values map through 0x08B6EE80 /
 // 0x08B6683C / 0x08B6F300 and 0x08A83160(frame, ..., result) builds a frame string that is copied to the slot and released;
 // the object (null asserts with 0x08CB168C) supplies the second operand through its vtable slot 0x40.
@@ -328,6 +305,5 @@ void func_08B17924(Runtime &rt, AllegrexContext &ctx) {
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p9::name, gt::ReturnKind::kind)
 NEW_MAIN56(0x08C5CD5Cu, func_08C5CD5C, Word);
 NEW_MAIN56(0x08AA2F1Cu, func_08AA2F1C, Word);
-NEW_MAIN56(0x08B617E4u, func_08B617E4, Word);
 NEW_MAIN56(0x08A83758u, func_08A83758, Word);
 NEW_MAIN56(0x08B17924u, func_08B17924, Word);

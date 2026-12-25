@@ -106,69 +106,6 @@ private:
 // comes back at the end, and v0 is the word stored at +0xE0.
 
 // --- 0x089EC820: a printf-like formatter on a record --------------------------------------------------------------
-// 0x0892A454 (a0 = a vector of 28-byte elements, a1 = a record, a2 and a3 unused): 0x0892A424(sp + 4, a1) prepares the
-// visitor, then the record's index word(a1) is compared (unsigned) with (word(a0 + 4) - word(a0)) / 28: below it
-// 0x08BDEE7C(a0, word(a0) + index * 28, word(a0 + 4)) runs, otherwise 0x08BDF434(a0, index - count, sp + 4). Both
-// visitors are closed with 0x08BDD7C8(word(sp + 0x14), word(sp + 0x18), sp + 1) and 0x08BDD7B8(word(sp + 8),
-// word(sp + 0xC), sp), each releasing its pointer (0x08B35254) when it is set. Finally, for each of the record's count
-// word(a1) entries, 0x0892A37C(word(a0) + i * 28, word(word(a1 + 4) + i * 4)) runs; v0 is the count word when the loop is
-// skipped, else 0 (the loop's last `sltu`).
-void func_0892A454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 index = word(rt, record);
-    // One `jal` as the asm leaves it: the callee runs on a copy of this context with a0..a3 as passed, and afterwards
-    // v0, v1, f0 and a1 are the callee's (the asm's a1 is the callee's a1 until the next write).
-    const auto jal = [&](u32 target, u32 a0, u32 a1, u32 a2, u32 a3) {
-        const GuestResult result = call_guest(rt, ctx, target, {a0, a1, a2, a3}, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-        ctx.gpr[5] = result.a1;
-        return result;
-    };
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = record;
-    ctx.gpr[17] = frame.at(4u);
-    ctx.gpr[16] = index;
-    jal(0x0892A424u, frame.at(4u), record, ctx.gpr[6], ctx.gpr[7]);
-    // The asm loads a3 = word(self + 4) and a2 = word(self) after the call; the count's multiplier stays in $v1.
-    const u32 end = word(rt, self + 4u);
-    const u32 begin = word(rt, self);
-    const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2) * 0xB6DB6DB7u;
-    ctx.gpr[3] = 0xB6DB6DB7u;
-    // The branch's delay slot sets a1 = a3 = word(self + 4) on both paths; a3 is kept for the calls after.
-    u32 a3 = 0u;
-    if (index < count) {
-        jal(0x08BDEE7Cu, self, begin + index * 28u, end, end);
-        a3 = end;
-    } else {
-        jal(0x08BDF434u, self, end, index - count, frame.at(4u));
-        a3 = frame.at(4u);
-    }
-    jal(0x08BDD7C8u, word(rt, frame.at(0x14u)), word(rt, frame.at(0x18u)), frame.at(1u), a3);
-    if (word(rt, frame.at(0x14u)) != 0u) jal(0x08B35254u, word(rt, frame.at(0x14u)), ctx.gpr[5], frame.at(1u), a3);
-    jal(0x08BDD7B8u, word(rt, frame.at(8u)), word(rt, frame.at(0xCu)), frame.at(0u), a3);
-    if (word(rt, frame.at(8u)) != 0u) jal(0x08B35254u, word(rt, frame.at(8u)), ctx.gpr[5], frame.at(0u), a3);
-    const u32 remaining = word(rt, record);
-    ctx.gpr[2] = remaining;
-    if (remaining == 0u) return;
-    u32 position = 0u;
-    u32 offset = 0u;
-    for (;;) {
-        const u32 list = word(rt, record + 4u);
-        ctx.gpr[3] = list;  // the asm's `lw v1, 4(s2)`, before the call
-        ctx.gpr[16] = position + 1u;  // s0 is incremented in the jal's delay slot
-        ctx.gpr[17] = offset;
-        jal(0x0892A37Cu, word(rt, self) + offset, word(rt, list + position * 4u), frame.at(0u), a3);
-        ++position;
-        offset += 0x1Cu;
-        if (!(position < word(rt, record))) break;  // sltu v0, s0, v0 / bnez: v0 is the sltu's 0 on the way out
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08A39E64 (a0 = this, a1 = a byte buffer): 0x08B35F60(a1) answers the length. Up to 10 times: the room left is
 // 0x100 - word(this + 0x20); when the whole buffer fits it is copied into this + 0x14 under the lock at this + 0x124
 // (0x08C1B60C) and 0x08B2E2B8(0x4E20) finishes by a jump; otherwise 0x08B35DA0(room) takes that much room, 0x08B7C830
@@ -227,4 +164,3 @@ void func_0892A454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195_p46::name, gt::ReturnKind::kind)
-NEW195(0x0892A454u, func_0892A454, Word);

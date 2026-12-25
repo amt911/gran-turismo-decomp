@@ -107,42 +107,6 @@ private:
 // comes back as the caller left it.
 
 // --- lookups through a vtable that answer a float ----------------------------------------------------------------
-// 0x08A3DB74 (a0 = this): like the four above with the member at +0x14, but the vtable 0x08CD13B0 is stored and the member's
-// pointer first goes through 0x08A3D718(this + 0x14's object) before the release.
-void func_08A3DB74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 member = self + 0x14u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = member;
-    const u32 prepare = word(rt, member);
-    put(rt, self, 0x08CD13B0u);
-    call(rt, ctx, 0x08A3D718u, {prepare});
-    const u32 held = word(rt, member + 4u);
-    if (held != 0u) {
-        const u32 inner = word(rt, held);
-        call_indirect(rt, ctx, word(rt, inner), {held, word(rt, member)});
-        put(rt, member + 4u, 0u);
-        put(rt, member, 0u);
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
-// 0x08ACCE9C (a0 = object, a2 = a value): the member at this + 0x2C8 is offered the first import with (a0, a1) as they came;
-// when that answers 0 the second import gets (member, the value, and a 16-byte scratch above the frame). v0 = 1 only when
-// both answered 0.
-void func_08ACCE9C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 member = ctx.gpr[4] + 0x2C8u;
-    const u32 value = ctx.gpr[6];
-    ctx.gpr[18] = member;
-    ctx.gpr[16] = value;
-    const u32 first = call(rt, ctx, 0x08C7AF90u, {member});
-    u32 result = 0u;
-    if (first == 0u) result = call(rt, ctx, 0x08C7AFB0u, {member, value, frame.at(0u)}) == 0u ? 1u : 0u;
-    ctx.gpr[2] = result;
-}
-
 // 0x089DA558 and 0x089DA768 (a0 = this, a1 = an index): the member at +0x8C may first correct the index through the
 // virtual at vtable +0x1C8 (answer - index - 1), then the virtual at +0x1D0(this, index) names an object whose float at
 // +0x14 (0x089DA558) or +0x18 (0x089DA768) is the answer, in f0.
@@ -211,37 +175,6 @@ void func_08A562F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // 0x08B180F4 (a0 = this): the first virtual (vtable +0x1C) runs with 0, the record at this + 0x1860 + index * 8 (index at
 // +0x1874) goes to 0x08B24D84(this, first, second), the index flips between 0 and 1, and the second virtual (vtable +0x18)
 // finishes as a tail call.
-
-// 0x08A60FB0 (a0 = an object): a smart pointer is filled from 0x08A60D90(sp) (null is an error, 0x08CB01D8), the object is
-// looked up (0x08A60BF4) and, unless it is `self`, released (0x08A5BAD8(self, its word)); the temporary is released
-// (0x08A5B9EC(sp)). v0 = that last release's result.
-void func_08A60FB0(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08A60D90u, {frame.at(0u), ctx.gpr[5]});
-    const u32 held = word(rt, frame.at(0u));
-    ctx.gpr[16] = held;
-    if (held == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB01D8u});
-    const u32 found = call(rt, ctx, 0x08A60BF4u, {held});
-    if (found != self) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, found)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// 0x08AEEE50 (a0 = this, a1 = a count, a2 = a value): 0x08AEEEF4(this, count, value) sets the scene, then the seven-argument
-// 0x08AEED10(this, 1, count, value, 0, 0, 0) and 0x08AEEFD4(this, 1) finish. v0 = the last call's result.
-void func_08AEEE50(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = value;
-    ctx.gpr[16] = count;
-    call(rt, ctx, 0x08AEEEF4u, {self, count, value});
-    call(rt, ctx, 0x08AEED10u, {self, 1u, count, value, 0u, 0u, 0u});
-    call(rt, ctx, 0x08AEEFD4u, {self, 1u});
-}
 
 // 0x08B319FC: an import status (0x08C7AEF0(sp)) maps to 0 (anything but 0x80410B08 on failure, a zero word), 3 (0x80410B08)
 // or from the word it filled: 1, 2, 4 for other nonzero values.
@@ -379,75 +312,14 @@ void func_08989824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08AC45F4: 0x08C1A1B8(0x08CFFD10) gives a count, count * 0x9A00 bytes are obtained (0x08B2B4D8(0x80, size)) and filled
 // (0x08B2B760(0x08CFFCF4, buffer, size, 0x9A00)); 0x08B2EEB8(0x08CFFCB8) then 0x08C7ACD0(0x08CFFCB8) finish.
 
-// 0x0885BDA8 (a0 = this): the member at +8 is locked (0x08B344E0); with the byte at +0x19 set the fifth argument is the word
-// at +0x88, otherwise 0; 0x088619A8(word(this + 4), word(vtable + 0x7C), word(vtable + 0x80), word(vtable + 0x84), fifth)
-// runs, the member is released (0x08B3457C) and its result is v0.
-void func_0885BDA8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 member = self + 8u;
-    ctx.gpr[17] = member;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B344E0u, {member});
-    const u32 vtable = word(rt, self);
-    const u32 fifth = rt.memory().load8(vtable + 0x19u) != 0u ? word(rt, vtable + 0x88u) : 0u;
-    const u32 result = call(rt, ctx, 0x088619A8u,
-                            {word(rt, self + 4u), word(rt, vtable + 0x7Cu), word(rt, vtable + 0x80u),
-                             word(rt, vtable + 0x84u), fifth});
-    ctx.gpr[16] = result;
-    call(rt, ctx, 0x08B3457Cu, {member});
-    ctx.gpr[2] = result;
-}
-
-// 0x088EC13C (a0 = this): the first virtual (vtable +0xA4) runs; the member at +0x538 then answers its virtual at +0x44 and,
-// when that is nonzero, the word at +0x56C is cleared and v0 = 5, otherwise the first virtual (vtable +0x10) runs again and
-// v0 = 0.
-void func_088EC13C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0xA4u), {self, ctx.gpr[5]});
-    const u32 member = word(rt, self + 0x538u);
-    u32 result = 0u;
-    if (call_indirect(rt, ctx, word(rt, word(rt, member) + 0x44u), {member, ctx.gpr[5]}) != 0u) {
-        put(rt, self + 0x56Cu, 0u);
-        result = 5u;
-    } else {
-        call_indirect(rt, ctx, word(rt, word(rt, self) + 0x10u), {self, ctx.gpr[5]});
-    }
-    ctx.gpr[2] = result;
-}
-
-// 0x089C66F4 (a0 = this, a1 = first, a2 = second): 0x089C6610(first, second, sp, sp + 4) fills two stack words; when it
-// answers 0, 0x08A44960(this, 0x08CF6ED8) runs, otherwise 0x08A44D9C(this, answer, word(sp + 4), byte(sp)). v0 = this.
-void func_089C66F4(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 answer = call(rt, ctx, 0x089C6610u, {ctx.gpr[5], ctx.gpr[6], frame.at(0u), frame.at(4u)});
-    if (answer == 0u) {
-        call(rt, ctx, 0x08A44960u, {self, 0x08CF6ED8u});
-    } else {
-        call(rt, ctx, 0x08A44D9Cu, {self, answer, word(rt, frame.at(4u)), rt.memory().load8(frame.at(0u))});
-    }
-    ctx.gpr[2] = self;
-}
-
 } // namespace
 } // namespace new_batch_14_p9
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p9::name, gt::ReturnKind::kind)
-NEW14(0x08ACCE9Cu, func_08ACCE9C, Word);
 NEW14(0x089DA558u, func_089DA558, Float);
-NEW14(0x08A3DB74u, func_08A3DB74, Word);
 NEW14(0x08A562F0u, func_08A562F0, Word);
-NEW14(0x08A60FB0u, func_08A60FB0, Word);
-NEW14(0x08AEEE50u, func_08AEEE50, Word);
 NEW14(0x08B319FCu, func_08B319FC, Word);
 NEW14(0x08C66D44u, func_08C66D44, Word);
-NEW14(0x0885BDA8u, func_0885BDA8, Word);
-NEW14(0x088EC13Cu, func_088EC13C, Word);
 NEW14(0x0897E8DCu, func_0897E8DC, Word);
 NEW14(0x08989824u, func_08989824, Word);
-NEW14(0x089C66F4u, func_089C66F4, Word);
