@@ -1,6 +1,6 @@
 # Direct calls: decompiled functions with real parameters
 
-Status: **approved by the user on 2026-12-25**, with a yes to both questions below. Stage 2 of
+Status: **approved by the user on 2026-12-25**, with a yes to questions 1 and 2 below. Stage 2 of
 [no emulation](2026-10-19-no-emulation-design.md), whose stages are approved; that spec asks for a plan of its own per stage.
 
 ## Intent and why
@@ -44,8 +44,11 @@ Task 1, measured on 2026-12-25:
   (4 %) fewer, 12,758 (20 %) go to an address that is not a literal at that place (macros, templates, tables), 657 to a library or a function that stays
   recompiled. The calls that pass more come from 1,996 callees; one of them, an empty check (`0x08A5BB7C`), is a third of them.
 - **Callers known.** 15,288 functions have a direct caller; 14,219 of those have their address stored nowhere (no data word, no `lui`/`addiu` pair),
-  so every caller is known. For 6,828 of them nobody reads `v0`, `v1` or `f0`, not even a function that returns it to callers nobody knows: question 1
+  so every caller is known. For 7,489 of them nobody reads `v0`, `v1` or `f0`, not even a function that returns it to callers nobody knows: question 1
   applies to these (`config/signatures.tsv`, #1624).
+
+- **Results that are none.** 3,483 functions with callers nobody knows are registered with a result that some path to their return never sets. A
+  compiled function that returns a value sets it on every path, so they return nothing; the gate still compares the register (question 3).
 
 ## Goals, non-goals, anti-goals
 
@@ -67,8 +70,10 @@ Task 1, measured on 2026-12-25:
 - **`config/signatures.tsv`**, written by `tools/signatures.py`: address, result (`void`, `u32`, `float`, pair), integer arguments, float arguments, and
   where each came from (asm, callers, by hand). Corrections by hand live in a second file with their reason, so that regenerating never loses them.
 - **`include/gt/functions.hpp`**, generated: one declaration per function, under its real name when `config/symbol_addrs.txt` has one.
-- **Definitions** use one macro, `GT_FUNCTION(address, result, name, parameters)`. In the game build it is a plain function. In the gate build the body gets an internal
-  name and the public name goes through `call_guest`, so nested cases, sabotage and `GT_DECOMP_ONLY` work as today.
+- **Definitions** use one macro, `GT_FUNCTION(address, name, result, parameters)`. The body gets an internal name; the public name is an inline function that
+  calls it directly, or through `call_guest` when the gate runs, so nested cases, sabotage and `GT_DECOMP_ONLY` work as today. **One build does both**
+  (found while writing task 3): the choice is a flag per function that `--decomp on` sets, one predictable branch per call. A mod that hooks a function
+  clears its flag, so the hook sees every call; with two builds the hooks of the game build would have missed the direct ones.
 - **From the original's side** (recompiled code, tables, threads) a small adapter reads the registers, calls the function and stores its result. The
   22 functions that stay recompiled keep working through it.
 - **Virtual calls** stay `call_virtual`: the target is an address read from guest memory. In the game build it looks the address up in a table of adapters.
@@ -93,12 +98,15 @@ Task 1, measured on 2026-12-25:
 - The adapter with two arguments swapped: the gate reports it in every function of the test group.
 - The direct-call counter taken out: the route comparison reports it.
 
-## Questions for the user (both answered yes on 2026-12-25)
+## Questions for the user (1 and 2 answered yes on 2026-12-25)
 
 1. **Registers nobody reads.** May the gate skip `v0`/`v1` for a function whose callers, all known, never read them? *Recommended: yes, only when every
-   caller is known: 6,828 functions (task 1). The rest keep being compared.*
+   caller is known: 7,489 functions (task 1). The rest keep being compared.*
 2. **When.** Start now, or after the structured rewrites are all on main? *Recommended: measure now (task 1), convert afterwards, so that each function
    changes once.*
+3. **Results that some path never sets** (open since 2026-12-25). May the gate also skip `v0` for the 3,483 functions of "Results that are none", whose
+   callers are not all known? *Recommended: yes. The register holds what was there by chance on that path, so no caller can use it. Until it is
+   answered these functions keep the old form.*
 
 ## Risks
 

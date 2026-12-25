@@ -15,7 +15,7 @@ source serves two builds: in the gate build a public name still goes through `ca
 ## Global constraints
 
 - One source for both builds; never two versions of a body.
-- The gate stops comparing `v0`/`v1` only for a function whose callers are all known and never read them (6,828 today), with that evidence in
+- The gate stops comparing `v0`/`v1` only for a function whose callers are all known and never read them (7,489 today), with that evidence in
   the table. Everything else keeps its comparison.
 - Conversion starts when the structured rewrites are on `main`, so that a function changes once.
 - Nothing from the game enters git: the table holds addresses and register counts, no instructions.
