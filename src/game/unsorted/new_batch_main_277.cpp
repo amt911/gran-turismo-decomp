@@ -708,59 +708,6 @@ u32 call_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
 // where, and case 5 writes the third output twice (amplitude, then its own value), as the table does. v0 keeps the
 // table entry address (+4*remainder) or 0 when the remainder is negative.
 
-// 0x08942548 (a0 = object, a1 = mode): objects a0 + k*0x268 carry a float at +8 that the function scales. Mode 0 walks
-// slots 0..2, mode 1 slots 3..5, any other mode slots 0..5 (the loop bound and the start index both come from the mode
-// switch). A slot whose float is exactly 0 is left alone; otherwise the float is put through the call pair
-// func_08946C58(object, 2*(i/3), 0.5 * float(object + 0x13D0 + 4*(i/3)) + float(object + 0x3A4 + 116*(i/3))) and
-// func_089467AC(slot + 0x22C, result) and the product with the slot's old float goes back to +8. Finally the byte at
-// +0x13E2 becomes 1 unless the floats at +0x4B0 and +0xBE8 are equal (0 then). v0 is whatever the last call returned on
-// the last body iteration, or i >> 31 when the last iteration skipped the body, or 1 on the not-equal end.
-void func_08942548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    Saved saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x30u);
-    u32 first = 0u;
-    u32 count = 3u;
-    if (mode != 0u) {
-        first = 3u;
-        count = 6u;
-        if (mode != 1u) first = 0u;
-    }
-    ctx.gpr[18] = object;
-    ctx.gpr[19] = count;
-    ctx.gpr[17] = first;
-    ctx.gpr[20] = first;
-    ctx.gpr[16] = object + first * 0x268u + 0x4A0u;
-    u32 result = 0x268u;
-    u32 index = first;
-    u32 slot = object + first * 0x268u + 0x4A0u;
-    while (index != count) {
-        const float stored = float_at(rt, slot + 8u);
-        result = static_cast<u32>(static_cast<s32>(index) >> 31);
-        if (stored != 0.0f) {
-            const s32 group = static_cast<s32>(index) / 3;
-            float argument = psp_mul(float_at(rt, object + 0x13D0u + static_cast<u32>(group) * 4u), 0.5f);
-            argument = argument + float_at(rt, object + 0x3A4u + static_cast<u32>(group) * 116u);
-            const GuestResult mixed = call_full(rt, ctx, 0x08946C58u, {object, static_cast<u32>(group) * 2u}, {argument});
-            const float before = float_at(rt, slot + 8u);  // read before the second call, as the original does
-            const GuestResult scaled = call_full(rt, ctx, 0x089467ACu, {slot + 0x22Cu}, {mixed.f0});
-            result = scaled.v0;
-            put_float(rt, slot + 8u, psp_mul(before, scaled.f0));
-        }
-        index += 1u;
-        slot += 0x268u;
-    }
-    const bool equal = float_at(rt, object + 0x4B0u) == float_at(rt, object + 0xBE8u);
-    rt.memory().store8(object + 0x13E2u, 0u);
-    if (equal) {
-        ctx.gpr[2] = result;
-    } else {
-        rt.memory().store8(object + 0x13E2u, 1u);
-        ctx.gpr[2] = 1u;
-    }
-}
-
 // 0x08965ED4 (a0 = object, a1 = selector): the nine-entry table at 0x08C8B5E0 writes three floats at +0xD4, +0xD8 and
 // +0xDC of the object (selector 3 uses the out-of-range default). Only one selector's path stores the fields in a
 // different order; the values are 45.0, 22.5, 0.5, 1.0, -45.0 and -22.5, and a selector of 9 or more takes the default
@@ -916,7 +863,6 @@ void func_0894419C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN196(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_196::name, gt::ReturnKind::kind)
-MAIN196(0x08942548u, func_08942548, Word);
 MAIN196(0x08965ED4u, func_08965ED4, Word);
 MAIN196(0x08B82420u, func_08B82420, Word);
 MAIN196(0x0894419Cu, func_0894419C, Word);

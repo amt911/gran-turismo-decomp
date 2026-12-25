@@ -180,6 +180,20 @@ void func_08B57968(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// Restarts the display list for the object a0 (or, when a0 is null, the one the graphics state keeps at +0x2D4) and
+// stores what 0x08C7AC40 answers at state+0x34.
+void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
+    u32 object = argument(ctx, 0);
+    const u32 state = 0x08D6CE00u;
+    GuestFrame frame(ctx, 0x10u);
+    if (object == 0u) object = word(rt, state + 0x2D4u);
+    give(ctx, state);
+    call(rt, ctx, 0x08C7AAD8u);
+    call(rt, ctx, 0x08C7AC48u, {0u});
+    const u32 list_id = call(rt, ctx, 0x08C7AC40u, {word(rt, object + 8u), 0u, word(rt, state + 0x30u), 0u});
+    put(rt, state + 0x34u, list_id);
+}
+
 // Looks up the slot of value a1 in the table a0; unless it is 0xFF, prepares that record and returns its word at
 // table + slot * 16 + 8. Returns 0 for slot 0xFF.
 void func_08B5A270(Runtime &rt, AllegrexContext &ctx) {
@@ -192,6 +206,16 @@ void func_08B5A270(Runtime &rt, AllegrexContext &ctx) {
         result = word(rt, table + slot * 16u + 8u);
     }
     give(ctx, result);
+}
+
+// Shuts down the graphics library (state block 0x08D6CE00) and clears the byte at 0x08D6E0F0.
+void func_08B5A4FC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 state = 0x08D6CE00u;
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08C7AA38u, {state});
+    call(rt, ctx, 0x08C7AC28u, {word(rt, state + 0x30u)});
+    call(rt, ctx, 0x08B84B5Cu, {word(rt, state + 0x24u), 0u, 0u});
+    put8(rt, 0x08D6E0F0u, 0u);
 }
 
 // Draws with the current colour between the 2D points a0 and a1 (two floats each, z = 0): two vertices below the pointer
@@ -231,5 +255,7 @@ GT_DECOMP(0x08B556C0u, gt::game::st_08B5293C::func_08B556C0, gt::ReturnKind::Wor
 GT_DECOMP(0x08B56790u, gt::game::st_08B5293C::func_08B56790, gt::ReturnKind::Word);
 GT_DECOMP(0x08B56EC0u, gt::game::st_08B5293C::func_08B56EC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B57968u, gt::game::st_08B5293C::func_08B57968, gt::ReturnKind::Word);
+GT_DECOMP(0x08B58E84u, gt::game::st_08B5293C::func_08B58E84, gt::ReturnKind::Word);
 GT_DECOMP(0x08B5A270u, gt::game::st_08B5293C::func_08B5A270, gt::ReturnKind::Word);
+GT_DECOMP(0x08B5A4FCu, gt::game::st_08B5293C::func_08B5A4FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B5A878u, gt::game::st_08B5293C::func_08B5A878, gt::ReturnKind::Word);

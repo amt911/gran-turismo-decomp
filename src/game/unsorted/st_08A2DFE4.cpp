@@ -18,6 +18,12 @@ static void assign_and_destroy_797(Runtime &rt, AllegrexContext &ctx, u32 destin
 
 } // namespace
 
+// Passes the object held at 0x08CF6648 to 0x08B094AC.
+void func_08A2DFE4(Runtime &rt, AllegrexContext &ctx) {
+    give(ctx, 0x08CF0000u);
+    tail_call(ctx, 0x08B094ACu, {word(rt, 0x08CF6648u)});
+}
+
 // Passes the object held at 0x08CF6648 to 0x08B09A10.
 void func_08A2E008(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -94,6 +100,7 @@ void func_08A32454(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A2DFE4
 } // namespace gt::game
 
+GT_DECOMP(0x08A2DFE4u, gt::game::st_08A2DFE4::func_08A2DFE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E008u, gt::game::st_08A2DFE4::func_08A2E008, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E014u, gt::game::st_08A2DFE4::func_08A2E014, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E020u, gt::game::st_08A2DFE4::func_08A2E020, gt::ReturnKind::Word);

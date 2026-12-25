@@ -134,6 +134,25 @@ void func_08B241E8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
+// (self, amount): locks self+0x1C, calls 0x08B24A60(self, amount) when amount is non-zero, unlocks, computes
+// remaining = word(self+0x18) - word(self+0xC) and tail-calls 0x08B28C74(self+0x70) when remaining is non-zero.
+void func_08B246F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 amount = argument(ctx, 1);
+    const u32 lock = self + 0x1Cu;
+    u32 remaining;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, guest::heap_lock, {lock});
+        if (amount != 0u) call(rt, ctx, 0x08B24A60u, {self, amount});
+        const u32 total = word(rt, self + 0x18u);
+        const u32 used = word(rt, self + 0xCu);
+        call(rt, ctx, guest::heap_unlock, {lock});
+        remaining = total - used;
+    }
+    if (remaining != 0u) tail_call(ctx, 0x08B28C74u, {self + 0x70u});
+}
+
 } // namespace st_08B21B10
 } // namespace gt::game
 
@@ -145,3 +164,4 @@ GT_DECOMP(0x08B2246Cu, gt::game::st_08B21B10::func_08B2246C, gt::ReturnKind::Wor
 GT_DECOMP(0x08B224BCu, gt::game::st_08B21B10::func_08B224BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B23E50u, gt::game::st_08B21B10::func_08B23E50, gt::ReturnKind::Word);
 GT_DECOMP(0x08B241E8u, gt::game::st_08B21B10::func_08B241E8, gt::ReturnKind::Word);
+GT_DECOMP(0x08B246F4u, gt::game::st_08B21B10::func_08B246F4, gt::ReturnKind::Word);

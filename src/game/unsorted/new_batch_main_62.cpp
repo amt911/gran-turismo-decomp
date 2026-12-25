@@ -345,67 +345,6 @@ void func_08A30F24(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08BFA3E0 (frame 0x40): a merge step over 8-byte elements (first a0, middle a1, last a2, lengths a3 / t0, scratch buffer t1 with room for t2 elements, t3 a pass-through).
 
 // --- 0x08B931BC (frame 0x50): a vector of 8-byte elements (start +0, finish +4, end of storage +8) fill-insert: a0 = the vector, a1 = the position,
-// When one half fits the buffer it is copied there and the forward / backward merge (0x08BF9DBC / 0x08BF9C34) takes over as a tail call; otherwise the
-// ranges are cut around their midpoints, the middle part rotated (0x08BFA134) and both sides merged by this function again (once as a call, once as a tail call).
-void func_08BFA3E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 middle = ctx.gpr[5];
-    const u32 last = ctx.gpr[6];
-    const u32 len1 = ctx.gpr[7];
-    const u32 len2 = ctx.gpr[8];
-    const u32 buffer = ctx.gpr[9];
-    const u32 buffer_size = ctx.gpr[10];
-    const u32 tag = ctx.gpr[11];
-    const bool len2_less = static_cast<s32>(len2) < static_cast<s32>(len1);
-    const bool buffer_below_len2 = static_cast<s32>(buffer_size) < static_cast<s32>(len2);
-    auto copy_elements = [&](u32 to, u32 from, s32 count) {
-        for (s32 i = 0; i < count; ++i) {
-            put(rt, to + 8u * static_cast<u32>(i), word(rt, from + 8u * static_cast<u32>(i)));
-            put(rt, to + 8u * static_cast<u32>(i) + 4u, word(rt, from + 8u * static_cast<u32>(i) + 4u));
-        }
-    };
-    if (!len2_less && !(static_cast<s32>(buffer_size) < static_cast<s32>(len1))) {
-        const s32 count = static_cast<s32>(middle - first) >> 3;
-        copy_elements(buffer, first, count);
-        tail_call(ctx, 0x08BF9DBCu, {buffer, buffer + 8u * static_cast<u32>(count > 0 ? count : 0), middle, last, first, buffer, buffer_size, tag});
-        return;
-    }
-    if (!buffer_below_len2) {
-        const s32 count = static_cast<s32>(last - middle) >> 3;
-        copy_elements(buffer, middle, count);
-        tail_call(ctx, 0x08BF9C34u, {first, middle, buffer, buffer + 8u * static_cast<u32>(count > 0 ? count : 0), last, buffer, buffer_size, tag});
-        return;
-    }
-    u32 new_middle;
-    u32 first_cut;
-    u32 second_cut;
-    u32 rest1;
-    u32 rest2;
-    {
-        GuestFrame frame(ctx, 0x40u);
-        put(rt, frame.at(4), last);
-        u32 len11;
-        u32 len22;
-        if (len2_less) {
-            len11 = static_cast<u32>(static_cast<s32>((len1 >> 31) + len1) >> 1);
-            first_cut = first + (len11 << 3);
-            second_cut = call(rt, ctx, 0x08BFA370u, {middle, last, first_cut});
-            len22 = static_cast<u32>(static_cast<s32>(second_cut - middle) >> 3);
-        } else {
-            len22 = static_cast<u32>(static_cast<s32>((len2 >> 31) + len2) >> 1);
-            second_cut = middle + (len22 << 3);
-            first_cut = call(rt, ctx, 0x08BFA300u, {first, middle, second_cut});
-            len11 = static_cast<u32>(static_cast<s32>(first_cut - first) >> 3);
-        }
-        put(rt, frame.at(0), second_cut);
-        rest1 = len1 - len11;
-        new_middle = call(rt, ctx, 0x08BFA134u, {first_cut, middle, second_cut, rest1, len22, buffer, buffer_size});
-        call(rt, ctx, 0x08BFA3E0u, {first, first_cut, new_middle, len11, len22, buffer, buffer_size, new_middle});
-        rest2 = len2 - len22;
-    }
-    tail_call(ctx, 0x08BFA3E0u, {new_middle, second_cut, last, rest1, rest2, buffer, buffer_size, new_middle});
-}
-
 // a2 = how many, a3 = pointer to the value. In place when the spare room is enough (shifting the tail up, or filling past the old end), else a new
 // block is allocated (0x08B35DA0), the parts copied across and the old block freed. v0 = the new end of storage after a reallocation, the last fill
 // call's v0 in place, untouched for a zero count.
@@ -494,6 +433,5 @@ NEW62(0x088D4988u, func_088D4988, Word);
 NEW62(0x08A6FDF0u, func_08A6FDF0, Word);
 NEW62(0x08A3449Cu, func_08A3449C, Word);
 NEW62(0x08A30F24u, func_08A30F24, Word);
-NEW62(0x08BFA3E0u, func_08BFA3E0, Word);
 NEW62(0x08B931BCu, func_08B931BC, Word);
 // REGS-END

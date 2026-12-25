@@ -101,12 +101,6 @@ void func_0885E83C(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08ABFE64: a1 = a0, a0 = *(a0 + 0xC); j 0x08ABFDD0.
 
-// 0x08892468: a0 = *a0, t2 = 1; j 0x088921E0 — a0-a3 and t0-t1 pass through, t2 is the only other change.
-void func_08892468(Runtime &rt, AllegrexContext &ctx) {
-    tail_call(ctx, 0x088921E0u,
-              {word(rt, ctx.gpr[4]), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], 1u});
-}
-
 // 0x08AC0B5C: lui a0, 0x2; j 0x08B0E234; addiu a0, a0, 0x3680 -> a0 = 0x08CFFB80 (the relocated global), nothing
 // else changes.
 void func_08AC0B5C(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B0E234u, {0x08CFFB80u}); }
@@ -139,7 +133,6 @@ NEW_MAIN169(0x08ACC0ECu, func_08ACC0EC, Word);
 NEW_MAIN169(0x08B19FECu, func_08B19FEC, Word);
 NEW_MAIN169(0x08BBFF7Cu, func_08BBFF7C, Word);
 NEW_MAIN169(0x0885E83Cu, func_0885E83C, Word);
-NEW_MAIN169(0x08892468u, func_08892468, Word);
 NEW_MAIN169(0x08AC0B5Cu, func_08AC0B5C, Word);
 NEW_MAIN169(0x08AD0830u, func_08AD0830, Word);
 NEW_MAIN169(0x08C75504u, func_08C75504, Word);

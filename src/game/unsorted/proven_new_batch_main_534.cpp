@@ -165,26 +165,6 @@ void func_088345D4(Runtime &rt, AllegrexContext &ctx) {
 // 0x088578B0(target): the same start; func_088A6608's word, then func_08932598 of it, gives the value object at
 // frame +0 through func_08A97A6C.
 
-// 0x08841BD4(target): the temporary at frame +4 (message 0x08C9C584) built and unwrapped with func_088418B4 /
-// func_0884177C, destroyed, then func_0888EB9C of it and func_0888FC14 of that give the value object at frame +0
-// that the target receives.
-void func_08841BD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x088418B4u, {temporary, a1});
-    u32 value = word(rt, temporary);
-    ctx.gpr[4] = 0x08C9C584u;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08C9C584u});
-    value = call(rt, ctx, 0x0884177Cu, {value});
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 object = call(rt, ctx, 0x0888EB9Cu, {value});
-    const u32 made = call(rt, ctx, 0x0888FC14u, {object});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), made});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
 // 0x088A5DB8(holder, argument): when func_088A579C(word(holder)) answers 0 the object is created (flag kept) and
 // func_088A5D50 runs; then func_0892F95C(word(holder)->+0x4C0, 0x1A, argument) runs, the creation path releases with
 // func_088A5748, and v0 is 1 unless both answer words are -1 (v1 stays -1, as the listing leaves it).
@@ -358,7 +338,6 @@ NEW534(0x0882897Cu, func_0882897C, Word);
 NEW534(0x088334D8u, func_088334D8, Word);
 NEW534(0x08833E1Cu, func_08833E1C, Word);
 NEW534(0x088345D4u, func_088345D4, Word);
-NEW534(0x08841BD4u, func_08841BD4, Word);
 NEW534(0x088A5DB8u, func_088A5DB8, Word);
 NEW534(0x0885EA5Cu, func_0885EA5C, Word);
 NEW534(0x08895BFCu, func_08895BFC, Word);

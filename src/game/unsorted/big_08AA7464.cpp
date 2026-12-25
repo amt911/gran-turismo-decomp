@@ -328,6 +328,7 @@ void func_08AA7464(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[30] = word(rt, frame.at(0x60u));
     for (u32 reg = 0; reg < 8u; ++reg) ctx.gpr[16 + reg] = word(rt, frame.at(0x40u + 4u * reg));
 }
+
 } // namespace
 } // namespace big_08AA7464
 } // namespace gt::game

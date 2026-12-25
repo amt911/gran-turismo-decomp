@@ -179,8 +179,18 @@ void func_08909928(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AF12A4u, {last, value});
 }
 
+// answer = 0x08AF26F0(source[0], source); tail call 0x08909AF0(self, answer).
+void func_08909B30(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 answer = call(rt, ctx, 0x08AF26F0u, {word(rt, source), source});
+    tail_call(ctx, 0x08909AF0u, {self, answer});
+}
+
 } // namespace st_0890835C
 } // namespace gt::game
 
 GT_DECOMP(0x0890835Cu, gt::game::st_0890835C::func_0890835C, gt::ReturnKind::Word);
 GT_DECOMP(0x08909928u, gt::game::st_0890835C::func_08909928, gt::ReturnKind::Word);
+GT_DECOMP(0x08909B30u, gt::game::st_0890835C::func_08909B30, gt::ReturnKind::Word);

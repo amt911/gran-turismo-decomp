@@ -122,6 +122,18 @@ void func_08B17178(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B17FD8u, {self});
 }
 
+// Locks 0x08D61100, stores 0x08D51100 at object + 0x10 and calls 0x08B181E0(object), then tail-calls the unlock 0x08B34B24.
+void func_08B17240(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x08B34888u, {0x08D61100u});
+        put(rt, self + 0x10u, 0x08D51100u);
+        call(rt, ctx, 0x08B181E0u, {self});
+    }
+    tail_call(ctx, 0x08B34B24u, {0x08D61100u});
+}
+
 // Installs the vtables 0x08CD91C8 at +0 and 0x08CD7C98 at +0xA0, calls 0x08B1FD74(self + 0xA0), then tail-calls 0x08B11918(self).
 void func_08B17CBC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -132,6 +144,20 @@ void func_08B17CBC(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08B1FD74u, {self + 0xA0u});
     }
     tail_call(ctx, 0x08B11918u, {self});
+}
+
+// Calls the virtual at vtable +0x1C (this, 0), hands the pair at this + 0x1860 + index * 8 (index at +0x1874) to 0x08B24D84(this, low, high),
+// flips the index between 0 and 1, and tail-calls the virtual at vtable +0x18 (this).
+void func_08B180F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 vtable = word(rt, self);
+    call_pointer(rt, ctx, word(rt, vtable + 0x1Cu), {self, 0u});
+    const u32 record = self + word(rt, self + 0x1874u) * 8u + 0x1860u;
+    call(rt, ctx, 0x08B24D84u, {self, word(rt, record + 4u), word(rt, record + 8u)});
+    put(rt, self + 0x1874u, word(rt, self + 0x1874u) ^ 1u);
+    const u32 vtable_after = word(rt, self);
+    tail_call(ctx, word(rt, vtable_after + 0x18u), {self});
 }
 
 // Copies the pair source[0], source[4] and the byte source[8] to out; when the byte is set, tail-calls the virtual +0x18 of the
@@ -177,7 +203,9 @@ GT_DECOMP(0x08B15CB8u, gt::game::st_08B14E34::func_08B15CB8, gt::ReturnKind::Wor
 GT_DECOMP(0x08B16ECCu, gt::game::st_08B14E34::func_08B16ECC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B17118u, gt::game::st_08B14E34::func_08B17118, gt::ReturnKind::Word);
 GT_DECOMP(0x08B17178u, gt::game::st_08B14E34::func_08B17178, gt::ReturnKind::Word);
+GT_DECOMP(0x08B17240u, gt::game::st_08B14E34::func_08B17240, gt::ReturnKind::Word);
 GT_DECOMP(0x08B17CBCu, gt::game::st_08B14E34::func_08B17CBC, gt::ReturnKind::Word);
+GT_DECOMP(0x08B180F4u, gt::game::st_08B14E34::func_08B180F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B18A58u, gt::game::st_08B14E34::func_08B18A58, gt::ReturnKind::Word);
 GT_DECOMP(0x08B18AE4u, gt::game::st_08B14E34::func_08B18AE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B18BCCu, gt::game::st_08B14E34::func_08B18BCC, gt::ReturnKind::Word);

@@ -87,6 +87,16 @@ void func_08B34190(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B34158u, {1u, 0xFFFFu});
 }
 
+// Returns the 64-bit product of three words of the record filled by 0x08B3433C, or -1 when it fails.
+void func_08B343D0(Runtime &rt, AllegrexContext &ctx) {
+    give_record_product_860(rt, ctx);
+}
+
+// Returns the 64-bit product of three words of the record filled by 0x08B3433C, or -1 when it fails.
+void func_08B34430(Runtime &rt, AllegrexContext &ctx) {
+    give_record_product_860(rt, ctx);
+}
+
 // Counts uses of `object` under the key 0x08B2E6DC gives (key +0x18, count +0x20); returns 1 if the key was new or the same.
 // With the flag (a1 byte) it gets a value from 0x08B2E0B0, kept at +0x1C while +0x24 < 0, or passed to 0x08B2E0A4 on a mismatch.
 void func_08B34890(Runtime &rt, AllegrexContext &ctx) {
@@ -203,6 +213,8 @@ void func_08B388C8(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08B3393Cu, gt::game::st_08B3393C::func_08B3393C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B33E50u, gt::game::st_08B3393C::func_08B33E50, gt::ReturnKind::Word);
 GT_DECOMP(0x08B34190u, gt::game::st_08B3393C::func_08B34190, gt::ReturnKind::Word);
+GT_DECOMP(0x08B343D0u, gt::game::st_08B3393C::func_08B343D0, gt::ReturnKind::DoubleWord);
+GT_DECOMP(0x08B34430u, gt::game::st_08B3393C::func_08B34430, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08B34890u, gt::game::st_08B3393C::func_08B34890, gt::ReturnKind::Word);
 GT_DECOMP(0x08B349A8u, gt::game::st_08B3393C::func_08B349A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B35580u, gt::game::st_08B3393C::func_08B35580, gt::ReturnKind::Word);

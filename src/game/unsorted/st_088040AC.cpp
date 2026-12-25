@@ -21,6 +21,41 @@ void func_088040AC(Runtime &rt, AllegrexContext &ctx) {
     // else: the target is 0 (lui 0x0), so no call is made.
 }
 
+// Teardown chain: runs the cleanup functions in order with the object and the extra argument, then tail-calls 0x08AC4398.
+void func_088056F8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 value = argument(ctx, 1);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x088057CCu, {self, value});
+        call(rt, ctx, 0x08805B1Cu, {self, value});
+        call(rt, ctx, 0x08805774u, {});
+        call(rt, ctx, 0x08805B88u, {});
+        call(rt, ctx, 0x08805B90u, {});
+        call(rt, ctx, 0x08AC2BD8u, {});
+        call(rt, ctx, 0x088057A8u, {});
+        call(rt, ctx, 0x08805578u, {});
+        call(rt, ctx, 0x088057F8u, {});
+        call(rt, ctx, 0x08ABCE2Cu, {});
+    }
+    tail_call(ctx, 0x08AC4398u, {self, value});
+}
+
+// Sends the object and an argument to 0x08B2E434 and the object's word to 0x08B36264, then runs 0x08805C70 and passes a
+// state with two cleared words to 0x08B19F10. Returns that last call's result.
+void func_08805B1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 value = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, 0x08B2E434u, {self, value});
+    call(rt, ctx, 0x08B36264u, {word(rt, self), value});
+    call(rt, ctx, 0x08805C70u, {});
+    const u32 state = call(rt, ctx, 0x08B19FA4u, {});
+    put(rt, frame.at(0u), 0u);
+    put(rt, frame.at(4u), 0u);
+    call(rt, ctx, 0x08B19F10u, {state, frame.at(0u), 0u});
+}
+
 // One-time setup of the entry at 0x08CE28D8 gated by the byte at 0x08CE28D0: while the byte is 0, 0x08B6441C(flag)
 // decides and, when it answers nonzero, 0x08AA3034(entry), 0x08B64494(flag) and 0x08B77B1C(0x08805CEC) run. Returns entry.
 void func_08805CF4(Runtime &rt, AllegrexContext &ctx) {
@@ -155,6 +190,8 @@ void func_088089D4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088040ACu, gt::game::st_088040AC::func_088040AC, gt::ReturnKind::Word);
+GT_DECOMP(0x088056F8u, gt::game::st_088040AC::func_088056F8, gt::ReturnKind::Word);
+GT_DECOMP(0x08805B1Cu, gt::game::st_088040AC::func_08805B1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08805CF4u, gt::game::st_088040AC::func_08805CF4, gt::ReturnKind::Word);
 GT_DECOMP(0x08805D9Cu, gt::game::st_088040AC::func_08805D9C, gt::ReturnKind::Word);
 GT_DECOMP(0x088061D8u, gt::game::st_088040AC::func_088061D8, gt::ReturnKind::Word);

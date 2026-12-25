@@ -146,54 +146,6 @@ enum class Reported { Word, Float };
 // +0x19C of its own vtable, the next one at its +0x54), then asks the object's virtual at +0x1A4 and stores the word at
 // +0x10 of the object's +0x78 area when it answered non-zero, the word at (+0x78)+0xC otherwise, into +0x9C.
 
-// 0x08805C70: the start-up sequence 0x08B2DBF0(0x14D), FPU control 31 cleared, then 0x08AD0974, 0x08AD0900,
-// 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0 and 0x08AB9B04;
-// 0x08B1F178 finishes (a tail call). The calls after the first do not set a0, so they keep the value 0x14D the caller
-// put there.
-void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08B2DBF0u, {0x14Du});
-    ctx.fcr31 = 0u;  // ctc1 $v1, $31 with $v1 = 0
-    call_set(rt, ctx, 0x08AD0974u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD0900u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B33218u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD08A4u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD0820u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B2DD2Cu, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B33688u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B34060u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AD083Cu, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08B0EBF0u, {ctx.gpr[4]});
-    call_set(rt, ctx, 0x08AB9B04u, {ctx.gpr[4]});
-    tail_call(ctx, 0x08B1F178u, {ctx.gpr[4]});
-}
-
-// 0x08918068 (a0 = array of 4-byte entries, a1 = index): the entry at a0 + a1 * 4 + 8 is looked up twice through
-// 0x089277BC (a1 = the entry's address the first time, 0 after). When the first lookup answers 0 and the object
-// 0x08918040(array, 0) returns has a null word at +0x9C the answer is 1; otherwise the answer is 1 only when the second
-// lookup answers 0 and 0x0891FF94(entry) answers non-zero.
-void func_08918068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 array = ctx.gpr[4];
-    const u32 address = array + (ctx.gpr[5] << 2u);
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = array;
-    const u32 entry = word(rt, address + 8u);
-    ctx.gpr[17] = entry;
-    u32 result = 0u;
-    if (call_set(rt, ctx, 0x089277BCu, {entry, address}) == 0u) {
-        const u32 found = call_set(rt, ctx, 0x08918040u, {array, 0u});
-        if (word(rt, found + 0x9Cu) == 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (call_set(rt, ctx, 0x089277BCu, {entry, 0u}) == 0u) {
-        if (call_set(rt, ctx, 0x0891FF94u, {entry, 0u}) != 0u) result = 1u;
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x089B22A4 (a0 = object, a1 = value): 0x089AB800 on the object, then three calls on the pair (+0x30, +0x18) — the
 // value goes into the second one as a3 with a2 = 0 — then 0x089AB8A8 on the object (a tail call).
 void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
@@ -227,6 +179,4 @@ void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08805C70u, func_08805C70, Word);
-NEWMAIN177(0x08918068u, func_08918068, Word);
 NEWMAIN177(0x089B22A4u, func_089B22A4, Word);

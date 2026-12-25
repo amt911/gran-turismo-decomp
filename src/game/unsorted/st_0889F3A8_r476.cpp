@@ -26,6 +26,28 @@ struct HeldRegisters_r476 {
 
 } // namespace
 
+// Tells the object 0x088A2364 of `first` and `second`, then, for each that is not -1, stores the other's low byte in the
+// byte table at *(this + 0xC).
+void func_088A24D0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 first = argument(ctx, 1);
+    const u32 second = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x088A2364u, {self, first});
+    call(rt, ctx, 0x088A2364u, {self, second});
+    // v0 is the second call's result unless a store below leaves its address there.
+    if (first != 0xFFFFFFFFu) {
+        const u32 address = word(rt, self + 0xCu) + first;
+        give(ctx, address);
+        put8(rt, address, second);
+    }
+    if (second != 0xFFFFFFFFu) {
+        const u32 address = word(rt, self + 0xCu) + second;
+        give(ctx, address);
+        put8(rt, address, first);
+    }
+}
+
 // Initializes the object at a0 for a1 items: vtable 0x08CC27E8, a block holding the count at +0 and a1 0x7C-byte items
 // each set up by 0x088A0F44 (stored at +4), a 0x40-byte table from 0x08B62344 filled by 0x088A10B4 (stored at +8), and
 // an a1-byte array at +0xC set to 0xFF. v0 ends as the address of the last filled byte.
@@ -60,4 +82,5 @@ void func_088A2B1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0889F3A8_r476
 } // namespace gt::game
 
+GT_DECOMP(0x088A24D0u, gt::game::st_0889F3A8_r476::func_088A24D0, gt::ReturnKind::Word);
 GT_DECOMP(0x088A2B1Cu, gt::game::st_0889F3A8_r476::func_088A2B1C, gt::ReturnKind::Word);

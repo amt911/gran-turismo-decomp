@@ -104,25 +104,6 @@ void keep_temporary(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary
 // 0x0883916C(target): the value object at frame +4 (message 0x08C9BBF8) unwrapped, destroyed, and func_08931970's
 // 64-bit answer goes into func_08A5DEE8 at frame +0.
 
-// 0x08833CAC(target): the same start, then func_0885EDF8 -> func_088DE9CC whose answer func_08A97A6C turns into the
-// value object at frame +4 that the target receives (the first temporary is destroyed last).
-void func_08833CAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(4u);
-    call(rt, ctx, 0x088297A8u, {first});
-    u32 value = word(rt, first);
-    ctx.gpr[4] = 0x08C9A2F8u;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08C9A2F8u});
-    value = call(rt, ctx, 0x088294D0u, {value});
-    const u32 text = call(rt, ctx, 0x0885EDF8u, {value});
-    const u32 made = call(rt, ctx, 0x088DE9CCu, {text});
-    call(rt, ctx, 0x08A97A6Cu, {second, made});
-    keep_temporary(rt, ctx, target, second);
-    call(rt, ctx, kDestroy, {first});
-}
-
 // 0x08841D04, 0x08841D9C, 0x08841E34, 0x08841F80, 0x088420B0, 0x08842908 (target): one shape — the value object at
 // frame +4 (message 0x08C9C584) unwrapped and destroyed, func_0888EB9C's member at `offset` byte-reversed (wsbw), which
 // func_08A85B1C turns into the value object at frame +0 that the target receives.
@@ -296,6 +277,5 @@ void func_088420B0(Runtime &rt, AllegrexContext &ctx) { value_from_swapped_membe
 } // namespace gt::game
 
 #define MAIN11(address, name) GT_DECOMP(address, gt::game::new_batch_main_11_p11::name, gt::ReturnKind::Word)
-MAIN11(0x08833CACu, func_08833CAC);
 MAIN11(0x08841E34u, func_08841E34);
 MAIN11(0x088420B0u, func_088420B0);

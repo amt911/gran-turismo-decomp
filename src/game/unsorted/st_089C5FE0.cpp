@@ -8,6 +8,22 @@ namespace st_089C5FE0 {
 
 using namespace gt::game::structured;
 
+// Calls 0x089C6610(first, second, &out, &out + 4); on a zero answer reports the error 0x08CF6ED8 through 0x08A44960(this, ...),
+// otherwise hands the answer and the two output words to 0x08A44D9C(this, answer, word, byte). Returns `this`.
+void func_089C66F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 first = argument(ctx, 1);
+    const u32 second = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 answer = call(rt, ctx, 0x089C6610u, {first, second, frame.at(0u), frame.at(4u)});
+    if (answer == 0u) {
+        call(rt, ctx, 0x08A44960u, {self, 0x08CF6ED8u});
+    } else {
+        call(rt, ctx, 0x08A44D9Cu, {self, answer, word(rt, frame.at(4u)), u8_at(rt, frame.at(0u))});
+    }
+    give(ctx, self);
+}
+
 // Serializes the object word at *argument into a string, feeds it to the formatter at object+0x40 and to the virtual +0x108
 // of the slot sp+0x10, then reports through 0x089C79F0(object, 0x21, word, tail) and frees the temporary strings.
 void func_089C7CD4(Runtime &rt, AllegrexContext &ctx) {
@@ -185,6 +201,7 @@ void func_089CD6AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089C5FE0
 } // namespace gt::game
 
+GT_DECOMP(0x089C66F4u, gt::game::st_089C5FE0::func_089C66F4, gt::ReturnKind::Word);
 GT_DECOMP(0x089C7CD4u, gt::game::st_089C5FE0::func_089C7CD4, gt::ReturnKind::Word);
 GT_DECOMP(0x089C970Cu, gt::game::st_089C5FE0::func_089C970C, gt::ReturnKind::Word);
 GT_DECOMP(0x089CBA20u, gt::game::st_089C5FE0::func_089CBA20, gt::ReturnKind::Word);

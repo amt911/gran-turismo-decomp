@@ -32,6 +32,64 @@ void func_08B46A3C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {object});
 }
 
+// Receives a message on the socket of a1 and offers it to the handler of the object a0; unless the handler takes it, queues it
+// and matches the sender against the eight names at +0x489C.
+void func_08B46AA0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x80u);
+    const u32 port = frame.at(0u);
+    const u32 address = frame.at(2u);
+    call(rt, ctx, 0x08B3FA98u, {address, source});
+    const u32 socket = word(rt, source);
+    const u32 raw = call(rt, ctx, 0x08B3F8A0u, {address});
+    const u32 received = call(rt, ctx, 0x08C7AE38u, {socket, raw, port, 0u, 1u});
+    if (signed_of(received) < 0) return;
+
+    if (word(rt, self + 0x18u) != 0u) {
+        const u32 packet = frame.at(0x18u);
+        const u32 packet_name = frame.at(0x1Cu);
+        const u32 name = frame.at(0x32u);
+        call(rt, ctx, 0x08B3FA98u, {packet_name});
+        call(rt, ctx, 0x08B3FA98u, {name});
+        put(rt, packet, 0u);
+        call(rt, ctx, 0x08B3F838u, {packet_name});
+        call(rt, ctx, 0x08B3F838u, {name});
+        put8(rt, frame.at(0x48u), 0u);
+        put8(rt, frame.at(0x49u), 0u);
+        put8(rt, frame.at(0x4Au), 0u);
+        put(rt, frame.at(0x4Cu), 0u);
+        put(rt, frame.at(0x50u), 0u);
+        put(rt, frame.at(0x54u), 0u);
+        put(rt, frame.at(0x58u), 0u);
+        put(rt, packet, received);
+        call(rt, ctx, 0x08B3F8C0u, {packet_name, self + 0x70u});
+        call(rt, ctx, 0x08B3F7CCu, {name, address});
+        call(rt, ctx, 0x08B3FA3Cu, {name, u16_at(rt, port)});
+        const u32 handler = word(rt, self + 0x18u);
+        const u32 cookie = word(rt, self + 0x1Cu);
+        put8(rt, frame.at(0x4Au), 0u);
+        if (call_pointer(rt, ctx, handler, {packet, cookie}) == 0u) {
+            call_virtual(rt, ctx, self, 0xACu, {self, packet});
+            return;
+        }
+    }
+
+    const u32 entry = call_virtual(rt, ctx, self, 0xA0u, {self, 0x2400u});
+    put(rt, entry, received);
+    const u32 entry_name = entry + 0x1Au;
+    call(rt, ctx, 0x08B3F8C0u, {entry + 4u, self + 0x70u});
+    call(rt, ctx, 0x08B3F7CCu, {entry_name, address});
+    call(rt, ctx, 0x08B3FA3Cu, {entry_name, u16_at(rt, port)});
+    put8(rt, entry + 0x30u, 1u);
+    put8(rt, entry + 0x32u, 0u);
+    call(rt, ctx, 0x08B46904u, {self, entry});
+    for (u32 index = 0u; index != 8u; ++index) {
+        const u32 slot = self + 0x489Cu + index * 0x16u;
+        if (call(rt, ctx, 0x08B3F964u, {slot, entry_name}) != 0u) call(rt, ctx, 0x08B3F838u, {slot});
+    }
+}
+
 // If the object a0 is open (byte +0x8C), sends to id a1 from its socket and queues a record for it, copying the block into a2.
 // Returns 1 on success, 0 otherwise.
 void func_08B46C78(Runtime &rt, AllegrexContext &ctx) {
@@ -208,6 +266,7 @@ void func_08B5236C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B46A3Cu, gt::game::st_08B46A3C::func_08B46A3C, gt::ReturnKind::Word);
+GT_DECOMP(0x08B46AA0u, gt::game::st_08B46A3C::func_08B46AA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B46C78u, gt::game::st_08B46A3C::func_08B46C78, gt::ReturnKind::Word);
 GT_DECOMP(0x08B46ED8u, gt::game::st_08B46A3C::func_08B46ED8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B47D10u, gt::game::st_08B46A3C::func_08B47D10, gt::ReturnKind::Word);

@@ -66,6 +66,45 @@ void func_08BA51C0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, begin);
 }
 
+// a0 = object, a1 = out (three floats). Builds a position (x, y, z, 1) from the member at +8 (through 0x088854DC) or from the
+// block of the member at +0x10, runs 0x08B4A774 on it and copies x, y, z to a1.
+void func_08BA61DC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 out = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 one = bits_of(1.0f);
+    const u32 object = word(rt, self + 8u);
+    const s32 count = s16_at(rt, object + 0x7Au);
+    if (count > 0) {
+        put(rt, frame.at(0xCu), one);
+        put(rt, frame.at(0u), 0u);
+        put(rt, frame.at(4u), 0u);
+        put(rt, frame.at(8u), 0u);
+        give(ctx, static_cast<u32>(count));
+        call(rt, ctx, 0x088854DCu, {object, frame.at(0u), 0u});
+        call(rt, ctx, 0x08B4A774u, {frame.at(0u), word(rt, self + 8u), frame.at(0u)});
+    } else {
+        const u32 source = word(rt, self + 0x10u);
+        const u32 transform = word(rt, self + 0xCu);
+        const u32 block = word(rt, source + 0x30u);
+        const u32 z = word(rt, block + 0xCu);
+        const u32 x = word(rt, block + 4u);
+        const u32 y = word(rt, block + 8u);
+        put(rt, frame.at(8u), z);
+        put(rt, frame.at(0u), x);
+        put(rt, frame.at(4u), y);
+        put(rt, frame.at(0xCu), one);
+        give(ctx, block);
+        call(rt, ctx, 0x08B4A774u, {frame.at(0u), transform, frame.at(0u), source});
+    }
+    const u32 y = word(rt, frame.at(4u));
+    const u32 z = word(rt, frame.at(8u));
+    const u32 x = word(rt, frame.at(0u));
+    put(rt, out + 4u, y);
+    put(rt, out, x);
+    put(rt, out + 8u, z);
+}
+
 // a0 = object, a1 = argument for 0x08884B1C. When the member at +8 answers 0x08884D6C, rebuilds the members and registers
 // them again (unless 0x08B543B4 refuses the entries at +8's +0x9C), then ends in 0x08B56940.
 void func_08BA6544(Runtime &rt, AllegrexContext &ctx) {
@@ -138,6 +177,7 @@ void func_08BA92E8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BA51C0u, gt::game::st_08BA51C0::func_08BA51C0, gt::ReturnKind::Word);
+GT_DECOMP(0x08BA61DCu, gt::game::st_08BA51C0::func_08BA61DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA6544u, gt::game::st_08BA51C0::func_08BA6544, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA7770u, gt::game::st_08BA51C0::func_08BA7770, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA7880u, gt::game::st_08BA51C0::func_08BA7880, gt::ReturnKind::Word);

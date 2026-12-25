@@ -304,31 +304,10 @@ void func_088A2364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // reference-counted block at +0x64 (0x08D74FD0 is the shared empty one) released when func_08B60804(block - 4) answers
 // non-positive through func_08B8542C(block - 0xC, temporary); func_089BBAC8(self) ends it.
 
-// func_08930F8C(self, second) -> 1 when func_08938CB4(func_089363FC(), func_08936578(it, ?, pair.v0, pair.v1), second) is
-// non-zero: the pair comes from func_08931900(self), and a pair of -1/-1 answers 0 without any of the three calls.
-void func_08930F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t second = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    call_keep(rt, ctx, 0x08931900u, {ctx.gpr[4]}, {});
-    const std::uint32_t low = ctx.gpr[2];
-    const std::uint32_t high = ctx.gpr[3];
-    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t object = call_set(rt, ctx, 0x089363FCu, {ctx.gpr[4]});
-    const std::uint32_t value = call_set(rt, ctx, 0x08936578u, {object, ctx.gpr[5], low, high});
-    const std::uint32_t found = call_set(rt, ctx, 0x08938CB4u, {word(rt, 0x08CF2980u), value, second});
-    ctx.gpr[3] = found != 0u ? 1u : 0u;
-    ctx.gpr[2] = ctx.gpr[3];
-}
-
 } // namespace new_batch_9_p9
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p9::name, gt::ReturnKind::kind)
 NEW9(0x08843F04u, func_08843F04, Word);
 NEW9(0x088A2364u, func_088A2364, Word);
-NEW9(0x08930F8Cu, func_08930F8C, Word);
 NEW9(0x0896DC4Cu, func_0896DC4C, Word);

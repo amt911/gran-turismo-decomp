@@ -88,6 +88,19 @@ void func_08C2AE10(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// Frees every 0xC-byte node of the circular list whose sentinel is the argument: the holder at +8, then the node.
+void func_08C2AF5C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 sentinel = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    u32 node = word(rt, sentinel);
+    while (node != sentinel) {
+        const u32 next = word(rt, node);
+        call(rt, ctx, guest::holder_destroy, {node + 8u});
+        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
+        node = next;
+    }
+}
+
 // Frees a tree of 0x24-byte nodes from the second argument: the child at +0xC (recursively), the string at +0x1C (unless
 // it is the empty one), the member at +0x10 and the node itself, then the next node at +8.
 void func_08C2BA70(Runtime &rt, AllegrexContext &ctx) {
@@ -175,6 +188,7 @@ GT_DECOMP(0x08C2973Cu, gt::game::st_08C28418::func_08C2973C, gt::ReturnKind::Wor
 GT_DECOMP(0x08C2BE98u, gt::game::st_08C28418::func_08C2BE98, gt::ReturnKind::Word);
 GT_DECOMP(0x08C29D7Cu, gt::game::st_08C28418::func_08C29D7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2AE10u, gt::game::st_08C28418::func_08C2AE10, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2AF5Cu, gt::game::st_08C28418::func_08C2AF5C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2BA70u, gt::game::st_08C28418::func_08C2BA70, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2C2F0u, gt::game::st_08C28418::func_08C2C2F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2C3F0u, gt::game::st_08C28418::func_08C2C3F0, gt::ReturnKind::Word);

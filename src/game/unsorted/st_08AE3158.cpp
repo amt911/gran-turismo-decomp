@@ -214,6 +214,23 @@ void func_08AE47C4(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// Passes 0x08AE3828 a five-word message {0, 0x08AE4A7C's answer, the halfword at a1 +0x18, a3, t0} for the object in a0.
+void func_08AE4A90(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    const u32 field_0c = argument(ctx, 3);
+    const u32 field_10 = argument(ctx, 4);
+    GuestFrame frame(ctx, 0x40u);
+    const u32 answer = call(rt, ctx, 0x08AE4A7Cu, {self, source, argument(ctx, 2)});
+    const s32 half = s16_at(rt, source + 0x18u);
+    put(rt, frame.at(0xCu), field_0c);
+    put(rt, frame.at(0x10u), field_10);
+    put(rt, frame.at(4u), answer);
+    put(rt, frame.at(8u), static_cast<u32>(half));
+    put(rt, frame.at(0u), 0u);
+    call(rt, ctx, 0x08AE3828u, {self, frame.at(0u)});
+}
+
 // Returns 3 when 0x08AE35BC accepts what 0x08AE4A7C gives for the object, else 0.
 void func_08AE4B68(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -423,6 +440,7 @@ GT_DECOMP(0x08AE3914u, gt::game::st_08AE3158::func_08AE3914, gt::ReturnKind::Wor
 GT_DECOMP(0x08AE3B24u, gt::game::st_08AE3158::func_08AE3B24, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE4488u, gt::game::st_08AE3158::func_08AE4488, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE47C4u, gt::game::st_08AE3158::func_08AE47C4, gt::ReturnKind::Word);
+GT_DECOMP(0x08AE4A90u, gt::game::st_08AE3158::func_08AE4A90, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE4B68u, gt::game::st_08AE3158::func_08AE4B68, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE687Cu, gt::game::st_08AE3158::func_08AE687C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE6BCCu, gt::game::st_08AE3158::func_08AE6BCC, gt::ReturnKind::Word);

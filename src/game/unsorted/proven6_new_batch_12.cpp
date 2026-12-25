@@ -47,22 +47,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     }
     return call_keep(rt, ctx, target, arguments).v0;
 }
-// `lw v0, something; jalr target`: the callee starts with the v0 the caller already held (not the target).
-u32 call_keeping_v0(Runtime &rt, AllegrexContext &ctx, u32 v0_before, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = v0_before;
-    return call_set(rt, ctx, target, arguments);
-}
-
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// The Allegrex `wsbh`: the bytes of each halfword swapped.
-u32 bswap16(u32 value) { return ((value & 0xFFu) << 8) | ((value >> 8) & 0xFFu); }
-u32 sign_extend_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-u32 sign_extend_half(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-// A constant record size (index * 384) built by the original as `(i << 9) - (i << 7)`.
-u32 record_offset(Runtime &rt, u32 holder) { return static_cast<u32>(signed_byte_at(rt, holder + 8u)) * 384u; }
 
 // s0-s1 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
@@ -182,18 +166,6 @@ void func_08AC4658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x0891C724 (a0 = this): 0x08926C2C(this), then this + 0x224 = -1, +0x22C (byte) = 0 and +0x218, +0x21C, +0x228 = 0.
 
-// 0x08A7CB20 (a0 = this): fills a 0x20-byte local (0x08A91A38), hands it to 0x08A7C5C8(this, &local) and releases it
-// (0x08A5B9EC).
-void func_08A7CB20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 local = frame.at(0u);
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x08A91A38u, {local, ctx.gpr[5], ctx.gpr[6]});
-    call_set(rt, ctx, 0x08A7C5C8u, {self, local});
-    call_set(rt, ctx, 0x08A5B9ECu, {local});
-}
-
 // 0x08AA6298 (a0 = this, a1 = an output pair): 0x08AA623C(this) answers a 64-bit value that is stored at *a1 and +4; v0 =
 // this.
 
@@ -213,20 +185,6 @@ void func_08A7CB20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // first, so they all run with the caller's a0 (the original's is whatever the previous callee left).
 
 // 0x08B0EC2C: as 0x08B0EBF0 with four initializers (0x08B17F10, 0x08B17F00, 0x08B10FE8, 0x08B17F08) and 0x08B17F18 finishing.
-
-// 0x08B10474 (a0 = this): the byte at this + 0x9C set to 1, 0x08B28C74(this + 0x64), 0x08B2E224(this->0x90) and
-// 0x08B103EC(this) finishing.
-void func_08B10474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        put_byte(rt, self + 0x9Cu, 1u);
-        call_set(rt, ctx, 0x08B28C74u, {self + 0x64u});
-        call_set(rt, ctx, 0x08B2E224u, {word(rt, self + 0x90u)});
-    }
-    tail_call(ctx, 0x08B103ECu, {self});
-}
 
 // 0x08B19FB0 (a0 = this): 0x08B34888(this), the byte at this + 0x2C set to 1, 0x08B34CA0(this) and 0x08B34B24(this)
 // finishing.
@@ -331,5 +289,3 @@ void func_08B10474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p6::name, gt::ReturnKind::kind)
 NEW12(0x08AC4658u, func_08AC4658, Word);
-NEW12(0x08A7CB20u, func_08A7CB20, Word);
-NEW12(0x08B10474u, func_08B10474, Word);

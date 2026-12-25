@@ -120,6 +120,41 @@ void func_0886ECD4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0886F894u, {mode5, block});
 }
 
+// Releases the two owned objects at self+4 and self+8 (virtual 0x2C, field cleared), runs 0x08880874(self), releases the shared block at self+0x34,
+// stores the vtable 0x08CBF368 at self+0x20, releases the block at self+0x18 and then the one at self+0x10 (its destroy is a tail call).
+void func_08880BAC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    u32 last;
+    u32 table;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 first = word(rt, self + 4u);
+        if (first != 0u) {
+            call_virtual(rt, ctx, first, 0x2Cu, {first});
+            put(rt, self + 4u, 0u);
+        }
+        const u32 second = word(rt, self + 8u);
+        if (second != 0u) {
+            call_virtual(rt, ctx, second, 0x2Cu, {second});
+            put(rt, self + 8u, 0u);
+        }
+        call(rt, ctx, 0x08880874u, {self});
+        release_block(rt, ctx, word(rt, self + 0x34u));
+        const u32 block = word(rt, self + 0x18u);
+        put(rt, self + 0x20u, 0x08CBF368u);
+        give(ctx, 0x08CBF368u);
+        release_block(rt, ctx, block);
+        last = word(rt, self + 0x10u);
+        if (last == 0u) return;
+        if (!count_down(rt, ctx, last + 4u)) return;
+        call_virtual(rt, ctx, last, 8u, {last});
+        if (!count_down(rt, ctx, last + 8u)) return;
+        table = word(rt, last);
+        give(ctx, table);
+    }
+    tail_call(ctx, word(rt, table + 0xCu), {last});
+}
+
 // (dest, src): copies the four floats at src+0x10..+0x1C to dest+0..+0xC, calls 0x08B4A7EC(dest, a stack block holding the floats at
 // src+0x30..+0x38 and a zero word) and stores the negated result at dest+0xC.
 void func_088822CC(Runtime &rt, AllegrexContext &ctx) {
@@ -171,5 +206,6 @@ void func_088858B0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x0886ECD4u, gt::game::st_0886ECD4::func_0886ECD4, gt::ReturnKind::Word);
+GT_DECOMP(0x08880BACu, gt::game::st_0886ECD4::func_08880BAC, gt::ReturnKind::Word);
 GT_DECOMP(0x088822CCu, gt::game::st_0886ECD4::func_088822CC, gt::ReturnKind::Word);
 GT_DECOMP(0x088858B0u, gt::game::st_0886ECD4::func_088858B0, gt::ReturnKind::Word);

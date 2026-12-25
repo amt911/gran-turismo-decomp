@@ -170,8 +170,6 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
     tail_call(ctx, second_target, {second_argument, prepared});
 }
 
-void func_08C25A3C(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2920u); }
-
 void func_08C38348(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2964u); }
 void func_08C38580(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2A30u); }
 void func_08C38638(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2A74u); }
@@ -194,7 +192,6 @@ void func_08C37E8C(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p15::name, gt::ReturnKind::kind)
 NEW186(0x08AB5620u, func_08AB5620, Word);
-NEW186(0x08C25A3Cu, func_08C25A3C, Word);
 NEW186(0x08C38348u, func_08C38348, Word);
 NEW186(0x08C38580u, func_08C38580, Word);
 NEW186(0x08C38638u, func_08C38638, Word);

@@ -159,6 +159,26 @@ void func_08BBEB68(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B64654u, {object});
 }
 
+// Copies the 16-byte records [begin, end) to `out` (0x08B9432C, then the words +0xC, +4, +8); a null destination is
+// skipped but still counted. Returns the end of the destination.
+void func_08BBEC68(Runtime &rt, AllegrexContext &ctx) {
+    const u32 begin = argument(ctx, 0);
+    const u32 end = argument(ctx, 1);
+    u32 out = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    for (u32 source = begin; source != end; source += 0x10u, out += 0x10u) {
+        if (out == 0u) continue;
+        call(rt, ctx, 0x08B9432Cu, {out, source});
+        const u32 field_c = word(rt, source + 0xCu);
+        const u32 field_4 = word(rt, source + 4u);
+        const u32 field_8 = word(rt, source + 8u);
+        put(rt, out + 0xCu, field_c);
+        put(rt, out + 4u, field_4);
+        put(rt, out + 8u, field_8);
+    }
+    give(ctx, out);
+}
+
 // Destroys the 20-byte elements [first, last): the list at +4/+8 is emptied, its buffer freed, and the string at +0
 // released.
 void func_08BBF734(Runtime &rt, AllegrexContext &ctx) {
@@ -221,5 +241,6 @@ GT_DECOMP(0x08BBBD9Cu, gt::game::st_08BBA268::func_08BBBD9C, gt::ReturnKind::Wor
 GT_DECOMP(0x08BBD1B8u, gt::game::st_08BBA268::func_08BBD1B8, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08BBD8CCu, gt::game::st_08BBA268::func_08BBD8CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBEB68u, gt::game::st_08BBA268::func_08BBEB68, gt::ReturnKind::Word);
+GT_DECOMP(0x08BBEC68u, gt::game::st_08BBA268::func_08BBEC68, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBF734u, gt::game::st_08BBA268::func_08BBF734, gt::ReturnKind::Word);
 GT_DECOMP(0x08BBF8CCu, gt::game::st_08BBA268::func_08BBF8CC, gt::ReturnKind::Word);

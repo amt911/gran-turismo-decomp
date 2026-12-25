@@ -140,6 +140,20 @@ void func_08993668(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
+// Destructor (a0 = self): sets the vtables 0x08CC89D0 / 0x08CC8C28, releases the weak reference at +0x144 when set,
+// then tail-calls 0x08A0DD40.
+void func_08993F1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 member = word(rt, self + 0x144u);
+        put(rt, self, 0x08CC89D0u);
+        put(rt, self + 0x38u, 0x08CC8C28u);
+        if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
+    }
+    tail_call(ctx, 0x08A0DD40u, {self});
+}
+
 // Constructor (a0 = self): calls 0x08A02B98, sets the vtable word 0x08CC8EC0 at +0 and 0x08CC9118 at +0x38, then
 // runs 0x08A0EB5C on self+0x118 and tail-calls it on self+0x11C, both with 0x08CF6ED8.
 void func_08994660(Runtime &rt, AllegrexContext &ctx) {
@@ -165,4 +179,5 @@ GT_DECOMP(0x08991B10u, gt::game::st_0898D3DC::func_08991B10, gt::ReturnKind::Wor
 GT_DECOMP(0x08991B54u, gt::game::st_0898D3DC::func_08991B54, gt::ReturnKind::Word);
 GT_DECOMP(0x0899315Cu, gt::game::st_0898D3DC::func_0899315C, gt::ReturnKind::Word);
 GT_DECOMP(0x08993668u, gt::game::st_0898D3DC::func_08993668, gt::ReturnKind::Word);
+GT_DECOMP(0x08993F1Cu, gt::game::st_0898D3DC::func_08993F1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08994660u, gt::game::st_0898D3DC::func_08994660, gt::ReturnKind::Word);

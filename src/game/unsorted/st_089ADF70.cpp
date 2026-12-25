@@ -110,6 +110,52 @@ void func_089AEBE4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {owner_holder});
 }
 
+// Under the lock at 0x08CF4A04: retains the object (argument 1), marks it (+0x138 bit 9), finds or inserts the node of
+// this owner's (argument 0) key in a tree, gives the node a new callback block, and notifies around the object's virtual +0x164.
+void func_089AFC78(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 object = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x50u);
+    const u32 key_slot = frame.at(0u);
+    const u32 entry = frame.at(4u);
+    const u32 record = frame.at(0xCu);
+    const u32 tree = frame.at(0x10u);
+    const u32 end_node = frame.at(0x14u);
+
+    call(rt, ctx, guest::heap_lock, {0x08CF4A04u});
+    call(rt, ctx, guest::object_retain, {object});
+    put(rt, object + 0x138u, word(rt, object + 0x138u) | 0x200u);
+    call(rt, ctx, 0x089AFA10u, {self, self + 0x30u, self + 0x18u});
+    put(rt, record, 0x08CCFD88u);
+    put(rt, frame.at(0x24u), 0u);
+    put(rt, end_node, 0u);
+    put(rt, frame.at(0x18u), 0u);
+    put(rt, frame.at(0x1Cu), end_node);
+    put(rt, frame.at(0x20u), end_node);
+    put(rt, key_slot, call(rt, ctx, 0x089B9E60u));  // a0 is not set for this call
+    u32 node = call(rt, ctx, 0x08BF9104u, {tree, key_slot});
+    if (node == end_node || word(rt, key_slot) < word(rt, node + 0x10u)) {
+        put(rt, entry, word(rt, key_slot));
+        put(rt, frame.at(8u), 0u);
+        node = call(rt, ctx, 0x08BF99BCu, {tree, node, entry});
+    }
+    const u32 block = call(rt, ctx, 0x08B62344u, {0xCu});
+    put(rt, block, 0x08CCEA88u);
+    put(rt, block + 4u, 0x08BF8A7Cu);
+    put(rt, block + 8u, 0u);
+    put(rt, node + 0x14u, block);
+    put(rt, record, 0x08CCEA78u);
+    put(rt, frame.at(0x28u), object);
+    call(rt, ctx, 0x089A931Cu, {self, record});
+    call_virtual(rt, ctx, object, 0x164u, {object, self});
+    call(rt, ctx, 0x089A9314u, {self, record});
+    call(rt, ctx, guest::object_release, {object});
+    call(rt, ctx, 0x08A5BC6Cu);
+    put(rt, record, 0x08CCEA78u);
+    call(rt, ctx, 0x089FD82Cu, {record});
+    call(rt, ctx, guest::heap_unlock, {0x08CF4A04u});
+}
+
 // With argument 2 (count) of 2 or more: collects values of the source (argument 3) into a temporary vector (its own items
 // if virtual +0x78 says so, else the count - 1 words from +4) and passes it to 0x089B1CC8 on the object of argument 1.
 void func_089B1D10(Runtime &rt, AllegrexContext &ctx) {
@@ -300,6 +346,7 @@ void func_089B3DC0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x089ADF70u, gt::game::st_089ADF70::func_089ADF70, gt::ReturnKind::Word);
 GT_DECOMP(0x089AEB0Cu, gt::game::st_089ADF70::func_089AEB0C, gt::ReturnKind::Word);
 GT_DECOMP(0x089AEBE4u, gt::game::st_089ADF70::func_089AEBE4, gt::ReturnKind::Word);
+GT_DECOMP(0x089AFC78u, gt::game::st_089ADF70::func_089AFC78, gt::ReturnKind::Word);
 GT_DECOMP(0x089B1D10u, gt::game::st_089ADF70::func_089B1D10, gt::ReturnKind::Word);
 GT_DECOMP(0x089B35BCu, gt::game::st_089ADF70::func_089B35BC, gt::ReturnKind::Word);
 GT_DECOMP(0x089B3880u, gt::game::st_089ADF70::func_089B3880, gt::ReturnKind::Word);

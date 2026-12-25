@@ -211,6 +211,19 @@ void func_0890F90C(Runtime &rt, AllegrexContext &ctx) {
 // words copied to sp[0..0xC]); otherwise a value built by 0x08442D64(word +0x5C) / 0x083AA364 (stored at sp+0x14 / sp+0x10) goes in sp[0xC] and the arguments
 // are re-ordered (a2 = s0, a3 = t3, t0 = word +0x50, t3 = a3, stack = t0, t1, t2). v0 = the call's answer.
 
+// 0x08C01094 (a0 = tree {.., header at +4, count at +0x14}, a1 = force-left flag, a2 = parent node, a3 = key/value pair): allocates a 0x1C-byte node (0x08257C20),
+// constructs its string at +0x10 (0x08384F44) and the value at +0x18 (0x081B6C2C, word +0x14 = word +4 of the pair), links it (0x0835B2B8(left, node, parent,
+// header)) with left = flag != 0 || parent == header || compare(key, parent key) < 0 (0x08332170 over the shorter length, else the length difference),
+// and counts it. v0 = the node.
+
+// 0x0889DEE4 (a0 = object with vtable, a1 = float[3] point, a2 = float[3] margins): virtual +0x14(a0, sp+0x24) and +0x10(a0, sp) give two vectors; the first is
+// negated and transformed (0x08346A68(a1, a1, sp)), 0x08347AA8(sp+0x24, a1), then the virtual +0x2C(a0, sp+0xC, sp+0x18) gives centre and half extent:
+// v0 = 0 when a component of the point lies below centre - margin or above margin + extent, else 1.
+
+// 0x08978D3C (a0 = object, a1 = key): fills a list at sp (head = sp) through 0x083304E0(a0 + 0x20) / 0x083E9F34(a0 + 0x18, key, sp) / 0x0833057C, then for each
+// node of it, unless the bit range at +0x74 / +0x7C is empty, tests the bit (word(+0x7C + ..) index word(+0x7C + 4) - 1, signed, truncating) in the bit
+// array and, when it is set, runs the virtual +0x108 of the object at node + 8 (0x08A5BB7C(0x08CA2F7C) when that is null); the list is freed (0x083E9D64).
+
 // 0x08C219C4 (a0 = vector {begin, end, capacity end}, a1 = count): reserve: more than 0x3FFFFFFF elements calls 0x08356DDC(0x08CB02C0) (a0 is then that
 // string, as in the original); when the capacity (+8 - +0) in words is below the count, allocates count words (0x08257C20(count * 4, 4)), moves the
 // elements (0x083816F4), destroys the old range (0x083816B0), frees the old block (0x08257C54) and stores {new, new + size, new + count * 4}.
@@ -290,19 +303,6 @@ void func_08ACF390(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08C7AA50u, {0u, token});
 }
-
-// 0x08C01094 (a0 = tree {.., header at +4, count at +0x14}, a1 = force-left flag, a2 = parent node, a3 = key/value pair): allocates a 0x1C-byte node (0x08257C20),
-// constructs its string at +0x10 (0x08384F44) and the value at +0x18 (0x081B6C2C, word +0x14 = word +4 of the pair), links it (0x0835B2B8(left, node, parent,
-// header)) with left = flag != 0 || parent == header || compare(key, parent key) < 0 (0x08332170 over the shorter length, else the length difference),
-// and counts it. v0 = the node.
-
-// 0x0889DEE4 (a0 = object with vtable, a1 = float[3] point, a2 = float[3] margins): virtual +0x14(a0, sp+0x24) and +0x10(a0, sp) give two vectors; the first is
-// negated and transformed (0x08346A68(a1, a1, sp)), 0x08347AA8(sp+0x24, a1), then the virtual +0x2C(a0, sp+0xC, sp+0x18) gives centre and half extent:
-// v0 = 0 when a component of the point lies below centre - margin or above margin + extent, else 1.
-
-// 0x08978D3C (a0 = object, a1 = key): fills a list at sp (head = sp) through 0x083304E0(a0 + 0x20) / 0x083E9F34(a0 + 0x18, key, sp) / 0x0833057C, then for each
-// node of it, unless the bit range at +0x74 / +0x7C is empty, tests the bit (word(+0x7C + ..) index word(+0x7C + 4) - 1, signed, truncating) in the bit
-// array and, when it is set, runs the virtual +0x108 of the object at node + 8 (0x08A5BB7C(0x08CA2F7C) when that is null); the list is freed (0x083E9D64).
 
 // 0x08B952A8 (a0 = string object, a1 = chars, a2 = n): append of n chars (the rep header sits at -0xC: length, -8 capacity, -4 reference count): n == 0 returns
 // at once; a length above 0x3FFFFFFC - len calls 0x08356DDC(0x08C9F710); when the capacity is too small or the string is shared, 0x083911FC(a0, len + n) makes

@@ -58,6 +58,14 @@ inline void give_pair(AllegrexContext &ctx, u32 low, u32 high) {           // v0
     ctx.gpr[3] = high;
 }
 inline void give_float(AllegrexContext &ctx, float value) { ctx.fpr[0] = value; }  // f0
+
+// The jump to another function in place of a return; this form also passes float arguments (f12 on).
+using gt::tail_call;
+inline void tail_call(AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments, std::initializer_list<float> floats) {
+    unsigned number = 12u;
+    for (const float value : floats) ctx.fpr[number++] = value;
+    gt::tail_call(ctx, address, arguments);
+}
 inline u32 given(const AllegrexContext &ctx) { return ctx.gpr[2]; }                // v0 as it stands
 inline u32 given_high(const AllegrexContext &ctx) { return ctx.gpr[3]; }           // v1: the high word after a call that returns 64 bits
 
@@ -157,6 +165,49 @@ public:
         for (const auto &[reg, offset] : slots) put(rt, frame.at(offset), ctx.gpr[reg]);
     }
 };
+// As Saved, and the end of the scope reads the registers back from their slots, as the original's epilogue does: a callee that
+// is handed a wild pointer can write over them.
+class SavedAndReloaded {
+  public:
+    SavedAndReloaded(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
+        : rt_(rt), ctx_(ctx) {
+        for (const auto &[reg, offset] : slots) {
+            put(rt, frame.at(offset), ctx.gpr[reg]);
+            slots_[count_++] = {reg, frame.at(offset)};
+        }
+    }
+    ~SavedAndReloaded() {
+        for (unsigned n = 0u; n < count_; ++n) ctx_.gpr[slots_[n].first] = word(rt_, slots_[n].second);
+    }
+    SavedAndReloaded(const SavedAndReloaded &) = delete;
+    SavedAndReloaded &operator=(const SavedAndReloaded &) = delete;
+
+  private:
+    Runtime &rt_;
+    AllegrexContext &ctx_;
+    std::pair<unsigned, u32> slots_[10];
+    unsigned count_ = 0u;
+};
+// The s-registers of the original where a callee can see them: a few callees keep their caller's s0-s8 in a frame that is read
+// later. set(n, value) puts in sN (8: s8) what the original holds there; the end of the scope gives every one its value back.
+class VisibleRegisters {
+  public:
+    explicit VisibleRegisters(AllegrexContext &ctx) : ctx_(ctx) {
+        for (unsigned n = 0u; n < 9u; ++n) callers_[n] = ctx.gpr[number(n)];
+    }
+    ~VisibleRegisters() {
+        for (unsigned n = 0u; n < 9u; ++n) ctx_.gpr[number(n)] = callers_[n];
+    }
+    VisibleRegisters(const VisibleRegisters &) = delete;
+    VisibleRegisters &operator=(const VisibleRegisters &) = delete;
+    void set(unsigned n, u32 value) { ctx_.gpr[number(n)] = value; }
+
+  private:
+    static unsigned number(unsigned n) { return n < 8u ? 16u + n : 30u; }
+    AllegrexContext &ctx_;
+    u32 callers_[9];
+};
+
 // The FPU multiply: infinity times zero is the PSP's NaN.
 using hot::psp_mul;
 

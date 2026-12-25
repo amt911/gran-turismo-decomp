@@ -100,19 +100,6 @@ void func_088DC1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (pending != 0u) tail_call(ctx, 0x088E649Cu, {pending, byte_at(rt, self + 0x30u)});
 }
 
-// 0x08927A88 (a0 = this, a1 = source): 0x08927A0C(a1, this) copies the source in, then 0x08B507B8(this, ...) finishes. That
-// second call sets no a1-a3 of its own: it runs with the a1 the first callee left and the caller's a2/a3 (0x08B507B8 is a
-// jump into a matrix copy that writes a2/a3 before reading them). v0 = this.
-void func_08927A88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const GuestResult first = call_keep(rt, ctx, 0x08927A0Cu, {ctx.gpr[5], self});
-    call_set(rt, ctx, 0x08B507B8u, {self, first.a1, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[2] = self;
-}
-
 // 0x08B0DD50 (a0 = this, a1, a2): the object at this + 0x38's virtual +0x74, called with (object, this, a1, a2).
 void func_08B0DD50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -238,21 +225,6 @@ void func_08B388FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x08B41F70 (a0 = this, a1 = a 16-bit value): 0x08B41E58(this, (s16)value), then 0x08B3F4D0(this + 0x8DC, value without
-// sign extension) finishing.
-void func_08B41F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 raw = ctx.gpr[5] & 0xFFFFu;
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = raw;
-        call_set(rt, ctx, 0x08B41E58u, {self, sign_extend_half(raw)});
-    }
-    tail_call(ctx, 0x08B3F4D0u, {self + 0x8DCu, raw});
-}
-
 // 0x08B56384 (a0 = this): ORs the pairs at +0xD18/+0xD20 and +0xD1C/+0xD24 back into +0xD18/+0xD1C, takes the record at
 // this + 0xD00 + (this->0xD10) * 4 and hands it to 0x08B57F2C(record, record). v0 = the +0xD18 word.
 void func_08B56384(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -308,7 +280,6 @@ void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
 NEW12(0x088DC1B8u, func_088DC1B8, Word);
-NEW12(0x08927A88u, func_08927A88, Word);
 NEW12(0x08B0DD50u, func_08B0DD50, Word);
 NEW12(0x08B49688u, func_08B49688, Word);
 NEW12(0x08B93AE8u, func_08B93AE8, Word);
@@ -318,7 +289,6 @@ NEW12(0x088D5A34u, func_088D5A34, Word);
 NEW12(0x088DC784u, func_088DC784, Word);
 NEW12(0x08B2E250u, func_08B2E250, Word);
 NEW12(0x08B388FCu, func_08B388FC, Word);
-NEW12(0x08B41F70u, func_08B41F70, Word);
 NEW12(0x08B56384u, func_08B56384, Word);
 NEW12(0x08B5C018u, func_08B5C018, Word);
 NEW12(0x088A6028u, func_088A6028, Word);

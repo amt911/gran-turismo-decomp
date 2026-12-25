@@ -8,6 +8,22 @@ namespace st_089C12F4 {
 
 using namespace gt::game::structured;
 
+// Locks the mutex at self+0x2B0, fills a member at self+0x230 from `argument`, calls virtual slot 0x1C on the object at
+// self+0x264 (with self+0x22C) when it exists, then unlocks the mutex as a tail call.
+void func_089C12F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 value = argument(ctx, 1);
+    const u32 mutex = self + 0x2B0u;
+    const u32 member = self + 0x22Cu;
+    GuestFrame frame(ctx, 0x10u);
+    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    call(rt, ctx, guest::heap_lock, {mutex});
+    call(rt, ctx, 0x08B855E0u, {self + 0x230u, value});
+    const u32 object = word(rt, self + 0x264u);
+    if (object != 0u) call_virtual(rt, ctx, object, 0x1Cu, {object, member});
+    tail_call(ctx, guest::heap_unlock, {mutex});
+}
+
 // Stores `object` at self+0x78 and tail-calls 0x0896A35C(object, self+0x80, self+0x84, self+0x88, self+0x8C).
 void func_089C172C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -64,6 +80,7 @@ void func_089C5000(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089C12F4
 } // namespace gt::game
 
+GT_DECOMP(0x089C12F4u, gt::game::st_089C12F4::func_089C12F4, gt::ReturnKind::Word);
 GT_DECOMP(0x089C172Cu, gt::game::st_089C12F4::func_089C172C, gt::ReturnKind::Word);
 GT_DECOMP(0x089C2238u, gt::game::st_089C12F4::func_089C2238, gt::ReturnKind::Void);
 GT_DECOMP(0x089C36D4u, gt::game::st_089C12F4::func_089C36D4, gt::ReturnKind::Word);

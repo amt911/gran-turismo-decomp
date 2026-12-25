@@ -72,6 +72,40 @@ void func_08C1D8C4(Runtime &rt, AllegrexContext &ctx) {
     getter_then_setter_r518(rt, ctx);
 }
 
+// Calls 0x08AA2920(a4), then the getter at self+0x14 on the member of *a2, and tail calls the setter at self+0x1C on the
+// getter's result with the first value. Offsets at self+0x18 / self+0x20: bit 0 = virtual, the rest is the this adjustment.
+void func_08C25A3C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0), slot = argument(ctx, 2);
+    u32 object, setter, value;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        value = call(rt, ctx, 0x08AA2920u, {argument(ctx, 4)});
+        const s32 delta = s32_at(rt, self + 0x18u);
+        const u32 base = word(rt, slot);
+        const u32 getter = word(rt, self + 0x14u);
+        const u32 target_object = base + static_cast<u32>(delta >> 1);
+        u32 target = getter;
+        if ((delta & 1) != 0) {
+            const u32 entry = word(rt, target_object) + getter;
+            give(ctx, entry);
+            target = word(rt, entry);
+        }
+        const u32 got = call(rt, ctx, target, {target_object, static_cast<u32>(delta), getter, target});
+        const s32 setter_delta = s32_at(rt, self + 0x20u);
+        object = got + static_cast<u32>(setter_delta >> 1);
+        if ((setter_delta & 1) != 0) {
+            const u32 offset = word(rt, self + 0x1Cu);
+            const u32 entry = word(rt, object) + offset;
+            setter = word(rt, entry);
+            give(ctx, entry);
+        } else {
+            setter = word(rt, self + 0x1Cu);
+            give(ctx, 0u);
+        }
+    }
+    tail_call(ctx, setter, {object, value});
+}
+
 // Lower-bound search of key (a1) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
 // ordered by the predicate. Returns the node found, or the end node when there is none or key orders before it.
 void func_08C29370(Runtime &rt, AllegrexContext &ctx) {
@@ -127,5 +161,6 @@ void func_08C2CBC4(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C1530Cu, gt::game::st_08C1530C::func_08C1530C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C1D8C4u, gt::game::st_08C1530C::func_08C1D8C4, gt::ReturnKind::Word);
+GT_DECOMP(0x08C25A3Cu, gt::game::st_08C1530C::func_08C25A3C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C29370u, gt::game::st_08C1530C::func_08C29370, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2CBC4u, gt::game::st_08C1530C::func_08C2CBC4, gt::ReturnKind::Word);

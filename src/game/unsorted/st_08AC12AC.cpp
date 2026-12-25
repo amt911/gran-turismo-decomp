@@ -22,6 +22,23 @@ void func_08AC12AC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC1060u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), frame.at(0u), flags});
 }
 
+// Calls 0x08AC0F08(a0, a1, a2, zeroes, value, flag byte): value is a copy of the two words at a3, the other stack blocks are zero.
+void func_08AC12E4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 source = argument(ctx, 3);
+    const u32 flags = argument(ctx, 4) & 0xFFu;
+    GuestFrame frame(ctx, 0x30u);
+    const u32 low = word(rt, source), high = word(rt, source + 4u);
+    put(rt, frame.at(8u), low);
+    put(rt, frame.at(0xCu), high);
+    put(rt, frame.at(0u), 0u);
+    put(rt, frame.at(4u), 0u);
+    put(rt, frame.at(0x10u), 0u);
+    put(rt, frame.at(0x14u), 0u);
+    give(ctx, low);
+    call(rt, ctx, 0x08AC0F08u,
+         {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), frame.at(0u), frame.at(8u), flags});
+}
+
 // Makes a 0x44-byte object from a1 and a control block for it (counts 1, vtable 0x08CD65D8), stores both as the pair at a0
 // and returns a0.
 void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
@@ -39,6 +56,32 @@ void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out + 4u, block);
     call(rt, ctx, 0x08B8E380u, {out + 4u, object, object, 1u});
     give(ctx, out);
+}
+
+// Static teardown: runs the callback record at 0x08CFFCA8, then either finishes with 0x08AC2BAC on the object at 0x08CFFCA4
+// or with virtual +0x58 of the object at 0x08CFFCA0.
+void func_08AC2BD8(Runtime &rt, AllegrexContext &ctx) {
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 record = word(rt, 0x08CFFCA8u);
+        give(ctx, record);
+        if (record != 0u) {
+            const u32 callback = word(rt, record);
+            if (callback != 0u) call(rt, ctx, callback, {word(rt, record + 4u)});
+        }
+    }
+    give(ctx, 0x08D00000u);  // the upper half of the globals' address
+    const u32 second = word(rt, 0x08CFFCA4u);
+    if (second != 0u) {
+        tail_call(ctx, 0x08AC2BACu, {second});
+        return;
+    }
+    const u32 third = word(rt, 0x08CFFCA0u);
+    give(ctx, third);
+    if (third == 0u) return;
+    const u32 table = word(rt, third);
+    give(ctx, table);
+    tail_call(ctx, word(rt, table + 0x58u), {third});
 }
 
 // When the holder (a0) has a second word, marks it (byte +8) and tail calls virtual +0x30 of its object with that word and 1.
@@ -155,14 +198,30 @@ void func_08AC4398(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08AC3308u, {singleton});
 }
 
+// Gets a buffer of count * 0x9A00 bytes (count from 0x08C1A1B8), hands it to 0x08B2B760 and finishes with 0x08C7ACD0.
+void func_08AC45F4(Runtime &rt, AllegrexContext &ctx) {
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 count = call(rt, ctx, 0x08C1A1B8u, {0x08CFFD10u});
+        const u32 size = count * 0x9A00u;
+        const u32 buffer = call(rt, ctx, 0x08B2B4D8u, {0x80u, size});
+        call(rt, ctx, 0x08B2B760u, {0x08CFFCF4u, buffer, size, 0x9A00u});
+        call(rt, ctx, 0x08B2EEB8u, {0x08CFFCB8u});
+    }
+    tail_call(ctx, 0x08C7ACD0u, {});
+}
+
 } // namespace st_08AC12AC
 } // namespace gt::game
 
 GT_DECOMP(0x08AC12ACu, gt::game::st_08AC12AC::func_08AC12AC, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC12E4u, gt::game::st_08AC12AC::func_08AC12E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC2168u, gt::game::st_08AC12AC::func_08AC2168, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC2BD8u, gt::game::st_08AC12AC::func_08AC2BD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC2F5Cu, gt::game::st_08AC12AC::func_08AC2F5C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC2FB8u, gt::game::st_08AC12AC::func_08AC2FB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC35F0u, gt::game::st_08AC12AC::func_08AC35F0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC38ACu, gt::game::st_08AC12AC::func_08AC38AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC3FD4u, gt::game::st_08AC12AC::func_08AC3FD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC4398u, gt::game::st_08AC12AC::func_08AC4398, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC45F4u, gt::game::st_08AC12AC::func_08AC45F4, gt::ReturnKind::Word);

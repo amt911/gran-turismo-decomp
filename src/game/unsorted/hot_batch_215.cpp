@@ -556,43 +556,6 @@ void func_08B94D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = block;
     ctx.gpr[3] = count;
 }
-// 0x08BE7134: calls 0x089D76A8 on a frame slot, then with count = (end - base) >> 3 and limit = count * 0xCCCCCCCD (low word, as
-// the emitter's mult) takes element base + index * 40 into 0x08BE5DC0 when index < limit, else index - limit into 0x08BE6DB8;
-// the slot is set to 0x08CCE6E0 and 0x089D6684 runs on it, its result returned.
-void func_08BE7134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 container = self + 0xA8u;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 scratch = frame.at(0u);
-    ctx.gpr[4] = scratch;
-    call_here(rt, ctx, 0x089D76A8u);
-    const u32 base = word(rt, self + 0xA8u);
-    const u32 end = word(rt, container + 4u);
-    const u32 count = static_cast<u32>(static_cast<s32>(end - base) >> 3);
-    const u32 limit = count * 0xCCCCCCCDu;
-    const u32 element = base + index * 40u;
-    const bool below = index < limit;
-    put(rt, scratch, 0x08CCE6E0u);
-    put(rt, frame.at(0x20u), 0u);
-    put(rt, frame.at(0x24u), 0u);
-    ctx.gpr[4] = container;
-    ctx.gpr[7] = scratch;
-    if (below) {
-        ctx.gpr[5] = element;
-        ctx.gpr[6] = end;
-        call_here(rt, ctx, 0x08BE5DC0u);
-    } else {
-        ctx.gpr[5] = end;
-        ctx.gpr[6] = index - limit;
-        call_here(rt, ctx, 0x08BE6DB8u);
-    }
-    ctx.gpr[2] = 0x08CCE6E0u;
-    ctx.gpr[4] = scratch;
-    put(rt, scratch, 0x08CCE6E0u);
-    call_here(rt, ctx, 0x089D6684u);
-}
-
 // 0x08C215DC: looks up the entry for key a1 (0x08A6158C), calls its virtual +0x30 method on it (or on the text 0x08CB0284 through
 // 0x08A5BB7C when there is none). A nonzero result takes the entry: 0x08A61DD4 (key, word(self + 8)), 0x08A85B1C (slot, flag 1),
 // 0x08A61584 (key, slot), 0x08A5B9EC (slot). A zero result releases the frame slot instead: 0x08A85B1C (flag 0), 0x08A61584, 0x08A5B9EC.
@@ -665,7 +628,6 @@ HOT215(0x08B47134u, func_08B47134, Word);
 HOT215(0x08B659B4u, func_08B659B4, Word);
 // HOT215(0x08B77654u, func_08B77654, Word);  // no comparable synthetic case yet
 HOT215(0x08B94D30u, func_08B94D30, Word);
-HOT215(0x08BE7134u, func_08BE7134, Word);
 // HOT215(0x08C215DCu, func_08C215DC, Word);  // no comparable synthetic case yet
 // HOT215(0x08C216A4u, func_08C216A4, Word);  // no comparable synthetic case yet
 // HOT215(0x08C38048u, func_08C38048, Word);  // no comparable synthetic case yet

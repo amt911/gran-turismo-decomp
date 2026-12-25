@@ -129,6 +129,50 @@ void func_08A5F054(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
 }
 
+// Reset of self: 0x08A77FF8 on the base, the holder at +0x14 gets what 0x08A61BC0 makes from 0x08CF6ED8, and the list at
+// +0x18 is cleared and linked back to itself.
+void func_08A60E5C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 holder = self + 0x14u;
+    const u32 list = self + 0x18u;
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, 0x08A77FF8u, {self});
+    call(rt, ctx, 0x08A61BC0u, {frame.at(0u), 0x08CF6ED8u});
+    if (holder != frame.at(0u)) call(rt, ctx, guest::holder_reset, {holder, word(rt, frame.at(0u))});
+    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+    call(rt, ctx, 0x08C1F510u, {list});
+    put(rt, self + 0x18u, list);
+    put(rt, list + 4u, list);
+}
+
+// 0x08A60D90 fills a temporary holder from a1; 0x08A60BF4 looks up a holder through its object, and self (a0) takes that
+// holder's object unless it is self already.
+void func_08A60FB0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, 0x08A60D90u, {frame.at(0u), source});
+    const u32 object = word(rt, frame.at(0u));
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB01D8u});
+    const u32 found = call(rt, ctx, 0x08A60BF4u, {object});
+    if (found != self) call(rt, ctx, guest::holder_reset, {self, word(rt, found)});
+    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+}
+
+// Destructor: installs the vtable 0x08CD2468, clears the list at +0x18, destroys the holder at +0x14 and tail-calls
+// 0x08A780B0(self).
+void func_08A61280(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self, 0x08CD2468u);
+        give(ctx, 0x08CD2468u);
+        call(rt, ctx, 0x08C1F510u, {self + 0x18u});
+        call(rt, ctx, guest::holder_destroy, {self + 0x14u});
+    }
+    tail_call(ctx, 0x08A780B0u, {self});
+}
+
 } // namespace st_08A5CEB8
 } // namespace gt::game
 
@@ -140,3 +184,6 @@ GT_DECOMP(0x08A5EA7Cu, gt::game::st_08A5CEB8::func_08A5EA7C, gt::ReturnKind::Wor
 GT_DECOMP(0x08A5EBCCu, gt::game::st_08A5CEB8::func_08A5EBCC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5EC90u, gt::game::st_08A5CEB8::func_08A5EC90, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5F054u, gt::game::st_08A5CEB8::func_08A5F054, gt::ReturnKind::Word);
+GT_DECOMP(0x08A60E5Cu, gt::game::st_08A5CEB8::func_08A60E5C, gt::ReturnKind::Word);
+GT_DECOMP(0x08A60FB0u, gt::game::st_08A5CEB8::func_08A60FB0, gt::ReturnKind::Word);
+GT_DECOMP(0x08A61280u, gt::game::st_08A5CEB8::func_08A61280, gt::ReturnKind::Word);

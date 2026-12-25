@@ -133,6 +133,7 @@ void func_089664D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
 }
+
 // 0x08966610 (a0 = the object, a1 = a selector; tail call): the five-entry jump table at 0x08C8B618 selects a default-value trampoline, in index
 // order: 0 goes to 0x089665BC with 0; 1, 2 and 3 call 0x089665BC(object, 1) first and then tail-call 0x08966204 with f12 = 0.5, 0.0 and 1.0;
 // 4 goes to 0x089663BC with 1; any other selector returns.
@@ -169,6 +170,7 @@ void func_08966610(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
 }
+
 void func_08A1EC18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x18u), G[22]); G[22] = G[9]; put(rt, frame.at(0x14u), G[21]); G[21] = G[6]; put(rt, frame.at(0x10u), G[20]); G[20] = G[8]; put(rt, frame.at(0xCu), G[19]); G[19] = G[4]; put(rt, frame.at(8u), G[18]); G[18] = G[7]; put(rt, frame.at(4u), G[17]); G[17] = G[5]; put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0u), G[16]); put(rt, G[6], 0u); put(rt, G[7], 0u); put(rt, G[8], 0u); put(rt, G[9], 0u); call_here(rt, ctx, 0x08AF6CE8u); G[3] = 0u; if (G[2] != 0u) { G[2] = word(rt, G[19] + 0x20u); G[16] = 0u; G[3] = G[17] - G[2]; if (G[2] != 0u) G[16] = G[3]; G[17] -= G[16]; G[4] = G[17]; put(rt, G[18], G[17]); call_here(rt, ctx, 0x08B2B5E0u); G[4] = G[2]; put(rt, G[21], G[2]); G[5] = G[19]; G[6] = word(rt, G[18]); call_here(rt, ctx, 0x08B79A88u); G[4] = G[16]; G[3] = 1u; if (G[16] != 0u) { call_here(rt, ctx, 0x08B59AC8u); put(rt, G[20], G[2]); G[5] = G[19] + G[17]; G[6] = G[16]; put(rt, G[22], G[16]); G[4] = word(rt, G[20]); call_here(rt, ctx, 0x08B79A88u); G[3] = 1u; } } G[2] = G[3]; G[22] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
 // 0x08A4D420 (a0 = the object): resets its default fields: ints -1 at +0x3C and 0xFF000000 at +0x40 and +0x44; floats 1.0 at +0x20, +0x24, +0x7C and
 // +0x80; 640.0 at +0x8, +0x18, +0x50; 480.0 at +0xC, +0x1C, +0x54; zero at the other float and word slots listed in the asm; and the flag word at
@@ -320,9 +322,9 @@ void func_08C286C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT268(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_268::name, gt::ReturnKind::kind)
 // HOT268(0x088A2934u, func_088A2934, Word);  // no comparable synthetic case yet
+// HOT268(0x08A1EC18u, func_08A1EC18, Word);  // no comparable synthetic case yet
 HOT268(0x089664D4u, func_089664D4, Word);
 HOT268(0x08966610u, func_08966610, Word);
-// HOT268(0x08A1EC18u, func_08A1EC18, Word);  // no comparable synthetic case yet
 HOT268(0x08A4D420u, func_08A4D420, Word);
 HOT268(0x08A4DBA4u, func_08A4DBA4, Word);
 // HOT268(0x08AC79B0u, func_08AC79B0, Word);  // no comparable synthetic case yet

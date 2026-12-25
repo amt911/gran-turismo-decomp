@@ -833,5 +833,5 @@ void func_089426C4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace
 } // namespace big_089426C4
 } // namespace gt::game
-
 GT_DECOMP(0x089426C4u, gt::game::big_089426C4::func_089426C4, gt::ReturnKind::Word);
+

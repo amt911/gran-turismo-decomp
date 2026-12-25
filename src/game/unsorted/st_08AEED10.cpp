@@ -8,6 +8,25 @@ namespace st_08AEED10 {
 
 using namespace gt::game::structured;
 
+// (this, count, value): 0x08AEEEF4(this, count, value), then the seven-argument command 0x08AEED10(this, 1, count, value, 0, 0, 0)
+// and 0x08AEEFD4(this, 1). v0 = the last call's result.
+void func_08AEEE50(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 count = argument(ctx, 1);
+    const u32 value = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08AEEEF4u, {self, count, value});
+    call(rt, ctx, 0x08AEED10u, {self, 1u, count, value, 0u, 0u, 0u});
+    call(rt, ctx, 0x08AEEFD4u, {self, 1u});
+}
+
+// (this, x, a, b, c, d): 0x08AEED10(this, 2, x, a, b, c, d), the command variant with the selector 2.
+void func_08AEEEB8(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08AEED10u, {argument(ctx, 0), 2u, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3),
+                                argument(ctx, 4), argument(ctx, 5)});
+}
+
 // (self, source): reads two fixed-point (12-bit) lookups of source fields +4/+8 and +0xC, multiplies them by the table row at
 // 0x08CE09D0 indexed by source+0x24/+0x1C, optionally averages the two through 0x08AD9860, and writes the results to the
 // rows of 0x08D41AD0 for self+0x18 == 1 or 2 (with 0x08AEDB60 for 2); returns 2 for any other selector.
@@ -86,6 +105,31 @@ void func_08AEF874(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, state);
 }
 
+// (range): the [begin, end) pair at *range is halved to one element: twice the number of halvings goes to 0x08C3EEE0 and
+// 0x08C3E9B0 with (begin, end); an empty range returns immediately (v0 = 0).
+void func_08AF1124(Runtime &rt, AllegrexContext &ctx) {
+    const u32 range = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 begin = word(rt, range);
+    const u32 end = word(rt, range + 4u);
+    if (begin == end) {
+        give(ctx, 0u);
+        return;
+    }
+    s32 count = static_cast<s32>(end - begin) >> 3;
+    u32 halvings = 0u;
+    while (count != 1) {
+        count >>= 1;
+        ++halvings;
+    }
+    const u32 twice = halvings << 1u;
+    call(rt, ctx, 0x08C3EEE0u, {begin, end, twice});
+    {
+        GuestFrame tail_frame(ctx, 0x10u);
+        tail_call(ctx, 0x08C3E9B0u, {begin, end, twice});
+    }
+}
+
 // (this, shared, x, flag, flag2): copies the shared pointer at shared (retaining its block), passes the copy on the stack to
 // 0x08AF188C(this, &copy, x, 0, flag, flag2) and releases the copy afterwards.
 void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
@@ -106,6 +150,9 @@ void func_08AF1B78(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08AEED10
 } // namespace gt::game
 
+GT_DECOMP(0x08AEEE50u, gt::game::st_08AEED10::func_08AEEE50, gt::ReturnKind::Word);
+GT_DECOMP(0x08AEEEB8u, gt::game::st_08AEED10::func_08AEEEB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEF1D0u, gt::game::st_08AEED10::func_08AEF1D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AEF874u, gt::game::st_08AEED10::func_08AEF874, gt::ReturnKind::Void);
+GT_DECOMP(0x08AF1124u, gt::game::st_08AEED10::func_08AF1124, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF1B78u, gt::game::st_08AEED10::func_08AF1B78, gt::ReturnKind::Void);
