@@ -252,20 +252,6 @@ void func_08AEEEB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
              {ctx.gpr[4], 2u, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[8]});
 }
 
-// 0x08B0E31C (a0 = this): 0x08B34888(this + 4), the byte at this + 0xE8 cleared, 0x08B34B24(this + 4) finishing.
-void func_08B0E31C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 member = self + 4u;
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = member;
-        call_set(rt, ctx, 0x08B34888u, {member});
-        put_byte(rt, self + 0xE8u, 0u);
-    }
-    tail_call(ctx, 0x08B34B24u, {member});
-}
-
 // 0x08B0EBF0: five no-argument initializers in order, then 0x08B0E9DC(...) finishing. None of the calls sets a0 after the
 // first, so they all run with the caller's a0 (the original's is whatever the previous callee left).
 
@@ -372,21 +358,6 @@ void func_08B1A130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x08AB57A4: copy 0x08A7026C, cast 0x08AB56F8.
 
-// 0x0883A45C: when the byte at 0x08CE2C20 is zero, 0x08930864(), 0x08930844() run and the byte is set to 1. v0 = the byte
-// when it was already set, else the second call's result. The `lui s0, 0x0` the two 0x6720 accesses are relative to holds
-// 0x08CDC500 (the .data base).
-void func_0883A45C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    constexpr u32 kFlag = 0x08CE2C20u;
-    SavedRegisters saved(ctx);
-    ctx.gpr[16] = kFlag - 0x6720u;
-    const u32 state = byte_at(rt, kFlag);
-    ctx.gpr[2] = state;
-    if (state != 0u) return;
-    call_set(rt, ctx, 0x08930864u, {});
-    call_set(rt, ctx, 0x08930844u, {});
-    put_byte(rt, kFlag, 1u);
-}
-
 // 0x08885B50 (a0 = this, f12 = a scale): 0x08885994(this->0xC, this->8), then 0x08884C80(this->0xC) with f12 = the scale
 // finishing.
 
@@ -441,8 +412,6 @@ NEW12(0x0891352Cu, func_0891352C, Word);
 NEW12(0x08AA6298u, func_08AA6298, Word);
 NEW12(0x08AC0124u, func_08AC0124, Word);
 NEW12(0x08AEEEB8u, func_08AEEEB8, Word);
-NEW12(0x08B0E31Cu, func_08B0E31C, Word);
 NEW12(0x08B19FB0u, func_08B19FB0, Word);
-NEW12(0x0883A45Cu, func_0883A45C, Word);
 NEW12(0x088BBE0Cu, func_088BBE0C, Float);
 NEW12(0x08A61280u, func_08A61280, Word);

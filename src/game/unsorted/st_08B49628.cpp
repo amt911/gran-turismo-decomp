@@ -1,0 +1,155 @@
+// Structured rewrites of functions from 08B49628 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08B49628 {
+
+using namespace gt::game::structured;
+
+namespace {
+
+// Writes to out[0..2] twice the product of the matrix built from the quaternion [q0, q1, q2, q3] and the vector at `vector`.
+// The vector is read again for each row, after the store of the row before: the output may be the input.
+static void rotate_by_quaternion_864(Runtime &rt, u32 quaternion, u32 out, u32 vector) {
+    const float q1 = float_at(rt, quaternion + 4u);
+    const float q0 = float_at(rt, quaternion);
+    const float q2 = float_at(rt, quaternion + 8u);
+    const float q3 = float_at(rt, quaternion + 0xCu);
+    const float half = 0.5f;
+    const float q0q1 = psp_mul(q0, q1), q0q2 = psp_mul(q0, q2), q0q3 = psp_mul(q0, q3);
+    const float q1q2 = psp_mul(q1, q2), q1q3 = psp_mul(q1, q3), q2q3 = psp_mul(q2, q3);
+    const float q0q0 = psp_mul(q0, q0), q1q1 = psp_mul(q1, q1), q2q2 = psp_mul(q2, q2);
+    const auto row = [&](u32 index, float m0, float m1, float m2) {
+        const float x = float_at(rt, vector);
+        const float y = float_at(rt, vector + 4u);
+        const float z = float_at(rt, vector + 8u);
+        const float sum = psp_mul(m0, x) + psp_mul(m1, y) + psp_mul(m2, z);
+        put_float(rt, out + index * 4u, sum + sum);
+    };
+    row(0u, (half - q1q1) - q2q2, q0q1 - q2q3, q0q2 + q1q3);
+    row(1u, q0q1 + q2q3, (half - q2q2) - q0q0, q1q2 - q0q3);
+    row(2u, q0q2 - q1q3, q0q3 + q1q2, (half - q0q0) - q1q1);
+}
+
+} // namespace
+
+// Calls 0x08B495F8 with 0 and 0xFFFF.
+void func_08B49628(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B495F8u, {0u, 0xFFFFu});
+}
+
+// 0x08B4B7B4(object, other, object): multiplies `object` in place by `other` on its left.
+void func_08B4B864(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    tail_call(ctx, 0x08B4B7B4u, {object, argument(ctx, 1), object});
+}
+
+// 0x08B4BA68(object, source, source).
+void func_08B4BAA8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 source = argument(ctx, 1);
+    tail_call(ctx, 0x08B4BA68u, {argument(ctx, 0), source, source});
+}
+
+// 0x08B4BAB0(object, source, source).
+void func_08B4BAF8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 source = argument(ctx, 1);
+    tail_call(ctx, 0x08B4BAB0u, {argument(ctx, 0), source, source});
+}
+
+// Copies to `out` the four words that 0x08B4D05C builds from `source` in a local.
+void func_08B4D080(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 local = frame.at(0u);
+    call(rt, ctx, 0x08B4D05Cu, {local, argument(ctx, 1)});
+    const u32 field_8 = word(rt, local + 8u), field_4 = word(rt, local + 4u);
+    const u32 field_C = word(rt, local + 0xCu), field_0 = word(rt, local);
+    put(rt, out + 8u, field_8);
+    put(rt, out, field_0);
+    put(rt, out + 0xCu, field_C);
+    put(rt, out + 4u, field_4);
+}
+
+// 0x08B4E700(object, object).
+void func_08B4E72C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    tail_call(ctx, 0x08B4E700u, {object, object});
+}
+
+// Returns the length of `vector` (0x08B4A744); unless it is 0, negates the vector and passes it to 0x08B4A6A0 with 1 / length.
+void func_08B4F71C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vector = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    const float length = call_float(rt, ctx, 0x08B4A744u, {vector});
+    if (!(length == 0.0f)) {
+        const float scale = 1.0f / length;
+        const float x = -float_at(rt, vector);
+        const float y = -float_at(rt, vector + 4u);
+        const float z = -float_at(rt, vector + 8u);
+        put_float(rt, vector, x);
+        put_float(rt, vector + 4u, y);
+        put_float(rt, vector + 8u, z);
+        call(rt, ctx, 0x08B4A6A0u, {vector}, {scale});
+    }
+    give_float(ctx, length);
+}
+
+// Writes to `out` the quaternion that turns the vector `from` into `to`: identity when they are all but equal, else an axis
+// and an angle given to 0x08B4BB00.
+void func_08B4FE74(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = argument(ctx, 0);
+    const u32 from = argument(ctx, 1);
+    const u32 to = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x60u);
+    const float cosine_plus_one = call_float(rt, ctx, 0x08B4A9A0u, {from, to}) + 1.0f;
+    if (float_of(0x3FFFFCB9u) < cosine_plus_one) {
+        put_float(rt, out + 0xCu, 1.0f);
+        put(rt, out, 0u);
+        put(rt, out + 4u, 0u);
+        put(rt, out + 8u, 0u);
+        return;
+    }
+    const u32 axis = frame.at(0xCu);
+    float angle;
+    if (0.0f < cosine_plus_one) {
+        const u32 cross = frame.at(0x18u);
+        call(rt, ctx, 0x08B4A9D0u, {cross, from, to});
+        const u32 x = word(rt, cross), y = word(rt, cross + 4u);
+        put(rt, axis, x);
+        const u32 z = word(rt, cross + 8u);
+        put(rt, axis + 4u, y);
+        put(rt, axis + 8u, z);
+        const float square = call_float(rt, ctx, 0x08B4A720u, {axis});
+        call(rt, ctx, 0x08B4A5E8u, {axis}, {1.0f / std::sqrt(square)});
+        float cosine = call_float(rt, ctx, 0x08B4A9A0u, {from, to});
+        if (cosine < -1.0f) {
+            cosine = -1.0f;
+        } else if (!(cosine < 1.0f)) {
+            cosine = 1.0f;
+        }
+        angle = call_float(rt, ctx, 0x08B49F3Cu, {}, {cosine});
+    } else {
+        // Opposite (or NaN): any axis across `to`, half a turn.
+        const u32 reference = frame.at(0u);
+        put_float(rt, reference + 8u, 0.0f);
+        put_float(rt, reference + 4u, 0.0f);
+        put_float(rt, reference, 1.0f);
+        call(rt, ctx, 0x08B4F678u, {axis, to, reference});
+        angle = float_of(0x40490FDBu);
+    }
+    call(rt, ctx, 0x08B4BB00u, {out, axis}, {angle});
+}
+
+} // namespace st_08B49628
+} // namespace gt::game
+
+GT_DECOMP(0x08B49628u, gt::game::st_08B49628::func_08B49628, gt::ReturnKind::Word);
+GT_DECOMP(0x08B4B864u, gt::game::st_08B49628::func_08B4B864, gt::ReturnKind::Word);
+GT_DECOMP(0x08B4BAA8u, gt::game::st_08B49628::func_08B4BAA8, gt::ReturnKind::Word);
+GT_DECOMP(0x08B4BAF8u, gt::game::st_08B49628::func_08B4BAF8, gt::ReturnKind::Void);
+GT_DECOMP(0x08B4D080u, gt::game::st_08B49628::func_08B4D080, gt::ReturnKind::Void);
+GT_DECOMP(0x08B4E72Cu, gt::game::st_08B49628::func_08B4E72C, gt::ReturnKind::Word);
+GT_DECOMP(0x08B4F71Cu, gt::game::st_08B49628::func_08B4F71C, gt::ReturnKind::Float);
+GT_DECOMP(0x08B4FE74u, gt::game::st_08B49628::func_08B4FE74, gt::ReturnKind::Word);

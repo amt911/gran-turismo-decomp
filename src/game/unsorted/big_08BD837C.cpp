@@ -173,6 +173,7 @@ void func_08BD837C(Runtime &rt, AllegrexContext &ctx) {
     }
     finish();
 }
+
 } // namespace
 } // namespace big_08BD837C
 } // namespace gt::game

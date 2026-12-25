@@ -33,20 +33,6 @@ u32 unaligned_word(Runtime &rt, u32 address) {
 }
 } // namespace
 
-// Turns two extents into what is left after a1 steps and goes on to the general routine.
-void func_08863600(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 extent_a = word(rt, self + 0x68u);
-    const u32 step_a = word(rt, self + 0x6Cu);
-    const u32 extent_b = word(rt, self + 0x78u);
-    const u32 step_b = word(rt, self + 0x7Cu);
-    ctx.gpr[3] = count;
-    ctx.gpr[8] = step_b;
-    ctx.gpr[9] = step_a;
-    gt::tail_call(ctx, 0x08863348u, {self, extent_a - step_a * count, extent_b - count * step_b, extent_a});
-}
-
 // Copies four floats from a1 into a0+4, one by one.
 void func_0887BEFC(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = ctx.gpr[4];
@@ -84,23 +70,6 @@ void func_08897584(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0xACu, second);
     ctx.gpr[2] = first;
     ctx.gpr[3] = second;
-}
-
-// Asks the child for its values, or clears the five outputs without one.
-void func_088A3D88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 child = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.gpr[2] = child;
-    ctx.gpr[4] = child;
-    if (child != 0u) {
-        gt::tail_call(ctx, 0x0893AD80u, {child});
-        return;
-    }
-    ctx.fpr[0] = 0.0f;
-    put(rt, ctx.gpr[5], 0u);
-    put_float(rt, ctx.gpr[6], 0.0f);
-    put_float(rt, ctx.gpr[7], 0.0f);
-    put_float(rt, ctx.gpr[8], 0.0f);
-    put_float(rt, ctx.gpr[9], 0.0f);
 }
 
 // Clears four words of the state block.
@@ -220,37 +189,6 @@ void func_088DA260(Runtime &rt, AllegrexContext &ctx) {
         put(rt, self + 0xA0u, low);
         put(rt, self + 0xA4u, static_cast<u32>(high));
     }
-}
-
-// Forwards to the member's method, zero without a member.
-void func_088DA820(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x5C8u);
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = member;
-    ctx.gpr[4] = member;
-    ctx.gpr[5] = 0u;
-    if (member == 0u) return;
-    const u32 table = word(rt, member);
-    const u32 method = word(rt, table + 0x18u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {member, 0u});
-}
-// func_088DA820 with other constants:
-void func_088DA850(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x5C8u);
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = member;
-    ctx.gpr[4] = member;
-    ctx.gpr[5] = 0u;
-    if (member == 0u) return;
-    const u32 table = word(rt, member);
-    const u32 method = word(rt, table + 0x3Cu);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {member, 0u});
 }
 
 // Reads two signed halves into the outputs that are given and returns a byte.
@@ -495,21 +433,6 @@ void func_089916A4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = stopped;
 }
 
-// Packs four bytes (a1, a2, a3, t0) into the colour word.
-void func_08A4CE88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 colour = (ctx.gpr[5] & 0xFFu) | ((ctx.gpr[6] & 0xFFu) << 8) | ((ctx.gpr[7] & 0xFFu) << 16) | (ctx.gpr[8] << 24);
-    put(rt, ctx.gpr[4] + 0x44u, colour);
-}
-// func_08A4CE88 with other constants:
-void func_08A4D6C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 colour = (ctx.gpr[5] & 0xFFu) | ((ctx.gpr[6] & 0xFFu) << 8) | ((ctx.gpr[7] & 0xFFu) << 16) | (ctx.gpr[8] << 24);
-    put(rt, ctx.gpr[4] + 0x3Cu, colour);
-}
-void func_08A4D6F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 colour = (ctx.gpr[5] & 0xFFu) | ((ctx.gpr[6] & 0xFFu) << 8) | ((ctx.gpr[7] & 0xFFu) << 16) | (ctx.gpr[8] << 24);
-    put(rt, ctx.gpr[4] + 0x40u, colour);
-}
-
 // Appends a node to the list (head at +0, tail at +4).
 void func_08AA2FE4(Runtime &rt, AllegrexContext &ctx) {
     const u32 list = ctx.gpr[4];
@@ -747,68 +670,14 @@ void func_08B8EC84(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = 0x08CBF560u;
 }
 
-// Bytes left in the buffer; the refill method runs when none are.
-void func_08C73010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 end = word(rt, self + 0xCu);
-    const u32 left = end - word(rt, self + 0x8u);
-    if (left != 0u) {
-        ctx.gpr[2] = left;
-        ctx.gpr[3] = end;
-        return;
-    }
-    const u32 table = word(rt, self);
-    const u32 method = word(rt, table + 0x1Cu);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {self});
-}
-
-// The next byte of the buffer; the underflow method runs when it is empty.
-void func_08C73070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 cursor = word(rt, self + 0x8u);
-    ctx.gpr[5] = cursor;
-    if (cursor < word(rt, self + 0xCu)) {
-        ctx.gpr[2] = rt.memory().load8(cursor);
-        return;
-    }
-    const u32 table = word(rt, self);
-    const u32 method = word(rt, table + 0x24u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {self, cursor});
-}
-
-// Stores the signed byte when the kind is 1, otherwise hands it to the general routine.
-void func_08C73790(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 kind = ctx.gpr[5];
-    const u32 value = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[6])));
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = kind;
-    ctx.gpr[8] = value;
-    if (kind == 1u) {
-        ctx.gpr[5] = value;
-        ctx.gpr[6] = kind;
-        rt.memory().store8(target, static_cast<std::uint8_t>(value));
-        return;
-    }
-    gt::tail_call(ctx, 0x08B36018u, {target, value, kind});
-}
-
 } // namespace shape_batch_36
 } // namespace gt::game
 
 #define SHAPE36(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_36::name, gt::ReturnKind::kind)
 
-SHAPE36(0x08863600u, func_08863600, Word);
 SHAPE36(0x0887BEFCu, func_0887BEFC, Void);
 SHAPE36(0x08894118u, func_08894118, Word);
 SHAPE36(0x08897584u, func_08897584, Void);
-SHAPE36(0x088A3D88u, func_088A3D88, Void);
 SHAPE36(0x088CB37Cu, func_088CB37C, Void);
 SHAPE36(0x088CDF90u, func_088CDF90, Word);
 SHAPE36(0x088CDFB8u, func_088CDFB8, Word);
@@ -822,8 +691,6 @@ SHAPE36(0x088CE3A4u, func_088CE3A4, Word);
 SHAPE36(0x088CE448u, func_088CE448, Word);
 SHAPE36(0x088D6AA0u, func_088D6AA0, Void);
 SHAPE36(0x088DA260u, func_088DA260, Void);
-SHAPE36(0x088DA820u, func_088DA820, Word);
-SHAPE36(0x088DA850u, func_088DA850, Word);
 SHAPE36(0x088F1170u, func_088F1170, Word);
 SHAPE36(0x088F8A58u, func_088F8A58, Void);
 SHAPE36(0x088FA374u, func_088FA374, Word);
@@ -848,9 +715,6 @@ SHAPE36(0x089612E4u, func_089612E4, Word);
 SHAPE36(0x08984178u, func_08984178, Void);
 SHAPE36(0x089841A4u, func_089841A4, Void);
 SHAPE36(0x089916A4u, func_089916A4, Void);
-SHAPE36(0x08A4CE88u, func_08A4CE88, Void);
-SHAPE36(0x08A4D6C8u, func_08A4D6C8, Void);
-SHAPE36(0x08A4D6F4u, func_08A4D6F4, Void);
 SHAPE36(0x08AA2FE4u, func_08AA2FE4, Void);
 SHAPE36(0x08AA6124u, func_08AA6124, Word);
 SHAPE36(0x08ABA75Cu, func_08ABA75C, Word);
@@ -873,6 +737,3 @@ SHAPE36(0x08B4A5C0u, func_08B4A5C0, Void);
 SHAPE36(0x08B84B0Cu, func_08B84B0C, Float);
 SHAPE36(0x08B84B34u, func_08B84B34, Float);
 SHAPE36(0x08B8EC84u, func_08B8EC84, Void);
-SHAPE36(0x08C73010u, func_08C73010, Word);
-SHAPE36(0x08C73070u, func_08C73070, Word);
-SHAPE36(0x08C73790u, func_08C73790, Void);

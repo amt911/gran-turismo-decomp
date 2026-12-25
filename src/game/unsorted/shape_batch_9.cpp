@@ -988,25 +988,6 @@ void func_08B57EDC(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[3] = 0u;
 }
 
-// Answers 6 for the same owner; otherwise the inner object's vtable slot 0x20.
-void func_08B62804(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 kind = ctx.gpr[6];
-    const u32 other = ctx.gpr[7];
-    const u32 wanted = ctx.gpr[8];
-    if (wanted == kind) {
-        const u32 theirs = word(rt, other + 0x4u);
-        ctx.gpr[2] = 6u;
-        if (word(rt, self + 0x4u) == theirs) return;
-    }
-    const u32 inner = word(rt, self + 0x8u);
-    const u32 table = word(rt, inner);
-    const u32 method = word(rt, table + 0x20u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = table;
-    gt::tail_call(ctx, method, {inner, ctx.gpr[5], kind, other, wanted, self});
-}
-
 // Thunk (this - 0xC): sets the three vtable pointers.
 void func_08BBD588(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4] - 0xCu;
@@ -2012,27 +1993,6 @@ void func_08A528C4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, handle, call(rt, ctx, 0x08B29E00u, {current, text, word(rt, text - 0xCu)}));
 }
 
-// Constructs the base part, then the member at +0x14.
-void func_08A61780(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08A75F54u, {self + 0x8u, other});
-    }
-    gt::tail_call(ctx, 0x08AA6404u, {other, self + 0x14u});
-}
-// func_08A61780 with other constants:
-void func_08A617C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08A75F54u, {self + 0x8u, other});
-    }
-    gt::tail_call(ctx, 0x08AA6404u, {other, self + 0x14u});
-}
-
 // Builds a temporary on the stack, assigns it to +0x18 and destroys it.
 void func_08A7BCD0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -2404,7 +2364,6 @@ SHAPE9(0x08B14F2Cu, func_08B14F2C, Word);
 SHAPE9(0x08B219F0u, func_08B219F0, Word);
 SHAPE9(0x08B32394u, func_08B32394, Word);
 SHAPE9(0x08B57EDCu, func_08B57EDC, Word);
-SHAPE9(0x08B62804u, func_08B62804, Word);
 SHAPE9(0x08BBD588u, func_08BBD588, Word);
 SHAPE9(0x08BBD5C0u, func_08BBD5C0, Word);
 SHAPE9(0x08804FA0u, func_08804FA0, Word);
@@ -2455,8 +2414,6 @@ SHAPE9(0x08A0D090u, func_08A0D090, Word);
 SHAPE9(0x08A0F080u, func_08A0F080, Word);
 SHAPE9(0x08A197F8u, func_08A197F8, Word);
 SHAPE9(0x08A528C4u, func_08A528C4, Word);
-SHAPE9(0x08A61780u, func_08A61780, Word);
-SHAPE9(0x08A617C4u, func_08A617C4, Word);
 SHAPE9(0x08A7BCD0u, func_08A7BCD0, Word);
 SHAPE9(0x08ABCF5Cu, func_08ABCF5C, Word);
 SHAPE9(0x08AD4460u, func_08AD4460, Word);

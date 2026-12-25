@@ -31,18 +31,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-// `lw v1, (object); lw v0, slot(v1); jalr v0`: at the jalr v0 holds the target and v1 the vtable.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 
 // `lw v0, (object); lw v1, slot(v0); jalr v1`: at the jalr v0 holds the vtable and v1 the target.
 GuestResult call_virtual_v1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
@@ -55,27 +43,6 @@ GuestResult call_virtual_v1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 s
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
     return result;
-}
-// `lw a1, (object); lw v0, slot(a1); jalr v0`: a1 holds the vtable and v0 the target; a0 = object.
-GuestResult call_virtual_a1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[5] = table;
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, {object, table}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << position;
-    return (target & ~mask) | ((value << position) & mask);
 }
 
 // 0x088CD9C8 (a0 = out block, a1 = source object, a2 = count): reads the object through its virtual getters into the block:
@@ -142,131 +109,9 @@ void func_08924B30(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = block;
 }
 
-// 0x08AEF484 (a0 = object, a1 = case 0..7, a2, a3): updates the 0x6C-byte entry (index = word at a0 + 0x1C) of the table whose
-// pointer is at 0x08D41F80, setting bits in the entry's flag word at +4; the cases are a jump table at 0x08C92554.
-void func_08AEF484(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 which = ctx.gpr[5];
-    const u32 arg = ctx.gpr[6];
-    const u32 arg_d = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x10u);
-    if (which >= 8u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 index = word(rt, object + 0x1Cu);
-    constexpr u32 kTable = 0x08D41F80u;
-    auto entry = [&]() { return word(rt, kTable) + index * 0x6Cu; };
-    // The tail of cases 0 and 0x58C: byte +5 = 1, byte +4 = (byte | 2) with bit 4 cleared.
-    auto finish_object = [&](bool set_two) {
-        u32 value = byte_at(rt, object + 4u);
-        put_byte(rt, object + 5u, 1u);
-        if (set_two) {
-            value |= 2u;
-            value = insert_bits(value, 0u, 4u, 1u);
-        } else {
-            value = insert_bits(value, 0u, 1u, 1u);
-        }
-        put_byte(rt, object + 4u, value);
-        ctx.gpr[2] = value;
-    };
-    ctx.gpr[2] = 0x08C92554u + which * 4u;
-    switch (which) {
-    case 0: {
-        if (word(rt, arg + 0x18u) == 2u) {
-            u32 at = entry();
-            const u32 member = word(rt, arg + 0x24u);
-            u32 flags = word(rt, at + 4u);
-            put(rt, at + 0x14u, member);
-            put(rt, at + 4u, flags | 0x10u);
-            at = entry();
-            flags = word(rt, at + 4u);
-            put(rt, at + 8u, 1u);
-            put(rt, at + 4u, flags | 2u);
-            finish_object(true);
-            return;
-        }
-        u32 at = entry();
-        const u32 holder = word(rt, arg + 0x48u);
-        const u32 offset = word(rt, arg + 0x2Cu);
-        u32 flags = word(rt, at + 4u);
-        const u32 sum = word(rt, holder + 8u) + offset;
-        put(rt, at + 4u, flags | 4u);
-        put(rt, at + 0xCu, sum);
-        at = entry();
-        flags = word(rt, at + 4u);
-        put(rt, at + 0x10u, word(rt, arg + 0x44u));
-        put(rt, at + 4u, flags | 8u);
-        at = entry();
-        flags = word(rt, at + 4u);
-        put(rt, at + 0x30u, 0u);
-        put(rt, at + 4u, flags | 0x800u);
-        at = entry();
-        flags = word(rt, at + 4u);
-        put(rt, at + 0x34u, 0u);
-        put(rt, at + 4u, flags | 0x1000u);
-        at = entry();
-        flags = word(rt, at + 4u);
-        put(rt, at + 8u, 0u);
-        put(rt, at + 4u, flags | 2u);
-        finish_object(true);
-        return;
-    }
-    case 1: return;
-    case 2: {
-        const u32 at = entry();
-        const u32 flags = word(rt, at + 4u);
-        put(rt, at + 8u, 2u);
-        put(rt, at + 4u, flags | 2u);
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    case 3: {
-        const u32 at = entry();
-        const u32 flags = word(rt, at + 4u);
-        put(rt, at + 8u, 3u);
-        put(rt, at + 4u, flags | 2u);
-        finish_object(false);
-        return;
-    }
-    case 4: call(rt, ctx, 0x08AEF1D0u, {object, arg}); return;
-    case 5: {
-        put_half(rt, 0x08D41AD0u + index * 2u + 0x3E4u, arg);
-        const u32 at = entry();
-        const u32 flags = word(rt, at + 4u);
-        put(rt, at + 0x2Cu, arg);
-        put(rt, at + 4u, flags | 0x400u);
-        ctx.gpr[2] = flags | 0x400u;
-        return;
-    }
-    case 6: {
-        const u32 at = entry();
-        const u32 flags = word(rt, at + 4u);
-        put(rt, at + 0x18u, arg);
-        put(rt, at + 4u, flags | 0x20u);
-        put_byte(rt, object + 5u, 1u);
-        ctx.gpr[2] = flags | 0x20u;
-        return;
-    }
-    default: {
-        u32 at = entry();
-        u32 flags = word(rt, at + 4u);
-        put(rt, at + 0x30u, arg);
-        put(rt, at + 4u, flags | 0x800u);
-        at = entry();
-        flags = word(rt, at + 4u);
-        put(rt, at + 0x34u, arg_d);
-        put(rt, at + 4u, flags | 0x1000u);
-        ctx.gpr[2] = flags | 0x1000u;
-        return;
-    }
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_63
 } // namespace gt::game
 
 #define NEW63(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_63::name, gt::ReturnKind::kind)
 NEW63(0x08924B30u, func_08924B30, Word);
-NEW63(0x08AEF484u, func_08AEF484, Word);

@@ -25,52 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 u32 swapped(Runtime &rt, u32 address) { return __builtin_bswap32(word(rt, address)); }
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 
-// 0x08933580 (a0 = object): while +0x100 and +0x104 are both -1 nothing happens and v0 = -1; otherwise
-// 0x089363FC(a0 = -1) gives the table, 0x08936584(table, a1, +0x100, +0x104, sp) fills a 16-byte stack block and
-// v0 = the byte at sp+6. Both `bne` paths run the delay slot `a0 = -1` (the second call's a0 is the first's v0).
-void func_08933580(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = word(rt, self + 0x100u);
-    ctx.gpr[3] = first;
-    ctx.gpr[4] = 0xFFFFFFFFu;
-    if (first == 0xFFFFFFFFu && word(rt, self + 0x104u) == first) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 table = call(rt, ctx, 0x089363FCu, {0xFFFFFFFFu});
-    call(rt, ctx, 0x08936584u, {table, a1, word(rt, self + 0x100u), word(rt, self + 0x104u), frame.at(0u)});
-    const u32 result = rt.memory().load8(frame.at(6u));
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-
-// 0x089B3190 (a0 = out vector, a1, a2 = source vector): zeroes a 16-byte stack block, 0x089B30F8(sp, a1, a2) fills it,
-// then the four floats are copied out in the asm's order (+0, +0xC, +4, +8) — skipped when out is already sp.
-// v0 is the callee's.
-void func_089B3190(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0), 0u);
-    put(rt, frame.at(4), 0u);
-    put(rt, frame.at(8), 0u);
-    put(rt, frame.at(0xC), 0u);
-    ctx.gpr[6] = out;
-    ctx.gpr[4] = frame.at(0);
-    call(rt, ctx, 0x089B30F8u, {frame.at(0), a1, out});
-    if (out == ctx.gpr[29]) return;
-    const float first = float_at(rt, frame.at(0));
-    const float last = float_at(rt, frame.at(0xC));
-    put_float(rt, out + 0u, first);
-    put_float(rt, out + 0xCu, last);
-    const float second = float_at(rt, frame.at(4));
-    const float third = float_at(rt, frame.at(8));
-    put_float(rt, out + 4u, second);
-    put_float(rt, out + 8u, third);
-}
-
 // 0x089B34F8 (a0 = object): walks +0xF4 and then each 0x08968E68 result while bit 0x10 of +0x60 is clear;
 // 1 when a node has the bit, 0 when the chain is empty or ends. The bnel loads +0x60 before the null test.
 
@@ -99,27 +53,6 @@ void func_08B0B6E8(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B34430 (a1-a3 unused): 0x08B3433C(sp) fills three words; a negative answer gives v0 = v1 = -1, else the 64-bit
 // product (sp+8) * (sp+0xC) * (sp+4) comes back as v0 = low, v1 = high (multu / madd accumulate).
-
-// 0x0881A968 (a0 = object, a2 / a3 / t0): 0x0881A8C0(a0, a1, a2, a3, t0) > 0 stores t0 at +0xC, a2 at +0x10 and a3 at
-// +0x14 and answers 1 (v1 = 1), otherwise 0 (v1 = 0, set in the branch's delay slot).
-void func_0881A968(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 answer = call(rt, ctx, 0x0881A8C0u, {self, ctx.gpr[5], a2, a3, t0});
-    ctx.gpr[3] = 0u;
-    if (static_cast<s32>(answer) <= 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, self + 0xCu, t0);
-    ctx.gpr[3] = 1u;
-    put(rt, self + 0x10u, a2);
-    put(rt, self + 0x14u, a3);
-    ctx.gpr[2] = 1u;
-}
 
 // 0x08930AFC / 0x0893124C (a0 = key, a1, a2): lookup(a0, a1, a2); null answers 0 (a0 = 0), else getter(v0) gives the
 // pair (v0, v1) that goes to the tail call as a0 / a1 with a1 / a2 of this frame as a2 / a3.
@@ -173,60 +106,6 @@ void func_08AB7924(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); 
 void func_08AB7D88(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); }
 void func_08AB7DEC(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); }
 
-// 0x08AB98E8 (a0 = argument): walks the list at 0x08D7717C; each node's +4 is asked through vtable slot 0x30 with
-// (object, a0) and a non-zero answer gives 1. The beql nullifies its `s0 = *s0` on the true answer.
-void func_08AB98E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, 0x08D7717Cu);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    for (;;) {
-        const u32 object = word(rt, node + 4u);
-        ctx.gpr[4] = object;
-        const u32 target = word(rt, word(rt, object) + 0x30u);
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[5] = argument;
-        if (call_indirect(rt, ctx, target, {object, argument}) != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        node = word(rt, node + 0u);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-}
-// func_08AB98E8 with other constants:
-void func_08AB9624(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, 0x08D7717Cu);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    for (;;) {
-        const u32 object = word(rt, node + 4u);
-        ctx.gpr[4] = object;
-        const u32 target = word(rt, word(rt, object) + 0x40u);
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[5] = argument;
-        if (call_indirect(rt, ctx, target, {object, argument}) != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        node = word(rt, node + 0u);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-}
-
 // 0x08ADCD84 (a0 = index, a1 = table index): the table at 0x08ADB278(a0, 0x08C90FA8); v0 = the word at +8 of entry
 // `a1` (8 bytes each) of its +0x28 array, when the array exists and 0 <= a1 <= count-1 (signed), else 0.
 void func_08ADCD84(Runtime &rt, AllegrexContext &ctx) {
@@ -265,31 +144,6 @@ void func_08B0A6E0(Runtime &rt, AllegrexContext &ctx) {
     const u32 answer = call_indirect(rt, ctx, word(rt, vtable + 0xF0u), {object, middle, third});
     ctx.gpr[3] = answer;
     ctx.gpr[2] = answer;
-}
-
-// 0x08B0C454 (a0 = object, a1): 0x08B0C43C(a0, a1); a null answer gives 0, else the tail call through vtable slot
-// 0x98 with (object, a0, a1).
-void func_08B0C454(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    u32 object;
-    u32 target;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B0C43Cu, {self, a1});
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = self;
-        ctx.gpr[6] = a1;
-        if (object == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        ctx.gpr[3] = word(rt, object);
-        target = word(rt, ctx.gpr[3] + 0x98u);
-        ctx.gpr[2] = target;
-        ctx.gpr[25] = target;
-    }
-    tail_call(ctx, target, {object, self, a1});
 }
 
 // 0x08B1AD24 (a0 = out, a1 = u16 source, a2 = count): 0x08B1AC90(out, *source, 1) `count` times, source stepping two
@@ -344,20 +198,14 @@ void func_08B9BAC4(Runtime &rt, AllegrexContext &ctx) { lazy_global(rt, ctx, 0x0
 } // namespace gt::game
 
 #define NEW1572(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1572::name, gt::ReturnKind::kind)
-NEW1572(0x08933580u, func_08933580, Word);
-NEW1572(0x089B3190u, func_089B3190, Word);
 NEW1572(0x08B0B6E8u, func_08B0B6E8, Word);
-NEW1572(0x0881A968u, func_0881A968, Word);
 NEW1572(0x08930AFCu, func_08930AFC, Word);
 NEW1572(0x0893124Cu, func_0893124C, Word);
 NEW1572(0x08AB7924u, func_08AB7924, Word);
 NEW1572(0x08AB7D88u, func_08AB7D88, Word);
 NEW1572(0x08AB7DECu, func_08AB7DEC, Word);
-NEW1572(0x08AB98E8u, func_08AB98E8, Word);
-NEW1572(0x08AB9624u, func_08AB9624, Word);
 NEW1572(0x08ADCD84u, func_08ADCD84, Word);
 NEW1572(0x08B0A6E0u, func_08B0A6E0, Word);
-NEW1572(0x08B0C454u, func_08B0C454, Word);
 NEW1572(0x08B1AD24u, func_08B1AD24, Word);
 NEW1572(0x08B8E7A4u, func_08B8E7A4, Word);
 NEW1572(0x08B9B5B0u, func_08B9B5B0, Word);

@@ -9,26 +9,37 @@ so the game runs on PC from day one; then each translated function is replaced b
 checked to behave exactly like the original. A byte-identical binary is not the goal (Sony's exact
 compilers are not public).
 
-> **Status (2026-12-22)**
+> **Status (2026-12-24)**
 >
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
-> - **🧩 Decompilation:** 35,987 of 36,009 functions (99.94 %; 99.79 % of the bytes) are readable C/C++ (by hand or from a template). The
+> - **🧩 Decompilation:** 35,987 of 36,009 functions (99.94 %; 99.79 % of the bytes) are C/C++ in `src/` (by hand or from a template); structured
+>   rewrites: 7,060 of 7,764 bodies that kept values in PSP registers are structured C now, the rest follow. The
 >   other 22 are the C++ runtime's own machinery and stay recompiled for now (below). The rest were checked against the
->   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 263 have none of the
+>   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 126 have none of the
 >   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 1,680 functions have their real name, each
 >   with its evidence in `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
 >   The total grew from 22,902 on 2026-12-22: Ghidra's list had left out about 13,000 functions (10 % of the code), most of them two to
 >   four instructions long. `config/function_list.txt` completes it (`tools.function_list`). Percentages given before that date are too high.
->   15 functions still keep many of their values in numbered registers instead of named variables: no test scene compares them yet, so
->   their readable versions wait for inputs that do.
+>   704 bodies are still written in terms of PSP registers. Almost 600 of them already have a structured version that waits for its
+>   checks: no scene, route or short fuzzing run exercises it enough yet.
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
 >   track, rollovers, cheats). In-game menu on F9. How to write one: [`docs/MODS.md`](docs/MODS.md).
 > - **Next:** real names and types, no emulated memory, an in-game mod downloader, above 60 fps with interpolation, crash
 >   deformation. Details in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## Where the project is
+
+| Phase | What it means | State |
+| --- | --- | --- |
+| 1. Runs on PC | the original code, translated by a program, runs natively | done |
+| 2. Decompiled | every function has a C/C++ version in `src/` | 35,987 of 36,009 (99.94 %) |
+| 3. Readable | bodies that copied the PSP's registers become ordinary C: `if`, loops, named variables | 7,060 of 7,764 (91 %), **in progress** |
+| 4. No emulation | no emulated PSP memory, processor or system calls | designed, not started |
+| 5. Understood | real names and types, so that anyone can change the game | 1,680 of 36,009 functions named (4.7 %) |
 
 ## Map of what is left
 
@@ -69,7 +80,7 @@ special cases ([design](docs/superpowers/specs/2026-12-22-last-functions-design.
 | `08B35530` `08B35EC4` | `break 0`: the console stops there | read, not verified |
 | `08BEFE30` | drafted, no case runs to its end yet | open |
 
-Of the rest, 263 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
+Of the rest, 126 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
 
 ## What is here and what is not
 

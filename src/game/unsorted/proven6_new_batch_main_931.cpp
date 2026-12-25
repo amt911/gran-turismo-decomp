@@ -149,7 +149,8 @@ u32 sum_pages_of_list(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     u32 total = 0u;
     while (node != 0u) {
         const u32 object = word(rt, node + 4u);
-        const u32 size = call_indirect(rt, ctx, word(rt, word(rt, object) + slot), {object});
+        ctx.gpr[3] = word(rt, object);  // v1 = the class, the high word when the callee sets none
+        const u32 size = call_indirect(rt, ctx, word(rt, ctx.gpr[3] + slot), {object});
         const u32 high = ctx.gpr[3];
         const u32 rounded = size + 0x3FFu;
         const u32 carry = rounded < size ? 1u : 0u;

@@ -211,8 +211,6 @@ void func_08C041DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ge
 void func_08C0BC20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08B8C590u); }
 void func_08C0F1D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08BF3BF8u); }
 void func_08C150EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 32u, 0x08B8C590u); }
-void func_08C1530C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { getter_then_setter_value(rt, ctx, 40u, 0x08B8C590u); }
-
 // func_XXXXXXXX (static record): see static_object_record (guard, object, the pointer stored at +8, the class pointer).
 void func_08B9CEBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D757A0u, 0x08D758F4u, 0x08C89848u, 0x08CC0E88u); }
 void func_08B9DDB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { static_object_record(rt, ctx, 0x08D757A8u, 0x08D75A78u, 0x08C89848u, 0x08CC0290u); }
@@ -286,7 +284,6 @@ HOT67(0x08C041DCu, func_08C041DC, Word);
 // HOT67(0x08C0BC20u, func_08C0BC20, Word);
 HOT67(0x08C0F1D8u, func_08C0F1D8, Word);
 HOT67(0x08C150ECu, func_08C150EC, Word);
-HOT67(0x08C1530Cu, func_08C1530C, Word);
 HOT67(0x08B9CEBCu, func_08B9CEBC, Word);
 HOT67(0x08B9DDB0u, func_08B9DDB0, Word);
 HOT67(0x08B9E8D4u, func_08B9E8D4, Word);

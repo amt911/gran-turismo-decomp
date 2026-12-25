@@ -4,7 +4,7 @@
 // 0x089868A8 is a token scanner over a stream (a0) that appends to a shared string (a1: a pointer to the string body, with
 // length / capacity / refcount at -0xC / -0x8 / -0x4). Return values read off the asm: -1 end of input, 0x100 name,
 // 0x101 number, 0x102 string literal, otherwise the character itself. Quirks kept on purpose:
-// - after a run of decimal digits only 'E' starts an exponent ('e' is not tested on that path; it is after a fraction);
+// - after a run of decimal digits both 'e' and 'E' start an exponent ('e' is set in the delay slot at 0x08987A00);
 // - a hex / binary prefix with no digit behind it pushes both characters back and rescans the '0' as a decimal.
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
@@ -234,7 +234,7 @@ private:
             unget(f);
             return kNumber;
         }
-        if (c == 'E') return exponent(c);  // 'e' is not tested here (compiler quirk of the original)
+        if (c == 'e' || c == 'E') return exponent(c);  // 0x089871EC, 'e' in the delay slot of the branch before
         unget(c);
         return kNumber;
     }

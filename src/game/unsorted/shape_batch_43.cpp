@@ -591,37 +591,6 @@ void func_08AD7B90(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, out + 0xCu, psp_mul(less_plus, scale));
 }
 
-// The byte size of an image of a given pixel format (a0), bytes per unit (a1, a3) and pixel count (t1).
-void func_08AD9B14(Runtime &, AllegrexContext &ctx) {
-    const u32 format = ctx.gpr[4];
-    const u32 unit = ctx.gpr[5];
-    const u32 block = ctx.gpr[7];
-    const bool alternate = ctx.gpr[8] != 0u;
-    const s32 count = static_cast<s32>(ctx.gpr[9]);
-    if (count < 0) {
-        ctx.gpr[2] = static_cast<u32>(count);
-        return;
-    }
-    const u32 total = unit * static_cast<u32>(count);
-    switch (format) {
-    case 3u: ctx.gpr[2] = (static_cast<u32>(count / 28) * unit) << 4; break;
-    case 5u: ctx.gpr[2] = (static_cast<u32>(count / 6) * unit) << 2; break;
-    case 6u:
-        if (alternate) {
-            const s32 frames = static_cast<s32>(static_cast<u32>(count) - 0x100u) / 1536;
-            const s32 size = static_cast<s32>(static_cast<u32>(frames) * block);
-            ctx.gpr[2] = static_cast<u32>(size > 0 ? size : 0);
-        } else {
-            const s32 frames = static_cast<s32>(static_cast<u32>(count) + 0x5FFu) / 1536;
-            ctx.gpr[2] = static_cast<u32>(frames) * block;
-        }
-        break;
-    case 16u:
-    case 17u: ctx.gpr[2] = total << 2; break;
-    default: ctx.gpr[2] = total << 1; break;
-    }
-}
-
 // Claims a 64-byte request slot for a transfer and wakes its worker; returns zero or an error code.
 void func_08B82CCC(Runtime &rt, AllegrexContext &ctx) {
     const u32 channel = ctx.gpr[4];
@@ -839,7 +808,6 @@ SHAPE43(0x08A80468u, func_08A80468, Word);
 SHAPE43(0x08AD735Cu, func_08AD735C, Void);
 SHAPE43(0x08AD7AA0u, func_08AD7AA0, Void);
 SHAPE43(0x08AD7B90u, func_08AD7B90, Void);
-SHAPE43(0x08AD9B14u, func_08AD9B14, Word);
 SHAPE43(0x08AF6084u, func_08AF6084, Void);
 SHAPE43(0x08AF9BBCu, func_08AF9BBC, Word);
 SHAPE43(0x08B024DCu, func_08B024DC, Word);

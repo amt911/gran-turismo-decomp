@@ -205,21 +205,6 @@ void func_08B566F8(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// a1 = an unaligned matrix: loads it into the VFPU (lwl / lwr, mtv) and tail calls func_08B5661C.
-void func_08B56530(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[5];
-    for (u32 column = 0u; column < 4u; ++column) {
-        for (u32 row = 0u; row < 4u; ++row) {
-            const u32 address = source + 0x10u * column + 4u * row;
-            u32 value = rt.memory().load_word_left(address + 3u, ctx.gpr[1]);
-            value = rt.memory().load_word_right(address, value);
-            ctx.gpr[1] = value;
-            gt::vfpu::move_to(ctx, value, column + row * 0x20u);
-        }
-    }
-    tail_call(ctx, 0x08B5661Cu, {});
-}
-
 // a0 = an accumulator: from the largest of the two sums at +0x10 and the two sums at +0x20 makes two flags (+0x98,
 // +0x99), and from the sum of squares and the count at +0x30 two RMS values (+0x90, +0x94); clears all three.
 void func_08AD47E4(Runtime &rt, AllegrexContext &ctx) {
@@ -269,5 +254,4 @@ SHAPE60(0x08B56A30u, func_08B56A30, DoubleWord);
 SHAPE60(0x08B56858u, func_08B56858, DoubleWord);
 SHAPE60(0x08B57860u, func_08B57860, Word);
 SHAPE60(0x08B566F8u, func_08B566F8, Word);
-SHAPE60(0x08B56530u, func_08B56530, Word);
 SHAPE60(0x08AD47E4u, func_08AD47E4, Void);

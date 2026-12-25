@@ -17,10 +17,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
 // The asm's `subu` + `sra 2`: the element count of a range of 4-byte words, rounded towards minus infinity.
 s32 words_between(u32 high, u32 low) { return static_cast<s32>(high - low) >> 2; }
 
@@ -150,6 +146,7 @@ void func_0899CB44(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 1u;
 }
+
 } // namespace
 } // namespace new_batch_main_3873_s3
 } // namespace gt::game

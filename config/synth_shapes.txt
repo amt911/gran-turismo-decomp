@@ -1162,8 +1162,8 @@
 # 0x088B3D38: lw +0x4(a0) is the entry count, +0x8 / +0xC the two words func_088BA424 gets; all pinned 0 so the entry
 # loop is empty and the compression call gets a zero span (0xC + 4 -> 0x10).
 0x088B3D38 reg:a0=struct:16 field:+0x4=int:0..0 field:+0x8=int:0..0 field:+0xC=int:0..0
-# 0x08A83A10: the same holder, virtual +0x40, signed not-less of a0's pair.
-0x08A83A10 reg:a3=struct:16 field:+0x0=ptr
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A83A10 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
 # 0x08A72AF4: `lw 0(a0)` is the element array and +0xC its count; one or two entries exercise the loop.
 0x08A72AF4 reg:a0=struct:16 field:+0x0=ptr field:+0xC=int:1..2
 # 0x08A8B678: `lw s0, 0x0(a3)` is the holder whose +0x58 method leaves the 64-bit value (same shape as 0x08A8B108).
@@ -6657,6 +6657,36 @@
 0x08C6EDBC reg:a1=obj:p reg:a2=obj:p reg:a3=obj:o obj:o=struct:1024 field:+0x6C=obj:q obj:q=struct:1024 field:+0x4=obj:r field:+0xC=obj:s obj:r=struct:1024 field:+0x0=obj:p obj:s=struct:1024 field:+0x0=obj:p obj:p=struct:1024 rest=word:0
 # read from the asm by a script (what each argument leads to).
 0x08C76860 reg:a0=obj:p reg:a1=obj:o obj:o=struct:1024 field:+0x0=obj:q+0xC obj:q=struct:1024 obj:p=struct:1024 rest=word:0
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08821A98 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08848398 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A20858 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A5E40C reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A5E680 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A5E71C reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A5E7BC reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A5E86C reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A5E91C reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A5E9CC reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A5ECF4 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A835B0 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A83684 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08A83960 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
+0x08B44B24 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
 # read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
 0x08995DB0 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x0=obj:v field:+0x4C=obj:r field:+0x118=obj:p field:+0x11C=obj:p field:+0x130=obj:s rest=int:0..3 obj:q=struct:1024 field:+0x0=obj:v field:+0x58=obj:p field:+0xB0=obj:p rest=int:0..3 obj:r=struct:1024 field:+0x4C=obj:p rest=int:0..3 obj:s=struct:1024 field:+0x0=obj:v field:+0x4C=obj:p field:+0x80=obj:p rest=int:0..3 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x088948EC
 # read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).

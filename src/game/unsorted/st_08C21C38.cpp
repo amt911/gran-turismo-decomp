@@ -1,0 +1,145 @@
+// Structured rewrites of functions from 08C21C38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08C21C38 {
+
+using namespace gt::game::structured;
+
+namespace {
+
+// A pointer to member function as the records keep it: the word at `record` is the function (or its vtable offset), the word
+// after it is twice the `this` adjustment, odd for a virtual one.
+struct Method_443 {
+    u32 object;
+    u32 function;
+};
+static Method_443 bound_method_443(Runtime &rt, u32 record, u32 object) {
+    const u32 adjustment = word(rt, record + 4u);
+    u32 function = word(rt, record);
+    const u32 target = object + static_cast<u32>(signed_of(adjustment) >> 1);
+    if ((adjustment & 1u) != 0u) function = word(rt, word(rt, target) + function);
+    return {target, function};
+}
+// The call of the getter held at self+0x14 on `object`; a virtual one leaves the address of its vtable entry in v0.
+static u32 call_getter_443(Runtime &rt, AllegrexContext &ctx, u32 self, u32 object) {
+    const u32 adjustment = word(rt, self + 0x18u);
+    const u32 pointer = word(rt, self + 0x14u);
+    const u32 target = object + static_cast<u32>(signed_of(adjustment) >> 1);
+    u32 function = pointer;
+    if ((adjustment & 1u) != 0u) {
+        const u32 entry = word(rt, target) + pointer;
+        give(ctx, entry);
+        function = word(rt, entry);
+    }
+    return call(rt, ctx, function, {target, adjustment, pointer, function});
+}
+
+} // namespace
+
+// Asks 0x08A6158C about the object (second argument) and hands the answer to 0x08A61E3C together with the object.
+void func_08C21C38(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 1);
+    u32 value;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        value = call(rt, ctx, 0x08A6158Cu, {object});
+    }
+    tail_call(ctx, 0x08A61E3Cu, {object, value});
+}
+
+// Builds a temporary string through 0x08A7C3A4 from what 0x08A6158C says about the object (second argument), passes it to
+// 0x08A62C54 for the object and destroys it.
+void func_08C23038(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 value = call(rt, ctx, 0x08A6158Cu, {object});
+    call(rt, ctx, 0x08A7C3A4u, {frame.at(0u), value});
+    call(rt, ctx, 0x08A62C54u, {object, word(rt, frame.at(0u))});
+    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+}
+
+// std::string::find_first_not_of(this, set, position, count): the first index from position on whose character is not among
+// the count bytes at set, or -1.
+void func_08C24530(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 set = argument(ctx, 1);
+    u32 index = argument(ctx, 2);
+    const u32 count = argument(ctx, 3);
+    GuestFrame frame(ctx, 0x20u);
+    u32 characters = word(rt, self);
+    if (index < word(rt, characters - 0xCu)) {
+        do {
+            const s32 character = s8_at(rt, index + characters);
+            if (call(rt, ctx, 0x08B79998u, {set, static_cast<u32>(character), count}) == 0u) {
+                give(ctx, index);
+                return;
+            }
+            characters = word(rt, self);
+            ++index;
+        } while (index < word(rt, characters - 0xCu));
+    }
+    give(ctx, 0xFFFFFFFFu);
+}
+
+// Stores at out (first argument) what 0x08C19348 answers for (a1, a2 as a signed byte, a3).
+void func_08C24838(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 2))));
+    put(rt, out, call(rt, ctx, 0x08C19348u, {argument(ctx, 1), byte, argument(ctx, 3)}));
+}
+
+// Calls 0x08BFEBAC(owner, owner + 4, node + 0x10) for every node in [first, last); 0x08B5F16C gives the next node.
+void func_08C27DC8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 owner = argument(ctx, 0);
+    u32 node = argument(ctx, 1);
+    const u32 last = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    if (last == node) return;
+    do {
+        call(rt, ctx, 0x08BFEBACu, {owner, owner + 4u, node + 0x10u});
+        node = call(rt, ctx, 0x08B5F16Cu, {node});
+    } while (last != node);
+}
+
+// Destructor of the object (a0): releases its members at +0xC and +8, then the base part at +4, and ends in 0x08B64654.
+void func_08C281AC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self, 0x08CD4108u);
+        give(ctx, 0x08CD4108u);
+        call(rt, ctx, 0x08C00860u, {self + 0xCu, word(rt, self + 0x14u)});
+        call(rt, ctx, guest::holder_destroy, {self + 8u});
+        give(ctx, 0x08CD1F30u);
+        put(rt, self, 0x08CD1F30u);
+        call(rt, ctx, guest::holder_destroy, {self + 4u});
+    }
+    tail_call(ctx, 0x08B64654u, {self});
+}
+
+// Has 0x08A76AA0 fill a temporary string, lets 0x08A640EC work on it for the object at self+8 and copies it to self+4.
+void func_08C283A8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
+    const u32 object = word(rt, self + 8u);
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB14E0u});
+    call(rt, ctx, 0x08A640ECu, {object, frame.at(0u)});
+    if (self + 4u != frame.at(0u)) call(rt, ctx, guest::holder_reset, {self + 4u, word(rt, frame.at(0u))});
+    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+}
+
+} // namespace st_08C21C38
+} // namespace gt::game
+
+GT_DECOMP(0x08C21C38u, gt::game::st_08C21C38::func_08C21C38, gt::ReturnKind::Word);
+GT_DECOMP(0x08C23038u, gt::game::st_08C21C38::func_08C23038, gt::ReturnKind::Word);
+GT_DECOMP(0x08C24530u, gt::game::st_08C21C38::func_08C24530, gt::ReturnKind::Word);
+GT_DECOMP(0x08C24838u, gt::game::st_08C21C38::func_08C24838, gt::ReturnKind::Word);
+GT_DECOMP(0x08C27DC8u, gt::game::st_08C21C38::func_08C27DC8, gt::ReturnKind::Word);
+GT_DECOMP(0x08C281ACu, gt::game::st_08C21C38::func_08C281AC, gt::ReturnKind::Word);
+GT_DECOMP(0x08C283A8u, gt::game::st_08C21C38::func_08C283A8, gt::ReturnKind::Word);

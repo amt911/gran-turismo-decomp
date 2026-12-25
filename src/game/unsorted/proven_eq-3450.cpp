@@ -162,6 +162,9 @@ void func_08A72E00(Runtime &rt, AllegrexContext &ctx) { copy_field_at_14(rt, ctx
 
 // 0x08A877D0: copy the float at +0x14 of a1 to a0 (f0); v0 = a0.
 
+// 0x08ABB16C is skipped: its v0 on the empty-list path comes from a lui whose relocated value the draft could not pin.
+
+// Registration: the function address, its body, and what the return value is (v0 is the result on every path).
 // 0x08985EE8: jal 0x089ECAE0(this); then *this = 0x08CCE1A8, this+0x30 = 0x08D74FDC, this+0x34 = 0; v0 = 0x08CCE1A8.
 void func_08985EE8(Runtime &rt, AllegrexContext &ctx) {
     SavedS saved(ctx);
@@ -270,9 +273,6 @@ void func_08A67074(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store32(self + 0x14u, 0u);
 }
 
-// 0x08ABB16C is skipped: its v0 on the empty-list path comes from a lui whose relocated value the draft could not pin.
-
-// Registration: the function address, its body, and what the return value is (v0 is the result on every path).
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3450::name, gt::ReturnKind::kind)
 NEWM(0x0899AF8Cu, func_0899AF8C, Word);
 NEWM(0x08A94FACu, func_08A94FAC, Word);

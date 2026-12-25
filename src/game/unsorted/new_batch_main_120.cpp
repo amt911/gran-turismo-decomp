@@ -70,33 +70,6 @@ void func_08B0B748(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08B01680 (a0 = this, a1 = value): push_back on the vector at +0xA8 (begin +0xA8, end +0xAC, limit +0xB0); a full one calls
-// 0x08C475C8(vector, end, slot, vector). The value sits in a stack slot; the object it then holds (word at the slot) gets its
-// virtual at +8 of the vtable called with this.
-void func_08B01680(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 vector = self + 0xA8u;
-    const u32 slot = frame.at(0);
-    ctx.gpr[7] = vector;
-    put(rt, slot, value);
-    u32 end = word(rt, vector + 4u);
-    const u32 limit = word(rt, vector + 8u);
-    if (end == limit) {
-        call(rt, ctx, 0x08C475C8u, {vector, end, slot, vector});
-    } else {
-        if (end != 0u) {
-            put(rt, end, value);
-            end = word(rt, vector + 4u);
-        }
-        put(rt, vector + 4u, end + 4u);
-    }
-    const u32 object = word(rt, slot);
-    const u32 vtable = word(rt, object);
-    call_indirect(rt, ctx, word(rt, vtable + 8u), {object, self});
-}
-
 // 0x08B38CF0 (a0 = this): destructor. The two members at +0x1C and +0x14 go through 0x08C50CCC; the shared object at +0x10 loses
 // a reference (word +4) and, at zero, its virtual at +4 of the vtable runs with it. v0 = 0x08CD9428 (the vtable left in this).
 void func_08B38CF0(Runtime &rt, AllegrexContext &ctx) {
@@ -144,38 +117,6 @@ void func_088F3790(Runtime &rt, AllegrexContext &ctx) {
         put(rt, self + 0x24u, 0u);
     }
     tail_call(ctx, 0x088F2BE8u, {self});
-}
-
-// 0x08934E38 (a0, a1 = a pair of ids, a2 = target): both -1 leave v0 = -1; else 0x08936584(ctx, a1, a0, a1, sp) filling a stack
-// buffer; when it answers 0, v0 = 0; else 0x08B7BB6C(a2, 0x089365F8(ctx, a1, a0, a1)); v0 = that result.
-void func_08934E38(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 target = ctx.gpr[6];
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (first == 0xFFFFFFFFu && second == 0xFFFFFFFFu) return;
-    u32 context = call(rt, ctx, 0x089363FCu);
-    const u32 found = call(rt, ctx, 0x08936584u, {context, ctx.gpr[5], first, second, frame.at(0)});
-    if (found == 0u) return;
-    context = call(rt, ctx, 0x089363FCu);
-    const u32 value = call(rt, ctx, 0x089365F8u, {context, ctx.gpr[5], first, second});
-    call(rt, ctx, 0x08B7BB6Cu, {target, value});
-}
-// func_08934E38 with other constants:
-void func_08934ED8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 target = ctx.gpr[6];
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (first == 0xFFFFFFFFu && second == 0xFFFFFFFFu) return;
-    u32 context = call(rt, ctx, 0x089363FCu);
-    const u32 found = call(rt, ctx, 0x08936584u, {context, ctx.gpr[5], first, second, frame.at(0)});
-    if (found == 0u) return;
-    context = call(rt, ctx, 0x089363FCu);
-    const u32 value = call(rt, ctx, 0x089365F8u, {context, ctx.gpr[5], first, second});
-    call(rt, ctx, 0x08B7BB6Cu, {target, value});
 }
 
 // 0x08AC1E18 (a0 = this, a1 = source): constructor. Source word +0 must be 0x45565346 and its halfword +8 0xFFFE; then
@@ -255,29 +196,6 @@ void func_08AD7D5C(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08AD7CA0u, {self + 4u + 0x10u * index});
         put(rt, self + 0x10u * index + 4u, 0u);
     }
-}
-
-// 0x08A893A8 (a0 = this): destructor. 0x08A88DA4(this); when the byte at +0x144 is set and the object at +0x138 exists,
-// 0x08B61FC0(it); 0x08B0C808(this + 0x20); the list head word at +0x1C minus 0xC, unless it is the shared empty head
-// 0x08D74FD0, is released with 0x08B8542C(head, sp) after 0x08B60804(head + 8, -1) answered 0 or less; then 0x08A72308(this).
-void func_08A893A8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CCF110u);
-    call(rt, ctx, 0x08A88DA4u, {self});
-    if (rt.memory().load8(self + 0x144u) != 0u) {
-        const u32 owned = word(rt, self + 0x138u);
-        if (owned != 0u) call(rt, ctx, 0x08B61FC0u, {owned});
-    }
-    call(rt, ctx, 0x08B0C808u, {self + 0x20u});
-    const u32 list = word(rt, self + 0x1Cu);
-    const u32 head = list - 0xCu;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (head != 0x08D74FD0u) {
-        const s32 references = static_cast<s32>(call(rt, ctx, 0x08B60804u, {list - 4u, 0xFFFFFFFFu}));
-        if (references <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0)});
-    }
-    call(rt, ctx, 0x08A72308u, {self});
 }
 
 // 0x08AE1044 (a0 = object, f12 = level, f13 = argument): looks up 0x08ADDCD4(a0, 0x08C912F0); when found, scales the level
@@ -386,28 +304,6 @@ void func_08922DF4(Runtime &rt, AllegrexContext &ctx) {
     callf(rt, ctx, 0x08B4F47Cu, {camera}, {float_at(rt, source + 0x14u)});
 }
 
-// 0x08AFACCC (a0 = this, a1, a2, a3, t0, t1): virtual at +0x14 of this's vtable with all the arguments; this+0xC = a3;
-// ok = 0x08B52870(this + 0x2C, a1, a2, a3, t0, t1) != 0; when ok, this+4 = a1, this+8 = a2 and the virtual at +0x34 is
-// called with (this, 0, 0, a1, a2). v0 = ok (0 or 1).
-void func_08AFACCC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0x14u), {self, a1, a2, a3, t0, t1});
-    put(rt, self + 0xCu, a3);
-    const u32 ok = call(rt, ctx, 0x08B52870u, {self + 0x2Cu, a1, a2, a3, t0, t1}) != 0u ? 1u : 0u;
-    if (ok != 0u) {
-        put(rt, self + 4u, a1);
-        put(rt, self + 8u, a2);
-        call_indirect(rt, ctx, word(rt, word(rt, self) + 0x34u), {self, 0u, 0u, a1, a2});
-    }
-    ctx.gpr[2] = ok;
-}
-
 // 0x088ABBE4 (a0 = this): constructor. Floats 1.0 / 2.0 at +0x3C4 / +0x3C8, zeroed fields up to +0x43F; memset(this + 4, 0xBD, 0x48)
 // then a tail call of memset(this + 0x4C, 0xBD, 0x48). (Two empty counting loops of the original are not reproduced.)
 void func_088ABBE4(Runtime &rt, AllegrexContext &ctx) {
@@ -431,37 +327,6 @@ void func_088ABBE4(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08B36018u, {self + 4u, 0xBDu, 0x48u});
     }
     tail_call(ctx, 0x08B36018u, {self + 0x4Cu, 0xBDu, 0x48u});
-}
-
-// 0x08AB3258 (a0 = string, a1 = source): reads characters with 0x08AB2B50(source) until -1 and appends each to the
-// copy-on-write string a0 (data pointer at +0: length -0xC, capacity -8, references -4); grows with 0x08B864EC(string, length + 1)
-// when too small or shared; the terminator byte is the one at 0x08CB7430. v0 = the string.
-void func_08AB3258(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 string = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    put(rt, string, 0x08D74FD0u + 0xCu);
-    while (true) {
-        const u32 character = call(rt, ctx, 0x08AB2B50u, {source});
-        if (character == 0xFFFFFFFFu) break;
-        ctx.gpr[4] = string;
-        const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(character)));
-        u32 data = word(rt, string);
-        const u32 new_length = word(rt, data - 0xCu) + 1u;
-        if (word(rt, data - 8u) < new_length || static_cast<s32>(word(rt, data - 4u)) > 0) {
-            ctx.gpr[5] = new_length;
-            call(rt, ctx, 0x08B864ECu, {string, new_length});
-            data = word(rt, string);
-        }
-        const u32 length = word(rt, data - 0xCu);
-        const u32 terminator = rt.memory().load8(0x08CB7430u);
-        rt.memory().store8(data + length, static_cast<std::uint8_t>(byte));
-        const u32 now = word(rt, string);
-        put(rt, now - 4u, 0u);
-        put(rt, now - 0xCu, new_length);
-        rt.memory().store8(now + new_length, static_cast<std::uint8_t>(terminator));
-    }
-    ctx.gpr[2] = string;
 }
 
 // 0x088F9A58 (a0 = this, a1 = tag): constructor. this+4 = 0; a new 0x4C-byte object (vtable 0x08CC3F68, zeroed fields and a
@@ -865,20 +730,14 @@ NEWMAIN120(0x088E7BECu, func_088E7BEC, Word);
 NEWMAIN120(0x088F3790u, func_088F3790, Word);
 NEWMAIN120(0x088F9A58u, func_088F9A58, Word);
 NEWMAIN120(0x08922DF4u, func_08922DF4, Word);
-NEWMAIN120(0x08934E38u, func_08934E38, Word);
-NEWMAIN120(0x08934ED8u, func_08934ED8, Word);
 NEWMAIN120(0x0893BCDCu, func_0893BCDC, Word);
 NEWMAIN120(0x089DC2C0u, func_089DC2C0, Word);
 NEWMAIN120(0x08A19C28u, func_08A19C28, Word);
 NEWMAIN120(0x08A2FE90u, func_08A2FE90, Word);
-NEWMAIN120(0x08A893A8u, func_08A893A8, Word);
-NEWMAIN120(0x08AB3258u, func_08AB3258, Word);
 NEWMAIN120(0x08ABD398u, func_08ABD398, Word);
 NEWMAIN120(0x08AC1E18u, func_08AC1E18, Word);
 NEWMAIN120(0x08AD7D5Cu, func_08AD7D5C, Word);
 NEWMAIN120(0x08AE1044u, func_08AE1044, Word);
-NEWMAIN120(0x08AFACCCu, func_08AFACCC, Word);
-NEWMAIN120(0x08B01680u, func_08B01680, Word);
 NEWMAIN120(0x08B0B748u, func_08B0B748, Word);
 NEWMAIN120(0x08B2F1ECu, func_08B2F1EC, Word);
 NEWMAIN120(0x08B38CF0u, func_08B38CF0, Word);

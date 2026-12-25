@@ -463,28 +463,6 @@ void func_08C415A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { cl
 void func_08C4160C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { clamp_step(rt, ctx); }
 void func_08C41674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { clamp_step(rt, ctx); }
 
-// func_08B522BC(p, a, b, c, d) -> *p after the update: 0 for a zero *p; else *p += one of a / c picked by the bounds b and d (a for the plain case
-// d == 0 && c == 0; unsigned compares).
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): *p == 0 (answers 0); b >= d with d set; *p >= d; and d == 0 with
-// c set (the slt / movz chains at 0x08B522E0-0x08B522F8, delay slots included).
-void func_08B522BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t p = ctx.gpr[4], a = ctx.gpr[5], b = ctx.gpr[6], c = ctx.gpr[7], d = ctx.gpr[8];
-    const std::uint32_t value = word(rt, p);
-    std::uint32_t result = 0u;
-    if (value != 0u) {
-        if (d != 0u) {
-            if (b < d) result = (value < d ? a : c) + value;
-            else result = (value < b ? c : a) + value;
-        } else if (c == 0u) {
-            result = value + a;
-        } else {
-            result = (value < b ? c : a) + value;
-        }
-    }
-    put(rt, p, result);
-    ctx.gpr[2] = result;
-}
-
 // func_08BE5C0C & co. (first, last): vtable[0](element) on each element of [first, last), the elements `stride` bytes apart (40 / 48).
 void func_08BE5C0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_range(rt, ctx, 40u); }
 void func_08BE593C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_range(rt, ctx, 40u); }
@@ -565,7 +543,6 @@ HOT63(0x08C414ACu, func_08C414AC, Word);
 // HOT63(0x08C415A4u, func_08C415A4, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT63(0x08C4160Cu, func_08C4160C, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT63(0x08C41674u, func_08C41674, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
-HOT63(0x08B522BCu, func_08B522BC, Word);
 HOT63(0x08BE5C0Cu, func_08BE5C0C, Word);
 HOT63(0x08BE593Cu, func_08BE593C, Word);
 HOT63(0x08BE5BC0u, func_08BE5BC0, Word);

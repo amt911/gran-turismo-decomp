@@ -67,11 +67,13 @@ inline void return_wrapped(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 enum class DropFirst { no, yes };
 inline void core_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t self_as, std::uint32_t core_of,
                std::uint32_t engine, DropFirst drop_first) {
-    std::uint32_t core = 0u;
-    with_self(rt, ctx, self_as, [&](std::uint32_t object) {
-        core = call_guest(rt, ctx, core_of, {object});
-        if (drop_first == DropFirst::no) (void)call_guest(rt, ctx, engine, {core});
-    });
+    // The engine runs while the frame is still open in both orders: its callees read stale stack words at that depth.
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t holder = frame.at(0u);
+    (void)call_guest(rt, ctx, self_as, {holder});
+    const std::uint32_t core = call_guest(rt, ctx, core_of, {rt.memory().load32(holder)});
+    if (drop_first == DropFirst::no) (void)call_guest(rt, ctx, engine, {core});
+    destroy(rt, ctx, holder);
     if (drop_first == DropFirst::yes) (void)call_guest(rt, ctx, engine, {core});
 }
 

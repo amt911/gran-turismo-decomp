@@ -63,19 +63,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     }
     return call_keep(rt, ctx, target, arguments, {}).v0;
 }
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> floats) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : floats) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, target, arguments, floats);
-}
-u32 swapped(u32 value) { return __builtin_bswap32(value); }
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
 // The Allegrex div's quotient: -1 (numerator >= 0) or 1 when dividing by zero, 0x80000000 for 0x80000000 / -1.
 s32 allegrex_div(s32 numerator, s32 denominator) {
@@ -236,26 +223,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call whose v0 / v1 / f0 / a1 the code after it can read, as after the original's `jal` / `jalr`.
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {},
-                        std::initializer_list<float> floats = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {},
-         std::initializer_list<float> floats = {}) {
-    return call_result(rt, ctx, target, arguments, floats).v0;
-}
-// `lw v1, 0(object); lw v0, slot(v1); jalr v0`: v1 holds the vtable and v0 the slot while the callee starts.
-u32 call_method(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call(rt, ctx, ctx.gpr[2], arguments);
-}
 // s0-s7 and fp are callee-saved: the body sets them where the asm sets them (a callee can read them) and the
 // caller's values come back on every exit.
 class Saved {
@@ -372,52 +339,11 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards `v0` holds its result, as after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
-// `lw v0, slot(vtable); jalr v0`: the virtual at `slot` of the object's vtable.
-u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot,
-                 std::initializer_list<u32> arguments = {}) {
-    return call_indirect(rt, ctx, word(rt, word(rt, object) + slot), arguments);
-}
-
 // 0x08C51058 (a0 = tree header, a1 = key): walks the tree comparing the key and answers the node the new entry
 // hangs from — the header's own link (a0 + 4) or the last node the walk went left from. A node holds left at +8,
 // right at +0xC, a mode byte at +0x10 and its key at +0x14 (data word) / +0x18 (size); the key argument holds its
 // mode byte at +0, data at +4 and size at +8. The mode byte orders first (0 before 1), then the signed size, then
 // the unsigned bytes of `size` — a key equal to a node still descends left. Leaf: no calls, no writes.
-
-// The two same-shaped cases of 0x08882030: flag the owner and store both floats of `from` scaled by one degree in
-// radians at +0x1018 / +0x1020, with a zero word between them.
-void angle_pair(Runtime &rt, u32 owner, u32 base, u32 from) {
-    const float scale = std::bit_cast<float>(0x3C8EFA35u);  // one degree in radians
-    put(rt, owner + 0x16E0u, word(rt, owner + 0x16E0u) | 8u);
-    put_float(rt, base + 0x1018u, psp_mul(float_at(rt, from + 0u), scale));
-    put(rt, base + 0x101Cu, 0u);
-    put_float(rt, base + 0x1020u, psp_mul(float_at(rt, from + 4u), scale));
-}
-
-// The halfword collector of 0x08882030: walks the 18 words from the frame's start (the 7 table words, then the saved
-// registers and the caller's frame), and for each non-null, non-empty one asks the object's virtual `slot` for a
-// halfword, storing it at `destination + 2` and advancing 2 bytes.
-void collect_halfwords(Runtime &rt, AllegrexContext &ctx, u32 object, const GuestFrame &frame, u32 destination,
-                       u32 slot) {
-    u32 source = frame.at(0u);
-    const u32 end = frame.at(0x48u);
-    for (;;) {
-        const u32 text = word(rt, source);
-        if (text == 0u) break;
-        if (rt.memory().load8(text) == 0u) break;
-        const u32 value = call_virtual(rt, ctx, object, slot, {object, text});
-        rt.memory().store16(destination + 2u, static_cast<std::uint16_t>(value));
-        source += 4u;
-        destination += 2u;
-        if (source == end) break;
-    }
-}
 
 // 0x08882030 (a0 owner, a1 other, a2 an argument): builds one record of eight halfwords per element of a table and
 // applies a per-index action. a2 == 0 returns at once, leaving v0 as it came in; 0x0886F8D4 is a `return 0` stub, so
@@ -429,34 +355,6 @@ void collect_halfwords(Runtime &rt, AllegrexContext &ctx, u32 object, const Gues
 // byte flag and a pointer): writes one record through the object's handle at +0xC — header, length, data — and, on
 // success, keeps the record's two words in the first free slot of the 16-entry table at +0x95B8. Returns 1 when
 // written, 0 otherwise. `a1` reaches the two helpers as the original leaves it (0, or -1 when a2's low bit is set).
-
-// One comparison of 0x08C28AC0, inlined twice in the original: two refcounted temporaries (the value's first word
-// and the node's key at `node_key`), the tree's comparator answer from its virtual +0xCC with the temporaries as
-// arguments, then the answer object's own virtual +0x30, which gives the byte the walk branches on. Every temporary
-// is destroyed afterwards: +0x10, +0xC, then the one the comparator filled at +0.
-// (The original reloads that output with `lw $s0, 0($sp)`, which tools.sp_loads lists as a callee-saved reload from an
-// offset it was never saved to: it is the temporary's word, read back here with `word(rt, temp_0)`.)
-u32 compare_step(Runtime &rt, AllegrexContext &ctx, u32 tree, u32 value, u32 node_key, const GuestFrame &frame) {
-    const u32 temp_0 = frame.at(0u);
-    const u32 temp_c = frame.at(0xCu);
-    const u32 temp_10 = frame.at(0x10u);
-    const u32 header = word(rt, tree);
-    call(rt, ctx, 0x08A76AA0u, {temp_0});
-    call(rt, ctx, 0x08A76AA0u, {temp_c});
-    call(rt, ctx, 0x08A76AA0u, {temp_10});
-    if (temp_c != value) call(rt, ctx, 0x08A5BAD8u, {temp_c, word(rt, value)});
-    if (temp_10 != node_key) call(rt, ctx, 0x08A5BAD8u, {temp_10, word(rt, node_key)});
-    const u32 comparator = word(rt, header + 0x2Cu);
-    if (comparator == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});  // the original's "throw": a no-op stub
-    call_indirect(rt, ctx, word(rt, word(rt, comparator) + 0xCCu), {comparator, temp_0, 2u, temp_c});
-    const u32 answer = word(rt, temp_0);
-    if (answer == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
-    const u32 flag = call_indirect(rt, ctx, word(rt, word(rt, answer) + 0x30u), {answer}) & 0xFFu;
-    call(rt, ctx, 0x08A5B9ECu, {temp_10});
-    call(rt, ctx, 0x08A5B9ECu, {temp_c});
-    call(rt, ctx, 0x08A5B9ECu, {temp_0});
-    return flag;
-}
 
 // 0x08C28AC0 (a0 = tree, a1 = the key/value pointer): inserts `value` into the tree the header at a0 describes.
 // The walk compares at each node (see compare_step) and goes right (+0xC) on a zero answer, left (+8) otherwise;
@@ -506,119 +404,6 @@ using s32 = std::int32_t;
 using u64 = std::uint64_t;
 using s64 = std::int64_t;
 
-// A guest call; afterwards v0 / v1 / f0 hold the callee's results, as after the original's `jal`.
-inline void take(AllegrexContext &ctx, const GuestResult &result) {
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-}
-inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, address, arguments, {});
-    take(ctx, result);
-    return result;
-}
-// A guest call with the argument registers written like the original writes them before the jal (a0-a3, t0-t3).
-inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments).v0;
-}
-inline s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-
-// The allocator's first-use set-up behind the guard byte 0x08D75F50 (the same body as func_08BB6964's): acquire, fill the
-// state block 0x08D75F5C, clear its first word and release, then hand 0x088B8234 to the at-exit registration.
-inline void pool_setup(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 state = 0x08D75F5Cu;
-    constexpr u32 guard = 0x08D75F50u;
-    if (signed_byte(rt, guard) != 0) return;
-    if (call_set(rt, ctx, 0x08B6441Cu, {guard}) == 0u) return;
-    put(rt, state + 0x18u, 0x1001u);
-    put(rt, state + 0x0Cu, 0x08D75F68u);
-    put(rt, state + 0x10u, 0u);
-    put(rt, state + 0x04u, 0u);
-    put(rt, state + 0x08u, 0u);
-    put(rt, state + 0x14u, 0x08D75F68u);
-    put(rt, state + 0x1Cu, 0u);
-    put(rt, state + 0x20u, 0u);
-    put(rt, state + 0x24u, 0u);
-    put(rt, state, 0u);  // the store the original puts in the release call's delay slot
-    call_set(rt, ctx, 0x08B64494u, {guard});
-    call_set(rt, ctx, 0x08B77B1Cu, {0x088B8234u});
-}
-
-// The block list's release step (the one of func_08BB6964's allocator, state 0x08D75F5C): block `bp` (its size in 8-byte
-// units at +4) goes into the address-ordered ring from the head (+0x14), merged with the successor / predecessor when they
-// touch, the in-use counter (+0x20) goes down by the block's size and the head becomes the block it was inserted after.
-inline void pool_release(Runtime &rt, u32 bp) {
-    constexpr u32 state = 0x08D75F5Cu;
-    u32 at = word(rt, state + 0x14u);
-    for (;;) {
-        const bool below = at < bp;
-        const u32 next = word(rt, at);
-        if (below && bp < next) break;
-        if (at < next) {
-            at = next;
-            continue;
-        }
-        if (below || bp < next) break;
-        at = next;
-    }
-    put(rt, state + 0x20u, word(rt, state + 0x20u) - word(rt, bp + 4u));
-    const u32 size = word(rt, bp + 4u);
-    const u32 after = word(rt, at);
-    if (bp + (size << 3) != after) {
-        put(rt, bp, after);
-    } else {
-        const u32 after_size = word(rt, after + 4u);
-        const u32 after_next = word(rt, after);
-        put(rt, bp + 4u, size + after_size);
-        put(rt, bp, after_next);
-    }
-    const u32 at_size = word(rt, at + 4u);
-    if (bp != at + (at_size << 3)) {
-        put(rt, at, bp);
-    } else {
-        const u32 merged = word(rt, bp + 4u);
-        put(rt, at + 4u, at_size + merged);
-        put(rt, at, word(rt, bp));
-    }
-    put(rt, state + 0x14u, at);
-}
-
-// 0x088B82DC (a0-a3 unused): the allocator's first-use set-up plus two releases: the block 8 bytes below the pointer at
-// 0x08D75FC0 and the one below the pointer at 0x08D75F9C, each preceded by the empty stride walk 08BB1B20 / 08BB1B30 over
-// that pointer's pair of words (0x08D75FC0..0x08D75FC4, 0x08D75F9C..0x08D75FA0) that the second call's delay slot clears
-// word 0x08D75FB0 for. v0 ends as 0x08D70000 when the second pointer is null (the `lui` in the branch's delay slot) and as
-// 0x08D75F5C otherwise.
-void func_088B82DC(Runtime &rt, AllegrexContext &ctx) {
-    // The `lui s1, 0x08D7` the original keeps in s1 and reaches the words below through: 0x24 / 0x28 of it are the pair
-    // 0x08D75FC0 / 0x08D75FC4, 0x14 of 0x08D75F9C is 0x08D75FB0. s1 itself ends up in v0 on one exit as 0x08D70000.
-    constexpr u32 kState = 0x08D75F9Cu;
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[2] = kState;
-    ctx.gpr[6] = frame.at(0u) + 1u;
-    call_set(rt, ctx, 0x08BB1B20u, {word(rt, kState + 0x24u), word(rt, kState + 0x28u)});
-    if (word(rt, kState + 0x24u) != 0u) {
-        pool_setup(rt, ctx);
-        pool_release(rt, word(rt, kState + 0x24u) - 8u);
-    }
-    ctx.gpr[2] = kState;
-    ctx.gpr[6] = frame.at(0u);
-    const u32 begin = word(rt, kState);
-    const u32 end = word(rt, kState + 4u);
-    put(rt, kState + 0x14u, 0u);
-    call_set(rt, ctx, 0x08BB1B30u, {begin, end});
-    if (word(rt, kState) == 0u) {
-        ctx.gpr[2] = 0x08D70000u;  // the `lui v0, 0x08D7` in the `beqz`'s delay slot (the high half of kState)
-        return;
-    }
-    pool_setup(rt, ctx);
-    pool_release(rt, word(rt, kState) - 8u);
-    ctx.gpr[2] = 0x08D75F5Cu;
-}
-
 // 0x08B7E564 (a0 = where a bad input is flagged, a1 = text, a2 = end-pointer out, a3 = base): a strtol-shaped 64-bit
 // parser. It walks the whitespace class (bit 8 of the table at 0x08C96BD9), takes one sign, resolves base 0 / 0x
 // ('0' then 'x'/'X' gives 16, a plain leading '0' octal, else ten), asks 08B702B4 for the 2^64-1 / base quotient and
@@ -626,9 +411,6 @@ void func_088B82DC(Runtime &rt, AllegrexContext &ctx) {
 // for '-'); a text with no digit stores '"' at *a0 and returns -1. Rejected digits leave the accumulator as it was.
 // The accumulator is the original's 32-bit cross-product (multu + two madds), not a plain 64-bit multiply: with a base
 // whose bit 31 is set (`a3` is unvalidated) the two differ.
-
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
 // 0x08ACD920 (a0 = device, a1 = the transfer's state block): a read/retry state machine. The lock at +0x80 (08B344E0 /
 // 08B3457C) guards the state byte +0xD4 and the mode +0xCC: a zero state returns at once, a zero mode takes the 08ACCD54
@@ -644,7 +426,6 @@ inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(addre
 } // namespace gt::game
 
 #define MAIN456(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_456::name, gt::ReturnKind::kind)
-MAIN456(0x088B82DCu, func_088B82DC, Word);
 
 // ---- from main-session batch 457 (draft a92c46e626736c1a89ae0557f325a959e987e35d) ----
 // New batch, main session 457: four functions whose earlier drafts mismatched the gate (or that were written but never
@@ -680,48 +461,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call as the compiler issues it: v0 / v1 / f0 keep the callee's values.
-GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> floats = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    return call_keep(rt, ctx, target, arguments).v0;
-}
-// A call with the argument registers written the way the original writes them (a0-a3, t0-t3 in order).
-u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    return call_keep(rt, ctx, target, arguments).v0;
-}
-// A call whose only arguments are three addresses in a0-a2.
-u32 call3(Runtime &rt, AllegrexContext &ctx, u32 target, u32 a0, u32 a1, u32 a2) {
-    return call_set(rt, ctx, target, {a0, a1, a2});
-}
-// `a0` = the vector, `f12` = the factor (0x08B4A5E8 scales a guest vector in place); the result is f0.
-void call_scale(Runtime &rt, AllegrexContext &ctx, u32 target, u32 address, float factor) {
-    ctx.gpr[4] = address;
-    ctx.fpr[12] = factor;
-    (void)call_keep(rt, ctx, target, {address}, {factor});
-}
-float call_vector_length(Runtime &rt, AllegrexContext &ctx, u32 target, u32 address) {
-    ctx.gpr[4] = address;
-    return call_keep(rt, ctx, target, {address}, {}).f0;
-}
-
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-s32 sext16(u32 value) { return static_cast<s32>(static_cast<std::int16_t>(value)); }
-s32 signed_of(u32 value) { return static_cast<s32>(value); }
-
 // s0-s7 and fp are callee-saved: the body sets them like the original where a callee may look at them, and the caller's
 // values come back on the way out.
 class SavedRegisters {
@@ -741,14 +480,6 @@ private:
     AllegrexContext &ctx_;
     u32 saved_[9];
 };
-
-// A virtual call as the original issues it: `lw v1, 0(a0); lw v0, slot(v1); jalr v0` — v1 holds the vtable and v0 the
-// target while the callee runs.
-void call_virtual_slot(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    (void)call_keep(rt, ctx, ctx.gpr[2], {object});
-}
 
 // 0x088CD2FC (object = a0, index = a1): builds the normal / binormal frame of element `index` from the element's own
 // vector (at +0x30 + index * 40, floats +8, +0xC, +0x10) and the next element's (index + 1, or index - 0x23 when that
@@ -820,24 +551,6 @@ using u32 = std::uint32_t;
 using s32 = std::int32_t;
 using u64 = std::uint64_t;
 using s64 = std::int64_t;
-
-// A guest call; afterwards `v0` holds its result, as after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
-// The same, keeping v0 / v1 / f0 as the callee left them (a caller that reads v1 or passes f12 to the callee).
-GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> floats = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 
 // The callee-saved registers a body keeps its state in: the original restores them before it returns.
 struct SavedRegs {

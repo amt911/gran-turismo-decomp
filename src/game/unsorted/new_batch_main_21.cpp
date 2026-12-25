@@ -42,19 +42,9 @@ u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 v0, u32 target, std::ini
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-u32 unsigned_half(Runtime &rt, u32 a) { return rt.memory().load16(a); }
 void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
-void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
-// The compiler's word-at-a-time struct copy loops (4 bytes each, `bytes` a multiple of 4).
-void copy_words(Runtime &rt, u32 dst, u32 src, u32 bytes) {
-    for (u32 i = 0; i < bytes; i += 4u) put(rt, dst + i, word(rt, src + i));
-}
 // Arithmetic shift right, as `sra`.
 s32 sar(s32 value, unsigned bits) { return static_cast<s32>(value >> bits); }
-// `mult` + `mflo`: the low 32 bits of the signed product.
-u32 mult_low(s32 a, s32 b) { return static_cast<u32>(static_cast<std::int64_t>(a) * static_cast<std::int64_t>(b)); }
 
 // The callee-saved registers (s0-s7, fp) the original saves in its prologue and restores before returning.
 struct SavedRegs {
@@ -116,75 +106,6 @@ void func_089A71C8(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08B01B2C ---
-// a0 = container (words +0x60 begin, +0x64 end, +0x68 capacity; a table pointer at +0x74, a selector half at
-// +0x6C). Builds the 0x54-byte element template at sp+0x50 out of a1..a3, t0, t1 and appends it (growing through
-// 0x08C47924 when end == capacity) — or, with a selector >= 0, copies it over element `selector` of the table.
-// v0 = the element's address.
-void func_08B01B2C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xD0u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 begin = self + 0x60u;
-    const u32 field = self + 0x6Cu;
-    const u32 element = frame.at(0x50u);
-    const s32 selector = signed_half(rt, self + 0x6Cu);
-
-    put16(rt, frame.at(0xA2u), 0xFFFFFFFFu);
-    put8(rt, frame.at(0x9Cu), ctx.gpr[6]);
-    put8(rt, frame.at(0x9Du), ctx.gpr[7]);
-    put8(rt, frame.at(0x9Eu), ctx.gpr[8]);
-    put8(rt, frame.at(0x9Fu), ctx.gpr[9]);
-    put8(rt, frame.at(0xA0u), ctx.gpr[5]);
-    put(rt, frame.at(0x98u), 0u);
-    put(rt, frame.at(0x94u), 0u);
-    put(rt, frame.at(0x90u), 0u);
-    put(rt, frame.at(0x8Cu), 0u);
-    put(rt, frame.at(0x88u), 0u);
-    put(rt, frame.at(0x84u), 0u);
-
-    u32 result;
-    if (selector == -1) {
-        u32 end = word(rt, begin + 0x4u);
-        if (end == word(rt, begin + 0x8u)) {
-            call(rt, ctx, 0x08C47924u, {begin, end, element});
-            result = word(rt, begin + 0x4u) - 0x54u;
-        } else {
-            if (end != 0u) copy_words(rt, end, element, 0x54u);
-            end = word(rt, begin + 0x4u) + 0x54u;
-            put(rt, begin + 0x4u, end);
-            result = end - 0x54u;
-        }
-    } else {
-        u32 slot = 0u;
-        if (selector >= 0) slot = word(rt, word(rt, self + 0x74u)) + 84u * static_cast<u32>(selector);
-        const u32 table = word(rt, field + 0x8u);
-        put(rt, frame.at(0x4Cu), 0u);
-        put(rt, frame.at(0x00u), word(rt, frame.at(0x40u)));
-        put(rt, frame.at(0x48u), slot);
-        put(rt, frame.at(0x44u), table);
-        put(rt, frame.at(0x04u), table);
-        put(rt, frame.at(0x08u), slot);
-        u32 entry = 0u;
-        if (selector >= 0) entry = word(rt, table) + 84u * static_cast<u32>(selector);
-        put(rt, frame.at(0x0Cu), 0u);
-        put(rt, frame.at(0x10u), word(rt, frame.at(0x30u)));
-        put(rt, frame.at(0x14u), table);
-        put(rt, frame.at(0x18u), entry);
-        put(rt, frame.at(0x38u), entry);
-        put(rt, frame.at(0x34u), table);
-        put(rt, frame.at(0x3Cu), 0u);
-        put(rt, frame.at(0x1Cu), 0u);
-        call(rt, ctx, 0x08C46CB0u, {frame.at(0xB0u), field, frame.at(0x10u)});
-        put(rt, frame.at(0x20u), word(rt, frame.at(0xB0u)));
-        put(rt, frame.at(0x24u), word(rt, frame.at(0xB4u)));
-        put(rt, frame.at(0x28u), word(rt, frame.at(0xB8u)));
-        put(rt, frame.at(0x2Cu), word(rt, frame.at(0xBCu)));
-        copy_words(rt, slot, element, 0x54u);
-        result = slot;
-    }
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08B01D1C ---
 // a0 = a pointer to the container, a1 = where the result goes, a2..a3, t0..t3 and four stack words (sp+0x40,
 // 0x44, 0x48, 0x4C) complete the element description. Looks the element up or inserts it, then stamps the new
@@ -245,7 +166,6 @@ void destroy_reference_members(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     ctx.gpr[2] = v0;
 }
 void func_08B987B8(Runtime &rt, AllegrexContext &ctx) { destroy_reference_members(rt, ctx, 0x08CC2F78u); }
-void func_08B99ED0(Runtime &rt, AllegrexContext &ctx) { destroy_reference_members(rt, ctx, 0x08CC2F78u); }
 void func_08BAFF8C(Runtime &rt, AllegrexContext &ctx) { destroy_reference_members(rt, ctx, 0x08CC2F78u); }
 
 // --- 0x08C2EF40 ---
@@ -399,87 +319,7 @@ void func_08C35D44(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08C70A50 ---
-// a0 = object, a1 = argument: builds a temporary at sp+0x20 (0x08C70314) and, through the virtual slot 3 (or slot 4
-// for the flag values 0x40 and 8) of the holder at +0x80 of the sub-object, asks it to accept the argument; a
-// non-zero answer sets bit 0 of the sub-object's +0x14 through 0x08C54CFC. The tail clears the +0x2000 flag path
-// through 0x08B62318. v0 = a0.
-void func_08C70A50(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    call(rt, ctx, 0x08C70314u, {frame.at(0x20u), self});
-    u32 v1 = word(rt, frame.at(0x24u));
-    if (rt.memory().load8(frame.at(0x20u)) != 0u) {
-        u32 object = self + word(rt, word(rt, self) - 0xCu);
-        if (rt.memory().load8(object + 0x75u) == 0u) {
-            put8(rt, object + 0x74u, call(rt, ctx, 0x08C5477Cu, {object, 0x20u}));
-            put8(rt, object + 0x75u, 1u);
-            object = self + word(rt, word(rt, self) - 0xCu);
-        }
-        const u32 selector = static_cast<u32>(signed_byte(rt, object + 0x74u));
-        const u32 flags = word(rt, object + 0x0Cu) & 0x4Au;
-        const u32 holder = word(rt, object + 0x80u);
-        if (holder == 0u) {
-            ctx.gpr[2] = call(rt, ctx, 0x08B5A9FCu);
-            return;
-        }
-        const u32 table = word(rt, holder);
-        u32 answer;
-        if (flags == 0x40u || flags == 0x08u) {
-            put8(rt, frame.at(0x1Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
-            put(rt, frame.at(0x18u), word(rt, object + 0x78u));
-            const u32 target = word(rt, table + 0x10u);
-            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
-            answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x18u), object, selector, argument});
-        } else {
-            put8(rt, frame.at(0x0Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
-            put(rt, frame.at(0x08u), word(rt, object + 0x78u));
-            const u32 target = word(rt, table + 0x0Cu);
-            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
-            answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x08u), object, selector, argument});
-        }
-        put(rt, frame.at(0x34u), ctx.gpr[3]);
-        put(rt, frame.at(0x30u), answer);
-        if ((ctx.gpr[3] & 0xFFu) != 0u) {
-            const u32 sub = self + word(rt, word(rt, self) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | 1u});
-        }
-        v1 = word(rt, frame.at(0x24u));
-    }
-    const u32 head = word(rt, word(rt, v1) - 0xCu) + v1;
-    if ((word(rt, head + 0x0Cu) & 0x2000u) == 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    if (call(rt, ctx, 0x08B62318u) != 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    const u32 base = word(rt, frame.at(0x24u));
-    const u32 base2 = base + word(rt, word(rt, base) - 0xCu);
-    const u32 slot = word(rt, base2 + 0x78u);
-    if (slot != 0u) {
-        const u32 table = word(rt, slot);
-        const u32 target = word(rt, table + 0x18u);
-        if (call_virtual(rt, ctx, target, target, {slot}) == 0xFFFFFFFFu) {
-            const u32 again = word(rt, frame.at(0x24u));
-            const u32 sub = again + word(rt, word(rt, again) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | 1u});
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- 0x089C9F24 ---
-// a0 = object, a1 = a holder pointer, a2 = a second object, a3 = a flag byte: builds two temporaries (0x08B85EB8 at
-// sp+4 and 0x089C8818 at sp+8), takes the lock 0x08B2E05C, and when 0x089C9CE4 accepts the pair calls the object's
-// slots +0x12C, +0x130 and (with the flag) +0x150 on the holder's target; releases the temporaries and the lock.
-// v0 = 1 when the pair was accepted, 0 otherwise.
-u32 require(Runtime &rt, AllegrexContext &ctx, u32 value, u32 message) {
-    if (value == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    return value;
-}
 
 // --- 0x089DCADC ---
 // a0 = object, a1 = source: for every 4-word row selected by bit 9 of the source's +0x140, builds a four-float
@@ -942,6 +782,7 @@ void func_0887F184(Runtime &rt, AllegrexContext &ctx) {
             call(rt, ctx, 0x08AC26DCu, {frame.at(0x04u)});
             const u32 value = word(rt, frame.at(0x18u));
             const u32 object = value - 0xCu;
+            ctx.gpr[2] = 0x08D75298u; // left for the last destroy when the string is the empty rep
             if (object != 0x08D75298u &&
                 static_cast<s32>(call(rt, ctx, 0x08B60804u, {value - 0x4u, 0xFFFFFFFFu})) <= 0) {
                 call(rt, ctx, 0x08B93554u, {object, frame.at(0x00u)});
@@ -959,13 +800,10 @@ void func_0887F184(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_21::name, gt::ReturnKind::kind)
 MAIN21(0x089A71C8u, func_089A71C8, Word);
-MAIN21(0x08B01B2Cu, func_08B01B2C, Word);
 MAIN21(0x08B987B8u, func_08B987B8, Word);
-MAIN21(0x08B99ED0u, func_08B99ED0, Word);
 MAIN21(0x08BAFF8Cu, func_08BAFF8C, Word);
 MAIN21(0x08C2EF40u, func_08C2EF40, Word);
 MAIN21(0x08C35D44u, func_08C35D44, Word);
-MAIN21(0x08C70A50u, func_08C70A50, Word);
 MAIN21(0x089DCADCu, func_089DCADC, Word);
 MAIN21(0x08A17818u, func_08A17818, Word);
 MAIN21(0x08BF95F0u, func_08BF95F0, Void);
@@ -1029,11 +867,7 @@ u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 v0, u32 target, std::ini
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-u32 unsigned_half(Runtime &rt, u32 a) { return rt.memory().load16(a); }
 void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
-void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
 // The compiler's word-at-a-time struct copy loops (4 bytes each, `bytes` a multiple of 4).
 void copy_words(Runtime &rt, u32 dst, u32 src, u32 bytes) {
     for (u32 i = 0; i < bytes; i += 4u) put(rt, dst + i, word(rt, src + i));
@@ -1060,27 +894,6 @@ float component(Runtime &rt, AllegrexContext &ctx, u32 object) {
     call_virtual(rt, ctx, target, target, {object});
     return ctx.fpr[0];
 }
-// The same through slot 0x30 as a word, and slot 0x54 as a float, with 0x08CAD518's message.
-u32 vtable_code(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
-    const u32 target = word(rt, word(rt, object) + 0x30u);
-    return call_virtual(rt, ctx, target, target, {object});
-}
-float vtable_float(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
-    const u32 target = word(rt, word(rt, object) + 0x54u);
-    call_virtual(rt, ctx, target, target, {object});
-    return ctx.fpr[0];
-}
-// A reference-counted temporary these functions hand around: release the block behind `raw` unless it is the empty
-// sentinel 0x08D74FD0 or the count at raw-4 is still positive (the pair of calls the asm repeats).
-void release_temporary(Runtime &rt, AllegrexContext &ctx, u32 raw, u32 flag_address) {
-    const u32 control = raw - 0xCu;
-    if (control != 0x08D74FD0u &&
-        static_cast<s32>(call(rt, ctx, 0x08B60804u, {raw - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {control, flag_address});
-    }
-}
 
 // The callee-saved registers (s0-s7, fp) the original saves in its prologue and restores before returning.
 struct SavedRegs {
@@ -1097,17 +910,6 @@ struct SavedRegs {
 };
 
 // --- 0x08BDF848 ---
-// a0 = destination vector (begin/end/capacity at +0/+4/+8, 0x1C-byte elements), a1 = source vector: copy-assigns
-// the source onto the destination, allocating a fresh buffer when the destination's is shorter than the source and
-// copy-assigning in place otherwise. A count is the compiler's division by 28: `sra 2`, then the 7-reciprocal
-// multiply's low word. v0 = a0.
-void copy_element(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    // The first word is stored before the calls (the asm's `jal` delay slot), then the two sub-objects are copied.
-    const u32 first = word(rt, source);
-    put(rt, destination, first);
-    call(rt, ctx, 0x08BDDFDCu, {destination + 4u, source + 4u});
-    call(rt, ctx, 0x08BDEC3Cu, {destination + 0x10u, source + 0x10u});
-}
 
 // --- 0x08C3C898 ---
 // a0 = vector of 0x0C-byte elements (begin/end/capacity at +0/+4/+8), a1 = where to insert, a2 = the element to copy
@@ -1187,128 +989,6 @@ void func_08C3C898(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08C4E244 ---
-// a0 = a typed value (type tag at +0, data pointer at +4), a1 = where the value goes: compares the tag against the
-// twelve registered type descriptors (each query answers its own id) and the first match stores the pointed-to value
-// converted to that type as a word. v0 = 1 when something was stored, 0 when no type matched.
-void func_08C4E244(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    u32 tag = word(rt, self);  // read in each `jal`'s delay slot, i.e. before the query
-    if (tag == call(rt, ctx, 0x08B9DDB0u)) {
-        // float: trunc.w.s, and the integer word itself is stored (swc1 of the converted register)
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            const float value = float_at(rt, data);
-            put(rt, out, static_cast<u32>(ctx.fpu_float_to_word(value, 1u)));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08C4D18Cu)) {
-        // 64-bit: the word pair at +0/+4 goes to the helper, its result to *a1
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, call(rt, ctx, 0x08B71DC8u, {word(rt, data), word(rt, data + 4u)}));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC473Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, static_cast<u32>(signed_byte(rt, data)));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC48B4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, rt.memory().load8(data));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC45C4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, static_cast<u32>(signed_half(rt, data)));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC444Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, unsigned_half(rt, data));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC42D4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, word(rt, data));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08B9E8D4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, word(rt, data));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC415Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, word(rt, data));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC3FE4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, word(rt, data));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08B9CEBCu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, rt.memory().load8(data));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC4A2Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, out, static_cast<u32>(signed_byte(rt, data)));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // --- 0x08C56DDC ---
 // a0 = a reader host (count at +4, the sub-object offset at *a0, its reader pointer at sub+0x78 and flag word at
 // sub+0x14), a1 = a byte sink (position at +0x14, end at +0x18, vtable), a2 = the delimiter byte: pulls characters
@@ -1398,7 +1078,7 @@ void func_08C56DDC(Runtime &rt, AllegrexContext &ctx) {
 
     if (word(rt, self + 4u) == 0u) {
         const u32 sub = self + word(rt, word(rt, self) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | 4u});
+        call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | flags | 4u});
     } else if (flags != 0u) {
         const u32 sub = self + word(rt, word(rt, self) - 0xCu);
         call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | flags});
@@ -1641,103 +1321,6 @@ void func_08A0EBF4(Runtime &rt, AllegrexContext &ctx) {
 // (sp+4, sp+8) are released and the temporary destroyed; v0 is never written.
 
 // --- 0x08ACFAF0, 0x08ACFCF8 ---
-// a0 = object: its destructor body. Stores the vtable 0x08CD6B38, destroys the two runs of 0xD4-byte elements (from
-// self+0x378 down to self+0x2A4 and from self+0xD4 down to self+0xFC) through their vtable's first slot, calls
-// 08B28DC4 on self+0xB8 and the two 0x18-byte containers at self+0xAC and self+0x94 (each steps its +4 element
-// pointer back, releasing the reference-counted element it names, then frees the lists behind its -8 node's +0x80
-// and +0x84), and tail-calls 0x08ABCF2C with a0 = self.
-void release_element(Runtime &rt, AllegrexContext &ctx, u32 element) {
-    const u32 first = word(rt, element + 4u);
-    put(rt, element + 4u, first - 1u);
-    if (first != 1u) return;
-    const u32 target = word(rt, word(rt, element) + 8u);
-    call_virtual(rt, ctx, target, target, {element});
-    const u32 second = word(rt, element + 8u);
-    put(rt, element + 8u, second - 1u);
-    if (second == 1u) {
-        const u32 last = word(rt, word(rt, element) + 0xCu);
-        call_virtual(rt, ctx, last, last, {element});
-    }
-}
-void destroy_container(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 end = word(rt, address - 4u);
-    for (;;) {
-        if (word(rt, address + 4u) == end) break;
-        const u32 current = word(rt, address + 4u);
-        if (current == word(rt, address)) {
-            const u32 block = word(rt, current + 0x80u);
-            put(rt, address + 4u, block + 0x78u);
-            put(rt, address, block);
-        } else {
-            put(rt, address + 4u, current - 8u);
-        }
-        const u32 element = word(rt, word(rt, address + 4u) + 4u);
-        if (element != 0u) release_element(rt, ctx, element);
-    }
-    const u32 node = word(rt, address - 8u);
-    put(rt, address + 8u, 0u);
-    if (node == 0u) return;
-    u32 link = word(rt, node + 0x80u);
-    while (link != 0u) {
-        const u32 next = word(rt, link + 0x80u);
-        call(rt, ctx, 0x08B35254u, {link});
-        link = next;
-    }
-    u32 entry = node;
-    while (entry != 0u) {
-        const u32 next = word(rt, entry + 0x84u);
-        call(rt, ctx, 0x08B35254u, {entry});
-        entry = next;
-    }
-}
-void destroy_object(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegs saved(ctx);
-        put(rt, self, 0x08CD6B38u);
-        call(rt, ctx, 0x08B1BFACu, {self + 0x5F8u});
-        call(rt, ctx, 0x08B1BFACu, {self + 0x528u});
-        call(rt, ctx, 0x08AFB0F8u, {self + 0x44Cu});
-
-        // The two runs of 0xD4-byte elements, each destroyed from the top down.
-        const u32 stop = self + 0x2A4u;
-        if (stop != 0u && stop != self + 0x44Cu) {
-            u32 element = self + 0x44Cu - 0xD4u;
-            for (;;) {
-                const u32 target = word(rt, word(rt, element));
-                call_virtual(rt, ctx, target, target, {element});
-                if (element == stop) break;
-                element -= 0xD4u;
-            }
-        }
-        const u32 start = self + 0xFCu;
-        if (start != 0u && start + 0x1A8u != start) {
-            u32 element = start + 0x1A8u - 0xD4u;
-            for (;;) {
-                const u32 target = word(rt, word(rt, element));
-                call_virtual(rt, ctx, target, target, {element});
-                if (element == start) break;
-                element -= 0xD4u;
-            }
-        }
-        call(rt, ctx, 0x08B28DC4u, {self + 0xB8u});
-
-        // The two 0x18-byte containers, self+0xAC and self+0x94.
-        const u32 marker_end = self + 0x88u;
-        if (marker_end != 0u && marker_end != self + 0xB8u) {
-            u32 marker = self + 0xB8u;
-            u32 container = self + 0xACu;
-            for (;;) {
-                marker -= 0x18u;  // the asm steps it before looking at the container
-                destroy_container(rt, ctx, container);
-                if (marker == marker_end) break;
-                container -= 0x18u;
-            }
-        }
-    }
-    tail_call(ctx, 0x08ABCF2Cu, {self});
-}
 
 // --- 0x08AF8CAC ---
 // a0 = an object (a byte count at +0x12, a float at +0 and a pointer at +4): quantises the count into a band. The
@@ -1909,145 +1492,12 @@ void func_08C454D0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08C4D2E4 ---
-// a0 = a typed value (type tag at +0, data pointer at +4), a1 = the value byte: the setter sibling of 0x08C4E244.
-// The tag selects which descriptor's store runs — a float made from the byte, a 64-bit value through 08B71CE0
-// (08B71328 when the byte is negative), a byte, a halfword, a word, a word pair, or a byte again. v0 = 1 when
-// something was stored, 0 when no type matched.
-void func_08C4D2E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5] & 0xFFu;
-    const s32 signed_value = signed_of_byte(value);
-    u32 tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08B9DDB0u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put_float(rt, data, static_cast<float>(value));
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08C4D18Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            callf(rt, ctx, 0x08B71CE0u, {static_cast<u32>(signed_value)}, {});
-            u32 low = ctx.gpr[2];
-            u32 high = ctx.gpr[3];
-            if (signed_value < 0) {
-                callf(rt, ctx, 0x08B71328u, {low, high, 0u, 0x40700000u}, {});
-                low = ctx.gpr[2];
-                high = ctx.gpr[3];
-            }
-            put(rt, data, low);
-            put(rt, data + 4u, high);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC473Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put8(rt, data, value);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC48B4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put8(rt, data, value);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC45C4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put16(rt, data, value);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC444Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put16(rt, data, value);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC42D4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, data, value);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08B9E8D4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, data, value);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC415Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, data, value);
-            put(rt, data + 4u, 0u);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC3FE4u)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put(rt, data, value);
-            put(rt, data + 4u, 0u);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08B9CEBCu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put8(rt, data, value);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    tag = word(rt, self);
-    if (tag == call(rt, ctx, 0x08BC4A2Cu)) {
-        const u32 data = word(rt, self + 4u);
-        if (data != 0u) {
-            put8(rt, data, value);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace
 } // namespace new_batch_main_21b
 } // namespace gt::game
 
 #define MAIN21B(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_21b::name, gt::ReturnKind::kind)
 MAIN21B(0x08C3C898u, func_08C3C898, Word);
-MAIN21B(0x08C4E244u, func_08C4E244, Word);
 MAIN21B(0x08C56DDCu, func_08C56DDC, Word);
 MAIN21B(0x088D8918u, func_088D8918, Word);
 MAIN21B(0x0894AC4Cu, func_0894AC4C, Word);
@@ -2055,4 +1505,3 @@ MAIN21B(0x08A0EBF4u, func_08A0EBF4, Void);
 MAIN21B(0x08AF8CACu, func_08AF8CAC, Float);
 MAIN21B(0x08B05B1Cu, func_08B05B1C, Void);
 MAIN21B(0x08C454D0u, func_08C454D0, Word);
-MAIN21B(0x08C4D2E4u, func_08C4D2E4, Word);

@@ -86,18 +86,6 @@ void func_089B5008(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x9Cu, 0u);
 }
 
-// 0x089ECFE0 (a0 = this): a1 = 0, 0x08993DEC(this, 0); then the vtable 0x08CC8EA0 goes to +0x38 and 0x08CC8C48
-// to +0, with v0 = 0x08CC8EA0 and v1 = 0x08CC8C48.
-void func_089ECFE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[5] = 0u;
-    call(rt, ctx, 0x08993DECu, {self, 0u});
-    ctx.gpr[2] = 0x08CC8EA0u;
-    ctx.gpr[3] = 0x08CC8C48u;
-    put(rt, self + 0x38u, 0x08CC8EA0u);
-    put(rt, self, 0x08CC8C48u);
-}
 } // namespace
 } // namespace new_batch_main_891
 } // namespace gt::game
@@ -118,4 +106,3 @@ NEW891(0x089D5870u, func_089D5870, Word);
 NEW891(0x089D5E34u, func_089D5E34, Word);
 NEW891(0x089DB3F4u, func_089DB3F4, Word);
 NEW891(0x089E1144u, func_089E1144, Word);
-NEW891(0x089ECFE0u, func_089ECFE0, Word);

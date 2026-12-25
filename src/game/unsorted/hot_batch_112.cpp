@@ -273,6 +273,7 @@ void func_08B8B33C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t last = ctx.gpr[5];
     GuestFrame frame(ctx, 0x50u);
     const std::uint32_t count = static_cast<std::uint32_t>(signed_of(last - first) >> 3) * 0xAAAAAAABu;
+    ctx.gpr[2] = signed_of(count) < 17 ? 1u : 0u; // the sort leaves v0 alone for an empty range
     if (signed_of(count) < 17) {
         call_set(rt, ctx, 0x08B8B0BCu, {first, last});
         return;
@@ -301,6 +302,7 @@ void func_08B8B33C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const std::uint32_t size = (static_cast<std::uint32_t>(signed_of(word(rt, vector + 8u) - begin) >> 1)) << 1;
         ctx.gpr[5] = size;
         ctx.gpr[6] = 4u;
+        ctx.gpr[2] = begin;
         if (begin != 0u) call_set(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
     }
 }
@@ -532,49 +534,6 @@ void func_08AC9B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, item + 0x28u, owner);
     put(rt, item + 0x2Cu, item);
     ctx.gpr[2] = item + 0x28u;
-}
-
-// func_08AEC030(count, name) -> 1 when the subsystem with its state at 0x08D41F64.. starts, else 0 (after a cleanup):
-// func_08B83CE8(name) must not fail (logs 0x553 otherwise); func_08B8443C(1, 0), func_08B844D0(0, 0); count records of
-// 0x6C bytes from func_08AD84B4(.., 1) go to 0x08D41F80 (count at 0x08D41F84); the Sony stub func_08C7A998(0x08C92084, 0,
-// 1, 1, 0) gives the handle at 0x08D41F6C (logs 0x569 when negative); 0x08D41F64 = 1. The logs go through
-// func_08AD83B8(the word at 0x08CDFB40, 0x08C91F50, line, message) when bit 0 of 0x08CDFB3C is set; the cleanup deletes a
-// valid handle (func_08C7A9E0), frees the records (func_08AD85C8) and runs func_08B84698().
-void func_08AEC030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kHandle = 0x08D41F6Cu;
-    constexpr std::uint32_t kRecords = 0x08D41F80u;
-    const std::uint32_t count = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const auto log = [&](std::uint32_t line, std::uint32_t message) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, line, message});
-    };
-    const auto cleanup = [&] {
-        if (signed_of(word(rt, kHandle)) >= 0) call_set(rt, ctx, 0x08C7A9E0u, {word(rt, kHandle)});
-        if (word(rt, kRecords) != 0u) call_set(rt, ctx, 0x08AD85C8u, {word(rt, kRecords)});
-        call_set(rt, ctx, 0x08B84698u, {});
-        ctx.gpr[2] = 0u;
-    };
-    put(rt, kHandle, 0xFFFFFFFFu);
-    const std::uint32_t opened = call_set(rt, ctx, 0x08B83CE8u, {ctx.gpr[5]});
-    if (signed_of(opened) < 0) {
-        log(0x553u, 0x08C920BCu);
-        return cleanup();
-    }
-    ctx.gpr[8] = opened;
-    call_set(rt, ctx, 0x08B8443Cu, {1u, 0u});
-    call_set(rt, ctx, 0x08B844D0u, {0u, 0u});
-    put(rt, 0x08D41F84u, count);
-    const std::uint32_t records = call_set(rt, ctx, 0x08AD84B4u, {count * 0x6Cu, 1u});
-    put(rt, kRecords, records);
-    if (records == 0u) return cleanup();
-    const std::uint32_t handle = call_set(rt, ctx, 0x08C7A998u, {0x08C92084u, 0u, 1u, 1u, 0u});
-    put(rt, kHandle, handle);
-    if (signed_of(handle) < 0) {
-        log(0x569u, 0x08C9209Cu);
-        return cleanup();
-    }
-    put(rt, 0x08D41F64u, 1u);
-    ctx.gpr[2] = 1u;
 }
 
 // func_08C4B5C8(out, v, m) (a leaf): out = the 3x3 row-major matrix m times the vector v, each row summed as
@@ -2307,67 +2266,6 @@ void func_08832C48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {made});
 }
 
-// func_088D7B04(self, index, argument, flag): starts the 0x2F8-byte slot index of self+0xC0 (index in range of
-// func_088D9F80(self)). A slot without +0x1C needs func_088DA4C8(self, 1); when func_088DAA8C(self) is below the count it
-// also needs a positive +0x5C or a set +0x58 in the pair at self+0x58 + 8 x index, else it is prepared with
-// func_088E7EBC(slot, index) (under the lock self+0xC8 for a slot with +0x1C), followed by func_088CB3A4(func_088CBFD4())
-// for one without. Then func_088E84B0(slot, 0); a slot whose +4 is 1 stops there. func_088E8A84(slot, argument) decides
-// whether it runs (func_088E89A4 below the count, func_088D1FBC(self+0x618, index, flag)), between
-// func_088DE24C(self, 1, 0) and func_088D9BBC(self, 0, 0). Returns 1 when it ran.
-void func_088D7B04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t index = ctx.gpr[5];
-    const std::uint32_t argument = ctx.gpr[6];
-    const std::uint32_t flag = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[2] = 0u;
-    const auto below = [&]() {
-        const std::int32_t count = signed_of(call_set(rt, ctx, 0x088D9F80u, {self}));
-        return signed_of(call_set(rt, ctx, 0x088DAA8Cu, {self})) < count;
-    };
-    if (signed_of(index) < 0) return;
-    if (!(signed_of(index) < signed_of(call_set(rt, ctx, 0x088D9F80u, {self})))) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t slot = word(rt, self + 0xC0u) + index * 0x2F8u;
-    if (word(rt, slot + 0x1Cu) == 0u) {
-        if (call_set(rt, ctx, 0x088DA4C8u, {self, 1u}) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (below()) {
-            const std::uint32_t pair = self + index * 8u;
-            const std::int32_t state = signed_of(word(rt, pair + 0x5Cu));
-            if (state <= 0 && (state != 0 || word(rt, pair + 0x58u) == 0u)) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        } else {
-            call_set(rt, ctx, 0x088E7EBCu, {slot, index});
-        }
-        call_set(rt, ctx, 0x088CB3A4u, {call_set(rt, ctx, 0x088CBFD4u, {})});
-    } else if (!below()) {
-        call_set(rt, ctx, kLock, {self + 0xC8u});
-        call_set(rt, ctx, 0x088E7EBCu, {slot, index});
-        call_set(rt, ctx, kUnlock, {self + 0xC8u});
-    }
-    call_set(rt, ctx, 0x088E84B0u, {slot, 0u});
-    if (word(rt, slot + 4u) == 1u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_set(rt, ctx, 0x088DE24Cu, {self, 1u, 0u});
-    std::uint32_t ran = 0u;
-    if (call_set(rt, ctx, 0x088E8A84u, {slot, argument}) != 0u) {
-        if (below()) call_set(rt, ctx, 0x088E89A4u, {slot});
-        call_set(rt, ctx, 0x088D1FBCu, {word(rt, self + 0x618u), index, flag});
-        ran = 1u;
-    }
-    call_set(rt, ctx, 0x088D9BBCu, {self, 0u, 0u});
-    ctx.gpr[2] = ran;
-}
-
 // func_08820794(result, level, values): from level 3 on, takes the range between the table rows func_0881FC44(values[0]
 // ->slot 0x54) (the next row while its +0xC + 1 is below 0x08CE2AD0) and func_0881FC44(values[1]->slot 0x54), and fills
 // a list of values[2]->slot 0x3C entries (func_08A98C1C): each picks a random row of the range (func_08B1ECFC over its
@@ -2632,7 +2530,6 @@ HOT112(0x088A6DE4u, func_088A6DE4, Word);
 // HOT112(0x088D57A0u, func_088D57A0, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT112(0x0897F1D8u, func_0897F1D8, Word);
 // HOT112(0x08AC9B54u, func_08AC9B54, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT112(0x08AEC030u, func_08AEC030, Word);
 // HOT112(0x08C4B5C8u, func_08C4B5C8, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT112(0x08AF5164u, func_08AF5164, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT112(0x088D6FD4u, func_088D6FD4, Word);
@@ -2673,7 +2570,6 @@ HOT112(0x08BD4724u, func_08BD4724, Word);
 // HOT112(0x0880DE48u, func_0880DE48, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT112(0x08ACDD14u, func_08ACDD14, Word);
 HOT112(0x08832C48u, func_08832C48, Word);
-HOT112(0x088D7B04u, func_088D7B04, Word);
 HOT112(0x08820794u, func_08820794, Word);
 // HOT112(0x0888D3D0u, func_0888D3D0, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT112(0x089C9024u, func_089C9024, Word);

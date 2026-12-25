@@ -43,33 +43,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address,
-                             std::initializer_list<std::uint32_t> arguments, std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`.
-inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object,
-                                     std::uint32_t slot, std::initializer_list<std::uint32_t> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
-// The other spelling of the same: `lw v0, 0(object); lw v1, slot(v0); jalr v1` — the vtable ends up in v0.
-inline std::uint32_t call_vtable_in_v0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object,
-                                       std::uint32_t slot, std::initializer_list<std::uint32_t> arguments) {
-    ctx.gpr[2] = word(rt, object);
-    ctx.gpr[3] = word(rt, ctx.gpr[2] + slot);
-    return call_set(rt, ctx, ctx.gpr[3], arguments);
-}
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) {
     rt.memory().store8(address, static_cast<std::uint8_t>(value));
@@ -77,10 +50,6 @@ inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t va
 inline std::uint32_t sext8(std::uint32_t value) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value)));
 }
-inline std::uint32_t sext16(std::uint32_t value) {
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value)));
-}
-inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 
 // The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
@@ -124,88 +93,6 @@ void string_of_field(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
     put(rt, frame.at(value_offset), word(rt, object + field));
     call_set(rt, ctx, 0x08A76AACu, {frame.at(string_offset), frame.at(value_offset)});
     keep_string(rt, ctx, out, frame.at(string_offset), frame.at(object_offset));
-}
-
-// Wrapper shape 1b: the value is `getter(object)`.
-void string_of_int_getter(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t producer,
-                          std::uint32_t getter, std::uint32_t message, const GuestFrame &frame,
-                          std::uint32_t object_offset, std::uint32_t value_offset, std::uint32_t string_offset) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    put(rt, frame.at(value_offset), call_set(rt, ctx, getter, {object}));
-    call_set(rt, ctx, 0x08A76AACu, {frame.at(string_offset), frame.at(value_offset)});
-    keep_string(rt, ctx, out, frame.at(string_offset), frame.at(object_offset));
-}
-
-// Wrapper shape 2: the value is `getter(object)`, handed to func_08A85B1C(string, value).
-void string_of_getter(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t producer,
-                      std::uint32_t getter, std::uint32_t message, const GuestFrame &frame, std::uint32_t object_offset,
-                      std::uint32_t string_offset) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const std::uint32_t value = call_set(rt, ctx, getter, {object});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(string_offset), value});
-    keep_string(rt, ctx, out, frame.at(string_offset), frame.at(object_offset));
-}
-
-// Wrapper shape 3: `getter(object)` returns a float in f0; it goes to func_08A87EEC(string, f12).
-void string_of_float_getter(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t producer,
-                            std::uint32_t getter, std::uint32_t message, const GuestFrame &frame,
-                            std::uint32_t object_offset, std::uint32_t string_offset) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const GuestResult value = call_keep(rt, ctx, getter, {object}, {});
-    call_setf(rt, ctx, 0x08A87EECu, {frame.at(string_offset)}, {value.f0});
-    keep_string(rt, ctx, out, frame.at(string_offset), frame.at(object_offset));
-}
-
-// Wrapper shape 4: the value is `getter(object)`, handed to func_08A6D2D4(string, value).
-void string_of_object_getter(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t producer,
-                             std::uint32_t getter, std::uint32_t message, const GuestFrame &frame,
-                             std::uint32_t object_offset, std::uint32_t string_offset) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const std::uint32_t value = call_set(rt, ctx, getter, {object});
-    call_set(rt, ctx, 0x08A6D2D4u, {frame.at(string_offset), value});
-    keep_string(rt, ctx, out, frame.at(string_offset), frame.at(object_offset));
-}
-
-// Wrapper shape 5: `getter(object)` answers a 64-bit value (v0/v1) that func_08A83160(string, a1, low, high) formats.
-void string_of_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t producer,
-                    std::uint32_t getter, std::uint32_t message, const GuestFrame &frame, std::uint32_t object_offset,
-                    std::uint32_t string_offset) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const GuestResult value = call_keep(rt, ctx, getter, {object}, {});
-    call_set(rt, ctx, 0x08A83160u, {frame.at(string_offset), ctx.gpr[5], value.v0, value.v1});
-    keep_string(rt, ctx, out, frame.at(string_offset), frame.at(object_offset));
-}
-
-// Wrapper shape 6: the object is destroyed first, then `field` of `getter(object)` (the getter's answer is kept in a
-// register across the destroy) goes through `formatter` into the string.
-void string_of_destroyed_field(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t producer,
-                               std::uint32_t getter, std::uint32_t field, std::uint32_t formatter, std::uint32_t message,
-                               const GuestFrame &frame, std::uint32_t object_offset, std::uint32_t string_offset) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const std::uint32_t record = call_set(rt, ctx, getter, {object});
-    call_set(rt, ctx, kDestroy, {frame.at(object_offset)});
-    call_set(rt, ctx, formatter, {frame.at(string_offset), word(rt, record + field)});
-    keep_temporary(rt, ctx, out, frame.at(string_offset));
-}
-
-// Wrapper shape 6b: the object is destroyed first, then the word at +0x14 of it is handed to `reader` and the answer goes
-// through `formatter` into the string.
-void string_of_destroyed_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t producer,
-                                std::uint32_t reader, std::uint32_t formatter, std::uint32_t message,
-                                const GuestFrame &frame, std::uint32_t object_offset, std::uint32_t string_offset) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t object = produce(rt, ctx, producer, frame.at(object_offset), message);
-    const std::uint32_t member = word(rt, object + 0x14u);
-    call_set(rt, ctx, kDestroy, {frame.at(object_offset)});
-    const std::uint32_t value = call_set(rt, ctx, reader, {member});
-    call_set(rt, ctx, formatter, {frame.at(string_offset), value});
-    keep_temporary(rt, ctx, out, frame.at(string_offset));
 }
 
 } // namespace
@@ -332,26 +219,6 @@ void func_088A2364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0891FE68(self), a destructor: the 13 slots +0x250 .. +0x280 each release their object through its second virtual
 // slot and are cleared; then func_08925FF8(self) and a tail jump to func_08B64654(self).
 
-// func_08930F8C(self, second) -> 1 when func_08938CB4(func_089363FC(), func_08936578(it, ?, pair.v0, pair.v1), second) is
-// non-zero: the pair comes from func_08931900(self), and a pair of -1/-1 answers 0 without any of the three calls.
-void func_08930F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t second = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    call_keep(rt, ctx, 0x08931900u, {ctx.gpr[4]}, {});
-    const std::uint32_t low = ctx.gpr[2];
-    const std::uint32_t high = ctx.gpr[3];
-    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t object = call_set(rt, ctx, 0x089363FCu, {ctx.gpr[4]});
-    const std::uint32_t value = call_set(rt, ctx, 0x08936578u, {object, ctx.gpr[5], low, high});
-    const std::uint32_t found = call_set(rt, ctx, 0x08938CB4u, {word(rt, 0x08CF2980u), value, second});
-    ctx.gpr[3] = found != 0u ? 1u : 0u;
-    ctx.gpr[2] = ctx.gpr[3];
-}
-
 // func_08A073E0(self): func_089A8B68(self) (its f0 saved aside), func_089A8B80(self), then the virtual slot 0x10C of
 // self->+0 with a1 = word(0x08C8CC00), a2 = 2, a3 = the frame record {0, 0, first f0, second f0}, t0 = t1 = 0. The dead
 // `bne` self-loop of the original (v0 = 1, then -1, then -2) has no effect on any register the code reads.
@@ -436,6 +303,26 @@ void func_08930F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_089FCFB8(self), a destructor: vtable 0x08CC7808 at +0, 0x08CC79A4 at +0x38, the string at +0x68 destroyed, and the
 // reference-counted block at +0x64 (0x08D74FD0 is the shared empty one) released when func_08B60804(block - 4) answers
 // non-positive through func_08B8542C(block - 0xC, temporary); func_089BBAC8(self) ends it.
+
+// func_08930F8C(self, second) -> 1 when func_08938CB4(func_089363FC(), func_08936578(it, ?, pair.v0, pair.v1), second) is
+// non-zero: the pair comes from func_08931900(self), and a pair of -1/-1 answers 0 without any of the three calls.
+void func_08930F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t second = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    call_keep(rt, ctx, 0x08931900u, {ctx.gpr[4]}, {});
+    const std::uint32_t low = ctx.gpr[2];
+    const std::uint32_t high = ctx.gpr[3];
+    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
+        ctx.gpr[3] = 0u;
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    const std::uint32_t object = call_set(rt, ctx, 0x089363FCu, {ctx.gpr[4]});
+    const std::uint32_t value = call_set(rt, ctx, 0x08936578u, {object, ctx.gpr[5], low, high});
+    const std::uint32_t found = call_set(rt, ctx, 0x08938CB4u, {word(rt, 0x08CF2980u), value, second});
+    ctx.gpr[3] = found != 0u ? 1u : 0u;
+    ctx.gpr[2] = ctx.gpr[3];
+}
 
 } // namespace new_batch_9_p9
 } // namespace gt::game

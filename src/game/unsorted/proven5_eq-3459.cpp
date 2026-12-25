@@ -142,4 +142,3 @@ void func_0885BF5C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p5::name, gt::ReturnKind::kind)
 NEWM(0x08AE91CCu, func_08AE91CC, Word);
-NEWM(0x0885BF5Cu, func_0885BF5C, Word);

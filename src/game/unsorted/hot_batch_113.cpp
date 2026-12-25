@@ -627,81 +627,6 @@ void func_08C23158(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {b});
     call_set(rt, ctx, kDestroy, {a});
 }
-// func_08A535A4(self, key, third, count, extra): nothing (returns self->+0x54) when that word is not negative. Otherwise
-// value object v = frame +0x10 (func_08A52A98); a non-negative `count` first makes a 0x44-byte block (func_08A5BC20,
-// func_08A5B70C(block, v, count)) assigned into v through func_08A52AB0. A 0x18-byte node (func_08A5BC20, func_08A5B828,
-// vtable 0x08CD1F48, v copied to +0xC, extra at +0x10, -1 at +0x14) is put in a handle at frame +0x14; the map at
-// self + 0x38 looks `key` up (func_08C1D288): a found entry (not the end self + 0x3C) has its +0x14 handle's node copied
-// (checked) into the new node's +0x14, else func_08C1D250 gives the lower bound which, unless it holds a key not above
-// `key`, is followed by a func_08C1D530 insert of the pair; the handle is assigned to the entry's +0x14.
-void func_08A535A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const std::uint32_t third = ctx.gpr[6];
-    const std::uint32_t count = ctx.gpr[7];
-    const std::uint32_t extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x60u);
-    const std::uint32_t flag = word(rt, self + 0x54u);
-    if (signed_of(flag) >= 0) {
-        ctx.gpr[2] = flag;
-        return;
-    }
-    const std::uint32_t value = frame.at(0x10u);
-    const std::uint32_t handle = frame.at(0x14u);
-    call_set(rt, ctx, 0x08A52A98u, {value, third});
-    if (signed_of(count) >= 0) {
-        const std::uint32_t memory = call_set(rt, ctx, 0x08A5BC20u, {0x44u, 4u});
-        call_set(rt, ctx, 0x08A5B70Cu, {memory, value, count});
-        const std::uint32_t pointer = frame.at(8u);
-        const std::uint32_t temporary = frame.at(0xCu);
-        put(rt, pointer, memory);
-        call_set(rt, ctx, 0x08A52AB0u, {temporary, pointer});
-        if (value != temporary) call_set(rt, ctx, kAssign, {value, word(rt, temporary)});
-        call_set(rt, ctx, kDestroy, {temporary});
-    }
-    const std::uint32_t node = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call_set(rt, ctx, 0x08A5B828u, {node});
-    put(rt, node, 0x08CD1F48u);
-    call_set(rt, ctx, 0x08A52A98u, {node + 0xCu, value});
-    put(rt, node + 0x10u, extra);
-    put(rt, node + 0x14u, 0xFFFFFFFFu);
-    const std::uint32_t map = self + 0x38u;
-    const std::uint32_t map_end = self + 0x3Cu;
-    put(rt, frame.at(4u), node);
-    call_set(rt, ctx, 0x08A5BAB8u, {handle, frame.at(4u)});
-    const std::uint32_t entry = call_set(rt, ctx, 0x08C1D288u, {map, key});
-    if (map_end != entry) {
-        const std::uint32_t slot = entry + 0x14u;
-        const std::uint32_t copy = frame.at(0x18u);
-        call_set(rt, ctx, 0x08A590CCu, {copy, slot});
-        const std::uint32_t target = checked(rt, ctx, word(rt, handle), 0x08CAF594u);
-        const std::uint32_t source = checked(rt, ctx, word(rt, copy), 0x08CAF594u);
-        put(rt, target + 0x14u, word(rt, source + 0x14u));
-        if (slot != handle) call_set(rt, ctx, kAssign, {slot, word(rt, handle)});
-        call_set(rt, ctx, kDestroy, {copy});
-    } else {
-        const std::uint32_t holder = checked(rt, ctx, word(rt, handle), 0x08CAF594u);
-        put(rt, holder + 0x14u, word(rt, map + 0x14u));
-        const std::uint32_t lower = call_set(rt, ctx, 0x08C1D250u, {map, key});
-        std::uint32_t result = lower;
-        if (map_end == lower || word(rt, key) < word(rt, lower + 0x10u)) {
-            const std::uint32_t empty = frame.at(0u);
-            const std::uint32_t inserted = frame.at(0x1Cu);
-            const std::uint32_t text = frame.at(0x20u);
-            call_set(rt, ctx, 0x08A5BAB8u, {empty, 0x08CF6ED8u});
-            call_set(rt, ctx, 0x08A6972Cu, {inserted, key});
-            call_set(rt, ctx, 0x08A590CCu, {text, empty});
-            result = call_set(rt, ctx, 0x08C1D530u, {map, lower, inserted});
-            call_set(rt, ctx, kDestroy, {text});
-            call_set(rt, ctx, 0x08A69D68u, {inserted});
-            call_set(rt, ctx, kDestroy, {empty});
-        }
-        const std::uint32_t slot = result + 0x14u;
-        if (slot != handle) call_set(rt, ctx, kAssign, {slot, word(rt, handle)});
-    }
-    call_set(rt, ctx, kDestroy, {handle});
-    call_set(rt, ctx, kDestroy, {value});
-}
 // func_089A50A0(out, owner, text, flag_a, flag_b, flag_c): returns `out`. Builds the value object in `out`
 // (func_089E4C14(out, 0x08CF6ED8)); when flag_c is set and func_089A41A8 / func_089A4284(owner, out, text) give non-zero it
 // returns at once. With owner->+0x138 & 2 a block func_08B3544C(-0x10) is kept at frame +0x20. A string
@@ -779,13 +704,13 @@ void func_089A50A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (flag_c != 0u) call_set(rt, ctx, 0x089A4EFCu, {owner, text, out});
     ctx.gpr[2] = out;
 }
+
 // func_0888AF70(self, record): 0 when the byte record->+0x12 is clear. self holds a list of up to 20 entry indices at
 // +0xD20 (count at +0xD70, spare index at +0xD6C) over 168-byte entries at self; each entry has a 64-bit key at +0x20.
 // func_0888A93C(entry, record) picks the position of the first matching entry; that entry (or a new one at the end, or the
 // spare when the list is full) is returned 0 early when its key equals the record's key or when the key order disagrees
 // with the byte self->+0x1C35. Otherwise func_0888A878(entry, record) runs and the entry index is moved towards the front
-// while the previous entries' keys order wrongly (stopping with 1 on an equal key or the right order). Returns 0, 1 or the
-// last compared key's low word.
+// while the previous entries' keys order wrongly (stopping with 1 on an equal key or the right order). Returns 0 or 1.
 void func_0888AF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
@@ -865,7 +790,7 @@ void func_0888AF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, slot + 4u, previous);
         slot -= 4u;
         if (position == step) {
-            ctx.gpr[2] = low;
+            ctx.gpr[2] = 1u;  // 0x0888B1A4, the delay slot of the order test
             return;
         }
     }
@@ -954,6 +879,7 @@ void func_08AFFA70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0u;
 }
+
 // func_08AACAF8(self, key): returns self->+0x80 when the key string (a libstdc++ string slot) is empty or compares equal
 // to the string func_08B85EB8(0x08CB3374) makes (length difference, func_08B36170 on the common length; that string
 // released). Otherwise under the lock at self + 0x84 (func_08B344E0 / func_08B3457C) the map at self + 0x68 (end self + 0x6C)
@@ -1058,92 +984,6 @@ void func_08AACAF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call_set(rt, ctx, 0x08B3457Cu, {lock});
     ctx.gpr[2] = result;
-}
-// func_088A66A4(self, a, b, c, d, e): mode = func_0893069C(b, c); a table of three 0x180-byte records at
-// (self->+0)->+0x38 is walked, asking func_08932D40(record) and func_08932DA0(record) for each. Mode 0 stops at the first
-// record where either answer equals d or e; modes 2 / 3 want both answers equal to d / e; other modes never stop. A stop
-// (mode 0) rebuilds the three records from func_08932558 -> func_08934F78 and the pairs of func_0893389C / func_089338B0
-// through func_089348D0; a mismatch in modes 2 / 3 calls func_088A5E54(self) and then re-keys each record with
-// func_0892F95C((self->+0)->+0x4C0, 0x19 / 0x1A, key) results through func_089348D0, ending in a tail jump to
-// func_088A5CD0(self). Walking all three records returns the last func_08932DA0 answer.
-void func_088A66A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t d = ctx.gpr[8];
-    const std::uint32_t e = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0u), self);
-    const std::uint32_t mode = call_set(rt, ctx, 0x0893069Cu, {ctx.gpr[6], ctx.gpr[7]});
-    const std::uint32_t records = word(rt, word(rt, frame.at(0u))) + 0x38u;
-    std::uint32_t record = records;
-    std::uint32_t walked = 0u;
-    std::uint32_t key = 0u;
-    std::uint32_t first = 0u;
-    bool match = false;
-    for (;;) {
-        call_set(rt, ctx, 0x08932D40u, {record});
-        first = ctx.gpr[2];
-        const std::uint32_t second = call_set(rt, ctx, 0x08932DA0u, {record});
-        ctx.gpr[3] = 2u;
-        if (mode == 0u) {
-            key = 0xFFFFFFFFu;
-            if (first == d || first == e || second == d || second == e) {
-                match = true;
-                break;
-            }
-            ++walked;
-        } else if (mode == 2u || mode == 3u) {
-            const std::uint32_t wanted = mode == 2u ? d : e;
-            key = d;
-            if (first == wanted && second == wanted) {
-                if (mode == 2u) first = 0xFFFFFFFFu;
-                ++walked;
-            } else {
-                first = 0xFFFFFFFFu;
-                ++walked;
-                if (key != first) break;
-            }
-        } else {
-            key = 0xFFFFFFFFu;
-            first = 0xFFFFFFFFu;
-            ++walked;
-        }
-        if (walked == 3u) return;
-        record += 0x180u;
-    }
-    if (match) {
-        record = records;
-        call_set(rt, ctx, 0x088A6608u, {self});
-        call_set(rt, ctx, 0x08932558u, {ctx.gpr[2]});
-        call_set(rt, ctx, 0x08934F78u, {ctx.gpr[2], ctx.gpr[3]});
-        call_set(rt, ctx, 0x0893389Cu, {});
-        const std::uint32_t low_a = ctx.gpr[2];
-        const std::uint32_t high_a = ctx.gpr[3];
-        call_set(rt, ctx, 0x089338B0u, {});
-        const std::uint32_t low_b = ctx.gpr[2];
-        const std::uint32_t high_b = ctx.gpr[3];
-        call_set(rt, ctx, 0x0893388Cu, {});
-        for (std::uint32_t index = 0u; index != 3u; ++index, record += 0x180u) {
-            call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low_a, high_a});
-            call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low_b, high_b});
-        }
-        return;
-    }
-    const auto rekey = [&](std::uint32_t kind) {
-        const std::uint32_t table = word(rt, word(rt, frame.at(0u)));
-        return call_set(rt, ctx, 0x0892F95Cu, {word(rt, table + 0x4C0u), kind, key});
-    };
-    call_set(rt, ctx, 0x088A5E54u, {word(rt, frame.at(0u))});
-    std::uint32_t low = rekey(0x19u);
-    std::uint32_t high = ctx.gpr[3];
-    const auto rewrite = [&]() {
-        record = records;
-        for (std::uint32_t index = 0u; index != 3u; ++index, record += 0x180u) call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low, high});
-    };
-    if (!(first == low && high == 0xFFFFFFFFu)) rewrite();
-    low = rekey(0x1Au);
-    high = ctx.gpr[3];
-    if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) rewrite();
-    tail_call(ctx, 0x088A5CD0u, {word(rt, frame.at(0u))});
 }
 // func_08BB6964(request): a first-fit allocator over a circular free list of {next, size-in-8-byte-units} blocks. The state
 // block at 0x08D75F5C (list head +0x14, growth size +0x18, block vector +4 / +8 / +0xC, in use +0x1C / +0x20, peak +0x24)
@@ -1427,113 +1267,6 @@ void func_089E1C90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {third});
     call_set(rt, ctx, kDestroy, {second});
     call_set(rt, ctx, kDestroy, {first});
-}
-// func_08940610(self; f12 = scale): s = min(table->+0x1360, scale), with table = self->+0xC and state = self->+8. Clears
-// six words at state +0x6E4..+0x6F8, fills three floats at state +0x6CC from state->+0x1C.. times s, copies the float at
-// +0x704 to +0x6D8 and s to +0x6DC, then func_0894020C(self; s), func_0895DCAC(self, func_0895DD80(self, 0; s)). The float
-// at +0x590 = s * table->+0x2F0[byte state->+0x5F8] (1.0 at +0x5F0, func_0895BBD8(table + 0x270, state + 0x590, state +
-// 0x5F0)) is clamped between table halfwords +0x23E and +0x23C times 0.10472 and converted to a halfword angle at +0x58E
-// (x 60 / 6.2831855). With table->+0x26C zero a flag byte +0x5F9 = 1 is all; otherwise +0x588 (and +0x58A when
-// table->+0x258 > 0) get the angle and func_0894C240(table + 0x170, angle, angle, frame) gives the float at +0x5A4 beside
-// constants at +0x584 / +0x59C / +0x5A0 / +0x58C. Then the four records func_08955300(self, i) get s at +0x30 / +0x34,
-// two floats at +0x5FC / +0x600 are s * table-float (+0xB0 + 4k, or by the index byte +2 when the byte +4 is set), and
-// func_08954AEC runs when the byte table->+0x52 is 8; last func_08957B30(self), func_0895F41C(self).
-void func_08940610(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const float argument = ctx.fpr[12];
-    const float saved20 = ctx.fpr[20];
-    const float saved21 = ctx.fpr[21];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t table = word(rt, self + 0xCu);
-    float scale = float_at(rt, table + 0x1360u);
-    ctx.fpr[20] = scale;
-    const std::uint32_t state = word(rt, self + 8u);
-    if (!(scale < argument)) {
-        scale = argument;
-        ctx.fpr[20] = scale;
-    }
-    put(rt, state + 0x6F8u, 0u);
-    put(rt, state + 0x6F0u, 0u);
-    put(rt, state + 0x6F4u, 0u);
-    put(rt, state + 0x6E4u, 0u);
-    put(rt, state + 0x6E8u, 0u);
-    put(rt, state + 0x6ECu, 0u);
-    for (std::uint32_t index = 0u; index < 3u; ++index) put_float(rt, state + 0x6CCu + index * 4u, psp_mul(scale, float_at(rt, state + 0x1Cu + index * 4u)));
-    const std::uint32_t sink = table + 0x270u;
-    put(rt, state + 0x6D8u, word(rt, state + 0x704u));
-    ctx.fpr[12] = scale;
-    put_float(rt, state + 0x6DCu, scale);
-    call_setf(rt, ctx, 0x0894020Cu, {self}, {scale});
-    ctx.fpr[12] = scale;
-    const std::uint32_t handle = call_setf(rt, ctx, 0x0895DD80u, {self, 0u}, {scale}).v0;
-    call_set(rt, ctx, 0x0895DCACu, {self, handle});
-    const float one = 1.0f;
-    const std::uint32_t kind = byte_u(rt, state + 0x5F8u);
-    const float table_value = float_at(rt, table + 0x2F0u + kind * 4u);
-    put_float(rt, state + 0x5F0u, one);
-    float angle = psp_mul(scale, table_value);
-    put_float(rt, state + 0x590u, angle);
-    call_set(rt, ctx, 0x0895BBD8u, {sink, state + 0x590u, state + 0x5F0u});
-    const float unit = std::bit_cast<float>(0x3DD67750u);
-    angle = float_at(rt, state + 0x590u);
-    const float minimum = psp_mul(static_cast<float>(signed_of(half_u(rt, table + 0x23Eu))), unit);
-    if (angle < minimum) {
-        angle = minimum;
-        put_float(rt, state + 0x590u, minimum);
-    } else {
-        const float maximum = psp_mul(static_cast<float>(signed_of(half_u(rt, table + 0x23Cu))), unit);
-        if (maximum < angle) {
-            angle = maximum;
-            put_float(rt, state + 0x590u, maximum);
-        }
-    }
-    const float sixty = std::bit_cast<float>(0x42700000u);
-    const float turn = std::bit_cast<float>(0x40C90FDBu);
-    put8(rt, state + 0x57Au, 0u);
-    const std::uint32_t degrees = ctx.fpu_float_to_word(psp_mul(angle, sixty) / turn, 1u);
-    put16(rt, state + 0x58Eu, degrees);
-    ctx.gpr[2] = degrees;
-    if (float_at(rt, table + 0x26Cu) == 0.0f) {
-        ctx.gpr[2] = 1u;
-    } else {
-        put16(rt, state + 0x588u, degrees);
-        if (0.0f < float_at(rt, table + 0x258u)) put16(rt, state + 0x58Au, degrees);
-        const std::uint32_t signed_angle = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(half_u(rt, state + 0x58Eu))));
-        ctx.gpr[4] = table + 0x170u;
-        ctx.gpr[5] = signed_angle;
-        ctx.gpr[6] = signed_angle;
-        ctx.gpr[7] = frame.at(0u);
-        const GuestResult curve = call_keep(rt, ctx, 0x0894C240u, {table + 0x170u, signed_angle, signed_angle, frame.at(0u)}, {});
-        const std::uint32_t angle_half = half_u(rt, state + 0x58Eu);
-        put_float(rt, state + 0x5A4u, curve.f0);
-        put_float(rt, state + 0x584u, one);
-        put16(rt, state + 0x58Cu, angle_half);
-        put_float(rt, state + 0x5A0u, 0.0f);
-        put_float(rt, state + 0x59Cu, one);
-        put8(rt, state + 0x57Bu, 0u);
-        ctx.gpr[2] = 1u;
-    }
-    put8(rt, state + 0x5F9u, ctx.gpr[2]);
-    put_float(rt, state + 0x5ECu, one);
-    put8(rt, state + 0x732u, 0xFFFFFFFFu);
-    put_float(rt, state + 0x6C4u, scale);
-    put(rt, state + 0x6C8u, 0u);
-    put8(rt, state + 0x733u, 0u);
-    for (std::uint32_t index = 0u; index < 4u; ++index) {
-        const std::uint32_t record = call_set(rt, ctx, 0x08955300u, {self, index});
-        put_float(rt, record + 0x30u, scale);
-        put_float(rt, record + 0x34u, scale);
-    }
-    for (std::uint32_t step = 0u; step < 2u; ++step) {
-        float value = float_at(rt, sink + 0xB0u + step * 4u);
-        if (byte_u(rt, sink + 4u) != 0u) value = float_at(rt, sink + byte_u(rt, sink + 2u) * 4u + 0xB0u);
-        put_float(rt, state + 0x5FCu + step * 4u, psp_mul(scale, value));
-    }
-    if (byte_u(rt, table + 0x52u) == 8u) call_set(rt, ctx, 0x08954AECu, {self});
-    call_set(rt, ctx, 0x08957B30u, {self});
-    call_set(rt, ctx, 0x0895F41Cu, {self});
-    ctx.fpr[20] = saved20;
-    ctx.fpr[21] = saved21;
 }
 // func_08A993B4(self, list, a2, holder): holder->+0's virtual slot 0x78 decides (objects checked against 0x08CB2328).
 // Non-zero: n = self's slot 0x7C and m = holder->+0's slot 0x7C; func_08A98C1C(temp, n + m) sizes the list value (assigned to
@@ -1911,17 +1644,14 @@ HOT113(0x08845CB0u, func_08845CB0, Word);
 // HOT113(0x0888BD14u, func_0888BD14, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT113(0x08B71720u, func_08B71720, Word);
 HOT113(0x08C23158u, func_08C23158, Word);
-HOT113(0x08A535A4u, func_08A535A4, Word);
 HOT113(0x089A50A0u, func_089A50A0, Word);
 HOT113(0x0888AF70u, func_0888AF70, Word);
 // HOT113(0x08A14D6Cu, func_08A14D6C, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT113(0x08AFFA70u, func_08AFFA70, Word);
 HOT113(0x08AACAF8u, func_08AACAF8, Word);
-HOT113(0x088A66A4u, func_088A66A4, Word);
 HOT113(0x08BB6964u, func_08BB6964, Word);
 HOT113(0x08BB2CFCu, func_08BB2CFC, Word);
 HOT113(0x089E1C90u, func_089E1C90, Word);
-HOT113(0x08940610u, func_08940610, Word);
 HOT113(0x08A993B4u, func_08A993B4, Word);
 // HOT113(0x08A1AC08u, func_08A1AC08, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT113(0x08BAC714u, func_08BAC714, Word);  // batch 113: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

@@ -32,41 +32,10 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return call_full(rt, ctx, target, arguments).v0;
 }
 
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
 // MIPS `ins rt, rs, pos, size`: the low `size` bits of `value` replace the field at `pos` of `target`.
 u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
     const u32 mask = ((1u << size) - 1u) << position;
     return (target & ~mask) | ((value << position) & mask);
-}
-
-// The scope shape of 0x0897E884 / 0x0898970C: open(&local); the object's floats at +0xF0+0x40/+0x44 are copied to
-// +0xF0+0xBC/+0xC0; a null object asserts `message` first; close(&local).
-void scope_copy_float_pair(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 base = object + 0xF0u;
-    const float first = float_at(rt, base + 0x40u);
-    const float second = float_at(rt, base + 0x44u);
-    put_float(rt, base + 0xBCu, first);
-    put_float(rt, base + 0xC0u, second);
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// The member shape of 0x089AB444 / 0x089AB49C / 0x089AB4F4: open(&local); member = *(object + 0x14); value = getter(message);
-// action(member, value); close(&local). The message is in a0 when the getter runs, as the asm leaves it.
-void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message, u32 getter, u32 action) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 member = word(rt, object + 0x14u);
-    const u32 value = call(rt, ctx, getter, {message});
-    call(rt, ctx, action, {member, value});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
 // 0x0880BFC8 (a0 = self, a1 = value): 0x08B28DCC(self, value); block = 0x089BD4DC(value); 0x0880BEC4(self+0x28, block);
@@ -124,22 +93,6 @@ void func_08A337F8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A40324 (a0 = self): 0x08A76ACC(self); vtable 0x08CD12A0; self+0x14 = 0; 0x08B88F44(self+0x108, 0x08CF6848);
 // tail call 0x08B215B8(self+0x18, 0, 0, 0, 0): a0-a3 and t0 carry the arguments.
 
-// 0x08ADFA18: spills a2, a3, t0..t3 to the frame's variadic area (sp+0x418..0x42C); 0x08B373EC(sp, a0, sp+0x418);
-// then 0x08ADF94C(sp, a1) with f12 = 0.0. v0 is the second call's.
-void func_08ADFA18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x430u);
-    put(rt, frame.at(0x418u), ctx.gpr[6]);
-    put(rt, frame.at(0x41Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x420u), ctx.gpr[8]);
-    put(rt, frame.at(0x424u), ctx.gpr[9]);
-    put(rt, frame.at(0x428u), ctx.gpr[10]);
-    put(rt, frame.at(0x42Cu), ctx.gpr[11]);
-    call(rt, ctx, 0x08B373ECu, {frame.at(0u), first, frame.at(0x418u)});
-    call_full(rt, ctx, 0x08ADF94Cu, {frame.at(0u), second}, {0.0f});
-}
-
 // 0x08B28FDC (f12..f16 arguments, one float answer): x = (f13 - f12) - f15; e = f16 - f15;
 // r = 0x08B28E04(1; x, e, f14, f15, f16); result = f12 + f14 * (f15 + r), with the entry values of f12 / f14 / f15.
 
@@ -173,25 +126,6 @@ void func_08ADFA18(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A87E8C (a0 = self, f12 = float): block = allocate(0x18, 4); object = 0x08A87708(block, f12); local = object;
 // 0x08A76AB4(self, &local).
 
-// 0x08B1CCC0 (a0 = self, a1..a3 and t0..t3 = the variadic arguments): spills a2, a3, t0..t3 at sp+0x28..0x3C; the
-// va_list pointer sp+0x28 is also the fifth argument; 0x08B375C8(word(self), word(self+4), a1, sp+0x28); then
-// 0x08B1CB80(self). v0 is the second call's.
-void func_08B1CCC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 valist = frame.at(0x28u);
-    put(rt, frame.at(0x28u), ctx.gpr[6]);
-    put(rt, frame.at(0x2Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x30u), ctx.gpr[8]);
-    put(rt, frame.at(0x34u), ctx.gpr[9]);
-    put(rt, frame.at(0x38u), ctx.gpr[10]);
-    put(rt, frame.at(0x3Cu), ctx.gpr[11]);
-    put(rt, frame.at(0u), valist);
-    call(rt, ctx, 0x08B375C8u, {word(rt, self), word(rt, self + 4u), a1, valist});
-    call(rt, ctx, 0x08B1CB80u, {self});
-}
-
 // 0x0884C52C (a0 = self, a1..a3 and t0 = the constructor's arguments): 0x08A76ACC(self, a1, a2, a3); vtable 0x08CBD348;
 // self+0x18 = a2, +0x1C = a3, +0x20 = t0 (half), +0x22 = 0 (half).
 
@@ -203,5 +137,3 @@ void func_08B1CCC0(Runtime &rt, AllegrexContext &ctx) {
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p4::name, gt::ReturnKind::kind)
 NEWM1616(0x08A0F800u, func_08A0F800, Word);
 NEWM1616(0x08A337F8u, func_08A337F8, Word);
-NEWM1616(0x08ADFA18u, func_08ADFA18, Word);
-NEWM1616(0x08B1CCC0u, func_08B1CCC0, Word);

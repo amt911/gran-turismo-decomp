@@ -62,17 +62,6 @@ private:
     float f21_;
 };
 
-u8 byte_at(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
-s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-u16 half_at(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
-s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
-    for (u32 index = 0u; index < words; ++index) put(rt, destination + index * 4u, word(rt, source + index * 4u));
-}
-
 // A guest call with the argument registers written to ctx exactly as the original writes them before its `jal`
 // (a0-a3, t0-t3 in order); a register the call does not name keeps what an earlier call left there. Afterwards v0, v1,
 // f0 and a1 are what the callee left, as after the original's `jal`.
@@ -111,53 +100,7 @@ GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-// A `lw v1, 0(object); lw v0, slot(v1); jalr v0` call.
-GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_set(rt, ctx, function, arguments);
-}
-
-bool signed_less(u32 left, u32 right) { return static_cast<s32>(left) < static_cast<s32>(right); }
-u32 sra1(u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 1); }
-
-// A shared block's release: the data pointer sits at `slot`, its control block 0xC bytes below it, and unless that is
-// the shared empty holder (0x08D74FD0) the count at data - 4 decides whether 0x08B8542C frees it (its second argument is
-// the stack slot the caller passes). v0 ends as the original leaves it: the empty holder's address, the count, or the
-// free call's answer.
-void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    const u32 data = word(rt, slot);
-    const u32 holder = data - 0xCu;
-    ctx.gpr[2] = kEmpty;
-    if (holder == kEmpty) return;
-    const u32 references = call_value(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(references) > 0) return;
-    call_set(rt, ctx, 0x08B8542Cu, {holder, sink});
-}
-
 // --- 0x08937098 and 0x089371B0 (a0 = a builder) ---------------------------------------------------------------
-// The text at a0 + 0xC with 0x08CA21EC (or 0x08CA21FC) is handed to 0x08939D50(a0 + 0x1F4 / a0 + 0x2D0), then
-// 0x08B0CE58(sp + 0x40) and 0x08B0EC60(sp + 0x180, sp + 0x80) fill a 60-byte record that is copied down to sp and again
-// to sp + 0x40; v0 = word(sp + 0x50).
-void copy_built_text(Runtime &rt, AllegrexContext &ctx, u32 field, u32 suffix) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x1D0u);
-    ctx.gpr[16] = frame.at(0x80u);  // s0
-    ctx.gpr[17] = self;             // s1
-    call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(0x80u), self + 0xCu});
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0x80u), suffix});
-    ctx.gpr[18] = frame.at(0x40u);  // s2
-    call_set(rt, ctx, 0x08939D50u, {self + field, frame.at(0x80u)});
-    call_set(rt, ctx, 0x08B0CE58u, {frame.at(0x40u)});
-    call_set(rt, ctx, 0x08B0EC60u, {frame.at(0x180u), frame.at(0x80u)});
-    copy_words(rt, frame.at(0u), frame.at(0x180u), 15u);  // 60 bytes: three 4-word rounds and three words
-    copy_words(rt, frame.at(0x40u), frame.at(0u), 15u);
-    ctx.gpr[2] = word(rt, frame.at(0x50u));
-}
 
 // --- 0x08A9DDCC (a0 = this) -----------------------------------------------------------------------------------
 // The vtable word 0x08CD48C0 at +0, 0x08A9DCB0(1), then the temporaries at +0x78, +0x74 and the block at +0x4C
@@ -179,100 +122,12 @@ void copy_built_text(Runtime &rt, AllegrexContext &ctx, u32 field, u32 suffix) {
 // way. 0x08B402AC(this) and 0x08B43A38(this) finish and v0 = 1.
 
 // --- 0x0882EE14 and 0x0882EF30 (a0 = the output object) -------------------------------------------------------
-// The object 0x0885E710(0x088294D0(...)) fills an array at sp + 0xC with 3 (or 4) floats (0x08917F78 / 0x08917FAC),
-// each turned into a string with 0x08A87EEC(sp, float) and assigned to the same element of the array at
-// word(sp + 8) + 0x14. The array is assigned to a0.
-void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 count) {
-    const u32 output = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 values = frame.at(0xCu);   // s5
-    const u32 array = frame.at(8u);      // s2
-    const u32 temporary = frame.at(4u);  // s1
-    const u32 incoming_a1 = ctx.gpr[5];
-    ctx.gpr[22] = output;  // s6
-    ctx.gpr[17] = temporary;
-    call_set(rt, ctx, 0x088297A8u, {temporary, incoming_a1});  // a1 is still the caller's
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 converted = call_value(rt, ctx, 0x088294D0u, {object});
-    ctx.gpr[16] = converted;
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 filled = call_value(rt, ctx, 0x0885E710u, {converted});
-    call_set(rt, ctx, filler, {values, filled, 0u});
-    ctx.gpr[18] = array;
-    call_set(rt, ctx, 0x08A98C1Cu, {array, count});
-    ctx.gpr[19] = count;         // s3
-    ctx.gpr[20] = frame.at(0u);  // s4
-    u32 index = 0u;              // s1
-    do {
-        const u32 offset = index << 2;
-        const u32 element = word(rt, word(rt, array) + 0x14u) + offset;
-        const float value = float_at(rt, values + offset);
-        ctx.gpr[16] = element;
-        ++index;
-        (void)call_setf(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {value});
-        if (element != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    } while (index != count);
-    if (output != array) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, array)});
-    call_set(rt, ctx, 0x08A5B9ECu, {array});
-}
 
 // --- 0x08830350 (a0 = the output object) ----------------------------------------------------------------------
 // 0x0885EC1C(0x088294D0(...)) answers a count; 0x088D6294(object + 4, index) fills an array at sp + 8 with that many
 // strings, each assigned to the same element of the array at word(sp + 8) + 0x14. The array is assigned to a0.
 
 // --- 0x088511E0 (a0 = the output object) ----------------------------------------------------------------------
-// The object 0x088A5A90(0x08854678(...)) fills five floats (0x088A5CC0(object, sp + 0xC, sp + 0x10, sp + 0x14,
-// sp + 0x18, sp + 0x1C)), each turned into a string with 0x08A87EEC(sp, float) and assigned to the same element of the
-// array at word(sp + 8) + 0x14. The array is assigned to a0.
-void func_088511E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 values = frame.at(0xCu);   // s5
-    const u32 array = frame.at(8u);      // s4
-    const u32 temporary = frame.at(4u);  // s1
-    ctx.gpr[22] = output;  // s6
-    ctx.gpr[17] = temporary;  // s1
-    call_set(rt, ctx, 0x088547C4u, {temporary, ctx.gpr[5]});  // a1 is still the caller's
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;  // s0
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 converted = call_value(rt, ctx, 0x08854678u, {object});
-    ctx.gpr[16] = converted;  // s0
-    ctx.gpr[21] = values;     // s5: set in the delay slot of the release call below
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    ctx.gpr[20] = array;  // s4: set after that call returns, before the next one
-    call_set(rt, ctx, 0x088A5CC0u,
-             {converted, values, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu)});
-    call_set(rt, ctx, 0x08A98C1Cu, {array, 5u});
-    ctx.gpr[19] = frame.at(0u);  // s3: set after the call above
-    ctx.gpr[18] = 0x14u;         // s2: the loop count
-    u32 index = 0u;              // s1
-    do {
-        const u32 base = word(rt, word(rt, array) + 0x14u);
-        const float value = float_at(rt, values + index);
-        ctx.gpr[2] = values + index;   // v0: the addu before the lwc1
-        ctx.gpr[3] = word(rt, array);  // v1: the loop's lw
-        ctx.gpr[16] = base;            // s0 is the array's data pointer while the callee runs
-        ctx.gpr[17] = index;
-        (void)call_setf(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {value});
-        const u32 element = base + index;
-        ctx.gpr[16] = element;
-        index += 4u;
-        ctx.gpr[17] = index;  // s1 is advanced in the beq's delay slot, before both calls below
-        if (element != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    } while (index != 0x14u);
-    ctx.gpr[3] = word(rt, array);  // v1 and a1: the lw's in the loop's and the beq's delay slots
-    ctx.gpr[5] = word(rt, array);
-    if (output != array) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, array)});
-    call_set(rt, ctx, 0x08A5B9ECu, {array});
-}
-
 // --- 0x08856D40 (a0 = the output string) ----------------------------------------------------------------------
 // 0x088A5A90(0x08854678(...)) formats 0x08C9E518 with 0x08C9E52C into the 0x80-byte buffer at sp + 0x10
 // (0x08B3767C(buffer, 0x80, 0x08C9E518, answer, 0x08C9E52C)), 0x08B85EB8(sp + 4, buffer, sp + 1) converts it,
@@ -346,10 +201,58 @@ void func_088511E0(Runtime &rt, AllegrexContext &ctx) {
 // (0, 1.0f); 2 and above takes word(a3)'s float for the first argument and word(a3 + 4)'s for the second.
 // 0x08A391F0(&holder, a1) answers an object that 0x08A38F98 receives with the two floats, then the holder is released.
 
+// The object 0x088A5A90(0x08854678(...)) fills five floats (0x088A5CC0(object, sp + 0xC, sp + 0x10, sp + 0x14,
+// sp + 0x18, sp + 0x1C)), each turned into a string with 0x08A87EEC(sp, float) and assigned to the same element of the
+// array at word(sp + 8) + 0x14. The array is assigned to a0.
+void func_088511E0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 output = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    const u32 values = frame.at(0xCu);   // s5
+    const u32 array = frame.at(8u);      // s4
+    const u32 temporary = frame.at(4u);  // s1
+    ctx.gpr[22] = output;  // s6
+    ctx.gpr[17] = temporary;  // s1
+    call_set(rt, ctx, 0x088547C4u, {temporary, ctx.gpr[5]});  // a1 is still the caller's
+    const u32 object = word(rt, temporary);
+    ctx.gpr[16] = object;  // s0
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
+    const u32 converted = call_value(rt, ctx, 0x08854678u, {object});
+    ctx.gpr[16] = converted;  // s0
+    ctx.gpr[21] = values;     // s5: set in the delay slot of the release call below
+    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
+    ctx.gpr[20] = array;  // s4: set after that call returns, before the next one
+    call_set(rt, ctx, 0x088A5CC0u,
+             {converted, values, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu)});
+    call_set(rt, ctx, 0x08A98C1Cu, {array, 5u});
+    ctx.gpr[19] = frame.at(0u);  // s3: set after the call above
+    ctx.gpr[18] = 0x14u;         // s2: the loop count
+    u32 index = 0u;              // s1
+    do {
+        const u32 base = word(rt, word(rt, array) + 0x14u);
+        const float value = float_at(rt, values + index);
+        ctx.gpr[2] = values + index;   // v0: the addu before the lwc1
+        ctx.gpr[3] = word(rt, array);  // v1: the loop's lw
+        ctx.gpr[16] = base;            // s0 is the array's data pointer while the callee runs
+        ctx.gpr[17] = index;
+        (void)call_setf(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {value});
+        const u32 element = base + index;
+        ctx.gpr[16] = element;
+        index += 4u;
+        ctx.gpr[17] = index;  // s1 is advanced in the beq's delay slot, before both calls below
+        if (element != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0u))});
+        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    } while (index != 0x14u);
+    ctx.gpr[3] = word(rt, array);  // v1 and a1: the lw's in the loop's and the beq's delay slots
+    ctx.gpr[5] = word(rt, array);
+    if (output != array) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, array)});
+    call_set(rt, ctx, 0x08A5B9ECu, {array});
+}
+
 } // namespace
 } // namespace new_batch_main_551_f1
 } // namespace gt::game
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_f1::name, gt::ReturnKind::kind)
-
 NEW551(0x088511E0u, func_088511E0, Word);
+

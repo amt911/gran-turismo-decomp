@@ -20,20 +20,14 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 
 // The empty string representation: a string whose header (data - 12) is this one is never released.
 constexpr u32 kEmptyRep = 0x08D74FD0u;
 
-// Drops one reference of the string whose characters are at `data`; the last one frees it (`scratch` is an unused local).
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    const u32 rep = data - 12u;
-    if (rep != kEmptyRep) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {rep, scratch});
-    }
-}
 
+// Reads up to nine values from a stream and stores them, transposed, into the 3x3 matrix at *(self + 0xC).
+
+// Selects one of nine named entries (by `name`) and, when it changes, relabels the widgets of the current page.
 
 // A debug dump of `count` records of 0x70 bytes: the pairwise sums for matching ids, then one value per record.
 void func_08B07FB4(Runtime &rt, AllegrexContext &ctx) {
@@ -125,10 +119,6 @@ void func_08B07FB4(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B376B4u, {0x08CB4B34u});
 }
-
-// Reads up to nine values from a stream and stores them, transposed, into the 3x3 matrix at *(self + 0xC).
-
-// Selects one of nine named entries (by `name`) and, when it changes, relabels the widgets of the current page.
 
 } // namespace
 } // namespace new_batch_main_3579_f1

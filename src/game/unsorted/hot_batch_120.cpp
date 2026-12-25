@@ -217,7 +217,12 @@ void func_0892381C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const float lateral = float_at(rt, at(8u));
         const float pitch_in = psp_mul(lateral, std::bit_cast<float>(0xC0060A92u));
         float yaw_in = 0.0f;
-        if (std::fabs(lateral) < 0.5f) yaw_in = psp_mul(float_at(rt, at(0u)), std::bit_cast<float>(0x40060A92u));
+        // A filter that does not write f0 hands on the last constant loaded into it (0.5, or 2 pi / 3 in the branch).
+        ctx.fpr[0] = 0.5f;
+        if (std::fabs(lateral) < 0.5f) {
+            yaw_in = psp_mul(float_at(rt, at(0u)), std::bit_cast<float>(0x40060A92u));
+            ctx.fpr[0] = std::bit_cast<float>(0x40060A92u);
+        }
         call_setf(rt, ctx, 0x08B4F2E4u, {matrix}, {call_virtual_float(rt, ctx, self + 0x40u, 0x14u, pitch_in)});
         call_setf(rt, ctx, 0x08B4F47Cu, {matrix}, {call_virtual_float(rt, ctx, self + 0x98u, 0x14u, yaw_in)});
         return;
@@ -232,6 +237,7 @@ void func_0892381C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         for (const std::uint32_t zero : {0xE0u, 0xF0u, 0x100u, 0xD4u, 0xF4u, 0xD8u, 0xE8u, 0xDCu, 0xECu, 0xFCu}) put(rt, at(zero), 0u);
         call_set(rt, ctx, 0x08B4E9D4u, {matrix, local});
     };
+    ctx.fpr[0] = std::bit_cast<float>(0xBE19999Au); // left in f0 for a filter that does not write it
     offset(0xBE19999Au, 0x3D75C28Fu);
     call_setf(rt, ctx, 0x08B4F2E4u, {matrix}, {call_virtual_float(rt, ctx, self + 0x148u, 0x14u, pitch_in)});
     call_setf(rt, ctx, 0x08B4F47Cu, {matrix},

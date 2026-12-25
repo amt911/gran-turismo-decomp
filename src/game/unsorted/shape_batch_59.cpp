@@ -202,33 +202,6 @@ void func_08C6FD74(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x20u, arg);
 }
 
-// Constructor: vtable 0x08CDC170, +4 = (t0 != 0), then a byte flag and two zeroed buffers (256 bytes each).
-void func_08B650AC(Runtime &rt, AllegrexContext &ctx) {
-    const GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[6];
-    const u32 arg3 = ctx.gpr[7] & 0xFFu;
-    const u32 flag = ctx.gpr[8] != 0u ? 1u : 0u;
-    put(rt, self + 0x0u, 0x08CDC170u);
-    put(rt, self + 0x4u, flag);
-    if (arg1 == 0u) {
-        rt.memory().store8(self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0x14u, 0u);
-        const u32 value = call(rt, ctx, 0x08B64CC0u);
-        put(rt, self + 0x18u, value);
-    } else {
-        rt.memory().store8(self + 0xCu, arg3 != 0u ? 1u : 0u);
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, arg1);
-    }
-    call(rt, ctx, 0x08B36018u, {self + 0x1Du, 0u, 0x100u});
-    rt.memory().store8(self + 0x1Cu, 0u);
-    call(rt, ctx, 0x08B36018u, {self + 0x11Du, 0u, 0x100u});
-    rt.memory().store8(self + 0x21Du, 0u);
-}
-
 // Reads one character from the stream's buffer; a -1 end marker sets the stream's state bits 1|2 and returns the
 // stream, otherwise returns the character in *a1 (a1 = a0 when that path is taken).
 void func_08C564B0(Runtime &rt, AllegrexContext &ctx) {
@@ -288,5 +261,4 @@ SHAPE59(0x08B1A130u, func_08B1A130, Void);
 SHAPE59(0x08C5DA78u, func_08C5DA78, Void);
 SHAPE59(0x08C5D6A8u, func_08C5D6A8, Void);
 SHAPE59(0x08C6FD74u, func_08C6FD74, Void);
-SHAPE59(0x08B650ACu, func_08B650AC, Void);
 SHAPE59(0x08C564B0u, func_08C564B0, Word);

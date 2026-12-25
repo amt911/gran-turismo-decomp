@@ -376,6 +376,5 @@ void func_08BCCDE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace big_08BCD6A8
 } // namespace gt::game
 
-GT_DECOMP(0x08BCD6A8u, gt::game::big_08BCD6A8::func_08BCD6A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BC26B0u, gt::game::big_08BCD6A8::func_08BC26B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BCCDE4u, gt::game::big_08BCD6A8::func_08BCCDE4, gt::ReturnKind::Word);

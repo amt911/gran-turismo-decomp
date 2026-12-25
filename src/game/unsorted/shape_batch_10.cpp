@@ -919,26 +919,6 @@ void func_08B4BAB0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out + 0x8u, c);
 }
 
-// Records in the t3 result where the key of a0 matches: the t1 end, else the a3 node; answers 0.
-void func_08B6283C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[6];
-    const u32 node = ctx.gpr[7];
-    const u32 position = ctx.gpr[8];
-    const u32 limit = ctx.gpr[9];
-    const u32 end = ctx.gpr[10];
-    const u32 out = ctx.gpr[11];
-    const u32 key = word(rt, ctx.gpr[4] + 0x4u);
-    ctx.gpr[2] = 0u;
-    if (position == end && key == word(rt, limit + 0x4u)) {
-        put(rt, out + 0x8u, value);
-        return;
-    }
-    if (key != word(rt, node + 0x4u)) return;
-    put(rt, out + 0xCu, 1u);
-    put(rt, out + 0x0u, position);
-    put(rt, out + 0x4u, value);
-}
-
 // Thunk destructor (this - 4): sets the vtables, destroys the base and frees the object.
 void func_08BBB654(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1050,27 +1030,6 @@ void func_08899DDC(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, 0x08CE2FE0u, 5.0f);
     put(rt, 0x08CE2FE0u + 0x4u, 0x3E19999Au);
     put_float(rt, 0x08CE2FE0u + 0x8u, 1.0f);
-}
-
-// Message dispatch: 0 goes to the listener's virtual +0xC0, 1 to 0x088DA964, others answer 1.
-void func_088DC804(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 kind = ctx.gpr[5];
-    const u32 first = ctx.gpr[7];
-    const u32 second = ctx.gpr[8];
-    ctx.gpr[3] = kind;
-    if (kind == 0u) {
-        const u32 listener = word(rt, self + 0x134u);
-        ctx.gpr[2] = listener;
-        if (listener == 0u) return;
-        const u32 table = word(rt, listener);
-        ctx.gpr[2] = table;
-        const u32 method = word(rt, table + 0xC0u);
-        gt::tail_call(ctx, method, {listener, word(rt, ctx.gpr[9]), first, second});
-        return;
-    }
-    ctx.gpr[2] = 1u;
-    if (kind == 1u) gt::tail_call(ctx, 0x088DA964u, {self, first, ctx.gpr[6], second});
 }
 
 // Runs 0x089191DC on the two sub-objects at +0x4E0 and +0xF00.
@@ -3473,7 +3432,6 @@ SHAPE10(0x08B10300u, func_08B10300, Word);
 SHAPE10(0x08B47DD8u, func_08B47DD8, Word);
 SHAPE10(0x08B48078u, func_08B48078, Word);
 SHAPE10(0x08B4BAB0u, func_08B4BAB0, Void);
-SHAPE10(0x08B6283Cu, func_08B6283C, Word);
 SHAPE10(0x08BBB654u, func_08BBB654, Void);
 SHAPE10(0x08BBB64Cu, func_08BBB64C, Void);
 SHAPE10(0x08BBC710u, func_08BBC710, Void);
@@ -3481,7 +3439,6 @@ SHAPE10(0x08BDCCF0u, func_08BDCCF0, Void);
 SHAPE10(0x088350F4u, func_088350F4, Void);
 SHAPE10(0x0887BFCCu, func_0887BFCC, Void);
 SHAPE10(0x08899DDCu, func_08899DDC, Void);
-SHAPE10(0x088DC804u, func_088DC804, Word);
 SHAPE10(0x08927304u, func_08927304, Void);
 SHAPE10(0x089D5C90u, func_089D5C90, Void);
 SHAPE10(0x08AA30A0u, func_08AA30A0, Void);

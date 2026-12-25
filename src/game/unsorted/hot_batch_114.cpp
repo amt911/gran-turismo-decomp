@@ -102,13 +102,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
 
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
-
 } // namespace
 
 // The reference-count steps of a shared object: `ll/sc` on a word of guest memory (single-threaded here, the host never
@@ -1115,6 +1108,7 @@ void func_08C30F28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             put(rt, vector + 4u, word(rt, vector + 4u) + after * 4u);
             call_set(rt, ctx, 0x08C30ED8u, {position, end, copy});
         }
+        ctx.gpr[2] = 0x08D74FD0u;  // the empty-rep compare
         release_string(rt, ctx, copy, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
         return;
     }
@@ -1182,100 +1176,6 @@ void func_0892C4B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     copy_words(half_b, frame.at(0x90u));
     copy_words(half_a, frame.at(0xA8u));
     pair_pass(word(rt, owner + 8u) + index * 0x240u, half_b, half_a);
-}
-
-// func_08AF0508(index, kind, buffer, flags): a slot pool at 0x08D41AD0 (lock word +0x538, entry table pointer +0x540, entry
-// count +0x544, a default entry pointer +0x55C; entries of 64 bytes). kind must be 1 or 2, else (when the log flag
-// word 0x08CDFB3C has bit 0) func_08AD83B8 logs line 0x1094 and -1 is returned. Under the lock (func_08C7AA20 / 08C7AA08) the entry is
-// index (or, for a negative index, the default entry when its +8 word is not negative); a used (+0xC bit 0), missing or
-// out of range entry logs (lines 0x10AF / 0x10B8 / 0x10A2) and fails with -1; a zero buffer is allocated first
-// (func_08AD84B4(flags, 1); line 0x10C2 on failure and func_08AD85C8 cleanup). The entry is then initialised (+0xC = 1, kind
-// byte +0x10, 0x1000 halfwords +0x14 / +0x16, buffer +0x1C, flags &~3 at +0x20, zeros) and moved to the front of the
-// list headed at 0x08D42018; its word +8 is returned.
-void func_08AF0508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t index = ctx.gpr[4];
-    const std::uint32_t kind = ctx.gpr[5];
-    std::uint32_t buffer = ctx.gpr[6];
-    std::uint32_t flags = ctx.gpr[7];
-    constexpr std::uint32_t kPool = 0x08D41AD0u;
-    constexpr std::uint32_t kHead = 0x08D42018u;
-    constexpr std::uint32_t kLogFlag = 0x08CDFB3Cu;
-    const auto log = [&](std::uint32_t line, std::uint32_t text, std::uint32_t detail) {
-        if ((word(rt, kLogFlag) & 1u) != 0u) call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, line, text, detail});
-    };
-    if (kind - 1u >= 2u) {
-        if ((word(rt, kLogFlag) & 1u) == 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        log(0x1094u, 0x08C92688u, kind);
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const auto fail = [&](std::uint32_t pending) {
-        call_set(rt, ctx, 0x08AD85C8u, {pending});
-        call_set(rt, ctx, 0x08C7AA08u, {word(rt, kPool + 0x538u), 1u});
-        ctx.gpr[2] = 0xFFFFFFFFu;
-    };
-    call_set(rt, ctx, 0x08C7AA20u, {word(rt, kPool + 0x538u), 1u, 0u});
-    std::uint32_t entry;
-    if (signed_of(index) < 0) {
-        const std::uint32_t fallback = word(rt, kPool + 0x55Cu);
-        entry = signed_of(word(rt, fallback + 8u)) < 0 ? 0u : fallback;
-        if (entry == 0u) {
-            log(0x10A2u, 0x08C92678u, ctx.gpr[8]);
-            return fail(0u);
-        }
-    } else {
-        if (!(signed_of(index) < signed_of(word(rt, kPool + 0x544u)))) {
-            log(0x10B8u, 0x08C92658u, index);
-            return fail(0u);
-        }
-        entry = word(rt, kPool + 0x540u) + (index << 6);
-        if ((word(rt, entry + 0xCu) & 1u) != 0u) {
-            log(0x10AFu, 0x08C92638u, index);
-            return fail(0u);
-        }
-    }
-    if (buffer == 0u) {
-        const std::uint32_t allocated = call_set(rt, ctx, 0x08AD84B4u, {flags, 1u});
-        if (allocated == 0u) {
-            log(0x10C2u, 0x08C92618u, flags);
-            return fail(0u);
-        }
-        buffer = allocated;
-    }
-    const std::uint32_t first = word(rt, entry);
-    flags &= ~3u;
-    put(rt, entry + 0x24u, 0u);
-    put(rt, entry + 0x30u, 0u);
-    put(rt, entry + 0x34u, 0u);
-    put(rt, entry + 0x38u, 0u);
-    put(rt, entry + 0xCu, 1u);
-    put8(rt, entry + 0x10u, kind);
-    put16(rt, entry + 0x16u, 0x1000u);
-    put(rt, entry + 0x1Cu, buffer);
-    put(rt, entry + 0x20u, flags);
-    put16(rt, entry + 0x14u, 0x1000u);
-    put(rt, entry + 0x28u, 0u);
-    put(rt, entry + 0x2Cu, 0u);
-    put8(rt, entry + 0x11u, 0u);
-    put(rt, entry + 0x3Cu, 0u);
-    if (first != entry) {
-        put(rt, first + 4u, word(rt, entry + 4u));
-        const std::uint32_t previous = word(rt, entry + 4u);
-        put(rt, entry + 4u, entry);
-        put(rt, previous, first);
-        put(rt, entry, entry);
-    }
-    const std::uint32_t head = word(rt, kHead);
-    put(rt, entry + 4u, kHead);
-    put(rt, head + 4u, entry);
-    put(rt, entry, head);
-    put(rt, word(rt, entry + 4u), entry);
-    call_set(rt, ctx, 0x08C7AA08u, {word(rt, kHead - 0x10u), 1u});
-    ctx.gpr[2] = word(rt, entry + 8u);
 }
 
 // func_08AF98F0(self, base): rebases the object at self: a 16-byte relocation record in the frame {self - old base, base -
@@ -1846,7 +1746,6 @@ HOT114(0x08B6DFD0u, func_08B6DFD0, Float);
 HOT114(0x08B8BF44u, func_08B8BF44, Word);
 HOT114(0x08C30F28u, func_08C30F28, Word);
 HOT114(0x0892C4B8u, func_0892C4B8, Word);
-HOT114(0x08AF0508u, func_08AF0508, Word);
 HOT114(0x08AF98F0u, func_08AF98F0, Word);
 HOT114(0x0899EFFCu, func_0899EFFC, Word);
 // HOT114(0x088638A8u, func_088638A8, Word);  // batch 114: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

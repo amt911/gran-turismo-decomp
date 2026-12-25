@@ -43,13 +43,6 @@ void func_08B8467C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B83CE8u, {256u});
 }
 
-// 0x08AE0814: 0x08AE0830(caller's a0-a2, 0) — the delay slot clears a3.
-void func_08AE0814(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[7] = 0u;
-    call(rt, ctx, 0x08AE0830u);
-}
-
 // 0x08AE1D50: 0x08AE1D20 with the caller's argument registers untouched.
 void func_08AE1D50(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -222,30 +215,6 @@ void func_08B28BBC(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 40 bytes ---
 
-// 0x08A5BD0C: the varargs register-save area of a frame 0x20: a1-a3 and t0-t3 go to sp+4 .. sp+0x1C; v0 is the caller's.
-void func_08A5BD0C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x04u), ctx.gpr[5]);
-    put(rt, frame.at(0x08u), ctx.gpr[6]);
-    put(rt, frame.at(0x0Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x10u), ctx.gpr[8]);
-    put(rt, frame.at(0x14u), ctx.gpr[9]);
-    put(rt, frame.at(0x18u), ctx.gpr[10]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[11]);
-}
-
-// 0x08A5CC60 (a0 = a word): 0x08A5CB28(caller's a0) answers a slot and a0 is stored there; s0 carries a0 across the call
-// and comes back as the caller's. v0 stays the call's answer.
-void func_08A5CC60(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    ctx.gpr[16] = self;
-    const u32 slot = call(rt, ctx, 0x08A5CB28u);
-    ctx.gpr[16] = saved_s0;
-    put(rt, slot, self);
-}
-
 // 0x08AA03C0 (a0 = an object, f12 = a value): f12 goes to a local float at sp, 0x08AA027C(&local, object, f12) runs and
 // f0 is the float the callee left in that local.
 void func_08AA03C0(Runtime &rt, AllegrexContext &ctx) {
@@ -265,7 +234,6 @@ void func_08AA03C0(Runtime &rt, AllegrexContext &ctx) {
 #define NEW1109(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1109::name, gt::ReturnKind::kind)
 NEW1109(0x08AD96BCu, func_08AD96BC, Word);
 NEW1109(0x08B8467Cu, func_08B8467C, Word);
-NEW1109(0x08AE0814u, func_08AE0814, Word);
 NEW1109(0x08AE1D50u, func_08AE1D50, Word);
 NEW1109(0x08AEF93Cu, func_08AEF93C, Word);
 NEW1109(0x08AEF9B0u, func_08AEF9B0, Word);
@@ -289,6 +257,4 @@ NEW1109(0x08ADA4B4u, func_08ADA4B4, Word);
 NEW1109(0x08AFC460u, func_08AFC460, Word);
 NEW1109(0x08B21CE0u, func_08B21CE0, Word);
 NEW1109(0x08B28BBCu, func_08B28BBC, Word);
-NEW1109(0x08A5BD0Cu, func_08A5BD0C, Word);
-NEW1109(0x08A5CC60u, func_08A5CC60, Word);
 NEW1109(0x08AA03C0u, func_08AA03C0, Float);

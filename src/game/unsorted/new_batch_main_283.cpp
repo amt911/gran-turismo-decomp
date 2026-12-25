@@ -244,125 +244,6 @@ void func_08B6AF7C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x088E1808 (a0 = race object): the per-frame pass over the race's cars that fills one 0x38-byte slot per car in the
-// table at word(race + 0x77C) + 0x38*index, for the first car whose slot is still empty (its +0x20 word is -1).
-// Skipped entirely when 0x088E4AA8(word(race+0x640)) answers 0 (no session); with the completed count
-// (word(+0x660) - word(+0x65C)) >> 4 not below 0x088DAA8C(race), the flag byte +0x5B5 is raised (through
-// 0x088DC784(race, 1) when it was clear) and 0x088D62FC(race + 4) runs. Per car: the session must exist, 0x088D9E58
-// (race) must be non-zero, the car's +0xC word non-zero and its +4 word 1, and 0x088E85E8(car) must be non-zero;
-// 0x088E4860(session, index) gives a 64-bit stamp that must be in (0, now = 0x088D9C70's v0:v1) to run the
-// 0x088E47B4 / 0x088F8A84 / 0x088E7F14 / 0x088DD714 / 0x088E4804 group. Then a car whose +0x1C word is not 1 is
-// skipped; 0x088E8394(car, frame) gates the rest, and the slot is filled when the car's +4 word is 0 and the word
-// 0x088E8394 wrote equals its +0x1C word (otherwise 0x088D6ECC(race, index) runs for a +4 word of 1). The record
-// keeps the car, word(race+0x118) and word(race+0x124) and the car's +0x1C, +0x24, +0x28, +0x2C words, its +0x19
-// byte and the index (-1 in +0x10, +0x20, +0x30 and +0x34); v0 = that byte. Without a record, v0 = the last
-// 0x088D9F80(race) count.
-void func_088E1808(Runtime &rt, AllegrexContext &ctx) {
-    const u32 race = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    // Every call below that the asm does not give an a1 sees the a1 the previous callee left (a caller-saved
-    // register walk), so it is threaded through explicitly. `tools.arg_reads` reports no callee here reading a
-    // register this file does not pass, so the few remaining ones (0x088E7F14) cannot see the difference.
-    u32 a1 = ctx.gpr[5];
-    if (call_keep(rt, ctx, 0x088E4AA8u, {word(rt, race + 0x640u)}).v0 == 0u) return;
-    const u32 completed = static_cast<u32>(static_cast<s32>(word(rt, race + 0x660u) - word(rt, race + 0x65Cu)) >> 4);
-    const GuestResult limit = call_keep(rt, ctx, 0x088DAA8Cu, {race});
-    a1 = limit.a1;
-    if (static_cast<s32>(completed) < static_cast<s32>(limit.v0)) return;  // v0 = the limit
-    if (byte_u(rt, race + 0x5B5u) == 0u) {
-        a1 = call_keep(rt, ctx, 0x088DC784u, {race, 1u}).a1;
-    }
-    put8(rt, race + 0x5B5u, 1u);
-    a1 = call_keep(rt, ctx, 0x088D62FCu, {race + 4u}).a1;
-    const GuestResult started = call_keep(rt, ctx, 0x088D9E58u, {race});
-    a1 = started.a1;
-    if (started.v0 != 0u) {
-        // 0x088D5ED0(race + 4, a1, word(session + 0x20), word(session + 0x24), 0): the leftover a1 again.
-        const u32 session = word(rt, race + 0x130u);
-        const GuestResult event = call_keep(rt, ctx, 0x088D5ED0u, {race + 4u, a1, word(rt, session + 0x20u),
-                                                                    word(rt, session + 0x24u), 0u});
-        a1 = event.a1;
-    }
-    const GuestResult now = call_keep(rt, ctx, 0x088D9C70u, {race});
-    a1 = now.a1;
-    const u32 now_lo = now.v0;  // s6
-    const u32 now_hi = now.v1;  // s7
-    for (u32 index = 0u;; ++index) {
-        const u32 count = call_keep(rt, ctx, 0x088D9F80u, {race, a1}).v0;
-        if (!(static_cast<s32>(index) < static_cast<s32>(count))) {
-            ctx.gpr[2] = count;  // the loop leaves the last count in v0
-            return;
-        }
-        const u32 car = word(rt, race + 0xC0u) + 0x2F8u * index;
-        if (word(rt, race + 0x640u) != 0u) {
-            bool eligible = false;
-            const GuestResult gate = call_keep(rt, ctx, 0x088D9E58u, {race});
-            a1 = gate.a1;
-            if (gate.v0 != 0u && word(rt, car + 0xCu) != 0u && word(rt, car + 4u) == 1u) {
-                const GuestResult passes = call_keep(rt, ctx, 0x088E85E8u, {car});
-                a1 = passes.a1;
-                eligible = passes.v0 != 0u;
-            }
-            if (eligible) {
-                const u32 session = word(rt, race + 0x640u);
-                const GuestResult stamp = call_keep(rt, ctx, 0x088E4860u, {session, index});
-                a1 = stamp.a1;
-                const u32 low = stamp.v0;
-                const u32 high = stamp.v1;
-                bool in_window = false;
-                if (static_cast<s32>(high) > 0 || (high == 0u && low != 0u)) {
-                    in_window = static_cast<s32>(high) < static_cast<s32>(now_hi) || (high == now_hi && low < now_lo);
-                }
-                if (in_window) {
-                    const u32 slot = call(rt, ctx, 0x088E47B4u, {word(rt, race + 0x640u), index});
-                    // `nor v1, zero, v0; movn a2, v0, v1`: a2 = v0 unless v0 is 0xFFFFFFFF.
-                    const u32 mapped = slot == 0xFFFFFFFFu ? 0u : slot;
-                    (void)call_keep(rt, ctx, 0x088F8A84u, {word(rt, race + 0x14Cu), index, mapped});
-                    const u32 produced = call_keep(rt, ctx, 0x088E7F14u, {car}).v0;
-                    (void)call_keep(rt, ctx, 0x088DD714u, {race, index, produced});
-                    a1 = call_keep(rt, ctx, 0x088E4804u, {word(rt, race + 0x640u), index}).a1;
-                }
-            }
-        }
-        const u32 state = word(rt, car + 0x1Cu);  // s0
-        if (state != 1u) continue;
-        const GuestResult probe = call_keep(rt, ctx, 0x088E8394u, {car, frame.at(0u)});
-        a1 = probe.a1;
-        if (probe.v0 == 0u) continue;
-        if (word(rt, car + 4u) != 0u) {
-            // A +4 word of 1 with the probe's first word clear records nothing.
-            if (word(rt, frame.at(0u)) == 0u) {
-                a1 = call_keep(rt, ctx, 0x088D6ECCu, {race, index}).a1;
-            }
-            continue;
-        }
-        if (word(rt, frame.at(0u)) != state) continue;
-        const u32 entry = word(rt, race + 0x77Cu) + 0x38u * index;
-        const u32 empty = word(rt, entry + 0x20u);
-        if (empty != 0xFFFFFFFFu) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        put(rt, entry + 0x1Cu, car);
-        put(rt, entry + 0x30u, 0xFFFFFFFFu);
-        put(rt, entry + 0x34u, 0xFFFFFFFFu);
-        put(rt, entry + 0x24u, word(rt, race + 0x118u));
-        put(rt, entry + 0x28u, race);
-        put8(rt, entry + 0x2Cu, 0u);
-        put(rt, entry, word(rt, car + 0x1Cu));
-        put(rt, entry + 4u, word(rt, race + 0x124u));
-        put(rt, entry + 8u, word(rt, car + 0x24u));
-        put(rt, entry + 0xCu, word(rt, car + 0x28u));
-        put(rt, entry + 0x10u, empty);
-        put(rt, entry + 0x14u, word(rt, car + 0x2Cu));
-        const u32 mark = byte_u(rt, car + 0x19u);
-        put8(rt, entry + 0x18u, mark);
-        put(rt, entry + 0x20u, index);
-        ctx.gpr[2] = mark;
-        return;
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08ACD920 (a0 = owner, a1 = state block): a submission/poll loop. Under the lock at state+0x80: byte +0xD4 clear
 // (else return with the unlock's result) and word +0xCC picks the path — 0 runs the 0x08C7ADD8 dispatch and its
@@ -374,95 +255,6 @@ void func_088E1808(Runtime &rt, AllegrexContext &ctx) {
 // other answer clears byte state+0xD4 and returns.
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x088BD288 (a0 = holder, a1 = params, a2 = geometry pair at +0x44/+0x48, a3 = density record at +4/+0x1A8,
-// t0 = extra word, f12 = a, f13 = b): a speed factor.
-// a <= b leaves $f0 untouched (the function's only early answer). Otherwise i = (s8)byte(holder+0x12) picks an entry of
-// 0x0894268C(word(params), 0, i) (a table of floats at +8, 4 bytes each) and of its second answer (+0x16C per entry);
-// word(params)+0x13CC * 0.5 / word(params)+0x328 feeds 0x089468C0(answer + 0x224) whose result scales it, then
-// * word(params)+0x137C * word(params)+0x1350. With word(0x088DF13C(word(params+8), word(params+0xC)) + 0x54) zero the
-// first two of the four 0x118-byte entries at word(params+4) (their +0xCC floats) average that value. A positive
-// float(record+4) scales it (unless float(object+0x1360) < 55.5555 or the half at +0x13E0 is below 500), a positive
-// float(record+0x1A8) applies 0x088BB4B8(i, record, extra) as (1 - x) + x*result with a 0.1 floor, and the final
-// geometry term uses float(record+0x44)/+0x48 (the +0x48 one dropped when byte(holder+0x28) is 1), the object's
-// +0x13AC and 0x08B49CC8(float(holder+0x1C)). Result in $f0; f20-f24 are locals here, never written back.
-void func_088BD288(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 params = ctx.gpr[5];
-    const u32 geometry = ctx.gpr[6];         // a2: the +0x44 / +0x48 pair
-    const u32 density_record = ctx.gpr[7];   // a3: the +4 / +0x1A8 pair and 0x088BB4B8's a1
-    const u32 extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    const float a = ctx.fpr[12];  // f23
-    const float b = ctx.fpr[13];  // f24
-    if (a <= b) return;
-    const s32 index = signed_byte(rt, holder + 0x12u);
-    const u32 table = call(rt, ctx, 0x0894268Cu, {word(rt, params), 0u, static_cast<u32>(index)});
-    const u32 object = word(rt, params);
-    const float scaled = psp_mul(float_at(rt, object + 0x13CCu), 0.5f) / float_at(rt, object + 0x328u);  // f21
-    float total = float_at(rt, table + 4u * static_cast<u32>(index) + 8u);  // f20
-    const u32 owner = call(rt, ctx, 0x0894268Cu, {object, 0u, static_cast<u32>(index)});
-    (void)call_keep(rt, ctx, 0x089468C0u, {owner + 0x224u}, {scaled});
-    total = psp_mul(total, ctx.fpr[0]);
-    const u32 entry = call(rt, ctx, 0x0894268Cu, {word(rt, params), 0u, static_cast<u32>(index)});
-    total = psp_mul(total, float_at(rt, entry + 0x16Cu));  // +0x16C of the third lookup
-    const u32 table_owner = word(rt, params);
-    total = psp_mul(total, float_at(rt, table_owner + 0x137Cu));
-    total = psp_mul(total, float_at(rt, table_owner + 0x1350u));
-    const u32 object2 = call(rt, ctx, 0x088DF13Cu, {word(rt, params + 8u), word(rt, params + 0xCu)});
-    float factor = total;  // f22
-    if (word(rt, object2 + 0x54u) == 0u) {
-        const u32 elements = word(rt, params + 4u);
-        float sum = 0.0f;
-        u32 counted = 0u;
-        for (u32 attempt = 0u; attempt < 4u; ++attempt) {
-            // Only the first two of the four 0x118-byte entries add (the beql skips the rest).
-            if (attempt < 2u) {
-                sum = sum + float_at(rt, elements + 0x118u * attempt + 0xCCu);
-                ++counted;
-            }
-        }
-        if (counted != 0u) factor = psp_mul(total, sum) / static_cast<float>(counted);
-    }
-    const float density = float_at(rt, density_record + 4u);        // f2
-    float over = float_at(rt, density_record + 0x1A8u);             // f21
-    if (!(density <= 0.0f)) {
-        const float threshold = float_at(rt, object + 0x1360u);
-        if (!(threshold < fbits(0x425E38E4u)) && signed_half(rt, object + 0x13E0u) < 0x1F4) {
-            factor = psp_mul(factor, density);
-        }
-    }
-    if (0.0f < over) {
-        const float one = 1.0f;
-        const float rest = one - over;
-        const GuestResult push =
-            call_keep(rt, ctx, 0x088BB4B8u, {static_cast<u32>(index), density_record, extra}, {a});
-        float combined = rest + psp_mul(over, push.f0);
-        if (combined < fbits(0x3DCCCCCDu)) combined = fbits(0x3DCCCCCDu);
-        factor = psp_mul(factor, combined);
-    }
-    const float one = 1.0f;
-    float f2 = float_at(rt, geometry + 0x48u);
-    const float g1 = float_at(rt, geometry + 0x44u);
-    const float g0 = psp_mul(b, g1);
-    const float g2 = psp_mul(a, g1);
-    const float h0 = psp_mul(b, g0);
-    const float h1 = psp_mul(a, g2);
-    const float i0 = h0 + one;
-    const float i1 = h1 + one;
-    if (byte_u(rt, holder + 0x28u) == 1u) f2 = 0.0f;
-    const float sum1 = f2 + i0;
-    const float sum2 = f2 + i1;
-    float speed = psp_mul(factor, fbits(0x411CCCCDu));
-    float ceiling = float_at(rt, object + 0x13ACu);  // f21 is reassigned to the object's ceiling here
-    speed = psp_mul(speed, sum2 + sum1);
-    speed = psp_mul(speed, 0.5f);
-    speed = speed + speed;
-    const float divisor = one / speed;
-    if (ceiling < divisor) ceiling = divisor;
-    const float wrap = call_keep(rt, ctx, 0x08B49CC8u, {}, {float_at(rt, holder + 0x1Cu)}).f0;
-    ctx.fpr[0] = psp_mul(psp_mul(ceiling, one - wrap), psp_mul(a + b, a - b)) + 0.0f;
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08B5FB4C (a0 = stream, a1 = buffer, a2 = size, a3 = delimiter as a signed char): istream::getline. The sentry at
 // 0x08C55FDC(&sentry, stream, 1) decides; without it the buffer is only terminated and the state flags are merged.
@@ -477,8 +269,6 @@ void func_088BD288(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN229(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_229::name, gt::ReturnKind::kind)
-NEW_MAIN229(0x088BD288u, func_088BD288, Float);
-NEW_MAIN229(0x088E1808u, func_088E1808, Word);
 NEW_MAIN229(0x08B6AF7Cu, func_08B6AF7C, Float);
 
 // ---- from main-session batch 230 (draft 553fa8869d17a2565ec6b01e66593bb392729266) ----
@@ -541,101 +331,6 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// 0x0892AE14 (a0 = flag word, a1 = table of two words, a2 = parameter block, a3 = command, t0 = amount, t1 = flag byte):
-// the jump-table dispatcher of the parameter block's commands. Each command either returns at once or ends in a tail call;
-// the block is written at +2 / +7 / +0x14 (bytes), +0x2C (float) and +0x34 (word). Commands 9, 10, 14 and 15 share the
-// gate `movz v1, v0, t1`: `amount != 0` when the caller's flag byte is set, else `!(amount < 0x4000)`.
-// v0: the original leaves the dispatch's own scratch value (the table address plus the command's index), never read back —
-// registered Void.
-void func_0892AE14(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);  // the frame itself is never addressed (the tail callees get the caller's stack)
-    (void)frame;
-    const u32 self = ctx.gpr[4];
-    const u32 table = ctx.gpr[5];
-    const u32 parameters = ctx.gpr[6];
-    const s32 command = static_cast<s32>(ctx.gpr[7]);
-    const u32 amount = ctx.gpr[8];
-    const u32 flags = ctx.gpr[9] & 0xFFu;
-    const auto passes = [&] { return flags == 0u ? !(static_cast<s32>(amount) < 0x4000) : amount != 0u; };
-    if (static_cast<u32>(command) >= 0x14u) return;
-    switch (command) {
-    case 0:
-        break;
-    case 1:
-    case 2:
-        tail_call(ctx, 0x0892A980u, {parameters, amount, word(rt, table)});
-        return;
-    case 3:
-        tail_call(ctx, 0x0892A980u, {parameters, 0u - amount, word(rt, table)});
-        return;
-    case 4:
-        tail_call(ctx, 0x0892A9E4u, {parameters, amount, word(rt, table + 4u)});
-        return;
-    case 5:
-        tail_call(ctx, 0x0892AA38u, {parameters, amount});
-        return;
-    case 6:
-        tail_call(ctx, 0x0892AA78u, {parameters, amount, (self >> 1) & 1u});
-        return;
-    case 7:
-        tail_call(ctx, 0x0892AACCu, {parameters, amount});
-        return;
-    case 8:
-        tail_call(ctx, 0x0892AB0Cu, {parameters, amount});
-        return;
-    case 9:
-        if (!passes()) return;
-        put8(rt, parameters + 2u, byte_at(rt, parameters + 2u) + 1u);
-        break;
-    case 10:
-        if (!passes()) return;
-        put8(rt, parameters + 2u, byte_at(rt, parameters + 2u) - 1u);
-        break;
-    case 11:
-        if ((self & 4u) == 0u) return;
-        call(rt, ctx, 0x0892AB4Cu, {parameters, amount});
-        if ((self & 8u) != 0u) return;
-        put8(rt, parameters + 0x14u, byte_at(rt, parameters + 0x14u) | 4u);
-        break;
-    case 12:
-        if ((self & 4u) == 0u) return;
-        tail_call(ctx, 0x0892AB60u, {parameters, amount});
-        return;
-    case 13:
-        if ((self & 4u) == 0u) return;
-        tail_call(ctx, 0x0892AB6Cu, {parameters, amount});
-        return;
-    case 14:
-        if (!passes()) return;
-        put8(rt, parameters + 7u, byte_at(rt, parameters + 7u) | 2u);
-        break;
-    case 15:
-        if (!passes()) return;
-        put8(rt, parameters + 7u, byte_at(rt, parameters + 7u) | 4u);
-        break;
-    case 16: {
-        const float step = static_cast<float>(static_cast<s32>(amount - 0x4000u)) * std::bit_cast<float>(0x38800000u);
-        if (std::fabs(float_at(rt, parameters + 0x2Cu)) < std::fabs(step)) put_float(rt, parameters + 0x2Cu, step);
-        return;
-    }
-    case 17: {
-        const float step = static_cast<float>(static_cast<s32>(0u - amount)) / std::bit_cast<float>(0x46FFFE00u);
-        if (std::fabs(float_at(rt, parameters + 0x2Cu)) < std::fabs(step)) put_float(rt, parameters + 0x2Cu, step);
-        return;
-    }
-    case 18: {
-        const float step = static_cast<float>(static_cast<s32>(amount)) / std::bit_cast<float>(0x46FFFE00u);
-        if (std::fabs(float_at(rt, parameters + 0x2Cu)) < std::fabs(step)) put_float(rt, parameters + 0x2Cu, step);
-        return;
-    }
-    case 19:
-        put(rt, parameters + 0x34u, amount);
-        break;
-    default:
-        break;
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08B04D98(out, size, a, b): builds the 0x120-byte object o = 0x08B62344(0x120) and stores it in out[0]. The intrusive list
 // heads (a halfword -1 at +2 of a node, the node's own address or a neighbour's at +8) and the counters are linked by hand,
@@ -874,7 +569,7 @@ void func_088F1588(Runtime &rt, AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08A2EEDC (a0 = destination, a1 = argument of the work object, a2 = count, a3 = key source): builds the work object at
-// sp+0x88 (0x08B09F98), fills the descriptor at sp+0x58 twice (the same fill: halfword +0x5A = 0, bytes +0x5D = 1, +0x5E = 1,
+// sp+0x88 (0x08B09F98), clears and fills the descriptor at sp+8 / sp+0x38 / sp+0x58 twice (the same fill: halfword +0x5A = 0, bytes +0x5D = 1, +0x5E = 1,
 // +0x5F = 0, words +0x60 = +0x68 = +0x74 = 0x4000, +0x64 = 0x100000, +0x6C = +0x70 = 0xC000, +0x78 = +0x7C = 0, +0x80 = -1,
 // +0x84 = 0) with 0x08B09264 in between, and runs the key source through 0x08A6BA34 into the string at sp+4. Five keys of the
 // table 0x08CAC5B4 / 0x08CAC780 / 0x08CAC788 / 0x08CAC794 are looked up (0x08A6BE64 finds, 0x08A6BBE8 loads the element, a
@@ -894,6 +589,8 @@ void func_08A2EEDC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B09F98u, {work, argument});
     const u32 text = frame.at(4u);
     const auto fill = [&] {
+        call(rt, ctx, 0x08B36018u, {frame.at(8u), 0u, 0x30u});
+        call(rt, ctx, 0x08B36018u, {frame.at(0x38u), 0u, 0x20u});
         put16(rt, frame.at(0x5Au), 0u);
         put8(rt, frame.at(0x5Du), 1u);
         put8(rt, frame.at(0x5Eu), 1u);
@@ -914,38 +611,22 @@ void func_08A2EEDC(Runtime &rt, AllegrexContext &ctx) {
     fill();
     call(rt, ctx, 0x08B09264u, {work, 0u});
     call(rt, ctx, 0x08A6BA34u, {text, key_source});
-    // Each lookup: element = *(0x08A6BE64(text, key)); its vtable is read even when the element is null (the delay slot of the
-    // `bne`), and the null path reports and reads it again.
-    const auto lookup = [&](u32 key) {
-        const u32 slot = call(rt, ctx, 0x08A6BE64u, {text, key});
-        const u32 element = word(rt, slot);
+    // Each key is read only when the source holds it (0x08A6BE64), through the element 0x08A6BBE8 finds; its vtable is read
+    // even when the element is null (the delay slot of the `bne`), and the null path reports and reads it again.
+    const auto lookup = [&](u32 key, u32 method, auto &&store) {
+        if (call(rt, ctx, 0x08A6BE64u, {text, key}) == 0u) return;
+        const u32 element = word(rt, call(rt, ctx, 0x08A6BBE8u, {text, key}));
         u32 vtable = word(rt, element);
         if (element == 0u) {
             call(rt, ctx, 0x08A5BB7Cu, {0x08CAC378u});
             vtable = word(rt, element);
         }
-        return std::pair<u32, u32>{element, vtable};
+        store(call_indirect(rt, ctx, word(rt, vtable + method), {element}, {}).v0);
     };
-    {
-        const auto [element, vtable] = lookup(0x08CAC5B4u);
-        const GuestResult answer = call_indirect(rt, ctx, word(rt, vtable + 0x30u), {element}, {});
-        put(rt, frame.at(0x84u), answer.v0);
-    }
-    {
-        const auto [element, vtable] = lookup(0x08CAC780u);
-        const GuestResult answer = call_indirect(rt, ctx, word(rt, vtable + 0x30u), {element}, {});
-        put8(rt, frame.at(0x5Eu), answer.v0);
-    }
-    {
-        const auto [element, vtable] = lookup(0x08CAC788u);
-        const GuestResult answer = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {element}, {});
-        put(rt, frame.at(0x80u), answer.v0);
-    }
-    {
-        const auto [element, vtable] = lookup(0x08CAC794u);
-        const GuestResult answer = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {element}, {});
-        put(rt, frame.at(0x78u), answer.v0);
-    }
+    lookup(0x08CAC5B4u, 0x30u, [&](u32 value) { put(rt, frame.at(0x84u), value); });
+    lookup(0x08CAC780u, 0x30u, [&](u32 value) { put8(rt, frame.at(0x5Eu), value); });
+    lookup(0x08CAC788u, 0x3Cu, [&](u32 value) { put(rt, frame.at(0x80u), value); });
+    lookup(0x08CAC794u, 0x3Cu, [&](u32 value) { put(rt, frame.at(0x78u), value); });
     const u32 answer = call(rt, ctx, 0x08B0A52Cu, {word(rt, 0x08CF6648u), frame.at(8u), 0u});
     call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), answer});
     const u32 target = word(rt, frame.at(0xB0u));
@@ -959,7 +640,6 @@ void func_08A2EEDC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW230(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_230::name, gt::ReturnKind::kind)
-NEW230(0x0892AE14u, func_0892AE14, Void);
 NEW230(0x08959704u, func_08959704, Void);
 NEW230(0x088F1588u, func_088F1588, Void);
 NEW230(0x08A2EEDCu, func_08A2EEDC, Void);
@@ -1154,6 +834,11 @@ void func_08B036F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
             entry += 2u;
             if (index >= candidates()) break;
         }
+    }
+    if (best == 0.0f) {  // a candidate at distance zero: no index, no outputs
+        ctx.gpr[2] = 0xFFFFFFFFu;
+        put(rt, frame.at(0xA0u), 0xFFFFFFFFu);
+        return;
     }
     const float root = std::sqrt(best);  // the original takes it in the first output test's delay slot
     if (distance_out != 0u) put_float(rt, distance_out, root);
@@ -1366,6 +1051,7 @@ void func_08A2FB84(Runtime &rt, AllegrexContext &ctx) {
     };
     u32 object = word(rt, record);
     require(object);
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult first = call_keep(rt, ctx, word(rt, word(rt, object) + 0x50u), {object});
     const u32 arg_a2 = first.v0;
     const u32 arg_a3 = first.v1;
@@ -1610,61 +1296,6 @@ void release_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
     ctx.gpr[2] = call_indirect(rt, ctx, destructor, {object});
 }
 
-// 0x08B38160 (a0 = walker, a1 = node, a2 = value, a3 = extra): dispatches on the halfword at +8 of the object the
-// node's +4 points to (a jump table of six cases, everything else returns 0) and walks the node's +0x14 / +0x1C
-// children through 0x08B380C4, which stores an indexed entry built from the temporary pairs at sp+0 / sp+8.
-void func_08B38160(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    const u32 node = word(rt, ctx.gpr[5] + 4u);
-    switch (half(rt, node + 8u)) {
-    case 0:  // 0x08B381C8
-        ctx.gpr[2] = call(rt, ctx, 0x08B380C4u, {self, value, extra, node + 0xCu});
-        return;
-    case 1: {  // 0x08B38400: the counter once, then both children with it
-        const u32 index = next_index(rt, ctx, self);
-        call(rt, ctx, 0x08B38160u, {self, node + 0x14u, value, index});
-        ctx.gpr[2] = call(rt, ctx, 0x08B38160u, {self, node + 0x1Cu, index, extra});
-        return;
-    }
-    case 2:  // 0x08B38204: both children with the arguments unchanged
-        call(rt, ctx, 0x08B38160u, {self, node + 0x14u, value, extra});
-        ctx.gpr[2] = call(rt, ctx, 0x08B38160u, {self, node + 0x1Cu, value, extra});
-        return;
-    case 3: {  // 0x08B38230: two counters, an entry each, and the +0x14 child between them
-        const u32 first = next_index(rt, ctx, self);
-        const u32 second = next_index(rt, ctx, self);
-        call(rt, ctx, 0x08B380C4u, {self, value, first, 0x08D694D4u});
-        call(rt, ctx, 0x08B38160u, {self, node + 0x14u, first, second});
-        call(rt, ctx, 0x08B380C4u, {self, second, first, 0x08D694D4u});
-        ctx.gpr[2] = call(rt, ctx, 0x08B380C4u, {self, first, extra, 0x08D694D4u});
-        return;
-    }
-    case 4: {  // 0x08B382A8: two temporaries (kinds 2 and 3, the node's +0xA tag) released after their entries
-        const u16 tag = half(rt, node + 0xAu);
-        const u32 first = next_index(rt, ctx, self);
-        const u32 second = next_index(rt, ctx, self);
-        put(rt, frame.at(8u), 0x08CDA8E8u);
-        put(rt, frame.at(0xCu), make_object(rt, ctx, 2u, tag));
-        call(rt, ctx, 0x08B380C4u, {self, value, first, frame.at(8u)});
-        release_object(rt, ctx, word(rt, frame.at(0xCu)));
-        call(rt, ctx, 0x08B38160u, {self, node + 0x14u, first, second});
-        put(rt, frame.at(0u), 0x08CDA8E8u);
-        put(rt, frame.at(4u), make_object(rt, ctx, 3u, tag));
-        ctx.gpr[2] = call(rt, ctx, 0x08B380C4u, {self, second, extra, frame.at(0u)});
-        release_object(rt, ctx, word(rt, frame.at(4u)));
-        return;
-    }
-    case 5:  // 0x08B381E4
-        ctx.gpr[2] = call(rt, ctx, 0x08B380C4u, {self, value, extra, 0x08D694D4u});
-        return;
-    default:  // the sltiu test's zero
-        ctx.gpr[2] = 0u;
-        return;
-    }
-}
-
 // 0x08B36018 (a0 = destination, a1 = byte, a2 = count): the library's fill.
 void fill_bytes(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 byte, u32 count) {
     call(rt, ctx, 0x08B36018u, {destination, byte, count});
@@ -1697,7 +1328,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 free_argu
 } // namespace gt::game
 
 #define NEW233(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_233::name, gt::ReturnKind::kind)
-NEW233(0x08B38160u, func_08B38160, Word);
 
 // ---- from main-session batch 234 (draft e8344e3bdb7bb316fe3a12c6e0b7259a6d78ecea) ----
 // New batch 234 (main session): functions the recompiler emits that no src/ file defines or registers. Written by hand
@@ -1775,176 +1405,6 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // --- 0x08C4DF20: the descriptor's type token decides the conversion -------------------------------------------------
-//
-// The descriptor (a0) is { word +0 type token, word +4 payload }. Each engine type has a token accessor (the
-// 0x08B9DDB0 family: a lazily built static type object); the first token that matches the descriptor's word selects a
-// conversion of the payload into the 64-bit value stored at a1 +0/+4, and the function answers 1. A payload word of 0
-// skips its case; a descriptor that matches no token answers 0 and writes nothing.
-void func_08C4DF20(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(ctx);
-    const u32 descriptor = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    ctx.gpr[17] = descriptor;
-    ctx.gpr[18] = out;
-    // Every path that converts ends with a0 = 1 and `v0 = a0`; the no-match path ends with v0 = a0 = 0.
-    const auto store_pair = [&](const GuestResult &value) {
-        put(rt, out, value.v0);
-        put(rt, out + 4u, value.v1);
-    };
-    const auto matched_pair = [&](const GuestResult &value) {
-        store_pair(value);
-        ctx.gpr[4] = 1u;
-        ctx.gpr[2] = 1u;
-    };
-    // The `lb/lh/lw s0, 0(payload)` + convert shape: a negative source is biased (the add is 0x08B71328 with the
-    // source as one 64-bit operand and the bias as the other), a non-negative one is stored as converted.
-    const auto convert_signed = [&](s32 source, u32 bias) {
-        const GuestResult converted = call_keep(rt, ctx, 0x08B71CE0u, {static_cast<u32>(source)});
-        if (source < 0) {
-            matched_pair(call_keep(rt, ctx, 0x08B71328u, {converted.v0, converted.v1, 0u, bias}));
-        } else {
-            matched_pair(converted);
-        }
-    };
-    const auto convert_plain = [&](s32 source) { matched_pair(call_keep(rt, ctx, 0x08B71CE0u, {static_cast<u32>(source)})); };
-
-    // The token is reloaded into s0 before every probe (it sits in each call's delay slot).
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08B9DDB0u)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            // A float payload: f12 = *(float*)payload, double result.
-            ctx.fpr[12] = float_at(rt, payload);
-            matched_pair(call_keepf(rt, ctx, 0x08B70F28u, {}, {ctx.fpr[12]}));
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08C4D18Cu)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            // The payload is the value itself: its two words, high word first.
-            const u32 high = word(rt, payload + 4u);
-            const u32 low = word(rt, payload);
-            put(rt, out + 4u, high);
-            put(rt, out, low);
-            ctx.gpr[4] = 1u;
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08BC473Cu)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            convert_plain(signed_byte(rt, payload));
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08BC48B4u)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            convert_signed(signed_byte(rt, payload), 0x40700000u);
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08BC45C4u)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            convert_plain(signed_half(rt, payload));
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08BC444Cu)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            convert_signed(signed_half(rt, payload), 0x40F00000u);
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08BC42D4u)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            convert_plain(static_cast<s32>(word(rt, payload)));
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08B9E8D4u)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            convert_signed(static_cast<s32>(word(rt, payload)), 0x41F00000u);
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08BC415Cu)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            // The payload's two words go straight to the 64-bit conversion.
-            const u32 high = word(rt, payload + 4u);
-            const u32 low = word(rt, payload);
-            matched_pair(call_keep(rt, ctx, 0x08B6EE80u, {low, high}));
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08BC3FE4u)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            const u32 low = word(rt, payload);
-            const u32 high = word(rt, payload + 4u);
-            // func_08B6EE4C compares the 64-bit value with (0, 0): 0 less, 1 equal, 2 greater.
-            if (static_cast<s32>(call_keep(rt, ctx, 0x08B6EE4Cu, {low, high, 0u, 0u}).v0) > 0) {
-                matched_pair(call_keep(rt, ctx, 0x08B6EE80u, {low, high}));
-            } else {
-                // A quarter of the value (shifted right by one, the low bit folded into the top of the low word).
-                const u32 halves_low = (low >> 1) | (high << 31);
-                const u32 halves_high = high >> 1;
-                const u32 folded = (low & 1u) | halves_low;
-                const GuestResult halved = call_keep(rt, ctx, 0x08B6EE80u, {folded, halves_high});
-                matched_pair(call_keep(rt, ctx, 0x08B71328u, {halved.v0, halved.v1, halved.v0, halved.v1}));
-            }
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] == call(rt, ctx, 0x08B9CEBCu)) {
-        const u32 payload = word(rt, descriptor + 4u);
-        if (payload != 0u) {
-            convert_signed(signed_byte(rt, payload), 0x40700000u);
-            return;
-        }
-    }
-
-    ctx.gpr[16] = word(rt, descriptor);
-    if (ctx.gpr[16] != call(rt, ctx, 0x08BC4A2Cu)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 payload = word(rt, descriptor + 4u);
-    if (payload == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    convert_plain(signed_byte(rt, payload));
-}
-
 // --- 0x08B5B78C: the module initializer ----------------------------------------------------------------------------
 //
 // The guard call counts one; when it was already done the function returns its non-zero answer. Otherwise it installs
@@ -2073,240 +1533,11 @@ u32 unaligned_word(Runtime &rt, u32 address) {
 }
 
 // --- 0x08B30A6C: the default message handler ----------------------------------------------------------------
-//
-// Called by the dispatcher 0x08B3141C as func_08B30A6C(self, selector, first, second, third). Under the object's lock
-// (0x08B344E0 / 0x08B3457C on self + 0x8FC) it builds the message block the callback at self + 0x14 receives:
-//   +0  the id from 0x08B2F774(self, selector)     +4  the third argument's first word
-//   +8  the first argument's first word (if any)   +0xC/+0xD  the first argument's bytes +4/+5
-//   +0x10 the second argument (id 11: second - 0xC)  +0x14 the third argument (id 11: third + 0xC)
-// The id 11 path is the "short message" special case: it compares the 64-bit pair at third +4/+8 with the object's
-// cached pair at +0xA0/+0xA4 and, when it is neither that nor (-1, -1), hands it to 0x08B30660; a (-1, -1) pair goes to
-// 0x08B308FC. The message word at +4 then selects the follow-up: 3 builds a request block at sp+0x38 (with the matrix
-// helper 0x08B79A88) and calls 0x08B2F950, 4 calls 0x08B2FAD0, 5 copies the pair into self + 0x9638/+0x963C, 6-11 only
-// call the callback, and 12/13 clear a matching 8-byte entry of the 16-entry table at self + 0x95B8 (no callback).
-// Every path ends by releasing the lock; the callback runs with a0 = the message block and a1 = self + 0x18.
-void func_08B30A6C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x200u);
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 selector = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 third = ctx.gpr[8];
-    const u32 lock = self + 0x8FCu;
-    const u32 message = frame.at(0x20u);
-    const u32 request = frame.at(0x38u);
-    ctx.gpr[22] = lock;
-    ctx.gpr[19] = self;
-    ctx.gpr[21] = selector;
-    ctx.gpr[20] = second;
-    ctx.gpr[17] = third;
-    ctx.gpr[16] = first;  // s0 is set in the lock call's delay slot
-    call(rt, ctx, 0x08B344E0u, {lock});
-    const u32 callback = word(rt, self + 0x14u);
-    if (callback == 0u) {
-        call(rt, ctx, 0x08B3457Cu, {lock});
-        return;
-    }
-    // The callback is the handler, called with the message block and the word at self + 0x18.
-    const auto invoke_handler = [&](u32 handler) {
-        call_keep(rt, ctx, handler, {message, word(rt, self + 0x18u)});
-        call(rt, ctx, 0x08B3457Cu, {lock});
-    };
-    const auto release = [&] { call(rt, ctx, 0x08B3457Cu, {lock}); };
-
-    // The six-word message block, then the header word and bytes (only when a header is passed).
-    for (u32 at = 0u; at <= 0x14u; at += 4u) put(rt, message + at, 0u);
-    if (first != 0u) {
-        put(rt, message + 8u, unaligned_word(rt, first));
-        rt.memory().store8(message + 0xCu, rt.memory().load8(first + 4u));
-        rt.memory().store8(message + 0xCu + 1u, rt.memory().load8(first + 5u));
-    }
-    put(rt, message, call(rt, ctx, 0x08B2F774u, {self, selector}));
-    put(rt, message + 0x10u, second);
-    put(rt, message + 0x14u, third);
-    const u32 id = word(rt, message);
-    if (id != 11u) {
-        invoke_handler(callback);
-        return;
-    }
-    if (third == 0u) {  // no payload
-        invoke_handler(callback);
-        return;
-    }
-    if (static_cast<s32>(second) <= 0) {
-        invoke_handler(callback);
-        return;
-    }
-    // The payload pair at third +4/+8, and the message's own copy of the record pointers.
-    const u32 low = unaligned_word(rt, third + 4u);
-    const u32 high = unaligned_word(rt, third + 8u);
-    const u32 command = unaligned_word(rt, third);
-    put(rt, message + 4u, command);
-    put(rt, message + 0x14u, third + 0xCu);
-    put(rt, message + 0x10u, second - 0xCu);
-    if ((low | high) != 0u) {
-        if (rt.memory().load8(self + 5u) != 0u) {
-            const bool cached = word(rt, self + 0xA0u) == low && word(rt, self + 0xA4u) == high;
-            if (!cached) {
-                if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-                    call(rt, ctx, 0x08B308FCu, {self, third + 0xCu, second - 0xCu, third + 0xCu, 1u, 1u});
-                } else {
-                    // A new pair: 0x08B30660 takes it with the record pointers and two stack words.
-                    put(rt, frame.at(0u), 1u);
-                    put(rt, frame.at(4u), 0u);
-                    call(rt, ctx, 0x08B30660u,
-                         {self, third + 0xCu, low, high, third + 0xCu, second - 0xCu, command, 1u});
-                }
-            }
-        }
-    }
-    switch (command - 3u) {
-    case 0u: {  // 3: the request block {record word, record +4, message +8, message +0xC}
-        const u32 record = word(rt, message + 0x14u);
-        put(rt, request, word(rt, record));
-        put(rt, request + 4u, word(rt, record + 4u));
-        put(rt, request + 0xA0u, word(rt, record + 8u));
-        put(rt, request + 0xA4u, word(rt, record + 0xCu));
-        call(rt, ctx, 0x08B79A88u, {frame.at(0xE0u), record + 0x10u, word(rt, record + 4u)});
-        put(rt, request + 8u, word(rt, message + 8u));
-        put(rt, request + 0xCu, word(rt, message + 0xCu));
-        call(rt, ctx, 0x08B2F950u, {self, request});
-        invoke_handler(word(rt, self + 0x14u));
-        return;
-    }
-    case 1u:  // 4
-        call(rt, ctx, 0x08B2FAD0u, {self, word(rt, message + 0x14u), word(rt, message + 0x10u)});
-        invoke_handler(word(rt, self + 0x14u));
-        return;
-    case 2u:  // 5: the pair lands in the object's cache when its byte +5 is clear
-        if (rt.memory().load8(self + 5u) == 0u) {
-            const u32 pair = word(rt, message + 0x14u);
-            put(rt, self + 0x10000u - 0x69C8u, word(rt, pair));
-            put(rt, self + 0x10000u - 0x69C4u, word(rt, pair + 4u));
-        }
-        invoke_handler(word(rt, self + 0x14u));
-        return;
-    case 9u:
-    case 10u: {  // 12, 13: drop the matching 8-byte entry of the 16-entry table at self + 0x95B8
-        const u32 key_low = word(rt, message + 8u);
-        const u32 key_high = word(rt, message + 0xCu);
-        for (u32 index = 0u; index != 16u; ++index) {
-            const u32 entry = self + 0x95B8u + index * 8u;
-            if (word(rt, entry) != key_low) continue;
-            if (word(rt, entry + 4u) == key_high) {
-                put(rt, entry, 0u);
-                put(rt, entry + 4u, 0u);
-                break;
-            }
-        }
-        release();
-        return;
-    }
-    default:  // 6..11 and everything outside 3..13
-        invoke_handler(word(rt, self + 0x14u));
-        return;
-    }
-}
-
 // --- 0x08B6A844: atan2f's core ------------------------------------------------------------------------------------
-//
-// Arguments: f12 = y (first), f13 = x (second). The function answers f0. It is the routine behind func_08B66FBC, whose
-// domain check is "x = y = 0", and its constants are the .rodata pi/2, pi, -pi/2, 3pi/4 and pi/4 (0x08CB6358 onwards);
-// the slow path calls fabsf (0x08B663A4, already decompiled) and atanf (0x08B65F0C, already decompiled). The sign pair
-// `m` is (y < 0) | ((x < 0) << 1), built exactly as the asm's `sra x_bits, 30` + `andi 2` do it. Every path returns
-// through the 0x10 frame; f0 is the last value each path loads or computes, as the asm leaves it.
-void func_08B6A844(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(ctx);
-    const float y = ctx.fpr[12];
-    const float x = ctx.fpr[13];
-    const u32 y_bits = std::bit_cast<u32>(y);
-    const u32 x_bits = std::bit_cast<u32>(x);
-    const u32 ay = y_bits & ~0x80000000u;
-    const u32 ax = x_bits & ~0x80000000u;
-    const u32 half_pi = 0x08CB6364u;      // +pi/2
-    const u32 negative_half_pi = 0x08CB6360u;
-    const u32 pi = 0x08CB6358u;
-    const u32 negative_pi = 0x08CB635Cu;
-    const u32 pi_lo = 0x08CB6380u;        // the low part of pi: 1.5099579e-07
-    const auto y_negative = static_cast<s32>(y_bits) < 0;
-
-    ctx.fpr[0] = y;
-    if (static_cast<s32>(ax) > 0x7F800000) {  // x is NaN
-        ctx.fpr[0] = y + x;
-        return;
-    }
-    if (static_cast<s32>(ay) > 0x7F800000) {  // y is NaN
-        ctx.fpr[0] = y + x;
-        return;
-    }
-    if (x_bits == 0x3F800000u) {  // x == 1.0: atan2(y, 1) = atan(y)
-        tail_call(ctx, 0x08B65F0Cu, {});
-        return;
-    }
-    const u32 m = (y_bits >> 31) | ((static_cast<u32>(static_cast<s32>(x_bits) >> 30)) & 2u);
-    ctx.gpr[16] = m;  // s0 holds the sign pair for the rest of the body, as the original's sra/andi delay slot leaves it
-
-    if (ay == 0u) {  // y == +-0
-        if (m == 2u) ctx.fpr[0] = float_at(rt, pi);
-        else if (m < 3u) ctx.fpr[0] = y;
-        else ctx.fpr[0] = float_at(rt, negative_pi);
-        return;
-    }
-    if (ax == 0u) {  // x == +-0
-        ctx.fpr[0] = y_negative ? float_at(rt, negative_half_pi) : float_at(rt, half_pi);
-        return;
-    }
-    if (ax == 0x7F800000u) {  // x == +-inf
-        if (ay == ax) {       // y == +-inf too: the 45-degree answers
-            u32 constant = 0x08CB6370u;  // +pi/4
-            if (m == 1u) constant = 0x08CB6374u;      // -pi/4
-            else if (m == 2u) constant = 0x08CB6368u;  // +3pi/4
-            else if (m == 3u) constant = 0x08CB636Cu;  // -3pi/4
-            ctx.fpr[0] = float_at(rt, constant);
-        } else {
-            u32 constant = 0u;  // m == 0 answers +0.0
-            if (m == 1u) constant = 0x08CB6378u;      // -0.0
-            else if (m == 2u) constant = pi;
-            else if (m == 3u) constant = negative_pi;
-            ctx.fpr[0] = m == 0u ? 0.0f : float_at(rt, constant);
-        }
-        return;
-    }
-    if (ay == 0x7F800000u) {  // y == +-inf
-        ctx.fpr[0] = y_negative ? float_at(rt, negative_half_pi) : float_at(rt, half_pi);
-        return;
-    }
-
-    // k is the exponent distance between the two magnitudes: |y|/|x| > 2^60 answers +-pi/2 directly.
-    const s32 k = (static_cast<s32>(ay) - static_cast<s32>(ax)) >> 23;
-    float z;
-    if (k >= 0x3D) {
-        z = float_at(rt, 0x08CB637Cu);  // +pi/2
-    } else if (static_cast<s32>(x_bits) < 0 && k < -0x3C) {
-        z = 0.0f;  // |y/x| < 2^-60 with a negative x
-    } else {
-        // z = atanf(fabsf(y / x)): the division sits in the first call's delay slot, its result in the second's.
-        ctx.fpr[12] = ctx.fpr[0] / ctx.fpr[13];
-        ctx.fpr[0] = call_keepf(rt, ctx, 0x08B663A4u, {}, {ctx.fpr[12]}).f0;
-        ctx.fpr[12] = ctx.fpr[0];
-        z = call_keepf(rt, ctx, 0x08B65F0Cu, {}, {ctx.fpr[12]}).f0;
-    }
-    switch (m) {
-    case 0u: ctx.fpr[0] = z; break;
-    case 1u: ctx.fpr[0] = std::bit_cast<float>(std::bit_cast<u32>(z) ^ 0x80000000u); break;
-    case 2u: ctx.fpr[0] = float_at(rt, pi) - (z - float_at(rt, pi_lo)); break;
-    default: ctx.fpr[0] = (z - float_at(rt, pi_lo)) - float_at(rt, pi); break;
-    }
-}
 } // namespace
 } // namespace new_batch_main_234
 } // namespace gt::game
 
 #define NEW234(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_234::name, gt::ReturnKind::kind)
-NEW234(0x08B30A6Cu, func_08B30A6C, Word);
 NEW234(0x08B5B78Cu, func_08B5B78C, Word);
-NEW234(0x08B6A844u, func_08B6A844, Float);
-NEW234(0x08C4DF20u, func_08C4DF20, Word);
 

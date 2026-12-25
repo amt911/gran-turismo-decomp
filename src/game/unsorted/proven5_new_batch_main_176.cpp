@@ -51,14 +51,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target,
 // The `lui` half of an address whose `lo` is added as a signed 16-bit immediate (the disasm prints the
 // unrelocated half).
 constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-// Allegrex `wsbw`: the four bytes of a word reversed (these records are big-endian).
-u32 byte_swapped(u32 value) { return __builtin_bswap32(value); }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
 
 // Saves the caller's callee-saved registers selected by `mask` (bit n = s_n) and restores them on
 // scope exit.
@@ -87,59 +79,6 @@ private:
 
 // 0x08885F14 (a0 = this): destructor — the vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC
 // released twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428 (v0).
-
-// 0x08809FDC and 0x0880BD5C (a0 = this): two vtable words are stored (at +0 and +0x38), the helper at `offset` is
-// released through the first virtual of its vtable with the word at `offset` as its argument, both words are cleared and
-// `tail` finishes with this as its only argument.
-void release_held_then_base(Runtime &rt, AllegrexContext &ctx, u32 first_vtable, u32 offset, u32 second_vtable,
-                            u32 tail) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self + offset;
-        ctx.gpr[16] = self;
-        put(rt, self, first_vtable);
-        put(rt, self + 0x38u, second_vtable);
-        ctx.gpr[2] = second_vtable;
-        const u32 held = word(rt, self + offset + 4u);
-        ctx.gpr[3] = held;
-        if (held != 0u) {
-            const u32 entry = word(rt, word(rt, held));
-            ctx.gpr[2] = entry;
-            call_indirect(rt, ctx, entry, {held, word(rt, self + offset)});
-            put(rt, self + offset + 4u, 0u);
-            put(rt, self + offset, 0u);
-        }
-    }
-    tail_call(ctx, tail, {self});
-}
-
-// 0x08A1D6B8 (a0 = this): the vtable word is stored, the object at +0x18 is released through the first virtual of its
-// vtable (its argument the word at +0x14), both words are cleared, 0x08A780B0(this) runs and 0x08A5BC54(this, 0x1C, 4)
-// frees the object as the tail call.
-void destroy_then_free(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x14u;
-        put(rt, self, vtable);
-        ctx.gpr[2] = vtable;
-        const u32 held = word(rt, self + 0x18u);
-        ctx.gpr[3] = held;
-        if (held != 0u) {
-            const u32 entry = word(rt, word(rt, held));
-            ctx.gpr[2] = entry;
-            call_indirect(rt, ctx, entry, {held, word(rt, self + 0x14u)});
-            put(rt, self + 0x18u, 0u);
-            put(rt, self + 0x14u, 0u);
-        }
-        call(rt, ctx, 0x08A780B0u, {self});
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x1Cu, 4u});
-}
 
 // 0x08BF8B64 (a0 = the list's sentinel): every node before the sentinel has the object at +8 released (0x08A5B9EC) and
 // the node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel. An empty list (the sentinel
@@ -170,34 +109,18 @@ void drain_container(Runtime &rt, AllegrexContext &ctx, u32 target) {
 }
 void func_08C4B7A0(Runtime &rt, AllegrexContext &ctx) { drain_container(rt, ctx, 0x08C498C4u); }
 
-// 0x08C026FC, 0x08C25298 and 0x08C30A6C (a0 = first, a1 = end, a2 = destination): every element of [a0, a1) — `stride`
-// bytes each — is handed to `release` as (destination, element) when the destination is not null, both pointers advancing
-// together. v0 ends as the advanced destination (a2 itself when the range is empty).
-void copy_elements(Runtime &rt, AllegrexContext &ctx, u32 stride, u32 release) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = end;
-    if (begin != end) {
-        u32 source = begin;
-        do {
-            ctx.gpr[16] = source + stride;  // s0, advanced before the destination is tested
-            ctx.gpr[17] = destination;
-            if (destination != 0u) call(rt, ctx, release, {destination, source});
-            source += stride;
-            destination += stride;
-        } while (source != end);
-    }
-    ctx.gpr[2] = destination;
-}
-
 // --- members locked, used and released -------------------------------------------------------------------------------
 // 0x089BFB70 (a0 = this): 0x089E0288(this) first, then the block at +0x2B0 is locked (0x08B344E0); with the word at
 // +0x264 zero the record at +0x22C is moved to the stack by 0x089C5680(sp, this + 0x22C), the moved-to reference is
 // updated by 0x08A5BAD8(this + 0x264, sp[0]) when it is not the temporary, and the temporary is released
 // (0x08A5B9EC(sp)). The block is released last (0x08B3457C).
+
+// --- the property-bag family: a virtual's answer into the caller's reference -----------------------------------------
+
+// --- small actions -----------------------------------------------------------------------------------------------------
+// 0x088152F8 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction 0x0880F0C0(sp, holder) writes a new
+// object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
+// (first, second) through 0x08813284, and the record is released (0x08A5B9EC(sp)). v0 is that release's result.
 
 // 0x0885D010 (a0 = this): the member at +8 is locked (0x08B344E0); the byte at vtable +0x17 picks 0x0885BF5C(this) or
 // 0x0885CF00(this), the member is released (0x08B3457C) and the pick's result is v0.
@@ -220,30 +143,6 @@ void func_0885D010(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B3457Cu, {self + 8u});
     ctx.gpr[2] = result;
 }
-
-// --- the property-bag family: a virtual's answer into the caller's reference -----------------------------------------
-// 0x08A78E6C, 0x08A79040 and 0x08A7972C (a0 = the caller's reference, a1 = the holder): the holder's object
-// (a1[0], null reports through 0x08A5BB7C(0x08CB0E38)) is asked through the virtual at `member`, the answer is wrapped
-// into a temporary at sp by `constructor`, copied into the caller's reference by 0x08A5BAD8 when that is not the
-// temporary, and the temporary is released (0x08A5B9EC(sp)); v0 is the release's result.
-void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u32 constructor) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 object = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
-    const u32 value = call_indirect(rt, ctx, word(rt, word(rt, object) + member), {object});
-    call(rt, ctx, constructor, {frame.at(0u), value});
-    if (self != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// --- small actions -----------------------------------------------------------------------------------------------------
-// 0x088152F8 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction 0x0880F0C0(sp, holder) writes a new
-// object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
-// (first, second) through 0x08813284, and the record is released (0x08A5B9EC(sp)). v0 is that release's result.
 
 // 0x089B17B8 (a0 = this): 0x089B17AC(this) then five members are reset (0x089B0044, 0x089AB008, 0x089B05F8,
 // 0x089B08E4, 0x089AFF3C), each with a zero argument, and 0x089B0284(this, 0) finishes as the tail call.

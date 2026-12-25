@@ -1,0 +1,181 @@
+// Structured rewrites of functions from 08C28418 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08C28418 {
+
+using namespace gt::game::structured;
+
+// Takes the range that the two arguments select (its first and last node), counts its nodes, passes the range to
+// 0x08C286C4 and returns the count.
+void func_08C2973C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 key = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 first = call(rt, ctx, 0x08C287ACu, {self, key});
+    const u32 last = call(rt, ctx, 0x08C295D0u, {self, key});
+    u32 count = 0u;
+    for (u32 node = first; node != last; ++count) node = call(rt, ctx, 0x08B5F100u, {node});
+    put(rt, frame.at(0u), first);
+    put(rt, frame.at(4u), last);
+    call(rt, ctx, 0x08C286C4u, {self, first, last});
+    give(ctx, count);
+}
+
+// Takes the range that the two arguments select (its first and last node), counts its nodes, passes the range to
+// 0x08C2BD64 and returns the count.
+void func_08C2BE98(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 key = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 first = call(rt, ctx, 0x08C2B064u, {self, key});
+    const u32 last = call(rt, ctx, 0x08C2B09Cu, {self, key});
+    u32 count = 0u;
+    for (u32 node = first; node != last; ++count) node = call(rt, ctx, 0x08B5F100u, {node});
+    put(rt, frame.at(0u), first);
+    put(rt, frame.at(4u), last);
+    call(rt, ctx, 0x08C2BD64u, {self, first, last});
+    give(ctx, count);
+}
+
+// Calls the getter held as a member pointer at +0x14/+0x18 of the first argument on the object `*second`, then calls the
+// method at +0x24/+0x28 on what it returned, with a temporary holder built from the third argument.
+void func_08C29D7C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 object_slot = argument(ctx, 1);
+    const u32 source = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 getter_flags = word(rt, self + 0x18u);
+    const u32 object = word(rt, object_slot);
+    const u32 getter = word(rt, self + 0x14u);
+    const u32 adjusted = object + static_cast<u32>(signed_of(getter_flags) >> 1);
+    u32 getter_target = getter;
+    if ((getter_flags & 1u) != 0u) getter_target = word(rt, word(rt, adjusted) + getter);
+    const u32 result = call_pointer(rt, ctx, getter_target, {adjusted, object, getter, getter_flags});
+
+    const u32 method_flags = word(rt, self + 0x28u);
+    const u32 base = result + static_cast<u32>(signed_of(method_flags) >> 1);
+    u32 method;
+    if ((method_flags & 1u) != 0u) {
+        const u32 offset = word(rt, self + 0x24u);
+        const u32 entry = word(rt, base) + offset;
+        method = word(rt, entry);
+        give(ctx, entry);
+    } else {
+        method = word(rt, self + 0x24u);
+        give(ctx, 0u);
+    }
+    call(rt, ctx, 0x08BF7BE0u, {frame.at(0u), source});
+    call_pointer(rt, ctx, method, {base, frame.at(0u)});
+    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+}
+
+// Frees a tree of 0x18-byte nodes from the second argument: the child at +0xC (recursively), the members at +0x14 and
+// +0x10 and the node itself, then the next node at +8. The first argument is only passed down.
+void func_08C2AE10(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    u32 node = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    while (node != 0u) {
+        call(rt, ctx, 0x08C2AE10u, {self, word(rt, node + 0xCu)});
+        const u32 next = word(rt, node + 8u);
+        call(rt, ctx, guest::holder_destroy, {node + 0x14u});
+        call(rt, ctx, 0x08A69D68u, {node + 0x10u});
+        call(rt, ctx, 0x08A5BC54u, {node, 0x18u, 4u});
+        node = next;
+    }
+}
+
+// Frees a tree of 0x24-byte nodes from the second argument: the child at +0xC (recursively), the string at +0x1C (unless
+// it is the empty one), the member at +0x10 and the node itself, then the next node at +8.
+void func_08C2BA70(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    u32 node = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x30u);
+    while (node != 0u) {
+        call(rt, ctx, 0x08C2BA70u, {self, word(rt, node + 0xCu)});
+        const u32 characters = word(rt, node + 0x1Cu);
+        const u32 next = word(rt, node + 8u);
+        const u32 representation = characters - 0xCu;
+        give(ctx, characters);
+        if (representation != 0x08D74FD0u) {
+            const s32 uses_before = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
+            if (uses_before <= 0) call(rt, ctx, 0x08B8542Cu, {representation, frame.at(0u)});
+        }
+        call(rt, ctx, 0x08A69D68u, {node + 0x10u});
+        call(rt, ctx, 0x08A5BC54u, {node, 0x24u, 4u});
+        node = next;
+    }
+}
+
+// Constructs `count` (second argument) 12-byte records from the first argument on, each a copy of the one record at the
+// third argument.
+void func_08C2C2F0(Runtime &rt, AllegrexContext &ctx) {
+    u32 record = argument(ctx, 0);
+    const u32 count = argument(ctx, 1);
+    const u32 source = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    for (u32 index = 0u; index != count; ++index, record += 0xCu) {
+        if (record == 0u) continue;
+        call(rt, ctx, 0x08A6972Cu, {record, source});
+        const u32 value = word(rt, source + 4u);
+        put(rt, record + 4u, value);
+        give(ctx, value);
+        call(rt, ctx, 0x08A76ABCu, {record + 8u, source + 8u});
+    }
+}
+
+// Constructs `count` (second argument) 12-byte records from the first argument on, each a copy of the one record at the
+// third argument.
+void func_08C2C3F0(Runtime &rt, AllegrexContext &ctx) {
+    u32 record = argument(ctx, 0);
+    const u32 count = argument(ctx, 1);
+    const u32 source = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    for (u32 index = 0u; index != count; ++index, record += 0xCu) {
+        if (record == 0u) continue;
+        call(rt, ctx, 0x08A6972Cu, {record, source});
+        const u32 value = word(rt, source + 4u);
+        put(rt, record + 4u, value);
+        give(ctx, value);
+        call(rt, ctx, 0x08A76ABCu, {record + 8u, source + 8u});
+    }
+}
+
+// Erases the holder at `position` (second argument) from the vector whose end pointer is at +4 of the first argument:
+// the later holders move down one place and the last is destroyed. Returns `position`.
+void func_08C2E0AC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vector = argument(ctx, 0);
+    const u32 position = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    u32 source = position + 4u;
+    u32 end = word(rt, vector + 4u);
+    if (source != end) {
+        const s32 count = signed_of(end - source) >> 2;
+        if (count > 0) {
+            u32 target = position;
+            for (s32 index = 0; index != count; ++index, source += 4u, target += 4u) {
+                if (source != target) call(rt, ctx, guest::holder_reset, {target, word(rt, source)});
+            }
+            end = word(rt, vector + 4u);
+        }
+    }
+    end -= 4u;
+    put(rt, vector + 4u, end);
+    call(rt, ctx, guest::holder_destroy, {end});
+    give(ctx, position);
+}
+
+} // namespace st_08C28418
+} // namespace gt::game
+
+GT_DECOMP(0x08C2973Cu, gt::game::st_08C28418::func_08C2973C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2BE98u, gt::game::st_08C28418::func_08C2BE98, gt::ReturnKind::Word);
+GT_DECOMP(0x08C29D7Cu, gt::game::st_08C28418::func_08C29D7C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2AE10u, gt::game::st_08C28418::func_08C2AE10, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2BA70u, gt::game::st_08C28418::func_08C2BA70, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2C2F0u, gt::game::st_08C28418::func_08C2C2F0, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2C3F0u, gt::game::st_08C28418::func_08C2C3F0, gt::ReturnKind::Word);
+GT_DECOMP(0x08C2E0ACu, gt::game::st_08C28418::func_08C2E0AC, gt::ReturnKind::Word);

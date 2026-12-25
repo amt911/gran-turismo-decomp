@@ -36,7 +36,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 inline s32 sext8(u32 value) { return static_cast<s32>(static_cast<std::int8_t>(value)); }
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // Releases one use of a shared object: use count (+4) down, then virtual slot 8; weak count (+8) down, then slot 0xC.
@@ -63,158 +62,6 @@ inline void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
     if (!count_down(rt, ctx, object + 4u)) return;
     call_slot(rt, ctx, object, 8u);
     if (count_down(rt, ctx, object + 8u)) call_slot(rt, ctx, object, 0xCu);
-}
-
-// func_08AB8DFC(blocks = a0, count = a1, floats = a2, stride = a3, out_abs = t0, out_ratio = t1): for each of the
-// `count` pointers walks `floats >> 3` groups of eight floats (stride a3 * 32 between groups) and accumulates the
-// square of their sum; every outer row adds its total to the running one (f15 is NOT reset per row) and the running
-// maximum of the row totals is f16. Per group it also folds the pair min/max chains into f13 (max) and f14 (min);
-// then out_abs = max(|f13|, |f14|) and out_ratio = sqrt(f16 / (float)(floats * 8)) (0 when that argument is negative).
-void func_08AB8DFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 blocks = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 floats = ctx.gpr[6];
-    const u32 stride = ctx.gpr[7] << 5;
-    const u32 out_abs = ctx.gpr[8];
-    const u32 out_ratio = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x10u);
-
-    float f13 = 0.0f;
-    float f14 = 0.0f;
-    float f16 = 0.0f;
-    if (count > 0) {
-        const s32 groups = static_cast<s32>(floats) >> 3;
-        float f15 = 0.0f;
-        u32 row = blocks;
-        s32 r = 0;
-        do {
-            const u32 block = word(rt, row);
-            if (groups > 0) {
-                u32 at = block;
-                s32 g = 0;
-                do {
-                    const float x0 = float_at(rt, at + 0x00u);
-                    const float x1 = float_at(rt, at + 0x04u);
-                    const float x2 = float_at(rt, at + 0x08u);
-                    const float x3 = float_at(rt, at + 0x0Cu);
-                    const float x4 = float_at(rt, at + 0x10u);
-                    const float x5 = float_at(rt, at + 0x14u);
-                    const float x6 = float_at(rt, at + 0x18u);
-                    const float x7 = float_at(rt, at + 0x1Cu);
-
-                    const float f5 = (x0 < x1) ? x1 : x0;  // max(x0, x1)
-                    const float f6 = (x0 < x1) ? x0 : x1;  // min(x0, x1)
-                    float f4 = (x2 < x3) ? x2 : x3;        // min(x2, x3)
-                    const float f8 = (f6 < f4) ? f6 : f4;  // min(x0..x3)
-                    const float f7 = (f5 < f4) ? f4 : f5;  // max(x0..x3) with min(x2, x3)
-                    const float e6 = (x4 < x5) ? x5 : x4;  // max(x4, x5)
-                    float f5b = (x4 < x5) ? x4 : x5;       // min(x4, x5)
-                    f4 = (x6 < x7) ? x6 : x7;              // min(x6, x7)
-                    f5b = (f5b < f4) ? f5b : f4;           // min(min45, min67)
-                    f4 = (e6 < f4) ? f4 : e6;              // max(max45, min67)
-                    f14 = (f14 < f8) ? f14 : f8;           // min(f14, f8)
-                    f13 = (f13 < f7) ? f7 : f13;           // max(f13, f7)
-                    f14 = (f14 < f5b) ? f14 : f5b;         // min(f14, min45/67)
-                    f13 = (f13 < f4) ? f4 : f13;           // max(f13, max45/67)
-
-                    const float sum = ((x0 + x1) + (x2 + x3)) + ((x4 + x5) + (x6 + x7));
-                    f15 += sum * sum;
-                    at += stride;
-                    g += 1;
-                } while (g != groups);
-            }
-            if (f16 < f15) f16 = f15;
-            row += 4u;
-            r += 1;
-        } while (r != count);
-    }
-    const float a = std::fabs(f13);
-    const float b = std::fabs(f14);
-    const float maxabs = (a < b) ? b : a;
-    put_float(rt, out_abs, maxabs);
-
-    const s32 scaled = static_cast<s32>(floats << 3);
-    const float divisor = static_cast<float>(scaled);
-    const GuestResult root = call_full(rt, ctx, 0x08B49D7Cu, {}, {f16 / divisor});
-    ctx.fpr[0] = root.f0;
-    put_float(rt, out_ratio, root.f0);
-}
-
-// func_089CC0E0(source = a0, destination = a1, limit = a2, width = a3, length = t0): a std::string-based line
-// measurement (character widths from the byte table D_08C9316C). It builds the string through func_089CC040 and
-// walks two counted byte runs (growing from `width`, then from t0 - width) while the accumulated width stays below
-// the rep's length at data - 0xC; when the difference fits in `limit` the bytes are copied and the rep is released
-// (func_08B60804 then func_08B8542C, skipped for the empty rep D_08D74FD0).
-void func_089CC0E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 limit = ctx.gpr[6];
-    const s32 width = static_cast<s32>(ctx.gpr[7]);
-    const u32 length_arg = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
-    constexpr u32 kWidthTable = 0x08C9316Cu;
-
-    put8(rt, destination, 0u);
-    call_full(rt, ctx, 0x089CC040u, {sp + 4u, source});
-    const u32 data = word(rt, sp + 4u);
-    const u32 rep = data - 0xCu;
-    const s32 length = static_cast<s32>(word(rt, data - 0xCu));
-
-    u32 cursor = data;
-    u32 counter = 0;
-    s32 t2 = 0;
-    s32 t1 = 0;
-    s32 v1 = 0;
-    s32 a3v = 0;
-
-    if (width > 0) {
-        v1 = sext8(byte_u(rt, kWidthTable + byte_u(rt, data)));
-        t2 = v1;
-        if (v1 >= length) goto fail;
-        counter = 1;
-        for (;;) {
-            if (counter == static_cast<u32>(width)) {
-                t1 = t2;
-                break;
-            }
-            cursor += static_cast<u32>(v1);
-            v1 = sext8(byte_u(rt, kWidthTable + byte_u(rt, cursor)));
-            t2 += v1;
-            if (t2 >= length) goto fail;
-            counter += 1;
-        }
-    }
-    a3v = static_cast<s32>(length_arg - static_cast<u32>(width));
-    if (a3v > 0) {
-        v1 = sext8(byte_u(rt, kWidthTable + byte_u(rt, cursor)));
-        t1 += v1;
-        if (t1 >= length) goto fail;
-        counter = 0;
-        for (;;) {
-            counter += 1;
-            if (counter == static_cast<u32>(a3v)) break;
-            cursor += static_cast<u32>(v1);
-            v1 = sext8(byte_u(rt, kWidthTable + byte_u(rt, cursor)));
-            t1 += v1;
-            if (t1 >= length) goto fail;
-        }
-    }
-    a3v = t1 - t2;
-    if (signed_of(limit) < a3v) goto fail;
-    if (a3v > 0) {
-        u32 from = data + static_cast<u32>(t2);
-        for (s32 i = 0; i != a3v; ++i) {
-            put8(rt, destination + static_cast<u32>(i), byte_u(rt, from));
-            from += 1u;
-        }
-    }
-
-fail:
-    if (rep == kEmptyRep) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {rep, sp});
 }
 
 // func_08B00484(self = a0, owner = a1, position = a2, orientation = a3, extra = t0, source = t1, flags_lo = t2,
@@ -649,8 +496,6 @@ void func_08C45068(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1927(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1927::name, gt::ReturnKind::kind)
-NEW1927(0x08AB8DFCu, func_08AB8DFC, Float);
-NEW1927(0x089CC0E0u, func_089CC0E0, Void);
 NEW1927(0x08876664u, func_08876664, Word);
 NEW1927(0x08B905CCu, func_08B905CC, Void);
 NEW1927(0x088A09DCu, func_088A09DC, Word);

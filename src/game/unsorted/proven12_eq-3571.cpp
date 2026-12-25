@@ -61,6 +61,9 @@ struct Saved {
 // Forwards to 08B01D1C with eight register and four stack arguments; when a3 >= t3 the two ranges are passed swapped, with a
 // value built from the fourth stack argument.
 
+// Walks the null-terminated list at a1, building a 0x3C-byte record per entry; answers the flag byte pointer (a2) of the first
+// entry whose record starts with 0, else 0.
+
 // Builds a string from the name 0x08CA6654, passes the argument to the object it names and hands the result to a0 (returned).
 void func_089C8A00(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[4];
@@ -97,9 +100,6 @@ void func_089C8A00(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {holder});
     ctx.gpr[2] = out;
 }
-
-// Walks the null-terminated list at a1, building a 0x3C-byte record per entry; answers the flag byte pointer (a2) of the first
-// entry whose record starts with 0, else 0.
 
 } // namespace
 } // namespace new_batch_main_3571_p12

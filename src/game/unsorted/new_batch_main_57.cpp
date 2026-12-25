@@ -49,18 +49,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     ctx.fpr[0] = result.f0;
     return result;
 }
-// `lw v0, (object); lw v1, slot(v0); jalr v1`: at the jalr v0 holds the vtable and v1 the target.
-GuestResult call_virtual_in_v1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 // A `jalr` to a target already in a register (v0 holds it at the call).
 GuestResult call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
                         std::initializer_list<float> floats = {}) {
@@ -73,12 +61,8 @@ GuestResult call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 }
 
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-u32 signed_byte(u32 value) { return static_cast<u32>(static_cast<std::int8_t>(value)); }
-u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
 // An unaligned little-endian word (`lwl` + `lwr`).
 u32 unaligned_word(Runtime &rt, u32 address) {
     return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) | (byte_at(rt, address + 3u) << 24);
@@ -128,94 +112,10 @@ void stream_extract(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 }
 
 // --- a float attribute (0x089C2AC8 family): a0 = the object written, a2 > 0 sets, else reads; a3 = a holder (pointer to the
-// object the virtual slot 0x54 asks). `open` fills a scope slot on the frame; the two assert messages are the null checks'.
-void float_attribute(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message_scope, u32 message_holder, u32 offset) {
-    u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    if (static_cast<s32>(count) > 0) {
-        const u32 scope = frame.at(0x08);
-        call(rt, ctx, open, {scope});
-        self = word(rt, frame.at(0x08));
-        if (self == 0u) call(rt, ctx, kAssert, {message_scope});
-        holder = word(rt, holder);
-        if (holder == 0u) call(rt, ctx, kAssert, {message_holder});
-        const GuestResult result = call_virtual(rt, ctx, holder, 0x54u, {holder});
-        put_float(rt, self + offset, result.f0);
-        call(rt, ctx, kCloseScope, {scope});
-        return;
-    }
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, kAssert, {message_scope});
-    const float value = float_at(rt, object + offset);
-    ctx.fpr[12] = value;
-    const u32 second = frame.at(0x04);
-    call_full(rt, ctx, 0x08A87EECu, {second}, {value});
-    const u32 loaded = word(rt, frame.at(0x04));
-    ctx.gpr[5] = loaded;
-    if (self != second) call(rt, ctx, 0x08A5BAD8u, {self, loaded});
-    call(rt, ctx, kCloseScope, {second});
-    call(rt, ctx, kCloseScope, {frame.at(0)});
-}
 
 // --- 0x08A41554 family: walks a tree from its leftmost node to its header (a1 + the header offset), appending a value built
-// from each node (node + 0x10) to the vector at a0 + 0x14 (begin +4, end +8, `capacity` end); returns a0.
-void tree_to_vector(Runtime &rt, AllegrexContext &ctx, u32 header_offset, u32 first_offset) {
-    const u32 vector_owner = ctx.gpr[4];
-    const u32 tree = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 header = tree + header_offset;
-    call(rt, ctx, 0x08A98A70u, {vector_owner, tree});
-    u32 node = word(rt, tree + first_offset);
-    while (node != header) {
-        const u32 owner = word(rt, vector_owner);
-        const u32 vector = owner + 0x14u;
-        if (owner == 0u) call(rt, ctx, kAssert, {0x08CADBF4u});
-        call(rt, ctx, 0x08A6D2D4u, {frame.at(0), node + 0x10u});
-        u32 end = word(rt, vector + 4u);
-        const u32 limit = word(rt, vector + 8u);
-        if (end != limit) {
-            if (end != 0u) {
-                call(rt, ctx, 0x08A76ABCu, {end, frame.at(0)});
-                end = word(rt, vector + 4u);
-            }
-            put(rt, vector + 4u, end + 4u);
-        } else {
-            call(rt, ctx, 0x08B8A03Cu, {vector, end, frame.at(0)});
-        }
-        call(rt, ctx, kCloseScope, {frame.at(0)});
-        node = call(rt, ctx, 0x08B5F16Cu, {node});
-    }
-    ctx.gpr[2] = vector_owner;
-}
 
 // --- 0x08828BA4 family: a scope lookup; a2 > 0 passes the object's flag (the virtual slot 0x3C of the holder at a3) to `set`,
-// otherwise `get`'s answer is stored through a0 (a smart pointer on the frame, replaced when different).
-void scope_flag(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 scope = frame.at(0x04);
-    call(rt, ctx, 0x088248E4u, {scope, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    u32 object = word(rt, frame.at(0x04));
-    if (object == 0u) call(rt, ctx, kAssert, {0x08C99B4Cu});
-    const u32 member = word(rt, object + 0x14u);
-    call(rt, ctx, kCloseScope, {scope});
-    if (static_cast<s32>(count) > 0) {
-        holder = word(rt, holder);
-        if (holder == 0u) call(rt, ctx, kAssert, {0x08C99B24u});
-        const GuestResult result = call_virtual(rt, ctx, holder, 0x3Cu, {holder});
-        call(rt, ctx, set, {member, result.v0 != 0u ? 1u : 0u});
-        return;
-    }
-    const u32 value = call(rt, ctx, get, {member});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0), value});
-    if (out != frame.at(0)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0))});
-    call(rt, ctx, kCloseScope, {frame.at(0)});
-}
 
 // --- 0x08BFE808 family: inserts a new node (key from a3, 0x18 bytes) into the tree whose header is this + 4 and returns it.
 // `left` when the key is the smaller one or the parent is the header or `force` is set; `copy` is the second member's copy.
@@ -239,32 +139,6 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 copy) {
 }
 
 // --- 0x08C0C518 family: two pointer-to-member calls (the member descriptor is two words: an adjusted `this` shifted left by
-// one with bit 0 = virtual, and the function or vtable offset). A source object is built, passed through the first call
-// and the result to the second together with the new object on the frame.
-u32 member_this(u32 object, u32 adjust) { return object + static_cast<u32>(static_cast<s32>(adjust) >> 1); }
-u32 member_target(Runtime &rt, u32 self, u32 adjust, u32 pointer) {
-    return (adjust & 1u) != 0u ? word(rt, word(rt, self) + pointer) : pointer;
-}
-void member_pair(Runtime &rt, AllegrexContext &ctx, u32 build, u32 construct, u32 close) {
-    const u32 binder = ctx.gpr[4];
-    u32 source = ctx.gpr[6];
-    const u32 extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 built = call(rt, ctx, build, {extra});
-    call(rt, ctx, construct, {frame.at(0), extra + 4u});
-    const u32 first_adjust = word(rt, binder + 0x18u);
-    const u32 first_pointer = word(rt, binder + 0x14u);
-    source = word(rt, source);
-    const u32 first_self = member_this(source, first_adjust);
-    const u32 first_target = member_target(rt, first_self, first_adjust, first_pointer);
-    const GuestResult first = call_target(rt, ctx, first_target, {first_self, first_adjust, first_pointer, first_target});
-    const u32 second_adjust = word(rt, binder + 0x20u);
-    const u32 second_pointer = word(rt, binder + 0x1Cu);
-    const u32 second_self = member_this(first.v0, second_adjust);
-    const u32 second_target = member_target(rt, second_self, second_adjust, second_pointer);
-    call_target(rt, ctx, second_target, {second_self, built, frame.at(0)});
-    call(rt, ctx, close, {frame.at(0)});
-}
 
 // --- 0x088BA534 family: copies `size` bytes from the cursor at *a0 into a3 (a1) and advances the cursor: 1, 2, 4 and 8 bytes are
 // read directly (the 2 as two bytes, the 4 and 8 unaligned), anything else goes to the library copy 0x08B79A88.
@@ -304,27 +178,6 @@ void func_08C25B2C(Runtime &rt, AllegrexContext &ctx) { tree_insert(rt, ctx, 0x0
 void func_088BA534(Runtime &rt, AllegrexContext &ctx) { read_and_advance(rt, ctx); }
 void func_088F19DC(Runtime &rt, AllegrexContext &ctx) { read_and_advance(rt, ctx); }
 
-// 0x08AD3E70: the first time the counter at 0x08D404D0 reaches 1: 0x08AD354C(1) answers a number, a text is formatted from it
-// with the format 0x08CB4A3C into a buffer on the frame, 0x08B10204 turns that into a 0x3C-byte block, which is copied to the
-// bottom of the frame, and its word at +0x20 goes to 0x08D404CC and to 0x08AD3D7C. v0 = the lui leftover 0x08D40000 when the
-// counter is not 1.
-void func_08AD3E70(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x490u);
-    const u32 count = word(rt, 0x08D404D0u) + 1u;
-    ctx.gpr[2] = (0x08D404D0u >> 16) << 16;
-    ctx.gpr[3] = count;
-    ctx.gpr[4] = 1u;
-    put(rt, 0x08D404D0u, count);
-    if (count != 1u) return;
-    const u32 number = call(rt, ctx, 0x08AD354Cu, {1u});
-    call(rt, ctx, 0x08B37640u, {frame.at(0x40), 0x08CB4A3Cu, number});
-    call(rt, ctx, 0x08B10204u, {frame.at(0x440), frame.at(0x40), 1u});
-    for (u32 offset = 0u; offset < 15u * 4u; offset += 4u) put(rt, frame.at(offset), word(rt, frame.at(0x440u + offset)));
-    const u32 value = word(rt, frame.at(0x20));
-    put(rt, 0x08D404CCu, value);
-    call(rt, ctx, 0x08AD3D7Cu, {value});
-}
-
 // 0x08B62934 (a0 = a cursor object, a1 = an offset, a2 = a value, a3 = an object, t0 / t1 / t2 = a (word, word, word) triple, t3 = the
 // result block): when the words at +4 of a0 and a3 are equal the block gets (t0, a2, a state 1 or 6, or 1 for a1 == -2) and the answer is 0;
 // when they differ and t0 == t2 and the first word equals the word at +4 of t1 the block gets a2 at +8 and the answer is 0; otherwise the
@@ -357,69 +210,6 @@ void func_08BAC46C(Runtime &rt, AllegrexContext &ctx) {
     const u32 moved = (first - destination) & ~((1u << 5) - 1u);
     put(rt, vector + 4u, word(rt, vector + 4u) - moved);
     ctx.gpr[2] = destination;
-}
-
-// 0x08BDB598 (a0 = the base of 8-byte entries (word, signed word), a1 = the hole, a2 = the top, t0 / t1 = the value): the sift-up of a
-// heap push; the entry whose (high, low) is smaller than the value moves down while the hole stays above the top, the value goes
-// into the hole, v0 = the hole's address.
-void func_08BDB598(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    u32 hole = ctx.gpr[5];
-    const s32 top = static_cast<s32>(ctx.gpr[6]);
-    const u32 low = ctx.gpr[8];
-    const s32 high = static_cast<s32>(ctx.gpr[9]);
-    const auto parent_of = [](u32 index) {
-        const s32 distance = static_cast<s32>(index - 1u);
-        return static_cast<u32>((distance + static_cast<s32>(static_cast<u32>(distance) >> 31)) >> 1);
-    };
-    const auto smaller = [&](u32 entry_low, s32 entry_high) { return entry_high < high || (entry_high == high && entry_low < low); };
-    if (top < static_cast<s32>(hole)) {
-        u32 candidate = parent_of(hole);
-        u32 entry_low = word(rt, base + candidate * 8u);
-        s32 entry_high = static_cast<s32>(word(rt, base + candidate * 8u + 4u));
-        while (smaller(entry_low, entry_high)) {
-            put(rt, base + hole * 8u, entry_low);
-            put(rt, base + hole * 8u + 4u, static_cast<u32>(entry_high));
-            const u32 next = parent_of(candidate);
-            hole = candidate;
-            if (!(top < static_cast<s32>(candidate))) break;
-            entry_low = word(rt, base + next * 8u);
-            entry_high = static_cast<s32>(word(rt, base + next * 8u + 4u));
-            candidate = next;
-        }
-    }
-    put(rt, base + hole * 8u, low);
-    put(rt, base + hole * 8u + 4u, static_cast<u32>(high));
-    ctx.gpr[2] = base + hole * 8u;
-}
-
-// Erases the element at `erased` of a vector of `size`-byte elements (a0 = the vector, its end at +4): the later elements move down one place
-// (every word but the first, the vtable; the count is the compiler's division of the byte distance by `size` through the multiplicative
-// inverse `inverse` after the shift `shift`), the end drops by `size` and the virtual at slot 0 of the new last element runs on it (the
-// destructor). Returns `erased`.
-void erase_and_destroy(Runtime &rt, AllegrexContext &ctx, u32 size, unsigned shift, u32 inverse) {
-    const u32 vector = ctx.gpr[4];
-    const u32 erased = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    u32 end = word(rt, vector + 4u);
-    const u32 first = erased + size;
-    if (first != end) {
-        const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(end - first) >> shift) * inverse);
-        if (count > 0) {
-            u32 from = first;
-            u32 to = erased;
-            for (s32 index = 0; index < count; ++index) {
-                for (u32 offset = 4u; offset < size; offset += 4u) put(rt, to + offset, word(rt, from + offset));
-                from += size;
-                to += size;
-            }
-            end = word(rt, vector + 4u);
-        }
-    }
-    const u32 last = end - size;
-    put(rt, vector + 4u, last);
-    call_virtual_in_v1(rt, ctx, last, 0u, {last});
-    ctx.gpr[2] = erased;
 }
 
 // 0x08BF4814: erase_and_destroy for 0x28-byte elements.
@@ -469,11 +259,6 @@ bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
     ctx.gpr[2] = 1u;
     put(rt, address, old - 1u);
     return old == 1u;
-}
-void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
 }
 
 // 0x08B95120 (a0 = the owner, a1 = a tree node): releases the tree below a1 (the right child first, by recursion, then the node's two
@@ -606,72 +391,9 @@ void func_08A37510(Runtime &rt, AllegrexContext &ctx) {
 // byte, the halfword +0x52, the two floats +0x30 and -(+0x34) truncated plus one), the width byte rounded up to a multiple of 4, and the
 // halfword +0x12 = ((width / 2) * the byte at +5 + 15) & ~15; v0 = 1.
 
-// 0x08A1EC18 (a0 = a buffer, a1 = a length, a2 / a3 / t0 / t1 = four output words, all cleared): 0x08AF6CE8 must answer non-zero (else 0);
-// the length is reduced by the word at +0x20 of the buffer when that is set (the reduction is the tail), the head (length - tail bytes)
-// goes to a block from 0x08B2B5E0 (copied by 0x08B79A88) and its pointer / size to a2 / a3, the tail, when there is one, to a block from
-// 0x08B59AC8 (pointer in t0, size in t1); v0 = 1.
-void func_08A1EC18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 buffer = ctx.gpr[4];
-    u32 length = ctx.gpr[5];
-    const u32 head_out = ctx.gpr[6];
-    const u32 head_size_out = ctx.gpr[7];
-    const u32 tail_out = ctx.gpr[8];
-    const u32 tail_size_out = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, head_out, 0u);
-    put(rt, head_size_out, 0u);
-    put(rt, tail_out, 0u);
-    put(rt, tail_size_out, 0u);
-    if (call(rt, ctx, 0x08AF6CE8u, {buffer, length, head_out, head_size_out, tail_out, tail_size_out}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 reduction = word(rt, buffer + 0x20u);
-    const u32 tail = reduction != 0u ? length - reduction : 0u;
-    length -= tail;
-    put(rt, head_size_out, length);
-    const u32 head = call(rt, ctx, 0x08B2B5E0u, {length});
-    put(rt, head_out, head);
-    call(rt, ctx, 0x08B79A88u, {head, buffer, word(rt, head_size_out)});
-    if (tail != 0u) {
-        const u32 block = call(rt, ctx, 0x08B59AC8u, {tail});
-        put(rt, tail_out, block);
-        put(rt, tail_size_out, tail);
-        call(rt, ctx, 0x08B79A88u, {word(rt, tail_out), buffer + length, tail});
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08AB4168 (a0 = the result string slot, a1 = a value, a2 = a holder): the holder's object (null-checked) answers its virtual slot 0x3C,
 // 0x08AB4090(string A, a1, answer) fills a string on the frame, 0x08A6D2D4 copies it, 0x08A76ABC(a0, copy) stores it into a0's slot, the
 // copy's scope is closed, the first string is released (empty rep 0x08D74FD0, freed by 0x08B8542C); v0 = a0.
-
-// 0x08AC8FDC (a2 = a name): 0x08AD337C(0x08D00000) gives an object (0 ends with 0); 0x08B10204(frame + 0x40, name, 1) builds a 0x3C-byte
-// block that is copied to the bottom of the frame; when its first word is zero 0x08AD35C8(the word at +0x20) runs and the object gets
-// bytes +0xC / +0xD = 1, +4 = that word, +8 = the word at +0x10; v0 = 1 then, else 0.
-void func_08AC8FDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 name = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x90u);
-    ctx.gpr[4] = 0x08D00000u;
-    const u32 object = call(rt, ctx, 0x08AD337Cu, {0x08D00000u});
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x08B10204u, {frame.at(0x40), name, 1u});
-    for (u32 offset = 0u; offset < 15u * 4u; offset += 4u) put(rt, frame.at(offset), word(rt, frame.at(0x40u + offset)));
-    if (word(rt, frame.at(0)) != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 member = word(rt, frame.at(0x20));
-    call(rt, ctx, 0x08AD35C8u, {member});
-    put_byte(rt, object + 0xDu, 1u);
-    put(rt, object + 4u, member);
-    put(rt, object + 8u, word(rt, frame.at(0x10)));
-    put_byte(rt, object + 0xCu, 1u);
-    ctx.gpr[2] = 1u;
-}
 
 // 0x08B9355C (a0 = the owner, a1 = a tree node): like 0x08B95120 but each node also releases a shared holder (+0x18): the weak count
 // (+8) goes down and at the last one its virtual slot 0xC runs; then the string at +0x10 (empty rep 0x08D75298, freed by 0x08B93554) and
@@ -819,33 +541,6 @@ void func_0880E0F8(Runtime &rt, AllegrexContext &ctx) {
 // virtual slot 0x3C answer at `offset` of the scope's object (`open` fills the scope slot), otherwise the value at `offset` (a signed halfword
 // or a word) goes to 0x08A85B1C and the string it builds replaces a0's when different.
 enum class Width { Half, Word };
-void int_attribute(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message_scope, u32 message_holder, u32 offset, Width width) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    if (static_cast<s32>(count) > 0) {
-        const u32 scope = frame.at(8);
-        call(rt, ctx, open, {scope});
-        const u32 object = word(rt, frame.at(8));
-        if (object == 0u) call(rt, ctx, kAssert, {message_scope});
-        holder = word(rt, holder);
-        if (holder == 0u) call(rt, ctx, kAssert, {message_holder});
-        const u32 answer = call_virtual(rt, ctx, holder, 0x3Cu, {holder}).v0;
-        if (width == Width::Half) put_half(rt, object + offset, answer);
-        else put(rt, object + offset, answer);
-        call(rt, ctx, kCloseScope, {scope});
-        return;
-    }
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, kAssert, {message_scope});
-    const u32 value = width == Width::Half ? signed_half(half_at(rt, object + offset)) : word(rt, object + offset);
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(4), value});
-    if (self != frame.at(4)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(4))});
-    call(rt, ctx, kCloseScope, {frame.at(4)});
-    call(rt, ctx, kCloseScope, {frame.at(0)});
-}
 
 // 0x0884C8E8: the halfword at +0x22.
 // 0x089C0450: the word at +0x22C + 0x1C.
@@ -973,15 +668,11 @@ NEW_MAIN57(0x08BFE808u, func_08BFE808, Word);
 NEW_MAIN57(0x08C25B2Cu, func_08C25B2C, Word);
 NEW_MAIN57(0x088BA534u, func_088BA534, Word);
 NEW_MAIN57(0x088F19DCu, func_088F19DC, Word);
-NEW_MAIN57(0x08AD3E70u, func_08AD3E70, Word);
 NEW_MAIN57(0x08BAC46Cu, func_08BAC46C, Word);
-NEW_MAIN57(0x08BDB598u, func_08BDB598, Word);
 NEW_MAIN57(0x08AEC61Cu, func_08AEC61C, Word);
 NEW_MAIN57(0x08B95120u, func_08B95120, Word);
 NEW_MAIN57(0x08997A4Cu, func_08997A4C, Word);
 NEW_MAIN57(0x08A37510u, func_08A37510, Word);
-NEW_MAIN57(0x08A1EC18u, func_08A1EC18, Word);
-NEW_MAIN57(0x08AC8FDCu, func_08AC8FDC, Word);
 NEW_MAIN57(0x08B9355Cu, func_08B9355C, Word);
 NEW_MAIN57(0x0885F46Cu, func_0885F46C, Word);
 NEW_MAIN57(0x08ABECA0u, func_08ABECA0, Word);

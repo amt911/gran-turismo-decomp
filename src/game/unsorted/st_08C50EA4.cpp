@@ -1,0 +1,164 @@
+// Structured rewrites of functions from 08C50EA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08C50EA4 {
+
+using namespace gt::game::structured;
+
+// Sets the vtable 0x08CD93D8 on the object at a0, calls 0x08C4F124(word(a0 + 8), word(a0 + 0xC), sp), frees the pointer
+// at +8 when set, then the vtable becomes 0x08CD9428 and v0 is that value.
+void func_08C50EA4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    Saved saved(rt, ctx, frame, {{31u, 0x14u}, {16u, 0x10u}});
+    put(rt, self, 0x08CD93D8u);
+    call(rt, ctx, 0x08C4F124u, {word(rt, self + 8u), word(rt, self + 0xCu), frame.at(0u)});
+    const u32 owner = word(rt, self + 8u);
+    if (owner != 0u) call(rt, ctx, guest::free, {owner});
+    put(rt, self, 0x08CD9428u);
+    give(ctx, 0x08CD9428u);
+}
+
+// Object constructor: base constructor 0x08B65660(object), vtable 0x08CDB088 at +0 and zeroed fields (words at +0x70,
+// +0x78, +0x7C, +0x80, +0x84; bytes at +0x74 and +0x75). v0 = the vtable.
+void func_08C546DC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    call(rt, ctx, 0x08B65660u, {object});
+    put(rt, object, 0x08CDB088u);
+    put(rt, object + 0x84u, 0u);
+    put(rt, object + 0x70u, 0u);
+    put8(rt, object + 0x74u, 0u);
+    put8(rt, object + 0x75u, 0u);
+    put(rt, object + 0x78u, 0u);
+    put(rt, object + 0x7Cu, 0u);
+    put(rt, object + 0x80u, 0u);
+    give(ctx, 0x08CDB088u);
+}
+
+// Same object constructor as func_08C546DC: base constructor 0x08B65660(object), vtable 0x08CDB088, zeroed fields. v0 = the vtable.
+void func_08C54728(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    Saved saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    call(rt, ctx, 0x08B65660u, {object});
+    put(rt, object, 0x08CDB088u);
+    put(rt, object + 0x84u, 0u);
+    put(rt, object + 0x70u, 0u);
+    put8(rt, object + 0x74u, 0u);
+    put8(rt, object + 0x75u, 0u);
+    put(rt, object + 0x78u, 0u);
+    put(rt, object + 0x7Cu, 0u);
+    put(rt, object + 0x80u, 0u);
+    give(ctx, 0x08CDB088u);
+}
+
+// Tail-calls the function pointer in a1 with a0 as its argument (t9 = a1, a0 passed through).
+void func_08C55554(Runtime &rt, AllegrexContext &ctx) {
+    const u32 target = argument(ctx, 1);
+    tail_call(ctx, target, {argument(ctx, 0), target});
+}
+
+// (a0 = object, a1 = a signed byte): the object's +4 word is cleared and 0x08C55FDC(frame, object, 1) is run; when the frame's
+// first byte is zero the object is returned. Otherwise the object's stream at +0x78 (through the vtable's -0xC adjust) is
+// inspected: with room left (word +4 < word +8) the byte before the end is dropped when it matches the argument; when not, the
+// stream's virtual +0x2C is called with the argument's low byte. A -1 answer from it runs 0x08C54CFC(object + adjust, word +0x14 | 1)
+// first. The object is the return value.
+void func_08C56804(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const s32 value = static_cast<s32>(static_cast<s8>(argument(ctx, 1)));
+    GuestFrame frame(ctx, 0x20u);
+    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    put(rt, object + 4u, 0u);
+    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), object, 1u});
+    if (u8_at(rt, frame.at(0u)) == 0u) {
+        give(ctx, object);
+        return;
+    }
+    const u32 vtable = word(rt, object);
+    const u32 adjust = word(rt, vtable - 0xCu);
+    const u32 stream = word(rt, object + adjust + 0x78u);
+    const u32 mark = object + adjust;
+    if (stream != 0u) {
+        const u32 position = word(rt, stream + 4u);
+        const u32 end = word(rt, stream + 8u);
+        if (position < end) {
+            if (s8_at(rt, end - 1u) == value) {
+                put(rt, stream + 8u, end - 1u);
+                give(ctx, object);
+                return;
+            }
+        }
+        const u32 result = call_pointer(rt, ctx, word(rt, word(rt, stream) + 0x2Cu), {stream, static_cast<u32>(value) & 0xFFu});
+        if (result == 0xFFFFFFFFu) {
+            call(rt, ctx, 0x08C54CFCu, {mark, word(rt, mark + 0x14u) | 1u});
+            give(ctx, object);
+            return;
+        }
+    } else {
+        call(rt, ctx, 0x08C54CFCu, {mark, word(rt, mark + 0x14u) | 1u});
+    }
+    give(ctx, object);
+}
+
+// (a0 = object; v0 = the object): the object's word +4 is cleared and 0x08C55FDC(sp, object, 1) is asked; when its byte at sp is
+// set, the stream at the sub-object's +0x78 (object + word(word(object) - 0xC) + 0x78) gives the next byte — from its buffer
+// at +8 while that is below the end at +0xC, else from its virtual +0x28 — and a -1 marks the sub-object (its +0x14 or-ed with
+// 2 through 0x08C54CFC), any other byte setting the object's word +4.
+void func_08C56CB4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
+    put(rt, object + 4u, 0u);
+    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), object, 1u});
+    if (u8_at(rt, frame.at(0u)) == 0u) {
+        give(ctx, object);
+        return;
+    }
+    const u32 stream = word(rt, object + word(rt, word(rt, object) - 0xCu) + 0x78u);
+    const u32 current = word(rt, stream + 8u);
+    const u32 end = word(rt, stream + 0xCu);
+    u32 byte;
+    if (current < end) {
+        byte = u8_at(rt, current);
+        put(rt, stream + 8u, current + 1u);
+    } else {
+        byte = call_pointer(rt, ctx, word(rt, word(rt, stream) + 0x28u), {stream});
+    }
+    if (byte == 0xFFFFFFFFu) {
+        const u32 base = object + word(rt, word(rt, object) - 0xCu);
+        call(rt, ctx, 0x08C54CFCu, {base, word(rt, base + 0x14u) | 2u});
+    } else {
+        put(rt, object + 4u, 1u);
+    }
+    give(ctx, object);
+}
+
+// Calls 0x08C5477C(object + the offset-to-top word at the vtable's -0xC, 0xA), then tail-calls 0x08C56DDC(object, a1, the result).
+void func_08C57034(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 argument_1 = argument(ctx, 1);
+    u32 result = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        Saved saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+        const u32 vtable = word(rt, object);
+        result = call(rt, ctx, 0x08C5477Cu, {object + word(rt, vtable - 0xCu), 0xAu});
+    }
+    tail_call(ctx, 0x08C56DDCu, {object, argument_1, result});
+}
+
+} // namespace st_08C50EA4
+} // namespace gt::game
+
+GT_DECOMP(0x08C50EA4u, gt::game::st_08C50EA4::func_08C50EA4, gt::ReturnKind::Word);
+GT_DECOMP(0x08C546DCu, gt::game::st_08C50EA4::func_08C546DC, gt::ReturnKind::Word);
+GT_DECOMP(0x08C54728u, gt::game::st_08C50EA4::func_08C54728, gt::ReturnKind::Word);
+GT_DECOMP(0x08C55554u, gt::game::st_08C50EA4::func_08C55554, gt::ReturnKind::Word);
+GT_DECOMP(0x08C56804u, gt::game::st_08C50EA4::func_08C56804, gt::ReturnKind::Word);
+GT_DECOMP(0x08C56CB4u, gt::game::st_08C50EA4::func_08C56CB4, gt::ReturnKind::Word);
+GT_DECOMP(0x08C57034u, gt::game::st_08C50EA4::func_08C57034, gt::ReturnKind::Word);

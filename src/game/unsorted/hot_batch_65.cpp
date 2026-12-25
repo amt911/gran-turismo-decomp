@@ -432,26 +432,6 @@ void func_08B5C230(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, kLazyWord);
 }
 
-// func_08C2016C(a0, a1): r = func_08A61594(a1); a non-null object *r is the target of a tail call of its vtable method at offset 0xC0 (a0 = *r, a1 = r).
-// Without an object v0 = r.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): *r null (v0 = r, returns; the routes always find an object).
-void func_08C2016C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t result;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        result = call_guest(rt, ctx, 0x08A61594u, {ctx.gpr[5]});
-    }
-    ctx.gpr[2] = result;
-    const std::uint32_t object = word(rt, result);
-    ctx.gpr[3] = object;
-    if (object == 0u) return;
-    const std::uint32_t table = word(rt, object);
-    const std::uint32_t method = word(rt, table + 0xC0u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = method;
-    tail_call(ctx, method, {object, result});
-}
-
 // func_0895FE28(this): func_0894419C(this); a non-null this also func_0895FE5C(this); then a tail call of func_0894F438(this).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null this (the second call is skipped; a0 = this still goes to the tail call from the delay slot; the routes always pass a set this).
 void func_0895FE28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -560,7 +540,6 @@ HOT65(0x0890AFC0u, func_0890AFC0, Word);
 HOT65(0x08BDAF18u, func_08BDAF18, Word);
 HOT65(0x08AD0700u, func_08AD0700, Word);
 HOT65(0x08B5C230u, func_08B5C230, Word);
-HOT65(0x08C2016Cu, func_08C2016C, Word);
 HOT65(0x0895FE28u, func_0895FE28, Word);
 HOT65(0x08B516F4u, func_08B516F4, Word);
 // Written but not registered: no route reaches it (compared 0 in all five routes of the fast gate).

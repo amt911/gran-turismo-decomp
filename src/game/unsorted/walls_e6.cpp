@@ -189,46 +189,6 @@ void func_088223A4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x0883976C ----
-void func_0883976C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x220u);
-    (void)call_full(rt, ctx, 0x08838FBCu, {frame.at(0x4u)});
-    const u32 owner = word(rt, frame.at(0x4u));
-    if (owner == 0u) (void)call_full(rt, ctx, kReport, {0x08C9BBF8u});
-    const u32 key = call_v0(rt, ctx, 0x08838DC4u, {owner});
-    (void)call_full(rt, ctx, kHolderFree, {frame.at(0x4u)});
-    (void)call_full(rt, ctx, 0x08A98A70u, {frame.at(0x8u)});
-
-    if (call_v0(rt, ctx, 0x08930F8Cu, {key, frame.at(0x10u)}) != 0u) {
-        for (u32 pair = frame.at(0x10u); pair != frame.at(0x1F0u); pair += 8u) {
-            const u32 low = word(rt, pair);
-            const u32 high = word(rt, pair + 4u);
-            if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) continue;
-            u32 list = word(rt, frame.at(0x8u));
-            if (list == 0u) (void)call_full(rt, ctx, kReport, {0x08C9BC1Cu});
-            list += 0x14u;
-            ctx.gpr[6] = low;
-            ctx.gpr[7] = high;
-            (void)call_full(rt, ctx, 0x08A5DEE8u, {frame.at(0x0u)});
-            u32 end = word(rt, list + 4u);
-            if (end == word(rt, list + 8u)) {
-                (void)call_full(rt, ctx, 0x08B8A03Cu, {list, end, frame.at(0x0u)});
-            } else {
-                if (end != 0u) {
-                    (void)call_full(rt, ctx, 0x08A76ABCu, {end, frame.at(0x0u)});
-                    end = word(rt, list + 4u);
-                }
-                put(rt, list + 4u, end + 4u);
-            }
-            (void)call_full(rt, ctx, kHolderFree, {frame.at(0x0u)});
-        }
-    }
-    const u32 value = word(rt, frame.at(0x8u));
-    ctx.gpr[5] = value;
-    if (result != frame.at(0x8u)) (void)call_full(rt, ctx, 0x08A5BAD8u, {result, value});
-    (void)call_full(rt, ctx, kHolderFree, {frame.at(0x8u)});
-}
-
 // ---- 0x088B0C18 ----
 // Clears one (word, control block) pair of the current entry, releasing the block it held.
 void clear_entry_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 flag_offset, u32 block_offset) {
@@ -636,142 +596,12 @@ constexpr u32 kSetState = 0x08A615D4u;
 
 enum class Phase { Check, Dispatch, Pop, Drain, Done };
 
-// Entry count of the stack vector (begin at +0, end at +4).
-u32 depth(Runtime &rt, u32 stack) {
-    return static_cast<u32>(static_cast<s32>(word(rt, stack + 4u) - word(rt, stack)) >> 2);
-}
-// Runs slots +0xC (leave, given the machine) and +4 (destroy) of the top entry.
-void retire_top(Runtime &rt, AllegrexContext &ctx, u32 stack, u32 self) {
-    const u32 top = word(rt, word(rt, stack + 4u) - 4u);
-    ctx.gpr[5] = self;
-    (void)call_virtual(rt, ctx, top, 0xCu, {top, self});
-    (void)call_virtual(rt, ctx, top, 4u, {top});
-}
-
-void func_08A63C5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 limit = ctx.gpr[5];
-    const u32 stack = self + 0x24u;
-    GuestFrame frame(ctx, 0x30u);
-
-    Phase phase = Phase::Check;
-    if (limit < depth(rt, stack)) {
-        if (word(rt, kStateTable) == 0u) {
-            put(rt, kStateTable + 0xCu, kEntryCheck);
-            put(rt, kStateTable, kEntryPop);
-            put(rt, kStateTable + 4u, kEntryDrain);
-            put(rt, kStateTable + 8u, kEntryDone);
-        }
-        (void)call_full(rt, ctx, kSetState, {self, 3u});
-    } else {
-        phase = Phase::Done;
-    }
-
-    while (phase != Phase::Done) {
-        switch (phase) {
-        case Phase::Check: {
-            const u32 guard = word(rt, self + 0x54u);
-            if (guard != 0u && call_virtual(rt, ctx, guard, 0x18u, {guard}) != 0u) {
-                (void)call_full(rt, ctx, kSetState, {self, 2u});
-                phase = Phase::Done;
-                break;
-            }
-            const u32 cursor = word(rt, self + 0x38u);
-            const u32 item = word(rt, cursor);
-            const u32 tag = word(rt, item + 4u) >> 8;
-            if (tag != 0u) put(rt, self + 0x18u, tag);
-            if (rt.memory().load8(0x08CFF20Cu) != 0u && rt.memory().load8(self + 0x58u) == 0u) {
-                rt.memory().store8(self + 0x58u, 1u);
-            }
-            put(rt, self + 0x38u, cursor + 4u);
-            ctx.gpr[6] = item;
-            (void)call_virtual(rt, ctx, item, 0x14u, {item, self});
-            phase = Phase::Dispatch;
-            break;
-        }
-        case Phase::Dispatch: {
-            const u32 state = word(rt, self + 0x50u);
-            const u32 target = word(rt, kStateTable + (state << 2));
-            ctx.gpr[2] = kStateTable + (state << 2);
-            ctx.gpr[3] = target;
-            ctx.gpr[4] = kStateTable;
-            if (target == kEntryCheck) {
-                phase = Phase::Check;
-            } else if (target == kEntryPop) {
-                phase = Phase::Pop;
-            } else if (target == kEntryDrain) {
-                phase = Phase::Drain;
-            } else if (target == kEntryDone) {
-                phase = Phase::Done;
-            } else {
-                rt.unsupported(0x08A63D88u, 0x00600008u, "jr outside the state table");
-                return;
-            }
-            break;
-        }
-        case Phase::Pop: {
-            retire_top(rt, ctx, stack, self);
-            const u32 end = word(rt, stack + 4u) - 4u;
-            const u32 size = static_cast<u32>(static_cast<s32>(end - word(rt, stack)) >> 2);
-            put(rt, stack + 4u, end);
-            if (limit < size) {
-                (void)call_full(rt, ctx, kSetState, {self, 3u});
-                phase = Phase::Check;
-            } else {
-                phase = Phase::Done;
-            }
-            break;
-        }
-        case Phase::Drain: {
-            // Slot +8 of the top entry: while it answers non-zero the entry is popped, else it suspends into a child.
-            bool finished = false;
-            bool suspended = false;
-            while (!finished && !suspended) {
-                const u32 guard = word(rt, word(rt, self + 0x28u) - 4u);
-                if (call_virtual(rt, ctx, guard, 8u, {guard}) == 0u) {
-                    suspended = true;
-                } else {
-                    retire_top(rt, ctx, stack, self);
-                    const u32 end = word(rt, stack + 4u) - 4u;
-                    const u32 size = static_cast<u32>(static_cast<s32>(end - word(rt, stack)) >> 2);
-                    put(rt, stack + 4u, end);
-                    finished = limit >= size;
-                }
-            }
-            if (finished) {
-                phase = Phase::Done;
-                break;
-            }
-            const u32 child = self + 0x4Cu;
-            retire_top(rt, ctx, stack, self);
-            put(rt, stack + 4u, word(rt, stack + 4u) - 4u);
-            (void)call_full(rt, ctx, 0x08A61584u, {self, child});
-            (void)call_full(rt, ctx, 0x08A76AA0u, {frame.at(0x0u)});
-            if (child != frame.at(0x0u)) (void)call_full(rt, ctx, 0x08A5BAD8u, {child, word(rt, frame.at(0x0u))});
-            (void)call_full(rt, ctx, kHolderFree, {frame.at(0x0u)});
-            if (limit < depth(rt, stack)) {
-                (void)call_full(rt, ctx, kSetState, {self, 3u});
-                phase = Phase::Check;
-            } else {
-                phase = Phase::Done;
-            }
-            break;
-        }
-        case Phase::Done:
-            break;
-        }
-    }
-    ctx.gpr[2] = word(rt, self + 0x50u);
-}
-
 }  // namespace
 }  // namespace walls_e6
 }  // namespace gt::game
 
 GT_DECOMP(0x0881B40Cu, gt::game::walls_e6::func_0881B40C, gt::ReturnKind::Word);
 GT_DECOMP(0x088223A4u, gt::game::walls_e6::func_088223A4, gt::ReturnKind::Word);
-GT_DECOMP(0x0883976Cu, gt::game::walls_e6::func_0883976C, gt::ReturnKind::Word);
 GT_DECOMP(0x088B0C18u, gt::game::walls_e6::func_088B0C18, gt::ReturnKind::Word);
 GT_DECOMP(0x0890E900u, gt::game::walls_e6::func_0890E900, gt::ReturnKind::Word);
 GT_DECOMP(0x089645C4u, gt::game::walls_e6::func_089645C4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A63C5Cu, gt::game::walls_e6::func_08A63C5C, gt::ReturnKind::Word);

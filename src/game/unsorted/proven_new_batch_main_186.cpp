@@ -31,15 +31,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same with float arguments (EABI: they go in $f12-$f15).
-u32 callf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-          std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    return result.v0;
-}
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
 // The shared empty / counted block the reference holders compare a released cell against (a fixed .bss address).
 constexpr u32 kEmptyHolder = 0x08D74FD0u;
@@ -54,37 +45,6 @@ constexpr u32 kElementStride = 0x690u;
 // 0x08D47460 weighs 1.0 (added in the virtual call's delay slot, so a node counts before its own call) and adds
 // its virtual +0x38 float result to the sum, func_08B34B24(0x08D47468) releases the lock, and $f0 = sum / weight
 // — 1.0 when the list was empty (the division sits in a branch-likely delay slot and is skipped then).
-
-// 0x08C53ED0 (a0 = a rope node, a1 = an index within it): the byte at that index. A node with a data pointer at
-// +0x10 answers the byte there; otherwise the kind byte at +0xC picks: 0 answers the byte at [[node + 0x18] +
-// index]; 1 descends into [node + 0x18] while the index is below its length word, else into [node + 0x1C] with
-// the length subtracted (the data test is NOT repeated on a descended node — the original re-enters at the kind
-// load); 2 and 3 call the virtual at [[node + 0x18]]'s +8 with (that object, index, 1, sp) and answer the byte it
-// wrote to the frame. Kinds 4 and above re-run the kind test forever in the original, which therefore never
-// returns; this version sends them down the 2/3 path (no case can reach the difference).
-s32 rope_byte(Runtime &rt, AllegrexContext &ctx, u32 node, u32 index) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 data = word(rt, node + 0x10u);
-    if (data != 0u) return signed_byte(rt, data + index);
-    for (;;) {
-        const u32 kind = rt.memory().load8(node + 0xCu);
-        if (kind == 0u) return signed_byte(rt, word(rt, node + 0x18u) + index);
-        if (kind == 1u) {
-            const u32 inner = word(rt, node + 0x18u);
-            const u32 length = word(rt, inner);
-            if (index < length) {
-                node = inner;
-            } else {
-                node = word(rt, node + 0x1Cu);
-                index -= length;
-            }
-            continue;
-        }
-        const u32 extractor = word(rt, node + 0x18u);
-        call_indirect(rt, ctx, word(rt, word(rt, extractor) + 8u), {extractor, index, 1u, frame.at(0u)});
-        return signed_byte(rt, frame.at(0u));
-    }
-}
 
 
 // 0x08C73B40 (a0 = an object whose word 0 is a byte base, a1 = a value, a2 = a start index, a3 = a context): the
@@ -126,28 +86,6 @@ void func_0887F704(Runtime &rt, AllegrexContext &ctx) {
 // func_088DC858(key table, key) finds nothing, func_088DB2C8(key table) is non-null and the kind is 5, a kind
 // 0x23 descriptor carrying the key at +8 goes to func_088936A4 at the reporter. Then the entry is looked up again
 // and its virtual +0x1C is called with (entry, 0).
-
-// 0x088A1A3C (a0 = an object with an s16 index table at +0x10, a record base at +8 and a second table at +0x4C;
-// a1 = an index into the s16 table, a2 = a value, a3 = a byte flag): the entry's s16 (at least 0) picks record
-// `count` — base + count * 0x430 + 8 — which takes the value through func_088A5814 (flag set) or func_088A6C48,
-// and the second table's count * 0x690 element goes to func_088A6068 with that record. v0 = the record.
-void func_088A1A3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5] << 1;
-    const u32 value = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    const s32 entry = signed_half(rt, word(rt, self + 0x10u) + index);
-    const u32 count = static_cast<u32>(entry > 0 ? entry : 0);
-    const u32 record = word(rt, self + 8u) + count * kRecordStride + 8u;
-    if (flag != 0u) {
-        call(rt, ctx, 0x088A5814u, {record, value});
-    } else {
-        call(rt, ctx, 0x088A6C48u, {record, value});
-    }
-    call(rt, ctx, 0x088A6068u, {record, word(rt, self + 0x4Cu) + count * kElementStride});
-    ctx.gpr[2] = record;
-}
 
 // 0x088E7A04 (a0 = an object with the world at +0, a1 = a value): func_088D414C(sp, [world] + 0x620, value, 2)
 // fills the frame; a clear byte at sp + 0x20 takes func_088E798C(a0, value, sp), else func_088E7894(a0, value, sp,
@@ -196,24 +134,6 @@ void func_08978BBC(Runtime &rt, AllegrexContext &ctx) { release_reference_destru
 // shared, and func_08B8542C(cell - 0xC, sp) releases it. func_089A0A40(a0, $f12 = the float the value object left
 // at sp + 4) ends the function.
 
-// An optional-value test (three instances; a0 = the destination): a container is built at sp + 8
-// (func_08ACC220), `test` answers whether it holds a value — when it does, func_08A2AA84(sp + 8) runs first —
-// func_08A97A6C(cell, bool) builds the answer value object at sp + 4 (empty) or sp (holds one), which
-// func_08A5BAD8 assigns to a0 unless a0 is that cell; func_08A5B9EC releases it and func_08ACC0F4 destroys the
-// container. v0 = the last call's answer.
-void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08ACC220u, {frame.at(8u)});
-    const bool has_value = call(rt, ctx, test, {frame.at(8u)}) != 0u;
-    const u32 cell = has_value ? frame.at(0u) : frame.at(4u);
-    if (has_value) call(rt, ctx, 0x08A2AA84u, {frame.at(8u)});
-    call(rt, ctx, 0x08A97A6Cu, {cell, has_value ? 1u : 0u});
-    if (out != cell) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, cell)});
-    call(rt, ctx, 0x08A5B9ECu, {cell});
-    call(rt, ctx, 0x08ACC0F4u, {frame.at(8u)});
-}
-
 
 // 0x08A33C70 (a0 = the destination): func_08B2DEE4()'s two-word answer goes to func_08B1B740, whose two words then
 // fill the frame's four cells (+4/+8 and +0x10/+0x14 — the original re-composes them from halves, a no-op);
@@ -252,30 +172,6 @@ void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
 // +0x10 and frees the string, a count above 1 is stored back (and v0 = the count), and a count of 0 reports
 // through func_08B6459C first: its answer + 1 becomes the count, or a -1 answer hands the holder +0x10.
 
-// A range of counted references (two instances; a0 = first, a1 = end, records of 8 bytes): each record's object at
-// +4 is skipped when null; its counters at +4 and +8 are decremented and a counter that reaches zero calls the
-// object's virtual +8 (first) or +0xC (second) with the object. The original's ll/sc pairs leave 1 in v0, which
-// this models (a plain read-modify-write otherwise: one guest thread runs here).
-void release_reference_range(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    for (u32 at = begin; at != end; at += 8u) {
-        const u32 object = word(rt, at + 4u);
-        if (object == 0u) continue;
-        const u32 first = word(rt, object + 4u);
-        put(rt, object + 4u, first - 1u);
-        ctx.gpr[2] = 1u;
-        if (first != 1u) continue;
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-        const u32 second = word(rt, object + 8u);
-        put(rt, object + 8u, second - 1u);
-        ctx.gpr[2] = 1u;
-        if (second != 1u) continue;
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-    }
-}
-
 
 // 0x08BBC804 (a0 unused, a1 = a pointer to the holder pointer, a2 = the source): func_08B62344(0x4B0) allocates
 // the object, its vtable 0x08CC43E8 is stored and 0x4AC bytes (0x4A0 in 0x10-byte steps, then three words) are
@@ -283,58 +179,6 @@ void release_reference_range(Runtime &rt, AllegrexContext &ctx) {
 // its virtual +4 as the tail call. With no previous object v0 = the last word copied (the original loads it and
 // never overwrites it).
 
-// A tagged callback pair (a0 = the destination, a1 = an object with the pairs at +0x14/+0x18 and +0x1C/+0x20,
-// a2 = a base pointer). Each pair is a tagged pointer: a clear low bit calls the pair's own word at +0x14
-// (resp. +0x1C) with base + (tag >> 1), a set one calls [word(base + (tag >> 1)) + that word]; the first call also
-// gets the pair's own word in a1, the second the first answer. func_0896418C(destination, second answer) runs, the
-// word at +0x10 of the second answer is copied to the destination's +0x10, and v0 = the destination (three
-// instances: 0x08BF0570, 0x08C08E1C, 0x08C13230).
-void tagged_pair_call(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 base = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first_tag = word(rt, holder + 0x18u);
-    const u32 first_base = word(rt, holder + 0x14u);
-    const u32 first_argument = base + static_cast<u32>(static_cast<s32>(first_tag) >> 1);
-    u32 first_target = first_base;
-    if ((first_tag & 1u) != 0u) first_target = word(rt, word(rt, first_argument) + first_base);
-    const u32 first = call_indirect(rt, ctx, first_target, {first_argument, first_base});
-    const u32 second_tag = word(rt, holder + 0x20u);
-    const u32 second_base = word(rt, holder + 0x1Cu);
-    const u32 second_argument = first + static_cast<u32>(static_cast<s32>(second_tag) >> 1);
-    u32 second_target = second_base;
-    if ((second_tag & 1u) != 0u) second_target = word(rt, word(rt, second_argument) + second_base);
-    const u32 second = call_indirect(rt, ctx, second_target, {second_argument, first});
-    call(rt, ctx, 0x0896418Cu, {self, second});
-    put(rt, self + 0x10u, word(rt, second + 0x10u));
-    ctx.gpr[2] = self;
-}
-
-
-// A tagged pair whose second half is the tail call (three instances: 0x08C25A3C and 0x08C2CDC4 with 0x08AA2920,
-// 0x08C37E8C with 0x08AA2AFC; a0 = the pair object, a2 = a pointer to the argument object, t0 = the first free
-// argument). `prepare(t0, a1)` runs first, then the two tagged calls described at tagged_pair_call — the pairs at
-// +0x14/+0x18 and +0x1C/+0x20, the argument object's word as the base; the first call gets the pair's tag in a1 —
-// and the second target is the tail call with (its argument, the prepared value).
-void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 prepared = call(rt, ctx, prepare, {ctx.gpr[8], ctx.gpr[5]});
-    const u32 base = word(rt, ctx.gpr[6]);  // the original reads the argument object only after the prepare call
-    const u32 first_tag = word(rt, self + 0x18u);
-    const u32 first_base = word(rt, self + 0x14u);
-    const u32 first_argument = base + static_cast<u32>(static_cast<s32>(first_tag) >> 1);
-    u32 first_target = first_base;
-    if ((first_tag & 1u) != 0u) first_target = word(rt, word(rt, first_argument) + first_base);
-    const u32 first = call_indirect(rt, ctx, first_target, {first_argument, first_tag});
-    const u32 second_tag = word(rt, self + 0x20u);
-    const u32 second_base = word(rt, self + 0x1Cu);
-    const u32 second_argument = first + static_cast<u32>(static_cast<s32>(second_tag) >> 1);
-    u32 second_target = second_base;
-    if ((second_tag & 1u) != 0u) second_target = word(rt, word(rt, second_argument) + second_base);
-    tail_call(ctx, second_target, {second_argument, prepared});
-}
 
 
 // 0x08C491E4 (a0 = the low end of a range of s16 indices, a1 = the high end, a2 = the pivot index as an s16,
@@ -351,6 +195,5 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186::name, gt::ReturnKind::kind)
 NEW186(0x0887F704u, func_0887F704, Word);
-NEW186(0x088A1A3Cu, func_088A1A3C, Word);
 NEW186(0x08978B04u, func_08978B04, Word);
 NEW186(0x08978BBCu, func_08978BBC, Word);

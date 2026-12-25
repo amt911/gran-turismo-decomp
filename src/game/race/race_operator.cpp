@@ -154,21 +154,6 @@ void is_theater(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load8(ctx.gpr[3] + 23u);
 }
 
-// func_0885D4CC(this) -> CarParameter::target(this + 0x50) when the byte at +0x16 is set and the one at +0x17
-// is clear, else 0.
-void func_0885D4CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t result = 0u;
-    if (rt.memory().load8(self + 0x16u) != 0u) {
-        ctx.gpr[4] = self + 0x50u;
-        if (rt.memory().load8(self + 0x17u) == 0u) {
-            GuestFrame frame(ctx, 0x10u);
-            result = call_guest(rt, ctx, 0x088A5928u, {self + 0x50u});
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 
 // attribute window_max
 void set_window_max(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).window_max() = static_cast<std::int32_t>(ctx.gpr[5]); }
@@ -347,7 +332,6 @@ RACE_OPERATOR(0x0885BB9Cu, set_organizer, Void);
 RACE_OPERATOR(0x0885C188u, get_account_car_parameter, Word);
 RACE_OPERATOR(0x0885C228u, get_account_driver_parameter, Word);
 RACE_OPERATOR(0x0885C35Cu, is_theater, Word);
-RACE_OPERATOR(0x0885D4CCu, func_0885D4CC, Word);
 // RACE_OPERATOR(0x0885BBB0u, set_window_max, Void);
 RACE_OPERATOR(0x0885BBBCu, window_max, Word);
 // RACE_OPERATOR(0x0885BBC8u, set_personal_id, Void);

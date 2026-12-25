@@ -86,15 +86,6 @@ void get_car_count_favorite(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     ctx.gpr[2] = kFavoriteCount;
 }
 
-// func_0881A8C0(a, b, c, d, i) -> the low nibble of byte i + 2 of the record func_0881A840(a, b, c, d)
-// returns.
-void func_0881A8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t i = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t record = call_guest(rt, ctx, 0x0881A840u, {});
-    ctx.gpr[2] = rt.memory().load8(record + i + 0x2u) & 0xFu;
-}
-
 // hasFavorite:  -> 1 when func_0881AD9C(...) isn't negative, else 0.
 void has_favorite(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -278,7 +269,6 @@ using gt::ReturnKind;
 
 CAR_COLLECTION(0x0881D538u, MCarCollection_hasCar, Void);
 CAR_COLLECTION(0x0881E6C0u, MCarCollection_hasFavorite, Void);
-CAR_COLLECTION(0x0881A8C0u, func_0881A8C0, Word);
 CAR_COLLECTION(0x0881AC68u, func_0881AC68, Word);
 CAR_COLLECTION(0x0881AC84u, func_0881AC84, Word);
 CAR_COLLECTION(0x0881ACB0u, func_0881ACB0, Word);

@@ -1,0 +1,168 @@
+// Structured rewrites of functions from 08AC12AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08AC12AC {
+
+using namespace gt::game::structured;
+
+// Calls 0x08AC1060(a0, a1, a2, request, flag byte) with a 16-byte request: the two words at source (a3), then two zeroes.
+void func_08AC12AC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 source = argument(ctx, 3);
+    const u32 flags = argument(ctx, 4) & 0xFFu;
+    GuestFrame frame(ctx, 0x20u);
+    const u32 low = word(rt, source), high = word(rt, source + 4u);
+    put(rt, frame.at(4u), high);
+    put(rt, frame.at(0u), low);
+    put(rt, frame.at(8u), 0u);
+    put(rt, frame.at(0xCu), 0u);
+    give(ctx, low);
+    call(rt, ctx, 0x08AC1060u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), frame.at(0u), flags});
+}
+
+// Makes a 0x44-byte object from a1 and a control block for it (counts 1, vtable 0x08CD65D8), stores both as the pair at a0
+// and returns a0.
+void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = argument(ctx, 0);
+    const u32 source = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 object = call(rt, ctx, 0x08B62344u, {0x44u});
+    call(rt, ctx, 0x08AC1EACu, {object, source});
+    put(rt, out, object);
+    const u32 block = call(rt, ctx, 0x08B62344u, {0x10u});
+    put(rt, block + 4u, 1u);
+    put(rt, block + 0xCu, object);
+    put(rt, block, 0x08CD65D8u);
+    put(rt, block + 8u, 1u);
+    put(rt, out + 4u, block);
+    call(rt, ctx, 0x08B8E380u, {out + 4u, object, object, 1u});
+    give(ctx, out);
+}
+
+// When the holder (a0) has a second word, marks it (byte +8) and tail calls virtual +0x30 of its object with that word and 1.
+void func_08AC2F5C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 holder = argument(ctx, 0);
+    const u32 field_4 = word(rt, holder + 4u);
+    give(ctx, field_4);
+    if (field_4 == 0u) return;
+    const u32 object = word(rt, holder);
+    put8(rt, holder + 8u, 1u);
+    const u32 table = word(rt, object);
+    give(ctx, table);
+    tail_call(ctx, word(rt, table + 0x30u), {object, field_4, 1u});
+}
+
+// When the holder (a0) has a second word, tail calls virtual +0x3C of its object with that word.
+void func_08AC2FB8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 holder = argument(ctx, 0);
+    const u32 field_4 = word(rt, holder + 4u);
+    give(ctx, field_4);
+    if (field_4 == 0u) return;
+    const u32 object = word(rt, holder);
+    const u32 table = word(rt, object);
+    give(ctx, object);
+    tail_call(ctx, word(rt, table + 0x3Cu), {object, field_4});
+}
+
+// Clears the record (a1), brings the source (a0) to position a2 and reads into the record with 0x08C7A858. Returns 1 and
+// advances the position at source+8 when something was read, else 0.
+void func_08AC35F0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 source = argument(ctx, 0);
+    const u32 record = argument(ctx, 1);
+    const s32 wanted = signed_of(argument(ctx, 2));
+    GuestFrame frame(ctx, 0x10u);
+    put(rt, record, 0u);
+    put(rt, record + 8u, 0u);
+    put(rt, record + 0xCu, 0u);
+    put8(rt, record + 0x58u, 0u);
+    if (s32_at(rt, source) < 0 && call(rt, ctx, 0x08AC2D10u, {source}) == 0u) {
+        give(ctx, 0u);
+        return;
+    }
+    s32 position = s32_at(rt, source + 8u);
+    if (wanted < position) {
+        if (call(rt, ctx, 0x08AC2D10u, {source}) == 0u) {
+            give(ctx, 0u);
+            return;
+        }
+        position = s32_at(rt, source + 8u);
+    }
+    if (position < wanted &&
+        call(rt, ctx, 0x08AC3570u, {source, static_cast<u32>(wanted) - static_cast<u32>(position)}) == 0u) {
+        call(rt, ctx, 0x08AC2CDCu, {source});
+        give(ctx, 0u);
+        return;
+    }
+    const s32 status = signed_of(call(rt, ctx, 0x08C7A858u, {word(rt, source), record}));
+    if (status < 0) {
+        call(rt, ctx, 0x08AC2CDCu, {source});
+        give(ctx, 0u);
+        return;
+    }
+    if (status == 0) {
+        give(ctx, 0u);
+        return;
+    }
+    put(rt, source + 8u, word(rt, source + 8u) + 1u);
+    give(ctx, 1u);
+}
+
+// Under the object's mutex (+0x18C): when the flag at +0x1B4 is set, runs 0x08AC381C and returns what 0x08AC2DEC answers;
+// otherwise returns -1.
+void func_08AC38AC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 mutex = object + 0x18Cu;
+    GuestFrame frame(ctx, 0x10u);
+    u32 result = 0xFFFFFFFFu;
+    call(rt, ctx, guest::heap_lock, {mutex});
+    if (u8_at(rt, object + 0x1B4u) != 0u) {
+        call(rt, ctx, 0x08AC381Cu, {object});
+        result = call(rt, ctx, 0x08AC2DECu, {object});
+    }
+    call(rt, ctx, guest::heap_unlock, {mutex});
+    give(ctx, result);
+}
+
+// For an id string (a1) shorter than 0x80: builds a name from it at object+0xCAC and returns 1 when 0x08AC3DDC accepts it.
+void func_08AC3FD4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 id = argument(ctx, 1);
+    const u32 name = object + 0xCACu;
+    GuestFrame frame(ctx, 0x10u);
+    u32 accepted = 0u;
+    if (call(rt, ctx, guest::strlen, {id}) < 0x80u) {
+        call(rt, ctx, 0x08AC3030u, {object + 0xC94u});
+        call(rt, ctx, 0x08B7BB6Cu, {name, id});
+        accepted = call(rt, ctx, 0x08AC3DDCu, {object + 0x9DCu, name}) != 0u ? 1u : 0u;
+    }
+    give(ctx, accepted);
+}
+
+// Creates the 8-byte singleton at 0x08CFFCB0 the first time and tail calls 0x08AC3308 on it; returns it when it is there.
+void func_08AC4398(Runtime &rt, AllegrexContext &ctx) {
+    u32 singleton;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 existing = word(rt, 0x08CFFCB0u);
+        give(ctx, existing);
+        if (existing != 0u) return;
+        singleton = call(rt, ctx, 0x08B62344u, {8u});
+        call(rt, ctx, 0x08AC42FCu, {singleton});
+        put(rt, 0x08CFFCB0u, singleton);
+    }
+    tail_call(ctx, 0x08AC3308u, {singleton});
+}
+
+} // namespace st_08AC12AC
+} // namespace gt::game
+
+GT_DECOMP(0x08AC12ACu, gt::game::st_08AC12AC::func_08AC12AC, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC2168u, gt::game::st_08AC12AC::func_08AC2168, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC2F5Cu, gt::game::st_08AC12AC::func_08AC2F5C, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC2FB8u, gt::game::st_08AC12AC::func_08AC2FB8, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC35F0u, gt::game::st_08AC12AC::func_08AC35F0, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC38ACu, gt::game::st_08AC12AC::func_08AC38AC, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC3FD4u, gt::game::st_08AC12AC::func_08AC3FD4, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC4398u, gt::game::st_08AC12AC::func_08AC4398, gt::ReturnKind::Word);

@@ -90,24 +90,6 @@ void predicate_pair_compare(Runtime &rt, AllegrexContext &ctx, u32 message, u32 
     release_result(rt, ctx, destination, frame.at(0));
 }
 
-// The accessor predicate: the object's method at +0x5C fills the word at sp (a0 = sp, a1 = object); the word is compared
-// with a0+0x14 (sltu value, limit), the bool built at sp+4 and stored, and 0x08A69D68 releases sp.
-void accessor_less(Runtime &rt, AllegrexContext &ctx, u32 message) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 object = word(rt, ctx.gpr[7]);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 method = word(rt, word(rt, object) + 0x5Cu);
-    call_keep(rt, ctx, method, {frame.at(0), object});
-    const u32 limit = word(rt, self + 0x14u);
-    const u32 value = word(rt, frame.at(0));
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(4), value < limit ? 1u : 0u});
-    if (destination != frame.at(4)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(4))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A69D68u, {frame.at(0)});
-}
-
 // A virtual dispatch through a holder in t0: index = t0[1], offset = t0[0]. An odd index means the offset is a vtable
 // slot (base + index/2 is the object), an even one the function itself. The result is built at sp+4 (int through
 // 0x08A85B1C or float through 0x08A87EEC) and both temporaries are released.
@@ -195,6 +177,19 @@ void func_08C1B07C(Runtime &rt, AllegrexContext &ctx) { dispatch_builder(rt, ctx
 // 0x08C2E724 (a0 = first, a1 = end, a2 = object): call the object's +8 virtual with each slot from a0-4 downward; a
 // non-zero answer destroys the slot (0x08A5BAD8) and loops, a zero answer stops and tail-calls 0x08A5BAD8 with the end.
 
+// 0x08833954 (a0 = destination, a2 = out slot): unwrap the handle at sp+4, pass the result and sp+8 to 0x0885EE7C, and
+// when non-null build the result at sp through 0x08A44D9C and store it.
+
+// 0x0887F458 (a0 = object): store the two vtables, run 0x0886AA0C with modes 5, 2, 4 and 3, release the member at
+// +0x74 through its first virtual, store the final vtable and tail-call 0x0886A858.
+
+// 0x088B4894 (a0 = object): zero a0+0xF0, initialize a0+4 through 0x088C37C0, call the a0+0x38 object's +0xC virtual
+// with a0+4, write 0x0002BF20 at the a0+0x28 object's +8 when the a0+0xC float is at least 13.89f, and set a0+0x120 to
+// 1.0f when 0x088B19F4(a0+4) returns zero.
+
+// 0x088EC328 (a0 = index, a1 = value, a2 = object): call the +0x74 virtual, store a1 and the result in the a0*4-selected
+// slot at +0x598/+0x5A8, then tail-call 0x08B0A338 with the +0xB and +0x38 fields of the stored result.
+
 // 0x08C74D38 (a0 = destination, a1 = offset, a2 = length, a3 = source, t0 = count): run 0x08C74B68, then copy `count`
 // bytes from a3 to word(a0)+a1 (one byte directly when count is 1); v0 = a0.
 void func_08C74D38(Runtime &rt, AllegrexContext &ctx) {
@@ -215,19 +210,6 @@ void func_08C74D38(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B79A88u, {destination, source, count});
     ctx.gpr[2] = self;
 }
-
-// 0x08833954 (a0 = destination, a2 = out slot): unwrap the handle at sp+4, pass the result and sp+8 to 0x0885EE7C, and
-// when non-null build the result at sp through 0x08A44D9C and store it.
-
-// 0x0887F458 (a0 = object): store the two vtables, run 0x0886AA0C with modes 5, 2, 4 and 3, release the member at
-// +0x74 through its first virtual, store the final vtable and tail-call 0x0886A858.
-
-// 0x088B4894 (a0 = object): zero a0+0xF0, initialize a0+4 through 0x088C37C0, call the a0+0x38 object's +0xC virtual
-// with a0+4, write 0x0002BF20 at the a0+0x28 object's +8 when the a0+0xC float is at least 13.89f, and set a0+0x120 to
-// 1.0f when 0x088B19F4(a0+4) returns zero.
-
-// 0x088EC328 (a0 = index, a1 = value, a2 = object): call the +0x74 virtual, store a1 and the result in the a0*4-selected
-// slot at +0x598/+0x5A8, then tail-call 0x08B0A338 with the +0xB and +0x38 fields of the stored result.
 
 // 0x0891AB20 (a0 = object, a1 = value): advance the a0+0x1F8 object's timer by 0.2 and set its float, store a1 at its
 // +8, then run 0x0892632C(a0+0x10) and 0x08B4A774(a0+0x1E4, a0+0x10, {0,0,0,1.0f}).

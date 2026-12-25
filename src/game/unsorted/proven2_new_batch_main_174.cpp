@@ -103,6 +103,10 @@ void func_08A3CF34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // --- 0x08A3F7AC: MGamePort::update (adhoc native, registrar 0x383108) ---
 void func_08A3F7AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); held_object_action(rt, ctx, frame, 0x08A3F76Cu, 0x08CADA50u, 0x08A3EC10u, 0u); }
 
+// 0x08A8123C (a0 = object): a destructor — vtable 0x08CB8798 at +0, the members at +0x30 and +0x2C released
+// (0x08A5B9EC), then 0x08C28648(self + 0x14, word(self + 0x1C)); the word is loaded in the call's delay slot, before
+// it, from a0 = self + 0x14 (a0 + 8). Ends in a tail call to 0x08A780B0 with the object.
+
 // 0x08A357FC (a0 = object): a destructor in two vtable runs — vtable 0x08CCE588 stored at +0 (the first jal's delay
 // slot), the base destructor 0x08A35114, the three holder members at +0x1C, +0x18, +0x14 released in that order
 // (0x08A5B9EC), then a tail call to 0x08A780B0 with the object. Identical body to 0x08A35848.
@@ -119,10 +123,6 @@ void func_08A357FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     }
     tail_call(ctx, 0x08A780B0u, {self});
 }
-
-// 0x08A8123C (a0 = object): a destructor — vtable 0x08CB8798 at +0, the members at +0x30 and +0x2C released
-// (0x08A5B9EC), then 0x08C28648(self + 0x14, word(self + 0x1C)); the word is loaded in the call's delay slot, before
-// it, from a0 = self + 0x14 (a0 + 8). Ends in a tail call to 0x08A780B0 with the object.
 
 } // namespace
 } // namespace new_batch_main_174_p2

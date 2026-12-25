@@ -53,23 +53,6 @@ void construct_then_forward(Runtime &rt, AllegrexContext &ctx, u32 base, u32 tai
     tail_call(ctx, tail, {self, argument});
 }
 
-// 0x089ED504 (a0 = object): base(this, 0) first, then the two vtable words (+0x38 and +0) are stored; v0 = 0x08CC89B0.
-// Its prologue saves s0 only (s1 is never touched), unlike the forwarding ones.
-void func_089ED504(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x089FE458u, {self, 0u});
-    }
-    ctx.gpr[16] = saved_s0;
-    put(rt, self + 0x38u, 0x08CC89B0u);
-    put(rt, self, 0x08CC8758u);
-    ctx.gpr[3] = 0x08CC8758u;
-    ctx.gpr[2] = 0x08CC89B0u;
-}
-
 void func_089ED758(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x089FE8D8u, 0x089ED64Cu); }
 void func_089EE180(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x089E119Cu, 0x089EE028u); }
 void func_089F6BD4(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(rt, ctx, 0x08A0FD20u, 0x089F6AE8u); }
@@ -94,7 +77,6 @@ void func_08A20D08(Runtime &rt, AllegrexContext &ctx) { construct_then_forward(r
 } // namespace gt::game
 
 #define NEW892(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_892::name, gt::ReturnKind::kind)
-NEW892(0x089ED504u, func_089ED504, Word);
 NEW892(0x089ED758u, func_089ED758, Word);
 NEW892(0x089EE180u, func_089EE180, Word);
 NEW892(0x089F6BD4u, func_089F6BD4, Word);

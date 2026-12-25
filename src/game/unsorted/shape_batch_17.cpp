@@ -168,44 +168,6 @@ void func_08BFC0C4(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, target, {second, object});
 }
 
-// Converts an unsigned 64-bit tick count and a millisecond value to seconds and passes a request on.
-void func_0888B980(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const s32 milliseconds = static_cast<s32>(ctx.gpr[7]);
-    const u32 extra = ctx.gpr[8];
-    gt::GuestFrame frame(ctx, 0xB0u);
-    const u32 sp = frame.at(0u);
-    const float length = static_cast<float>(milliseconds) / 1000.0f;
-    const u32 source = word(rt, self + 4u);
-    put(rt, sp + 0x10u, extra);
-    put(rt, sp + 0xCu, second);
-    put(rt, sp + 8u, first);
-    put(rt, sp, 0x13u);
-    put_float(rt, sp + 0x14u, length);
-    const u32 low = call(rt, ctx, 0x088D9C70u, {source, first, second, static_cast<u32>(milliseconds), extra});
-    const u32 high = ctx.gpr[3];
-    float ticks;
-    if (static_cast<s32>(call(rt, ctx, 0x08B6EE4Cu, {low, high, 0u, 0u})) > 0) {
-        const GuestResult converted = call_guest(rt, ctx, 0x08B6EF68u, {low, high}, {});
-        ctx.gpr[2] = converted.v0;
-        ctx.gpr[3] = converted.v1;
-        ticks = converted.f0;
-    } else {
-        const u32 half_low = (low & 1u) | ((high << 31) | (low >> 1));
-        const u32 half_high = high >> 1;
-        const GuestResult converted = call_guest(rt, ctx, 0x08B6EF68u, {half_low, half_high}, {});
-        ctx.gpr[2] = converted.v0;
-        ctx.gpr[3] = converted.v1;
-        ticks = converted.f0 + converted.f0;
-    }
-    const float seconds = ticks / 1000.0f;
-    const u32 sink = word(rt, self + 0x18u);
-    put_float(rt, sp + 0x18u, seconds);
-    call(rt, ctx, 0x088936A4u, {sink, sp});
-}
-
 // Looks a value up through two temporary handles and applies it to the first.
 void func_08A087AC(Runtime &rt, AllegrexContext &ctx) {
     const s32 count = static_cast<s32>(ctx.gpr[6]);
@@ -291,35 +253,6 @@ void func_08AE832C(Runtime &rt, AllegrexContext &ctx) {
         node = flag != 0u ? 0u : next;
     }
     ctx.gpr[2] = flag;
-}
-
-// __push_heap over (unsigned low, signed high) keys: sift the value up from the hole.
-void func_08C3E2A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    s32 hole = static_cast<s32>(ctx.gpr[5]);
-    const s32 top = static_cast<s32>(ctx.gpr[6]);
-    const u32 low = ctx.gpr[8];
-    const s32 high = static_cast<s32>(ctx.gpr[9]);
-    s32 parent = static_cast<s32>(static_cast<u32>(hole) - 1u) / 2;
-    while (top < hole) {
-        const u32 from = first + (static_cast<u32>(parent) << 3);
-        const s32 parent_high = static_cast<s32>(word(rt, from + 4u));
-        if (!(high < parent_high)) {
-            if (parent_high != high) break;
-            if (!(low < word(rt, from))) break;
-        }
-        const u32 moved_high = word(rt, from + 4u);
-        const u32 moved_low = word(rt, from);
-        const u32 to = first + (static_cast<u32>(hole) << 3);
-        put(rt, to, moved_low);
-        put(rt, to + 4u, moved_high);
-        hole = parent;
-        parent = static_cast<s32>(static_cast<u32>(parent) - 1u) / 2;
-    }
-    const u32 slot = first + (static_cast<u32>(hole) << 3);
-    put(rt, slot, low);
-    put(rt, slot + 4u, static_cast<u32>(high));
-    ctx.gpr[2] = slot;
 }
 
 // Stores a pair in entry `index` (0x30 bytes) and mirrors it to linked neighbours of another type.
@@ -596,44 +529,6 @@ void func_08879A18(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Runs the two hooks of a pair-of-elements operation (first called, second tail called).
-void func_088A1444(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 table = ctx.gpr[6];
-    const float amount = ctx.fpr[12];
-    u32 hook;
-    u32 data = 0u;
-    {
-        gt::GuestFrame frame(ctx, 0x20u);
-        const u32 ids = word(rt, table + 0x10u);
-        const u32 base = word(rt, table + 8u);
-        const u32 first_offset = static_cast<u32>(signed_half(rt, first * 2u + ids)) * 0x430u;
-        const u32 second_id = second * 2u + ids;
-        u32 other = 0u;
-        if (second != 0xFFFFFFFFu) other = base + static_cast<u32>(signed_half(rt, second_id)) * 0x430u;
-        const u32 element = base + first_offset;
-        const u32 before = word(rt, table + 0x24u);
-        ctx.gpr[2] = before;
-        if (before != 0u) {
-            const u32 user = word(rt, table + 0x28u);
-            ctx.fpr[12] = amount;
-            call_indirect(rt, ctx, before, {first, second, element, other, user, base}, {amount});
-        } else {
-            ctx.gpr[6] = element;
-            ctx.gpr[7] = other;
-            ctx.gpr[8] = second_id;
-        }
-        hook = word(rt, table + 0x2Cu);
-        if (hook != 0u) data = word(rt, table + 0x30u);
-    }
-    ctx.fpr[12] = amount;
-    if (hook != 0u) {
-        ctx.gpr[25] = hook;
-        gt::tail_call(ctx, hook, {first, second, data});
-    }
-}
-
 // Like func_089756C0 for the pair at +0x20, with the neighbour types swapped.
 void func_089755D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -782,39 +677,6 @@ void func_08BC22FC(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B64654u, {self});
 }
 
-// Reads a float and passes it through two member-function pointers into a string for a1.
-void func_08BF28C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    const u32 source = ctx.gpr[8];
-    gt::GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0u);
-    const GuestResult read = call_guest(rt, ctx, 0x08AA2898u, {source}, {});
-    ctx.gpr[2] = read.v0;
-    ctx.gpr[3] = read.v1;
-    const float amount = read.f0;
-    const u32 delta = word(rt, self + 0x18u);
-    const u32 base = word(rt, holder);
-    const u32 pointer = word(rt, self + 0x14u);
-    const u32 object = base + static_cast<u32>(static_cast<s32>(delta) >> 1);
-    u32 method = pointer;
-    if ((delta & 1u) != 0u) method = word(rt, word(rt, object) + pointer);
-    const u32 first = call_indirect(rt, ctx, method, {object, delta, pointer, method});
-    const u32 second_delta = word(rt, self + 0x20u);
-    const u32 second = first + static_cast<u32>(static_cast<s32>(second_delta) >> 1);
-    u32 target;
-    if ((second_delta & 1u) != 0u)
-        target = word(rt, word(rt, second) + word(rt, self + 0x1Cu));
-    else
-        target = word(rt, self + 0x1Cu);
-    ctx.fpr[12] = amount;
-    const u32 value = call_indirect(rt, ctx, target, {second, first}, {amount}).v0;
-    call(rt, ctx, 0x08B8C564u, {sp, value});
-    if (out != sp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 // Clears slot `index` of a 56-byte-entry table and counts the live entries down.
 void func_0887B1F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -938,11 +800,9 @@ SHAPE17(0x08A2D764u, func_08A2D764, Word);
 SHAPE17(0x08AE7F3Cu, func_08AE7F3C, Word);
 SHAPE17(0x08BEBDF0u, func_08BEBDF0, Word);
 SHAPE17(0x08BFC0C4u, func_08BFC0C4, Word);
-SHAPE17(0x0888B980u, func_0888B980, Word);
 SHAPE17(0x08A087ACu, func_08A087AC, Word);
 SHAPE17(0x08AD8AF0u, func_08AD8AF0, Word);
 SHAPE17(0x08AE832Cu, func_08AE832C, Word);
-SHAPE17(0x08C3E2A0u, func_08C3E2A0, Word);
 SHAPE17(0x089756C0u, func_089756C0, Word);
 SHAPE17(0x08A724B4u, func_08A724B4, Word);
 SHAPE17(0x08AEA91Cu, func_08AEA91C, Word);
@@ -953,13 +813,11 @@ SHAPE17(0x08C13628u, func_08C13628, Word);
 SHAPE17(0x08C32088u, func_08C32088, Word);
 SHAPE17(0x08835218u, func_08835218, Word);
 SHAPE17(0x08879A18u, func_08879A18, Word);
-SHAPE17(0x088A1444u, func_088A1444, Word);
 SHAPE17(0x089755D8u, func_089755D8, Word);
 SHAPE17(0x089976ACu, func_089976AC, Word);
 SHAPE17(0x08BBB540u, func_08BBB540, Word);
 SHAPE17(0x08BC2214u, func_08BC2214, Word);
 SHAPE17(0x08BC22FCu, func_08BC22FC, Word);
-SHAPE17(0x08BF28C0u, func_08BF28C0, Word);
 SHAPE17(0x0887B1F4u, func_0887B1F4, Word);
 SHAPE17(0x089C4CD0u, func_089C4CD0, Word);
 SHAPE17(0x08A20424u, func_08A20424, Word);

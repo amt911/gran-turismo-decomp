@@ -32,11 +32,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// Allegrex `wsbh`: swap the bytes inside each halfword.
-u32 swap_bytes_in_halfwords(u32 value) {
-    return ((value & 0x00FF00FFu) << 8) | ((value >> 8) & 0x00FF00FFu);
-}
-
 // a0 = word(a0 + offset) in the delay slot, then `target` runs; the result is the callee's v0.
 void call_with_member(Runtime &rt, AllegrexContext &ctx, u32 target, u32 offset) {
     const u32 self = ctx.gpr[4];
@@ -105,32 +100,6 @@ void store_record_byte(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 // --- functions ----------------------------------------------------------------------------------------------------
 
-// 0x088D5A8C (a0 = object holding a pointer at +0, a1 = a requested count): counts of 5 or more become 4; the count
-// (byte-swapped inside its halfwords, left in a1) is stored as a halfword at that pointer + 0x18; v0 = 4, v1 = (count < 5).
-void func_088D5A8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 requested = ctx.gpr[5];
-    const u32 below_five = requested < 5u ? 1u : 0u;
-    const u32 count = below_five != 0u ? requested : 4u;
-    const u32 swapped = swap_bytes_in_halfwords(count);
-    ctx.gpr[6] = object;
-    ctx.gpr[3] = below_five;
-    ctx.gpr[5] = swapped;
-    ctx.gpr[2] = 4u;
-    rt.memory().store16(object + 0x18u, static_cast<std::uint16_t>(swapped));
-}
-
-// 0x089833AC (a0 = object): f0 = (float at +0xA0 + 21.0) * float at +0xC0; at = 0x41A80000 (21.0), f1 = 21.0, f2 = scale.
-void func_089833AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float base = float_at(rt, self + 0xA0u);
-    const float scale = float_at(rt, self + 0xC0u);
-    ctx.gpr[1] = 0x41A80000u;
-    ctx.fpr[1] = 21.0f;
-    ctx.fpr[2] = scale;
-    ctx.fpr[0] = psp_mul(base + 21.0f, scale);
-}
-
 // 0x08A4D2D4: 0x08A50758(word(a0 + 0x78)).
 void func_08A4D2D4(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x08A50758u, 0x78u); }
 // func_08A4D2D4 with other constants:
@@ -193,17 +162,6 @@ void func_088A63D4(Runtime &rt, AllegrexContext &ctx) {
 // 0x088A63F4: a1 stored as the byte at +0x198; v0 = table.
 void func_088A63F4(Runtime &rt, AllegrexContext &ctx) { store_record_byte(rt, ctx, 0x198u); }
 
-// 0x08A5BD34: stores a2..t3 at sp+8..sp+0x1C (the caller's home area); no result.
-void func_08A5BD34(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x8u), ctx.gpr[6]);
-    put(rt, frame.at(0xCu), ctx.gpr[7]);
-    put(rt, frame.at(0x10u), ctx.gpr[8]);
-    put(rt, frame.at(0x14u), ctx.gpr[9]);
-    put(rt, frame.at(0x18u), ctx.gpr[10]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[11]);
-}
-
 // 0x08AA60AC: 0x08AA5DE4(a0); v0 = a0.
 void func_08AA60AC(Runtime &rt, AllegrexContext &ctx) { call_and_return_self(rt, ctx, 0x08AA5DE4u); }
 // 0x08AA60D4: 0x08AA5E24(a0); v0 = a0.
@@ -218,29 +176,11 @@ void func_08AC735C(Runtime &rt, AllegrexContext &ctx) { call_then_tail_call(rt, 
 
 // 0x08B2DE6C: 0x08B2E05C(a0); its v0 and v1 are stored at the globals 0x08D68D68 and 0x08D68D6C; a0 = 0x00090000 after.
 
-// 0x08A66AD0 (a0 = object): tag byte +4 = 0x22, vtable 0x08CD2DE0 at +0 (v0 and v1 = object), then the word +4 is
-// reloaded with its upper 24 bits cleared (`ins a2, zero, 8, 24`) and stored back (in the jump's delay slot); the
-// tail call goes to func_08A6972C with a0 = object + 8.
-void func_08A66AD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    rt.memory().store8(self + 0x4u, static_cast<std::uint8_t>(0x22u));
-    ctx.gpr[2] = 0x08CD2DE0u;
-    put(rt, self, 0x08CD2DE0u);
-    ctx.gpr[3] = self;
-    const u32 cleared = static_cast<std::uint8_t>(word(rt, self + 0x4u));
-    ctx.gpr[6] = cleared;
-    ctx.gpr[4] = self + 0x8u;
-    put(rt, self + 0x4u, cleared);
-    tail_call(ctx, 0x08A6972Cu, {self + 0x8u});
-}
-
 } // namespace
 } // namespace new_batch_main_1607
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1607::name, gt::ReturnKind::kind)
-NEWM(0x088D5A8Cu, func_088D5A8C, Word);
-NEWM(0x089833ACu, func_089833AC, Float);
 NEWM(0x08A4D2D4u, func_08A4D2D4, Word);
 NEWM(0x0885E2D4u, func_0885E2D4, Word);
 NEWM(0x08AD609Cu, func_08AD609C, Word);
@@ -256,8 +196,6 @@ NEWM(0x088A6324u, func_088A6324, Word);
 NEWM(0x088A6344u, func_088A6344, Word);
 NEWM(0x088A63D4u, func_088A63D4, Word);
 NEWM(0x088A63F4u, func_088A63F4, Word);
-NEWM(0x08A5BD34u, func_08A5BD34, Word);
 NEWM(0x08AA60ACu, func_08AA60AC, Word);
 NEWM(0x08AA60FCu, func_08AA60FC, Word);
 NEWM(0x08AC735Cu, func_08AC735C, Word);
-NEWM(0x08A66AD0u, func_08A66AD0, Word);

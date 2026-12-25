@@ -271,23 +271,6 @@ void func_08B64654(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B35254u, {});
 }
 
-// func_08BB16EC(begin, end, p): every byte of [begin, end) = the signed byte *p (nothing when begin == end).
-// Branches the routes do not take (checked against the asm by hand): an empty range (returns).
-void func_08BB16EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t begin = ctx.gpr[4];
-    const std::uint32_t end = ctx.gpr[5];
-    const std::uint32_t value = word(rt, ctx.gpr[6]);
-    ctx.gpr[6] = value;
-    if (begin == end) return;
-    const auto byte = static_cast<std::uint8_t>(value);
-    ctx.gpr[6] = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(byte)));
-    do {
-        rt.memory().store8(begin, byte);
-        ++begin;
-    } while (begin != end);
-    ctx.gpr[4] = begin;
-}
-
 // func_0887F144(this) -> whether the byte +0x20 is set and func_08881FF0(the word +0x74) answers nonzero.
 // Branches the routes do not take (checked against the asm by hand): byte +0x20 clear (0), the call answering 0 (0).
 void func_0887F144(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -304,12 +287,6 @@ void func_08AB856C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const std::uint32_t result = call_guest(rt, ctx, 0x08AB8430u, {ctx.gpr[4], 0u});
     ctx.gpr[2] = result != 0u ? result : 0x08C90518u;
-}
-
-// func_08B4BAF8(a, b): func_08B4BAB0(a, b, b) (tail call; the code that follows in memory at 0x08B4BB00 is another function).
-void func_08B4BAF8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[6] = ctx.gpr[5];
-    tail_call(ctx, 0x08B4BAB0u, {});
 }
 
 // func_088A988C(this) -> (g(1.0) - g(0.0)) * 60 with g(x) = func_08955CC8(this[2][3], this[1]) taking x in f12; 0.0 without the object this[2].
@@ -414,10 +391,8 @@ HOT60(0x08C2AE8Cu, func_08C2AE8C, Word);
 HOT60(0x08955428u, func_08955428, Word);
 HOT60(0x088A922Cu, func_088A922C, Word);
 HOT60(0x08B64654u, func_08B64654, Word);
-HOT60(0x08BB16ECu, func_08BB16EC, Word);
 HOT60(0x0887F144u, func_0887F144, Word);
 HOT60(0x08AB856Cu, func_08AB856C, Word);
-HOT60(0x08B4BAF8u, func_08B4BAF8, Void);
 HOT60(0x088A988Cu, func_088A988C, Float);
 HOT60(0x088A95C8u, func_088A95C8, Void);
 HOT60(0x08C21BA8u, func_08C21BA8, Word);

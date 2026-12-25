@@ -1,0 +1,141 @@
+// Structured rewrites of functions from 08C01DFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08C01DFC {
+
+using namespace gt::game::structured;
+
+namespace {
+
+// Drops one use of the reference-counted string whose characters are at `text` (header 0xC bytes before them; the static
+// empty one at 0x08D74FD0 is never freed). `scratch` is a stack slot for the deallocation.
+static void release_string_441(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+    const u32 header = text - 0xCu;
+    give(ctx, 0x08D74FD0u);
+    if (header == 0x08D74FD0u) return;
+    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+}
+
+} // namespace
+
+// Erases the bytes [first, last) of the buffer whose end is at buffer+4: moves the tail down, runs 0x08C01DDC on what is left over and returns first.
+void func_08C01DFC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 buffer = argument(ctx, 0), first = argument(ctx, 1), last = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 removed = last - first;
+    const u32 tail = word(rt, buffer + 4u) - last;
+    call(rt, ctx, guest::memmove, {first, last, tail});
+    call(rt, ctx, 0x08C01DDCu, {tail + first, word(rt, buffer + 4u), frame.at(0u)});
+    put(rt, buffer + 4u, word(rt, buffer + 4u) - removed);
+    give(ctx, first);
+}
+
+// Calls 0x089641C4(element, extra) for each 16-byte element of [first, end).
+void func_08C06634(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = argument(ctx, 0), end = argument(ctx, 1), extra = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    for (u32 element = first; element != end; element += 0x10u) call(rt, ctx, 0x089641C4u, {element, extra});
+}
+
+// Destructor: sets the vtable 0x08CCFC90, destroys the members at +0x30 and +0x20, runs 0x089D6684 and ends in 0x08B64654.
+void func_08C0C2C4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self, 0x08CCFC90u);
+        give(ctx, 0x08CCFC90u);
+        call(rt, ctx, 0x089F9B74u, {self + 0x30u});
+        call(rt, ctx, 0x089F9B74u, {self + 0x20u});
+        call(rt, ctx, 0x089D6684u, {self});
+    }
+    tail_call(ctx, 0x08B64654u, {self});
+}
+
+// Calls 0x089FB570(element, extra) for each 16-byte element of [first, end).
+void func_08C1222C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = argument(ctx, 0), end = argument(ctx, 1), extra = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    for (u32 element = first; element != end; element += 0x10u) call(rt, ctx, 0x089FB570u, {element, extra});
+}
+
+// std::vector<float> (begin, end, capacity end at +0/+4/+8): inserts *value at position, doubling the storage when it is full.
+void func_08C13880(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vector = argument(ctx, 0), position = argument(ctx, 1), value = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x40u);
+    u32 end = word(rt, vector + 4u);
+    const u32 capacity_end = word(rt, vector + 8u);
+    if (end != capacity_end) {
+        if (end != 0u) {
+            put_float(rt, end, float_at(rt, end - 4u));
+            end = word(rt, vector + 4u);
+        }
+        put(rt, vector + 4u, end + 4u);
+        const u32 bytes = (end - 4u - position) & ~3u;
+        const float item = float_at(rt, value);
+        give(ctx, capacity_end);
+        call(rt, ctx, guest::memmove, {end - bytes, position, bytes});
+        put_float(rt, position, item);
+        return;
+    }
+    u32 size = static_cast<u32>(signed_of(end - word(rt, vector)) >> 2);
+    give(ctx, size);
+    if (size == 0x3FFFFFFFu) size = call(rt, ctx, 0x08B5ADDCu, {0x08CA91F0u});
+    u32 bytes = 4u;
+    if (size != 0u) {
+        const u32 doubled = size * 2u;
+        const bool overflow = doubled < size;
+        give(ctx, overflow ? 1u : 0u);
+        bytes = overflow ? 0xFFFFFFFCu : doubled * 4u;
+    }
+    const u32 storage = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+    const u32 gap = call(rt, ctx, 0x08BEF178u, {word(rt, vector), position, storage, frame.at(2u)});
+    if (gap != 0u) put_float(rt, gap, float_at(rt, value));
+    const u32 new_end = call(rt, ctx, 0x08BEF178u, {position, word(rt, vector + 4u), gap + 4u, frame.at(1u)});
+    call(rt, ctx, 0x08BEF140u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
+    const u32 old = word(rt, vector);
+    const s32 capacity = signed_of(word(rt, vector + 8u) - old) >> 2;
+    give(ctx, static_cast<u32>(capacity));
+    if (old != 0u) call(rt, ctx, 0x08A5BC54u, {old, static_cast<u32>(capacity) * 4u, 4u});
+    put(rt, vector + 8u, storage + bytes);
+    put(rt, vector + 4u, new_end);
+    put(rt, vector, storage);
+    give(ctx, storage + bytes);
+}
+
+// Destroys and frees the 0x10-byte object given as the second argument (0x08B5C094, weak release of +0xC, string at +8);
+// returns its first word as it was on entry.
+void func_08C18DDC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 first_word = word(rt, object);
+    call(rt, ctx, 0x08B5C094u, {object});
+    const u32 owned = word(rt, object + 0xCu);
+    if (owned != 0u) call(rt, ctx, guest::object_release_weak, {owned});
+    release_string_441(rt, ctx, word(rt, object + 8u), frame.at(0u));
+    call(rt, ctx, 0x08A5BC54u, {object, 0x10u, 4u});
+    give(ctx, first_word);
+}
+
+// Allocates a 0x14-byte object, initialises it with 0x08C1A5EC from the word at +0xC of the argument and 0.0f, and returns it.
+void func_08C1A62C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 source = word(rt, self + 0xCu);
+    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u});
+    call(rt, ctx, 0x08C1A5ECu, {object, source}, {0.0f});
+    give(ctx, object);
+}
+
+} // namespace st_08C01DFC
+} // namespace gt::game
+
+GT_DECOMP(0x08C01DFCu, gt::game::st_08C01DFC::func_08C01DFC, gt::ReturnKind::Word);
+GT_DECOMP(0x08C06634u, gt::game::st_08C01DFC::func_08C06634, gt::ReturnKind::Word);
+GT_DECOMP(0x08C0C2C4u, gt::game::st_08C01DFC::func_08C0C2C4, gt::ReturnKind::Word);
+GT_DECOMP(0x08C1222Cu, gt::game::st_08C01DFC::func_08C1222C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C13880u, gt::game::st_08C01DFC::func_08C13880, gt::ReturnKind::Word);
+GT_DECOMP(0x08C18DDCu, gt::game::st_08C01DFC::func_08C18DDC, gt::ReturnKind::Word);
+GT_DECOMP(0x08C1A62Cu, gt::game::st_08C01DFC::func_08C1A62C, gt::ReturnKind::Word);

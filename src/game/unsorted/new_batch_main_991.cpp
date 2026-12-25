@@ -41,10 +41,6 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_keep(rt, ctx, target, arguments).v0;
 }
-GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> floats) {
-    return call_keep(rt, ctx, target, arguments, floats);
-}
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u32 swap32(u32 value) { return __builtin_bswap32(value); }
 s32 signed_of(u32 value) { return static_cast<s32>(value); }
@@ -67,12 +63,6 @@ bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
     ctx.gpr[2] = 1u;
     put(rt, address, old - 1u);
     return old == 1u;
-}
-void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old + 1u);
 }
 // Releases one use: the use count (+4) goes down; when that was the last use the virtual slot 8 runs, then the weak count
 // (+8) goes down and when that was the last one slot 0xC runs (a0 = the object for both).
@@ -291,81 +281,6 @@ void func_089E778C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_088BB178(out, base, record2, record3, block, offset): out gets a generated record. base+offset gives two bytes
-// (+0 and +4, both defaulting to 100); a3's +0xC word drives mod-3 / mod-5 adjustments (block+0xE / +0xF gate them);
-// a2's +3 byte and the (offset+1)%3 select a letter, both scaled by 0.01 and multiplied into out+0x14. base+9 gives a
-// percentage that scales s0/s2 through func_089468C0(block+0x228 / +0x234, f12) when base+9 is set (stored at out+0x97);
-// out+4 / out+0xC get s0/s2 * 0.01 unless they are 100; out+0x10 gets (a2->+2 - 100) * 0.277... plus twice the mod-5
-// remainder; base->+8 (0 when below 6) goes to out+0x96, base+0xA / +0xB to out+0x98 / +0x99. v0 = base->+0xA,
-// v1 = base->+0xB.
-void func_088BB178(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 base = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 block = ctx.gpr[8];
-    const u32 offset = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x30u);
-    (void)frame;
-    const u32 pair = base + offset;
-    u32 second = byte_at(rt, pair + 4u);
-    u32 first = byte_at(rt, pair);
-    const u32 gate = byte_at(rt, block + 0xFu);
-    if (second == 0u) second = 100u;
-    if (first == 0u) first = 100u;
-    const u32 t0 = word(rt, a3 + 0xCu);
-    u32 extra = 0u;
-    if (gate == 0u) {
-        const s32 remainder3 = static_cast<s32>(t0) % 3;
-        first -= static_cast<u32>(7 * remainder3);
-    }
-    if (byte_at(rt, block + 0xEu) == 0u) {
-        const s32 seven = static_cast<s32>(7u * t0);
-        const s32 divided = seven / 5;
-        const u32 remainder5 = 5u * static_cast<u32>(divided) - static_cast<u32>(seven);
-        const u32 sign = t0 >> 31u;
-        const u32 parity = ((t0 + sign) & 1u) - sign;
-        second -= parity << 2u;
-        extra = remainder5 << 1u;
-    }
-    const u32 letter_source = byte_at(rt, a2 + 3u);
-    const float scale = std::bit_cast<float>(0x3C23D70Au);
-    const s32 remainder3_1 = static_cast<s32>(t0 + 1u) % 3;
-    const u32 letter = 3u * static_cast<u32>(remainder3_1) + 0x61u;
-    const float letter_a = psp_mul(static_cast<float>(static_cast<s32>(5u * letter_source)), scale);
-    const float letter_b = psp_mul(static_cast<float>(static_cast<s32>(letter)), scale);
-    put_float(rt, out + 0x14u, psp_mul(letter_a, letter_b));
-    const u32 percent = byte_at(rt, base + 9u);
-    rt.memory().store8(out + 0x97u, percent);
-    if (percent != 0u) {
-        const float share = static_cast<float>(static_cast<s32>((percent - 1u) & 0xFFu)) / 100.0f;
-        const GuestResult scaled_first = call_float(rt, ctx, 0x089468C0u, {block + 0x228u}, {share});
-        first = static_cast<u32>(gt::trunc_word(
-            std::trunc(static_cast<float>(static_cast<s32>(first)) * scaled_first.f0)));
-        const GuestResult scaled_second = call_float(rt, ctx, 0x089468C0u, {block + 0x234u}, {share});
-        second = static_cast<u32>(gt::trunc_word(
-            std::trunc(static_cast<float>(static_cast<s32>(second)) * scaled_second.f0)));
-    }
-    if (first != 100u) put_float(rt, out + 4u, psp_mul(static_cast<float>(static_cast<s32>(first)), scale));
-    if (second != 100u) put_float(rt, out + 0xCu, psp_mul(static_cast<float>(static_cast<s32>(second)), scale));
-    const u32 level = byte_at(rt, a2 + 2u);
-    const float level_scale = std::bit_cast<float>(0x3E8E38E4u);
-    float height = psp_mul(static_cast<float>(static_cast<s32>(level) - 100), level_scale);
-    put_float(rt, out + 0x10u, height);
-    if (extra != 0u) {
-        height = height + psp_mul(static_cast<float>(static_cast<s32>(extra)), level_scale);
-        put_float(rt, out + 0x10u, height);
-    }
-    const u32 kind = byte_at(rt, base + 8u);
-    rt.memory().store8(out + 0x96u, kind < 6u ? kind : 0u);
-    const u32 v0 = byte_at(rt, base + 0xAu);
-    rt.memory().store8(out + 0x98u, v0);
-    const u32 v1 = byte_at(rt, base + 0xBu);
-    rt.memory().store8(out + 0x99u, v1);
-    ctx.gpr[2] = v0;
-    ctx.gpr[3] = v1;
-}
-
 // 0x088928F4: tail-calls func_08892684 with a0 = the word at a0 (the lw sits in the jump's delay slot).
 
 } // namespace
@@ -374,7 +289,6 @@ void func_088BB178(Runtime &rt, AllegrexContext &ctx) {
 NEW991(0x08B0B8CCu, func_08B0B8CC, Word);
 NEW991(0x08BD5600u, func_08BD5600, Word);
 NEW991(0x089E778Cu, func_089E778C, Word);
-NEW991(0x088BB178u, func_088BB178, Word);
 
 } // namespace new_batch_main_991
 } // namespace gt::game

@@ -151,36 +151,6 @@ void func_08BB8E40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ca
 
 // --- the object and its first word / vtable slot -----------------------------------------------------------------------------
 
-// 0x08ABCC1C (a0 = object): the delay slot of the first `beqz` sets a1 = a0 on both paths, and the delay slot of the second sets
-// a0 = the first word. A null object returns with v0 untouched; a zero first word returns with v0 = 0. Otherwise v0 = the
-// vtable and slot 0x28 is tail-called with (first word, object).
-void func_08ABCC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[5] = self;
-    if (self == 0u) return;
-    const u32 child = word(rt, self);
-    ctx.gpr[2] = child;
-    ctx.gpr[4] = child;
-    if (child == 0u) return;
-    const u32 table = word(rt, child);
-    ctx.gpr[2] = table;
-    tail_call(ctx, word(rt, table + 0x28u), {child, self});
-}
-// 0x08AC2BAC (a0 = an argument): lui v0 is overwritten by the singleton word 0x08CFFCA0. The delay slot sets a1 = the
-// argument and a0 = the singleton on both paths. A zero singleton returns with v0 = 0; otherwise slot 0x5C of its vtable is
-// tail-called with (singleton, argument).
-void func_08AC2BAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    const u32 instance = word(rt, 0x08CFFCA0u);
-    ctx.gpr[2] = instance;
-    ctx.gpr[4] = instance;
-    ctx.gpr[5] = argument;
-    if (instance == 0u) return;
-    const u32 table = word(rt, instance);
-    ctx.gpr[2] = table;
-    tail_call(ctx, word(rt, table + 0x5Cu), {instance, argument});
-}
-
 // --- the singleton's slot ----------------------------------------------------------------------------------------------------
 
 // 0x08AD08A4 shape: the first call runs under a 0x10 frame with no arguments set; then `lui v0` (0x08D00000 is the
@@ -218,19 +188,6 @@ void func_08918340(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08927758u, {member, frame.at(0u)});
 }
 
-// 0x0891A508 (a0 = object): func_08926C2C(object) runs, then 10.0f (`lui at,0x4120`) goes to object + 0xA8; v0 = the call's result.
-void func_0891A508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        (void)call_set(rt, ctx, 0x08926C2Cu, {self});
-    }
-    ctx.fpr[0] = 10.0f;
-    put_float(rt, self + 0xA8u, ctx.fpr[0]);
-}
-
 // 0x08A8DBF8 / 0x08A8DC28 / 0x08A8DC58 / 0x08A8DC88 (a0, a1): func_08A8DB94(&local, a0, a1, N) fills a 0x20 local, which
 // func_08A5B9EC(&local) releases; v0 = that second call's result.
 void build_and_release(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 kind) {
@@ -255,34 +212,8 @@ void func_08AA5DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08AA5D2Cu, {ctx.gpr[4], frame.at(0u), 0x2u});
 }
 
-// 0x088D0674 (a0 = object): func_088D04FC(object + 0x98, object + 0x88) runs, then func_088D04F0(object + 0x88) is a tail call.
-void func_088D0674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[4] + 0x88u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = second;
-        (void)call_set(rt, ctx, 0x088D04FCu, {ctx.gpr[4] + 0x98u, second});
-    }
-    tail_call(ctx, 0x088D04F0u, {second});
-}
-
 // 0x0888B85C (a0, a1, a2): a 0x1C-byte record at sp gets 0x1C, a1 at +8 and a2 at +0xC; func_088936A4(a0[0x18], &record) runs
 // and its result is the return value. The delay slot loads a0[0x18] before the jump; v0 = 0x1C is the last value set before it.
-
-// 0x08A98250 (a0 = object): func_08A5D5A0(object) runs; then the object's first word becomes the vtable 0x08CD4730, and v0 is
-// that vtable too (the `lui v0` / `addiu` pair is the last write to v0).
-void func_08A98250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        (void)call_set(rt, ctx, 0x08A5D5A0u, {self, ctx.gpr[5]});
-    }
-    put(rt, self, 0x08CD4730u);
-    ctx.gpr[2] = 0x08CD4730u;
-}
 
 // 0x08AD96D8 (f12 = a value): func_08AD95A0(f12) runs, then func_08AD95EC(0, f12) with the same value (kept in f20, which
 // comes back); v0 = the second call's result.
@@ -307,8 +238,6 @@ NEW_MAIN_1609(0x08A67244u, func_08A67244, Word);
 NEW_MAIN_1609(0x08A67454u, func_08A67454, Word);
 NEW_MAIN_1609(0x08A80288u, func_08A80288, Word);
 NEW_MAIN_1609(0x08A86C50u, func_08A86C50, Word);
-NEW_MAIN_1609(0x08ABCC1Cu, func_08ABCC1C, Word);
-NEW_MAIN_1609(0x08AC2BACu, func_08AC2BAC, Word);
 NEW_MAIN_1609(0x08AD08A4u, func_08AD08A4, Word);
 NEW_MAIN_1609(0x08BB8B40u, func_08BB8B40, Word);
 NEW_MAIN_1609(0x08BB8B6Cu, func_08BB8B6C, Word);
@@ -317,13 +246,10 @@ NEW_MAIN_1609(0x08BB8D28u, func_08BB8D28, Word);
 NEW_MAIN_1609(0x08BB8E40u, func_08BB8E40, Word);
 NEW_MAIN_1609(0x08C31C08u, func_08C31C08, Word);
 NEW_MAIN_1609(0x08C72C44u, func_08C72C44, Word);
-NEW_MAIN_1609(0x088D0674u, func_088D0674, Word);
 NEW_MAIN_1609(0x08918340u, func_08918340, Word);
-NEW_MAIN_1609(0x0891A508u, func_0891A508, Word);
 NEW_MAIN_1609(0x08A8DBF8u, func_08A8DBF8, Word);
 NEW_MAIN_1609(0x08A8DC28u, func_08A8DC28, Word);
 NEW_MAIN_1609(0x08A8DC58u, func_08A8DC58, Word);
 NEW_MAIN_1609(0x08A8DC88u, func_08A8DC88, Word);
-NEW_MAIN_1609(0x08A98250u, func_08A98250, Word);
 NEW_MAIN_1609(0x08AA5DB4u, func_08AA5DB4, Word);
 NEW_MAIN_1609(0x08AD96D8u, func_08AD96D8, Word);

@@ -25,16 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// A call whose v0 / v1 both go on (the 64-bit answer of a `jal`): the callee's values stay in the context and
-// come back too, as a `jal` leaves them. `a1` is the one the callee left.
-GuestResult call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result;
-}
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 
 // s0 is callee-saved and compared: the bodies that use it set it like the original and put the caller's value back.
 struct Saved {
@@ -46,34 +36,8 @@ struct Saved {
 
 // --- an object initialised with a zero argument, then v0 = the object -----------------------------------------
 
-// 0x08BF7AB0 / 0x08BF7BAC / 0x08C12194 (a0 = object): func_TARGET(a0, 0) runs, then v0 = a0.
-void init_with_zero_then_self(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    (void)call(rt, ctx, target, {self, 0u});
-    ctx.gpr[2] = self;
-}
-
 // --- a value taken from a pointer, then a tail call ----------------------------------------------------------
 
-// 0x08909B30 (a0 = object, a1 = pointer): func_08AF26F0(a1[0], a1) answers a value (a0 is a1's first word, in
-// the call's delay slot); func_08909AF0(object, value) is a tail call.
-// 0x0891A660 (a0 = object): slot 0x44 of the vtable (the object's first word, left in v0) is called with the
-// object, then the word at +0x1F8 is tail-called in func_089262EC; v0 is the virtual call's result.
-void func_0891A660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 table = word(rt, self);
-        ctx.gpr[2] = table;
-        (void)call(rt, ctx, word(rt, table + 0x44u), {self});
-    }
-    tail_call(ctx, 0x089262ECu, {word(rt, self + 0x1F8u)});
-}
 // 0x08AA643C (a0 = object): func_08AA61D8(a0, &two_bytes, 2) fills a two-byte frame buffer; v0 = the 16-bit value
 // read back big-endian.
 // 0x08ABCE64: func_08ABCD8C(), func_08ABBBB8(), func_08ABC584(singleton 0x08CFFAA8), then func_08ABC69C as a tail
@@ -92,6 +56,23 @@ void func_0891A660(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C319A4: the same through func_08C31504 and func_08C3197C.
 
 // --- table entry copies ---------------------------------------------------------------------------------------
+
+// 0x08909B30 (a0 = object, a1 = pointer): func_08AF26F0(a1[0], a1) answers a value (a0 is a1's first word, in
+// the call's delay slot); func_08909AF0(object, value) is a tail call.
+// 0x0891A660 (a0 = object): slot 0x44 of the vtable (the object's first word, left in v0) is called with the
+// object, then the word at +0x1F8 is tail-called in func_089262EC; v0 is the virtual call's result.
+void func_0891A660(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;
+        const u32 table = word(rt, self);
+        ctx.gpr[2] = table;
+        (void)call(rt, ctx, word(rt, table + 0x44u), {self});
+    }
+    tail_call(ctx, 0x089262ECu, {word(rt, self + 0x1F8u)});
+}
 
 // 0x0881FB28 (a0 = index, a1 = source of four words): the four words go to entry `index` of the 16-byte table at
 // 0x08CE2ACC, the word from +0xC first; v0 = that word.
@@ -148,39 +129,7 @@ void func_08863D58(Runtime &rt, AllegrexContext &ctx) {
 
 // --- a signed answer that either fails on to a handler or is zero ---------------------------------------------
 
-// 0x08B14EC0 / 0x08B14F64 (a1 = argument): func_TARGET(a1) (a0 = a1, in the `jal`'s delay slot) answers a signed
-// value; negative means func_08B1830C(value) is a tail call, otherwise v0 = 0.
-void sign_and_tail(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 argument = ctx.gpr[5];
-    u32 answer;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        answer = call(rt, ctx, target, {argument});
-    }
-    if (static_cast<s32>(answer) < 0) {
-        tail_call(ctx, 0x08B1830Cu, {answer});
-        return;
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // --- a call through a function pointer argument ---------------------------------------------------------------
-
-// 0x08C55560 / 0x08C55594 / 0x08C6FE74 (a0 = object, a1 = function): the function at a1 is called with a0 = object +
-// the word at (the object's first word - 0xC); then v0 = object. `jalr` leaves v0 alone, so it is the object's first
-// word at the call.
-void call_through_second(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 table = word(rt, self);
-        ctx.gpr[2] = table;
-        (void)call(rt, ctx, ctx.gpr[5], {self + word(rt, table - 0xCu)});
-    }
-    ctx.gpr[2] = self;
-}
 
 } // namespace
 } // namespace new_batch_main_520

@@ -98,18 +98,6 @@ void func_08A035A0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CBB300u;
 }
 
-// 0x08A12944 (a0 = record): the 64-bit unsigned product word(+0xC) * 1000000 goes to 0x08B6F518 as a0 = lo, a1 = hi,
-// with a2 = word(+0x10) and a3 = 0; v0 = that call's answer.
-void func_08A12944(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint64_t product = static_cast<std::uint64_t>(word(rt, self + 0xCu)) * 1000000u;
-    ctx.gpr[3] = self;
-    ctx.gpr[7] = 0u;
-    ctx.gpr[6] = word(rt, self + 0x10u);
-    call(rt, ctx, 0x08B6F518u, {static_cast<u32>(product), static_cast<u32>(product >> 32), ctx.gpr[6], 0u});
-}
-
 // 0x08A20A2C (a0 = object): base constructor 0x08A76ACC(this), vtable 0x08CD0918 at +0, zeros at +0x14, +0x18, +0x1C;
 // v0 = 0x08CD0918.
 void func_08A20A2C(Runtime &rt, AllegrexContext &ctx) {
@@ -187,7 +175,6 @@ NEW889(0x08935FC8u, func_08935FC8, Word);
 NEW889(0x08939F10u, func_08939F10, Word);
 NEW889(0x089F9CE0u, func_089F9CE0, Word);
 NEW889(0x08A035A0u, func_08A035A0, Word);
-NEW889(0x08A12944u, func_08A12944, Word);
 NEW889(0x08A20A2Cu, func_08A20A2C, Word);
 NEW889(0x08A37D58u, func_08A37D58, Word);
 NEW889(0x08A3E9E8u, func_08A3E9E8, Word);

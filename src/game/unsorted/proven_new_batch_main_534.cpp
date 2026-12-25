@@ -158,6 +158,13 @@ void func_088345D4(Runtime &rt, AllegrexContext &ctx) {
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
 
+// 0x08856E5C(target): the temporary at frame +4 (message 0x08C9E188) built and unwrapped with func_088547C4 /
+// func_08854678 (no extra unwrap), func_088A5AA0's float kept while the temporary is destroyed, then f12 into
+// func_08A87EEC makes the value object at frame +0 that the target receives.
+
+// 0x088578B0(target): the same start; func_088A6608's word, then func_08932598 of it, gives the value object at
+// frame +0 through func_08A97A6C.
+
 // 0x08841BD4(target): the temporary at frame +4 (message 0x08C9C584) built and unwrapped with func_088418B4 /
 // func_0884177C, destroyed, then func_0888EB9C of it and func_0888FC14 of that give the value object at frame +0
 // that the target receives.
@@ -177,13 +184,6 @@ void func_08841BD4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), made});
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
-
-// 0x08856E5C(target): the temporary at frame +4 (message 0x08C9E188) built and unwrapped with func_088547C4 /
-// func_08854678 (no extra unwrap), func_088A5AA0's float kept while the temporary is destroyed, then f12 into
-// func_08A87EEC makes the value object at frame +0 that the target receives.
-
-// 0x088578B0(target): the same start; func_088A6608's word, then func_08932598 of it, gives the value object at
-// frame +0 through func_08A97A6C.
 
 // 0x088A5DB8(holder, argument): when func_088A579C(word(holder)) answers 0 the object is created (flag kept) and
 // func_088A5D50 runs; then func_0892F95C(word(holder)->+0x4C0, 0x1A, argument) runs, the creation path releases with

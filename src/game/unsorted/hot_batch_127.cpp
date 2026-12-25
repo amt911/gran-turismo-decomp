@@ -38,39 +38,8 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     }
     return call_keep(rt, ctx, address, arguments, {}).v0;
 }
-// The same with float arguments in f12-f15 as well.
-inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
-inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
-                                     std::initializer_list<std::uint32_t> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
-inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-// The Allegrex div's quotient: -1 (numerator >= 0) or 1 when dividing by zero, 0x80000000 for 0x80000000 / -1.
-inline std::int32_t allegrex_div(std::int32_t numerator, std::int32_t denominator) {
-    if (denominator == 0) return numerator >= 0 ? -1 : 1;
-    if (numerator == INT32_MIN && denominator == -1) return INT32_MIN;
-    return numerator / denominator;
-}
 
 // The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
 constexpr std::uint32_t kLock = 0x08B344E0u;
@@ -78,27 +47,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 // The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
-
-// Releases the shared string whose data pointer sits at `slot` (the libstdc++ copy-on-write layout: the rep 0xC bytes
-// before the data, its count at -4): unless it is the empty rep `empty`, func_08B60804(&count, -1) steps the count and
-// `release`(rep, frame) frees it when the old count was not positive.
-inline void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t empty,
-                           std::uint32_t release, std::uint32_t frame_base) {
-    const std::uint32_t text = word(rt, slot);
-    const std::uint32_t rep = text - 0xCu;
-    ctx.gpr[4] = text - 4u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (rep == empty) return;
-    if (signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call_set(rt, ctx, release, {rep, frame_base});
-}
 
 } // namespace
 
@@ -169,40 +117,6 @@ void func_089EB580(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if ((horizontal || vertical) && held) result = 1u;
     ctx.gpr[2] = result;
-}
-
-// func_08A25498(self): the script module "MUnit" (D_08CAAFCC) registers its 28 methods, as func_08A2982C does: a string
-// from D_08CAAFCC (func_08A69B3C(sp, ..)), a 0x38-byte block (func_08A5BC20(0x38, 4)) built by func_08A7E914(block,
-// sp) and stored at sp[4], func_08A76AB4(self, sp + 4) takes it and func_08A69D68(sp) releases the string; then each
-// (name, handler) pair, from "GetCourseLengthString" to "GetUnitKeywordOfCourseHeight", goes to
-// func_08B86FB0(self[0], name, handler) (a zero self[0] first calls func_08A5BB7C("HModule")). v0 = self.
-void func_08A25498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_set(rt, ctx, 0x08A69B3Cu, {frame.at(0u), 0x08CAAFCCu});
-    const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    (void)call_set(rt, ctx, 0x08A7E914u, {block, frame.at(0u)});
-    put(rt, frame.at(4u), block);  // the delay slot of the next jal
-    (void)call_set(rt, ctx, 0x08A76AB4u, {self, frame.at(4u)});
-    (void)call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    struct Pair {
-        std::uint32_t name, handler;
-    };
-    static constexpr Pair kPairs[28] = {
-        {0x08CAAFDCu, 0x08A26940u}, {0x08CAAFF4u, 0x08A26744u}, {0x08CAB00Cu, 0x08A265F8u}, {0x08CAB020u, 0x08A25428u},
-        {0x08CAB038u, 0x08A25A48u}, {0x08CAB050u, 0x08A25A9Cu}, {0x08CAB068u, 0x08A26548u}, {0x08CAB07Cu, 0x08A25B54u},
-        {0x08CAB098u, 0x08A252E8u}, {0x08CAB0ACu, 0x08A25B9Cu}, {0x08CAB0C0u, 0x08A26498u}, {0x08CAB0D0u, 0x08A25C34u},
-        {0x08CAB0E8u, 0x08A25338u}, {0x08CAB0F8u, 0x08A25C7Cu}, {0x08CAB10Cu, 0x08A25D14u}, {0x08CAB124u, 0x08A25DA4u},
-        {0x08CAB13Cu, 0x08A25388u}, {0x08CAB14Cu, 0x08A263E8u}, {0x08CAB15Cu, 0x08A26340u}, {0x08CAB16Cu, 0x08A26290u},
-        {0x08CAB17Cu, 0x08A261E0u}, {0x08CAB194u, 0x08A25DECu}, {0x08CAB1B0u, 0x08A253D8u}, {0x08CAB1C8u, 0x08A26124u},
-        {0x08CAB1E4u, 0x08A26068u}, {0x08CAB1FCu, 0x08A25FACu}, {0x08CAB214u, 0x08A25EF0u}, {0x08CAB234u, 0x08A25E34u}};
-    for (const Pair &pair : kPairs) {
-        const std::uint32_t target = word(rt, self);
-        ctx.gpr[5] = 0x08CB0000u;  // the delay slot of the bnez
-        if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAAFD4u});
-        (void)call_set(rt, ctx, 0x08B86FB0u, {target, pair.name, pair.handler});
-    }
-    ctx.gpr[2] = self;
 }
 
 // func_088467D4(out, owner, set, value): a script property of the game condition (literal "MGameCondition"): a record of
@@ -287,5 +201,4 @@ void func_088467D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT127(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_127::name, gt::ReturnKind::kind)
 HOT127(0x089EB580u, func_089EB580, Word);
-HOT127(0x08A25498u, func_08A25498, Word);  // parked in batch 127 (0 in the full gate); compared in the fast gate in batch 132
 HOT127(0x088467D4u, func_088467D4, Word);

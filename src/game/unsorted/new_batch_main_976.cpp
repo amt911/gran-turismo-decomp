@@ -29,25 +29,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-         std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u8 value) { rt.memory().store8(address, value); }
-
-// The high word of a 64-bit argument: the asm's `sra <reg>, <value>, 31`.
-u32 sign_word(u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 31); }
-
-// `(value + signbit) >> 1`, the asm's signed halving (rounds toward zero).
-s32 halve(s32 value) { return (value + (value < 0 ? 1 : 0)) >> 1; }
 
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee may read them) and the caller's
 // values come back at the end.
@@ -68,36 +49,6 @@ private:
     u32 fp_;
     u32 saved_[8];
 };
-
-// The counted block a `word + 8` record carries: the block at `pointer` (its base is pointer - 0xC) is skipped when it is
-// the shared empty block 0x08D74FD0 (and v0 keeps that constant, as the compare leaves it), or when
-// 0x08B60804(pointer - 4, -1) answers a positive count; otherwise 0x08B8542C(base, marker) frees it.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 marker) {
-    if (pointer - 0xCu == 0x08D74FD0u) {
-        ctx.gpr[2] = 0x08D74FD0u;
-        return;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {pointer - 0xCu, marker});
-}
-
-// The 0x40-byte identity 0x0891B64C writes at sp + 0x80: ones at +0, +0x14, +0x28, +0x3C and zeros at the other slots below
-// +0x30 (the translation column is the caller's).
-void put_identity_matrix(Runtime &rt, u32 address) {
-    put_float(rt, address, 1.0f);
-    put_float(rt, address + 0x14u, 1.0f);
-    put_float(rt, address + 0x28u, 1.0f);
-    put_float(rt, address + 0x3Cu, 1.0f);
-    put(rt, address + 0x10u, 0u);
-    put(rt, address + 0x20u, 0u);
-    put(rt, address + 4u, 0u);
-    put(rt, address + 0x24u, 0u);
-    put(rt, address + 8u, 0u);
-    put(rt, address + 0x18u, 0u);
-    put(rt, address + 0xCu, 0u);
-    put(rt, address + 0x1Cu, 0u);
-    put(rt, address + 0x2Cu, 0u);
-}
 
 // 0x0884EFAC (a0 = a destination object, a1 = passed on, a2 = a count, a3 = an object): 0x0884D660(&local, a1) answers an
 // object (0x08A5BB7C reports 0x08C9D198 when missing) that 0x0884D3D8 answers a record for, the local being released; with a
@@ -139,97 +90,6 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 // translation column and an identity with the three angles (0x08B4E9D4, 0x08B4F3B0, 0x08B4F2E4, 0x08B4F47C) composes it; a
 // second identity with a2's first float as its translation goes through 0x08B4E9D4 again and 0x08B4A774(&result, &matrix,
 // &origin) answers the output. v0 = the output.
-
-// 0x08A75738 (a0 = this, a1 = a holder whose word 0's word +4 is an object, a2 = a name, a3 = an argument):
-// 0x08A98220(this, holder, name, argument) runs and this's vtable word becomes 0x08CD3AE8; 0x08A7F8E8(&local, name, 0,
-// 0x08CB0D94) then 0x08B88F44(&second, &local) and 0x08BEED1C(&second, 0x08CB0D94, 2) run, the same for the object (with its
-// 0x08B35F60 size) into a third local that 0x08A69654(this + 0x14, &third) takes, the three locals' blocks are released
-// (markers sp + 2, sp + 1, sp) and 0x08A76ABC(this + 0x18, argument) finishes.
-void func_08A75738(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 name = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    ctx.gpr[21] = argument;      // s5
-    ctx.gpr[20] = self;          // s4
-    ctx.gpr[19] = holder;        // s3
-    ctx.gpr[17] = frame.at(4u);  // s1
-    ctx.gpr[16] = name;          // s0
-    call(rt, ctx, 0x08A98220u, {self, holder, name, argument});
-    put(rt, self, 0x08CD3AE8u);
-    call(rt, ctx, 0x08A7F8E8u, {frame.at(4u), name, 0u, 0x08CB0D94u});
-    call(rt, ctx, 0x08B88F44u, {frame.at(8u), frame.at(4u)});
-    call(rt, ctx, 0x08BEED1Cu, {frame.at(8u), 0x08CB0D94u, 2u});
-    const u32 object = word(rt, word(rt, holder) + 4u);
-    ctx.gpr[18] = object;
-    call(rt, ctx, 0x08B88F44u, {frame.at(0xCu), frame.at(8u)});
-    const u32 size = call(rt, ctx, 0x08B35F60u, {object});
-    call(rt, ctx, 0x08BEED1Cu, {frame.at(0xCu), object, size});
-    call(rt, ctx, 0x08A69654u, {self + 0x14u, frame.at(0xCu)});
-    release_counted(rt, ctx, word(rt, frame.at(0xCu)), frame.at(2u));
-    release_counted(rt, ctx, word(rt, frame.at(8u)), frame.at(1u));
-    release_counted(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-    call(rt, ctx, 0x08A76ABCu, {self + 0x18u, argument});
-}
-
-// 0x08A9C1C0 (a0 = a destination object, a1 = a source object, a2 and a3 = pointers to two objects, t0, t1 and t2 =
-// three arguments): 0x08A76AA0(a0) runs first; with the object at (a2's object) + 0x30 holding a non-empty list (+0x1C to
-// +0x20, 4-byte entries), the object at a3 is checked (0x08A7BDBC) and, when that answers 0, gets
-// 0x08A7BE18(object, a1 + 0x34); 0x08A90BF4(object at a2, object at a3) runs, 0x08A62AB8(&local) answers a block that
-// 0x08A64008(&record, block, a2, t0, t1, t2) takes, the destination is assigned the record (0x08A5BAD8) and both the record
-// and the local are released. v0 = the destination.
-void func_08A9C1C0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x40u);
-    const u32 destination = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    const u32 sixth = ctx.gpr[9];
-    const u32 seventh = ctx.gpr[10];
-    SavedRegisters saved(ctx);
-    ctx.gpr[19] = destination;  // s3
-    ctx.gpr[20] = second;       // s4
-    ctx.gpr[17] = third;        // s1
-    ctx.gpr[18] = fourth;       // s2
-    ctx.gpr[21] = fifth;        // s5
-    ctx.gpr[22] = sixth;        // s6
-    ctx.gpr[23] = seventh;      // s7
-    call(rt, ctx, 0x08A76AA0u, {destination});
-    if (word(rt, third) == 0u) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    const u32 holder = word(rt, word(rt, third) + 0x30u);  // s0
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2580u});
-    if ((word(rt, holder + 0x20u) - word(rt, holder + 0x1Cu)) >> 2 == 0u) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    const u32 object = word(rt, fourth);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    if (call(rt, ctx, 0x08A7BDBCu, {object}) == 0u) {
-        const u32 other = word(rt, fourth);
-        ctx.gpr[16] = other;
-        if (other == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-        call(rt, ctx, 0x08A7BE18u, {other, word(rt, second + 0x34u)});
-    }
-    const u32 first_object = word(rt, third);
-    ctx.gpr[16] = first_object;
-    if (first_object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2588u});
-    call(rt, ctx, 0x08A90BF4u, {first_object, word(rt, fourth)});
-    call(rt, ctx, 0x08A62AB8u, {frame.at(4u)});
-    const u32 block = word(rt, frame.at(4u));
-    ctx.gpr[16] = block;
-    if (block == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2590u});
-    call(rt, ctx, 0x08A64008u, {frame.at(0u), block, third, fifth, sixth, seventh});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    ctx.gpr[2] = destination;
-}
 
 // 0x08ABF410 (a0 = this): the destructor 0x08ABEF54 also runs (vtable word 0x08CD6390 stored, 0x08ABF6C0(this + 0x144) and
 // 0x08B28DC4(this + 0x11C), then the 16 slots this + 0x110 / +0x114 / +0x118, 0x10 bytes apart downwards: the +0x110 word is
@@ -306,6 +166,4 @@ void func_08ABF410(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN976(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_976::name, gt::ReturnKind::kind)
-NEWMAIN976(0x08A75738u, func_08A75738, Word);
-NEWMAIN976(0x08A9C1C0u, func_08A9C1C0, Word);
 NEWMAIN976(0x08ABF410u, func_08ABF410, Word);

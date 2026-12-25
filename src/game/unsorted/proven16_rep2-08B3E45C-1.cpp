@@ -41,13 +41,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-
 // The callee-saved registers a body writes are set where the original sets them (a callee may read them) and the
 // caller's values come back when the body ends, as the original's prologue / epilogue pair does.
 class Saved {
@@ -95,18 +88,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-// `lw v1, 0(object); lw v0, slot(v1); jalr v0`: v1 = the vtable, v0 = the callee's address (what a callee that never
-// writes v0 hands back), a0 from `arguments`.
-GuestResult call_member(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + slot);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_full(rt, ctx, function, arguments);
-}
-void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 index = 0u; index < count; ++index) rt.memory().store8(destination + index, rt.memory().load8(source + index));
-}
 
 // 0x088DF4F8 (a0 = record): record[0] picks one of the 0x2F8-byte entries hanging off record[1] + 0xC0 (index * 760).
 // While that entry's byte +0x11 is set the function waits, and every poll is func_08B1A844() followed by a
@@ -145,6 +126,53 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
 // one asserts through func_08A5BB7C(0x08CA5670) first) calls its virtual slot 0x12C, func_089C9C34(sp + 4) builds the
 // second holder and the object g = sp[4] (null: func_08A5BB7C(0x08CA56DC)) takes func_089C8294(g, sp + 8). Both holders
 // are destroyed with func_08A5B9EC, sp + 4 first, and v0 is that second call's answer.
+
+// 0x08B82420 (no arguments): a one-shot initializer of the memory-pool globals. A non-zero word at 0x08D72E4C means it
+// already ran and the function answers 0x80440001. Otherwise it stores the pool descriptors 0x08D72E54 and 0x08D72EC4 at
+// 0x08D740E4 / 0x08D740E0, clears 0x1FF bytes at 0x08D73CD4 and 0x1FF at 0x08D73ED4 (the loop stops one short of 0x200),
+// creates the 0x1C0-byte block at 0x08D740D8 with func_08C7ABB0(-1, 0x1C0, 0) and three 0x100-byte blocks at
+// 0x08D740EC + 4*i. A negative answer unwinds: the blocks 0..i-1 and then the first one are released with func_08C7ABB8,
+// and the answer is 0x80440001 as well. Success stores 1 at 0x08D72E4C and answers 0.
+
+// 0x08AEF714 (a0 = self, a1 = event, a2 = scope): with event 0 the node at scope + 0x48 picks the report: its word +0 is 1
+// and the drop is func_08AED98C, 2 and it is func_08AED9D0 (with word(node + 4) + scope[0x2C] as the fourth argument),
+// anything else clears bits 1, 4 and 0x10 of self[4] and answers the new byte. Those calls get (scope[0], scope[0x24],
+// scope[0x20], the low sum, scope[0x28], scope[0x40] when scope[0x38] is not negative else -1, scope[0x4C]) and their
+// answer is stored at self + 0x1C; a negative answer ends the function, otherwise the byte at self[4] is masked with 0xED
+// and that is the answer. With an event, a negative handle at self + 0x1C ends the function (v0 = event < 7), and events
+// 1..6 go through the table at 0x08C92574: 1 does nothing, 2 and 3 call func_08AEDAC4(handle) and set the handle to -1,
+// 4 runs func_08AEF1D0(self, scope), 5 stores (u16)scope at 0x08D41EF4 + 2*handle and runs func_08AEDBF8(handle, scope),
+// 6 runs func_08AEDC44(handle, scope).
+
+// 0x08A3FE08 (a0 = destination record): copy-constructs the 0xED bytes at source + 0x18 (source = sp[0], built by
+// func_08A3F76C) into a0 + 0x18 after func_08A3F988 built sp[4], the record that receives them. Both are checked non-null
+// with func_08A5BB7C(0x08CADA50 / 0x08CADA84). The source's member +0x14 has its virtual slot 0x10 called and that answer
+// becomes the destination's +0x14. Then func_08A5BAD8(destination, sp[4]) runs when destination != sp[4], and both
+// temporary records are released with func_08A5B9EC (v0 is the second release's answer).
+
+// 0x0894419C (no arguments): fills the timer tables. Six bytes at 0x08CF2AF0 get 0, six at 0x08CF2AE8 get 10 and six at
+// 0x08CF2AE0 get 1; the loop walks the index 1, 2, 3 and again 5, 6, 7 (it increments once more before testing `>= 6`),
+// which is exactly six stores per table. Then func_0894F158() and func_08944304() fill the level tables. Eleven rounds
+// store 0.01 * (50 + 10k - 40) at 0x08CF2B8C + 4k, 0.01 * (50 + 10k) at 0x08CF2BBC + 4k and 0.01 * (44 + 7k) at both
+// 0x08CF2B2C + 4k and 0x08CF2B5C + 4k; the last round clears 0x08CF2AF8 and stores k/10 at 0x08CF2AFC + 4k for k = 0..10.
+// v0 is 0.
+
+// 0x08A4FA18 (a0 = record, a1 / a2 = arguments of func_08A4F8B4): builds the index array. The record count is
+// (u16)a0[0x10] * (u16)a0[0x12]; func_08B35840(0x10, count) gives the block stored at a0 + 8 (null answers 0), and
+// func_08B6461C((u16)a0[0x10] * 8) the entry block stored at a0 + 0xC (also null answers 0) whose (u16)a0[0x10]
+// 8-byte entries are zeroed. func_08A4F8B4(a0, a1, a2) must answer non-null (else 0), and then for each row of the
+// global table at 0x08CDF570 (0x08CDF56C rows of {u16 from, u16 to, u16 pad}) every index in [from, to) goes through
+// func_08A4F784(a0, built, index) — `to` is re-read from the row on every round. func_08A4F76C(a0, built) ends it and the
+// answer is 1.
+
+// 0x08AC50DC (a0 = object): the object's frame loop. While the byte at +0x25B3 is set and the byte at +0x25B1 clear it
+// keeps running the pass at +0x30: func_08B34888(stream), the amount (+0x25C0[0x10] + +0x25C0[8] * +0x25C0[0x14]) and the
+// count +0x25C0[0xC], func_08B34B24(stream); a zero count jumps to the tail. Otherwise the product of the four floats at
+// +0x2598, +0x259C, +0x25A0 and +0x25A4 goes to func_08AF0A74(+0x25E0) as $f12 and $f13, func_08AF0B78(+0x25E0, amount,
+// 0x1000, 1) runs, then func_08B34888, func_08B24A60(+0x25C0, 1), and when +0x25DC is set it is cleared and
+// func_08B34C1C(stream) runs. func_08B34B24(stream), func_08AC4B78(object, $f12 = 0.023200...) and
+// func_08AC508C(object, 0x400) end the pass, and the loop repeats while +0x25B3 is set and +0x25B1 clear. A cleared
+// +0x25B3 leaves the function; otherwise func_08B2EFDC(-1, -1) runs first. v0 is 0.
 
 // 0x08B3E45C (a0 = object, then eleven more arguments, four of them on the caller's stack): builds the record at a0.
 // Stack argument at +0 is a u16 half (tenth), +4 a byte (eleventh), +8 a signed half (twelfth) and +0xC a word
@@ -222,53 +250,6 @@ void func_08B3E45C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0x5Cu, thirteenth);
     for (const Slot &slot : kSaved) ctx.gpr[slot.reg] = word(rt, frame.at(slot.offset));
 }
-
-// 0x08B82420 (no arguments): a one-shot initializer of the memory-pool globals. A non-zero word at 0x08D72E4C means it
-// already ran and the function answers 0x80440001. Otherwise it stores the pool descriptors 0x08D72E54 and 0x08D72EC4 at
-// 0x08D740E4 / 0x08D740E0, clears 0x1FF bytes at 0x08D73CD4 and 0x1FF at 0x08D73ED4 (the loop stops one short of 0x200),
-// creates the 0x1C0-byte block at 0x08D740D8 with func_08C7ABB0(-1, 0x1C0, 0) and three 0x100-byte blocks at
-// 0x08D740EC + 4*i. A negative answer unwinds: the blocks 0..i-1 and then the first one are released with func_08C7ABB8,
-// and the answer is 0x80440001 as well. Success stores 1 at 0x08D72E4C and answers 0.
-
-// 0x08AEF714 (a0 = self, a1 = event, a2 = scope): with event 0 the node at scope + 0x48 picks the report: its word +0 is 1
-// and the drop is func_08AED98C, 2 and it is func_08AED9D0 (with word(node + 4) + scope[0x2C] as the fourth argument),
-// anything else clears bits 1, 4 and 0x10 of self[4] and answers the new byte. Those calls get (scope[0], scope[0x24],
-// scope[0x20], the low sum, scope[0x28], scope[0x40] when scope[0x38] is not negative else -1, scope[0x4C]) and their
-// answer is stored at self + 0x1C; a negative answer ends the function, otherwise the byte at self[4] is masked with 0xED
-// and that is the answer. With an event, a negative handle at self + 0x1C ends the function (v0 = event < 7), and events
-// 1..6 go through the table at 0x08C92574: 1 does nothing, 2 and 3 call func_08AEDAC4(handle) and set the handle to -1,
-// 4 runs func_08AEF1D0(self, scope), 5 stores (u16)scope at 0x08D41EF4 + 2*handle and runs func_08AEDBF8(handle, scope),
-// 6 runs func_08AEDC44(handle, scope).
-
-// 0x08A3FE08 (a0 = destination record): copy-constructs the 0xED bytes at source + 0x18 (source = sp[0], built by
-// func_08A3F76C) into a0 + 0x18 after func_08A3F988 built sp[4], the record that receives them. Both are checked non-null
-// with func_08A5BB7C(0x08CADA50 / 0x08CADA84). The source's member +0x14 has its virtual slot 0x10 called and that answer
-// becomes the destination's +0x14. Then func_08A5BAD8(destination, sp[4]) runs when destination != sp[4], and both
-// temporary records are released with func_08A5B9EC (v0 is the second release's answer).
-
-// 0x0894419C (no arguments): fills the timer tables. Six bytes at 0x08CF2AF0 get 0, six at 0x08CF2AE8 get 10 and six at
-// 0x08CF2AE0 get 1; the loop walks the index 1, 2, 3 and again 5, 6, 7 (it increments once more before testing `>= 6`),
-// which is exactly six stores per table. Then func_0894F158() and func_08944304() fill the level tables. Eleven rounds
-// store 0.01 * (50 + 10k - 40) at 0x08CF2B8C + 4k, 0.01 * (50 + 10k) at 0x08CF2BBC + 4k and 0.01 * (44 + 7k) at both
-// 0x08CF2B2C + 4k and 0x08CF2B5C + 4k; the last round clears 0x08CF2AF8 and stores k/10 at 0x08CF2AFC + 4k for k = 0..10.
-// v0 is 0.
-
-// 0x08A4FA18 (a0 = record, a1 / a2 = arguments of func_08A4F8B4): builds the index array. The record count is
-// (u16)a0[0x10] * (u16)a0[0x12]; func_08B35840(0x10, count) gives the block stored at a0 + 8 (null answers 0), and
-// func_08B6461C((u16)a0[0x10] * 8) the entry block stored at a0 + 0xC (also null answers 0) whose (u16)a0[0x10]
-// 8-byte entries are zeroed. func_08A4F8B4(a0, a1, a2) must answer non-null (else 0), and then for each row of the
-// global table at 0x08CDF570 (0x08CDF56C rows of {u16 from, u16 to, u16 pad}) every index in [from, to) goes through
-// func_08A4F784(a0, built, index) — `to` is re-read from the row on every round. func_08A4F76C(a0, built) ends it and the
-// answer is 1.
-
-// 0x08AC50DC (a0 = object): the object's frame loop. While the byte at +0x25B3 is set and the byte at +0x25B1 clear it
-// keeps running the pass at +0x30: func_08B34888(stream), the amount (+0x25C0[0x10] + +0x25C0[8] * +0x25C0[0x14]) and the
-// count +0x25C0[0xC], func_08B34B24(stream); a zero count jumps to the tail. Otherwise the product of the four floats at
-// +0x2598, +0x259C, +0x25A0 and +0x25A4 goes to func_08AF0A74(+0x25E0) as $f12 and $f13, func_08AF0B78(+0x25E0, amount,
-// 0x1000, 1) runs, then func_08B34888, func_08B24A60(+0x25C0, 1), and when +0x25DC is set it is cleared and
-// func_08B34C1C(stream) runs. func_08B34B24(stream), func_08AC4B78(object, $f12 = 0.023200...) and
-// func_08AC508C(object, 0x400) end the pass, and the loop repeats while +0x25B3 is set and +0x25B1 clear. A cleared
-// +0x25B3 leaves the function; otherwise func_08B2EFDC(-1, -1) runs first. v0 is 0.
 
 } // namespace
 } // namespace new_batch_main_196_p16

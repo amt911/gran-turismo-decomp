@@ -45,72 +45,6 @@ void func_08881D10(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = owner;
 }
 
-// Forwards to a virtual method of the member object.
-void func_08886EDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x18u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886EF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x1Cu);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886F0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x20u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886F24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x24u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886F3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x28u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886F5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x10u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
 // Copies a pair into the target object.
 void func_08894158(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = word(rt, ctx.gpr[4]);
@@ -187,28 +121,6 @@ void func_088E488C(Runtime &rt, AllegrexContext &ctx) {
     const s32 head = static_cast<std::int16_t>(rt.memory().load16(base + 0x458u));
     ctx.gpr[2] = head == -1 ? 0u : base + 0x458u;
     ctx.gpr[3] = ~static_cast<u32>(head);
-}
-
-// Forwards to a virtual method of the member object.
-void func_088EB1BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x538u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x8Cu);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object, ctx.gpr[5] & 0xFFu});
-}
-
-// Forwards to a virtual method of the member object.
-void func_088EB714(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x538u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0xE8u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
 }
 
 // Number of words between the two pointers.
@@ -336,36 +248,6 @@ void func_08ABD12C(Runtime &rt, AllegrexContext &ctx) {
     const bool larger = static_cast<s32>(word(rt, ctx.gpr[4] + 0x1Cu)) < static_cast<s32>(ctx.gpr[5]);
     if (larger) put(rt, ctx.gpr[4] + 0x1Cu, ctx.gpr[5]);
     ctx.gpr[2] = larger ? 1u : 0u;
-}
-
-// Forwards to a virtual method of the member object.
-void func_08AD3FBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x28u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08AD3FD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x2Cu);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08AD3FE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x34u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {object});
 }
 
 // Sets the float and clears the four words after it.
@@ -542,12 +424,6 @@ void func_08C74384(Runtime &rt, AllegrexContext &ctx) {
 
 SHAPE33(0x0886B0B0u, func_0886B0B0, Void);
 SHAPE33(0x08881D10u, func_08881D10, Word);
-SHAPE33(0x08886EDCu, func_08886EDC, Word);
-SHAPE33(0x08886EF4u, func_08886EF4, Word);
-SHAPE33(0x08886F0Cu, func_08886F0C, Word);
-SHAPE33(0x08886F24u, func_08886F24, Word);
-SHAPE33(0x08886F3Cu, func_08886F3C, Word);
-SHAPE33(0x08886F5Cu, func_08886F5C, Word);
 SHAPE33(0x08894158u, func_08894158, Word);
 SHAPE33(0x08894188u, func_08894188, Word);
 SHAPE33(0x088C78C0u, func_088C78C0, Word);
@@ -557,8 +433,6 @@ SHAPE33(0x088CE3ECu, func_088CE3EC, Word);
 SHAPE33(0x088CE49Cu, func_088CE49C, Word);
 SHAPE33(0x088CE52Cu, func_088CE52C, Word);
 SHAPE33(0x088E488Cu, func_088E488C, Word);
-SHAPE33(0x088EB1BCu, func_088EB1BC, Word);
-SHAPE33(0x088EB714u, func_088EB714, Word);
 SHAPE33(0x088FA074u, func_088FA074, Word);
 SHAPE33(0x08917AD8u, func_08917AD8, Word);
 SHAPE33(0x0892966Cu, func_0892966C, Word);
@@ -575,9 +449,6 @@ SHAPE33(0x08A90344u, func_08A90344, Word);
 SHAPE33(0x08AA3010u, func_08AA3010, Word);
 SHAPE33(0x08AAC958u, func_08AAC958, Word);
 SHAPE33(0x08ABD12Cu, func_08ABD12C, Word);
-SHAPE33(0x08AD3FBCu, func_08AD3FBC, Word);
-SHAPE33(0x08AD3FD0u, func_08AD3FD0, Word);
-SHAPE33(0x08AD3FE4u, func_08AD3FE4, Word);
 SHAPE33(0x08AD733Cu, func_08AD733C, Void);
 SHAPE33(0x08AF2118u, func_08AF2118, Word);
 SHAPE33(0x08AF7ED4u, func_08AF7ED4, Word);

@@ -1,0 +1,156 @@
+// Structured rewrites of functions from 08A4AE9C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08A4AE9C {
+
+using namespace gt::game::structured;
+
+namespace {
+
+// Four byte channels packed into one colour word, the first in the low byte (a1, a2, a3, t0).
+static u32 packed_colour_587(const AllegrexContext &ctx) {
+    return (argument(ctx, 1) & 0xFFu) | ((argument(ctx, 2) & 0xFFu) << 8) | ((argument(ctx, 3) & 0xFFu) << 16) | (argument(ctx, 4) << 24);
+}
+
+// The object a smart pointer holds; the empty release-build check runs when it is null.
+static u32 checked_object_587(Runtime &rt, AllegrexContext &ctx, u32 holder) {
+    const u32 object = word(rt, holder);
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAED38u});
+    return object;
+}
+
+} // namespace
+
+// When a1 > 0: takes the string of the object held by a2 (virtual +0xC), parses it into a 60-byte record (0x08B0EC60)
+// and assigns to the holder a0 an integer object telling whether the record's first word is zero.
+void func_08A4AE9C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 output = argument(ctx, 0);
+    const s32 enabled = signed_of(argument(ctx, 1));
+    const u32 holder = argument(ctx, 2);
+    GuestFrame frame(ctx, 0xA0u);
+    if (enabled <= 0) return;
+    const u32 source = checked_object_587(rt, ctx, holder);
+    call_pointer(rt, ctx, word(rt, word(rt, source) + 0xCu), {frame.at(8u), source});
+    call(rt, ctx, 0x08B0EC60u, {frame.at(0x50u), word(rt, frame.at(8u))});
+    for (u32 i = 0u; i < 15u; ++i) put(rt, frame.at(0x10u) + i * 4u, word(rt, frame.at(0x50u) + i * 4u));
+    const u32 result = frame.at(4u);
+    call(rt, ctx, guest::new_integer_object, {result, word(rt, frame.at(0x10u)) == 0u ? 1u : 0u});
+    if (output != result) call(rt, ctx, guest::holder_reset, {output, word(rt, result)});
+    call(rt, ctx, guest::holder_destroy, {result});
+
+    // Drop the temporary string: the shared empty one is never released.
+    const u32 text = word(rt, frame.at(8u));
+    const u32 string = text - 0xCu;
+    give(ctx, 0x08D74FD0u);
+    if (string == 0x08D74FD0u) return;
+    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {string, frame.at(0u)});
+}
+
+// When the count a1 > 0: hashes (crc32) the value of the object held by a2, according to its class, and assigns the
+// result as an integer object to the holder a0.
+void func_08A4C580(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = argument(ctx, 0);
+    const s32 count = signed_of(argument(ctx, 1));
+    const u32 holder = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x40u);
+    if (count <= 0) return;
+    u32 object = checked_object_587(rt, ctx, holder);
+    const u32 first_class = call(rt, ctx, 0x08A85448u);
+    if (call(rt, ctx, guest::isInstanceOf, {object, first_class}) != 0u) {
+        // A 4-byte value from virtual +0x3C.
+        object = checked_object_587(rt, ctx, holder);
+        const u32 value = call_virtual(rt, ctx, object, 0x3Cu, {object});
+        put(rt, frame.at(0xCu), value);
+        const u32 hash = call(rt, ctx, guest::crc32, {0u, frame.at(0xCu), 4u});
+        const u32 result = frame.at(8u);
+        call(rt, ctx, guest::new_integer_object, {result, hash});
+        if (out != result) call(rt, ctx, guest::holder_reset, {out, word(rt, result)});
+        call(rt, ctx, guest::holder_destroy, {result});
+        return;
+    }
+    object = checked_object_587(rt, ctx, holder);
+    const u32 second_class = call(rt, ctx, 0x08A82A5Cu);
+    if (call(rt, ctx, guest::isInstanceOf, {object, second_class}) != 0u) {
+        // An 8-byte value from virtual +0x40.
+        object = checked_object_587(rt, ctx, holder);
+        const u32 low = call_virtual(rt, ctx, object, 0x40u, {object});
+        const u32 high = given_high(ctx);
+        put(rt, frame.at(0x10u), low);
+        put(rt, frame.at(0x14u), high);
+        const u32 hash = call(rt, ctx, guest::crc32, {0u, frame.at(0x10u), 8u});
+        const u32 result = frame.at(4u);
+        call(rt, ctx, guest::new_integer_object, {result, hash});
+        if (out != result) call(rt, ctx, guest::holder_reset, {out, word(rt, result)});
+        call(rt, ctx, guest::holder_destroy, {result});
+        return;
+    }
+    // Anything else: a buffer (virtual +0xDC) and its length (virtual +0xD8).
+    object = checked_object_587(rt, ctx, holder);
+    const u32 data = call_virtual(rt, ctx, object, 0xDCu, {object, 0u});
+    object = checked_object_587(rt, ctx, holder);
+    const u32 length = call_virtual(rt, ctx, object, 0xD8u, {object});
+    const u32 hash = call(rt, ctx, guest::crc32, {0u, data, length});
+    const u32 result = frame.at(0u);
+    call(rt, ctx, guest::new_integer_object, {result, hash});
+    if (out != result) call(rt, ctx, guest::holder_reset, {out, word(rt, result)});
+    call(rt, ctx, guest::holder_destroy, {result});
+}
+
+// Stores the four channels (a1, a2, a3, t0) as the colour word at +0x44 of a0.
+void func_08A4CE88(Runtime &rt, AllegrexContext &ctx) {
+    put(rt, argument(ctx, 0) + 0x44u, packed_colour_587(ctx));
+}
+
+// Dispatches on the low byte of a3: non-zero goes to 0x08A4E634, zero to 0x08A4E58C; t0's low byte is passed on.
+void func_08A4CFCC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 wide = argument(ctx, 3) & 0xFFu;
+    const u32 flag = argument(ctx, 4) & 0xFFu;
+    give(ctx, wide);
+    if (wide != 0u) {
+        tail_call(ctx, 0x08A4E634u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), flag, flag});
+    } else {
+        tail_call(ctx, 0x08A4E58Cu, {argument(ctx, 0), argument(ctx, 1), flag, flag, flag});
+    }
+}
+
+// Creates the singleton at 0x08CF68E8 unless it exists: a 0xA8-byte object, constructed, set up, then handed to 0x08A4DDB8.
+void func_08A4D508(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 singleton = 0x08CF68E8u;
+    u32 instance;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 existing = word(rt, singleton);
+        give(ctx, existing);
+        if (existing != 0u) return;
+        const u32 object = call(rt, ctx, 0x08B62344u, {0xA8u});
+        call(rt, ctx, 0x08A4D420u, {object});
+        put(rt, singleton, object);
+        call(rt, ctx, 0x08A4CD1Cu, {object});
+        instance = word(rt, singleton);
+    }
+    tail_call(ctx, 0x08A4DDB8u, {instance, 0x08CAF14Cu});
+}
+
+// Stores the four channels (a1, a2, a3, t0) as the colour word at +0x3C of a0.
+void func_08A4D6C8(Runtime &rt, AllegrexContext &ctx) {
+    put(rt, argument(ctx, 0) + 0x3Cu, packed_colour_587(ctx));
+}
+
+// Stores the four channels (a1, a2, a3, t0) as the colour word at +0x40 of a0.
+void func_08A4D6F4(Runtime &rt, AllegrexContext &ctx) {
+    put(rt, argument(ctx, 0) + 0x40u, packed_colour_587(ctx));
+}
+
+} // namespace st_08A4AE9C
+} // namespace gt::game
+
+GT_DECOMP(0x08A4AE9Cu, gt::game::st_08A4AE9C::func_08A4AE9C, gt::ReturnKind::Word);
+GT_DECOMP(0x08A4C580u, gt::game::st_08A4AE9C::func_08A4C580, gt::ReturnKind::Word);
+GT_DECOMP(0x08A4CE88u, gt::game::st_08A4AE9C::func_08A4CE88, gt::ReturnKind::Void);
+GT_DECOMP(0x08A4CFCCu, gt::game::st_08A4AE9C::func_08A4CFCC, gt::ReturnKind::Word);
+GT_DECOMP(0x08A4D508u, gt::game::st_08A4AE9C::func_08A4D508, gt::ReturnKind::Word);
+GT_DECOMP(0x08A4D6C8u, gt::game::st_08A4AE9C::func_08A4D6C8, gt::ReturnKind::Void);
+GT_DECOMP(0x08A4D6F4u, gt::game::st_08A4AE9C::func_08A4D6F4, gt::ReturnKind::Void);

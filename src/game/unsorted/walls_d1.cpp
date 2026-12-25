@@ -353,6 +353,17 @@ u32 collect_names(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 item_slot, 
     return names;
 }
 
+// ---- 0x08A1E4B4 ----
+// ---- 0x089AFA10 ----
+constexpr u32 kFunctorVtable = 0x08CCFD88u;
+constexpr u32 kEmptyFunctorVtable = 0x08CCEAB8u;
+constexpr u32 kEntryVtable = 0x08CCEAC8u;
+constexpr u32 kEntryHandler = 0x08BF8A30u;
+constexpr u32 kListLock = 0x08CF4AA4u;
+constexpr u32 kFlagLock = 0x08CF4A7Cu;
+constexpr u32 kLock = 0x08B344E0u;
+constexpr u32 kUnlock = 0x08B3457Cu;
+
 void func_08A1E0BC(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4];
     const u32 out = ctx.gpr[5];
@@ -393,7 +404,6 @@ void func_08A1E0BC(Runtime &rt, AllegrexContext &ctx) {
     (void)call_full(rt, ctx, 0x08A5B9ECu, {result});
 }
 
-// ---- 0x08A1E4B4 ----
 void func_08A1E4B4(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4];
     const u32 out = ctx.gpr[5];
@@ -465,16 +475,6 @@ void func_08A1E4B4(Runtime &rt, AllegrexContext &ctx) {
     release_string(rt, ctx, word(rt, frame.at(0x1Cu)), frame.at(0u));
     (void)call_full(rt, ctx, 0x08A5B9ECu, {holder});
 }
-
-// ---- 0x089AFA10 ----
-constexpr u32 kFunctorVtable = 0x08CCFD88u;
-constexpr u32 kEmptyFunctorVtable = 0x08CCEAB8u;
-constexpr u32 kEntryVtable = 0x08CCEAC8u;
-constexpr u32 kEntryHandler = 0x08BF8A30u;
-constexpr u32 kListLock = 0x08CF4AA4u;
-constexpr u32 kFlagLock = 0x08CF4A7Cu;
-constexpr u32 kLock = 0x08B344E0u;
-constexpr u32 kUnlock = 0x08B3457Cu;
 
 void func_089AFA10(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];

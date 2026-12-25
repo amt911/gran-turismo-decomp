@@ -48,6 +48,7 @@ void make_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u32 i
     const u32 obj = allocate(rt, ctx, size);
     call(rt, ctx, init, {obj});
     put(rt, self, obj);
+    ctx.gpr[2] = (object + 0x8000u) & 0xFFFF0000u;  // lui v0 before the guard test, kept when it is already set
     guarded_static(rt, ctx, guard, object, vtable);
     put(rt, self + 4u, object);
 }
@@ -58,26 +59,6 @@ u32 drop_count(Runtime &rt, AllegrexContext &ctx, u32 address) {
     put(rt, address, before - 1u);
     ctx.gpr[2] = 1u;
     return before;
-}
-
-// Copies the 60-byte temporary at sp+0x10 .. sp+0x4C to out: 48 bytes in blocks of 16, then 12 bytes from sp+0x40.
-void copy_result(Runtime &rt, u32 sp, u32 out) {
-    u32 src = sp + 0x10u;
-    u32 dst = out;
-    do {
-        put(rt, dst, word(rt, src));
-        put(rt, dst + 4u, word(rt, src + 4u));
-        put(rt, dst + 8u, word(rt, src + 8u));
-        put(rt, dst + 0xCu, word(rt, src + 0xCu));
-        src += 0x10u;
-        dst += 0x10u;
-    } while (src != sp + 0x40u);
-    const u32 w0 = word(rt, src);
-    const u32 w1 = word(rt, src + 4u);
-    const u32 w2 = word(rt, src + 8u);
-    put(rt, dst + 8u, w2);
-    put(rt, dst, w0);
-    put(rt, dst + 4u, w1);
 }
 
 
@@ -151,38 +132,6 @@ void func_08AF09E0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AEFD48u, {obj});
 }
 
-void func_08B0F9C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp, a3);
-    put(rt, sp + 4u, t0);
-    ctx.gpr[8] = t1 & 0xFFu;
-    call(rt, ctx, 0x08B0F920u, {sp + 0x10u, a1, a2, sp});
-    copy_result(rt, sp, out);
-    ctx.gpr[2] = out;
-}
-
-void func_08B0FA54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 t0 = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x60u);
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp, 0u);
-    put(rt, sp + 4u, 0u);
-    ctx.gpr[8] = t0;
-    call(rt, ctx, 0x08B0F920u, {sp + 0x10u, a1, a2, sp});
-    copy_result(rt, sp, out);
-    ctx.gpr[2] = out;
-}
-
 
 void func_089069AC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -249,28 +198,6 @@ void func_08B09EF4(Runtime &rt, AllegrexContext &ctx) {
     }
     call(rt, ctx, 0x08B3457Cu, {lock});
     ctx.gpr[2] = 0u;
-}
-
-void func_08B1D124(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 fn = ctx.gpr[8];
-    const u32 member = self + 4u;
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B344E0u, {member, a1});
-    const s32 index = static_cast<s32>(call(rt, ctx, 0x08B1D080u, {self, a1, a2, a3}));
-    u32 result = 0u;
-    if (index >= 0) {
-        const u32 entry = word(rt, self + 0x2Cu) + (static_cast<u32>(index) << 4);
-        result = 1u;
-        const u32 arg0 = word(rt, entry + 8u);
-        const u32 arg1 = word(rt, entry + 0xCu);
-        call(rt, ctx, fn, {arg0, arg1});
-    }
-    call(rt, ctx, 0x08B3457Cu, {member});
-    ctx.gpr[2] = result;
 }
 
 void func_08896AA0(Runtime &rt, AllegrexContext &ctx) {
@@ -402,12 +329,9 @@ NEW3(0x08ACCA18u, func_08ACCA18, Word);
 NEW3(0x088944DCu, func_088944DC, Word);
 NEW3(0x088D667Cu, func_088D667C, Word);
 NEW3(0x08AF09E0u, func_08AF09E0, Word);
-NEW3(0x08B0F9C0u, func_08B0F9C0, Word);
-NEW3(0x08B0FA54u, func_08B0FA54, Word);
 NEW3(0x089069ACu, func_089069AC, Word);
 NEW3(0x08A90E90u, func_08A90E90, Word);
 NEW3(0x08B09EF4u, func_08B09EF4, Word);
-NEW3(0x08B1D124u, func_08B1D124, Word);
 NEW3(0x08896AA0u, func_08896AA0, Word);
 NEW3(0x08987BE0u, func_08987BE0, Word);
 NEW3(0x08987D24u, func_08987D24, Word);

@@ -23,7 +23,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
 // Object with a vtable: vt = [obj]; the slot is read at vt + offset.
@@ -44,38 +43,6 @@ void func_08915C38(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     if (tail) tail_call(ctx, 0x0893BCDCu, {result, a2, a3});
-}
-
-void func_08930F10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 s1 = ctx.gpr[4];
-    const u32 s2 = ctx.gpr[5];
-    u32 a0 = 0;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        u32 v0 = call_indirect(rt, ctx, 0x08930170u, {s1, s2, ctx.gpr[6], ctx.gpr[7]});
-        u32 v1 = ctx.gpr[3];
-        a0 = v0;
-        if (v0 == 0xFFFFFFFFu) {
-            a0 = s1;
-            if (v1 == 0xFFFFFFFFu) {
-                v0 = call_indirect(rt, ctx, 0x08930110u, {s1, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-                v1 = ctx.gpr[3];
-                a0 = v0;
-                if (v0 == 0xFFFFFFFFu) {
-                    a0 = 0;
-                    if (v1 == 0xFFFFFFFFu) {
-                        ctx.gpr[2] = 0u;
-                        return;
-                    }
-                    a0 = v0;
-                }
-            } else {
-                a0 = v0;
-            }
-        }
-        a0 = call_indirect(rt, ctx, 0x08930338u, {a0, v1, s2, ctx.gpr[7]});
-    }
-    ctx.gpr[2] = a0;
 }
 
 // Object with a vtable at the first word: stores its vtable, then a counter-driven walk.
@@ -169,31 +136,6 @@ void func_08A895CC(Runtime &rt, AllegrexContext &ctx) {
         put8(rt, self + 0x144u, 1u);
         put(rt, self + 0x138u, ctx.gpr[2]);
     }
-}
-
-void func_08AFCFEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = word(rt, self);
-    if (first == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 a3 = word(rt, self + 4u);
-        const u32 v1 = word(rt, self + 8u);
-        const u32 vt = word(rt, first);
-        put(rt, first + 4u, a3);
-        put(rt, first + 8u, v1);
-        const u32 fn = word(rt, vt + 0x34u);
-        call_indirect(rt, ctx, fn, {first, 0u, 0u, a3});
-    }
-    const u32 obj = word(rt, self);
-    const u32 t0 = word(rt, self + 0x18u);
-    ctx.gpr[8] = t0;
-    const u32 vt2 = word(rt, obj);
-    const u32 fn2 = word(rt, vt2 + 0x34u);
-    tail_call(ctx, fn2, {obj, word(rt, self + 0xCu), word(rt, self + 0x10u), word(rt, self + 0x14u)});
 }
 
 
@@ -329,49 +271,19 @@ void func_08AAD678(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-// Reference-count release: decrements the count at +4 and, at one, calls the object's slot 8; then the count at +8 and a tail call to slot 0xC.
-void func_0889B624(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 s0 = word(rt, self + 4u);
-    if (s0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 old = word(rt, s0 + 4u);
-    put(rt, s0 + 4u, old - 1u);
-    if (old != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 vt = word(rt, s0);
-    call_indirect(rt, ctx, word(rt, vt + 8u), {s0});
-    const u32 old2 = word(rt, s0 + 8u);
-    put(rt, s0 + 8u, old2 - 1u);
-    if (old2 != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 vt2 = word(rt, s0);
-    tail_call(ctx, word(rt, vt2 + 0xCu), {s0});
-}
-
 }  // namespace
 }  // namespace new_batch_main_1582
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1582::name, gt::ReturnKind::kind)
 NEWM(0x08915C38u, func_08915C38, Word);
-NEWM(0x08930F10u, func_08930F10, Word);
 NEWM(0x089D9F7Cu, func_089D9F7C, Word);
 NEWM(0x08AC27D8u, func_08AC27D8, Word);
 NEWM(0x08ADB988u, func_08ADB988, Word);
 NEWM(0x08A895CCu, func_08A895CC, Word);
-NEWM(0x08AFCFECu, func_08AFCFEC, Word);
 NEWM(0x088DB348u, func_088DB348, Word);
 NEWM(0x0891A2C0u, func_0891A2C0, Word);
 NEWM(0x08B09E70u, func_08B09E70, Word);
 NEWM(0x0888843Cu, func_0888843C, Word);
 NEWM(0x088883B4u, func_088883B4, Word);
 NEWM(0x08AAD678u, func_08AAD678, Word);
-NEWM(0x0889B624u, func_0889B624, Word);

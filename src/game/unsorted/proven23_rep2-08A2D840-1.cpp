@@ -34,26 +34,6 @@ GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
     return result;
 }
 
-// A guest call with float arguments ($f12-$f15 in order) as well.
-GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// A `lw v0, slot(vtable); jalr v0` call: keeps v1 and f0 as well (a caller reads the callee's v1 or f0).
-GuestResult call_indirect_result(Runtime &rt, AllegrexContext &ctx, u32 target,
-                                 std::initializer_list<u32> arguments = {}) {
-    return call_indirect(rt, ctx, target, arguments, {});
-}
-
-// `sra` (arithmetic) as the asm spells it; >> on an unsigned local would be a logical shift.
-u32 sra(u32 value, unsigned bits) { return static_cast<u32>(static_cast<s32>(value) >> bits); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // The callee-saved registers s0-s7: the original saves and restores the ones it uses, so the body keeps them here and a nested
 // callee that reads one it never wrote sees the caller's value.
 struct SavedCalleeSaved {
@@ -76,65 +56,12 @@ struct IndexedLookup {
     u32 table;   // the table/base word
     u32 target;  // the function to call
 };
-IndexedLookup lookup_at(Runtime &rt, u32 self, u32 base, u32 size_offset, u32 table_offset) {
-    const u32 size = word(rt, self + size_offset);
-    const u32 table = word(rt, self + table_offset);
-    const u32 at = base + sra(size, 1);
-    const u32 target = (size & 1u) != 0u ? word(rt, word(rt, at) + table) : table;
-    return {at, size, table, target};
-}
-IndexedLookup first_lookup(Runtime &rt, u32 self, u32 base) { return lookup_at(rt, self, base, 0x18u, 0x14u); }
-IndexedLookup second_lookup(Runtime &rt, u32 self, u32 base) { return lookup_at(rt, self, base, 0x20u, 0x1Cu); }
-
-// The block behind a filled string temporary: 0x08B60804 asks whether it is shared, 0x08B8542C frees it, and the shared empty
-// block at 0x08D74FD0 is never freed. v0 = the answer (the block address on the shared path, as the asm leaves it).
-u32 release_block(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 block = word(rt, address);
-    const u32 inner = block - 0xCu;
-    if (inner == 0x08D74FD0u) {
-        ctx.gpr[2] = inner;
-        return inner;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return ctx.gpr[2];
-    ctx.gpr[2] = call(rt, ctx, 0x08B8542Cu, {inner, ctx.gpr[29]});
-    return ctx.gpr[2];
-}
 
 // --- conversion through a temporary string ---
 
 // 0x088314BC (a0 = output string, a2 = count, a3 = pointer to the source object): a lookup into a stack temporary, its
 // conversion (0x088294D0 then 0x0885EDEC), then -1 when the count is not positive, else the source object's virtual +0x3C;
 // 0x088DF324 combines both into a string that is assigned to the output. v0 = the temporary's release.
-
-// 0x0884308C / 0x08855B74 (a0 = the output string): a lookup (asserted non-null with a message) and its conversion, the
-// converted object moved into a record at sp+4 through 0x08B85EB8, which 0x08A6D2D4 formats into the output; the record's
-// block is released. v0 = that release.
-void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message, u32 convert, u32 transform,
-                      u32 transform_offset) {
-    const u32 out = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(0xCu);
-    const u32 record = frame.at(4u);
-    const u32 text_local = frame.at(8u);
-    ctx.gpr[19] = local;
-    ctx.gpr[18] = out;
-    ctx.gpr[20] = record;
-    ctx.gpr[17] = text_local;
-    call(rt, ctx, lookup, {local});
-    const u32 holder = word(rt, local);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 converted = call(rt, ctx, convert, {holder});
-    ctx.gpr[16] = converted;
-    call(rt, ctx, 0x08A5B9ECu, {local});
-    const u32 value = call(rt, ctx, transform, {converted});
-    call(rt, ctx, 0x08B85EB8u, {record, value + transform_offset, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {text_local, record});
-    if (out != text_local) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text_local)});
-    call(rt, ctx, 0x08A5B9ECu, {text_local});
-    ctx.gpr[2] = release_block(rt, ctx, record);
-}
 
 
 // 0x0884DEA0 (a0 = the output string, a2 = count, a3 = pointer to the source object): a lookup (0x0884D660) and its
@@ -159,44 +86,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // 0x089C0270 (a0 = the output string, a2 = count, a3 = pointer to the source object): for a positive count the source
 // object's virtual +0x3C (as a flag) is stored at +0x243 of the looked-up object; otherwise that flag is formatted into the
 // output. v0 = the last release.
-
-// 0x08A2D840 (a0 = the output string): a lookup and two conversions build a record into sp+8; a string is formatted from it
-// into the output and the record is released (0x08B60804/0x08B8542C unless it is the shared empty block). v0 = the first
-// temporary's release.
-void func_08A2D840(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(4u);
-    const u32 record = frame.at(8u);
-    const u32 text_local = frame.at(0xCu);
-    ctx.gpr[20] = local;
-    ctx.gpr[18] = out;
-    ctx.gpr[19] = record;
-    ctx.gpr[17] = text_local;
-    call(rt, ctx, 0x08A2D338u, {local});
-    const u32 holder = word(rt, local);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAC2A8u});
-    const u32 value = call(rt, ctx, 0x08B09658u, {call(rt, ctx, 0x08A2D1B8u, {holder})});
-    call(rt, ctx, 0x08B85EB8u, {record, value, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {text_local, record});
-    if (out != text_local) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text_local)});
-    call(rt, ctx, 0x08A5B9ECu, {text_local});
-    const u32 block = word(rt, record);
-    const u32 inner = block - 0xCu;
-    ctx.gpr[16] = inner;  // s0 = inner from here on (the asm reuses s0)
-    if (inner != 0x08D74FD0u) {
-        const s32 shared_answer = static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu}));
-        ctx.gpr[5] = frame.at(0u);  // the bgtz delay slot sets a1 = sp on both outcomes
-        if (shared_answer <= 0) call(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-    } else {
-        ctx.gpr[5] = 0xFFFFFFFFu;  // the beq to the final call skips the calls: a1 = -1 from its delay slot
-    }
-    // The last call is the original's `jal 08A5B9EC` on every path: v0, v1 and f0 of its result are what the function returns
-    // (the exit reads the callee's v1 and f0 too), so it keeps all three; a1 is what the asm left there.
-    call_result(rt, ctx, 0x08A5B9ECu, {local, ctx.gpr[5]});
-}
 
 // 0x08A395B4 (a0 = the output string, a2 = count, a3 = pointer to the source object): for a positive count the source
 // object's virtual +0x54 (a float) is handed to 0x08A38D28 with the looked-up object; otherwise the float at +0x20 of the
@@ -254,10 +143,48 @@ void func_08A2D840(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C26328 (a0 = lookup object, a2 = pointer to the source object, t0 = two-word argument): fills two stack temporaries
 // from t0's two words (0x08A76ABC), calls the second indexed target with them, then releases both temporaries (sp first).
 
+// 0x08A2D840 (a0 = the output string): a lookup and two conversions build a record into sp+8; a string is formatted from it
+// into the output and the record is released (0x08B60804/0x08B8542C unless it is the shared empty block). v0 = the first
+// temporary's release.
+void func_08A2D840(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    SavedCalleeSaved saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 local = frame.at(4u);
+    const u32 record = frame.at(8u);
+    const u32 text_local = frame.at(0xCu);
+    ctx.gpr[20] = local;
+    ctx.gpr[18] = out;
+    ctx.gpr[19] = record;
+    ctx.gpr[17] = text_local;
+    call(rt, ctx, 0x08A2D338u, {local});
+    const u32 holder = word(rt, local);
+    ctx.gpr[16] = holder;
+    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAC2A8u});
+    const u32 value = call(rt, ctx, 0x08B09658u, {call(rt, ctx, 0x08A2D1B8u, {holder})});
+    call(rt, ctx, 0x08B85EB8u, {record, value, frame.at(1u)});
+    call(rt, ctx, 0x08A6D2D4u, {text_local, record});
+    if (out != text_local) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text_local)});
+    call(rt, ctx, 0x08A5B9ECu, {text_local});
+    const u32 block = word(rt, record);
+    const u32 inner = block - 0xCu;
+    ctx.gpr[16] = inner;  // s0 = inner from here on (the asm reuses s0)
+    if (inner != 0x08D74FD0u) {
+        const s32 shared_answer = static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu}));
+        ctx.gpr[5] = frame.at(0u);  // the bgtz delay slot sets a1 = sp on both outcomes
+        if (shared_answer <= 0) call(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
+    } else {
+        ctx.gpr[5] = 0xFFFFFFFFu;  // the beq to the final call skips the calls: a1 = -1 from its delay slot
+    }
+    // The last call is the original's `jal 08A5B9EC` on every path: v0, v1 and f0 of its result are what the function returns
+    // (the exit reads the callee's v1 and f0 too), so it keeps all three; a1 is what the asm left there.
+    call_result(rt, ctx, 0x08A5B9ECu, {local, ctx.gpr[5]});
+}
+
 } // namespace
 } // namespace new_batch_main_956_p23
 } // namespace gt::game
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p23::name, gt::ReturnKind::kind)
-
 NEW956(0x08A2D840u, func_08A2D840, Word);
+

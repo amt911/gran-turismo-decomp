@@ -192,5 +192,4 @@ void func_08B5A4FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW925(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_925_p6::name, gt::ReturnKind::kind)
-NEW925(0x08B1AB08u, func_08B1AB08, Word);
 NEW925(0x08B5A4FCu, func_08B5A4FC, Word);

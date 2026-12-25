@@ -58,29 +58,6 @@ void forward_to_method(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 
 } // namespace
 
-// func_0887D33C(this): the method at vtable offset 32 of the object this[20], tail call with a0 = that object; nothing when it is null.
-// (v0 is the method's address meanwhile.)
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-null child (the tail call).
-void func_0887D33C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t child = word(rt, ctx.gpr[4] + 80u);
-    if (child == 0u) return;
-    const std::uint32_t method = word(rt, word(rt, child) + 32u);
-    ctx.gpr[2] = method;
-    ctx.gpr[25] = method;
-    tail_call(ctx, method, {child});
-}
-
-// func_0887D364(this): as func_0887D33C with the method at vtable offset 36.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-null child (the tail call).
-void func_0887D364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t child = word(rt, ctx.gpr[4] + 80u);
-    if (child == 0u) return;
-    const std::uint32_t method = word(rt, word(rt, child) + 36u);
-    ctx.gpr[2] = method;
-    ctx.gpr[25] = method;
-    tail_call(ctx, method, {child});
-}
-
 // func_08B8E360(object): the method at vtable offset 4 of the object (tail call, a0 unchanged) unless it is null.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null object (returns with v0 untouched).
 void func_08B8E360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -257,9 +234,10 @@ void func_08BB2620(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t last = ctx.gpr[5];
     if (source != last) {
         do {
-            const std::uint32_t object = word(rt, source);
+            const std::uint32_t at = source;
             source += 4u;
             if (destination != 0u) {
+                const std::uint32_t object = word(rt, at);
                 put(rt, destination, object);
                 if (object != 0u) put(rt, object + 16u, word(rt, object + 16u) + 1u);
             }
@@ -513,15 +491,6 @@ void func_08B83FA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B0A8u, {kStreamObject, a, b});
 }
 
-// func_08B83F40(a, b, c, d, e) -> 0x80420100 when the word at 0x08D740F8 is 0, else func_08C7B050(0x08D74100, a, b, c, d, e).
-void func_08B83F40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5], c = ctx.gpr[6], d = ctx.gpr[7], e = ctx.gpr[8];
-    ctx.gpr[2] = 0x80420100u;
-    if (word(rt, kStreamFlag) == 0u) return;
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B050u, {kStreamObject, a, b, c, d, e});
-}
-
 // func_08BD2F8C(out, first, last, state) -> out: func_08AF9E88(*state[0], halfword p, state[0], state[1]) for each halfword p of [first, last)
 // (state re-read for each); then out = {state[0], state[1]}.
 void func_08BD2F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -547,8 +516,6 @@ void func_08BD2F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT62(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_62::name, gt::ReturnKind::kind)
-HOT62(0x0887D33Cu, func_0887D33C, Word);
-HOT62(0x0887D364u, func_0887D364, Word);
 HOT62(0x08B8E360u, func_08B8E360, Word);
 HOT62(0x08ABEA10u, func_08ABEA10, Word);
 HOT62(0x08C1F634u, func_08C1F634, Word);
@@ -598,4 +565,3 @@ HOT62(0x08BD2F8Cu, func_08BD2F8C, Word);
 // ("not comparable" in all routes, compared 0), so the gate cannot verify them.
 // HOT62(0x08B84270u, func_08B84270, Word);
 HOT62(0x08B83FA4u, func_08B83FA4, Word);
-HOT62(0x08B83F40u, func_08B83F40, Word);

@@ -73,6 +73,7 @@ void func_089DE324(Runtime &rt, AllegrexContext &ctx) {
         put(rt, base + 8u, 0u);
         put(rt, frame.at(0x20u), word(rt, base + 0xCu));
         put(rt, base + 0xCu, 0u);
+        ctx.gpr[2] = base; // the destroy loop leaves v0 alone for an empty range
         (void)call(rt, ctx, 0x08BF0BF0u, {word(rt, frame.at(0x18u)), word(rt, frame.at(0x1Cu)), frame.at(0u)});
         const u32 old_begin = word(rt, frame.at(0x18u));
         if (old_begin != 0u) (void)call(rt, ctx, 0x08B35254u, {old_begin});

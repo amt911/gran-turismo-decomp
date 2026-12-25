@@ -182,17 +182,6 @@ void func_08BAA444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 8u, third);
     ctx.gpr[2] = self;
 }
-// func_08BAA488(this, a, b, c, p*) -> this: this[0] = a, [1] = b, [2] = c, [3] = p[0], [4] = p[1] (p is the fifth argument, $t0).
-void func_08BAA488(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], p = ctx.gpr[8];
-    const std::uint32_t fourth = word(rt, p), fifth = word(rt, p + 4u);
-    put(rt, self, ctx.gpr[5]);
-    put(rt, self + 4u, ctx.gpr[6]);
-    put(rt, self + 8u, ctx.gpr[7]);
-    put(rt, self + 16u, fifth);
-    put(rt, self + 12u, fourth);
-    ctx.gpr[2] = self;
-}
 // func_08BAA3A8(this, value) -> whether it changed: sets this[0] = value.
 void func_08BAA3A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t old = word(rt, ctx.gpr[4]);
@@ -606,7 +595,6 @@ HOT57(0x08BAC248u, func_08BAC248, DoubleWord);
 HOT57(0x08C45EF0u, func_08C45EF0, DoubleWord);
 HOT57(0x08C45FE0u, func_08C45FE0, DoubleWord);
 HOT57(0x08BAA444u, func_08BAA444, Word);
-HOT57(0x08BAA488u, func_08BAA488, Word);
 HOT57(0x08BAA3A8u, func_08BAA3A8, Word);
 HOT57(0x08B5C078u, func_08B5C078, Void);
 HOT57(0x08B5C094u, func_08B5C094, Void);

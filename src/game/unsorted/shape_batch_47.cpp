@@ -61,72 +61,6 @@ void func_08B4EF04(Runtime &rt, AllegrexContext &ctx) {
     put(rt, matrix + (column + 1u) * 4u + (row + 1u) * 12u, word(rt, block + 0xCu));
 }
 
-// Formatted insertion of a value (a1) into an output stream (a0) through its number-formatting facet, between the
-// stream sentry and its destructor. Returns the stream.
-void func_08C71D00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    for (u32 saved = 0u; saved < 6u; ++saved) put(rt, frame.at(0x30u + saved * 4u), ctx.gpr[16u + saved]);
-    put(rt, frame.at(0x48u), ctx.gpr[31]);
-    // s0-s5 as the original keeps them: a throw's unwinder reads them.
-    const u32 kept[] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20], ctx.gpr[21]};
-    ctx.gpr[18] = stream;
-    ctx.gpr[21] = value;
-    const auto ios_of = [&rt](u32 object) { return object + word(rt, word(rt, object) - 0xCu); };
-    const u32 sentry = frame.at(0x10u);
-
-    call(rt, ctx, 0x08C70314u, {sentry, stream});
-    if (rt.memory().load8(sentry) != 0u) {
-        const u32 ios = ios_of(stream);
-        const u32 facet = word(rt, ios + 0x80u);
-        ctx.gpr[16] = ios;
-        ctx.gpr[17] = facet;
-        if (facet == 0u) {
-            gt::throw_call(frame, ctx, 0x08B5A9FCu, 0x08C71E90u, {});
-            return;
-        }
-        const u32 buffer = word(rt, ios + 0x78u);
-        ctx.gpr[19] = buffer;
-        ctx.gpr[20] = buffer == 0u ? 1u : 0u;
-        if (rt.memory().load8(ios + 0x75u) == 0u) {
-            const u32 fill = call(rt, ctx, 0x08C5477Cu, {ios, 0x20u});
-            rt.memory().store8(ios + 0x74u, static_cast<std::uint8_t>(fill));
-            rt.memory().store8(ios + 0x75u, 1u);
-        }
-        const u32 table = word(rt, facet);
-        const u32 fill_byte = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(ios + 0x74u))));
-        rt.memory().store8(frame.at(0xCu), buffer == 0u ? 1u : 0u);
-        put(rt, frame.at(8u), buffer);
-        call_indirect(rt, ctx, word(rt, table + 0x24u), {facet, frame.at(8u), ios, fill_byte, value});
-        const u32 result = ctx.gpr[2];
-        put(rt, frame.at(0x24u), ctx.gpr[3]);
-        const std::uint8_t failed = rt.memory().load8(frame.at(0x24u));
-        put(rt, frame.at(0u), result);
-        put(rt, frame.at(0x20u), result);
-        rt.memory().store8(frame.at(4u), failed);
-        if (failed != 0u) {
-            const u32 bad = ios_of(stream);
-            call(rt, ctx, 0x08C54CFCu, {bad, word(rt, bad + 0x14u) | 1u});
-        }
-    }
-
-    // The sentry's destructor: unit-buffered streams flush unless an exception is in flight.
-    const u32 owner = word(rt, frame.at(0x14u));
-    if ((word(rt, ios_of(owner) + 0xCu) & 0x2000u) != 0u && call(rt, ctx, 0x08B62318u) == 0u) {
-        const u32 buffer = word(rt, ios_of(word(rt, frame.at(0x14u))) + 0x78u);
-        if (buffer != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, buffer) + 0x18u), {buffer});
-            if (ctx.gpr[2] == 0xFFFFFFFFu) {
-                const u32 bad = ios_of(word(rt, frame.at(0x14u)));
-                call(rt, ctx, 0x08C54CFCu, {bad, word(rt, bad + 0x14u) | 1u});
-            }
-        }
-    }
-    for (u32 index = 0u; index < 6u; ++index) ctx.gpr[16u + index] = kept[index];
-    ctx.gpr[2] = stream;
-}
-
 // Refills the vector of {word, shared holder} elements at object + 8 of the slot the container picks (object = a0): it
 // is resized to the source's count, then every element is assigned from the source's element.
 void func_08887F14(Runtime &rt, AllegrexContext &ctx) {
@@ -363,6 +297,5 @@ void func_08B80C58(Runtime &rt, AllegrexContext &ctx) {
 
 SHAPE47(0x08B4D730u, func_08B4D730, Void);
 SHAPE47(0x08B4EF04u, func_08B4EF04, Void);
-SHAPE47(0x08C71D00u, func_08C71D00, Word);
 SHAPE47(0x08887F14u, func_08887F14, Void);
 SHAPE47(0x08B80C58u, func_08B80C58, Word);

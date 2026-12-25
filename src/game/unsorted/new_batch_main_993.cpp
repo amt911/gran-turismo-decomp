@@ -46,21 +46,8 @@ inline GuestResult call_set_keep(Runtime &rt, AllegrexContext &ctx, u32 address,
 inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
     return call_set_keep(rt, ctx, address, arguments).v0;
 }
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, address, arguments, floats);
-    take(ctx, result);
-    return result;
-}
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // s0 and $fp are callee-saved: the body sets them like the original and the caller's values come back.
@@ -93,103 +80,6 @@ private:
 // four words on the stack) returns the record to store: the +0x18 float at +0x30, half of the two objects' +0xD8 table
 // floats +0x64/+0x68 at +0x24/+0x28 and their +0x6C product at +0x2C, with 1 << index ORed into the 12th argument's
 // word. v0 = the caller's 11th word.
-
-// 0x08B42A90 (a0 = manager, a1 = command, a2 = output byte, a3/t2/t3 = ids, t0/t1 masked flags): the manager's virtual
-// +0xA4 answers zero to stop; its virtual +0xA0 and then either the +0xB0 object's virtual +0x98 and 0x08B429D0, or the
-// node list 0x08B3F360 walks (node word +0x38/+0x3C against t2/t3, its unsigned halfword against the +0x90 virtual,
-// and 0x08B40950 for the entries that pass the byte +5 / +0x28 tests), counting matches in two frame words.
-// v0 = 0 when a match count is set, else 1 when any other entry did, else t2/t3 decide.
-void func_08B42A90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg_a1 = ctx.gpr[5];
-    const u32 arg_a2 = ctx.gpr[6];
-    const u32 arg_a3 = ctx.gpr[7];
-    const u32 flag_t0 = ctx.gpr[8] & 0xFFu;
-    const u32 flag_t1 = ctx.gpr[9] & 0xFFu;
-    const u32 id_t2 = ctx.gpr[10];
-    const u32 id_t3 = ctx.gpr[11];
-    GuestFrame frame(ctx, 0x40u);
-
-    const GuestResult first = call_set_keep(rt, ctx, word(rt, word(rt, self) + 0xA4u),
-                                            {self, arg_a1, arg_a2, arg_a3});
-    if (first.v0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    // The byte is read in the delay slot of the next virtual call.
-    const u32 target_byte = byte_u(rt, arg_a2);
-    const GuestResult second = call_set_keep(rt, ctx, word(rt, word(rt, self) + 0xA0u),
-                                             {self, arg_a1, arg_a2, arg_a3});
-    if (second.v0 == 0u && target_byte != 0u) {
-        if (flag_t0 != 0u) {
-            const u32 holder = word(rt, self + 0xB0u);
-            (void)call_set_keep(rt, ctx, word(rt, word(rt, holder) + 0x98u),
-                                {holder, arg_a1, arg_a2, arg_a3});
-        }
-        ctx.gpr[2] = call_set(rt, ctx, 0x08B429D0u, {self, arg_a1, arg_a2, arg_a3, 1u});
-        return;
-    }
-    if (second.v0 != 0u) put8(rt, arg_a2, 0u);
-
-    put(rt, frame.at(8u), self + 0x12Cu);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(0u), 0u);  // the second zero store is the jalr's delay slot
-    const GuestResult type_answer = call_set_keep(rt, ctx, word(rt, word(rt, self) + 0x90u), {self});
-    const u32 wanted_type = type_answer.v0;
-    (void)call(rt, ctx, 0x08B344E0u, {frame.at(8u)});
-    u32 node = call(rt, ctx, 0x08B3F360u, {self + 0x8DCu});
-    u32 other = 0u;
-    u32 matched = 0u;
-    while (node != 0u) {
-        const u32 entry = word(rt, node);
-        bool skip = false;
-        if (word(rt, entry + 0x38u) == id_t2 && word(rt, entry + 0x3Cu) == id_t3) {
-            skip = true;
-        }
-        if (!skip && wanted_type == (word(rt, entry) & 0xFFFFu)) {
-            if (flag_t0 != 0u) {
-                const u32 holder = word(rt, self + 0xB0u);
-                (void)call_set_keep(rt, ctx, word(rt, word(rt, holder) + 0x98u),
-                                    {holder, arg_a1, arg_a2, arg_a3});
-                ++other;
-                put(rt, frame.at(0u), other);
-            }
-            skip = true;
-        }
-        if (!skip) {
-            bool call_entry = false;
-            if (word(rt, self + 0x944u) != 0u || word(rt, entry + 0x28u) == 4u) {
-                const u32 flag = byte_u(rt, entry + 5u);
-                if (flag != 0u) {
-                    call_entry = true;
-                } else {
-                    call_entry = !(arg_a1 == 0x4E27u || arg_a1 == 0x4E28u || arg_a1 == 0x4E29u ||
-                                   arg_a1 == 0x2715u || arg_a1 == 0x4E2Au || arg_a1 == 6u || arg_a1 == 7u);
-                }
-            }
-            if (call_entry) {
-                if (call(rt, ctx, 0x08B40950u, {self, entry, arg_a1, arg_a2, arg_a3, flag_t1}) != 0u) {
-                    ++other;
-                    put(rt, frame.at(0u), other);
-                } else {
-                    ++matched;
-                    put(rt, frame.at(4u), matched);
-                }
-            }
-        }
-        node = word(rt, node + 8u);
-    }
-    (void)call(rt, ctx, 0x08B3457Cu, {frame.at(8u)});
-    if (matched != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (other != 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[2] = (id_t2 | id_t3) == 0u ? 0u : 1u;
-}
 
 // 0x08B8B0BC (first, last): libstdc++'s __insertion_sort over 24-byte elements {word +0, word +4, halfword vector at
 // +8 (begin, end, capacity)}, compared by that vector (0x08B8A72C). Each element from the second on is copied (its
@@ -421,81 +311,10 @@ void func_08863348(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = v0;
 }
 
-// 0x088A7F1C (self, first, second, third, extra = t0, fourth = t1, f12/f13/f14): when the local matrix at self + 0x104
-// has its +8 word equal to its +4, its holder's vtable float +0xC below f12 returns holder/vtable/float unchanged.
-// Otherwise two matrix halves of `second` and `first` are crossed and added, the quaternion 0x08BAC230(first)'s xyz
-// negated rotates `third`, `fourth` and the relative position, and three 4-vectors (rotated third/position/fourth with
-// f12/f13/f14) go to 0x0896108C(self + 0x104, records).
-void func_088A7F1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 extra = ctx.gpr[8];
-    const u32 fourth = ctx.gpr[9];
-    const float f12 = ctx.fpr[12];
-    const float f13 = ctx.fpr[13];
-    const float f14 = ctx.fpr[14];
-    GuestFrame frame(ctx, 0x110u);
-    const u32 local = self + 0x104u;
-    if (word(rt, local + 8u) == word(rt, local + 4u)) {
-        const u32 holder = word(rt, local);
-        const u32 vtable = word(rt, holder);
-        const float probe = float_at(rt, vtable + 0xCu);
-        ctx.gpr[2] = holder;
-        ctx.gpr[3] = vtable;
-        ctx.fpr[0] = probe;
-        if (!(probe < f12)) return;
-    }
-    GuestResult high = call_set_keep(rt, ctx, 0x08BAE264u, {second + 0x50u, extra});
-    put(rt, frame.at(0x2Cu), high.v0);
-    put(rt, frame.at(0x30u), high.v1);
-    GuestResult low = call_set_keep(rt, ctx, 0x08BAE250u, {second + 0x38u, frame.at(0x2Cu)});
-    put(rt, frame.at(0x34u), low.v0);
-    put(rt, frame.at(0x38u), low.v1);
-    (void)call_set(rt, ctx, 0x08BAE2B0u,
-                   {frame.at(0x6Cu), word(rt, low.v1), word(rt, low.v1 + 4u)});
-    (void)call_set(rt, ctx, 0x08BAE2FCu, {frame.at(0x3Cu), low.v0, frame.at(0x6Cu)});
-
-    high = call_set_keep(rt, ctx, 0x08BAE264u, {first + 0x50u, third});
-    put(rt, frame.at(0x1Cu), high.v0);
-    put(rt, frame.at(0x20u), high.v1);
-    low = call_set_keep(rt, ctx, 0x08BAE250u, {first + 0x38u, frame.at(0x1Cu)});
-    put(rt, frame.at(0x24u), low.v0);
-    put(rt, frame.at(0x28u), low.v1);
-    (void)call_set(rt, ctx, 0x08BAE2B0u,
-                   {frame.at(0x6Cu), word(rt, low.v1), word(rt, low.v1 + 4u)});
-    (void)call_set(rt, ctx, 0x08BAE2FCu, {frame.at(0x48u), low.v0, frame.at(0x6Cu)});
-    (void)call_set(rt, ctx, 0x08BAE330u, {frame.at(0x3Cu), frame.at(0x48u)});
-
-    const u32 quaternion = call(rt, ctx, 0x08BAC230u, {first});
-    put_float(rt, frame.at(0x78u), -float_at(rt, quaternion));
-    put_float(rt, frame.at(0x7Cu), -float_at(rt, quaternion + 4u));
-    put_float(rt, frame.at(0x80u), -float_at(rt, quaternion + 8u));
-    put_float(rt, frame.at(0x84u), float_at(rt, quaternion + 0xCu));
-
-    GuestResult rotated = call_set_keep(rt, ctx, 0x08BAE278u, {frame.at(0x78u), third});
-    (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x54u), rotated.v0, rotated.v1});
-    rotated = call_set_keep(rt, ctx, 0x08BAE278u, {frame.at(0x78u), fourth});
-    (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x60u), rotated.v0, rotated.v1});
-    rotated = call_set_keep(rt, ctx, 0x08BAE278u, {frame.at(0x78u), frame.at(0x3Cu)});
-    (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x3Cu), rotated.v0, rotated.v1});
-
-    (void)call_set(rt, ctx, 0x08BAE294u, {frame.at(0x88u), frame.at(0x54u)});
-    (void)call_set(rt, ctx, 0x08BAE294u, {frame.at(0x98u), frame.at(0x3Cu)});
-    (void)call_set(rt, ctx, 0x08BAE294u, {frame.at(0xA8u), frame.at(0x60u)});
-    put_float(rt, frame.at(0x94u), f12);
-    put_float(rt, frame.at(0xA4u), f13);
-    put_float(rt, frame.at(0xB4u), f14);
-    ctx.gpr[2] = call_set(rt, ctx, 0x0896108Cu, {local, frame.at(0x88u)});
-}
-
 } // namespace
 } // namespace new_batch_main_993
 } // namespace gt::game
 
 #define NEW993(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_993::name, gt::ReturnKind::kind)
-NEW993(0x08B42A90u, func_08B42A90, Word);
 NEW993(0x08C77D1Cu, func_08C77D1C, Word);
 NEW993(0x08863348u, func_08863348, Void);
-NEW993(0x088A7F1Cu, func_088A7F1C, Word);

@@ -280,32 +280,6 @@ void func_08B59728(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = last_bit;
 }
 
-void func_08B9EFE8(Runtime &rt, AllegrexContext &ctx) {
-    // Allocates a holder for the value at a2 and swaps it into *a1, destroying the old one.
-    const u32 slot = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u, slot, source});
-    put(rt, object, 0x08CC0DF8u);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 third = word(rt, source + 8u);
-    put(rt, object + 4u, first);
-    put(rt, object + 8u, second);
-    put(rt, object + 0xCu, third);
-    rt.memory().store8(object + 0x10u, rt.memory().load8(source + 0xCu));
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    ctx.gpr[2] = vtable;
-    const u32 destroy = word(rt, vtable + 4u);
-    ctx.gpr[25] = destroy;
-    gt::tail_call(ctx, destroy, {old, third});
-}
 // func_08B9EFE8 with other constants:
 void func_08BC3CE8(Runtime &rt, AllegrexContext &ctx) {
     // Allocates a holder for the value at a2 and swaps it into *a1, destroying the old one.
@@ -334,33 +308,6 @@ void func_08BC3CE8(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, destroy, {old, third});
 }
 
-void func_08B9F138(Runtime &rt, AllegrexContext &ctx) {
-    // Allocates a holder for the four words at a2 and swaps it into *a1, destroying the old one.
-    const u32 slot = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u, slot, source});
-    put(rt, object, 0x08CC0C28u);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 fourth = word(rt, source + 0xCu);
-    const u32 third = word(rt, source + 8u);
-    put(rt, object + 8u, second);
-    put(rt, object + 4u, first);
-    put(rt, object + 0xCu, third);
-    put(rt, object + 0x10u, fourth);
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    ctx.gpr[2] = vtable;
-    const u32 destroy = word(rt, vtable + 4u);
-    ctx.gpr[25] = destroy;
-    gt::tail_call(ctx, destroy, {old, third, fourth});
-}
 // func_08B9F138 with other constants:
 void func_08BB9B04(Runtime &rt, AllegrexContext &ctx) {
     // Allocates a holder for the four words at a2 and swaps it into *a1, destroying the old one.
@@ -389,6 +336,7 @@ void func_08BB9B04(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[25] = destroy;
     gt::tail_call(ctx, destroy, {old, third, fourth});
 }
+
 void func_08BC3F18(Runtime &rt, AllegrexContext &ctx) {
     // Allocates a holder for the four words at a2 and swaps it into *a1, destroying the old one.
     const u32 slot = ctx.gpr[5];
@@ -688,36 +636,6 @@ void func_08BB8F14(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08AF20E8u, {self});
 }
 
-void func_08BC3D94(Runtime &rt, AllegrexContext &ctx) {
-    // Allocates a holder for the five words at a2 and swaps it into *a1, destroying the old one.
-    const u32 slot = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x18u, slot, source});
-    put(rt, object, 0x08CC4970u);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 fifth = word(rt, source + 0x10u);
-    const u32 third = word(rt, source + 8u);
-    const u32 fourth = word(rt, source + 0xCu);
-    put(rt, object + 8u, second);
-    put(rt, object + 4u, first);
-    put(rt, object + 0xCu, third);
-    put(rt, object + 0x10u, fourth);
-    put(rt, object + 0x14u, fifth);
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    ctx.gpr[2] = vtable;
-    const u32 destroy = word(rt, vtable + 4u);
-    ctx.gpr[25] = destroy;
-    gt::tail_call(ctx, destroy, {old, third, fourth, fifth});
-}
-
 void func_08C214B4(Runtime &rt, AllegrexContext &ctx) {
     // When the found object says so, replaces the value of the entry with a fresh string.
     const u32 self = ctx.gpr[4];
@@ -823,45 +741,6 @@ void func_088A0148(Runtime &rt, AllegrexContext &ctx) {
     const float z_b = psp_mul(b2, z_weight_b);
     put_float(rt, out + 8u, psp_mul(a2, z_weight_a) + z_b);
     ctx.gpr[2] = track_b + 8u;
-}
-
-void func_088B51AC(Runtime &rt, AllegrexContext &ctx) {
-    // Forwards to the handler's virtual once every required member is set; otherwise answers 0.0.
-    const u32 self = ctx.gpr[4];
-    for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x28u, 0x2Cu, 0x30u}) {
-        if (word(rt, self + offset) == 0u) {
-            ctx.gpr[2] = 0u;
-            ctx.fpr[0] = 0.0f;
-            return;
-        }
-    }
-    const u32 handler = word(rt, self + 0x38u);
-    const u32 vtable = word(rt, handler);
-    const u32 target = word(rt, vtable + 0x24u);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = vtable;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {handler, self + 4u});
-}
-
-void func_088B52DC(Runtime &rt, AllegrexContext &ctx) {
-    // Forwards to the handler's virtual once every required member is set; otherwise answers 0.0.
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x28u, 0x2Cu, 0x30u}) {
-        if (word(rt, self + offset) == 0u) {
-            ctx.gpr[2] = 0u;
-            ctx.fpr[0] = 0.0f;
-            return;
-        }
-    }
-    const u32 handler = word(rt, self + 0x38u);
-    const u32 vtable = word(rt, handler);
-    const u32 target = word(rt, vtable + 0x2Cu);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = vtable;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {handler, self + 4u, argument});
 }
 
 void func_08921944(Runtime &rt, AllegrexContext &ctx) {
@@ -1305,9 +1184,7 @@ SHAPE14(0x08A53134u, func_08A53134, Word);
 SHAPE14(0x08A802E0u, func_08A802E0, Word);
 SHAPE14(0x08AFA7E8u, func_08AFA7E8, Word);
 SHAPE14(0x08B59728u, func_08B59728, Word);
-SHAPE14(0x08B9EFE8u, func_08B9EFE8, Word);
 SHAPE14(0x08BC3CE8u, func_08BC3CE8, Word);
-SHAPE14(0x08B9F138u, func_08B9F138, Word);
 SHAPE14(0x08BB9B04u, func_08BB9B04, Word);
 SHAPE14(0x08BC3F18u, func_08BC3F18, Word);
 SHAPE14(0x0889AA94u, func_0889AA94, Word);
@@ -1321,14 +1198,11 @@ SHAPE14(0x088BBBACu, func_088BBBAC, Float);
 SHAPE14(0x08AC4C24u, func_08AC4C24, DoubleWord);
 SHAPE14(0x08B595C8u, func_08B595C8, Word);
 SHAPE14(0x08BB8F14u, func_08BB8F14, Word);
-SHAPE14(0x08BC3D94u, func_08BC3D94, Word);
 SHAPE14(0x08C214B4u, func_08C214B4, Word);
 SHAPE14(0x08804578u, func_08804578, Word);
 SHAPE14(0x08880760u, func_08880760, Word);
 SHAPE14(0x08892140u, func_08892140, Word);
 SHAPE14(0x088A0148u, func_088A0148, Void);
-SHAPE14(0x088B51ACu, func_088B51AC, Float);
-SHAPE14(0x088B52DCu, func_088B52DC, Float);
 SHAPE14(0x08921944u, func_08921944, Word);
 SHAPE14(0x08954E80u, func_08954E80, Float);
 SHAPE14(0x08A0C424u, func_08A0C424, Word);

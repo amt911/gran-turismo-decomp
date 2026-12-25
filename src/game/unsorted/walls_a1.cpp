@@ -121,74 +121,6 @@ void func_08A4F784(Runtime &rt, AllegrexContext &ctx) {
 // each `u16 length` + 0x1C byte message there to the virtual at vtable +0xB0; a message cut at the end is kept in the packet's
 // buffer (+0x40, size at +0x34) and prepended next time.
 constexpr u32 kWouldBlock = 0x80410709u;
-void func_08B4665C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 packet = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 header = frame.at(8u);
-    const u32 size_word = frame.at(4u);
-    const u32 buffer = self + 0x8Du;
-    (void)call_full(rt, ctx, 0x08B3FA98u, {header, packet});
-    const u32 socket = word(rt, packet);
-    put(rt, size_word, 0x2400u);
-    const u32 answer = call_full(rt, ctx, 0x08C7AE30u, {socket, buffer, size_word, 0u, 1u, 0x2400u}).v0;
-    if (answer == kWouldBlock || static_cast<s32>(answer) < 0 || flag != 0u) {
-        ctx.gpr[2] = kWouldBlock;
-        ctx.gpr[3] = answer;
-        return;
-    }
-    (void)call_full(rt, ctx, 0x08B3F7CCu, {header, packet + 0x1Au});
-    const u32 listening = word(rt, self + 4u);
-    ctx.gpr[2] = listening;
-    if (listening == 0u) return;
-
-    const u32 carried = word(rt, packet + 0x34u);
-    u32 length = 0u;
-    if (carried != 0u) {
-        (void)call_full(rt, ctx, 0x08B79BACu, {buffer + carried, buffer, word(rt, size_word)});
-        const u32 kept = word(rt, packet + 0x40u);
-        (void)call_full(rt, ctx, 0x08B79A88u, {buffer, kept, word(rt, packet + 0x34u)});
-        const u32 added = word(rt, packet + 0x34u);
-        length = word(rt, size_word);
-        put(rt, packet + 0x34u, 0u);
-        length += added;
-        put(rt, size_word, length);
-    } else {
-        length = word(rt, size_word);
-    }
-
-    u32 position = 0u;
-    for (;;) {
-        const u32 message = buffer + position;
-        const u32 low = byte_at(rt, message);
-        const u32 remaining = length - position;
-        put_byte(rt, frame.at(0u), low);
-        const u32 high = byte_at(rt, message + 1u);
-        put_byte(rt, frame.at(1u), high);
-        const u32 size = (half_at(rt, frame.at(0u)) + 0x1Cu) & 0xFFFFu;
-        position += size;
-        if (static_cast<s32>(remaining) < static_cast<s32>(size)) {
-            const u32 pending = word(rt, packet + 0x34u);
-            ctx.gpr[2] = pending;
-            ctx.gpr[3] = high;
-            if (pending != 0u) return;
-            const u32 kept = word(rt, packet + 0x40u);
-            put(rt, packet + 0x34u, remaining);
-            (void)call_full(rt, ctx, 0x08B79A88u, {kept, message, remaining});
-            return;
-        }
-        const u32 vtable = word(rt, self);
-        const u32 handler = word(rt, vtable + 0xB0u);
-        ctx.gpr[2] = vtable;
-        ctx.gpr[3] = handler;
-        (void)call_full(rt, ctx, handler, {self, header, message, size, message, remaining});
-        length = word(rt, size_word);
-        if (!(static_cast<s32>(position) < static_cast<s32>(length))) break;
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08B14A18 (a0 = stream, a1 = request holder, a2 = {destination, size}): reads min(size, left) bytes of the file at
 // holder+0x10. While the stream's current id still matches, the 2 KiB-and-up blocks covering the range are loaded through the
 // cache (0x08B12D50) and the data copied from it; otherwise the request is restarted (0x08B1297C) and read directly
@@ -305,6 +237,5 @@ void func_08AB7754(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B33D3Cu, gt::game::walls_a1::func_08B33D3C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4F784u, gt::game::walls_a1::func_08A4F784, gt::ReturnKind::Word);
-GT_DECOMP(0x08B4665Cu, gt::game::walls_a1::func_08B4665C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B14A18u, gt::game::walls_a1::func_08B14A18, gt::ReturnKind::Word);
 GT_DECOMP(0x08AB7754u, gt::game::walls_a1::func_08AB7754, gt::ReturnKind::Word);

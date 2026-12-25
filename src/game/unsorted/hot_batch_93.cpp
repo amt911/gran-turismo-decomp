@@ -93,8 +93,6 @@ inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { ret
 
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// %hi of an address as the lui / addiu pair builds it (the addiu has the signed %lo).
-inline std::uint32_t high_half(std::uint32_t address) { return (address + ((address & 0x8000u) != 0u ? 0x10000u : 0u)) & 0xFFFF0000u; }
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee does not take stays as the caller had it.
 inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::initializer_list<std::uint32_t> arguments) {
     unsigned reg = 4u;
@@ -108,15 +106,6 @@ inline std::uint32_t call_set_v0(psprecomp::Runtime &rt, psprecomp::AllegrexCont
     ctx.gpr[2] = address;
     return call_set(rt, ctx, address, arguments);
 }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
-// lwl / lwr pair at `address` + 3 / + 0: the little-endian word that starts at an unaligned address; swl / swr at + 3 / + 0 store one.
-inline std::uint32_t word_unaligned(psprecomp::Runtime &rt, std::uint32_t address) {
-    return static_cast<std::uint32_t>(rt.memory().load8(address)) | static_cast<std::uint32_t>(rt.memory().load8(address + 1u)) << 8 |
-           static_cast<std::uint32_t>(rt.memory().load8(address + 2u)) << 16 | static_cast<std::uint32_t>(rt.memory().load8(address + 3u)) << 24;
-}
-inline void put_unaligned(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) {
-    for (unsigned i = 0u; i < 4u; ++i) rt.memory().store8(address + i, static_cast<std::uint8_t>(value >> (8u * i)));
-}
 
 // The ll / sc counters (one thread: a plain load and store). A decrement leaves the old value in a0, v0 = 1 (the sc's success flag) and v1 = the address; an increment leaves v0 = 1 and v1 = the address.
 inline std::uint32_t atomic_decrement(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
@@ -127,7 +116,6 @@ inline std::uint32_t atomic_decrement(psprecomp::Runtime &rt, psprecomp::Allegre
     ctx.gpr[2] = 1u;
     return old;
 }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 // A virtual call: the slot at `offset` of the object's vtable (the word at object[0]) with the object as a0 and the remaining arguments after it.
 inline std::uint32_t slot_of(psprecomp::Runtime &rt, std::uint32_t object, std::uint32_t offset) { return word(rt, word(rt, object) + offset); }
 
@@ -142,24 +130,9 @@ inline void release_cell(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     if (signed_of(references) <= 0) (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, flag});
 }
 
-// mtc1 / cvt.s.w / div.s / mul.s on the context's float registers: mtc1 moves the raw bits, cvt.s.w converts the integer in the register's bits.
-inline void mtc1(psprecomp::AllegrexContext &ctx, unsigned fd, std::uint32_t bits) { ctx.fpr[fd] = std::bit_cast<float>(bits); }
-inline void cvt_s_w(psprecomp::AllegrexContext &ctx, unsigned fd, unsigned fs) { ctx.fpr[fd] = static_cast<float>(std::bit_cast<std::int32_t>(ctx.fpr[fs])); }
 inline std::uint32_t ins_bits(std::uint32_t target, std::uint32_t source, unsigned pos, unsigned size) {
     const std::uint32_t mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
     return (target & ~mask) | ((source << pos) & mask);
-}
-
-// The release of a counted object: one reference at +4 goes; when that was the last its virtual slot 8 runs, one reference at +8 goes and, when that was the last too, its virtual slot 0xC runs. The counters are ll / sc loops (one thread: a load and a store).
-inline void release_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object) {
-    ctx.gpr[3] = object + 4u;
-    if (atomic_decrement(rt, ctx, object + 4u) != 1u) return;
-    ctx.gpr[2] = 1u;
-    (void)call_set(rt, ctx, slot_of(rt, object, 8u), {object});
-    ctx.gpr[3] = object + 8u;
-    if (atomic_decrement(rt, ctx, object + 8u) != 1u) return;
-    ctx.gpr[2] = 1u;
-    (void)call_set(rt, ctx, slot_of(rt, object, 0xCu), {object});
 }
 
 // A counted pointer slot replaced by `incoming` (the ll / sc counters read as plain load and store): the new object gets one more reference at +4 first (v0 = 1 and v1 = its counter's address, the sc's flag), the old one loses its reference at +4 and, when that was the last, its virtual slot 8 runs, it loses the reference
@@ -182,13 +155,6 @@ inline void assign_counted_pointer(psprecomp::Runtime &rt, psprecomp::AllegrexCo
         }
     }
     put(rt, slot, incoming);
-}
-
-// The ll / sc increment of a reference counter (one thread: a plain load and store): v0 = 1 (the sc's flag) and v1 = the counter's address stay behind.
-inline void atomic_increment(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -901,37 +867,6 @@ void func_08C30AD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08843F8C(this): this registers a script class: a string made from D_08C9C7CC (func_08B85EB8) is handed to the virtual slot 0x108 of this and released; the object func_08A76A94() gives (a non-null one is passed to func_08A5BA08) replaces this[0x38] (a non-null old one is passed to func_08A5B930); func_08B8850C(this, D_08CF6F14, 0x08844338),
-// func_08B8A004(this, D_08CF6F24, 0x0884340C), four func_08B87108(this, name, handler) and five func_08B878E8(this, name, getter, setter) register the entries of its tables. v0 = the last call's result.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (made != 0u) (void)call_set(rt, ctx, 0x08A5BA08u, {made});`; `if (old != 0u) (void)call_set(rt, ctx, 0x08A5B930u, {old});`
-void func_08843F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t text = frame.at(4u);
-    const std::uint32_t slot = word(rt, word(rt, self) + 0x108u);
-    (void)call_set(rt, ctx, 0x08B85EB8u, {text, 0x08C9C7CCu, frame.at(1u)});
-    ctx.gpr[4] = self;  // the delay slot of the jalr
-    (void)call_set(rt, ctx, slot, {self, text});
-    release_cell(rt, ctx, word(rt, text), frame.at(0u));
-    const std::uint32_t made = call_set(rt, ctx, 0x08A76A94u, {});
-    if (made != 0u) (void)call_set(rt, ctx, 0x08A5BA08u, {made});
-    const std::uint32_t old = word(rt, self + 0x38u);
-    ctx.gpr[4] = old;
-    if (old != 0u) (void)call_set(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x38u, made);
-    (void)call_set(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08844338u});
-    (void)call_set(rt, ctx, 0x08B8A004u, {self, 0x08CF6F24u, 0x0884340Cu});
-    (void)call_set(rt, ctx, 0x08B87108u, {self, 0x08C9C820u, 0x08843978u});
-    (void)call_set(rt, ctx, 0x08B87108u, {self, 0x08C9C82Cu, 0x08843924u});
-    (void)call_set(rt, ctx, 0x08B87108u, {self, 0x08C9C838u, 0x088438D0u});
-    (void)call_set(rt, ctx, 0x08B87108u, {self, 0x08C9C850u, 0x08843BD0u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C864u, 0x08843D64u, 0x08843D64u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C878u, 0x08843DF4u, 0x08843838u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C890u, 0x08843E7Cu, 0x088437A0u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C8A0u, 0x08843F04u, 0x08843708u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C8B4u, 0x08843680u, 0x088435E8u});
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // take_vector(vector, destroy_at): the vector {begin, end, capacity} at `vector` is cleared (the three words zero) and its old contents handed on: destroy(begin, end, sp-slot), then a non-null block is freed with func_08A5BC54(begin, ((capacity - begin) >> 2) * 4, 4). The old words are kept at frame[`copy`..+8] like the original does (the destroy call reads the slot address).
@@ -979,125 +914,7 @@ void func_089D1720(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08AD8094(this): n = max(this[0x2C], 200) is looked up in the `count` = this[0x28] records of 16 bytes at this[0x24] (halfwords r[2] and r[4] are a range): the first record whose range does not lie below n sets this[9] = its index and this[0x19] = -1, or, when the previous record's upper bound is below n and n is below this record's lower
-// bound, this[9] = index - 1 and this[0x19] = index (the index counts the records passed). Then the pair this[9] / this[0x19] is exchanged with this[0x18] / this[8] (bytes) as the original does, and for the two 16-byte entries at this + 4 (byte e[4] = old, e[5] = new): e[4] = new; a new value >= 0 asks the virtual slot 0x18 (this, old, new): a non-zero answer
-// runs func_08AD800C(this, i, n, 1) and the virtual slot 0x20 (this, i); otherwise the virtual slot 0x28 (this), func_08AD800C(this, i, n, 0), the slot 0x1C (this, e, new) and the slot 0x24 (this, i) run; a new value < 0 with an old one >= 0 runs the slot 0x28 (this, i). v0 = the last call's result, or the old byte of the last entry.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(limit) < 0xC8) limit = 0xC8u;`; `if (signed_of(count) > 0)`; `} else if (!(signed_of(sext16(half_u(rt, previous + 4u))) < signed_of(limit)))`; `if (index == count) break;`; `} else if (sext8(spare) == sext8(byte_u(rt, self + 8u)))`
-void func_08AD8094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t limit = word(rt, self + 0x2Cu);
-    const std::uint32_t count = word(rt, self + 0x28u);
-    std::uint32_t record = word(rt, self + 0x24u);
-    if (signed_of(limit) < 0xC8) limit = 0xC8u;  // the movn in the delay slot of the blez
-    if (signed_of(count) > 0) {
-        std::uint32_t previous = 0u, index = 0u;
-        for (;;) {
-            const std::uint32_t below = signed_of(limit) < signed_of(sext16(half_u(rt, record + 2u))) ? 1u : 0u;  // a1
-            if (below == 0u && !(signed_of(sext16(half_u(rt, record + 4u))) < signed_of(limit))) {
-                put8(rt, self + 9u, index);
-                put8(rt, self + 0x19u, 0xFFFFFFFFu);
-                break;
-            }
-            if (previous == 0u) {
-                ++index;
-            } else if (!(signed_of(sext16(half_u(rt, previous + 4u))) < signed_of(limit))) {
-                ++index;
-            } else if (below != 0u) {
-                index = sext8(index);
-                put8(rt, self + 9u, index - 1u);
-                put8(rt, self + 0x19u, index);
-                break;
-            } else {
-                ++index;
-            }
-            previous = record;
-            record += 0x10u;
-            if (index == count) break;
-        }
-    }
-    const std::uint32_t current = sext8(byte_u(rt, self + 9u));
-    const std::uint32_t spare = byte_u(rt, self + 0x19u);  // a0, the delay slot of the beq
-    if (sext8(byte_u(rt, self + 0x18u)) == current) {
-        put8(rt, self + 9u, spare);
-        put8(rt, self + 0x19u, current);
-    } else if (sext8(spare) == sext8(byte_u(rt, self + 8u))) {
-        put8(rt, self + 9u, spare);
-        put8(rt, self + 0x19u, current);
-    }
-    std::uint32_t i = 0u;
-    std::uint32_t entry = self + 4u;
-    for (;;) {
-        const std::uint32_t fresh = sext8(byte_u(rt, entry + 5u));
-        const std::uint32_t old = sext8(byte_u(rt, entry + 4u));
-        ctx.gpr[2] = old;
-        put8(rt, entry + 4u, fresh);
-        if (signed_of(fresh) >= 0) {
-            const std::uint32_t known = call_set(rt, ctx, slot_of(rt, self, 0x18u), {self, old, fresh});
-            if (known != 0u) {
-                (void)call_set(rt, ctx, 0x08AD800Cu, {self, i, limit, 1u});
-                ctx.gpr[2] = slot_of(rt, self, 0x20u);  // `jalr $v0`: a method without a result leaves its own address
-                (void)call_set(rt, ctx, slot_of(rt, self, 0x20u), {self, i});
-            } else {
-                (void)call_set(rt, ctx, slot_of(rt, self, 0x28u), {self, i, limit, 1u});
-                (void)call_set(rt, ctx, 0x08AD800Cu, {self, i, limit, 0u});
-                (void)call_set(rt, ctx, slot_of(rt, self, 0x1Cu), {self, entry, fresh});
-                ctx.gpr[2] = slot_of(rt, self, 0x24u);  // `jalr $v0`: a method without a result leaves its own address
-                (void)call_set(rt, ctx, slot_of(rt, self, 0x24u), {self, i});
-            }
-        } else if (signed_of(old) >= 0) {
-            ctx.gpr[5] = i;  // the delay slot of the bltz
-            ctx.gpr[2] = word(rt, self);  // v0 = the vtable at the jalr
-            (void)call_set(rt, ctx, slot_of(rt, self, 0x28u), {self, i, fresh});  // a2 is still the new index
-        }
-        ++i;
-        entry += 0x10u;
-        if (i == 2u) break;
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-
-// func_08B8F2B4(out, a1, a2, a3, t0): out = {object, counter block}. func_08B8F080(a2) == 0 stores {0, 0}. Otherwise the object o = func_08B62344(0x48) is built by func_0889F1DC(o, a2, a3, t0, 0, 0) and its counter block c = func_08B62344(0x10) is filled ({D_08CBF458, 1, 1, o}); func_08B8E380(&c', o, o) with c' = c at sp + 0xC;
-// a copy of the pair at sp is made (one more reference at c + 4), func_0889E258(o, copy) runs and the copy is released (release_counted); out = {o, c'} with one more reference at c' + 4, and c' is released once. v0 = out on every path.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (accepted == 0u)`; `if (counted != 0u) atomic_increment(rt, ctx, counted + 4u);`; `if (copy != 0u) release_counted(rt, ctx, copy);`; `if (kept != 0u)`; `if (again != 0u) release_counted(rt, ctx, again);`
-void func_08B8F2B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], arg2 = ctx.gpr[6], arg3 = ctx.gpr[7], arg4 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t accepted = call_set(rt, ctx, 0x08B8F080u, {arg2});
-    if (accepted == 0u) {
-        put(rt, out, 0u);  // the delay slot of the beql
-        put(rt, out + 4u, 0u);
-        ctx.gpr[2] = out;
-        return;
-    }
-    const std::uint32_t raw = call_set(rt, ctx, 0x08B62344u, {0x48u});
-    (void)call_set(rt, ctx, 0x0889F1DCu, {raw, arg2, arg3, arg4, 0u, 0u});
-    put(rt, frame.at(8u), raw);  // the delay slot of the next jal
-    const std::uint32_t block = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, block + 4u, 1u);
-    put(rt, block, 0x08CBF458u);
-    put(rt, block + 8u, 1u);
-    put(rt, block + 0xCu, raw);
-    put(rt, frame.at(0xCu), block);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08B8E380u, {frame.at(0xCu), raw, raw});
-    const std::uint32_t object = word(rt, frame.at(8u)), counted = word(rt, frame.at(0xCu));
-    put(rt, frame.at(0u), object);
-    put(rt, frame.at(4u), counted);  // the delay slot of the beqz
-    if (counted != 0u) atomic_increment(rt, ctx, counted + 4u);
-    (void)call_set(rt, ctx, 0x0889E258u, {object, frame.at(0u)});
-    const std::uint32_t copy = word(rt, frame.at(4u));
-    if (copy != 0u) release_counted(rt, ctx, copy);
-    const std::uint32_t kept = word(rt, frame.at(0xCu));
-    put(rt, out + 4u, kept);
-    put(rt, out, word(rt, frame.at(8u)));  // the delay slot of the beqz
-    if (kept != 0u) {
-        atomic_increment(rt, ctx, kept + 4u);
-        const std::uint32_t again = word(rt, frame.at(0xCu));
-        if (again != 0u) release_counted(rt, ctx, again);
-    }
-    ctx.gpr[2] = out;
-}
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1930,9 +1747,7 @@ void func_089F8B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sc
 void func_08A05D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scan_block<0x08CA8E4Cu, 0x08CA8EC4u>(rt, ctx); }
 void func_0896ED94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_a<0x40000000u, 0x08CA2AE4u>(rt, ctx); }
 void func_0896EFAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_a<0x80000000u, 0x08CA2AF0u>(rt, ctx); }
-void func_0896F5AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_b<0x04000000u, 0x08CA2B20u>(rt, ctx); }
 void func_0896F7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_b<0x08000000u, 0x08CA2B28u>(rt, ctx); }
-void func_0897006C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { notify_then_gate_b<0x10000000u, 0x08CA2B54u, 0u>(rt, ctx); }
 void func_089702C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { notify_then_gate_b<0x20000000u, 0x08CA2B64u, 1u>(rt, ctx); }
 void func_0896F9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_call_c<0x08CA2B30u>(rt, ctx); }
 void func_0896FE3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_call_c<0x08CA2B48u>(rt, ctx); }
@@ -1985,10 +1800,7 @@ void func_08C4B8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT93N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_93::name, gt::ReturnKind::kind)
 // Not registered (its only compared case, equal, changed no memory): HOT93(0x088EFA1Cu, func_088EFA1C, Word);
 HOT93(0x08C30AD0u, func_08C30AD0, Word);
-HOT93(0x08843F8Cu, func_08843F8C, Word);
 HOT93(0x089D1720u, func_089D1720, Word);
-HOT93(0x08AD8094u, func_08AD8094, Word);
-HOT93(0x08B8F2B4u, func_08B8F2B4, Word);
 HOT93(0x0886C12Cu, func_0886C12C, Word);
 HOT93(0x08896780u, func_08896780, Word);
 HOT93(0x08C1DD98u, func_08C1DD98, Word);
@@ -2009,9 +1821,7 @@ HOT93(0x089F8B2Cu, func_089F8B2C, Word);
 HOT93(0x08A05D3Cu, func_08A05D3C, Word);
 HOT93(0x0896ED94u, func_0896ED94, Word);
 HOT93(0x0896EFACu, func_0896EFAC, Word);
-HOT93(0x0896F5ACu, func_0896F5AC, Word);
 HOT93(0x0896F7C4u, func_0896F7C4, Word);
-HOT93(0x0897006Cu, func_0897006C, Word);
 HOT93(0x089702C8u, func_089702C8, Word);
 HOT93(0x0896F9DCu, func_0896F9DC, Word);
 HOT93(0x0896FE3Cu, func_0896FE3C, Word);

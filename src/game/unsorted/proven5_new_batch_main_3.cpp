@@ -28,24 +28,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 }
 
 // ---- 0x08ABBAE0: object -> inner -> vtable[0x18](inner); a null object or a null inner gives 0. ----
-void func_08ABBAE0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 object = ctx.gpr[4];
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 inner = word(rt, object);
-    ctx.gpr[4] = inner;
-    if (inner == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 vtable = word(rt, inner);
-    const u32 target = word(rt, vtable + 0x18u);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = call_indirect(rt, ctx, target, {inner});
-}
-
 // ---- 0x08ABC9D0: object -> inner -> vtable[0x30](inner, object, a1, a2); t0 = a3 & 0xFF goes along. ----
 
 // ---- 0x08ACE9DC: entry a0 + a1 * 236; when its byte +0x41D is clear, set it, store a2 at +0x3E0 and tail-call
@@ -231,5 +213,4 @@ void func_08A13B98(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p5::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08ABBAE0u, func_08ABBAE0, Word);
 NEWMAIN3(0x08A13B98u, func_08A13B98, Word);

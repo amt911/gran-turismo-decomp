@@ -118,52 +118,6 @@ void func_08AB2984(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-void func_08A5F250(Runtime &rt, AllegrexContext &ctx) {
-    // Formats a field of `source` through a stream on the stack and assigns the text to `result`.
-    const u32 result = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 stream = frame.at(4u);
-    const GuestResult made = call_guest(rt, ctx, 0x08AAB5DCu, {stream}, {});
-    ctx.gpr[5] = made.a1;
-    const u32 low = word(rt, source + 0x18u);
-    const u32 high = word(rt, source + 0x1Cu);
-    // the 64-bit value goes in a2/a3; a1 is what the constructor left
-    call(rt, ctx, 0x08AAB98Cu, {stream, ctx.gpr[5], low, high});
-    const u32 text = call(rt, ctx, 0x08AAB540u, {stream});
-    call(rt, ctx, 0x08B88F44u, {result, text});
-    const u32 data = word(rt, frame.at(4u));
-    const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    ctx.gpr[2] = result;
-}
-// func_08A5F250 with other constants:
-void func_08A843A0(Runtime &rt, AllegrexContext &ctx) {
-    // Formats a field of `source` through a stream on the stack and assigns the text to `result`.
-    const u32 result = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 stream = frame.at(4u);
-    const GuestResult made = call_guest(rt, ctx, 0x08AAB5DCu, {stream}, {});
-    ctx.gpr[5] = made.a1;
-    const u32 low = word(rt, source + 0x18u);
-    const u32 high = word(rt, source + 0x1Cu);
-    // the 64-bit value goes in a2/a3; a1 is what the constructor left
-    call(rt, ctx, 0x08AAB940u, {stream, ctx.gpr[5], low, high});
-    const u32 text = call(rt, ctx, 0x08AAB540u, {stream});
-    call(rt, ctx, 0x08B88F44u, {result, text});
-    const u32 data = word(rt, frame.at(4u));
-    const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    ctx.gpr[2] = result;
-}
-
 void func_08A80FAC(Runtime &rt, AllegrexContext &ctx) {
     // Builds a 0x18-byte node from the object in a1 and hands it to the holder in a0.
     const u32 holder = ctx.gpr[4];
@@ -361,27 +315,6 @@ void func_088B43E8(Runtime &rt, AllegrexContext &ctx) {
         return;
     const u32 object = word(rt, self + 0x38u);
     call_indirect(rt, ctx, word(rt, word(rt, object) + 0x18u), {object, first});
-}
-
-void func_08A17428(Runtime &rt, AllegrexContext &ctx) {
-    // Under the lock, reports or releases the request in a1.
-    const u32 request = ctx.gpr[5];
-    if (request == 0u) return;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B344E0u, {0x08CF6250u});
-        const bool busy = rt.memory().load8(request + 0xE9u) != 0u;
-        const u32 buffer = word(rt, request + 0xC8u);
-        if (!busy && word(rt, request + 0xA8u) == 0u) {
-            const u32 listener = word(rt, 0x08CF6248u);
-            const u32 size = word(rt, request + 0xB8u);
-            ctx.gpr[8] = listener;
-            call_indirect(rt, ctx, word(rt, word(rt, listener) + 0x1Cu), {listener, buffer, size, 1u});
-        } else if (buffer != 0u) {
-            call(rt, ctx, 0x08B35254u, {buffer});
-        }
-    }
-    tail_call(ctx, 0x08B3457Cu, {0x08CF6250u});
 }
 
 void func_08AE56D8(Runtime &rt, AllegrexContext &ctx) {
@@ -813,30 +746,6 @@ void func_088C7684(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0xFFFFFFFFu;
 }
 
-void func_08AE3914(Runtime &rt, AllegrexContext &ctx) {
-    // Finds or creates the entry for the message in a1 and stamps it with the owner's tag.
-    const u32 self = ctx.gpr[4];
-    const u32 message = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = word(rt, self + 0x10u);
-    const u32 key = word(rt, message + 4u);
-    const u32 extra = word(rt, message + 0xCu);
-    const u32 tag = static_cast<u32>(static_cast<std::int16_t>(rt.memory().load16(owner + 0x22u)));
-    const u32 value = word(rt, message + 8u);
-    call(rt, ctx, 0x08AE3604u, {self, key});
-    if (call(rt, ctx, 0x08ADA4D8u, {tag}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[8] = extra;
-    const u32 found = call(rt, ctx, 0x08AE3158u, {self, key, 1u, value, extra});
-    if (found != 0u) {
-        rt.memory().store16(found + 0x1Cu, static_cast<std::uint16_t>(tag));
-    } else if (static_cast<s32>(tag) >= 0) {
-        call(rt, ctx, 0x08ADA528u, {tag});
-    }
-}
-
 void func_089A1A48(Runtime &rt, AllegrexContext &ctx) {
     // Sets the float at +0x24 of element a1 and carries it to the neighbours that are linked to it.
     const u32 self = ctx.gpr[4];
@@ -1089,8 +998,6 @@ SHAPE15(0x08A742F8u, func_08A742F8, Word);
 SHAPE15(0x08A9706Cu, func_08A9706C, Word);
 SHAPE15(0x08AB11D8u, func_08AB11D8, Word);
 SHAPE15(0x08AB2984u, func_08AB2984, Word);
-SHAPE15(0x08A5F250u, func_08A5F250, Word);
-SHAPE15(0x08A843A0u, func_08A843A0, Word);
 SHAPE15(0x08A80FACu, func_08A80FAC, Word);
 SHAPE15(0x08AC8A58u, func_08AC8A58, Void);
 SHAPE15(0x088A16C0u, func_088A16C0, Void);
@@ -1101,7 +1008,6 @@ SHAPE15(0x089D5A90u, func_089D5A90, Void);
 SHAPE15(0x08A9223Cu, func_08A9223C, Void);
 SHAPE15(0x08B17744u, func_08B17744, Word);
 SHAPE15(0x088B43E8u, func_088B43E8, Word);
-SHAPE15(0x08A17428u, func_08A17428, Void);
 SHAPE15(0x08AE56D8u, func_08AE56D8, Void);
 SHAPE15(0x08AE61C4u, func_08AE61C4, Void);
 SHAPE15(0x08B9F2ACu, func_08B9F2AC, Void);
@@ -1121,7 +1027,6 @@ SHAPE15(0x088A17A8u, func_088A17A8, Void);
 SHAPE15(0x089C48E4u, func_089C48E4, Void);
 SHAPE15(0x08B1081Cu, func_08B1081C, Void);
 SHAPE15(0x088C7684u, func_088C7684, Word);
-SHAPE15(0x08AE3914u, func_08AE3914, Word);
 SHAPE15(0x089A1A48u, func_089A1A48, Void);
 SHAPE15(0x089A1990u, func_089A1990, Void);
 SHAPE15(0x08AC2554u, func_08AC2554, Word);

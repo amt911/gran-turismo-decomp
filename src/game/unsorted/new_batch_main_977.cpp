@@ -43,9 +43,6 @@ u32 call_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::in
 u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 void put_byte(Runtime &rt, u32 address, u8 value) { rt.memory().store8(address, value); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// `seh rd, rt`: the low half sign-extended.
-u32 sign_extend_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value & 0xFFFFu)); }
 
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee reads them from the caller's
 // context) and the caller's values come back at the end.
@@ -68,25 +65,6 @@ private:
 };
 
 // --- a message object assembled from an argument (a0 = destination, a1, a2 = signed count, a3 = pointer to the value) -----
-// 0x0884F138: 0x0884D660(&temp, a1) fills a temporary; its word 0 must not be 0 (0x08A5BB7C reports it), 0x0884D3D8 answers
-// the text buffer and 0x08A5B9EC releases the temporary. With a positive count the object at word(a3) is asked through its
-// virtual +0xC for a sub-value that 0x08B7C830 copies 0x80 bytes of the text of. Without one, 0x08B85EB8(&a, text, &b) and
-// 0x08A6D2D4(&c, &a) build a temporary string, assigned to a0 (0x08A5BAD8 unless a0 is the temporary itself) and released.
-// Both paths end by handing the buffer at a0-0xC to 0x08B8542C when the header is not the static 0x08D74FD0 and
-// 0x08B60804(buffer - 4, -1) did not answer positively; v0 is that last answer (or 0x08D74FD0 on the static path).
-void release_message_buffer(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) {
-        ctx.gpr[2] = 0x08D74FD0u;
-        return;
-    }
-    const u32 answer = call_keep(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(answer) > 0) {
-        ctx.gpr[2] = answer;
-        return;
-    }
-    call_keep(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
 
 // --- a stream object's block set up from a record (a0 = this, a1 = the record) -----------------------------------------
 // 0x08B40514: this's virtual +0x9C decides whether anything runs (a zero answer returns 0). The record's word goes to this
@@ -104,30 +82,6 @@ void release_message_buffer(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scr
 // temporaries are released. v0 is the last of those releases.
 
 // --- the entries of one vector released (a0 = this) ---------------------------------------------------------------------
-// 0x088890AC: 0x088884D4(this) answers a signed count (a zero or negative one returns it). For each index the object is
-// asked through virtual +0x28 with (this + 0, this, index): the word it leaves at this + 0 is asked through its virtual +0x30
-// and released, and the object at this + 4 gets both its reference words +4 and +8 decremented (0x08B35254-style: at 1 the
-// object's virtual +8 / +0xC run). Then the object is asked through virtual +0x30 with the same arguments and the same
-// release repeats. v0 is the last call's answer.
-u32 decrement_word(Runtime &rt, u32 address) {  // ll/sc: one thread, so the load and the store cannot interleave
-    const u32 previous = word(rt, address);
-    put(rt, address, previous - 1u);
-    return previous;
-}
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    const u32 object = word(rt, holder + 4u);
-    if (object == 0u) return;
-    if (decrement_word(rt, object + 4u) != 1u) return;
-    call_object(rt, ctx, object, 8u, {object});
-    if (decrement_word(rt, object + 8u) != 1u) return;
-    call_object(rt, ctx, object, 0xCu, {object});
-}
-void release_index(Runtime &rt, AllegrexContext &ctx, u32 self, u32 holder, u32 index, u32 slot) {
-    call_object(rt, ctx, self, slot, {holder, self, index});
-    const u32 released = word(rt, holder);
-    if (released != 0u) call_object(rt, ctx, released, 0x30u, {released});
-    release_holder(rt, ctx, holder);
-}
 
 // --- 100 records copied from an array into this (a0 = this, a1 = the source) ---------------------------------------------
 // 0x08817C2C: 0x08817988(this, source) and 0x08817960(this) prepare it, the source's word 0 goes to this's, and its word +4
@@ -277,59 +231,6 @@ void func_08C70FE8(Runtime &rt, AllegrexContext &ctx) {
 // else all three are 0; the byte +0x82 becomes 1. v0 is the same span difference.
 
 // --- a formatted buffer built in a stack block (seven arguments) ---------------------------------------------------------
-// 0x08B42E74 (a0-a3, t0-t3, then the seventh in the caller's stack word; a1-a3 are `seh`-ed and t3 masked to a byte):
-// this's virtual +0x98 gets the whole argument group and an answer below 2 returns 0. 0x08B3EBD0(this + 0x154, a2) answers a
-// record; a zero one returns 0 as well. Its word 0 (when a6 is set) plus 0x18 is the block size: the stack drops by
-// (size + 0x1E) & ~0xF, the block is cleared and filled with {a7>>31, -1, a1, a2, a3, a6 != 0, t3, t0, t1}. With a6 set
-// 0x08B79A88(block + 0x18, a6, word(record)) fills the tail. A negative seventh argument goes to 0x08B42A90(this, 0x4E27,
-// block, size, 0, 1, 0, 0), else to 0x08B411D4(this, seventh, 0x4E27, block, size, 1); v0 = 1 when that answer is nonzero.
-void func_08B42E74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument1 = sign_extend_half(ctx.gpr[5]);
-    const u32 argument2 = sign_extend_half(ctx.gpr[6]);
-    const u32 argument3 = sign_extend_half(ctx.gpr[7]);
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    const u32 sixth = ctx.gpr[10];
-    const u32 seventh = ctx.gpr[11] & 0xFFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 stack_argument = word(rt, frame.at(0x50u));  // the seventh, on the caller's stack
-    const u32 answer = call_object(rt, ctx, self, 0x98u,
-                                   {self, argument1, argument2, argument3, fourth, fifth, sixth, seventh});
-    if (static_cast<s32>(answer) < 2) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 record = call_keep(rt, ctx, 0x08B3EBD0u, {self + 0x154u, argument2});
-    if (record == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 size = sixth == 0u ? 0x18u : word(rt, record) + 0x18u;
-    const u32 block_bytes = ((size + 0x1Eu) >> 4) << 4;  // `ins v0, zero, 0, 4`
-    ctx.gpr[29] -= block_bytes;  // `subu sp, sp, v0`: the variable block, restored by the frame below it
-    const u32 block = ctx.gpr[29];
-    call_keep(rt, ctx, 0x08B36018u, {block, 0u, size});
-    put(rt, block + 0x10u, fourth);
-    put_half(rt, block + 8u, argument1);
-    put(rt, block + 0x14u, fifth);
-    put_half(rt, block + 0xAu, argument2);
-    put_half(rt, block + 0xCu, argument3);
-    put_byte(rt, block + 0xEu, sixth == 0u ? 0u : 1u);
-    put(rt, block + 4u, 0xFFFFFFFFu);
-    put_byte(rt, block, static_cast<u8>(stack_argument >> 31));
-    put_byte(rt, block + 0xFu, static_cast<u8>(seventh));
-    if (sixth != 0u) call_keep(rt, ctx, 0x08B79A88u, {block + 0x18u, sixth, word(rt, record)});
-    u32 status;
-    if ((stack_argument >> 31) != 0u) {
-        status = call_keep(rt, ctx, 0x08B42A90u, {self, 0x4E27u, block, size, 0u, 1u, 0u, 0u});
-    } else {
-        status = call_keep(rt, ctx, 0x08B411D4u, {self, stack_argument, 0x4E27u, block, size, 1u});
-    }
-    ctx.gpr[2] = status != 0u ? 1u : 0u;
-}
-
 // --- an object's member list rebuilt under a lock (a0 = this, a1 = the holder) -------------------------------------------
 // 0x089ABDCC: 0x089A6A7C(&local, a1) fills a temporary under 0x08CF4ACC's lock (0x08B344E0/0x08B3457C); a non-empty local
 // re-assigns this + 0x68 (0x08A5BAD8), its word 0 gives the byte +0x6C (0x089A7120), 0x089A7644(&other, 0) runs and the
@@ -344,5 +245,4 @@ void func_08B42E74(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN977(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_977::name, gt::ReturnKind::kind)
 MAIN977(0x08817C2Cu, func_08817C2C, Word);
-MAIN977(0x08B42E74u, func_08B42E74, Word);
 MAIN977(0x08C70FE8u, func_08C70FE8, Word);

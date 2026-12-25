@@ -4575,3 +4575,56 @@ vector or inserted at the end. With three elements the old code compares equal i
 - **A language model as a reviewer did not work**: DeepSeek V4.1 Flash read 265 functions no input reaches and reported 19 differences, all false. Given 8 functions with bugs already
   known, in their old version, it found none. Its "OK" is not evidence, so those functions stay in `UNVERIFIED.md`.
 
+
+## Inputs computed from the asm found about fifty wrong functions among the "verified" (2026-12-23)
+
+"Compared, 0 mismatches" said that one or two paths were equal. Measured over the 27,402 functions with a branch, the committed inputs took about half of the branch outcomes. A script now runs the
+original asm from a RAM dump of the `dealer` scene, remembers which input word each value comes from, and at every branch computes the input that takes the other side (a pointer that is missing gets a new
+block, a method pointer gets a small real function). It wrote 90,000 inputs in half an hour, without a language model; they take 65 % of the 155,196 branch sides, and the harness compares them in 8 minutes.
+- **What they found:** about 50 functions with a logic error, all "verified" before (and some 25 more that only left another value in `v1`, a saved register or a dead stack word, which the game may never read): a missing call (`089DC564`), a missing loop (`088DC974`), an inverted clamp (`08C437F8`, `08C7759C`), a sum not
+  reset per row (`08AB8DFC`), `pow` and `floor` (`08B685B0`, `08B6E290`), `memset` to video memory (`08B36018`), exponents after decimals in the number parser (`089868A8`), a byte stored at the wrong offset (`089905CC`).
+- **The commonest one: `v1` before a virtual call.** `lw v1, 0(object); lw v0, N(v1); jalr v0` leaves the vtable in `v1`. A method that returns one word leaves `v1` alone, so code that uses the pair as a 64-bit value
+  reads the vtable. Set `ctx.gpr[3]` to the vtable before such a call.
+- **Saved registers matter too.** Callees spill `s0`-`s7` in their frames and later callees read those stack words uninitialised (an empty stream, an unknown node type). Where that showed, the C now holds the same values.
+- **False alarms to expect:** an argument that points inside the callee's own frame; a method that returns a float used as an integer (its `v0` is whatever was there); the sign of a NaN; words nobody wrote.
+- **What helped the fix:** a trace of the original on the exact failing input, with every value it writes. With only "this function differs", half of the answers were "the C matches on reading".
+- DeepSeek V4.1 Flash fixed 17 of 48 leftover `v0` values and broke or missed the other 31. The harness decided which to keep.
+
+## A rewrite can equal the original in one scene and differ in the next (2026-12-23)
+
+3,000 rewritten bodies passed every computed input in the dealer scene; nine of the 777 that had race inputs differed there. A function needs the inputs of
+more than one scene before its new body counts as equal.
+- **Computed inputs are not enough: fuzz every new body.** 3,389 rewrites had passed those inputs in two scenes, the static audits and the sabotage. The
+  gate's own generated inputs over the eleven scenes then found 12 that differ, and five seconds of `tools.equiv.fuzz` per function found 296 (8.7 %;
+  the two lists share five). About half of the 296 differ only in a word of the stack a callee gets to see; nobody sorted them: all 303 have their old body back.
+- **The routes still find what both miss.** The first full verdict of those rewrites found three more in 22 routes. `08B10598` ends with a jump
+  through a table: when the function it jumps to returns nothing, the original's v0 is still the table (`lw $v0, 0($s0)` before the `jr`); the
+  fuzz had passed it with every branch covered. `0899CB44` and `08818F28` have callees that read argument registers (a1, a2) nobody sets for them,
+  as the callee before left them. All three have their old body back.
+- **A dropped argument stays invisible** while the register still holds the right value from before. Two aids showed them: garbage in every register the
+  function does not take, and `tools.call_audit` (it found a reference count that was not given its `-1`, which every comparison had passed).
+- **A new body loses its proof.** The lines of `config/proven.txt`, `fuzzed.txt` and `scripted.txt` speak of the text they were made for: take them out when
+  the body is replaced and give the function inputs or a new fuzzing run.
+- **Reading C++ with a regular expression:** the digit separator in `0xC334'0000u` looks like the start of a character literal; a script that did not know it
+  deleted half a file.
+
+## Rewriting 7,000 bodies: what the checks missed and what they reported wrongly (2026-12-24)
+
+- **A left-over `v0` is a difference.** The comparison reads `v0` of a function that returns nothing too: the drafter leaves the value that makes sense, the original
+  leaves whatever its last instruction wrote. Of the 696 rewrites that ever differed under fuzzing it was the first difference in 39 (6 %); memory was it in 324. What `v0`
+  holds at the `jr` can be computed from the asm, so the task for the second attempt now says it.
+- **A NaN is not a difference when only its bits differ.** The original (recompiled) and the C both produce a NaN, but x86 keeps the operand that comes first, and the host compiler
+  picks the order. Such a function never compares equal, whatever the C says. A second fuzzing pass that takes any NaN for any other separates them. Control for that pass: of 185
+  functions with a real difference 183 still differed; of 40 that seemed to differ only in a NaN, 4 had a real fault behind it. So the pass is needed: do not wave NaNs through by eye.
+- **Fuzzing for five seconds is not the scenes, and the scenes are not the routes.** 4,455 rewrites had passed five seconds of fuzzing each; the eleven scenes then showed ten that
+  differ and the 22 routes two (both among the ten). Run all three before opening the PR, not in the verdict.
+- **Count what nobody compared.** 325 of the 4,455 had passed "0 mismatched" because no scene and no route ever got to compare them. `compared 0` is not a pass; list them and hold them back.
+- **The dynamic checks still cannot see a dropped argument.** `tools.call_audit` and a float version of it found four in these rewrites (a loop index twice, a comparison function in
+  `t0`, a 0.0 in `f12`), after every comparison had passed. One of the four also passed 0 for 1 on a path no input takes.
+- **Giving a body back needs its surroundings.** The old file had lost its helpers, its `using`, or the `#undef` its place depended on. A script that puts a body back must
+  compile the file before the commit; 21 of 486 files failed the first time here.
+
+- **A scene that installs only the changed functions misses what they do to decompiled callees.** `0x08B41F70` was equal in all eleven
+  scenes with the 4,455 functions of the batch installed, and differed in one scene (`race`) of the verdict of #1621, which installs all 35,987.
+  The original holds two values in `s0` and `s1` across a call and the rewrite does not, so a decompiled callee sees other values there.
+  Before a PR that touches thousands of functions, run the scenes with everything installed.

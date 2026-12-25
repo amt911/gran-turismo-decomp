@@ -618,37 +618,6 @@ void func_08B1A824(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, 0x08C19BECu, {0x08D68A0Cu});
 }
 
-// 0x08ADC9AC: 0x08ADC8DC(a0, a1, 0x40, 0x08C90F28); v0 = its result.
-void func_08ADC9AC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[7] = 0x08C90F28u;
-    ctx.gpr[6] = 0x40u;
-    call(rt, ctx, 0x08ADC8DCu, {ctx.gpr[4], ctx.gpr[5], 0x40u, 0x08C90F28u});
-}
-// 0x08B18C78 (a0 = object, a1 = another object): null a1 gives 0, else a tail call of the virtual at +0x18 of a1's vtable with a0 = a1, a1 = word +4 of the object.
-void func_08B18C78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    if (other == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 target = word(rt, word(rt, other) + 0x18u);
-    ctx.gpr[3] = word(rt, other);
-    ctx.gpr[2] = target;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {other, word(rt, object + 4u)});
-}
-// 0x08B18AE4 (a0 = text): the position after the first ':' (0x08B7C9E4(text, 0x3A)), else the text itself.
-void func_08B18AE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 text = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = text;
-    ctx.gpr[5] = 0x3Au;
-    const u32 found = call(rt, ctx, 0x08B7C9E4u, {text, 0x3Au});
-    ctx.gpr[2] = found != 0u ? found + 1u : text;
-}
 // 0x08ADBBA0: v1 = 0x08ADB278(a0, 0x08C90E08); v0 = the word at +0x18 of it, or the table 0x08C90E14 when null.
 void func_08ADBBA0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -697,7 +666,6 @@ NEW3(0x08ADBBA0u, func_08ADBBA0, Word);
 NEW3(0x08ADBD28u, func_08ADBD28, Word);
 NEW3(0x08ADC2E8u, func_08ADC2E8, Word);
 NEW3(0x08ADC318u, func_08ADC318, Word);
-NEW3(0x08ADC9ACu, func_08ADC9AC, Word);
 NEW3(0x08ADC9D0u, func_08ADC9D0, Word);
 NEW3(0x08AE07E0u, func_08AE07E0, Word);
 NEW3(0x08AE0B7Cu, func_08AE0B7C, Word);
@@ -712,8 +680,6 @@ NEW3(0x08AF09B0u, func_08AF09B0, Word);
 NEW3(0x08AF1280u, func_08AF1280, Word);
 NEW3(0x08AFB1D0u, func_08AFB1D0, Word);
 NEW3(0x08AFB274u, func_08AFB274, Word);
-NEW3(0x08B18AE4u, func_08B18AE4, Word);
-NEW3(0x08B18C78u, func_08B18C78, Word);
 NEW3(0x08B1A824u, func_08B1A824, Word);
 NEW3(0x08B2C388u, func_08B2C388, Word);
 NEW3(0x08B79788u, func_08B79788, Word);

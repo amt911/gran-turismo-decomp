@@ -21,12 +21,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-
 // 0x08ACC8D8 (a0 = object, a1, a2): 0x08ACC704(*a0, 1, a1, 0, a2) — the asm's `j`, with a2 moved to t0 in the delay slot.
 
 // 0x08B64564 (a0 = a function pointer): calls it, then 0x08B77B04, which never returns (it ends at 0x08B35530's trap).
@@ -67,16 +61,6 @@ s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.
 
 // 0x0888FBD8: 0x0888F558(a0..a3) with 1 in the stack argument slot at sp+0 (v0 holds 1 on entry, the callee's result after).
 
-// 0x088E46BC (a0 = object): the virtual at +0x7C of the vtable in *a0, with a0 = *a0, a2 = a3 = t0 = 0 and t1 = -1.
-void func_088E46BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = word(rt, ctx.gpr[4]);
-    const u32 table = word(rt, self);
-    const u32 target = word(rt, table + 0x7Cu);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {self, ctx.gpr[5], 0u, 0u, 0u, 0xFFFFFFFFu});
-}
-
 // 0x08930844: 0x089306DC(1, 0).
 
 // 0x08A1C0FC: 0x08B2D584(a0..a3), and v0 = 0 whatever it answered.
@@ -109,5 +93,4 @@ void func_08B0B34C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW918(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_918::name, gt::ReturnKind::kind)
 // The teardown chain ends at 0x08B35530's `break 0` and the 0x08B52A48 group recurses into itself: neither returns, so no
 // synthetic case can compare them (the same reason hot_batch_172 left 0x08AFA498 and 0x08B0B34C out).
-NEW918(0x088E46BCu, func_088E46BC, Word);
 NEW918(0x08B0B34Cu, func_08B0B34C, Word);

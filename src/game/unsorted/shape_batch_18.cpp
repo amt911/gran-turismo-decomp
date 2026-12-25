@@ -450,6 +450,7 @@ void func_089219E8(Runtime &rt, AllegrexContext &ctx) {
         } else {
             flags |= 0x30u;
         }
+        flags |= 0x20u;
     } else {
         if (mode == 28u || mode == 29u || mode == 31u || mode == 32u) flags |= 0x60u;
         paused = byte(0x24Cu);

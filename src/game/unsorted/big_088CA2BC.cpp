@@ -137,5 +137,5 @@ void func_088CA2BC(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace big_088CA2BC
 } // namespace gt::game
-
 GT_DECOMP(0x088CA2BCu, gt::game::big_088CA2BC::func_088CA2BC, gt::ReturnKind::DoubleWord);
+

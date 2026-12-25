@@ -220,75 +220,6 @@ void func_088FBF58(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x088FBC98u, {self, argument, extra});
 }
 
-// Inverts a 3x3 matrix given as eight registers and one stack float; returns the determinant.
-void func_08B50DD4(Runtime &rt, AllegrexContext &ctx) {
-    const float a = ctx.fpr[12];
-    const float b = ctx.fpr[13];
-    const float c = ctx.fpr[14];
-    const float d = ctx.fpr[15];
-    const float e = ctx.fpr[16];
-    const float f = ctx.fpr[17];
-    const float g = ctx.fpr[18];
-    const float h = ctx.fpr[19];
-    const u32 sp = ctx.gpr[29];
-    const float minus_c = -c;
-    const float bf = psp_mul(b, f);
-    const float cd = psp_mul(c, d);
-    const float fa = psp_mul(f, a);
-    const float minus_ce = psp_mul(minus_c, e);
-    const float gbf = psp_mul(g, bf);
-    const float cdh = psp_mul(cd, h);
-    const float first = psp_mul(minus_ce, g);
-    const float bd = psp_mul(b, d);
-    const float hfa = psp_mul(h, fa);
-    const float ea = psp_mul(e, a);
-    float determinant = first + gbf;
-    const float w = float_at(rt, sp + 4u);
-    const float eg = psp_mul(e, g);
-    const float minus_cg = psp_mul(minus_c, g);
-    determinant = determinant + cdh;
-    const float bdw = psp_mul(bd, w);
-    const float dw = psp_mul(d, w);
-    const float ew = psp_mul(e, w);
-    determinant = determinant - hfa;
-    const float gf = psp_mul(g, f);
-    const float bd2 = psp_mul(b, d);
-    const float gb = psp_mul(g, b);
-    const float bw = psp_mul(b, w);
-    const float ha = psp_mul(h, a);
-    determinant = determinant - bdw;
-    const float aw = psp_mul(a, w);
-    const float wea = psp_mul(w, ea);
-    const float ch = psp_mul(c, h);
-    const float fh = psp_mul(f, h);
-    const float dh = psp_mul(d, h);
-    determinant = determinant + wea;
-    const float m3 = ch - bw;
-    const float m2 = ew - fh;
-    const float m4 = minus_ce + bf;
-    const float m5 = gf - dw;
-    const float m6 = minus_cg + aw;
-    const float m7 = cd - fa;
-    const float m8 = dh - eg;
-    const float m1 = gb - ha;
-    const float m9 = ea - bd2;
-    ctx.fpr[0] = determinant;
-    if (determinant == 0.0f) return;
-    const float inverse = 1.0f / determinant;
-    const u32 last = word(rt, sp);
-    ctx.gpr[2] = last;
-    const float out9 = psp_mul(inverse, m9);
-    put_float(rt, ctx.gpr[4], psp_mul(inverse, m2));
-    put_float(rt, ctx.gpr[5], psp_mul(inverse, m3));
-    put_float(rt, ctx.gpr[6], psp_mul(inverse, m4));
-    put_float(rt, ctx.gpr[7], psp_mul(inverse, m5));
-    put_float(rt, ctx.gpr[8], psp_mul(inverse, m6));
-    put_float(rt, ctx.gpr[9], psp_mul(inverse, m7));
-    put_float(rt, ctx.gpr[10], psp_mul(inverse, m8));
-    put_float(rt, ctx.gpr[11], psp_mul(inverse, m1));
-    put_float(rt, last, out9);
-}
-
 // Destructor (through the this-adjusting entry at -0xC): releases three shared pointers and frees the object.
 void func_08BC1048(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4] - 0xCu;
@@ -350,43 +281,6 @@ void func_088A25A8(Runtime &rt, AllegrexContext &ctx) {
         if (second == 0u) return;
     }
     gt::tail_call(ctx, 0x088A258Cu, {word(rt, self + 0x3Cu), first, second});
-}
-
-// Builds a message, sends it to the handler (the given one or the static default) and applies the reply.
-void func_089005B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    gt::GuestFrame frame(ctx, 0x50u);
-    const u32 name = frame.at(0xCu);
-    const u32 message = frame.at(0x18u);
-    call(rt, ctx, 0x08BBD250u, {name, self + 0xCu});
-    call(rt, ctx, 0x08B196B8u, {message, name, argument, 0u});
-    call(rt, ctx, 0x08B18A98u, {name});
-    const u32 handler = word(rt, target);
-    u32 receiver = 0x08D75878u;
-    if (handler != 0u) {
-        receiver = call_indirect(rt, ctx, word(rt, word(rt, handler) + 8u), {handler});
-    } else if (rt.memory().load8(0x08D75290u) == 0u) {
-        if (call(rt, ctx, 0x08B6441Cu, {0x08D75290u}) != 0u) {
-            put(rt, 0x08D75878u + 4u, 0u);
-            put(rt, 0x08D75878u + 8u, 0u);
-            put(rt, 0x08D75878u, 0u);
-            call(rt, ctx, 0x08B64494u, {0x08D75290u});
-        }
-    }
-    const u32 reply = call(rt, ctx, 0x08B18F18u, {receiver});
-    if (reply != 0u) {
-        const u32 result = frame.at(0u);
-        call(rt, ctx, 0x08B19244u, {result, reply, target});
-        call(rt, ctx, 0x08B18BF0u, {message, result});
-        call(rt, ctx, 0x08B18A98u, {result});
-    } else {
-        ctx.gpr[5] = reply;
-        ctx.gpr[6] = target;
-    }
-    call(rt, ctx, 0x089000CCu, {self});
-    call(rt, ctx, 0x08B18A98u, {message});
 }
 
 // Destructor: frees the four buffers, destroys the 1 KiB element array backwards and frees the object.
@@ -806,10 +700,8 @@ SHAPE19(0x08AC7D34u, func_08AC7D34, Word);
 SHAPE19(0x0884509Cu, func_0884509C, Void);
 SHAPE19(0x08BC23E8u, func_08BC23E8, Word);
 SHAPE19(0x088FBF58u, func_088FBF58, Word);
-SHAPE19(0x08B50DD4u, func_08B50DD4, Float);
 SHAPE19(0x08BC1048u, func_08BC1048, Word);
 SHAPE19(0x088A25A8u, func_088A25A8, Word);
-SHAPE19(0x089005B0u, func_089005B0, Word);
 SHAPE19(0x088B230Cu, func_088B230C, Word);
 SHAPE19(0x08AC6D38u, func_08AC6D38, Word);
 SHAPE19(0x0892A7F0u, func_0892A7F0, Word);

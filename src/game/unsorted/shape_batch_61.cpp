@@ -78,6 +78,7 @@ void func_08AD093C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x08B77D5C ---- exit(): runs the registered exit handlers, newest first, then calls 0x08B77654 with the status.
+// ---- 0x08804220 ---- The main thread: splits the argument block, sets up the C library's per-thread data and the
 void func_08B77D5C(Runtime &rt, AllegrexContext &ctx) {
     const u32 status = ctx.gpr[4];
     GuestFrame frame(ctx, 0x30u);
@@ -108,7 +109,6 @@ void func_08B77D5C(Runtime &rt, AllegrexContext &ctx) {
     (void)call(rt, ctx, 0x08B77654u, {status});
 }
 
-// ---- 0x08804220 ---- The main thread: splits the argument block, sets up the C library's per-thread data and the
 // constructors, runs main and exits with its result.
 void func_08804220(Runtime &rt, AllegrexContext &ctx) {
     const u32 size = ctx.gpr[4];

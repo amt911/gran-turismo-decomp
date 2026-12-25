@@ -26,34 +26,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// A guest call whose result is v0:v1; v1 is left in $v1 (ctx.gpr[3]) as the original leaves it.
-u32 call_pair(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result.v0;
-}
-
-// A guest call with float arguments ($f12...) and a float result ($f0).
-float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                 std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.f0;
-}
-
-u32 unsigned_byte(Runtime &rt, u32 a) { return rt.memory().load8(a); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
-// The original's ll/sc add on a reference count: returns the value before the add.
-u32 atomic_add(Runtime &rt, u32 address, u32 delta) {
-    const u32 before = word(rt, address);
-    put(rt, address, before + delta);
-    return before;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x088FED3C (161 insns): replaces the reference held at self+0x14 by the pair the callee 0x08963418 fills (16-byte
 // output on the stack): the new block's count is raised, the old one's dropped (its two virtual releases run when it
@@ -68,126 +40,6 @@ u32 atomic_add(Runtime &rt, u32 address, u32 delta) {
 // stores.
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 0x08AFF7E0 (164 insns): transforms a 4x4 block of the source at a2 << 9 into the object's list. The four floats of
-// a matrix from 0x08BAC230 are negated into a frame vector, four callees combine them, the 4D cross-product-like
-// expression of two 4-float vectors is built and passed on, and the object's list at +0xD8 gets one entry per row
-// (0x08C45D84 / 0x08C45F1C / 0x08C46A5C). A non-null a3 receives the last result's three words; v0 is the first of
-// them when a3 is set, else the loop end.
-// Frame 0xE0. Stack: 0x00 = 0x08BAC230's result, 0x04 = the list cursor (its address is passed), 0x08/0x0C = the entry,
-// 0x10..0x14 = 0x08C45E94's input, 0x18..0x1C = its result, 0x20..0x2C = intermediate pairs, 0x30..0x3C = a vector.
-void func_08AFF7E0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xE0u);
-    const u32 self = ctx.gpr[4];
-    u32 out_row = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const u32 s1 = (a2 << 9) + 0x80u;
-
-    const u32 p0 = call(rt, ctx, 0x08BAC230u, {a3});
-    put(rt, frame.at(0x00u), p0);
-    put_float(rt, frame.at(0x3Cu), -float_at(rt, p0));
-    put_float(rt, frame.at(0x40u), -float_at(rt, p0 + 0x04u));
-    put_float(rt, frame.at(0x44u), -float_at(rt, p0 + 0x08u));
-    put_float(rt, frame.at(0x48u), float_at(rt, p0 + 0x0Cu));
-
-    const u32 r0 = call_pair(rt, ctx, 0x08BAC270u, {self + 0x20u, t0});
-    const u32 r1 = ctx.gpr[3];
-    put(rt, frame.at(0x20u), r0);
-    put(rt, frame.at(0x24u), r1);
-
-    const u32 q0 = call_pair(rt, ctx, 0x08BAC25Cu, {frame.at(0x3Cu), frame.at(0x20u)});
-    const u32 q1 = ctx.gpr[3];
-    put(rt, frame.at(0x28u), q0);
-    put(rt, frame.at(0x2Cu), q1);
-
-    call(rt, ctx, 0x08BAC428u, {frame.at(0x4Cu), word(rt, q1), word(rt, q1 + 0x04u)});
-    call(rt, ctx, 0x08BAC284u, {frame.at(0x30u), q0, frame.at(0x4Cu)});
-
-    const u32 u0 = call_pair(rt, ctx, 0x08BAC248u, {frame.at(0x3Cu), self});
-    const u32 u1 = ctx.gpr[3];
-    put(rt, frame.at(0x10u), u0);
-    put(rt, frame.at(0x14u), u1);
-
-    const u32 rv0 = call_pair(rt, ctx, 0x08C45E94u, {frame.at(0x10u), frame.at(0x30u)});
-    const u32 rv1 = ctx.gpr[3];
-
-    // The two vectors at rv0 (the first word is Y, the second X): their products give the four floats of the row.
-    const u32 X = word(rt, rv0 + 0x04u);
-    const u32 Y = word(rt, rv0);
-    const float x0 = float_at(rt, X + 0x00u);
-    const float x4 = float_at(rt, X + 0x04u);
-    const float x8 = float_at(rt, X + 0x08u);
-    const float x12 = float_at(rt, X + 0x0Cu);
-    const float y0 = float_at(rt, Y + 0x00u);
-    const float y4 = float_at(rt, Y + 0x04u);
-    const float y8 = float_at(rt, Y + 0x08u);
-    const float y12 = float_at(rt, Y + 0x0Cu);
-
-    const float y0x0 = psp_mul(y0, x0);
-    const float y8x4 = psp_mul(y8, x4);
-    const float y0x8 = psp_mul(y0, x8);
-    const float y4x0 = psp_mul(y4, x0);
-    float f3 = psp_mul(y12, x12);
-    float f2 = psp_mul(y4, x8);
-    float f1 = psp_mul(y8, x0);
-    float f0 = psp_mul(y0, x4);
-    f3 = f3 - y0x0;
-    const float y0x12 = psp_mul(y0, x12);
-    f2 = f2 - y8x4;
-    f1 = f1 - y0x8;
-    f0 = f0 - y4x0;
-    const float y4x4 = psp_mul(y4, x4);
-    const float y4x12 = psp_mul(y4, x12);
-    const float y8x12 = psp_mul(y8, x12);
-    const float y12x0 = psp_mul(y12, x0);
-    const float y12x4 = psp_mul(y12, x4);
-    f3 = f3 - y4x4;
-    f2 = f2 + y0x12;
-    f1 = f1 + y4x12;
-    f0 = f0 + y8x12;
-    const float y8x8 = psp_mul(y8, x8);
-    const float y12x8 = psp_mul(y12, x8);
-    f2 = f2 + y12x0;
-    f1 = f1 + y12x4;
-    f3 = f3 - y8x8;
-    f0 = f0 + y12x8;
-
-    put_float(rt, frame.at(0x4Cu), f2);
-    put_float(rt, frame.at(0x50u), f1);
-    put_float(rt, frame.at(0x54u), f0);
-    put_float(rt, frame.at(0x58u), f3);
-    call(rt, ctx, 0x08C46184u, {frame.at(0x5Cu), frame.at(0x4Cu), rv1, rv0});
-
-    const u32 block = word(rt, self + 0xD8u) + s1;
-    const u32 masked = word(rt, block + 0x1FCu) & 0xF0u;
-    const u32 end = block + masked;
-    put(rt, frame.at(0x04u), block);
-    if (end != block) {
-        u32 next = 0u;
-        do {
-            const u32 p = call(rt, ctx, 0x08C45D84u, {frame.at(0x04u)});
-            const u32 e0 = call_pair(rt, ctx, 0x08C45F1Cu, {frame.at(0x5Cu), p});
-            const u32 e1 = ctx.gpr[3];
-            put(rt, frame.at(0x08u), e0);
-            put(rt, frame.at(0x0Cu), e1);
-            const u32 row_out = out_row;
-            out_row += 0x10u;
-            call(rt, ctx, 0x08C46A5Cu, {row_out, word(rt, frame.at(0x08u)), word(rt, frame.at(0x0Cu))});
-            next = word(rt, frame.at(0x04u)) + 0x10u;
-            put(rt, frame.at(0x04u), next);
-        } while (next != end);
-    }
-    ctx.gpr[2] = masked != 0u ? end : 0u;
-    if (t1 != 0u) {
-        put(rt, t1 + 0x04u, word(rt, frame.at(0x34u)));
-        put(rt, t1, word(rt, frame.at(0x30u)));
-        put(rt, t1 + 0x08u, word(rt, frame.at(0x38u)));
-        ctx.gpr[2] = word(rt, frame.at(0x30u));
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08AB7988 (165 insns): appends or refreshes records of 0xA4 bytes: for each of the source's records (count at +0x1480),
 // the object's records are scanned while 0x08B35FD8 says they match; the first one that does not match gets the
@@ -244,5 +96,4 @@ void func_08AB7988(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW2095(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2095::name, gt::ReturnKind::kind)
-NEW2095(0x08AFF7E0u, func_08AFF7E0, Word);
 NEW2095(0x08AB7988u, func_08AB7988, Word);

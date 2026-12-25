@@ -536,20 +536,14 @@ void func_08BEBD58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 void func_08BEBA90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 // func_08BEBA90 with other constants:
 void func_08BEB724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
-// func_08BEB724 with other constants:
-void func_08BFC9B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08C057C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08C37288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BF24EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
-void func_08BF6A54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08C04320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BEFD54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
-void func_08BF2F18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
-void func_08BF34C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BF3B14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BF5B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BF7B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
-void func_08BF86E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BFC460(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BFD460(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BFE724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
@@ -760,19 +754,14 @@ HOT78(0x08BEBD58u, func_08BEBD58, Word);
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
 HOT78(0x08BEBA90u, func_08BEBA90, Word);
 HOT78(0x08BEB724u, func_08BEB724, Word);
-HOT78(0x08BFC9B0u, func_08BFC9B0, Word);
 HOT78(0x08C057C0u, func_08C057C0, Word);
 HOT78(0x08C37288u, func_08C37288, Word);
 HOT78(0x08BF24ECu, func_08BF24EC, Word);
-HOT78(0x08BF6A54u, func_08BF6A54, Word);
 HOT78(0x08C04320u, func_08C04320, Word);
 HOT78(0x08BEFD54u, func_08BEFD54, Word);
-HOT78(0x08BF2F18u, func_08BF2F18, Word);
-HOT78(0x08BF34C0u, func_08BF34C0, Word);
 HOT78(0x08BF3B14u, func_08BF3B14, Word);
 HOT78(0x08BF5B70u, func_08BF5B70, Word);
 HOT78(0x08BF7B00u, func_08BF7B00, Word);
-HOT78(0x08BF86E8u, func_08BF86E8, Word);
 HOT78(0x08BFC460u, func_08BFC460, Word);
 HOT78(0x08BFD460u, func_08BFD460, Word);
 HOT78(0x08BFE724u, func_08BFE724, Word);

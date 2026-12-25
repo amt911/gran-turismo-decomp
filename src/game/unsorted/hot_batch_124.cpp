@@ -51,26 +51,8 @@ inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     }
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
-// A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
-inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
-                                     std::initializer_list<std::uint32_t> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
-inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
-inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-// The Allegrex div's quotient: -1 (numerator >= 0) or 1 when dividing by zero, 0x80000000 for 0x80000000 / -1.
-inline std::int32_t allegrex_div(std::int32_t numerator, std::int32_t denominator) {
-    if (denominator == 0) return numerator >= 0 ? -1 : 1;
-    if (numerator == INT32_MIN && denominator == -1) return INT32_MIN;
-    return numerator / denominator;
-}
 
 // The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
 constexpr std::uint32_t kLock = 0x08B344E0u;
@@ -78,13 +60,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 // The value-object pair of the 0x08A5xxxx library: func_08A5BAD8(dst, src->+0) assigns, func_08A5B9EC(object) destroys.
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
-
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
 
 // Releases the shared string whose data pointer sits at `slot` (the libstdc++ copy-on-write layout: the rep 0xC bytes
 // before the data, its count at -4): unless it is the empty rep `empty`, func_08B60804(&count, -1) steps the count and
@@ -354,129 +329,6 @@ void func_089A9654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     draw(0x08C8CC10u, count, points, uv_source != 0u ? uvs : 0u, colour_source != 0u ? colours : 0u);
 }
 
-
-// func_08811684(self, text, time, unsigned_tail, signed_tail, sign_mode): lays out a lap time (milliseconds) as glyphs
-// of the font self+0x224 in the text object (nothing without one): func_089DDC94, and when its slot count is not
-// the wanted one (20 with a sign column: mode 1 '+'/'-', mode 2 an arrow; else 18) it rebuilds the layout
-// (func_089DE054 / func_089DE1BC, glyph widths from func_0880E024) and sets flag 0x4000 in text+0xE0. Times
-// past 336 hours show seven dashes; otherwise the time (capped at 99:59.999) is drawn as m:ss.mmm digit by digit
-// with func_089DB078(text, slot, record) where record = font data + 16 * (code - first + 1) (+0x300 for digits,
-// first = the font's +8); a zero tens-of-minutes digit is the blank record 0x08CE29F0 and moves the sign
-// (func_089DAEA0). It ends in func_089DB5CC(text, self+0x23C for dashes, else the tail for the sign).
-void func_08811684(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t text = ctx.gpr[5];
-    const std::int32_t time = signed_of(ctx.gpr[6]);
-    const std::uint32_t unsigned_tail = ctx.gpr[7];
-    const std::uint32_t signed_tail = ctx.gpr[8];
-    const std::uint32_t sign_mode = ctx.gpr[9];
-    if (text == 0u) return;
-    GuestFrame frame(ctx, 0x50u);
-    const auto f = [&](std::uint32_t address) { return float_at(rt, address); };
-    const std::uint32_t slots = sign_mode != 0u ? 0x14u : 0x12u;
-    std::int32_t rest = std::max(time, signed_of(0u - ctx.gpr[6]));  // the asm's max(t, -t): INT32_MIN stays
-    const std::uint32_t font = self + 0x224u;
-    if (call_set(rt, ctx, 0x089DDC94u, {text}) != slots) {
-        put(rt, text + 0xE8u, 6u);
-        call_set(rt, ctx, 0x089DE054u, {text, slots});
-        call_set(rt, ctx, 0x089DE1BCu, {text, slots});
-        const auto width = [&](std::uint32_t slot, std::uint32_t code, float x, float y) {
-            return call_setf(rt, ctx, 0x0880E024u, {font, text, slot, code}, {x, y}).f0;
-        };
-        float x = width(0xCu, 0x30u, 0.0f, 0.0f) + 0.0f;
-        x = x + width(0xAu, 0x30u, x, 0.0f);
-        x = x + width(0xEu, 0x27u, x, 0.0f);
-        x = x + width(8u, 0x30u, x, 0.0f);
-        x = x + width(6u, 0x30u, x, 0.0f);
-        x = x + width(0x10u, 0x2Eu, x, 0.0f);
-        x = x + width(4u, 0x30u, x, 0.0f);
-        const float last = x + width(2u, 0x30u, x, 0.0f);
-        width(0u, 0x30u, last, 0.0f);
-        if (sign_mode == 1u) {
-            width(0x12u, 0x2Du, 0.0f, 0.0f);
-        } else if (sign_mode == 2u) {
-            width(0x12u, 0x2Au, std::bit_cast<float>(0xC1980000u), 0.5f);
-        }
-        put(rt, text + 0xE0u, word(rt, text + 0xE0u) | 0x4000u);
-    }
-    const auto first_code = [&] { return ctx.fpu_float_to_word(f(word(rt, font) + 8u), 1u); };
-    const auto record_of = [&](std::uint32_t code, std::uint32_t first) { return word(rt, font) + (code - (first - 1u)) * 16u; };
-    // func_089DB078(text, slot, ...) with the record's four floats; `arguments` are the registers the asm sets
-    const auto glyph = [&](std::initializer_list<std::uint32_t> arguments, std::uint32_t record) {
-        call_setf(rt, ctx, 0x089DB078u, arguments, {f(record), f(record + 4u), f(record + 8u), f(record + 0xCu)});
-    };
-    if (0x481907FE < rest) {
-        for (std::uint32_t slot = 0u; slot != 0xEu; slot += 2u) {
-            const std::uint32_t first = first_code();
-            glyph({text, slot, first}, record_of(0x2Du, first));
-        }
-        tail_call(ctx, 0x089DB5CCu, {text, word(rt, self + 0x23Cu)});
-        return;
-    }
-    std::int32_t digit;
-    if (0x005B8D7F < rest) {
-        rest = 0x927BF;
-        digit = 9;
-    } else {
-        digit = rest % 10;
-        rest = rest / 10;
-    }
-    float sign_x = -8.0f;
-    {
-        const std::uint32_t first = first_code();
-        const std::uint32_t base = record_of(static_cast<std::uint32_t>(digit), first);
-        glyph({text, 0u, base, first}, base + 0x300u);
-    }
-    {
-        const std::uint32_t first = first_code();
-        const std::int32_t next = rest / 10;
-        const std::uint32_t base = record_of(static_cast<std::uint32_t>(rest - next * 10), first);
-        glyph({text, 2u, base, first}, base + 0x300u);
-        rest = next;
-    }
-    {
-        const std::uint32_t first = first_code();
-        const std::int32_t next = rest / 10;
-        const std::uint32_t base = record_of(static_cast<std::uint32_t>(rest - next * 10), first);
-        glyph({text, 4u, base}, base + 0x300u);
-        rest = next;
-    }
-    {
-        const std::uint32_t first = first_code();
-        const std::int32_t next = rest / 10;
-        const std::uint32_t base = record_of(static_cast<std::uint32_t>(rest - next * 10), first);
-        glyph({text, 6u, base}, base + 0x300u);
-        rest = next;
-    }
-    {
-        const std::uint32_t first = first_code();
-        const std::int32_t next = rest / 6;
-        const std::uint32_t base = record_of(static_cast<std::uint32_t>(rest - next * 6), first);
-        glyph({text, 8u}, base + 0x300u);
-        rest = next;
-    }
-    {
-        const std::uint32_t first = first_code();
-        const std::int32_t next = rest / 10;
-        const std::uint32_t base = record_of(static_cast<std::uint32_t>(rest - next * 10), first);
-        glyph({text, 0xAu, base}, base + 0x300u);
-        rest = next;
-    }
-    if (rest == 0) sign_x = 2.0f;
-    {
-        const std::int32_t tens = rest % 10;
-        std::uint32_t record = 0x08CE29F0u;
-        if (tens != 0) record = record_of(static_cast<std::uint32_t>(tens), first_code()) + 0x300u;
-        glyph({text, 0xCu}, record);
-    }
-    if (sign_mode == 1u) {
-        const std::uint32_t first = first_code();
-        const std::uint32_t base = record_of(time < 0 ? 0x2Du : 0x2Bu, first);
-        glyph({text, 0x12u, base, first}, base);
-        call_setf(rt, ctx, 0x089DAEA0u, {text, 0x12u}, {sign_x, 0.0f, 9.0f, 16.0f});
-    }
-    tail_call(ctx, 0x089DB5CCu, {text, time < 0 ? signed_tail : unsigned_tail});
-}
 
 
 // func_08812198(self, text, value, tail): lays out a number of up to seven digits in the text object (nothing
@@ -765,6 +617,5 @@ void func_08997D38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT124(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_124::name, gt::ReturnKind::kind)
 HOT124(0x08A0B264u, func_08A0B264, Word);
 HOT124(0x089A9654u, func_089A9654, Word);
-HOT124(0x08811684u, func_08811684, Word);
 HOT124(0x08812198u, func_08812198, Word);
 HOT124(0x08997D38u, func_08997D38, Word);

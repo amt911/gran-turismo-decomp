@@ -43,19 +43,6 @@ void func_08C546D0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = previous;
 }
 
-// Jumps to the function passed in a1.
-void func_08C55554(Runtime &, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[5];
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {ctx.gpr[4], target});
-}
-// func_08C55554 with other constants:
-void func_08C6FE68(Runtime &, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[5];
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {ctx.gpr[4], target});
-}
-
 // Reads a field of the object's owner (+8).
 void func_08C58B00(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = word(rt, ctx.gpr[4] + 0x8u);
@@ -148,12 +135,6 @@ void func_08869F9C(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x0886B0D4u, {member, ctx.gpr[5] & 0xFFu});
 }
 
-// The constant 60.0.
-void func_08886E88(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[1] = 0x42700000u;
-    ctx.fpr[0] = std::bit_cast<float>(0x42700000u);
-}
-
 // Forwards to 08889F64 on the object's first word plus 8.
 void func_0888A048(Runtime &rt, AllegrexContext &ctx) {
     const u32 inner = word(rt, ctx.gpr[4]);
@@ -207,13 +188,6 @@ void func_0895579C(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = word(rt, ctx.gpr[4] + 0x8u);
     ctx.gpr[3] = owner;
     ctx.gpr[2] = rt.memory().load8(owner + 0x74Bu) & 0x1u;
-}
-
-// Forwards to 0895601C with 1.0.
-void func_08956088(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[1] = 0x3F800000u;
-    ctx.fpr[12] = std::bit_cast<float>(0x3F800000u);
-    gt::tail_call(ctx, 0x0895601Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
 }
 
 // Sets the flag at +0x18 and clears +0x14.
@@ -275,12 +249,6 @@ void func_08AD8F78(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x4u) + second;
 }
 
-// The constant 8.0.
-void func_08AF48BC(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[1] = 0x41000000u;
-    ctx.fpr[0] = std::bit_cast<float>(0x41000000u);
-}
-
 // Sets the type to 4 and the float at +8.
 void func_08B1D558(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
@@ -305,12 +273,6 @@ void func_08B77AEC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = 0xFFFFFFFFu;
     ctx.gpr[2] = 0u;
     put(rt, ctx.gpr[4], 0xFFFFFFFFu);
-}
-
-// The constant -1.0.
-void func_08BAC038(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[1] = 0xBF800000u;
-    ctx.fpr[0] = std::bit_cast<float>(0xBF800000u);
 }
 
 // Returns its object.
@@ -412,40 +374,6 @@ void func_08896EE8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, inner + 0x9Cu, swapped);
 }
 
-// The byte of the table entry at a2.
-void func_089161B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry = ctx.gpr[6] + 0x08CF205Cu;
-    ctx.gpr[6] = entry;
-    ctx.gpr[2] = rt.memory().load8(entry + 0x8u);
-}
-
-// Virtual call on the member at +0x1FC.
-void func_0891C64C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x1FCu);
-    const u32 table = word(rt, member);
-    ctx.gpr[2] = table;
-    const u32 target = word(rt, table + 0x14u);
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {member, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
-// Virtual call on the member at +0x1FC.
-void func_0891C660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x1FCu);
-    const u32 table = word(rt, member);
-    ctx.gpr[2] = table;
-    const u32 target = word(rt, table + 0x1Cu);
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {member, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
-// Signed byte a1 of the table at 0x08C8B25C.
-void func_0893197C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 element = ctx.gpr[5] + 0x08C8B25Cu;
-    ctx.gpr[5] = element;
-    ctx.gpr[2] = static_cast<u32>(static_cast<std::int8_t>(rt.memory().load8(element)));
-}
-
 // Initialises the two-word head and clears the other two.
 void func_08960FFC(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
@@ -476,8 +404,6 @@ SHAPE32(0x08C445A8u, func_08C445A8, Word);
 SHAPE32(0x08C45CC0u, func_08C45CC0, Word);
 SHAPE32(0x08B85420u, func_08B85420, Word);
 SHAPE32(0x08C546D0u, func_08C546D0, Word);
-SHAPE32(0x08C55554u, func_08C55554, Word);
-SHAPE32(0x08C6FE68u, func_08C6FE68, Word);
 SHAPE32(0x08C58B00u, func_08C58B00, Word);
 SHAPE32(0x08C58B0Cu, func_08C58B0C, Word);
 SHAPE32(0x08C58B18u, func_08C58B18, Word);
@@ -492,7 +418,6 @@ SHAPE32(0x08C734A4u, func_08C734A4, Word);
 SHAPE32(0x08C734F0u, func_08C734F0, Word);
 SHAPE32(0x0885E64Cu, func_0885E64C, Word);
 SHAPE32(0x08869F9Cu, func_08869F9C, Word);
-SHAPE32(0x08886E88u, func_08886E88, Float);
 SHAPE32(0x0888A048u, func_0888A048, Word);
 SHAPE32(0x0889716Cu, func_0889716C, Word);
 SHAPE32(0x088C78A4u, func_088C78A4, Void);
@@ -501,7 +426,6 @@ SHAPE32(0x08917A20u, func_08917A20, Word);
 SHAPE32(0x0892C7A8u, func_0892C7A8, Word);
 SHAPE32(0x089335E0u, func_089335E0, Word);
 SHAPE32(0x0895579Cu, func_0895579C, Word);
-SHAPE32(0x08956088u, func_08956088, Word);
 SHAPE32(0x089916D8u, func_089916D8, Word);
 SHAPE32(0x089A3F44u, func_089A3F44, Word);
 SHAPE32(0x089C4AFCu, func_089C4AFC, Word);
@@ -510,12 +434,10 @@ SHAPE32(0x089EC778u, func_089EC778, Word);
 SHAPE32(0x089EC788u, func_089EC788, Word);
 SHAPE32(0x08A5BBB4u, func_08A5BBB4, Void);
 SHAPE32(0x08AD8F78u, func_08AD8F78, Word);
-SHAPE32(0x08AF48BCu, func_08AF48BC, Float);
 SHAPE32(0x08B1D558u, func_08B1D558, Word);
 SHAPE32(0x08B2A3C0u, func_08B2A3C0, Word);
 SHAPE32(0x08B35D84u, func_08B35D84, Word);
 SHAPE32(0x08B77AECu, func_08B77AEC, Word);
-SHAPE32(0x08BAC038u, func_08BAC038, Float);
 SHAPE32(0x08C445A0u, func_08C445A0, Word);
 SHAPE32(0x08C45CB8u, func_08C45CB8, Word);
 SHAPE32(0x08C54C10u, func_08C54C10, Word);
@@ -528,10 +450,6 @@ SHAPE32(0x08869F74u, func_08869F74, Word);
 SHAPE32(0x0886B16Cu, func_0886B16C, Float);
 SHAPE32(0x088936E4u, func_088936E4, Float);
 SHAPE32(0x08896EE8u, func_08896EE8, Word);
-SHAPE32(0x089161B4u, func_089161B4, Word);
-SHAPE32(0x0891C64Cu, func_0891C64C, Word);
-SHAPE32(0x0891C660u, func_0891C660, Word);
-SHAPE32(0x0893197Cu, func_0893197C, Word);
 SHAPE32(0x08960FFCu, func_08960FFC, Void);
 SHAPE32(0x0896740Cu, func_0896740C, Word);
 SHAPE32(0x0896745Cu, func_0896745C, Word);

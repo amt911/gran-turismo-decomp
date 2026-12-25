@@ -30,7 +30,7 @@ outside the function, runtime helpers the verification headers lack, falling thr
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -97,12 +97,45 @@ FRAME = re.compile(r"^\s*ctx\.gpr\[29\] = \(ctx\.gpr\[29\] \+ static_cast<std::u
 SP_ACCESS = re.compile(r"aot_mem\.aot_(load|store)(8|16|32)\(ctx\.gpr\[29\] \+ static_cast<std::uint32_t>\((\d+)\)")
 
 
+# A block on one line that only computes (mult, mul.s, div...): control goes on after it.
+COMPUTATION = re.compile(r"^\s*\{ (?!.*(?:\bgoto\b|\breturn\b|\bctx\.pc\b|aot_store|branch_taken)).*\}\s*$")
+COMPUTED = re.compile(r"\bctx\.(gpr|fpr)\[(\d+)\] = ")
+STEP = re.compile(r"^\s*(?:goto L_([0-9A-F]{8});|ctx\.pc = 0x([0-9A-F]{8})u; return;)\s*$")
+
+
+def _prologue(body: list[str], branch_slot: bool) -> Iterator[str]:
+    """The lines of the first straight run of the function. A step to the label on the next line stays in it when
+    nothing else reaches that label (the boundary of two recompiled units); `branch_slot`: the delay slot of the first
+    branch belongs to it too, it runs on both paths (GCC fills it with a spill)."""
+    text = "\n".join(body)
+    lines = [line for line in body[1:] if line.strip()]
+    in_branch = False
+    skip_label = False
+    for n, line in enumerate(lines):
+        if skip_label:
+            skip_label = False
+            continue
+        if branch_slot and not in_branch and line.strip().startswith("{ const bool branch_taken"):
+            in_branch = True
+            continue
+        if (step := STEP.match(line)) and not in_branch and n + 1 < len(lines):
+            target = step.group(1) or step.group(2)
+            following = LABEL.match(lines[n + 1])
+            if following and following.group(1) == target and text.count(f"goto L_{target};") == bool(step.group(1)):
+                skip_label = True
+                continue
+        if COMPUTATION.match(line):
+            yield line
+            continue
+        if LABEL.match(line) or line.strip().startswith(("{", "goto ", "ctx.pc", "if (", "(void)", "return;")):
+            return
+        yield line
+
+
 def _frame_size(body: list[str]) -> int:
-    for line in body[1:]:
+    for line in _prologue(body, branch_slot=False):
         if (frame := FRAME.match(line)):
             return int(frame.group(1))
-        if LABEL.match(line) or line.strip().startswith(("{", "goto ", "ctx.pc", "if (", "(void)", "return;")):
-            break
     return 0
 
 
@@ -120,13 +153,14 @@ def _spill_offsets(body: list[str]) -> list[int]:
     written: set[int] = set()
     written_floats: set[int] = set()  # a float assigned before its store holds no caller value
     sp_adjusted = False
-    in_branch = False
-    for line in body[1:]:
-        if line.strip().startswith("{ const bool branch_taken") and not in_branch:
-            in_branch = True  # its delay slot still runs on both paths (GCC fills it with a spill)
+    for line in _prologue(body, branch_slot=True):
+        if COMPUTATION.match(line):
+            assigned = {(kind, int(number)) for kind, number in COMPUTED.findall(line)}
+            if ("gpr", 29) in assigned:
+                break
+            written |= {number for kind, number in assigned if kind == "gpr"}
+            written_floats |= {number for kind, number in assigned if kind == "fpr"}
             continue
-        if LABEL.match(line) or line.strip().startswith(("{", "goto ", "ctx.pc", "if (", "(void)", "return;")):
-            break
         if (store := SPILL.match(line)) and sp_adjusted and int(store.group(2)) in CALLEE_SAVED \
                 and int(store.group(2)) not in written:
             offsets.append(int(store.group(1)))

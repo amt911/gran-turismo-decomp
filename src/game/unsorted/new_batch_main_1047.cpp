@@ -56,6 +56,12 @@ u32 release_reference(Runtime &rt, AllegrexContext &ctx, u32 object) {
     return ctx.gpr[3];
 }
 
+// 0x08AF6474 (a0 = the machine, a1 = the entry offset, a2 = the host object or 0): the bytecode interpreter.
+// The word at +0 of the machine is the code base, +4 the global page table; locals and the value stack live in the
+// 0x400-byte area at sp+0x10 (s4 = the current locals base, s1 = the stack top). 0x2711 steps, a stack underflow or an
+// overflow past sp+0x410 end the run. The 178-entry jump table at 0x08C92764 selects the handlers; every opcode the
+// table sends to 0x08AF64D8 is a one-byte no-op.
+
 // 0x088AFBA4 (a0 = the thread object).
 void func_088AFBA4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -254,38 +260,6 @@ void func_088AFBA4(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 1u;
 }
-
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(Runtime &rt, u32 address) { return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8u); }
-s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(half_at(rt, address)); }
-
-// `div` / `divu` leave their results undefined for a zero divisor; the R4000's convention (all ones, the dividend) is
-// kept so a bytecode that divides by zero does not trap on the host.
-s32 signed_quotient(s32 a, s32 b) {
-    if (b == 0) return -1;
-    if (a == static_cast<s32>(0x80000000u) && b == -1) return a;
-    return a / b;
-}
-s32 signed_remainder(s32 a, s32 b) {
-    if (b == 0) return a;
-    if (a == static_cast<s32>(0x80000000u) && b == -1) return 0;
-    return a % b;
-}
-
-// A call of a guest function that takes its arguments in $f12/$f13 and answers in $f0.
-float float_call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, {}, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.f0;
-}
-
-// 0x08AF6474 (a0 = the machine, a1 = the entry offset, a2 = the host object or 0): the bytecode interpreter.
-// The word at +0 of the machine is the code base, +4 the global page table; locals and the value stack live in the
-// 0x400-byte area at sp+0x10 (s4 = the current locals base, s1 = the stack top). 0x2711 steps, a stack underflow or an
-// overflow past sp+0x410 end the run. The 178-entry jump table at 0x08C92764 selects the handlers; every opcode the
-// table sends to 0x08AF64D8 is a one-byte no-op.
 
 } // namespace
 

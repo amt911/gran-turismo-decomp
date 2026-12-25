@@ -23,121 +23,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
-// The COW-string release both record builders use: the handle's block sits at -0xC and its count at -4; when the count
-// reaches zero the block is freed. The empty-string handle 0x08D74FD0 is skipped (its block is not heap).
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 free_argument) {
-    if (handle - 0xCu == 0x08D74FD0u) return;
-    const u32 count = call(rt, ctx, 0x08B60804u, {handle - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(count) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {handle - 0xCu, free_argument});
-}
-
-// 0x08B5FE68 (a0 = stream, a1 = count, a2 = delimiter): the C++ library's ignore(count, delimiter). A delimiter of -1
-// is the sibling overload at 0x08B649D4 (its answer is the stream). Otherwise gcount (+4) is cleared, the sentry
-// (0x08C55FDC) answers whether to run, and a count of zero or less still answers the stream. The scan keeps gcount and
-// skips the streambuf window at +8 / +0xC in chunks of min(count - gcount, available, signed); a chunk under two bytes
-// skips one byte itself (0xFF is the end marker) and reads the next through slot 0x28 / 0x24. A delimiter at the current
-// byte is consumed (gcount + 1, the window advances or slot 0x28 fills it) and a stream end sets flag 2. A count of
-// 0x7FFFFFFF first ignores the limit (gcount = 0x80000000) unless the byte is the delimiter or the end, and puts it back
-// to 0x7FFFFFFF when it stops. v0 = the stream on every exit.
-void func_08B5FE68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = ctx.gpr[4];
-    const s32 limit = static_cast<s32>(ctx.gpr[5]);
-    const u32 delimiter = ctx.gpr[6];
-    if (delimiter == 0xFFFFFFFFu) {
-        ctx.gpr[2] = call(rt, ctx, 0x08B649D4u, {stream, ctx.gpr[5], delimiter, ctx.gpr[7]});
-        return;
-    }
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, stream + 4u, 0u);
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 1u});
-    if (rt.memory().load8(frame.at(0u)) == 0u || limit <= 0) {
-        ctx.gpr[2] = stream;
-        return;
-    }
-    const u32 buffer = word(rt, stream + word(rt, word(rt, stream) - 0xCu) + 0x78u);
-    const u32 delimiter_signed = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(delimiter)));
-    const auto read_advance = [&]() { return call_indirect(rt, ctx, word(rt, word(rt, buffer) + 0x24u), {buffer}); };
-    const auto fill_peek = [&]() { return call_indirect(rt, ctx, word(rt, word(rt, buffer) + 0x28u), {buffer}); };
-    const auto window_empty = [&]() { return word(rt, buffer + 8u) >= word(rt, buffer + 0xCu); };
-    u32 gcount = word(rt, stream + 4u);
-    u32 current = window_empty() ? read_advance() : rt.memory().load8(word(rt, buffer + 8u));
-    u32 beyond = 0u;  // s5: the limit was 0x7FFFFFFF and gcount was widened to 0x80000000
-    for (;;) {
-        if (static_cast<s32>(gcount) < limit && current != 0xFFFFFFFFu && current != delimiter) {
-            const u32 start = word(rt, buffer + 8u);
-            const u32 available = word(rt, buffer + 0xCu) - start;
-            const u32 wanted = static_cast<u32>(limit) - gcount;
-            const u32 chunk = static_cast<s32>(wanted) < static_cast<s32>(available) ? wanted : available;
-            if (static_cast<s32>(chunk) < 2) {
-                // Fewer than two bytes in the window: count the current byte, skip one and read the next.
-                put(rt, stream + 4u, gcount + 1u);
-                if (start < word(rt, buffer + 0xCu)) {
-                    current = rt.memory().load8(start);
-                    put(rt, buffer + 8u, start + 1u);
-                    if (current + 1u == 0u) {
-                        current = 0xFFFFFFFFu;
-                    } else {
-                        current = window_empty() ? read_advance() : rt.memory().load8(word(rt, buffer + 8u));
-                    }
-                } else {
-                    const u32 peeked = fill_peek();
-                    if (peeked == 0xFFFFFFFFu) {
-                        current = 0xFFFFFFFFu;
-                    } else {
-                        current = window_empty() ? read_advance() : rt.memory().load8(word(rt, buffer + 8u));
-                    }
-                }
-                gcount = word(rt, stream + 4u);
-                continue;
-            }
-            const u32 found = call(rt, ctx, 0x08B79998u, {start, delimiter_signed, chunk});
-            const u32 taken = found != 0u ? found - start : chunk;
-            const u32 moved = word(rt, stream + 4u) + taken;
-            const u32 at = start + taken;
-            put(rt, buffer + 8u, at);
-            put(rt, stream + 4u, moved);
-            gcount = moved;
-            if (!(at < word(rt, buffer + 0xCu))) {
-                current = read_advance();
-                gcount = word(rt, stream + 4u);
-                continue;
-            }
-            if (static_cast<s32>(moved) < limit) {
-                current = rt.memory().load8(at);
-                continue;
-            }
-        }
-        // 08B5FF90: the limit / end / delimiter exit. A widened 0x80000000 count is put back to 0x7FFFFFFF here.
-        if (limit == 0x7FFFFFFF && current != 0xFFFFFFFFu && current != delimiter) {
-            beyond = 1u;
-            put(rt, stream + 4u, 0x80000000u);
-            gcount = word(rt, stream + 4u);
-            continue;
-        }
-        if (beyond != 0u) put(rt, stream + 4u, 0x7FFFFFFFu);
-        if (current == 0xFFFFFFFFu) {
-            const u32 base = stream + word(rt, word(rt, stream) - 0xCu);
-            call(rt, ctx, 0x08C54CFCu, {base, word(rt, base + 0x14u) | 2u});
-            ctx.gpr[2] = stream;
-            return;
-        }
-        if (current != delimiter) {
-            ctx.gpr[2] = stream;
-            return;
-        }
-        const u32 counted = word(rt, stream + 4u);
-        if (counted != 0x7FFFFFFFu) put(rt, stream + 4u, counted + 1u);
-        if (window_empty()) {
-            fill_peek();
-        } else {
-            put(rt, buffer + 8u, word(rt, buffer + 8u) + 1u);
-        }
-        ctx.gpr[2] = stream;
-        return;
-    }
-}
-
 // 0x08B5F7EC (a0 = stream, a1 = string, a2 = delimiter): the C++ library's getline(stream, string, delimiter). The
 // sentry (0x08C55FDC) not ok sets flag 4 and answers the stream, otherwise the string is cleared (0x08C74B68) and the
 // streambuf window at +8 / +0xC is scanned in chunks of min(0x3FFFFFFC - consumed, available, signed): 0x08B79998
@@ -257,27 +142,6 @@ void func_08B5F7EC(Runtime &rt, AllegrexContext &ctx) {
 // three components (and its 3, 4, 5 and 6, 7 ones) from the row's own +0 block toward its +0x20 block by a factor that
 // depends on the row's mode (+0x40): 0 lerps by f12, 1 advances the owner's +0x238 swirl and clamps the +0x234 amount,
 // 2 sets the amount from f12 (15 / 130 / 100 / 30) and clamps nothing. v0 = the output.
-
-// 0x0897B800 (a0 = object): rebuilds the circular list at +0x184 from the entries the bit set at +0x74 keeps. Every node
-// is copied into a frame record (0x08973DB0), requeued onto the list at +0x18C (0x08B5C094 / 0x08A5B9EC / 0x08A5BC54 /
-// 0x08A5BC20 / 0x08B5C078) and then either walked (0x08973C2C and the +0x10C virtual, with 0x0897B6E4 between rounds
-// while the last bit is set and 0x08B1A844 reports no interrupt) or dropped. When the walk stops, the +4 list is requeued
-// onto the frame list and the outermost round ends when the last bit is clear or an interrupt fires. The frame list's
-// entries whose object byte at +0x14 is clear are then pushed back onto +0x184 and the frame list is destroyed.
-bool last_bit_set(Runtime &rt, u32 bits) {
-    const s32 count = static_cast<s32>(word(rt, bits + 0xCu));
-    const u32 words = word(rt, bits + 8u);
-    const s32 index = count - 1;
-    const u32 bias = static_cast<u32>(index >> 31) >> 27;
-    const s32 word_index = (index < 0) ? count + 0x1E : index;
-    s32 bit = static_cast<s32>(((static_cast<u32>(index) + bias) & 0x1Fu) - bias);
-    u32 address = words + (static_cast<u32>(word_index >> 5) << 2);
-    if (bit < 0) {
-        bit += 0x20;
-        address -= 4u;
-    }
-    return ((1u << (static_cast<u32>(bit) & 31u)) & word(rt, address)) != 0u;
-}
 
 
 // 0x08A1D07C (a0 = the object, a1 = the mode, a2 = the source words, a3 = the record, t0 = the value): constructs the
@@ -433,4 +297,3 @@ void func_08B43B3C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW1005(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1005::name, gt::ReturnKind::kind)
 NEW1005(0x08B43B3Cu, func_08B43B3C, Word);
 NEW1005(0x08B5F7ECu, func_08B5F7EC, Word);
-NEW1005(0x08B5FE68u, func_08B5FE68, Word);

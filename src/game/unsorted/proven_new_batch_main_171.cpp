@@ -54,20 +54,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return result.v0;
 }
 
-// The high half a `lui`/`lw` pair builds before the relocation's offset is added (the register the
-// original leaves behind, never a value the function returns).
-constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-
-// `jalr $a0`: the target is also the first argument and, unlike `lw v0, slot; jalr v0`, the call
-// leaves v0 to the caller's value, so the callee starts from the registers as they stand.
-u32 call_register(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 // --- the fatal-path wrappers: jalr a0, then 0x08B77B04, no epilogue ----------------------------------
 
 // 0x08B64564 (a0 = the function to run): a 0x10-byte frame, s0 spilled to sp in the jalr's delay
@@ -90,6 +76,8 @@ void func_08892084(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_set(rt, ctx, 0x08891F04u, {word(rt, ctx.gpr[4])});
 }
+// --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
+
 // 0x08ACBBF4 (a0 = pointer to the object): 0x08ACBBA8(*a0); v0 = its result.
 // 0x08ACC624 (a0 = pointer to the object): 0x08ACC5DC(*a0); v0 = its result.
 // 0x08860FD8 (a0 = pointer to the object, a1 = index): 0x08860C80(*a0, a1, a2, -1); v0 = its result.
@@ -98,8 +86,6 @@ void func_08860FD8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[7] = 0xFFFFFFFFu;  // a3 = -1, set before the jal
     call_set(rt, ctx, 0x08860C80u, {word(rt, ctx.gpr[4]), ctx.gpr[5], ctx.gpr[6], 0xFFFFFFFFu});
 }
-
-// --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
 
 // 0x08B14708: 0x08B144F0(a0) with the caller's own a0; v0 = its result.
 // 0x08930844: 0x089306DC(1, 0); v0 = its result.
@@ -116,29 +102,6 @@ void func_08AE30C0(Runtime &rt, AllegrexContext &ctx) {
     const u32 record = call_set(rt, ctx, 0x08ADA9A0u, {static_cast<u32>(static_cast<s32>(index)), ctx.gpr[5]});
     ctx.gpr[2] = rt.memory().load8(record);
 }
-// 0x08B31960: 0x08C7B1F8(); the `xori v0, v0, 1; sltiu v0, v0, 1` pair answers v0 == 1.
-// 0x08B61F9C: 0x08B7E89C(2, 0x08CB5B50, 0x1B) (a forwarder into 0x08B778B0), then the fatal
-// 0x08B6459C; no epilogue.
-// 0x08B645CC: a0 = the word at 0x08CE0E08 (another function pointer), 0x08B645B4(a0); then
-// v0 = the old word at 0x08CE0E54 and that global receives a0. The wrapper does not return, so the
-// epilogue's two instructions are unreachable in the binary as well.
-// 0x0888FBF8 (a0-a3, t0-t3 and a ninth argument on the stack): 0x0888F558 with the ninth argument
-// (stored at sp in the jal's delay slot) zero. The callee saves all eight argument registers, so they
-// are passed through unchanged.
-void func_0888FBF8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0), 0u);
-    call_set(rt, ctx, 0x0888F558u,
-             {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-}
-// 0x0888FBD8: the same with the ninth argument 1 (v0 = 1 is built before the frame and moved to sp).
-void func_0888FBD8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0), 1u);
-    call_set(rt, ctx, 0x0888F558u,
-             {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-}
-
 // --- the self-call: 0x08B52A48 ----------------------------------------------------------------------
 
 // 0x08B52A48: 0x10-byte frame, ra spilled, `jal` to its own entry with a nop delay slot. Nothing can
@@ -190,8 +153,6 @@ void func_08A66F3C(Runtime &rt, AllegrexContext &ctx) {
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171::name, gt::ReturnKind::kind)
 MAIN171(0x08860FD8u, func_08860FD8, Word);
 MAIN171(0x088750E4u, func_088750E4, Word);
-MAIN171(0x0888FBD8u, func_0888FBD8, Word);
-MAIN171(0x0888FBF8u, func_0888FBF8, Word);
 MAIN171(0x08892084u, func_08892084, Word);
 MAIN171(0x088A258Cu, func_088A258C, Word);
 MAIN171(0x08930844u, func_08930844, Word);

@@ -1,0 +1,138 @@
+// Structured rewrites of functions from 088AE41C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_088AE41C_r153 {
+
+using namespace gt::game::structured;
+
+// Contact step between the body a0 and the body a1: the impulse from a0's entry number +0x3D0 in a1 moves both velocities (+0x3C) and
+// angular velocities (+0x48); with a part at +0x3FC and a strong enough impulse it also records an event at +0x400..+0x43F.
+void func_088AE41C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = argument(ctx, 0);
+    const u32 other = argument(ctx, 1);
+    GuestFrame frame(ctx, 0xD0u);
+    Saved saved(rt, ctx, frame, {{16u, 0x90u}, {17u, 0x94u}, {18u, 0x98u}, {19u, 0x9Cu}, {20u, 0xA0u},
+                                     {21u, 0xA4u}, {22u, 0xA8u}, {23u, 0xACu}, {30u, 0xB0u}, {31u, 0xB4u}});
+    put_float(rt, frame.at(0xC0u), float_argument(ctx, 8));  // the saved f20 and f21
+    put_float(rt, frame.at(0xC4u), float_argument(ctx, 9));
+    const u32 entry_at = frame.at(0x84u), point_at = frame.at(0x80u);
+    const u32 sine_at = frame.at(0x0u), cosine_at = frame.at(0x4u);
+    const u32 other_sine_at = frame.at(0x8u), other_cosine_at = frame.at(0xCu);
+    const u32 other_change = frame.at(0x10u);
+    const u32 change = frame.at(0x18u);
+    const u32 impulse = frame.at(0x20u);
+    const u32 arm = frame.at(0x28u);
+    const u32 other_arm = frame.at(0x30u);
+    const u32 position = frame.at(0x38u);
+    const u32 rotation = frame.at(0x44u);
+    const u32 other_rotation = frame.at(0x54u);
+    const u32 matrix = frame.at(0x64u);
+
+    put(rt, entry_at, other + word(rt, object + 0x3D0u) * 0x44u + 0x60u);
+    call(rt, ctx, 0x08B67C24u, {sine_at, cosine_at}, {float_at(rt, object + 0x14u)});
+    call(rt, ctx, 0x08B67C24u, {other_sine_at, other_cosine_at}, {float_at(rt, other + 0x14u)});
+    const float other_sine = float_at(rt, other_sine_at);
+    const float sine = float_at(rt, sine_at);
+    const float cosine = float_at(rt, cosine_at);
+    const float other_cosine = float_at(rt, other_cosine_at);
+    const u32 contact = word(rt, entry_at) + 4u;
+    const u32 point = object + 0x3F0u;
+    put(rt, point_at, point);
+    put_float(rt, rotation + 0xCu, cosine);
+    put_float(rt, other_rotation + 0x8u, -other_sine);
+    put_float(rt, rotation, cosine);
+    put_float(rt, other_rotation + 0x4u, other_sine);
+    put_float(rt, other_rotation + 0xCu, other_cosine);
+    put_float(rt, other_rotation, other_cosine);
+    put_float(rt, rotation + 0x4u, sine);
+    put_float(rt, rotation + 0x8u, -sine);
+    call(rt, ctx, 0x088ACFD8u, {object, impulse, rotation, other_rotation, other});
+    call(rt, ctx, 0x088ACBA0u, {object, rotation, other_rotation, other});
+    call(rt, ctx, 0x08B4D0C8u, {rotation});
+    call(rt, ctx, 0x08B4D0C8u, {other_rotation});
+
+    const u32 flags = word(rt, contact + 0x20u);
+    put(rt, contact + 0x3Cu, object);
+    put(rt, contact + 0x20u, flags | 0x2u);
+    put(rt, contact + 0x40u, word(rt, object + 0x3CCu));
+    const float mass = float_at(rt, object + 0x42Cu);
+    const float impulse_y = float_at(rt, impulse + 0x4u);
+    const float impulse_x = float_at(rt, impulse);
+    put_float(rt, change + 0x4u, impulse_y);
+    put_float(rt, change, impulse_x);
+    call(rt, ctx, 0x08B4A560u, {change}, {1.0f / mass});
+    call(rt, ctx, 0x08B4AC0Cu, {object + 0x3Cu, object + 0x3Cu, change});
+    call(rt, ctx, 0x08B4AD90u, {arm, rotation, impulse});
+    float spin = float_at(rt, object + 0x48u);
+    const float torque = call_float(rt, ctx, 0x08B4ABECu, {word(rt, point_at), arm});
+    const float inertia = float_at(rt, object + 0x430u);
+    const float other_mass = float_at(rt, other + 0x42Cu);
+    const float again_x = float_at(rt, impulse);
+    const float again_y = float_at(rt, impulse + 0x4u);
+    put_float(rt, other_change, again_x);
+    put_float(rt, other_change + 0x4u, again_y);
+    spin += psp_mul(torque, 1.0f / inertia);
+    put_float(rt, object + 0x48u, spin);
+    call(rt, ctx, 0x08B4A560u, {other_change}, {1.0f / other_mass});
+    call(rt, ctx, 0x08B4AC30u, {other + 0x3Cu, other + 0x3Cu, other_change});
+    call(rt, ctx, 0x08B4AD90u, {other_arm, other_rotation, impulse});
+    float other_spin = float_at(rt, other + 0x48u);
+    const float other_torque = call_float(rt, ctx, 0x08B4ABECu, {contact, other_arm});
+    const float other_inertia = float_at(rt, other + 0x430u);
+    const u32 part = word(rt, object + 0x3FCu);
+    give(ctx, part);  // the callees below may hand v0 back untouched
+    other_spin += psp_mul(other_torque, -1.0f / other_inertia);
+    put_float(rt, other + 0x48u, other_spin);
+
+    if (part != 0u) {
+        const float strength = call_float(rt, ctx, 0x08B4ABCCu, {impulse, impulse});
+        put_float(rt, object + 0x418u, strength);
+        if (float_of(0x4BE4E1C0u) < strength) {
+            const float point_x = float_at(rt, object + 0x3F0u);
+            const u32 first_part = word(rt, object + 0x3FCu);
+            const float point_y = float_at(rt, word(rt, point_at) + 0x4u);
+            put_float(rt, position, point_x);
+            put_float(rt, position + 0x4u, 0.0f);
+            put_float(rt, position + 0x8u, -point_y);
+            const float angle_x = call_float(rt, ctx, 0x08956200u, {first_part}, {0.0f});
+            const float angle_y = call_float(rt, ctx, 0x089562D0u, {word(rt, object + 0x3FCu)}, {0.0f});
+            const float angle_z = call_float(rt, ctx, 0x08956268u, {word(rt, object + 0x3FCu)}, {0.0f});
+            call(rt, ctx, 0x08B4CBDCu, {matrix}, {angle_x, angle_y, -angle_z});
+            call(rt, ctx, 0x08B4BAA8u, {matrix, position});
+
+            const float origin_x = float_at(rt, object + 0x1Cu);
+            const float local_x = float_at(rt, position);
+            const float origin_z = float_at(rt, object + 0x24u);
+            float world_y = float_at(rt, position + 0x4u);
+            const float world_x = local_x + origin_x;
+            const u32 height_part = word(rt, object + 0x3FCu);
+            world_y += origin_z;
+            put_float(rt, object + 0x400u, world_x);
+            const float height = call_float(rt, ctx, 0x089552E8u, {height_part});
+            const float lift = psp_mul(height, float_of(0x3E99999Au));
+            float world_z = float_at(rt, position + 0x8u);
+            world_y += lift;
+            put_float(rt, object + 0x404u, world_y);
+            world_z -= float_at(rt, object + 0x20u);
+            put_float(rt, object + 0x408u, world_z);
+            const u32 entry = word(rt, entry_at);
+            const float normal_x = float_at(rt, entry + 0xCu);
+            const float normal_y = float_at(rt, entry + 0x10u);
+            put_float(rt, object + 0x40Cu, -normal_x);
+            put_float(rt, object + 0x414u, normal_y);
+            put(rt, object + 0x410u, 0u);
+            put8(rt, object + 0x43Fu, 1u);
+            give(ctx, 1u);
+        }
+    }
+    const float squared = call_float(rt, ctx, 0x08B4A708u, {impulse});
+    give_float(ctx, std::sqrt(squared));
+}
+
+} // namespace st_088AE41C_r153
+} // namespace gt::game
+
+GT_DECOMP(0x088AE41Cu, gt::game::st_088AE41C_r153::func_088AE41C, gt::ReturnKind::Word);

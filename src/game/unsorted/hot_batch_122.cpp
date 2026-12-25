@@ -49,26 +49,12 @@ inline GuestResult call_setf(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     }
     return call_keep(rt, ctx, address, arguments, float_arguments);
 }
-// A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original sets them.
-inline std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t object, std::uint32_t slot,
-                                     std::initializer_list<std::uint32_t> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
 inline void put8(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline std::uint32_t sext8(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(value))); }
 inline std::uint32_t sext16(std::uint32_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(value))); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-// The Allegrex div's quotient: -1 (numerator >= 0) or 1 when dividing by zero, 0x80000000 for 0x80000000 / -1.
-inline std::int32_t allegrex_div(std::int32_t numerator, std::int32_t denominator) {
-    if (denominator == 0) return numerator >= 0 ? -1 : 1;
-    if (numerator == INT32_MIN && denominator == -1) return INT32_MIN;
-    return numerator / denominator;
-}
 
 // The lock pair several of these wrap their body in: func_08B344E0(lock) before, a tail jump to func_08B3457C(lock) after.
 constexpr std::uint32_t kLock = 0x08B344E0u;
@@ -77,172 +63,8 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
 
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
-
-// Releases the shared string whose data pointer sits at `slot` (the libstdc++ copy-on-write layout: the rep 0xC bytes
-// before the data, its count at -4): unless it is the empty rep `empty`, func_08B60804(&count, -1) steps the count and
-// `release`(rep, frame) frees it when the old count was not positive.
-inline void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t empty,
-                           std::uint32_t release, std::uint32_t frame_base) {
-    const std::uint32_t text = word(rt, slot);
-    const std::uint32_t rep = text - 0xCu;
-    ctx.gpr[4] = text - 4u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (rep == empty) return;
-    if (signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call_set(rt, ctx, release, {rep, frame_base});
-}
 } // namespace
 
-
-// func_08903B30(mesh, hit, from, to, cell) -> 1 when the segment from->to crosses a triangle of collision cell `cell`
-// (mesh+0x7C, 16-byte {count +0 (s16), triangle index list +8}), else 0. Triangles: mesh+0x78, 12-byte {vertex indices
-// +0/+2/+4, attribute bytes +6/+7}; vertices: mesh+0x74, 16-byte {x, y, z, bytes +0xE/+0xF}. A triangle counts when
-// the three triple products of the segment with its edges seen from `from` (u, v, w) are all <= 0 and the plane
-// fraction lies in [0, 1] (0 for a segment parallel to it); the nearest one wins. The record gets the point (kept in the
-// triangle's bounding box), the attributes (+6 & 0x1F, +7), the vertices' bytes +0xE (/255) and +0xF & 0x7F (/127)
-// interpolated by u and v and clamped to [0, 1], the unit normal +0x1C, plane offset +0x28, fraction +0x2C, triangle
-// +0x30 and cell +0x34.
-void func_08903B30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    struct Vec {
-        float x, y, z;
-    };
-    const std::uint32_t mesh = ctx.gpr[4];
-    const std::uint32_t hit = ctx.gpr[5];
-    const std::uint32_t from = ctx.gpr[6];
-    const std::uint32_t to = ctx.gpr[7];
-    const std::uint32_t cell_index = ctx.gpr[8];
-    const auto at = [&](std::uint32_t address) {
-        return Vec{float_at(rt, address), float_at(rt, address + 4u), float_at(rt, address + 8u)};
-    };
-    const std::uint32_t cell = word(rt, mesh + 0x7Cu) + cell_index * 16u;
-    const Vec p = at(from);
-    const Vec end = at(to);
-    const float dx = end.x - p.x;
-    const float dy = end.y - p.y;
-    const float dz = end.z - p.z;
-    const std::int32_t count = signed_of(sext16(half_u(rt, cell)));
-    ctx.gpr[2] = 0u;
-    if (count <= 0) return;
-    const std::uint32_t triangles = word(rt, mesh + 0x78u);
-    const std::uint32_t vertices = word(rt, mesh + 0x74u);
-    const auto vertex = [&](std::uint32_t triangle, std::uint32_t corner) {
-        return vertices + half_u(rt, triangles + triangle * 12u + corner * 2u) * 16u;
-    };
-    const auto along = [&](float x, float y, float z) { return (psp_mul(dx, x) + psp_mul(dy, y)) + psp_mul(dz, z); };
-    float best = std::bit_cast<float>(0x7F7FFFFFu);
-    std::int32_t best_triangle = -1;
-    float best_u = 0.0f;
-    float best_v = 0.0f;
-    float best_w = 0.0f;
-    Vec normal{0.0f, 0.0f, 0.0f};
-    std::uint32_t list = word(rt, cell + 8u);
-    for (std::int32_t i = 0; i < count; ++i, list += 2u) {
-        const std::uint32_t triangle = half_u(rt, list);
-        const Vec va = at(vertex(triangle, 0u));
-        const Vec vb = at(vertex(triangle, 1u));
-        const Vec a{va.x - p.x, va.y - p.y, va.z - p.z};
-        const Vec b{vb.x - p.x, vb.y - p.y, vb.z - p.z};
-        const float u = along(psp_mul(a.y, b.z) - psp_mul(a.z, b.y), psp_mul(a.z, b.x) - psp_mul(a.x, b.z),
-                              psp_mul(a.x, b.y) - psp_mul(a.y, b.x));
-        if (0.0f < u) continue;
-        const Vec vc = at(vertex(triangle, 2u));
-        const Vec c{vc.x - p.x, vc.y - p.y, vc.z - p.z};
-        const float v = along(psp_mul(a.z, c.y) - psp_mul(a.y, c.z), psp_mul(a.x, c.z) - psp_mul(a.z, c.x),
-                              psp_mul(a.y, c.x) - psp_mul(a.x, c.y));
-        if (0.0f < v) continue;
-        const float w = along(psp_mul(b.y, c.z) - psp_mul(b.z, c.y), psp_mul(b.z, c.x) - psp_mul(b.x, c.z),
-                              psp_mul(b.x, c.y) - psp_mul(b.y, c.x));
-        if (0.0f < w) continue;
-        const Vec e0{vb.x - va.x, vb.y - va.y, vb.z - va.z};
-        const Vec e1{vc.x - va.x, vc.y - va.y, vc.z - va.z};
-        const Vec n{psp_mul(e0.y, e1.z) - psp_mul(e0.z, e1.y), psp_mul(e0.z, e1.x) - psp_mul(e0.x, e1.z),
-                    psp_mul(e0.x, e1.y) - psp_mul(e0.y, e1.x)};
-        const float denominator = along(n.x, n.y, n.z);
-        float fraction = 0.0f;
-        if (!(denominator == 0.0f)) {
-            const float numerator = (psp_mul(a.x, n.x) + psp_mul(a.y, n.y)) + psp_mul(a.z, n.z);
-            if (0.0f < numerator || numerator < denominator) continue;
-            fraction = numerator / denominator;
-        }
-        if (!(fraction < best)) continue;
-        best = fraction;
-        best_triangle = static_cast<std::int32_t>(triangle);
-        best_u = u;
-        best_v = v;
-        best_w = w;
-        normal = n;
-    }
-    if (best_triangle < 0) return;
-    const std::uint32_t triangle = static_cast<std::uint32_t>(best_triangle);
-    put_float(rt, hit, p.x + psp_mul(dx, best));
-    const float y0 = float_at(rt, from + 4u);
-    put_float(rt, hit + 4u, y0 + psp_mul(best, float_at(rt, to + 4u) - y0));
-    put(rt, hit + 0x34u, cell_index);
-    const float z0 = float_at(rt, from + 8u);
-    const float z1 = float_at(rt, to + 8u);
-    put(rt, hit + 0x30u, triangle);
-    put_float(rt, hit + 8u, z0 + psp_mul(best, z1 - z0));
-    const std::uint32_t corner_a = vertex(triangle, 0u);
-    const std::uint32_t corner_b = vertex(triangle, 1u);
-    const std::uint32_t corner_c = vertex(triangle, 2u);
-    for (std::uint32_t axis = 0u; axis < 12u; axis += 4u) {
-        const float fa = float_at(rt, corner_a + axis);
-        const float fb = float_at(rt, corner_b + axis);
-        const float fc = float_at(rt, corner_c + axis);
-        float low;
-        float high;
-        if (fa < fb) {
-            low = fa < fc ? fa : fc;
-            high = fb < fc ? fc : fb;
-        } else {
-            low = fb < fc ? fb : fc;
-            high = fa < fc ? fc : fa;
-        }
-        float value = float_at(rt, hit + axis);
-        if (high < value) value = high;
-        if (low < value) low = value;
-        put_float(rt, hit + axis, low);
-    }
-    const std::uint32_t record = triangles + triangle * 12u;
-    put(rt, hit + 0xCu, byte_u(rt, record + 6u) & 0x1Fu);
-    put(rt, hit + 0x10u, byte_u(rt, record + 7u));
-    const float scale = 1.0f / (best_v + (best_u + best_w));
-    const auto blend = [&](std::uint32_t offset, std::uint32_t mask, std::uint32_t step_bits) {
-        const float step = std::bit_cast<float>(step_bits);
-        const auto weight = [&](std::uint32_t corner) {
-            return psp_mul(static_cast<float>(signed_of(byte_u(rt, corner + offset) & mask)), step);
-        };
-        const float wa = weight(corner_a);
-        const float wb = weight(corner_b);
-        const float wc = weight(corner_c);
-        float value = wa + psp_mul(scale, psp_mul(best_v, wb - wa) + psp_mul(wc - wa, best_u));
-        if (value < 0.0f) {
-            value = 0.0f;
-        } else if (!(value < 1.0f)) {
-            value = 1.0f;
-        }
-        return value;
-    };
-    put_float(rt, hit + 0x14u, blend(0xEu, 0xFFu, 0x3B808081u));
-    put_float(rt, hit + 0x18u, blend(0xFu, 0x7Fu, 0x3C010204u));
-    const float inverse = 1.0f / std::sqrt((psp_mul(normal.x, normal.x) + psp_mul(normal.y, normal.y)) + psp_mul(normal.z, normal.z));
-    const float nx = psp_mul(normal.x, inverse);
-    put_float(rt, hit + 0x24u, psp_mul(normal.z, inverse));
-    put_float(rt, hit + 0x1Cu, nx);
-    put_float(rt, hit + 0x20u, psp_mul(normal.y, inverse));
-    const Vec origin = at(corner_a);
-    const float offset = (psp_mul(nx, origin.x) + psp_mul(float_at(rt, hit + 0x20u), origin.y)) +
-                         psp_mul(float_at(rt, hit + 0x24u), origin.z);
-    put_float(rt, hit + 0x2Cu, best);
-    put_float(rt, hit + 0x28u, -offset);
-    ctx.gpr[2] = 1u;
-}
 
 
 // func_0893D9AC(car): one suspension step for the four wheels (func_08955300(car, i); axle i/2 has its parameters at
@@ -581,6 +403,7 @@ void func_08957C3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
+
 // func_08945664(car, control): traction control (constants = car+8, state = car+0xC, drivetrain = state+0x270).
 // constants+0x731 takes func_08945630(control); with no active state there (or when func_089557BC(car) says so, or
 // +0x5F9 is clear) it only tail-calls func_08945654(constants). Otherwise the driven wheels (by drivetrain+0: 1 front,
@@ -622,7 +445,10 @@ void func_08945664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     // func_08945654 keeps v0: each exit leaves the asm's v0 in place first
     ctx.gpr[2] = byte_u(rt, constants + 0x731u);
     if (ctx.gpr[2] == 0u && !manual) return finish();
-    if (call_set(rt, ctx, 0x089557BCu, {car}) != 0u) return finish();
+    if (call_set(rt, ctx, 0x089557BCu, {car}) != 0u) {
+        ctx.gpr[2] = lead;  // the branch's delay slot
+        return finish();
+    }
     const bool limit_slip = lead == 0u && !manual && !assisted;
     ctx.gpr[2] = lead;
     if (f(constants + 0x57Cu) <= 0.0f) return;
@@ -776,7 +602,6 @@ void func_08945664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = v0;
 }
-
 
 // func_08946EC0(car): brake assist and wheel drive force (constants = car+8, state = car+0xC, settings = car->0 +
 // 0x64). While func_0895EA38 / func_0895EA44 of the settings enable it (and constants+0xC bit 0x10 is clear), each
@@ -1361,133 +1186,13 @@ void func_0895FFBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// func_08AADB10(selector) -> the selected call's result (0 for a selector of 67 or more): a dispatcher through the
-// jump table at 0x08C8FEA8. Most entries call one function with constant arguments (0, 3, the objects 0x08CF6FDC /
-// 0x08CF6FD0, or nothing, when the callee sees a0 still holding the entry's address); the others build a temporary on
-// the stack and destroy it afterwards: a copy of 0x08CF6FDC (func_08A75BDC / func_08A75A88), a value from 0x08CF6ED8
-// (func_08A90470 / func_08A5B9EC) or a string from the literal 0x08C8FEA4 (func_08B85EB8, released like
-// release_string).
-void func_08AADB10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t selector = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x90u);
-    if (selector >= 0x43u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[4] = word(rt, 0x08C8FEA8u + selector * 4u);
-    constexpr std::uint32_t kState = 0x08CF6FDCu;
-    constexpr std::uint32_t kOther = 0x08CF6FD0u;
-    const auto call = [&](std::uint32_t function, std::initializer_list<std::uint32_t> arguments) {
-        return call_set(rt, ctx, function, arguments);
-    };
-    const auto with_copy = [&](std::uint32_t offset, std::uint32_t function, bool state_first, bool state_after) {
-        const std::uint32_t object = frame.at(offset);
-        call(0x08A75BDCu, {object, kState});
-        std::uint32_t result;
-        if (state_first) {
-            result = call(function, {kState, object});
-        } else if (state_after) {
-            result = call(function, {object, kState, kState});
-        } else {
-            result = call(function, {object});
-        }
-        call(0x08A75A88u, {object});
-        ctx.gpr[2] = result;
-    };
-    const auto with_value = [&](std::uint32_t offset, std::uint32_t function, bool state_first) {
-        const std::uint32_t object = frame.at(offset);
-        call(0x08A90470u, {object, 0x08CF6ED8u});
-        const std::uint32_t result = state_first ? call(function, {kState, object}) : call(function, {object});
-        call(0x08A5B9ECu, {object});
-        ctx.gpr[2] = result;
-    };
-    const auto with_text = [&](std::uint32_t offset, std::uint32_t function, std::uint32_t scratch, std::uint32_t release_scratch) {
-        const std::uint32_t object = frame.at(offset);
-        call(0x08B85EB8u, {object, 0x08C8FEA4u, frame.at(scratch)});
-        const std::uint32_t result = call(function, {object});
-        release_string(rt, ctx, object, 0x08D74FD0u, 0x08B8542Cu, frame.at(release_scratch));
-        ctx.gpr[2] = result;
-    };
-    switch (selector) {
-    case 0: call(0x08A64CC8u, {0u}); break;
-    case 1: call(0x08A64D88u, {}); break;
-    case 2: call(0x08A64B7Cu, {kState}); break;
-    case 3: with_copy(0x70u, 0x08A64E8Cu, false, false); break;
-    case 4: call(0x08A64FF0u, {kOther}); break;
-    case 5: call(0x08A65154u, {kOther}); break;
-    case 6: call(0x08A652B0u, {0u}); break;
-    case 7: with_copy(0x64u, 0x08A653F0u, true, false); break;
-    case 8: call(0x08A65584u, {}); break;
-    case 9: call_setf(rt, ctx, 0x08A65680u, {}, {0.0f}); break;
-    case 10: with_value(0x18u, 0x08A64A4Cu, true); break;
-    case 11: with_copy(0x58u, 0x08A657E0u, false, true); break;
-    case 12: call(0x08A6598Cu, {0u}); break;
-    case 13: call(0x08A65A54u, {0u}); break;
-    case 14: call(0x08A65B1Cu, {0u}); break;
-    case 15: call(0x08A65BE4u, {0u}); break;
-    case 16: call(0x08A65CACu, {0u}); break;
-    case 17: call(0x08A648D0u, {kState}); break;
-    case 18: call(0x08A65D74u, {0u}); break;
-    case 19: call(0x08A65E3Cu, {0u}); break;
-    case 20: with_value(0x14u, 0x08A647A0u, true); break;
-    case 21: with_copy(0x4Cu, 0x08A65F0Cu, false, false); break;
-    case 22: call(0x08A66060u, {}); break;
-    case 23: call(0x08A66110u, {}); break;
-    case 24: call(0x08A66204u, {}); break;
-    case 25: call(0x08A66300u, {0u}); break;
-    case 26: call(0x08A663C0u, {}); break;
-    case 27: call(0x08A66478u, {3u}); break;
-    case 28: call(0x08A64624u, {kState}); break;
-    case 29: with_text(0x10u, 0x08A66548u, 3u, 1u); break;
-    case 30: call(0x08A66750u, {0u}); break;
-    case 31: call(0x08A66810u, {}); break;
-    case 32: call(0x08A668C8u, {0u}); break;
-    case 33: call(0x08A66998u, {kOther}); break;
-    case 34: call(0x08A66AFCu, {kOther}); break;
-    case 35: with_copy(0x40u, 0x08A66C60u, false, false); break;
-    case 36: with_copy(0x34u, 0x08A66E04u, false, false); break;
-    case 37: with_copy(0x28u, 0x08A66F68u, false, false); break;
-    case 38: with_copy(0x1Cu, 0x08A6710Cu, false, false); break;
-    case 39: with_text(0xCu, 0x08A67270u, 2u, 0u); break;
-    case 40: with_value(8u, 0x08A67480u, false); break;
-    case 41: with_value(4u, 0x08A675E4u, false); break;
-    case 42: call(0x08A67740u, {0u}); break;
-    case 43: call(0x08A67810u, {0u, 0u}); break;
-    case 44: call(0x08A678E0u, {}); break;
-    case 45: call(0x08A679E4u, {0u, 0u}); break;
-    case 46: call(0x08A67ABCu, {0u}); break;
-    case 47: call(0x08A67B7Cu, {}); break;
-    case 48: call(0x08A67C80u, {kState}); break;
-    case 49: call(0x08A67DE4u, {0u, 0u}); break;
-    case 50: call(0x08A67EBCu, {0u}); break;
-    case 51: call(0x08A67F7Cu, {}); break;
-    case 52: call(0x08A68070u, {}); break;
-    case 53: call(0x08A68120u, {}); break;
-    case 54: call(0x08A68214u, {}); break;
-    case 55: call(0x08A68310u, {3u}); break;
-    case 56: call(0x08A683D0u, {}); break;
-    case 57: call(0x08A68480u, {}); break;
-    case 58: call(0x08A6857Cu, {0u}); break;
-    case 59: call(0x08A6864Cu, {0u, 0u}); break;
-    case 60: call(0x08A6872Cu, {0u, 0u}); break;
-    case 61: call(0x08A687FCu, {}); break;
-    case 62: call(0x08A688F0u, {}); break;
-    case 63: call(0x08A689ECu, {0u}); break;
-    case 64: call(0x08A68AB4u, {0u}); break;
-    case 65: call(0x08A68B7Cu, {0u}); break;
-    default: call(0x08A68C3Cu, {}); break;
-    }
-}
-
 } // namespace hot_batch_122
 } // namespace gt::game
 
 #define HOT122(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_122::name, gt::ReturnKind::kind)
-HOT122(0x08903B30u, func_08903B30, Word);
 HOT122(0x0893D9ACu, func_0893D9AC, Word);
 HOT122(0x08957C3Cu, func_08957C3C, Word);
 HOT122(0x08945664u, func_08945664, Word);
 HOT122(0x08946EC0u, func_08946EC0, Word);
 HOT122(0x0893E0FCu, func_0893E0FC, Word);
 HOT122(0x0895FFBCu, func_0895FFBC, Word);
-HOT122(0x08AADB10u, func_08AADB10, Word);

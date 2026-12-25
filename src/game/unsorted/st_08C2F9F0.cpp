@@ -1,0 +1,114 @@
+// Structured rewrites of functions from 08C2F9F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/structured.hpp"
+
+#include <algorithm>
+
+namespace gt::game {
+namespace st_08C2F9F0 {
+
+using namespace gt::game::structured;
+
+namespace {
+
+// Empties the list behind `sentinel`: each node's holder (at +8) is destroyed and the 0xC-byte node freed; the walk of 08C35220.
+static void destroy_nodes_445(Runtime &rt, AllegrexContext &ctx, u32 sentinel) {
+    GuestFrame frame(ctx, 0x10u);
+    u32 node = word(rt, sentinel);
+    while (node != sentinel) {
+        const u32 next = word(rt, node);
+        call(rt, ctx, guest::holder_destroy, {node + 8u});
+        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
+        node = next;
+    }
+}
+// Puts the low 16 bits `value` in a 2-byte stack buffer (low byte first when the flag at object + 0x1C is zero, else high
+// byte first) and hands it to the object's virtual slot 0x108 as (buffer, 2).
+static void write_halfword_445(Runtime &rt, AllegrexContext &ctx, u32 object, s32 value) {
+    const u32 flag = word(rt, object + 0x1Cu);
+    GuestFrame frame(ctx, 0x20u);
+    for (u32 i = 0u; i < 2u; ++i) {
+        const u32 byte = flag == 0u ? i : 1u - i;
+        put8(rt, frame.at(i), static_cast<u32>(value >> (byte * 8u)));
+    }
+    call_virtual(rt, ctx, object, 0x108u, {object, frame.at(0u), 2u, flag});
+}
+
+} // namespace
+
+// Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared
+// empty text.
+void func_08C308D4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 begin = argument(ctx, 0);
+    const u32 end = argument(ctx, 1);
+    const u32 length = end - begin;
+    GuestFrame frame(ctx, 0x20u);
+    u32 text = 0x08D74FDCu;
+    if (begin != end) {
+        const u32 block = call(rt, ctx, 0x08B8543Cu, {length, 0u});
+        text = block + 0xCu;
+        if (length == 1u) {
+            put8(rt, text, u8_at(rt, begin));
+        } else {
+            call(rt, ctx, guest::memcpy, {text, begin, length});
+        }
+        const u32 terminator = u8_at(rt, 0x08CB7430u);
+        put(rt, block, length);
+        put(rt, block + 8u, 0u);
+        put8(rt, text + length, terminator);
+    }
+    give(ctx, text);
+}
+
+// Calls 0x08B855E0(element, extra) for each 4-byte element in [begin, end).
+void func_08C30ED8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 begin = argument(ctx, 0);
+    const u32 end = argument(ctx, 1);
+    const u32 extra = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x10u);
+    for (u32 element = begin; element != end; element += 4u) call(rt, ctx, 0x08B855E0u, {element, extra});
+}
+
+// Passes `holder` to 0x08C32AD4(target, ...). When the held object's virtual slot 0xEC answers the word at 0x08CDF7C4, an
+// empty string is passed instead, the object's slot 0xF4 then gets that string, and the string is destroyed.
+void func_08C32FCC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 target = argument(ctx, 1);
+    const u32 holder = argument(ctx, 2);
+    GuestFrame frame(ctx, 0x20u);
+    u32 object = word(rt, holder);
+    if (object == 0u) {
+        give(ctx, 0u);
+        call(rt, ctx, 0x08C32AD4u, {target, holder});
+        return;
+    }
+    const u32 kind = call_virtual(rt, ctx, object, 0xECu, {object, holder, holder});
+    const u32 text_kind = word(rt, 0x08CDF7C4u);
+    if (kind != text_kind) {
+        call(rt, ctx, 0x08C32AD4u, {target, holder, text_kind});
+        return;
+    }
+    call(rt, ctx, 0x08A76AA0u, {frame.at(0u), holder, text_kind});
+    call(rt, ctx, 0x08C32AD4u, {target, frame.at(0u)});
+    object = word(rt, holder);
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B8u});
+    call_virtual(rt, ctx, object, 0xF4u, {object, frame.at(0u)});
+    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
+}
+
+// Writes the signed 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
+void func_08C37B00(Runtime &rt, AllegrexContext &ctx) {
+    write_halfword_445(rt, ctx, argument(ctx, 0), static_cast<s16>(argument(ctx, 1)));
+}
+
+// Writes the unsigned 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
+void func_08C37C64(Runtime &rt, AllegrexContext &ctx) {
+    write_halfword_445(rt, ctx, argument(ctx, 0), static_cast<s32>(argument(ctx, 1) & 0xFFFFu));
+}
+
+} // namespace st_08C2F9F0
+} // namespace gt::game
+
+GT_DECOMP(0x08C308D4u, gt::game::st_08C2F9F0::func_08C308D4, gt::ReturnKind::Word);
+GT_DECOMP(0x08C30ED8u, gt::game::st_08C2F9F0::func_08C30ED8, gt::ReturnKind::Word);
+GT_DECOMP(0x08C32FCCu, gt::game::st_08C2F9F0::func_08C32FCC, gt::ReturnKind::Word);
+GT_DECOMP(0x08C37B00u, gt::game::st_08C2F9F0::func_08C37B00, gt::ReturnKind::Word);
+GT_DECOMP(0x08C37C64u, gt::game::st_08C2F9F0::func_08C37C64, gt::ReturnKind::Word);

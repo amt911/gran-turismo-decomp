@@ -48,7 +48,6 @@ GuestResult call_vtable(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offse
     ctx.gpr[3] = target;
     return call_full(rt, ctx, target, arguments);
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 u32 byte_u(Runtime &rt, u32 a) { return rt.memory().load8(a); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
@@ -98,22 +97,6 @@ void func_08B62450(Runtime &rt, AllegrexContext &ctx) {
     const u32 handler = word(rt, base - 0x30u + 4u);
     if (handler != 0u) call_indirect(rt, ctx, handler, {self});
     tail_call(ctx, 0x08B61DF4u, {self});
-}
-
-// 0x08A17CD8 (a0 = a holder, a1..t1 = five words): the flag is *(*a0); zero shifts the five arguments down one
-// register, non-zero sends them as (a1, t0, t1, a2, a3) instead. Tail call 0x08966B20 either way.
-void func_08A17CD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    const u32 flag = word(rt, word(rt, ctx.gpr[4]));
-    if (flag == 0u) {
-        tail_call(ctx, 0x08966B20u, {first, second, third, fourth, fifth});
-        return;
-    }
-    tail_call(ctx, 0x08966B20u, {first, fourth, fifth, second, third});
 }
 
 // 0x08B63574 (a0 = a format byte, a1 = the object): 0x20 / 0x30 / 0x40 hand a1 to a reader; 0xFF, 0x00, 0x10 and 0x50
@@ -430,29 +413,6 @@ void func_08C2E994(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x088A61A4 (a0 = a holder): when *a0's +0x4CC byte is clear, a 0x1CB0-byte block is allocated and cleared, stored at
-// +0x4C8, filled through 0x0892E51C (*a0 + (signed byte at +8) * 384 + 0x38), 0x08944100 (+0x690) and 0x08951304
-// (+0x1B30, +0x1C30), then +0x1CAC is the float 0x08948D04 gives for (+0x690, +0x1B30). v0 is the flag byte when set.
-void func_088A61A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = word(rt, self);
-    const u32 flag = byte_u(rt, owner + 0x4CCu);
-    ctx.gpr[2] = flag;
-    if (flag != 0u) return;
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x1CB0u});
-    call(rt, ctx, 0x08B36018u, {object, 0u, 0x1CB0u});
-    put(rt, owner + 0x4C8u, object);
-    const u32 base = word(rt, self);
-    const s32 count = signed_byte(rt, base + 8u);
-    call(rt, ctx, 0x0892E51Cu, {base + static_cast<u32>(count) * 384u + 0x38u, object});
-    const u32 middle = object + 0x690u;
-    call(rt, ctx, 0x08944100u, {middle, object, word(rt, self) + 0xCu, 0xFFFFFFFFu});
-    const u32 last = object + 0x1B30u;
-    call(rt, ctx, 0x08951304u, {object, object + 0x1C30u, last, word(rt, self) + 0xCu});
-    put_float(rt, object + 0x1CACu, call_full(rt, ctx, 0x08948D04u, {middle, last}).f0);
-}
-
 // 0x08AE11A0 / 0x08AE1338 / 0x08AE160C / 0x08AE1794 (a0 = the key, f12 = value, f13 = the second float): enter
 // (0x08AEB808 with a0 = the key), a scratch of 4 * word(0x08D4069C) bytes that `collect` fills, leave (0x08AEB82C),
 // then the value clamped to [low, high] and scaled, truncated to an integer, goes to 0x08AE0F64(scratch, the collected
@@ -691,7 +651,7 @@ void func_088DBF0C(Runtime &rt, AllegrexContext &ctx) {
     case 1u: {
         const u32 inner = word(rt, object + 0x130u);
         if (byte_u(rt, inner + 0x19u) == 0u) {
-            ctx.gpr[2] = 0u;
+            ctx.gpr[2] = inner;
             return;
         }
         if (call(rt, ctx, 0x088E48A4u, {word(rt, object + 0x640u)}) == 0u) {
@@ -714,7 +674,7 @@ void func_088DBF0C(Runtime &rt, AllegrexContext &ctx) {
             ctx.gpr[2] = 2u;
             return;
         }
-        ctx.gpr[2] = 0u;
+        ctx.gpr[2] = limit_high != now.v1 ? 2u : 0u;  // the 2 is loaded before the high words are compared
         return;
     }
     case 2u: {
@@ -761,11 +721,7 @@ void func_088DBF0C(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x088DB4A8u, {object, 1u});
         const u32 inner = word(rt, object + 0x130u);
         const u32 flag = byte_u(rt, inner + 0x1Au);
-        if (flag != 3u) {
-            put(rt, object + 0x5C4u, 0u);
-            ctx.gpr[2] = flag;
-            return;
-        }
+        if (flag != 3u) put(rt, object + 0x5C4u, 0u);
         ctx.gpr[2] = inner;
         return;
     }
@@ -779,7 +735,6 @@ void func_088DBF0C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW1598(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1598::name, gt::ReturnKind::kind)
 NEW1598(0x08B56674u, func_08B56674, Word);
 NEW1598(0x08B62450u, func_08B62450, Word);
-NEW1598(0x08A17CD8u, func_08A17CD8, Word);
 NEW1598(0x08B63574u, func_08B63574, Word);
 NEW1598(0x0892FCE0u, func_0892FCE0, Word);
 NEW1598(0x08B0EC60u, func_08B0EC60, Word);
@@ -791,7 +746,6 @@ NEW1598(0x088725E4u, func_088725E4, Word);
 NEW1598(0x08B0A458u, func_08B0A458, Word);
 NEW1598(0x08BA6470u, func_08BA6470, Word);
 NEW1598(0x08C2E994u, func_08C2E994, Word);
-NEW1598(0x088A61A4u, func_088A61A4, Word);
 NEW1598(0x08AE1794u, func_08AE1794, Word);
 NEW1598(0x08AE11A0u, func_08AE11A0, Word);
 NEW1598(0x08AE1338u, func_08AE1338, Word);

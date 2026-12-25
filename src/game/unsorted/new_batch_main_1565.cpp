@@ -123,16 +123,6 @@ void func_08C0C384(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 }
 
 // ---- 0x0881A9CC: bit `t1` of ((lbu (0x0881A840(a0-a3, t0, t1) + t0) + 2) >> 4); t0 is an offset, t1 a shift count. ----
-void func_0881A9CC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 shift = ctx.gpr[9];
-    const u32 offset = ctx.gpr[8];
-    const u32 base = call(rt, ctx, 0x0881A840u,
-                          {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9]});
-    const u32 byte = rt.memory().load8(base + offset + 2u);
-    const u32 shifted = byte >> 4u;
-    ctx.gpr[2] = static_cast<u32>(static_cast<s32>(shifted) >> (shift & 31u)) & 1u;
-}
-
 // ---- 0x08862C4C: when this->+4 exists, call its vtable word 0 with (object, *this) and clear both words; v0 is the
 // callee's (untouched when there is no +4). ----
 void func_08862C4C(Runtime &rt, AllegrexContext &ctx) {
@@ -329,7 +319,6 @@ NEWMAIN1565(0x08B1B92Cu, func_08B1B92C, Word);
 NEWMAIN1565(0x08B1F8E8u, func_08B1F8E8, Word);
 NEWMAIN1565(0x08B248BCu, func_08B248BC, Word);
 NEWMAIN1565(0x08C0C384u, func_08C0C384, Word);
-NEWMAIN1565(0x0881A9CCu, func_0881A9CC, Word);
 NEWMAIN1565(0x08862C4Cu, func_08862C4C, Word);
 NEWMAIN1565(0x08894328u, func_08894328, Word);
 NEWMAIN1565(0x088978F8u, func_088978F8, Word);

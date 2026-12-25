@@ -27,17 +27,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
-// wsbw: reverse the four bytes of a word.
-u32 bswap32(u32 v) { return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24); }
-
-// trunc.w.s: round toward zero, saturating like the FPU (NaN and overflow give the PSP's extremes).
-u32 trunc_w_s(float x) {
-    if (x != x) return 0x7FFFFFFFu;
-    if (x >= 2147483648.0f) return 0x7FFFFFFFu;
-    if (x < -2147483648.0f) return 0x80000000u;
-    return static_cast<u32>(static_cast<s32>(x));
-}
-
 // The vtable slot 0x10 / 0x18 pair: when slot 0x10 answers non-zero that answer is the result; else the object is
 // handed on to slot 0x18 (a tail call through the vtable, read after the first call).
 void func_08929E4C(Runtime &rt, AllegrexContext &ctx) {
@@ -128,24 +117,6 @@ void func_08ADC17C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// Reads the index at +0 and the limit at +8 of the state (unless the byte at +0xC is set); when index+1 < limit the
-// callee func_08B20824 is asked, and the answer's negation is the result. Either way the byte-sized result is in a2.
-void func_08B20878(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = 0u;
-    if (rt.memory().load8(self + 0xCu) == 0u) {
-        const u32 next = word(rt, self) + 1u;
-        result = 1u;
-        if (static_cast<s32>(next) < static_cast<s32>(word(rt, self + 8u))) {
-            const u32 answer = call(rt, ctx, 0x08B20824u, {self, next});
-            result = (answer ^ 1u) & 0xFFu;
-        }
-    }
-    ctx.gpr[6] = result;
-    ctx.gpr[2] = result;
-}
-
 // Calls func_08B3E73C on 32 consecutive 0x18-byte records from this, then tail-calls func_08B3EAE4 with this.
 void func_08B3EB30(Runtime &rt, AllegrexContext &ctx) {
     const u32 base = ctx.gpr[4];
@@ -178,16 +149,6 @@ void func_08B58464(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Checks the four-character magic (byte-swapped word 0x4D4E504C) at the pointer from func_08894B68, then the 0x64 at +4.
-void func_08895580(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 p = call(rt, ctx, 0x08894B68u, {ctx.gpr[4]});
-    u32 result = 0u;
-    if (bswap32(word(rt, p)) == 0x4D4E504Cu && bswap32(word(rt, p + 4u)) == 0x64u) result = 1u;
-    ctx.gpr[5] = result;
-    ctx.gpr[2] = result;
-}
-
 // Stores the vtable 0x08CC3348 at *this, then (if +4 is set) the child gets vtable 0x08CC33A8 and func_08B64654 on it;
 // finally *this gets the vtable 0x08CC33C0, which is the result.
 void func_088C63A8(Runtime &rt, AllegrexContext &ctx) {
@@ -217,25 +178,6 @@ void func_088C6354(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Asks the object at **this through its vtable slot 0x34; when that answers and the object's byte at +0x525 is set, 1.
-
-// func_08B93CD8(this, a1, sp) first. Then +8 is cleared, and +4 gets the word at *this (after func_08BAFF30 refreshes
-// it when the word at that object's -4 is non-negative). Finally func_08AB836C(this).
-void func_08AB859C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[6] = ctx.gpr[29];
-    call(rt, ctx, 0x08B93CD8u, {self, a1, ctx.gpr[6]});
-    put(rt, self + 8u, 0u);
-    u32 v1 = word(rt, self);
-    const s32 check = static_cast<s32>(word(rt, v1 - 4u));
-    if (check >= 0) {
-        call(rt, ctx, 0x08BAFF30u, {self});
-        v1 = word(rt, self);
-    }
-    put(rt, self + 4u, v1);
-    call(rt, ctx, 0x08AB836Cu, {self});
-}
 
 // Calls func_08ABA314, then walks the global list head 0x08CFFA18 (node +0 = object, +4 = next), calling each object's
 // vtable slot 0x14.
@@ -342,23 +284,6 @@ void func_088A75A0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// With a non-null object in a1, its vtable slot 0x24 answers a pointer; that pointer's word +0x20 is the tail call's
-// argument, with (this + 4, 0x4000) and the target func_08AF1DE0. A null answer returns 0.
-void func_088B18D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 obj = ctx.gpr[5];
-    if (obj == 0u) return;  // the asm returns with the entry v0
-    u32 answer;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        answer = call_indirect(rt, ctx, word(rt, word(rt, obj) + 0x24u), {obj});
-        ctx.gpr[5] = self + 4u;
-    }
-    ctx.gpr[2] = answer;
-    if (answer == 0u) return;
-    tail_call(ctx, 0x08AF1DE0u, {word(rt, answer + 0x20u), self + 4u, 0x4000u});
-}
-
 // The halfword at (this->+0x140 + 2 * index) when index < func_088D9F80(this) (signed), else -1; index < 0 gives -1.
 void func_088DB1B0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -395,36 +320,6 @@ void func_088FBC40(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// func_089363FC(this) gives a pointer; func_08936584 is then run on its parts (a0 = that pointer, a1 leftover, a2/a3 =
-// the words at +0x40 / +0x44, t0 = the frame). The byte left on the frame at +0x23: 0 or 2 gives 1, else 0.
-void func_08934480(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 ptr = call(rt, ctx, 0x089363FCu, {self});
-    ctx.gpr[8] = ctx.gpr[29];
-    call(rt, ctx, 0x08936584u, {ptr, ctx.gpr[5], word(rt, self + 0x40u), word(rt, self + 0x44u)});
-    const u32 flag = rt.memory().load8(ctx.gpr[29] + 0x23u);
-    const u32 result = (flag == 0u || flag == 2u) ? 1u : 0u;
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-
-// func_0893ECA4(this) must answer non-zero; then the float at (word +8)->+0x77C times 8 plus 0.5, truncated toward zero.
-void func_08940154(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 ok = call(rt, ctx, 0x0893ECA4u, {self});
-    u32 result = 0u;
-    if (ok != 0u) {
-        const float scale = std::bit_cast<float>(0x41000000u);  // 8.0f
-        const float bias = std::bit_cast<float>(0x3F000000u);   // 0.5f
-        const float value = float_at(rt, word(rt, self + 8u) + 0x77Cu);
-        result = trunc_w_s(psp_mul(value, scale) + bias);
-    }
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-
 // Two-word range at this: func_08C24F04(first, second, sp); then the byte count (end - begin, rounded down to words)
 // goes to func_08A5BC54 with a 4-byte alignment when begin is non-null.
 
@@ -457,42 +352,6 @@ void func_08AA27FC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = value;
 }
 
-// Stores the halfword a2 at the out pointer a1 first; func_08AC287C answers 1 => func_08AC28B8's halfword replaces it.
-// Result: 1 when the second call ran, else 0.
-void func_08AC29DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    rt.memory().store16(out, static_cast<u16>(value));
-    const u32 answer = call(rt, ctx, 0x08AC287Cu, {self, out});
-    u32 flag = 0u;
-    if (answer == 1u) {
-        const u32 stored = call(rt, ctx, 0x08AC28B8u, {self, 0u});
-        rt.memory().store16(out, static_cast<u16>(stored));
-        flag = 1u;
-    }
-    ctx.gpr[5] = flag;
-    ctx.gpr[2] = flag;
-}
-
-// Float variant: f12 goes to the out pointer a1 first; func_08AC287C answers 3 => func_08AC28E8's float replaces it.
-void func_08AC2A34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    put_float(rt, out, ctx.fpr[12]);
-    const u32 answer = call(rt, ctx, 0x08AC287Cu, {self, out});
-    u32 flag = 0u;
-    if (answer == 3u) {
-        call(rt, ctx, 0x08AC28E8u, {self, 0u});
-        put_float(rt, out, ctx.fpr[0]);
-        flag = 1u;
-    }
-    ctx.gpr[5] = flag;
-    ctx.gpr[2] = flag;
-}
-
 }  // namespace
 }  // namespace new_batch_main_1569
 }  // namespace gt::game
@@ -504,25 +363,17 @@ NEW1569(0x08950688u, func_08950688, Word);
 NEW1569(0x0899A440u, func_0899A440, Word);
 NEW1569(0x08A8C0B4u, func_08A8C0B4, Word);
 NEW1569(0x08ADC17Cu, func_08ADC17C, Word);
-NEW1569(0x08B20878u, func_08B20878, Word);
 NEW1569(0x08B3EB30u, func_08B3EB30, Word);
 NEW1569(0x08B58464u, func_08B58464, Word);
-NEW1569(0x08895580u, func_08895580, Word);
 NEW1569(0x088C63A8u, func_088C63A8, Word);
 NEW1569(0x088C6354u, func_088C6354, Word);
-NEW1569(0x08AB859Cu, func_08AB859C, Word);
 NEW1569(0x08AB9A08u, func_08AB9A08, Word);
 NEW1569(0x08ADBB4Cu, func_08ADBB4C, Word);
 NEW1569(0x08B1CC6Cu, func_08B1CC6C, Word);
 NEW1569(0x08B3E5A4u, func_08B3E5A4, Word);
 NEW1569(0x08B401DCu, func_08B401DC, Word);
 NEW1569(0x088A75A0u, func_088A75A0, Word);
-NEW1569(0x088B18D8u, func_088B18D8, Word);
 NEW1569(0x088DB1B0u, func_088DB1B0, Word);
 NEW1569(0x088FBC40u, func_088FBC40, Word);
-NEW1569(0x08934480u, func_08934480, Word);
-NEW1569(0x08940154u, func_08940154, Word);
 NEW1569(0x08AA274Cu, func_08AA274C, Word);
 NEW1569(0x08AA27FCu, func_08AA27FC, Word);
-NEW1569(0x08AC29DCu, func_08AC29DC, Word);
-NEW1569(0x08AC2A34u, func_08AC2A34, Word);

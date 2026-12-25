@@ -27,17 +27,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Writes to *out the object's address moved by the offset stored 12 bytes before its vtable.
-void func_08C73F4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 table = word(rt, ctx.gpr[5]);
-    const u32 offset = word(rt, table - 12u);
-    ctx.gpr[5] = offset;
-    put(rt, out, table + offset);
-    ctx.gpr[2] = out;
-    ctx.gpr[3] = table + offset;
-}
-
 // Constructor step: installs both vtables, then jumps to the base step.
 void func_0880A8A4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -277,26 +266,6 @@ void func_08AF11AC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = object;
 }
 
-// Jumps to one of two routines by the low byte of the sixth argument.
-void func_08AF3E2C(Runtime &, AllegrexContext &ctx) {
-    const u32 flag = ctx.gpr[9] & 0xFFu;
-    ctx.gpr[9] = flag;
-    if (flag != 0u) {
-        gt::tail_call(ctx, 0x08AF3300u, {});
-        return;
-    }
-    gt::tail_call(ctx, 0x08AF3870u, {});
-}
-
-// Word +0x40 of the object's table when the flag is set, else 0.
-void func_08B08A3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    ctx.gpr[5] = flag;
-    u32 value = 0u;
-    if (flag != 0u) value = word(rt, word(rt, ctx.gpr[4]) + 0x40u);
-    ctx.gpr[2] = value;
-}
-
 // Constructor: points at the static buffer, capacity 0x8000.
 void func_08B15530(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -391,14 +360,6 @@ void func_08B4A57C(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = x;
 }
 
-// The 64-bit constant pair at 0x08C88094.
-void func_08B8C410(Runtime &rt, AllegrexContext &ctx) {
-    const GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[4] = 0x08C88094u;
-    ctx.gpr[2] = word(rt, 0x08C88094u);
-    ctx.gpr[3] = word(rt, 0x08C88094u + 4u);
-}
-
 // Constructor step: installs both vtables, then jumps to the base step.
 void func_08BAE4EC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -481,61 +442,6 @@ void func_08866CB0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = result;
 }
 
-// Forwards to the object at +0xC, when there is one.
-void func_088A9180(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x0895534Cu, {object});
-}
-
-// Forwards to the object at +0xC, when there is one.
-void func_088A91D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08955540u, {object});
-}
-
-// Forwards to the object at +0xC, when there is one.
-void func_088A9504(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x0893A808u, {object});
-}
-
-// A 64-bit field of the object at +4, 0 without one.
-void func_088CE3CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[4] = object;
-    u32 low = 0u;
-    u32 high = 0u;
-    if (object != 0u) {
-        low = word(rt, object + 8u);
-        high = word(rt, object + 0xCu);
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
-// A 64-bit field of the object at +4, 0 without one.
-void func_088CE50C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[4] = object;
-    u32 low = 0u;
-    u32 high = 0u;
-    if (object != 0u) {
-        low = word(rt, object + 0x10u);
-        high = word(rt, object + 0x14u);
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
 // Calls the routine on the object at +0x5C8 of the one at +4.
 void func_088CE828(Runtime &rt, AllegrexContext &ctx) {
     const GuestFrame frame(ctx, 0x10u);
@@ -589,18 +495,6 @@ void func_089FD58C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = node;
 }
 
-// Stores the seven fields of the record.
-void func_08A33410(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    put(rt, self + 0x1Cu, ctx.gpr[11]);
-    rt.memory().store16(self + 0x14u, static_cast<std::uint16_t>(ctx.gpr[5]));
-    rt.memory().store8(self + 0x16u, static_cast<std::uint8_t>(ctx.gpr[6]));
-    rt.memory().store8(self + 0x17u, static_cast<std::uint8_t>(ctx.gpr[7]));
-    rt.memory().store8(self + 0x18u, static_cast<std::uint8_t>(ctx.gpr[8]));
-    rt.memory().store8(self + 0x19u, static_cast<std::uint8_t>(ctx.gpr[9]));
-    rt.memory().store8(self + 0x1Au, static_cast<std::uint8_t>(ctx.gpr[10]));
-}
-
 // Updates the flag word (bits 9 and 11 off, 10 on) and clears two counters.
 void func_08A4CFAC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -633,16 +527,6 @@ void func_08A76A54(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08A68FE4u, {self + 8u, 0x08CF6ED8u});
 }
 
-// Address of slot `index` (26 slots), or of the spare one when out of range.
-void func_08AAC938(Runtime &, AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[5];
-    u32 slot = ctx.gpr[4] + (index << 2);
-    const u32 inside = index < 0x1Au ? 1u : 0u;
-    ctx.gpr[5] = inside;
-    if (inside == 0u) slot = 0x08CF6FDCu;
-    ctx.gpr[2] = slot;
-}
-
 // Counts down on message 10, then jumps to the common handler.
 void func_08AB2BEC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 10u;
@@ -659,7 +543,6 @@ void func_08AB2BEC(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE34(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_34::name, gt::ReturnKind::kind)
 
-SHAPE34(0x08C73F4Cu, func_08C73F4C, Word);
 SHAPE34(0x0880A8A4u, func_0880A8A4, Word);
 SHAPE34(0x0880A8C0u, func_0880A8C0, Word);
 SHAPE34(0x0880D9F8u, func_0880D9F8, Word);
@@ -686,8 +569,6 @@ SHAPE34(0x08A61A84u, func_08A61A84, Word);
 SHAPE34(0x08ABD198u, func_08ABD198, Word);
 SHAPE34(0x08AC2B90u, func_08AC2B90, Word);
 SHAPE34(0x08AF11ACu, func_08AF11AC, Word);
-SHAPE34(0x08AF3E2Cu, func_08AF3E2C, Word);
-SHAPE34(0x08B08A3Cu, func_08B08A3C, Word);
 SHAPE34(0x08B15530u, func_08B15530, Word);
 SHAPE34(0x08B15B98u, func_08B15B98, Word);
 SHAPE34(0x08B1EC58u, func_08B1EC58, Word);
@@ -697,7 +578,6 @@ SHAPE34(0x08B2ED7Cu, func_08B2ED7C, Word);
 SHAPE34(0x08B4A528u, func_08B4A528, Void);
 SHAPE34(0x08B4A544u, func_08B4A544, Void);
 SHAPE34(0x08B4A57Cu, func_08B4A57C, Void);
-SHAPE34(0x08B8C410u, func_08B8C410, DoubleWord);
 SHAPE34(0x08BAE4ECu, func_08BAE4EC, Word);
 SHAPE34(0x08BAE508u, func_08BAE508, Word);
 SHAPE34(0x08BAE574u, func_08BAE574, Word);
@@ -706,20 +586,13 @@ SHAPE34(0x08C70A34u, func_08C70A34, Word);
 SHAPE34(0x08C73758u, func_08C73758, Word);
 SHAPE34(0x08C73F64u, func_08C73F64, Word);
 SHAPE34(0x08866CB0u, func_08866CB0, Word);
-SHAPE34(0x088A9180u, func_088A9180, Word);
-SHAPE34(0x088A91D4u, func_088A91D4, Word);
-SHAPE34(0x088A9504u, func_088A9504, Word);
-SHAPE34(0x088CE3CCu, func_088CE3CC, DoubleWord);
-SHAPE34(0x088CE50Cu, func_088CE50C, DoubleWord);
 SHAPE34(0x088CE828u, func_088CE828, Word);
 SHAPE34(0x088CEA14u, func_088CEA14, Word);
 SHAPE34(0x089097C0u, func_089097C0, Word);
 SHAPE34(0x08931868u, func_08931868, Word);
 SHAPE34(0x08947AB8u, func_08947AB8, Float);
 SHAPE34(0x089FD58Cu, func_089FD58C, Word);
-SHAPE34(0x08A33410u, func_08A33410, Void);
 SHAPE34(0x08A4CFACu, func_08A4CFAC, Word);
 SHAPE34(0x08A5A4C8u, func_08A5A4C8, Word);
 SHAPE34(0x08A76A54u, func_08A76A54, Word);
-SHAPE34(0x08AAC938u, func_08AAC938, Word);
 SHAPE34(0x08AB2BECu, func_08AB2BEC, Word);

@@ -114,6 +114,7 @@ void func_08A215F0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 // +0x1900, then the flag. ----
 
 // ---- 0x08B32350: when 0x08CE0C88 is not negative 0x08C7AF28(it); 0x08C7AF40(); 0x08C7AF58();
+// ---- 0x08B32994: vtable 0x08CDA730; 0x08B3252C(this); 0x08B31918(this + 0x18); vtable 0x08CDA7A8; v0 = it. ----
 // tail 0x08B2EE2C(0x08D690FC). ----
 void func_08B32350(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
     const u32 value = word(rt, 0x08CE0C88u);
@@ -124,7 +125,6 @@ void func_08B32350(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
     tail_call(ctx, 0x08B2EE2Cu, {0x08D690FCu});
 }
 
-// ---- 0x08B32994: vtable 0x08CDA730; 0x08B3252C(this); 0x08B31918(this + 0x18); vtable 0x08CDA7A8; v0 = it. ----
 void func_08B32994(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     put(rt, self, 0x08CDA730u);

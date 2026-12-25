@@ -206,4 +206,3 @@ void func_0898E210(Runtime &rt, AllegrexContext &ctx) {
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p16::name, gt::ReturnKind::kind)
 NEWM1616(0x0898970Cu, func_0898970C, Word);
-NEWM1616(0x0898E210u, func_0898E210, Word);

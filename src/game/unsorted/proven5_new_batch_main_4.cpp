@@ -37,86 +37,6 @@ struct SavedS0 {
     ~SavedS0() { ctx.gpr[16] = value; }
 };
 
-// The singleton accessor: getter(sp) fills the guard, word(sp) is the object, a null one trips the assert, `action`
-// runs on it and the guard's destructor releases it. v0 = the destructor's result.
-void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_string, u32 action, u32 action_offset) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, getter, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_string});
-    call(rt, ctx, action, {object + action_offset});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// The same, but the action's a0 is the word at object + offset (a member pointer), not the address itself.
-void singleton_action_pointer(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_string, u32 action,
-                              u32 action_offset) {
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, getter, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_string});
-    call(rt, ctx, action, {word(rt, object + action_offset)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// A global list walk: for each node, call the virtual at `vtable_offset` of the object the node's `object_offset`
-// word points to, with that object in a0; the next node is the word at `next_offset`.
-void walk_list(Runtime &rt, AllegrexContext &ctx, u32 head, u32 object_offset, u32 vtable_offset, u32 next_offset) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, head);
-    while (node != 0u) {
-        const u32 object = word(rt, node + object_offset);
-        const u32 target = word(rt, word(rt, object) + vtable_offset);
-        call_indirect(rt, ctx, target, {object});
-        node = word(rt, node + next_offset);
-    }
-}
-
-// A 16-byte (four float) copy loop: while source != end, copy the block to destination unless it is null.
-void copy_blocks(Runtime &rt, AllegrexContext &ctx) {
-    u32 source = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (source == end) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    do {
-        const u32 next = source + 0x10u;
-        if (destination != 0u) {
-            const float f0 = float_at(rt, source);
-            const float f1 = float_at(rt, source + 4u);
-            const float f2 = float_at(rt, source + 8u);
-            const float f3 = float_at(rt, source + 0xCu);
-            put_float(rt, destination, f0);
-            put_float(rt, destination + 4u, f1);
-            put_float(rt, destination + 8u, f2);
-            put_float(rt, destination + 0xCu, f3);
-        }
-        source = next;
-        destination += 0x10u;
-    } while (source != end);
-    ctx.gpr[2] = destination;
-}
-
-// A "remove every node of a circular list" loop: the list head is word(this) and the sentinel is this itself.
-void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, self);
-    if (node == self) return;
-    u32 next;
-    do {
-        next = word(rt, node);
-        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-        node = next;
-    } while (self != next);
-}
-
 // --- the singleton accessors ---
 
 // 0x088094DC (a0 = destination): a getter fills a temporary at sp; unless the destination is that temporary, the
@@ -190,23 +110,6 @@ void func_08C55C24(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A35114 (a0 = object): 0x08A34E98(object, 0), 0x08A35088(object), then a tail call with the word at +0x1C (a
 // null one trips the assert).
 
-// 0x08A35848 (a0 = object): a destructor — vtable 0x08CCE588, the base at 0x08A35114, three member releases, then a
-// tail call with the object.
-void func_08A35848(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CCE588u);  // the first jal's delay slot
-        call(rt, ctx, 0x08A35114u, {self});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x1Cu});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x18u});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x14u});
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // 0x08A66DB8 (a0 = object): a constructor — byte 0x24 at +4 (its low byte kept in the word), vtable 0x08CD2E30, the
 // member at +8 constructed, +0x14 cleared.
 
@@ -264,5 +167,4 @@ void func_08A35848(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN4(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_4_p5::name, gt::ReturnKind::kind)
-MAIN4(0x08A35848u, func_08A35848, Word);
 MAIN4(0x08C55C24u, func_08C55C24, Word);

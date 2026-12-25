@@ -106,22 +106,6 @@ void func_089DDE74(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = which * 12u + 0x100u;
 }
 
-// Virtual call (slot +0x30) on the object a holder points to, or -1.
-void func_08ABC5B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    ctx.gpr[6] = argument;
-    const u32 object = holder != 0u ? word(rt, holder) : 0u;
-    if (object == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 vtable = word(rt, object);
-    const u32 method = word(rt, vtable + 0x30u);
-    ctx.gpr[2] = vtable;
-    gt::tail_call(ctx, method, {object, holder, argument});
-}
-
 // Steps through a range in blocks of 0x20 with a delay per block (only the registers change).
 void func_08ACCDCC(Runtime &rt, AllegrexContext &ctx) {
     const s32 size = static_cast<s32>(ctx.gpr[5]);
@@ -166,20 +150,6 @@ void func_08AF7E54(Runtime &rt, AllegrexContext &ctx) {
     put(rt, 0x08D4727Cu, 0u);
     put(rt, 0x08D4728Cu, 0u);
     put(rt, 0x08D47288u, 0u);
-}
-
-// Gives a 12-byte slot a new key and refreshes it, unless it already has that key.
-void func_08AF8858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[6];
-    const u32 slot = ctx.gpr[4] + ctx.gpr[5] * 12u;
-    const u32 current = word(rt, slot);
-    ctx.gpr[2] = current;
-    ctx.gpr[3] = slot;
-    ctx.gpr[4] = key;
-    if (current == key) return;
-    put(rt, slot + 0x4u, 0u);
-    put(rt, slot, key);
-    gt::tail_call(ctx, 0x08AF6CE0u, {key});
 }
 
 // Appends a node to the list at +0x1C and counts it.
@@ -300,15 +270,6 @@ void func_08C738E8(Runtime &rt, AllegrexContext &ctx) {
     if (address < data || data + word(rt, data - 0xCu) < address) outside = 1u;
     ctx.gpr[2] = outside;
     ctx.gpr[3] = outside;
-}
-
-// Returns five constants of a table through pointers.
-void func_08866980(Runtime &rt, AllegrexContext &ctx) {
-    put(rt, ctx.gpr[5], word(rt, 0x08CE2DF4u));
-    put(rt, ctx.gpr[6], word(rt, 0x08CE2DF8u));
-    put(rt, ctx.gpr[7], word(rt, 0x08CE2DFCu));
-    put(rt, ctx.gpr[8], word(rt, 0x08CE2E00u));
-    put(rt, ctx.gpr[9], word(rt, 0x08CE2E04u));
 }
 
 // Clears two 16-byte blocks of the member at +0x5C.
@@ -449,20 +410,6 @@ void func_08ADDA2C(Runtime &rt, AllegrexContext &ctx) {
 void func_08ADF518(Runtime &rt, AllegrexContext &ctx) {
     const GuestFrame frame(ctx, 0x10u);
     call(rt, ctx, 0x08ADEBA0u, {0x4u, 0xFFFFFFFFu, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 0x08C91108u});
-}
-
-// Appends a 16-byte record to the table of the object a0 points to.
-void func_08AF2AEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 count = word(rt, table + 0xA4u);
-    const u32 slot = table + (count << 4) + 0x60u;
-    put(rt, table + 0xA4u, count + 1u);
-    put(rt, slot + 0x4u, ctx.gpr[5]);
-    put(rt, slot + 0x10u, ctx.gpr[8]);
-    put(rt, slot + 0x8u, ctx.gpr[6]);
-    put(rt, slot + 0xCu, ctx.gpr[7]);
-    ctx.gpr[2] = slot;
-    ctx.gpr[3] = count + 1u;
 }
 
 // True when the value lies in the global range.
@@ -848,12 +795,10 @@ SHAPE37(0x08948CD4u, func_08948CD4, Void);
 SHAPE37(0x08955730u, func_08955730, Word);
 SHAPE37(0x089DCAACu, func_089DCAAC, Word);
 SHAPE37(0x089DDE74u, func_089DDE74, Word);
-SHAPE37(0x08ABC5B0u, func_08ABC5B0, Word);
 SHAPE37(0x08ACCDCCu, func_08ACCDCC, Word);
 SHAPE37(0x08AD1960u, func_08AD1960, Word);
 SHAPE37(0x08AE0B4Cu, func_08AE0B4C, Word);
 SHAPE37(0x08AF7E54u, func_08AF7E54, Void);
-SHAPE37(0x08AF8858u, func_08AF8858, Word);
 SHAPE37(0x08B18E78u, func_08B18E78, Word);
 SHAPE37(0x08B2A974u, func_08B2A974, Word);
 SHAPE37(0x08B4CF50u, func_08B4CF50, Void);
@@ -863,7 +808,6 @@ SHAPE37(0x08B5F7BCu, func_08B5F7BC, Word);
 SHAPE37(0x08C72E34u, func_08C72E34, Word);
 SHAPE37(0x08C72E64u, func_08C72E64, Word);
 SHAPE37(0x08C738E8u, func_08C738E8, Word);
-SHAPE37(0x08866980u, func_08866980, Void);
 SHAPE37(0x08872514u, func_08872514, Void);
 SHAPE37(0x088ECE04u, func_088ECE04, Word);
 SHAPE37(0x08917624u, func_08917624, Float);
@@ -877,7 +821,6 @@ SHAPE37(0x08AC08A0u, func_08AC08A0, Word);
 SHAPE37(0x08ADBCF4u, func_08ADBCF4, Word);
 SHAPE37(0x08ADDA2Cu, func_08ADDA2C, Word);
 SHAPE37(0x08ADF518u, func_08ADF518, Word);
-SHAPE37(0x08AF2AECu, func_08AF2AEC, Word);
 SHAPE37(0x08AF7C24u, func_08AF7C24, Word);
 SHAPE37(0x08AF7C58u, func_08AF7C58, Word);
 SHAPE37(0x08AF95B4u, func_08AF95B4, Void);

@@ -70,27 +70,6 @@ void func_08C16084(Runtime &rt, AllegrexContext &ctx) { copy_blocks(rt, ctx); }
 // 0x08C55C24: stores the vtable and the payload of a1 into this (the payload at this + vtable[-0xC]), then calls 0x08C54A7C
 // on this + the new vtable's [-0xC] offset.
 
-// 0x088094DC / 0x08809528: local = sp; 0x08808F2C(local, a1, a2, a3) with t0 = the table address; when this != local,
-// 0x08A5BAD8(this, *local); then 0x08A5B9EC(local). They differ only in a3 and t0.
-void func_088094DC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 local = ctx.gpr[29];
-    ctx.gpr[8] = 0x08808640u;
-    call(rt, ctx, 0x08808F2Cu, {local, ctx.gpr[5], ctx.gpr[6], 1u});
-    if (self != local) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, local)});
-    call(rt, ctx, 0x08A5B9ECu, {local});
-}
-void func_08809528(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 local = ctx.gpr[29];
-    ctx.gpr[8] = 0x088085B8u;
-    call(rt, ctx, 0x08808F2Cu, {local, ctx.gpr[5], ctx.gpr[6], 0u});
-    if (self != local) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, local)});
-    call(rt, ctx, 0x08A5B9ECu, {local});
-}
-
 // 0x088CB474: for i in 0..3: r = 0x088CB360(i); word at r+0x600 = a1 (the store is in the loop's branch delay slot).
 
 // 0x088D4310: when this is non-null, calls 0x08B09290 on this+0x50, this+0x28 and this (in that order).
@@ -111,19 +90,6 @@ void func_08809528(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08A58518: obj = this->+0x14 (an error call to 0x08A5BB7C when it is null); r = vtable[0x120](obj, ...); v0 = (r + 0xF) & ~0xF.
 
-// 0x08A5D888 / 0x08A82BD8 / 0x08A8A970: when this != src, 0x08A781D4(this, src) and copy src+0x18/+0x1C to this; v0 = this.
-void copy_pair(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    if (self != src) {
-        call(rt, ctx, 0x08A781D4u, {self, src});
-        put(rt, self + 0x18u, word(rt, src + 0x18u));
-        put(rt, self + 0x1Cu, word(rt, src + 0x1Cu));
-    }
-    ctx.gpr[2] = self;
-}
-
 // 0x08A66DB8: vtable = 0x08CD2E30; this+4 = 0x24 (byte store, then the masked word); 0x08A75D04(this+8); this+0x14 = 0.
 
 // 0x08A8522C: vtable = 0x08CBEA58; when this->+0x14 is set, its vtable slot 1 is called with it; tail call 0x08A780B0(this).
@@ -142,5 +108,3 @@ void copy_pair(Runtime &rt, AllegrexContext &ctx) {
 NEW1567(0x08AD5524u, func_08AD5524, Word);
 NEW1567(0x08C15F9Cu, func_08C15F9C, Word);
 NEW1567(0x08C16084u, func_08C16084, Word);
-NEW1567(0x088094DCu, func_088094DC, Word);
-NEW1567(0x08809528u, func_08809528, Word);

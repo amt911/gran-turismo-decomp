@@ -77,83 +77,10 @@ void func_08B4B3F4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, out + 0x28u, one - xx - yy);
 }
 
-// Clamps two floats to [c1, c2], scales by c3 and calls 0x08AE22E8 with the truncated values.
-void func_08AE24B0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, frame.at(0x0u), ctx.gpr[31]);
-    const float highest = float_at(rt, 0x08CB6114u);
-    const float lowest = float_at(rt, 0x08CB6118u);
-    const float scale = float_at(rt, 0x08CB611Cu);
-    // A NaN fails the first comparison, so it becomes the highest value.
-    const auto clamped = [&](float value) {
-        if (!(value < highest)) return highest;
-        return value < lowest ? lowest : value;
-    };
-    const float second = psp_mul(clamped(ctx.fpr[13]), scale);
-    const float first = psp_mul(clamped(ctx.fpr[12]), scale);
-    call(rt, ctx, 0x08AE22E8u, {ctx.gpr[4], static_cast<u32>(trunc_w_s(first)), static_cast<u32>(trunc_w_s(second))});
-    ctx.gpr[31] = word(rt, frame.at(0x0u));
-}
-
 // Thunk that tail-calls 0x08BAE598 with a0 - 4.
 void func_08BAE590(Runtime &rt, AllegrexContext &ctx) {
     static_cast<void>(rt);
     gt::tail_call(ctx, 0x08BAE598u, {ctx.gpr[4] - 0x4u});
-}
-
-// Destroys the arrays of objects at +0x114 and +0x114, then sets the base vtables.
-void func_08BAE598(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x10u), ctx.gpr[20]);
-    put(rt, frame.at(0xCu), ctx.gpr[19]);
-    put(rt, frame.at(0x14u), ctx.gpr[31]);
-    put(rt, frame.at(0x8u), ctx.gpr[18]);
-    put(rt, frame.at(0x4u), ctx.gpr[17]);
-    put(rt, frame.at(0x0u), ctx.gpr[16]);
-    put(rt, self + 0x0u, 0x08CC2CB8u);
-    put(rt, self + 0x4u, 0x08CC2DDCu);
-    const u32 arr1 = self + 0x114u;
-    if (arr1 != 0u) {
-        const u32 end1 = self + 0x144u;
-        if (arr1 != end1) {
-            u32 s1 = end1;
-            u32 s0 = self + 0x138u;
-            u32 count = 4u;
-            do {
-                const u32 obj = word(rt, s0);
-                s1 -= 0xCu;
-                --count;
-                const u32 method = word(rt, obj);
-                call_indirect(rt, ctx, method, {s1});
-                s0 -= 0xCu;
-            } while (count != 0u);
-        }
-    }
-    const u32 arr2 = self + 0xA4u;
-    if (arr2 != 0u) {
-        if (arr2 != arr1) {
-            u32 s1 = arr1;
-            u32 s0 = self + 0xF8u;
-            u32 count = 4u;
-            do {
-                const u32 obj = word(rt, s0);
-                s1 -= 0x1Cu;
-                --count;
-                const u32 method = word(rt, obj);
-                call_indirect(rt, ctx, method, {s1});
-                s0 -= 0x1Cu;
-            } while (count != 0u);
-        }
-    }
-    put(rt, self + 0x0u, 0x08CBF428u);
-    put(rt, self + 0x4u, 0x08CC16A0u);
-    ctx.gpr[31] = word(rt, frame.at(0x14u));
-    ctx.gpr[20] = word(rt, frame.at(0x10u));
-    ctx.gpr[19] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(0x8u));
-    ctx.gpr[17] = word(rt, frame.at(0x4u));
-    ctx.gpr[16] = word(rt, frame.at(0x0u));
 }
 
 } // namespace shape_batch_56
@@ -163,6 +90,4 @@ void func_08BAE598(Runtime &rt, AllegrexContext &ctx) {
 
 SHAPE56(0x08C5A034u, func_08C5A034, Void);
 SHAPE56(0x08B4B3F4u, func_08B4B3F4, Void);
-SHAPE56(0x08AE24B0u, func_08AE24B0, Void);
 SHAPE56(0x08BAE590u, func_08BAE590, Void);
-SHAPE56(0x08BAE598u, func_08BAE598, Void);
