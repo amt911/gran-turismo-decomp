@@ -80,7 +80,7 @@ special cases ([design](docs/superpowers/specs/2026-12-22-last-functions-design.
 | `08B35530` `08B35EC4` | `break 0`: the console stops there | read, not verified |
 | `08BEFE30` | drafted, no case runs to its end yet | open |
 
-Of the rest, 126 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
+Of the rest, 114 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
 
 ## What is here and what is not
 
