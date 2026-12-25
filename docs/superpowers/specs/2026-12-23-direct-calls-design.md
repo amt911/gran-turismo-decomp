@@ -1,6 +1,6 @@
 # Direct calls: decompiled functions with real parameters
 
-Status: **approved by the user on 2026-12-25**, with a yes to questions 1 and 2 below. Stage 2 of
+Status: **approved by the user on 2026-12-25**, with a yes to the three questions below. Stage 2 of
 [no emulation](2026-10-19-no-emulation-design.md), whose stages are approved; that spec asks for a plan of its own per stage.
 
 ## Intent and why
@@ -48,7 +48,7 @@ Task 1, measured on 2026-12-25:
   applies to these (`config/signatures.tsv`, #1624).
 
 - **Results that are none.** 3,483 functions with callers nobody knows are registered with a result that some path to their return never sets. A
-  compiled function that returns a value sets it on every path, so they return nothing; the gate still compares the register (question 3).
+  compiled function that returns a value sets it on every path, so they return nothing, and the gate does not compare the register (question 3).
 
 ## Goals, non-goals, anti-goals
 
@@ -98,15 +98,15 @@ Task 1, measured on 2026-12-25:
 - The adapter with two arguments swapped: the gate reports it in every function of the test group.
 - The direct-call counter taken out: the route comparison reports it.
 
-## Questions for the user (1 and 2 answered yes on 2026-12-25)
+## Questions for the user (answered yes on 2026-12-25)
 
 1. **Registers nobody reads.** May the gate skip `v0`/`v1` for a function whose callers, all known, never read them? *Recommended: yes, only when every
    caller is known: 7,489 functions (task 1). The rest keep being compared.*
 2. **When.** Start now, or after the structured rewrites are all on main? *Recommended: measure now (task 1), convert afterwards, so that each function
    changes once.*
-3. **Results that some path never sets** (open since 2026-12-25). May the gate also skip `v0` for the 3,483 functions of "Results that are none", whose
-   callers are not all known? *Recommended: yes. The register holds what was there by chance on that path, so no caller can use it. Until it is
-   answered these functions keep the old form.*
+3. **Results that some path never sets.** May the gate also skip `v0` for the 3,483 functions of "Results that are none", whose
+   callers are not all known? *Recommended: yes. The register holds what was there by chance on that path, so no caller can use it.*
+   Answered yes by the user the same day; what they write to memory and the calls they make are compared as before.
 
 ## Risks
 
