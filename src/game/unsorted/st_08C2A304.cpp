@@ -67,6 +67,18 @@ void func_08C3181C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C317F4u, {second, second, low, high});
 }
 
+// Calls 0x08B8C5D4(a2, a1) for a float in f0 and tail-calls 0x08C31878(a1, f0).
+void func_08C318A0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 second = argument(ctx, 1);
+    const u32 value = argument(ctx, 2);
+    float answer = 0.0f;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        answer = call_float(rt, ctx, 0x08B8C5D4u, {value, second});
+    }
+    tail_call(ctx, 0x08C31878u, {second}, {answer});
+}
+
 // Calls 0x08C31504(a2, a1) for a 64-bit result and tail-calls 0x08C3197C(a1, a1, v0, v1).
 void func_08C319A4(Runtime &rt, AllegrexContext &ctx) {
     const u32 second = argument(ctx, 1);
@@ -124,6 +136,7 @@ GT_DECOMP(0x08C2C46Cu, gt::game::st_08C2A304::func_08C2C46C, gt::ReturnKind::Wor
 GT_DECOMP(0x08C2D8E0u, gt::game::st_08C2A304::func_08C2D8E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C306D0u, gt::game::st_08C2A304::func_08C306D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3181Cu, gt::game::st_08C2A304::func_08C3181C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C318A0u, gt::game::st_08C2A304::func_08C318A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C319A4u, gt::game::st_08C2A304::func_08C319A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C31B2Cu, gt::game::st_08C2A304::func_08C31B2C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C31C34u, gt::game::st_08C2A304::func_08C31C34, gt::ReturnKind::Word);

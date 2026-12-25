@@ -77,28 +77,6 @@ private:
 // 0x0885CF00(this), the member is released (0x08B3457C) and the pick's result is v0.
 
 // --- the property-bag family: a virtual's answer into the caller's reference -----------------------------------------
-// 0x089BFB70 (a0 = this): 0x089E0288(this) first, then the block at +0x2B0 is locked (0x08B344E0); with the word at
-// +0x264 zero the record at +0x22C is moved to the stack by 0x089C5680(sp, this + 0x22C), the moved-to reference is
-// updated by 0x08A5BAD8(this + 0x264, sp[0]) when it is not the temporary, and the temporary is released
-// (0x08A5B9EC(sp)). The block is released last (0x08B3457C).
-void func_089BFB70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self + 0x2B0u;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x089E0288u, {self});
-    call(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
-    if (word(rt, self + 0x264u) == 0u) {
-        call(rt, ctx, 0x089C5680u, {frame.at(0u), self + 0x22Cu});
-        const u32 slot = self + 0x264u;  // `addiu s0, s0, 0x264` in the `bnez` delay slot
-        ctx.gpr[16] = slot;
-        if (slot != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-    call(rt, ctx, 0x08B3457Cu, {self + 0x2B0u});
-}
-
 // 0x08A78E6C, 0x08A79040 and 0x08A7972C (a0 = the caller's reference, a1 = the holder): the holder's object
 // (a1[0], null reports through 0x08A5BB7C(0x08CB0E38)) is asked through the virtual at `member`, the answer is wrapped
 // into a temporary at sp by `constructor`, copied into the caller's reference by 0x08A5BAD8 when that is not the
@@ -169,5 +147,4 @@ void func_08A7972C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p6::name, gt::ReturnKind::kind)
-NEW176(0x089BFB70u, func_089BFB70, Word);
 NEW176(0x08A7972Cu, func_08A7972C, Word);

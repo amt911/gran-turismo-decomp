@@ -85,6 +85,23 @@ void func_08A5767C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
+// (holder): puts into the holder a new integer object with the number that virtual +0x7C of the object from
+// 0x08A57854 returns.
+void func_08A57E50(Runtime &rt, AllegrexContext &ctx) {
+    const u32 holder = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 source = frame.at(0u);
+    const u32 integer = frame.at(4u);
+    call(rt, ctx, 0x08A57854u, {source});
+    const u32 object = word(rt, source);
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF7ECu});
+    const u32 number = call_virtual(rt, ctx, object, 0x7Cu, {object});
+    call(rt, ctx, guest::new_integer_object, {integer, number});
+    if (holder != integer) call(rt, ctx, guest::holder_reset, {holder, word(rt, integer)});
+    call(rt, ctx, guest::holder_destroy, {integer});
+    call(rt, ctx, guest::holder_destroy, {source});
+}
+
 // Runs 0x08A58118 on the object held in the global at 0x08CF6E24.
 void func_08A582C4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -155,6 +172,7 @@ GT_DECOMP(0x08A56230u, gt::game::st_08A5586C::func_08A56230, gt::ReturnKind::Wor
 GT_DECOMP(0x08A56A24u, gt::game::st_08A5586C::func_08A56A24, gt::ReturnKind::Word);
 GT_DECOMP(0x08A56F80u, gt::game::st_08A5586C::func_08A56F80, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5767Cu, gt::game::st_08A5586C::func_08A5767C, gt::ReturnKind::Word);
+GT_DECOMP(0x08A57E50u, gt::game::st_08A5586C::func_08A57E50, gt::ReturnKind::Word);
 GT_DECOMP(0x08A582C4u, gt::game::st_08A5586C::func_08A582C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A58794u, gt::game::st_08A5586C::func_08A58794, gt::ReturnKind::Word);
 GT_DECOMP(0x08A58910u, gt::game::st_08A5586C::func_08A58910, gt::ReturnKind::Word);

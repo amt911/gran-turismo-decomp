@@ -71,6 +71,78 @@ void func_08AAAB6C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// Reads a signed 16-bit value from the stream in argument 0 into the halfword at argument 1, through the virtual at +0xC of
+// the base's member at +0x84. Errors and out of range values go to the base's state bits. Returns the stream.
+void func_08C58450(Runtime &rt, AllegrexContext &ctx) {
+    const u32 stream = argument(ctx, 0);
+    const u32 destination = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x50u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {31u, 0x48u}});
+    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
+    if (u8_at(rt, frame.at(0u)) == 0u) {
+        give(ctx, stream);
+        return;
+    }
+    const u32 stream_table = word(rt, stream);
+    put(rt, frame.at(4u), 0u);
+    const u32 base_offset = word(rt, stream_table - 0xCu);
+    const u32 base = stream + base_offset;
+    const u32 parser = word(rt, base + 0x84u);
+    u32 errors = 0u;
+    if (parser == 0u) {
+        // No parser: 0x08B5A9FC raises; what follows is the catch handler, which sets the badbit.
+        give(ctx, base_offset);
+        call(rt, ctx, 0x08B5A9FCu, {0u});
+        call(rt, ctx, 0x08B62198u);
+        const u32 ios = stream + word(rt, word(rt, stream) - 0xCu);
+        const u32 bad = word(rt, ios + 0x14u) | 1u;
+        const bool rethrow = (word(rt, ios + 0x10u) & 1u) != 0u;
+        put(rt, ios + 0x14u, bad);
+        if (rethrow) {
+            call(rt, ctx, 0x08B6250Cu, {ios});
+            // Only the unwinder comes back here, with the exception already in a0: no argument is passed on.
+            call(rt, ctx, 0x08B62260u);
+            call(rt, ctx, 0x08B75710u);
+            // Should the rethrow come back, the code runs on into the next function.
+            tail_call(ctx, 0x08C585C4u, {stream, destination});
+            return;
+        }
+        call(rt, ctx, 0x08B62260u, {ios});
+        errors = word(rt, frame.at(4u));
+    } else {
+        const u32 buffer = word(rt, base + 0x78u);
+        const u32 parser_table = word(rt, parser);
+        put(rt, frame.at(0x1Cu), buffer);
+        put(rt, frame.at(0x18u), 0xFFFFFFFFu);
+        put(rt, frame.at(0x20u), 0xFFFFFFFFu);
+        put(rt, frame.at(0x14u), 0u);
+        const u32 method = word(rt, parser_table + 0xCu);
+        give(ctx, method);  // left in v0, returned untouched if the method does not write it
+        const GuestResult parsed = call_full(rt, ctx, method,
+                                             {parser, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u)});
+        errors = word(rt, frame.at(4u));
+        put(rt, frame.at(0xCu), parsed.v0);
+        put(rt, frame.at(0x10u), parsed.v1);
+        put(rt, frame.at(0x30u), parsed.v0);
+        put(rt, frame.at(0x34u), parsed.v1);
+        bool failed = (errors & 4u) != 0u;
+        if (!failed) {
+            const s32 value = s32_at(rt, frame.at(8u));
+            failed = value < -0x8000 || value > 0x7FFF;
+            if (!failed) put16(rt, destination, static_cast<u32>(value));
+        }
+        if (failed) {
+            errors |= 4u;
+            put(rt, frame.at(4u), errors);
+        }
+    }
+    if (errors != 0u) {
+        const u32 state_base = stream + word(rt, word(rt, stream) - 0xCu);
+        call(rt, ctx, 0x08C54CFCu, {state_base, word(rt, state_base + 0x14u) | errors, errors});
+    }
+    give(ctx, stream);
+}
+
 // Formats one field (a1 = {sink, byte}, a2 = locale holder, t0 = value, t1 / t2 = format letter and modifier) into a scratch
 // buffer and writes it to the sink. Returns the sink in v0 and, in v1, the word holding the failed flag.
 void func_08C5F1C8(Runtime &rt, AllegrexContext &ctx) {
@@ -145,4 +217,5 @@ void func_08C5F1C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AAAB6Cu, gt::game::st_08AAAB6C_r2137::func_08AAAB6C, gt::ReturnKind::Word);
+GT_DECOMP(0x08C58450u, gt::game::st_08AAAB6C_r2137::func_08C58450, gt::ReturnKind::Word);
 GT_DECOMP(0x08C5F1C8u, gt::game::st_08AAAB6C_r2137::func_08C5F1C8, gt::ReturnKind::DoubleWord);

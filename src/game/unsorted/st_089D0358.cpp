@@ -101,6 +101,31 @@ void func_089D5C84(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089D5C34u, {1u, 0xFFFFu});
 }
 
+// (target, key): 0x089D5DF4 makes a value object for the key; its node at +0x24, if the node's +4 is set, is turned by
+// 0x08A76AAC into a second object, which is assigned to target.
+void func_089D60F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 target = argument(ctx, 0);
+    const u32 key = argument(ctx, 1);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 first = frame.at(0u);
+    const u32 node_slot = frame.at(4u);
+    const u32 second = frame.at(8u);
+    call(rt, ctx, 0x089D5DF4u, {first, key});
+    const u32 value = word(rt, first);
+    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6E2Cu});
+    u32 node = word(rt, value + 0x24u);
+    if (node != 0u) {
+        const u32 field_4 = word(rt, node + 4u);
+        give(ctx, field_4);
+        if (field_4 == 0u) node = 0u;
+    }
+    put(rt, node_slot, node);
+    call(rt, ctx, 0x08A76AACu, {second, node_slot});
+    if (target != second) call(rt, ctx, guest::holder_reset, {target, word(rt, second)});
+    call(rt, ctx, guest::holder_destroy, {second});
+    call(rt, ctx, guest::holder_destroy, {first});
+}
+
 // Calls 0x089D64B8 on the global object pointer at 0x08CF51C4.
 void func_089D6608(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CF0000u);
@@ -120,4 +145,5 @@ GT_DECOMP(0x089D53B0u, gt::game::st_089D0358::func_089D53B0, gt::ReturnKind::Wor
 GT_DECOMP(0x089D556Cu, gt::game::st_089D0358::func_089D556C, gt::ReturnKind::Word);
 GT_DECOMP(0x089D5A84u, gt::game::st_089D0358::func_089D5A84, gt::ReturnKind::Word);
 GT_DECOMP(0x089D5C84u, gt::game::st_089D0358::func_089D5C84, gt::ReturnKind::Word);
+GT_DECOMP(0x089D60F4u, gt::game::st_089D0358::func_089D60F4, gt::ReturnKind::Word);
 GT_DECOMP(0x089D6608u, gt::game::st_089D0358::func_089D6608, gt::ReturnKind::Word);

@@ -183,32 +183,6 @@ void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool
     put(rt, self + displacement, word(rt, source + 8u));
     ctx.gpr[2] = secondary;
 }
-// Own body (not copy_object_vtables): the asm passes the sub-object call a second argument, word(source + 0xC), which the
-// shared helper does not pass. Final v1 = self + displacement, a0 = word(source + 8) as the asm leaves them.
-void func_08C7978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = self;
-    const u32 primary = word(rt, source);
-    const u32 source_sub = word(rt, source + 0xCu);
-    const u32 primary_displacement = word(rt, primary - 0xCu);
-    put(rt, self, primary);
-    put(rt, self + primary_displacement, source_sub);
-    call(rt, ctx, 0x08C786B4u, {self + 8u, source_sub});
-    const u32 secondary = word(rt, source + 4u);
-    const u32 last = word(rt, source + 8u);
-    const u32 displacement = word(rt, secondary - 0xCu);
-    put(rt, self, secondary);
-    put(rt, self + 4u, 0u);
-    ctx.gpr[5] = source_sub;
-    ctx.gpr[4] = last;
-    ctx.gpr[3] = self + displacement;
-    put(rt, self + displacement, last);
-    ctx.gpr[2] = secondary;
-}
-
 // 0x08C7A688 (a0 = destination, a1 = source): the primary vtable with the word at source +0x20 at its displacement, the word
 // at source +0x24 at destination +8, the sub-object at destination +0xC initialised (0x08C786B4) and 0x08C553B0(destination,
 // source + 4) finishing. v0 = that last call's result.
@@ -266,6 +240,32 @@ void func_08C7978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // comes back as the caller left it.
 
 // --- lookups through a vtable that answer a float ----------------------------------------------------------------
+// Own body (not copy_object_vtables): the asm passes the sub-object call a second argument, word(source + 0xC), which the
+// shared helper does not pass. Final v1 = self + displacement, a0 = word(source + 8) as the asm leaves them.
+void func_08C7978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    ctx.gpr[17] = source;
+    ctx.gpr[16] = self;
+    const u32 primary = word(rt, source);
+    const u32 source_sub = word(rt, source + 0xCu);
+    const u32 primary_displacement = word(rt, primary - 0xCu);
+    put(rt, self, primary);
+    put(rt, self + primary_displacement, source_sub);
+    call(rt, ctx, 0x08C786B4u, {self + 8u, source_sub});
+    const u32 secondary = word(rt, source + 4u);
+    const u32 last = word(rt, source + 8u);
+    const u32 displacement = word(rt, secondary - 0xCu);
+    put(rt, self, secondary);
+    put(rt, self + 4u, 0u);
+    ctx.gpr[5] = source_sub;
+    ctx.gpr[4] = last;
+    ctx.gpr[3] = self + displacement;
+    put(rt, self + displacement, last);
+    ctx.gpr[2] = secondary;
+}
+
 // 0x089DA558 and 0x089DA768 (a0 = this, a1 = an index): the member at +0x8C may first correct the index through the
 // virtual at vtable +0x1C8 (answer - index - 1), then the virtual at +0x1D0(this, index) names an object whose float at
 // +0x14 (0x089DA558) or +0x18 (0x089DA768) is the answer, in f0.

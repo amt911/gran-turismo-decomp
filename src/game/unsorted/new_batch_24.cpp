@@ -127,59 +127,6 @@ private:
 // +0x10/+0x14 and +0x18/+0x1C/+0x20/+0x24, word +0x28, through the frame at sp+8..sp+0x28) and left advances once more.
 // The original's pointer-equality guards around the float blocks cannot fire for two distinct records. v0 = left.
 // --- the insert-one-element shape of 0x08C2B298 and 0x08C3548C ---------------------------------------------------------
-// func_08BAFD74(self = a0, position = a1, source = a2, count = a3): a string replace over the counted buffer at *self (its
-// length is the word 0xC before the data pointer): func_08B5AEDC(0x08CA09E0) when the length is smaller than the position,
-// func_08B5ADDC(0x08CA09E0) when the count does not fit 0x3FFFFFFC - length. When the source lies outside the buffer (before
-// it or past its end), or the word -4 of the data (its reference count) is positive, the work is a tail jump to func_08B94540(self, position, 0,
-// source, count). Otherwise the buffer is reallocated (func_08B943A0(self, position, 0, count)), the pointers recomputed,
-// and count bytes are copied with func_08B79A88 (a single byte inline) from the source, or - when the ranges overlap - in
-// two moves. v0 = self.
-void func_08BAFD74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 data = word(rt, self);
-    const u32 length = word(rt, data - 0xCu);
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = count;
-    if (length < position) call_set(rt, ctx, 0x08B5AEDCu, {0x08CA09E0u});
-    if (0x3FFFFFFCu - length < count) call_set(rt, ctx, 0x08B5ADDCu, {0x08CA09E0u});
-    bool tail = false;
-    if (source < data) tail = true;
-    else if (data + length < source) tail = true;
-    else if (signed_of(word(rt, data - 4u)) > 0) tail = true;
-    if (tail) {
-        tail_call(ctx, 0x08B94540u, {self, position, 0u, source, count});
-        return;
-    }
-    const u32 distance = source - data;
-    ctx.gpr[16] = distance;
-    call_set(rt, ctx, 0x08B943A0u, {self, position, 0u, count});
-    const u32 new_data = word(rt, self);
-    const u32 new_source = new_data + distance;
-    const u32 end = new_source + count;
-    const u32 destination = new_data + position;
-    const auto move = [&](u32 to, u32 from, u32 bytes) {
-        if (bytes == 1u) put8(rt, to, byte_u(rt, from));
-        else call_set(rt, ctx, 0x08B79A88u, {to, from, bytes});
-    };
-    if (destination < end) {
-        const u32 offset = destination - new_source;  // the bnez's delay slot: always computed
-        if (new_source < destination) {
-            move(destination, new_source, offset);
-            move(destination + offset, destination + count, count - offset);
-        } else {
-            move(destination, end, count);
-        }
-    } else {
-        move(destination, new_source, count);
-    }
-    ctx.gpr[2] = self;
-}
-
 // (a0 = a vector {begin, finish, end} of 4-byte slots, a1 = the position, a2 = the source object): with room at the end
 // (finish != end) the slot after finish is move-constructed from finish - 4 so finish can advance, the new element is
 // move-constructed from the source into a frame slot, the slots from the position up are shifted by one (assign at
@@ -571,7 +518,6 @@ void func_08C55FDC(Runtime &rt, AllegrexContext &ctx) { locale_digit_step(rt, ct
 } // namespace gt::game
 
 #define NEW24(address, name, kind) GT_DECOMP(address, gt::game::new_batch_24::name, gt::ReturnKind::kind)
-NEW24(0x08BAFD74u, func_08BAFD74, Word);
 NEW24(0x08C2B298u, func_08C2B298, Word);
 NEW24(0x08C3548Cu, func_08C3548C, Word);
 NEW24(0x08B5853Cu, func_08B5853C, Word);

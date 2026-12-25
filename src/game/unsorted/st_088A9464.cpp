@@ -32,6 +32,15 @@ void func_088A9504(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0893A808u, {object});
 }
 
+// Runs 0x0896275C on *self and then tail-calls 0x0896275C on *self + 0x10.
+void func_088AA698(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x0896275Cu, {word(rt, self)});
+    const u32 second = word(rt, self) + 0x10u;
+    tail_call(ctx, 0x0896275Cu, {second});
+}
+
 // Releases the object at a0: locks a0 + 0x20 (0x08B344E0), drops the shared references in its slots +0x50 and +0x58
 // (each cleared first), clears the byte at +0x2DC, and tail-calls 0x08B3457C with a0 + 0x20.
 void func_088AAF00(Runtime &rt, AllegrexContext &ctx) {
@@ -95,6 +104,7 @@ void func_088B07E8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x088A9464u, gt::game::st_088A9464::func_088A9464, gt::ReturnKind::Word);
 GT_DECOMP(0x088A9504u, gt::game::st_088A9464::func_088A9504, gt::ReturnKind::Word);
+GT_DECOMP_NESTED(0x088AA698u, gt::game::st_088A9464::func_088AA698, gt::ReturnKind::Word);
 GT_DECOMP(0x088AAF00u, gt::game::st_088A9464::func_088AAF00, gt::ReturnKind::Word);
 GT_DECOMP(0x088AF2F8u, gt::game::st_088A9464::func_088AF2F8, gt::ReturnKind::Word);
 GT_DECOMP_NESTED(0x088B07B8u, gt::game::st_088A9464::func_088B07B8, gt::ReturnKind::Word);

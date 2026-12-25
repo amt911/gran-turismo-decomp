@@ -33,7 +33,7 @@ def test_docs_mods_routes_and_renderer_skip_it():
                                 "tools/patches/lcs-recomp/0063-ge-stencil.patch"], read)
 
 
-READING_TOOLS = ["disasm", "call_audit", "family_members", "family_clone"]
+READING_TOOLS = ["disasm", "call_audit", "family_members", "family_clone", "signatures"]
 
 
 def test_the_disassembler_and_the_call_audit_skip_it():

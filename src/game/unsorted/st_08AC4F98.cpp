@@ -140,6 +140,21 @@ void func_08AC7428(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
+// Under the lock at +8, clears byte +0x566 when the float at +0x560 is zero, then hands the pending
+// pointer at +0x56C to 0x08AC69C0 and clears +0x5A4.
+void func_08AC77B0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    const u32 lock = self + 8u;
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08B34888u, {lock});
+    if (float_at(rt, self + 0x560u) == 0.0f) put8(rt, self + 0x566u, 0u);
+    const u32 pending = word(rt, self + 0x56Cu);
+    put(rt, self + 0x56Cu, 0u);
+    call(rt, ctx, 0x08B34B24u, {lock});
+    if (pending != 0u) call(rt, ctx, 0x08AC69C0u, {pending});
+    put(rt, self + 0x5A4u, 0u);
+}
+
 // Under the lock at +8, sets byte +0x566 and builds the callback record {0x08AC8484, this} into 0x08AC79B0, storing the answer at +0x56C.
 void func_08AC7F94(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -235,6 +250,7 @@ GT_DECOMP(0x08AC50DCu, gt::game::st_08AC4F98::func_08AC50DC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AC6E78u, gt::game::st_08AC4F98::func_08AC6E78, gt::ReturnKind::Void);
 GT_DECOMP(0x08AC71B4u, gt::game::st_08AC4F98::func_08AC71B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC7428u, gt::game::st_08AC4F98::func_08AC7428, gt::ReturnKind::Word);
+GT_DECOMP(0x08AC77B0u, gt::game::st_08AC4F98::func_08AC77B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC7F94u, gt::game::st_08AC4F98::func_08AC7F94, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC960Cu, gt::game::st_08AC4F98::func_08AC960C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACA30Cu, gt::game::st_08AC4F98::func_08ACA30C, gt::ReturnKind::Word);

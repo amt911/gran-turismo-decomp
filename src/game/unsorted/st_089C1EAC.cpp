@@ -47,6 +47,25 @@ void func_089C3D4C(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, dy);
 }
 
+// Destructor part: stores the vtable 0x08CCD338, calls the first entry of the table held at this+0x240 (unless that member
+// is the inline one at this+0x4D0), destroys this+0x208, then tail-calls 0x08978B04(this).
+void func_089C69FC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = argument(ctx, 0);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self, 0x08CCD338u);
+        give(ctx, 0x08CCD338u);
+        const u32 member = self + 0x240u;
+        if (member != 0u && member != self + 0x4D0u) {
+            const u32 table = word(rt, member);
+            give(ctx, table);
+            call(rt, ctx, word(rt, table), {member});
+        }
+        call(rt, ctx, 0x08B22AF0u, {self + 0x208u});
+    }
+    tail_call(ctx, 0x08978B04u, {self});
+}
+
 // Copies a 0xEC-byte record filled by 0x08B32FDC from the frame into a second stack buffer, then formats it with the
 // virtual +0x10 of the global object 0x08D691B4 and the returned formatter, and hands the text (or the empty string
 // 0x08C8CC2C) to 0x08B85EB8(object, text, buf). Returns `object`.
@@ -152,6 +171,7 @@ void func_08A1256C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089C1EACu, gt::game::st_089C1EAC::func_089C1EAC, gt::ReturnKind::Word);
 GT_DECOMP(0x089C3D4Cu, gt::game::st_089C1EAC::func_089C3D4C, gt::ReturnKind::Word);
+GT_DECOMP(0x089C69FCu, gt::game::st_089C1EAC::func_089C69FC, gt::ReturnKind::Word);
 GT_DECOMP(0x089C6BD8u, gt::game::st_089C1EAC::func_089C6BD8, gt::ReturnKind::Word);
 GT_DECOMP(0x089FAFD4u, gt::game::st_089C1EAC::func_089FAFD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1256Cu, gt::game::st_089C1EAC::func_08A1256C, gt::ReturnKind::Word);
