@@ -876,3 +876,22 @@ draw fewer text lines or let the host rasterize at a capped size (not done).
 - NIDs: sceKernelDelayThread `0xCEADEB47`, DelayThreadCB `0x68DA9E36`, sceIoWrite `0x42EC03AC`, sceIoRead `0x6A638D83` (scripted); WaitSema `0x4E3A1105`, WaitSemaCB `0x6D212BAC`, SignalSema `0x3F53E640` (recordable, scripted when refused).
 - Import stubs seen in the pilots: `0x08C7AA20` = sceKernelWaitSema, `0x08C7AA08` = sceKernelSignalSema, `0x08C7A988` = sceKernelDelayThread.
 - `0x08AEED10`: globals at `0x08D41AD0`: +0x4F0, +0x4F4, +0x4F8 semaphore ids, +0x500 record ring (32-byte records), +0x504 its length (0 in every scene), +0x508 write index, +0x510 counter.
+
+## Signatures of the functions (2026-12-25)
+
+`tools/signatures.py` computes them from the asm into `config/signatures.tsv`; a second script, written apart on the text of the
+disassembly, gives the same arguments and results for 35,965 of the 35,987 decompiled functions, before the results that open functions
+declare are added (18 of the others differ only in what a
+callee behind a pointer is taken to read).
+
+- Every caller is known for 14,195 functions of 36,009: something calls them directly and their address is in no relocated data word and in
+  no `lui` / low half pair.
+- For 7,489 of those no caller reads `$v0`, `$v1` or `$f0`, not even by returning it: they return nothing, whatever their registration says.
+- 3,483 functions with callers nobody knows are registered with a result that some path to their return never sets (nor any callee on it), so
+  the register holds what was there by chance and they return nothing either. Of all functions whose result a known caller does use, only 3 can
+  leave it unset: `08804514` (empty), `08B62260` and `08B733F0` (the end of a catch), so the rule fits the code the compilers wrote.
+- 5,968 functions may hand an argument on to a callee behind a pointer; the table gives both counts.
+- 355 functions read an argument register that some caller never set (for 280 of them, no caller does): the copy of an empty object, such as the
+  comparator of a `lower_bound` (`08C40C04`), or the save area of a function with `...`. They are no parameters, nor are they in the callers
+  that only hand them on. With them out, the calls in `src/` that pass fewer arguments than the callee takes go from 2,411 to 1,371 of 64,928.
+- 32 functions have no path to a return (they end in a throw or an abort), e.g. `08AD093C`, `08B17104`, `08B5A960`.
