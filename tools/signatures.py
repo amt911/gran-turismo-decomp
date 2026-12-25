@@ -41,7 +41,7 @@ BY_HAND = Path("config/signatures_by_hand.tsv")
 HEADER = """\
 # tools/signatures.py writes this file from the asm; do not edit it (corrections: signatures_by_hand.tsv).
 # address, result, integer arguments, float arguments, the same two when unknown callees read all they can,
-# results some caller reads (v0 v1 f0), whether every caller is known, where the line comes from
+# results a caller reads or may read (v0 v1 f0), whether every caller is known, where the line comes from
 """
 
 # Registers as one bit mask: $0-$31, then $f0-$f31.
@@ -238,16 +238,18 @@ def _live(body: Flow, arguments: Mapping[int, int], results: int, unknown: int) 
     return (live[0] if size else 0) & ARGUMENTS, needs
 
 
-def solve(flows: Mapping[int, Flow], unknown: int = 0) -> tuple[dict[int, int], dict[int, int]]:
+def solve(flows: Mapping[int, Flow], unknown: int = 0,
+          returned: Mapping[int, int] | None = None) -> tuple[dict[int, int], dict[int, int]]:
     """({function: argument registers it reads}, {function: results some caller reads}), at the fixed point over the call
-    graph. `unknown` are the registers a callee behind a pointer is taken to read."""
+    graph. `unknown` are the registers a callee behind a pointer is taken to read, and `returned` the results that a function
+    gives to callers nobody knows."""
     callers: dict[int, set[int]] = defaultdict(set)
     for function, body in flows.items():
         for callee, _ in body.calls.values():
             if callee in flows:
                 callers[callee].add(function)
     arguments: dict[int, int] = {}
-    results: dict[int, int] = {}
+    results: dict[int, int] = dict(returned or {})
     todo = set(flows)
     while todo:
         again: set[int] = set()
@@ -277,7 +279,7 @@ class Signature:
     floats: int
     most_ints: int
     most_floats: int
-    read: str  # the results some known caller reads: "v0 v1 f0", "-" for none
+    read: str  # the results a known caller reads or an open function returns: "v0 v1 f0", "-" for none
     known: bool
     source: str = "asm"
 
@@ -287,17 +289,12 @@ class Signature:
 
 
 RESULT_KINDS = ("void", "u32", "float", "pair")
+KIND_RESULTS = {"Void": 0, "Word": V0, "DoubleWord": V0 | V1, "Float": F0}  # gt::ReturnKind
 
 
-def result_kind(registered: str | None, read: int, known: bool) -> str:
-    """The result of a function: what a caller reads, and what its registration declares unless all callers are known."""
-    if read & V1 or not known and registered == "DoubleWord":
-        return "pair"
-    if read & F0 or not known and registered == "Float":
-        return "float"
-    if read & V0 or not known and registered == "Word":
-        return "u32"
-    return "void"
+def result_kind(read: int) -> str:
+    """The result of a function from the registers somebody reads after it."""
+    return "pair" if read & V1 else "float" if read & F0 else "u32" if read & V0 else "void"
 
 
 _MACRO = re.compile(r"^#define (\w+)\([^)]*\)((?:[^\n]*\\\n)*[^\n]*)", re.MULTILINE)
@@ -360,15 +357,17 @@ def signatures(image: TextImage, sizes: Mapping[int, int], registered: Mapping[i
         words, relocs = image.function(vaddr, size)
         flows[vaddr + LOAD_BASE] = flow(words, vaddr + LOAD_BASE)
         built |= built_in(words, relocs, image.segments)
-    arguments, results = solve(flows)
-    most, _ = solve(flows, ARGUMENTS)
     called = {callee for body in flows.values() for callee, _ in body.calls.values()}
+    # A function with callers nobody knows returns what its registration declares: so do the callees it ends with.
+    returned = {a: KIND_RESULTS[registered[a]] for a in flows if a in registered and not (a in called and a not in built)}
+    arguments, results = solve(flows, returned=returned)
+    most, _ = solve(flows, ARGUMENTS)
     table = {}
     for address in sorted(flows):
         reads, at_most, read = arguments.get(address, 0), most.get(address, 0), results.get(address, 0)
         known = address in called and address not in built
         names = " ".join(name for name, bit in (("v0", V0), ("v1", V1), ("f0", F0)) if read & bit)
-        table[address] = Signature(address, result_kind(registered.get(address), read, known),
+        table[address] = Signature(address, result_kind(read),
                                    count(reads, INT_ARGUMENTS), count(reads, FLOAT_ARGUMENTS),
                                    count(at_most, INT_ARGUMENTS), count(at_most, FLOAT_ARGUMENTS), names or "-", known)
     return table

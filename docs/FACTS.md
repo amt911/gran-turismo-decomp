@@ -880,10 +880,11 @@ draw fewer text lines or let the host rasterize at a capped size (not done).
 ## Signatures of the functions (2026-12-25)
 
 `tools/signatures.py` computes them from the asm into `config/signatures.tsv`; a second script, written apart on the text of the
-disassembly, gives the same arguments and results for 35,965 of the 35,987 decompiled functions (18 of the others differ only in what a
+disassembly, gives the same arguments and results for 35,965 of the 35,987 decompiled functions, before the results that open functions
+declare are added (18 of the others differ only in what a
 callee behind a pointer is taken to read).
 
 - Every caller is known for 14,195 functions of 36,009: something calls them directly and their address is in no relocated data word and in
   no `lui` / low half pair.
-- For 9,686 of those no caller reads `$v0`, `$v1` or `$f0`, whatever their registration says: they return nothing.
+- For 6,828 of those no caller reads `$v0`, `$v1` or `$f0`, not even by returning it: they return nothing, whatever their registration says.
 - 5,968 functions may hand an argument on to a callee behind a pointer; the table gives both counts.

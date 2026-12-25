@@ -147,10 +147,17 @@ def test_effects_of_one_instruction(word, reads, writes):
 
 
 def test_the_kind_of_result():
-    assert result_kind("Word", 0, known=True) == "void" and result_kind("Word", 0, known=False) == "u32"
-    assert result_kind("Void", V0, known=True) == "u32" and result_kind(None, V0 | V1, known=False) == "pair"
-    assert result_kind("Float", 0, known=False) == "float" and result_kind("Void", 0, known=False) == "void"
-    assert result_kind("DoubleWord", 0, known=False) == "pair" and result_kind("Word", F0, known=True) == "float"
+    assert [result_kind(r) for r in (0, V0, V0 | V1, F0)] == ["void", "u32", "pair", "float"]
+
+
+def test_a_function_with_open_callers_returns_what_it_declares_and_so_does_the_callee_it_ends_with():
+    words = [jal(LOAD_BASE + 16), NOP, JR_RA, NOP, JR_RA, NOP]
+    image = TextImage(0, struct.pack("<6I", *words), {}, [0])
+    def results(kind):
+        table = signatures(image, {0: 16, 16: 8}, {LOAD_BASE: kind, LOAD_BASE + 16: "Word"}, set())
+        return table[LOAD_BASE].result, table[LOAD_BASE + 16].result
+    assert results("Word") == ("u32", "u32") and results("Void") == ("void", "void")
+    assert results("DoubleWord") == ("pair", "pair") and results("Float") == ("float", "float")
 
 
 def test_the_kind_of_a_registration_behind_macros():
