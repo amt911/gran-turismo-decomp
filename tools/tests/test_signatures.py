@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from tools.progress import LOAD_BASE
-from tools.signatures import (ARGUMENTS, F0, FLOAT, V0, V1, Signature, built_in, count, effects, flow, main, mask,
+from tools.signatures import (ARGUMENTS, F0, FLOAT, V0, V1, Signature, built_in, count, effects, flow, left_unset, main, mask,
                               pointed_at, read_table, registered_kinds, result_kind, signatures, solve, with_hand_lines, FLOAT_ARGUMENTS,
                               INT_ARGUMENTS)
 from tools.family_members import SHT_PRX_RELOC, TextImage
@@ -151,10 +151,10 @@ def test_the_kind_of_result():
 
 
 def test_a_function_with_open_callers_returns_what_it_declares_and_so_does_the_callee_it_ends_with():
-    words = [jal(LOAD_BASE + 16), NOP, JR_RA, NOP, JR_RA, NOP]
-    image = TextImage(0, struct.pack("<6I", *words), {}, [0])
+    words = [jal(LOAD_BASE + 16), NOP, JR_RA, NOP, addu(V, ZERO, ZERO), fpu(6, 0, 12), JR_RA, addu(3, ZERO, ZERO)]
+    image = TextImage(0, struct.pack("<8I", *words), {}, [0])
     def results(kind):
-        table = signatures(image, {0: 16, 16: 8}, {LOAD_BASE: kind, LOAD_BASE + 16: "Word"}, set())
+        table = signatures(image, {0: 16, 16: 16}, {LOAD_BASE: kind, LOAD_BASE + 16: "Word"}, set())
         return table[LOAD_BASE].result, table[LOAD_BASE + 16].result
     assert results("Word") == ("u32", "u32") and results("Void") == ("void", "void")
     assert results("DoubleWord") == ("pair", "pair") and results("Float") == ("float", "float")
@@ -176,9 +176,30 @@ GT_DECOMP(0x08900040u, gt::game::f, gt::ReturnKind::Float);
     assert registered_kinds(source) == {0x08900000: "Word", 0x08900010: "Void", 0x08900040: "Float", 0x08900050: "Word"}
 
 
+def test_a_result_that_some_path_does_not_set_is_none():
+    sets, jumps = addu(V, A0, ZERO), beq(A0, ZERO, 2)
+    def unset(*words):
+        flows = {A: flow(words, A), B: flow([JR_RA, sets], B), C: flow([JR_RA, NOP], C)}
+        return left_unset(flows).get(A, 0) & (V0 | V1)
+    assert unset(JR_RA, NOP) == V0 | V1
+    assert unset(JR_RA, sets) == V1
+    assert unset(jumps, NOP, sets, JR_RA, NOP) == V0 | V1  # the jump goes past the only instruction that sets it
+    assert unset(jumps, sets, NOP, JR_RA, NOP) == V1  # its delay slot runs both ways
+    assert unset(jal(B), NOP, JR_RA, NOP) == V1 and unset(j(B), NOP) == V1  # what the callee sets, also at the end
+    assert unset(sets, jal(C), NOP, JR_RA, NOP) == V0 | V1  # a callee may use the register for itself
+    assert unset(jalr(T9), NOP, JR_RA, NOP) == 0 and unset(j(0x08C00000), NOP) == 0  # nobody knows: it sets them
+    assert unset(jal(A), NOP, JR_RA, NOP) == 0  # never returns: nothing is unset
+
+
+def test_an_open_function_returns_nothing_when_a_path_does_not_set_the_result():
+    words = [beq(A0, ZERO, 2), NOP, addu(V, A0, ZERO), JR_RA, NOP]
+    table = signatures(TextImage(0, struct.pack("<5I", *words), {}, [0]), {0: 20}, {LOAD_BASE: "Word"}, set())
+    assert table[LOAD_BASE] == Signature(LOAD_BASE, "void", 1, 0, 1, 0, "-", False)
+
+
 def test_an_address_in_data_or_built_in_code_leaves_the_callers_open():
     def table(stored, extra=()):
-        words = [jal(LOAD_BASE + 16), NOP, JR_RA, NOP, JR_RA, NOP, *extra]
+        words = [jal(LOAD_BASE + 16), NOP, JR_RA, NOP, JR_RA, addu(V, ZERO, ZERO), *extra]
         relocs = {4 * 6: 5, 4 * 7: 6} if extra else {}
         image = TextImage(0, struct.pack(f"<{len(words)}I", *words), relocs, [0])
         sizes = {0: 16, 16: 8, **({24: 8} if extra else {}), 0x9000: 8}  # the last one is outside .text

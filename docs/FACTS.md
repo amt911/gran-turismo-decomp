@@ -886,5 +886,8 @@ callee behind a pointer is taken to read).
 
 - Every caller is known for 14,195 functions of 36,009: something calls them directly and their address is in no relocated data word and in
   no `lui` / low half pair.
-- For 6,828 of those no caller reads `$v0`, `$v1` or `$f0`, not even by returning it: they return nothing, whatever their registration says.
+- For 7,489 of those no caller reads `$v0`, `$v1` or `$f0`, not even by returning it: they return nothing, whatever their registration says.
+- 3,483 functions with callers nobody knows are registered with a result that some path to their return never sets (nor any callee on it), so
+  the register holds what was there by chance and they return nothing either. Of all functions whose result a known caller does use, only 3 can
+  leave it unset: `08804514` (empty), `08B62260` and `08B733F0` (the end of a catch), so the rule fits the code the compilers wrote.
 - 5,968 functions may hand an argument on to a callee behind a pointer; the table gives both counts.

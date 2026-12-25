@@ -266,6 +266,44 @@ def solve(flows: Mapping[int, Flow], unknown: int = 0,
     return arguments, results
 
 
+def left_unset(flows: Mapping[int, Flow]) -> dict[int, int]:
+    """{function: result registers that it can return with without having set them on the way}. Such a register holds what was
+    there by chance, so it is no result: a compiled function that returns a value sets it on every path. A callee nobody
+    knows is taken to set them all."""
+    callers: dict[int, set[int]] = defaultdict(set)
+    for function, body in flows.items():
+        for callee, _ in body.calls.values():
+            callers[callee if callee is not None else 0].add(function)
+    unset: dict[int, int] = {}
+    todo = {function for function, body in flows.items() if body.reads}
+    while todo:
+        again: set[int] = set()
+        for function in sorted(todo):
+            body = flows[function]
+            entry: dict[int, int] = {0: RESULTS}
+            work, out = [0], 0
+            while work:
+                index = work.pop()
+                state = entry[index] & ~body.writes[index]
+                if index in body.returns:
+                    out |= state
+                targets = body.successors[index]
+                if index in body.calls:
+                    callee, back = body.calls[index]
+                    state = unset.get(callee, 0) if callee is not None else 0
+                    targets = [] if back is None else [back]
+                    out |= state if back is None else 0
+                for target in targets:
+                    if target < len(body.reads) and (target not in entry or state & ~entry[target]):
+                        entry[target] = entry.get(target, 0) | state
+                        work.append(target)
+            if out & ~unset.get(function, 0):
+                unset[function] = unset.get(function, 0) | out
+                again |= callers[function]
+        todo = again
+    return unset
+
+
 def count(registers: int, order: Sequence[int]) -> int:
     """Arguments up to the last register of `order` in the mask."""
     return max((number + 1 for number, register in enumerate(order) if registers >> register & 1), default=0)
@@ -358,8 +396,11 @@ def signatures(image: TextImage, sizes: Mapping[int, int], registered: Mapping[i
         flows[vaddr + LOAD_BASE] = flow(words, vaddr + LOAD_BASE)
         built |= built_in(words, relocs, image.segments)
     called = {callee for body in flows.values() for callee, _ in body.calls.values()}
-    # A function with callers nobody knows returns what its registration declares: so do the callees it ends with.
-    returned = {a: KIND_RESULTS[registered[a]] for a in flows if a in registered and not (a in called and a not in built)}
+    # A function with callers nobody knows returns what its registration declares, less what it may leave unset: so do the
+    # callees it ends with.
+    unset = left_unset(flows)
+    returned = {a: KIND_RESULTS[registered[a]] & ~unset.get(a, 0) for a in flows
+                if a in registered and not (a in called and a not in built)}
     arguments, results = solve(flows, returned=returned)
     most, _ = solve(flows, ARGUMENTS)
     table = {}
