@@ -2,11 +2,13 @@
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
 
 import tools.equiv.__main__ as cli
+from tools import equiv
 from tools.equiv.__main__ import locate, main, reduce_source
 from tools.equiv.run import Verdict
 from tools.tests.test_import_stubs import _elf_with_sections
@@ -401,3 +403,60 @@ def test_a_resumed_verdict_keeps_the_loops_unwound_past_the_bound(repo, monkeypa
     monkeypatch.setattr(cli, "check", lambda *a, **k: pytest.fail("checker run on a decided function"))
     main(["0B002000", "--repo", str(repo), "--resume"])
     assert json.loads(record.read_text())["unwindset"] == "7:32"
+
+
+TYPED = """#include "gt/functions/0B00.hpp"
+#include "gt/game/typed.hpp"
+
+namespace gt::game {
+
+// What it does.
+GT_FUNCTION(0x0B00A000u, func_0B00A000, Word, (Game &game, u32 a0)) {
+    return a0 == 0u ? 0u : func_0B00B000(game, a0, 1.0f);
+}
+
+GT_FUNCTION(0x0B00B000u, func_0B00B000, Word, (Game &game, u32 a0, float f12)) {
+    func_0B00C000(game);
+    return a0;
+}
+
+} // namespace gt::game
+"""
+
+
+@pytest.fixture
+def typed(tmp_path):
+    (tmp_path / "include/gt/functions").mkdir(parents=True)
+    (tmp_path / "include/gt/functions/0B00.hpp").write_text(
+        "#pragma once\n#include \"direct_call.hpp\"\nnamespace gt::game {\n"
+        "GT_DECLARE(0x0B00A000u, func_0B00A000, Word, (Game &game, u32 a0), (game, a0))\n"
+        "GT_DECLARE(0x0B00B000u, func_0B00B000, Word, (Game &game, u32 a0, float f12), (game, a0, f12))\n"
+        "GT_DECLARE_GUEST(0x0B00C000u, func_0B00C000, Void, (Game &game), (game))\n}\n")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/fn.cpp").write_text(TYPED)
+    return tmp_path
+
+
+def test_locate_a_function_with_real_parameters(typed):
+    assert locate(0x0B00B000, typed) == (typed / "src/fn.cpp", "func_0B00B000_entry", "gt::game", "Word")
+
+
+def test_reduce_keeps_one_function_and_the_declarations_it_uses(typed):
+    text = reduce_source(TYPED, "func_0B00A000_entry", typed / "include")
+    assert "return a0 == 0u" in text and "func_0B00C000" not in text and text.count("GT_DECLARE") == 2
+    assert "gt/functions" not in text and '#include "direct_call.hpp"' in text
+
+
+def test_reduce_without_the_headers_keeps_the_includes(tmp_path):
+    assert '#include "gt/functions/0B00.hpp"' in reduce_source(TYPED, "func_0B00A000_entry", tmp_path)
+
+
+@pytest.mark.skipif(shutil.which("clang++") is None or not equiv.RECOMP_INCLUDE_DIR.is_dir(), reason="clang++ or lcs-recomp missing")
+def test_the_calls_of_the_real_headers_compile_with_those_of_the_prover(typed):
+    root = Path(__file__).parents[2]
+    source = typed / "reduced.cpp"
+    source.write_text(reduce_source(TYPED.replace("func_0B00C000(game);", "structured::call_virtual(game, a0, 8u, {a0}, {f12});"),
+                                    "func_0B00B000_entry", typed / "include"))
+    result = subprocess.run(["clang++", "-std=c++20", "-fsyntax-only", f"-I{equiv.INCLUDE_DIR}", f"-I{root / 'include'}",
+                             f"-I{equiv.RECOMP_INCLUDE_DIR}", str(source)], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr

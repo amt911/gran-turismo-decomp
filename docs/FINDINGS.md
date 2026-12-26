@@ -4654,3 +4654,82 @@ before a tail call, `0x08BA42D0` and `0x08B8F2B4` an integer in `a3`. Every chec
   (`tail_call(ctx, address, {integers}, {floats})` in `structured.hpp`).
 - **Let the drafter run the test itself.** A session that writes a body, compiles it, fuzzes it for 20 s and reads the difference solved about two thirds of the functions
   that up to seven blind attempts had left wrong.
+
+## Signed products and sums overflow in decompiled code: build with `-fwrapv` (2026-12-26)
+
+MIPS `addu`, `subu` and `mult` wrap. C++ says that a signed number never overflows, so clang may drop the loop test or the range check that
+follows. Two bodies already on main did something else than the original because of it: `0x08BAAD9C` (`(distance >> 2) * 0x2FA0BE83`, a division by 172
+written as a signed product) handled one element too many, and `0x089275B0` took the wrong branch. Both had passed the scenes, where the numbers are small.
+
+- The build now has `-fwrapv` for the code written by hand (not for the generated code, which only uses unsigned numbers).
+- `tools.equiv.fuzz` compiles without it on purpose: it then still reports such a body. **Write the products of the compiler's divisions with unsigned numbers** (`* 0x2FA0BE83u`).
+
+Found: 2026-12-26 · CMakeLists.txt, src/game/unsorted/proven43_new_batch_21.cpp
+
+## `lwl` does not read its destination, `lwr` does (2026-12-25)
+
+A pair `lwl` / `lwr` loads an unaligned word. The first one overwrites the high bytes and keeps whatever the low ones held, which the second replaces: together
+they read nothing old. Taken alone, `lwl rt` looks like a read of `rt`, and the signature analysis then saw an argument (or a second result word) that does not exist, in 38
+functions (`strcmp`, `memset`, the copies of unaligned blocks). The rule in `tools/signatures.py`: `lwl` reads only its base register, `lwr` its base and its destination.
+
+Found: 2026-12-25 · tools/signatures.py
+
+## Ninja compiled everything again before each comparison (2026-12-26)
+
+On a helper machine each `tools.decomp_gate` run began with a full build of 50 minutes, although the tree had just been built. `build/.ninja_deps` had a broken record (a build killed in the
+middle, days before). Ninja reads that file up to the broken record, says `premature end of file; recovering` in a line that nobody sees, and appends after it, so nothing recorded later is
+ever read: every object looks out of date, for ever.
+
+- **How to see it:** a second `cmake --build build` right after a build must compile nothing. If it does, `ninja -C build -n -d explain | head` gives the reason per object.
+- **Remedy:** move `build/.ninja_deps` and `build/.ninja_log` away and build once.
+
+Found: 2026-12-26 · build/ of the verdict tree on the tower
+
+## What random inputs find in functions that no scene compares (2026-12-26)
+
+2,968 converted functions are never called by the eleven synthetic scenes. Random inputs (`tools.equiv.fuzz`) ran on all of them. Most differences are not errors, and it pays to sort them by kind first:
+
+- **Not errors:** a word of the function's own frame that nothing reads later; `sp at call` when the frame opens after a first call; a register that the callee does not read (check its asm);
+  a difference only when source and destination overlap; everything after a call that never returns (a throw, `abort`): the original's next instruction belongs to another function; a NaN with another payload.
+- **Errors, all old, all found because the original reads something twice:** a flag or a count read again after each call (`0x08AFD0EC`, `0x089B06B0`, `0x0888B360`, `0x08876850`, `0x088C85E4`), kept in a local by the C.
+  Also an inverted condition (`0x0888B748`), a block copied from an odd address with aligned loads (`0x08B40514`, `0x088ED0D4`), a read made after a call that the original makes before it (`0x0890640C`).
+
+**Rule:** a value that the original loads again after a call is loaded again in the C, even when the callee "cannot" change it.
+
+Found: 2026-12-26 · docs/superpowers/plans/2026-12-25-direct-calls.md
+
+## The comparisons cannot see what a call leaves in the registers: play with everything decompiled (2026-12-26)
+
+With every function converted to real parameters, eleven scenes and 31,000 compared functions were clean but for a few known ones, and yet three of five routes stopped with
+`--decomp on`, after about 70 s of play (`Guest memory access outside PSP RAM/EDRAM`). Two causes, both a value that travels in a register and that no declaration names:
+
+- **A lost result.** `0x08B86DB8` ends with a jump to a method (`jr $t9`) which returns the name of a type. Its registration says `Void`, so the comparison never looked at `v0`; the converted
+  body dropped the name, and `0x08AAAB6C` looked up an address of code in the table of types and read through the null it got. 250 functions registered `Void` end with a callee that sets `v0`.
+- **A lost argument.** `aim_through_virtuals` (`0x0889AB88`) calls a method with the object alone, while the original still has the index of the wheel in `a1`. Through the dispatcher
+  the callee gets a copy of the caller's registers, with `a1` in it; a direct call only passed the declared parameters.
+
+**Remedy, in `host/direct_call.hpp`:** a call leaves its arguments in `a0`…/`f12`… and its result in `v0`/`v1`/`f0`, directly or through the dispatcher.
+
+**How the crash was found:** each quarter of the functions alone did not fail, nor did the whole set without any one twelfth, because the fault needs both the function that drops the name and
+the caller that would otherwise have left it there. Halving a set only finds a fault that one function makes. The core dump gave it in minutes: the guest memory is the mapping whose word at
+`0x08AAAB6C - 0x08800000 + 0x10` is that function's first instruction, and the key that the table had been asked for was not a string.
+
+**Rule:** before a PR that changes how functions call each other, play every route with `--decomp on`, not only the comparison.
+
+Found: 2026-12-26 · host/direct_call.hpp, include/gt/game/typed.hpp
+
+## The dispatcher charged one step more for every call around a wait (2026-12-26)
+
+With and without direct calls the game must make the same host calls in the same order. It did not, from line 4242 of the race on: a tick of the clock fell on another call, and with it a
+thread switch. When a function waited for another thread, `call_guest` saw afterwards that the threads had switched during the call and suspended its own fiber again, although its thread was
+already back; so did every caller above it, and each cost one dispatch. A direct call does not do that.
+
+- **Fix, in `host/guest_call.cpp`:** a callee that is back at the return address has finished its wait; only a switch at the boundary itself suspends.
+- **How it was found:** a copy of the game, linked from the objects of the build plus two changed files, wrote the address and the step counter at each of the first million dispatches. The two
+  lists had the same calls and parted in the counter, at the first call around a wait.
+- **What it gives:** the import trace, the frames and the saves of a route are now equal with `GT_DIRECT_CALLS=0` and `1`, so that comparison checks every direct call that a route makes.
+
+Two functions mismatch in one case of one scene for reasons that are not theirs, and are on the known list of the landing script: `0x08B060E8` (the sum of two NaNs has another payload) and
+`0x08AB5F54` (a stack word that nobody wrote reaches a vector register).
+
+Found: 2026-12-26 · host/guest_call.cpp, host/tests/direct_call_test.cpp

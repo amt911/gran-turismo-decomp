@@ -41,12 +41,12 @@ source serves two builds: in the gate build a public name still goes through `ca
 `read_table(path) -> dict[int, Signature]`; `python -m tools.signatures` writes the table, `--check` fails when it is out of date.
 `result` is one of `void`, `u32`, `float`, `pair`.
 
-- [ ] Tests on small hand-written functions: an argument read directly; one only passed through to a callee; one killed before it is read; a register
+- [x] Tests on small hand-written functions: an argument read directly; one only passed through to a callee; one killed before it is read; a register
   read in a branch delay slot; a tail call; a jump table; a recursive pair; a float argument; a caller that reads `v0` after a branch.
-- [ ] Liveness over the call graph to a fixed point, reading the ELF through `tools.family_members.TextImage` like `tools.disasm`.
-- [ ] `callers_known`: a direct caller exists, and the address is in no data word and in no `lui`/`addiu` pair.
-- [ ] A line of `signatures_by_hand.tsv` replaces the computed one and needs a reason; one that says what is computed anyway is an error.
-- [ ] `--check` runs in the verdict where the ELF is present. Expected: 35,987 lines.
+- [x] Liveness over the call graph to a fixed point, reading the ELF through `tools.family_members.TextImage` like `tools.disasm`.
+- [x] `callers_known`: a direct caller exists, and the address is in no data word and in no `lui`/`addiu` pair.
+- [x] A line of `signatures_by_hand.tsv` replaces the computed one and needs a reason; one that says what is computed anyway is an error.
+- [x] `--check` runs in the verdict where the ELF is present. Expected: 35,987 lines.
 
 ### Task 3: both builds, on 20 functions
 
@@ -56,11 +56,13 @@ source serves two builds: in the gate build a public name still goes through `ca
 **Produces:** `GT_FUNCTION(address, result, name, parameters)`; `gt::Game` (the runtime and the guest stack pointer of the running thread); an adapter
 per function that reads the registers, calls it and stores the result.
 
-- [ ] Host tests: an adapter with integers and floats; a pair; a function called directly and through its address gives the same result; the dispatch
+- [x] Host tests: an adapter with integers and floats; a pair; a function called directly and through its address gives the same result; the dispatch
   count is the same in both builds.
-- [ ] Convert 20 functions by hand: floats, a pair, a virtual one, a recursive one, one that sleeps, one that ends in a tail call.
-- [ ] Gate on the 20 in the gate build; the routes in the game build.
-- [ ] See each sabotage of the spec fail: a missing argument, a wrong result kind, two arguments swapped, the counter removed.
+- [x] Convert 20 functions by hand: floats, a pair, a virtual one, a recursive one, one that sleeps, one that ends in a tail call.
+- [x] Gate on the 20 in the gate build; the routes in the game build (done with the whole conversion: one build does both).
+- [x] See each sabotage of the spec fail: a missing argument (seen 2026-12-26: `no matching function ... requires 6 arguments, but 5 were provided`), a wrong result
+  kind in the table (seen the same day: `tools.signatures --check` exits 1), two arguments swapped (8 of 8 compared functions mismatched), the counter removed (the import
+  trace of the race differs).
 
 ### Task 4: the conversion script
 
@@ -68,7 +70,7 @@ per function that reads the registers, calls it and stores the result.
 
 **Consumes:** `read_table`, `GT_FUNCTION`. **Produces:** `python -m tools.direct_calls FILE...` rewrites the files and prints what it left and why.
 
-- [ ] Tests, one per form found in `src/`: `argument(ctx, n)`, `give`, `call`, `call_float`, `call_wide`, `tail_call`, a call that passes more than the
+- [x] Tests, one per form found in `src/`: `argument(ctx, n)`, `give`, `call`, `call_float`, `call_wide`, `tail_call`, a call that passes more than the
   callee reads (drop it), one that passes fewer (the argument passes through: name it), `ctx` used in any other way (leave the function alone).
 - [ ] First group: 250 leaves. Then by level of the call graph.
 

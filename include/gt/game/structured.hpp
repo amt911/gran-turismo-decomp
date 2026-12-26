@@ -138,9 +138,9 @@ inline void release_block(Runtime &rt, AllegrexContext &ctx, u32 block) {
 }
 
 // ---- Arithmetic the compiler open-coded.
-inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-inline u32 bits_of(float value) { return std::bit_cast<u32>(value); }
-inline float float_of(u32 bits) { return std::bit_cast<float>(bits); }
+inline constexpr s32 signed_of(u32 value) { return static_cast<s32>(value); }
+inline constexpr u32 bits_of(float value) { return std::bit_cast<u32>(value); }
+inline constexpr float float_of(u32 bits) { return std::bit_cast<float>(bits); }
 inline u32 high_product(u32 a, u32 b) { return static_cast<u32>((static_cast<u64>(a) * b) >> 32); }
 inline s32 high_product_signed(s32 a, s32 b) { return static_cast<s32>((static_cast<s64>(a) * b) >> 32); }
 // `div` with the answers of the Allegrex for a zero divisor and for INT_MIN / -1.

@@ -115,6 +115,17 @@ def test_sabotage_accepts_short_type_aliases_in_the_signature():
     assert "void func_08B564C8(Runtime &sabotage_rt, AllegrexContext &ctx) { ctx.gpr[16] += 1u; sabotage_rt.memory()" in out
 
 
+def test_sabotage_of_a_function_with_real_parameters():
+    source = ("GT_FUNCTION(0x088BD23Cu, func_088BD23C, Float, (Game &game, u32 self, float scale)) {\n    return scale;\n}\n"
+              "GT_FUNCTION(0x088BD240u, long_one, Void,\n            (Game &, u32 self)) {\n}\n"
+              "GT_FUNCTION(0x088BD250u, untouched, Void, (Game &)) {\n}\n")
+    out, missing = gate.sabotage(source, ["func_088BD23C", "long_one", "nope"])
+    bump = " game.ctx.gpr[16] += 1u; game.rt.memory().store32(0x08000F00u, game.rt.memory().load32(0x08000F00u) + 1u);"
+    assert missing == ["nope"] and out.count("+= 1u") == 2
+    assert "(Game &game, u32 self, float scale)) {" + bump + "\n    return scale;" in out
+    assert "(Game &game, u32 self)) {" + bump + "\n}" in out  # an unnamed Game gets a name for the bump
+
+
 def test_unsabotageable_targets_message_names_each_function_and_the_file():
     message = gate.unsabotageable_message(Path("src/a.cpp"), ["func_A", "func_B"], [0x08B56B70])
     assert message is not None

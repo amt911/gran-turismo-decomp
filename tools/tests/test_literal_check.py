@@ -50,6 +50,11 @@ def test_a_one_line_wrapper_does_not_swallow_the_next_function():
     assert literal_check.function_literals(source) == {0x08000010: {0x08C49F24}, 0x08000040: {0x08C49F74}}
 
 
+def test_a_function_with_real_parameters():
+    source = "GT_FUNCTION(0x088BD23Cu, func_088BD23C, Float, (Game &game, u32 self)) {\n    return float_at(game, self + 0x6C4u);\n}\n"
+    assert literal_check.function_literals(source) == {0x088BD23C: {0x6C4}}
+
+
 def test_a_bare_lui_is_a_float_constant():
     assert 0x3F800000 in literal_check.pair_values(["  08000010: 3C013F80  lui         $at, 0x3F80"])
 

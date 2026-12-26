@@ -395,6 +395,10 @@ def sabotage_targets(source: str, targets: set[int]) -> tuple[list[str], set[int
 _DEFINITION = re.compile(r"^(void )(\w+)(\((?:psprecomp::)?Runtime &)(\w*)(, (?:psprecomp::)?AllegrexContext &)(\w*)(\) \{)", re.MULTILINE)
 
 
+# a function with real parameters (host/direct_call.hpp)
+_TYPED_DEFINITION = re.compile(r"^(GT_FUNCTION\(0x[0-9A-Fa-f]{8}u?, (\w+), \w+,\s*\([^()]*\)\) \{)", re.MULTILINE)
+
+
 def sabotage(source: str, names: Sequence[str]) -> tuple[str, list[str]]:
     """Inserts, as the first statement of each named function, a bump of s0 and of SABOTAGE_WORD; returns the
     names not found. s0 alone isn't enough for a function reached only nested: a caller that saves and restores
@@ -411,6 +415,15 @@ def sabotage(source: str, names: Sequence[str]) -> tuple[str, list[str]]:
         return (f"{match[1]}{name}{match[3]}{rt}{match[5]}{ctx}{match[7]} {ctx}.gpr[16] += 1u; "
                 f"{rt}.memory().store32(0x{SABOTAGE_WORD:08X}u, {rt}.memory().load32(0x{SABOTAGE_WORD:08X}u) + 1u);")
 
+    def bump_typed(match: re.Match) -> str:
+        if match[2] not in wanted or match[2] in found:
+            return match[0]
+        found.add(match[2])
+        head = re.sub(r"Game &(?=[,)])", "Game &game", match[0], count=1)  # an unnamed one is named for the bump
+        return (f"{head} game.ctx.gpr[16] += 1u; "
+                f"game.rt.memory().store32(0x{SABOTAGE_WORD:08X}u, game.rt.memory().load32(0x{SABOTAGE_WORD:08X}u) + 1u);")
+
+    source = _TYPED_DEFINITION.sub(bump_typed, source)
     source = _DEFINITION.sub(bump, source)  # one pass: a pass per name took minutes for the 6,476 names of a family batch
     missing = [name for name in names if name not in found]
     return source, missing
@@ -422,7 +435,7 @@ def unsabotageable_message(file: Path, missing: Sequence[str], unresolved: Seque
     if not missing and not unresolved:
         return None
     lines = [f"sabotage: refusing to run, {file} has functions it cannot instrument:"]
-    lines += [f"  definition not found or not `void NAME(Runtime &, AllegrexContext &) {{` (aliases allowed): {name}" for name in missing]
+    lines += [f"  definition not found or not `void NAME(Runtime &, AllegrexContext &) {{` (aliases allowed) nor a GT_FUNCTION: {name}" for name in missing]
     lines += [f"  no body to sabotage (a C++ template function or a macro defined in a header): 0x{a:08X}" for a in unresolved]
     lines.append("  fix the definition, or leave these addresses out of --only")
     return "\n".join(lines)

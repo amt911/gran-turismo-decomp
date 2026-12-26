@@ -46,6 +46,9 @@ DEFINITION = re.compile(
 def _registration(address: int, text: str) -> tuple[str, str, str] | None:
     """(symbol, namespace, kind) of the registration of `address` in a source text."""
     hex_address = f"0x{address:08X}"
+    typed = re.search(rf"^GT_FUNCTION\({hex_address}u?, (\w+), (\w+),", text, re.MULTILINE | re.IGNORECASE)
+    if typed:
+        return f"{typed[1]}_entry", "gt::game", typed[2]
     direct = re.search(rf"^\s*GT_DECOMP(?:_NESTED)?\(\s*{hex_address}u?\s*,\s*((?:\w+::)*)(\w+)\s*,\s*"
                        rf"(?:gt::)?ReturnKind::(\w+)\s*\)", text, re.MULTILINE | re.IGNORECASE)
     if direct:
@@ -114,10 +117,32 @@ def _registered_symbols(text: str) -> dict[str, int]:
     return symbols
 
 
-def reduce_source(text: str, keep_symbol: str) -> str:
+TYPED_DEFINITION = re.compile(r"^GT_FUNCTION\(0x[0-9A-Fa-f]{8}u?, (\w+), \w+,\s*\([^()]*\)\) \{", re.MULTILINE)
+PAGE = re.compile(r'^#include "(gt/functions/\w+\.hpp)"\n', re.MULTILINE)
+
+
+def _only_called(text: str, include: Path) -> str:
+    """The file with the declarations it uses in place of the headers of include/gt/functions, which declare every function of the game."""
+    pages = [include / name for name in PAGE.findall(text)]
+    if not pages or not all(page.is_file() for page in pages):
+        return text
+    used = set(re.findall(r"\w+", re.sub(r"//[^\n]*", "", text)))
+    lines = [line for page in pages for line in page.read_text().splitlines()
+             if (found := re.match(r"GT_DECLARE(?:_GUEST)?\(0x[0-9A-F]{8}u, (\w+),", line)) and found[1] in used]
+    declared = '#include "direct_call.hpp"\nnamespace gt::game {\nusing u32 = std::uint32_t;\nusing s32 = std::int32_t;\n' + "\n".join(lines) + "\n}\n"
+    at = PAGE.search(text).start()
+    return text[:at] + declared + PAGE.sub("", text[at:])
+
+
+def reduce_source(text: str, keep_symbol: str, include: Path | None = None) -> str:
     """The file with every other registered function's body replaced by a call through the oracle (spec decision 1):
     a direct C++ call to another decompiled function counts as a call to its address. Helpers and the rest stay."""
     stubs = {symbol: address for symbol, address in _registered_symbols(text).items() if symbol != keep_symbol}
+    for match in reversed(list(TYPED_DEFINITION.finditer(text))):  # their calls go through the oracle already
+        if f"{match[1]}_entry" != keep_symbol:
+            text = text[:match.start()] + text[_body_end(text, match.end() - 1):]
+    if include is not None:
+        text = _only_called(text, include)
     out, last = [], 0
     for match in DEFINITION.finditer(text):
         address = stubs.get(match.group(1))
@@ -291,7 +316,7 @@ def build_program(address: int, repo: Path, recomp: Path, file: Path | None, sab
     work.mkdir(parents=True, exist_ok=True)
     decompiled = work / "decomp.cpp"
     text = path.read_text(errors="replace")
-    reduced = reduce_source(single_row(address, text) or text, symbol)
+    reduced = reduce_source(single_row(address, text) or text, symbol, repo / "include")
     decompiled.write_text(reduced)
     vfpu = "vfpu" in original.code or "vfpu" in reduced
     harness = make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu,

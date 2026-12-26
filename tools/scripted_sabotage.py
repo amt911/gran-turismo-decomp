@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -19,19 +20,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tools import decomp_gate as gate
+from tools.equiv.__main__ import locate
 
-PILOTS = Path("src/game/unsorted/scripted_pilots.cpp")
-WAIT_A = "    (void)call_full(rt, ctx, kWaitSema, {word(rt, kGlobal + 0x4F4u), 1u, 0u});\n"
-WAIT_B = "    (void)call_full(rt, ctx, kWaitSema, {word(rt, kGlobal + 0x4F8u), 1u, 0u});\n"
-SIGNAL_B = "    (void)call_full(rt, ctx, kSignalSema, {word(rt, kGlobal + 0x4F0u), 1u});\n"
-TAIL = "        tail_call(ctx, 0x08B2E064u, {});\n"
+WAIT_A = "    call_address(game, wait_semaphore, {word(game, queue + 0x4F4u), 1u, 0u});\n"
+WAIT_B = "    call_address(game, wait_semaphore, {word(game, queue + 0x4F8u), 1u, 0u});\n"
+SIGNAL_B = "    call_address(game, signal_semaphore, {word(game, queue + 0x4F0u), 1u});\n"
+TAIL = "        func_08B2E064(game);\n"
 
 
 @dataclass(frozen=True)
 class Variant:
     name: str
     address: int
-    edits: tuple[tuple[str, str], ...]  # (old, new): each `old` occurs exactly once in the pilots file
+    edits: tuple[tuple[str, str], ...]  # (old, new): each `old` occurs exactly once in the function
     what: str
 
 
@@ -44,13 +45,24 @@ VARIANTS = (
 )
 
 
+def pilot_file(address: int, repo: Path = Path()) -> Path:
+    """The source file that defines the pilot."""
+    return locate(address, repo)[0]
+
+
 def apply(source: str, variant: Variant) -> str:
-    """`source` with the variant's edits; an edit whose text is not there exactly once is an error (the pilots changed)."""
+    """`source` with the variant's edits, made in the variant's function; one whose text is not there exactly once is an error (the
+    pilot changed)."""
+    head = re.search(rf"^GT_FUNCTION\(0x{variant.address:08X}u,", source, re.MULTILINE)
+    if head is None:
+        raise ValueError(f"{variant.name}: no GT_FUNCTION(0x{variant.address:08X}u in the source")
+    end = source.index("\n}\n", head.start()) + 1
+    body = source[head.start():end]
     for old, new in variant.edits:
-        if source.count(old) != 1:
-            raise ValueError(f"{variant.name}: expected exactly one occurrence of {old.strip()!r}, found {source.count(old)}")
-        source = source.replace(old, new)
-    return source
+        if body.count(old) != 1:
+            raise ValueError(f"{variant.name}: expected exactly one occurrence of {old.strip()!r}, found {body.count(old)}")
+        body = body.replace(old, new)
+    return source[:head.start()] + body + source[end:]
 
 
 def verdict(report_text: str, address: int, expect: str) -> str | None:
@@ -79,18 +91,19 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - CLI wi
         for variant in VARIANTS:
             print(f"{variant.name}: 0x{variant.address:08X} {variant.what}")
         return 0
-    original = PILOTS.read_text()
     failed = 0
-    try:
-        for variant in VARIANTS:
-            if args.names and variant.name not in args.names:
-                continue
-            PILOTS.write_text(apply(original, variant))
+    for variant in VARIANTS:
+        if args.names and variant.name not in args.names:
+            continue
+        path = pilot_file(variant.address)
+        original = path.read_text()
+        try:
+            path.write_text(apply(original, variant))
             problem = verdict(_run_gate(f"scr_{variant.name}", variant.address, {}), variant.address, "mismatch")
-            print(f"{variant.name}: {'PINNED' if problem is None else 'NOT PINNED: ' + problem}")
-            failed += problem is not None
-    finally:
-        PILOTS.write_text(original)
+        finally:
+            path.write_text(original)
+        print(f"{variant.name}: {'PINNED' if problem is None else 'NOT PINNED: ' + problem}")
+        failed += problem is not None
     if not args.names or "feature_off" in args.names:
         for pilot in (0x08B10EF0, 0x08AEED10):
             problem = verdict(_run_gate("scr_off", pilot, {"GT_SYNTH_SCRIPTED": "off"}), pilot, "uncompared")

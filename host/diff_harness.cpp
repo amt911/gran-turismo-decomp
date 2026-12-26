@@ -1,6 +1,7 @@
 #include <bit>
 #include "diff_harness.hpp"
 
+#include "direct_call.hpp"
 #include "fiber.hpp"
 #include "guest_call.hpp"
 #include "import_replay.hpp"
@@ -35,6 +36,7 @@
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <string_view>
 #include <exception>
 #include <optional>
 #include <iostream>
@@ -1155,6 +1157,10 @@ void install_decompiled(psprecomp::Runtime &runtime, DecompMode mode, unsigned c
             if (!known) std::cerr << "[decomp] GT_DECOMP_ONLY: " << psprecomp::hex32(address) << " is not registered\n";
         }
     }
+    // GT_DIRECT_CALLS=0 sends the calls between converted functions through the dispatcher in play too: a route run both ways has to
+    // leave the same trace.
+    const char *const direct_text = std::getenv("GT_DIRECT_CALLS");
+    const bool direct_calls = mode == DecompMode::On && (direct_text == nullptr || std::string_view(direct_text) != "0");
     for (const auto &function : decompiled_functions()) {
         if (only && !only->contains(function.address)) continue;
         const auto original = runtime.function_at(function.address);
@@ -1165,6 +1171,7 @@ void install_decompiled(psprecomp::Runtime &runtime, DecompMode mode, unsigned c
         }
         g_entries.emplace(function.address, Entry{function, original});
         runtime.register_function(function.address, &trampoline, std::string("decomp:") + function.name);
+        if (direct_calls) allow_direct_calls(function.address);
     }
     index_entries();
     if (g_synth_mode) install_terminal_stops(runtime);

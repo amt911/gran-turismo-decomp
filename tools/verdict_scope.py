@@ -31,7 +31,7 @@ SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fu
         "tools/disasm.py", "tools/call_audit.py",  # reading aids: neither the build nor the gate imports them (tested)
         # and so are the family cloner, the reader of a function's constants, and the prover (tested the same way)
         "tools/family_members.py", "tools/equiv/*",
-        "tools/signatures.py", "config/signatures.tsv", "config/signatures_by_hand.tsv",  # the table nothing builds from yet
+        "tools/signatures.py", "config/signatures.tsv", "config/signatures_by_hand.tsv",  # the build reads the pages written from the table
         "tools/tests/test_disasm.py", "tools/tests/test_call_audit.py", "host/mod_*", "host/mini_json*", "host/pad_menu*",
         "host/play_backends.cpp", "host/ge_*", "host/frame_dump*", "host/dump_bucket*", "host/tests/*"]
 PATCH_SKIP = ["lcs/host/ge_*", "lcs/host/vulkan/*", "lcs/host/display*", "lcs/host/lcs_*"]
@@ -121,7 +121,7 @@ def _without(source, new):
             continue
         if out and not (out[-1].rstrip().endswith(("}", ";", "{")) or (out[-1].startswith("#") and not out[-1].endswith("\\"))):
             return None
-        if function and line.count("{") != line.count("}"):
+        if line.count("{") != line.count("}"):  # the body, also of a GT_FUNCTION(0x..) {
             while i < len(lines) and lines[i] != "}":
                 i += 1
             i += 1
@@ -135,6 +135,30 @@ def _gained(head, base):
     new = {int(a, 16) for a in REGISTRATION.findall(head)} - {int(a, 16) for a in REGISTRATION.findall(base)}
     left = _without(head, new)
     return new if new and left is not None and left == _without(base, set()) else None
+
+
+DECLARATIONS = re.compile(r"^include/gt/functions/[0-9A-F]{4}\.hpp$")
+DECLARATION = re.compile(r"^GT_DECLARE(?:_GUEST)?\(0x([0-9A-F]{8})u, \w+, (\w+), \(([^()]*)\)")
+
+
+def _declared(source):
+    """What a page of declarations says: address -> (kind, parameter types), and its other lines."""
+    said, rest = {}, []
+    for line in source.splitlines():
+        row = DECLARATION.match(line)
+        if row:
+            said[int(row[1], 16)] = (row[2], [one.split()[0] for one in row[3].split(", ")[1:]])
+        else:
+            rest.append(line)
+    return said, rest
+
+
+def _declarations_changed(head, base):
+    """The addresses whose kind or parameter types differ between two versions of a page, None when anything else but a name or
+    GT_DECLARE_GUEST -> GT_DECLARE does. Under the gate every call goes through the dispatcher, so whether a function has real
+    parameters says nothing about its callers."""
+    (new, rest), (old, before) = _declared(head), _declared(base)
+    return {a for a in new.keys() | old.keys() if new.get(a) != old.get(a)} if rest == before else None
 
 
 DEFINED = re.compile(r"([A-Za-z_]\w*)\s*[(={;\[]")
@@ -200,7 +224,7 @@ def _lost(head, base):
 MOST_FUNCTIONS = (128 * 1024 - len("GT_DECOMP_ONLY=") - 1) // 11
 
 
-def only_functions(paths, read_head, read_base):
+def only_functions(paths, read_head, read_base, users=lambda names: None):
     """The functions the synthetic gate must install for these changed paths, or None for every registered one.
 
     Only when every path the gate can see is a decomp source (src/game/**.cpp) or config/synth_shapes.txt: the
@@ -208,7 +232,9 @@ def only_functions(paths, read_head, read_base):
     the addresses of shape lines HEAD has and BASE has not. A deleted decomp source is fine when every function it registered
     is registered by a changed source (the functions moved, so they are in the list); one that takes a function with it, one
     that registered none, or an empty result gives None (the safe side). A source that only lost functions and helpers adds none
-    of its others, and the same rule holds for what it lost. A list longer than MOST_FUNCTIONS gives None too."""
+    of its others, and the same rule holds for what it lost. A list longer than MOST_FUNCTIONS gives None too.
+    A function declared with another kind or other parameter types (include/gt/functions) adds every function of the sources that
+    name it: `users` gives those sources for a set of names, None when it cannot tell."""
     found, moved = set(), set()
     for path in paths:
         if any(fnmatch(path, p) for p in SKIP) or (path == PROGRESS and _progress_skips(read_head, read_base)):
@@ -228,6 +254,14 @@ def only_functions(paths, read_head, read_base):
         if NEW_HEADER.match(path) and read_base(path) is None and read_head(path) is not None:
             continue  # a header BASE does not have: only the PR's changed sources can include it (PR 721)
         text, base = read_head(path), read_base(path)
+        if DECLARATIONS.match(path) and text and base:
+            changed = _declarations_changed(text, base)
+            sources = None if changed is None else users({f"func_{a:08X}" for a in changed}) if changed else []
+            if sources is None:
+                return None
+            for source in sources:
+                found.update(int(a, 16) for a in REGISTRATION.findall(read_head(source) or ""))
+            continue
         if text is None and base and ONLY_SOURCES.match(path) and REGISTRATION.search(base):
             moved.update(int(a, 16) for a in REGISTRATION.findall(base))
             continue
@@ -254,6 +288,14 @@ def _reader(ref):
     return read
 
 
+def _users(ref):  # pragma: no cover - git
+    def users(names):
+        result = subprocess.run(["git", "grep", "-l", "-w", "-F", *(part for name in sorted(names) for part in ("-e", name)), ref, "--", "src"],
+                                capture_output=True, text=True)
+        return [line.split(":", 1)[1] for line in result.stdout.splitlines()] if result.returncode in (0, 1) else None
+    return users
+
+
 def main(argv):
     base, head = argv[1], argv[2]
     only_file = argv[argv.index("--only-file") + 1] if "--only-file" in argv else None
@@ -262,7 +304,7 @@ def main(argv):
     if not needs_synthetic(paths, read, _reader(base)):
         print("skip")
         return 0
-    only = only_functions(paths, read, _reader(base)) if only_file else None
+    only = only_functions(paths, read, _reader(base), _users(head)) if only_file else None
     if only is None:
         print("synthetic")
         return 0

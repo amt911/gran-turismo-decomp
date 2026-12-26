@@ -1,0 +1,27 @@
+# Corrections of config/signatures.tsv where the asm alone does not say it (tools/signatures.py).
+# address, result, integer arguments, float arguments, reason
+0881A7AC	u32	2	0	ends with memset (08B36018), which has no second word
+0885DD70	void	1	0	fills eight entries after a memset and sets no result; v0 is what the memset left, nobody reads it
+08866980	void	6	0	v0 is a vtable it stores; nobody reads what 0885F3B8 hands on
+08866FA8	void	0	0	its v0 is half of an address; 0885E940 and 0885F370 end with it and nobody reads it
+0886BD50	void	2	0	updates a controller every frame and sets no result; v0 is what the last callee left, nobody reads it
+08899E50	void	2	0	writes the float of a method through its first argument; v0 is what the method left
+0889DBAC	void	3	0	sets no v0 of its own; nobody reads what 0889DD9C hands on
+088FBC98	void	3	0	sets no v0 of its own; nobody reads what 088FBF58 hands on
+08966CF0	void	1	2	stores two numbers and sets no result; v0 is what the test before left, nobody reads it
+089EC958	void	2	0	sets no v0 of its own; nobody reads what 089B90B4 hands on
+08A187BC	void	1	0	a constructor; nobody reads what 089C4144 and 089C4180 hand on
+08ABFA60	void	1	1	hands a value to the method +0x28 of an object, a setter; v0 is what the getters before it left
+08AD454C	void	1	0	a constructor; nobody reads what 08AC899C hands on
+08AEF958	float	1	0	its value is computed in f0; only 08AEF9B0 calls it, and hands the result on
+08AEF9B0	float	1	0	hands on the float of 08AEF958; nobody known reads it
+08AEF9CC	float	2	0	its value is computed in f0; only 08AEFA40 calls it, and hands the result on
+08AEFA40	float	2	0	hands on the float of 08AEF9CC; nobody known reads it
+08AEFA5C	float	1	0	its value is computed in f0; only 08AEFABC calls it, and hands the result on
+08AEFABC	float	1	0	hands on the float of 08AEFA5C; nobody known reads it
+08AF4930	float	1	0	its value is computed in f0; only 08AF4CBC calls it, and hands the result on
+08AF4CBC	float	1	0	hands on the float of 08AF4930; nobody known reads it
+08B52A48	u32	1	0	calls itself for ever with the a0 it got; 08AFA498 passes its object + 0x2C
+08B52D24	u32	1	0	hands its a0 to 08B52A48, which never comes back; 08AFA6AC passes its object + 0x2C
+08B62260	void	0	0	__cxa_end_catch, `void` in the C++ ABI; v0 is what a callee left
+08B8CDC4	void	3	0	ends with the setter of a pair of member functions; v0 is what an empty one leaves

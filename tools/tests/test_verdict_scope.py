@@ -391,3 +391,41 @@ def test_a_source_outside_the_game_counts_only_when_it_gained_functions():
 
 def test_the_tool_that_writes_family_members_is_not_seen_by_the_gate():
     assert not needs_synthetic(["tools/family_clone.py", "tools/tests/test_family_clone.py"], read)
+
+
+PAGE = """#pragma once
+GT_DECLARE_GUEST(0x08801000u, func_08801000, Word, (Game &game, u32 a0), (game, a0))
+GT_DECLARE(0x08801010u, func_08801010, Void, (Game &game), (game))
+"""
+PAGE_PATH = "include/gt/functions/0880.hpp"
+CALLER = "src/game/unsorted/fn_08804000.cpp"
+CALLER_TEXT = "GT_FUNCTION(0x08804000u, func_08804000, Word, (Game &game, u32 a0)) {\n    return func_08801000(game, a0);\n}\n"
+
+
+def _page_scope(new, users=lambda names: [CALLER], extra=()):
+    head = {PAGE_PATH: new, CALLER: CALLER_TEXT, **dict(extra)}
+    return only_functions([PAGE_PATH, *dict(extra)], head.get, {PAGE_PATH: PAGE, CALLER: CALLER_TEXT}.get, users)
+
+
+def test_a_function_that_gets_real_parameters_and_names_leaves_its_callers_alone():
+    new = PAGE.replace("GT_DECLARE_GUEST", "GT_DECLARE").replace("u32 a0), (game, a0", "u32 car), (game, car")
+    body = {"src/game/unsorted/fn_08801000.cpp": "GT_FUNCTION(0x08801000u, func_08801000, Word, (Game &game, u32 car)) {\n    return car;\n}\n"}
+    assert _page_scope(new, extra=body) == [0x08801000]
+
+
+def test_another_parameter_type_or_kind_adds_the_functions_that_call_it():
+    asked = []
+    assert _page_scope(PAGE.replace("u32 a0", "s32 a0"), lambda names: asked.append(names) or [CALLER]) == [0x08804000]
+    assert asked == [{"func_08801000"}]
+    assert _page_scope(PAGE.replace("Void", "Word")) == [0x08804000]
+
+
+def test_a_page_of_declarations_that_changes_in_any_other_way_runs_every_function():
+    assert _page_scope(PAGE + "using s32 = int;\n") is None
+    assert _page_scope(PAGE.replace("u32 a0", "s32 a0"), lambda names: None) is None
+
+
+def test_a_file_that_gained_a_function_with_real_parameters_gives_that_one():
+    path = "src/game/unsorted/fn_08804000.cpp"
+    more = CALLER_TEXT + "\nGT_FUNCTION(0x08804010u, func_08804010, Void, (Game &game)) {\n    if (word(game, 4u) != 0u) {\n        put(game, 4u, 0u);\n    }\n}\n"
+    assert only_functions([path], {path: more}.get, {path: CALLER_TEXT}.get) == [0x08804010]

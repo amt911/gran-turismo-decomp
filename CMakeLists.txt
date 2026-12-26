@@ -70,6 +70,13 @@ target_include_directories(gt_generated PRIVATE "${GT_GENERATED_DIR}")
 target_link_libraries(gt_generated PUBLIC psprecomp_core)
 target_compile_options(gt_generated PRIVATE ${GT_GENERATED_OPT} -w)
 
+# The original's additions, subtractions and products wrap (MIPS `addu`, `mult`), and the decompiled code writes some of
+# them with signed numbers. Without this an overflow is undefined and clang drops the loop test or the range check after it
+# (08BAAD9C copied one element too many, 089275B0 took the wrong branch; both found by random inputs). The generated code above only adds unsigned numbers.
+if(NOT MSVC)
+    add_compile_options(-fwrapv)
+endif()
+
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET libavcodec libavformat libavutil libswresample libswscale)
 pkg_check_modules(LIBCRYPTO REQUIRED IMPORTED_TARGET libcrypto)  # AES for the PSP savedata cipher (OpenSSL, system)
@@ -107,6 +114,7 @@ add_library(gt_host_objs OBJECT
     host/terminal_stop.cpp
     host/diff_compare.cpp
     host/probes.cpp
+    host/direct_call.cpp
     host/guest_call.cpp
     host/fiber.cpp
     host/kernel_isolation.cpp
@@ -387,7 +395,7 @@ if(LibArchive_FOUND AND OpenSSL_FOUND)
     endif()
 endif()
 # mod_hooks.cpp's API table reaches mod_services.cpp, which calls guest code through gt::call_guest
-set(GT_MOD_CORE host/mod_hooks.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+set(GT_MOD_CORE host/mod_hooks.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
 add_executable(mod_hooks_tests host/tests/mod_hooks_test.cpp ${GT_MOD_CORE})
 target_include_directories(mod_hooks_tests PRIVATE host include)
 target_link_libraries(mod_hooks_tests PRIVATE psprecomp_core)
@@ -467,6 +475,10 @@ add_executable(guest_view_tests host/tests/guest_view_test.cpp)
 target_include_directories(guest_view_tests PRIVATE include)
 target_link_libraries(guest_view_tests PRIVATE psprecomp_core)
 add_test(NAME guest_view COMMAND guest_view_tests)
+add_executable(direct_call_tests host/tests/direct_call_test.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+target_include_directories(direct_call_tests PRIVATE host include)
+target_link_libraries(direct_call_tests PRIVATE psprecomp_core)
+add_test(NAME direct_call COMMAND direct_call_tests)
 add_executable(fiber_tests host/tests/fiber_test.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
 target_include_directories(fiber_tests PRIVATE host)
 target_link_libraries(fiber_tests PRIVATE psprecomp_core)

@@ -358,6 +358,36 @@ decompiled — guest function as a nested call and returns its `v0`. Rules:
   into the recompiled original and the function shows `calls 0` (FINDINGS). Only the units that
   change are rewritten.
 
+## Functions with real parameters — `GT_FUNCTION` (stage 2 of no emulation)
+
+Spec: `docs/superpowers/specs/2026-12-23-direct-calls-design.md`. A decompiled function is written with the parameters and the
+result it has, and calls the others by name:
+
+```cpp
+#include "gt/functions/0890.hpp"  // the declarations of every function from 08900000 to 0890FFFF
+#include "gt/game/typed.hpp"      // word, put, float_at, call_address, call_virtual...
+
+GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale)) {
+    Frame frame(game, 0x20u);
+    func_08900300(game, word(game, list), frame.at(0u));
+    return word(game, frame.at(0u));
+}
+```
+
+- **The signature comes from the asm**, not from the draft: `config/signatures.tsv` (written by `tools.signatures`: which argument
+  registers the function reads before it sets them, which result registers a caller reads). Another parameter list does not link,
+  another result kind does not compile. A wrong line is corrected in `config/signatures_by_hand.tsv`, with its reason, and
+  `tools.signature_header` writes `include/gt/functions/` again. Run it too after adding a `GT_FUNCTION`.
+- **`Void` also means "a result nobody can use"**: every caller is known and none reads it, or some path of the function never sets
+  it (user, 2026-12-25). The gate does not compare `v0` there; memory and calls are compared as always.
+- **One build.** Under `--decomp on` a call by name is a C++ call. In the gate (`--decomp diff`) it goes through the dispatcher, so
+  each function is still compared alone with its original. A mod that hooks an address turns its direct calls off.
+  `GT_DIRECT_CALLS=0` keeps every call on the dispatcher in play too: the first thing to try when something breaks only in play.
+- **A tail call** is `return other(game, ...)`; where the original gives its frame back before the jump, `frame.close()` goes first.
+- **Conversion is mechanical**: `tools.direct_calls` (files `st_*.cpp`) and `tools.direct_calls_older` (the others) move a body into
+  this form or say why they leave it. Both refuse a body when a call would get lost.
+- **`tools.equiv` proves these functions too**; there a typed call passes all that its callee reads, by the signature table.
+
 ## Interop with guest memory — typed views (`include/gt/guest.hpp`)
 
 Decompiled code runs next to recompiled code that keeps every game object in **guest memory** (32-bit
