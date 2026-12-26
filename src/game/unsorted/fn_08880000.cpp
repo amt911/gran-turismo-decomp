@@ -284,7 +284,9 @@ GT_FUNCTION(0x08881A68u, func_08881A68, Word, (Game &game, u32 self, u32 index, 
     }
     const u32 current = word(game, word(game, self + 0xCu) + offset + 0x40u);
     call_address(game, word(game, word(game, current) + 0x14u), {current, self});
-    const u32 last = word(game, word(game, self + 0xCu) + offset + 0x40u);
+    const u32 slots = word(game, self + 0xCu) + offset;
+    const u32 last = word(game, slots + 0x40u);
+    low_word_before(game, slots);
     return call_address(game, word(game, word(game, last) + 0x28u), {last}).v0;
 }
 

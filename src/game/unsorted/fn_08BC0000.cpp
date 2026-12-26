@@ -717,8 +717,7 @@ GT_FUNCTION(0x08BC3C40u, func_08BC3C40, Word, (Game &game, u32, u32 holder, u32 
     func_08B9432C(game, node + 4u, value);
     const u32 previous = word(game, holder);
     put(game, holder, node);
-    low_word_before(game, previous);
-    if (previous != 0u) { frame.close(); return call_address(game, word(game, word(game, previous) + 4u), {previous, value}).v0; }
+    if (previous != 0u) { frame.close(); return call_slot(game, previous, 4u, {previous, value}).v0; }
     return previous;
 }
 

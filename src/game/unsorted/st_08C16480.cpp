@@ -153,9 +153,8 @@ GT_FUNCTION(0x08C1A114u, func_08C1A114, Void, (Game &game, u32 a0, u32 a1)) {
 GT_FUNCTION(0x08C1A13Cu, func_08C1A13C, Float, (Game &game, u32 a0)) {
     const u32 object = word(game, a0 + 0x14u);
     if (object == 0u) return 0.0f;
-    const u32 table = word(game, object);
-    low_word_before(game, table);
-    return call_address(game, word(game, table + 8u), {object}).f0;
+    float_before(game, 0.0f);
+    return call_slot(game, object, 8u, {object}).f0;
 }
 
 // Forwards to virtual +8 of the object at +0x14; 0 without an object.

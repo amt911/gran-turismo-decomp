@@ -202,11 +202,11 @@ GT_FUNCTION(0x0888879Cu, func_0888879C, Void, (Game &game, u32 holder)) {
     u32 answer = 0u;
     Frame frame(game, 0x10u);
     const u32 first = word(game, holder);
-    const u32 second = word(game, holder + 4u);  // the branch's delay slot
     if (first != 0u) {
         answer = word(game, word(game, first) + 8u);
         call_pointer(game, answer, {first});
     }
+    const u32 second = word(game, holder + 4u);
     if (second == 0u) return;
     const u32 old = word(game, second + 4u);
     put(game, second + 4u, old - 1u);

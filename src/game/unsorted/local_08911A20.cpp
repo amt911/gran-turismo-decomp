@@ -65,7 +65,7 @@ GT_FUNCTION(0x08911A20u, func_08911A20, Word, (Game &game, u32 src, u32 dst)) {
         }
         low_word_before(game, v0); result = v0;
     }
-    if (tail) return call_address(game, word(game, word(game, s0) + 0xCu), {s0}).v0;
+    if (tail) return call_slot(game, s0, 0xCu, {s0}).v0;
     return result;
 }
 

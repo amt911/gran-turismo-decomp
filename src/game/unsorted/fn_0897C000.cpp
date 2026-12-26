@@ -263,12 +263,11 @@ GT_FUNCTION(0x0897CE9Cu, func_0897CE9C, Word, (Game &game, u32 self, u32 value, 
         u32 reached = 1u;
         while (reached != wait) ++reached;
     }
-    const u32 total = word(game, frame.at(0x12Cu));
-    if (total == 0u) {
+    if (word(game, frame.at(0x12Cu)) == 0u) {
         return kept;
     }
     u32 index = 0;
-    while (index != total) {
+    while (index < word(game, frame.at(0x12Cu))) {
         const u32 allocated = func_08B20078(game, temporary, index);
         const float first = float_at(game, frame.at(8u));
         const float second = float_at(game, frame.at(0xCu));

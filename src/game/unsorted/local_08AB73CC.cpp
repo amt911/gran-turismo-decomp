@@ -73,9 +73,10 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, u32 node, u32 log)) {
         const u32 name = frame.at(0xCu);
         func_08AAE2D4(game, name, link);
         const u32 link_again = element_at(game, word(game, chain), index, kChainName);
+        const u32 name_data = word(game, name);
         const u32 text = frame.at(8u);
         func_08AAE224(game, text, link_again);
-        func_08A767EC(game, log, kFormatChain, word(game, name), word(game, text));
+        func_08A767EC(game, log, kFormatChain, name_data, word(game, text));
         release(game, text, frame.at(2u));
         release(game, name, frame.at(1u));
         func_08A768CC(game, log);

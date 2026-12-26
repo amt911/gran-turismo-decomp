@@ -388,8 +388,6 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, u32 self)) {
                         put8(game, state + 0x11u, u8_at(game, state + 0x11u) - 1u);
                         step = true;
                     }
-                } else {
-                    current = index;
                 }
             }
         }

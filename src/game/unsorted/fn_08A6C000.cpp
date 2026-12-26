@@ -318,11 +318,11 @@ GT_FUNCTION(0x08A6E5B0u, adhoc_init_26B010_endWith, Void, (Game &game, u32 out, 
         }
         const u32 p1b = word(game, gframe.at(0x0Cu));
         if (p1b - 0x0Cu != 0x08D74FD0u) {
-            if (func_08B60804(game, p1b - 4, 0xFFFFFFFFu) <= 0) func_08B8542C(game, p1b - 0x0Cu);
+            if (signed_of(func_08B60804(game, p1b - 4, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, p1b - 0x0Cu);
         }
         const u32 p2b = word(game, gframe.at(8));
         if (p2b - 0x0Cu != 0x08D74FD0u) {
-            if (func_08B60804(game, p2b - 4, 0xFFFFFFFFu) <= 0) func_08B8542C(game, p2b - 0x0Cu);
+            if (signed_of(func_08B60804(game, p2b - 4, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, p2b - 0x0Cu);
         }
     }
     adhoc_new_bool_object(game, gframe.at(4), flag);

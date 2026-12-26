@@ -220,7 +220,6 @@ GT_FUNCTION(0x088DCDF8u, func_088DCDF8, Word, (Game &game, u32 self, u32 x)) {
 // func_088DCEAC(this, i) -> virtual +0x4C of slot i's object (760-byte slots at +0xC0), 0 without one.
 GT_FUNCTION(0x088DCEACu, func_088DCEAC, Word, (Game &game, u32 a0, u32 a1)) {
     const u32 object = word(game, word(game, a0 + 192u) + a1 * 760u + 12u);
-    low_word_before(game, 0u);
     if (object != 0u) return call_pointer(game, word(game, word(game, object) + 0x4Cu), {object}).v0;
     return 0u;
 }

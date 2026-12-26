@@ -119,10 +119,7 @@ GT_FUNCTION(0x088DC804u, func_088DC804, Word, (Game &game, u32 self, u32 kind, u
     if (kind == 0u) {
         const u32 listener = word(game, self + 0x134u);
         if (listener == 0u) return listener;
-        const u32 table = word(game, listener);
-        const u32 method = word(game, table + 0xC0u);
-        low_word_before(game, table);
-        return call_address(game, method, {listener, kind, first, second, second, a5}).v0;
+        return call_slot(game, listener, 0xC0u, {listener, word(game, a5), first, second}).v0;
     }
     if (kind == 1u) return func_088DA964(game, self, first);
     return 1u;

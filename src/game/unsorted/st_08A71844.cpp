@@ -186,10 +186,9 @@ GT_FUNCTION(0x08A75D88u, func_08A75D88, Void, (Game &game, u32 first, u32 second
 GT_FUNCTION(0x08A76E94u, func_08A76E94, Word, (Game &game, u32 self, u32 arg1, u32 arg2, u32 arg3)) {
     Frame frame(game, 0x10u);
     const u32 result = call_virtual(game, self, 0x24u, {self}).v0;
-    const u32 vtable = word(game, result);
-    const u32 next = word(game, vtable + 0x11Cu);
+    const u32 next = word(game, word(game, result) + 0x11Cu);
     frame.close();
-    low_word_before(game, vtable);
+    low_word_before(game, result);
     return call_address(game, next, {result, arg1, arg2, arg3}).v0;
 }
 

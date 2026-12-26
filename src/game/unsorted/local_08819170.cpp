@@ -66,7 +66,7 @@ void number_text_tail(Game &game, const Frame &frame, u32 out, u32 count, u32 li
     bool with_unit = false;
     if (count != 1u) {
         const u32 target = word(game, list + 4u);
-        if (target != 0u) with_unit = call_address(game, word(game, word(game, target) + 0x3Cu), {target}).v0 != 0u;
+        if (target != 0u) with_unit = call_pointer(game, word(game, word(game, target) + 0x3Cu), {target}).v0 != 0u;
     }
     if (with_unit) {
         const u32 unit = call_address(game, unit_callee, {0x08D6950Cu}).v0;
