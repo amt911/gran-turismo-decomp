@@ -232,6 +232,11 @@ int main() {
         check(rt.memory().load32(frame.at(0x10u)) == 0x1111u && rt.memory().load32(frame.at(0x14u)) == 0x2222u &&
                   rt.memory().load32(frame.at(0x18u)) == 0x3FC00000u && rt.memory().load32(frame.at(0x1Cu)) == 0x40200000u,
               "the saved registers are in their slots of the frame");
+        {
+            const gt::game::structured::SavedFloats floats(game, frame, 0x18u, 2u);
+            caller.fpr[20] = 7.0f, caller.fpr[21] = 8.0f;
+        }
+        check(caller.fpr[20] == 1.5f && caller.fpr[21] == 2.5f, "and the float registers come back from theirs");
     }
 
     // And so is a result: a function that ends with another hands on what that one returned, declared or not.

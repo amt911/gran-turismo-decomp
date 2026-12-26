@@ -73,6 +73,23 @@ inline VisibleRegisters::VisibleRegisters(Game &game) : VisibleRegisters(game.ct
 inline void save_floats(Game &game, const GuestFrame &frame, u32 offset, unsigned count) {
     for (unsigned n = 0u; n < count; ++n) put_float(game, frame.at(offset + 4u * n), game.ctx.fpr[20u + n]);
 }
+// The same, and the end of the scope reads them back, as the original's epilogue does: a callee that is handed a wild pointer can write over them.
+class SavedFloats {
+  public:
+    SavedFloats(Game &game, const GuestFrame &frame, u32 offset, unsigned count) : game_(game), slots_(frame.at(offset)), count_(count) {
+        save_floats(game, frame, offset, count);
+    }
+    ~SavedFloats() {
+        for (unsigned n = 0u; n < count_; ++n) game_.ctx.fpr[20u + n] = float_at(game_, slots_ + 4u * n);
+    }
+    SavedFloats(const SavedFloats &) = delete;
+    SavedFloats &operator=(const SavedFloats &) = delete;
+
+  private:
+    Game &game_;
+    u32 slots_;
+    unsigned count_;
+};
 // The integer argument with this number (0: the first, at most 7) of a function that takes more than it names (`...`), or that passes on
 // one its own caller never set. Read it before the first call: a call leaves its own arguments there.
 inline u32 later_argument(Game &game, unsigned number) { return game.ctx.gpr[4u + number]; }
