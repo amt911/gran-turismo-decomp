@@ -13,8 +13,8 @@ using namespace structured;
 
 namespace {
 
-// Initialises a static object record once, under the guard at `guard`, and returns the record with the high word the
-// last call left.
+// Initialises a static object record once, under the guard at `guard`, and returns the record; the high word is what v1
+// holds at the end (the second list of the object once it has been built).
 u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 class_pointer) {
     Frame frame(game, 0x10u);
     if (s8_at(game, guard) == 0) {
@@ -31,8 +31,8 @@ u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 cla
             put(game, object + 44u, 0u);
             put(game, object, class_pointer);
             put(game, object + 48u, 0u);
-            const u64 released = func_08B64494(game, guard);
-            return pair(object, static_cast<u32>(released >> 32));
+            (void)func_08B64494(game, guard);
+            return pair(object, object + 0x1Cu);  // v1 still holds the second list of the object
         }
         return pair(object, static_cast<u32>(acquired >> 32));
     }
