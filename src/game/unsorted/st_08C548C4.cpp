@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, u32 st
     }
     const u32 final_stream = word(game, frame.at(0x10u));
     put8(game, frame.at(0x4u), u8_at(game, frame.at(0x14u)));
-    return pair(final_stream, u8_at(game, frame.at(0x4u)));
+    return pair(final_stream, word(game, frame.at(0x4u)));  // the whole word: only its low byte was written
 }
 
 } // namespace gt::game

@@ -362,7 +362,7 @@ GT_FUNCTION(0x08A05214u, func_08A05214, Word, (Game &game, u32 self)) {
         const u32 second_object = word(game, self + 0xB4u);
         const u32 filler_target = word(game, word(game, second_object) + 0x38u);
         const u32 second_answer = func_08A0F8C8(game, self);
-        call_pointer(game, filler_target, {frame.at(0x50u), second_object, second_answer});
+        call_address(game, filler_target, {frame.at(0x50u), second_object, second_answer});
         put_float(game, frame.at(0x70u), float_at(game, frame.at(0x50u)) + float_at(game, frame.at(0x90u)));
         put_float(game, frame.at(0x74u), float_at(game, frame.at(0x54u)) + float_at(game, frame.at(0x94u)));
         put_float(game, frame.at(0x78u), float_at(game, frame.at(0x58u)) + float_at(game, frame.at(0x98u)));
@@ -377,7 +377,7 @@ GT_FUNCTION(0x08A05214u, func_08A05214, Word, (Game &game, u32 self)) {
         const u32 second_object = word(game, self + 0xB4u);
         const u32 filler_target = word(game, word(game, second_object) + 0x38u);
         const u32 second_answer = func_08A0F8C8(game, self);
-        call_pointer(game, filler_target, {frame.at(0x10u), second_object, second_answer});
+        call_address(game, filler_target, {frame.at(0x10u), second_object, second_answer});
         put_float(game, frame.at(0x30u), hot::psp_mul(float_at(game, frame.at(0x10u)), float_at(game, frame.at(0x90u))));
         put_float(game, frame.at(0x34u), hot::psp_mul(float_at(game, frame.at(0x14u)), float_at(game, frame.at(0x94u))));
         put_float(game, frame.at(0x38u), hot::psp_mul(float_at(game, frame.at(0x18u)), float_at(game, frame.at(0x98u))));

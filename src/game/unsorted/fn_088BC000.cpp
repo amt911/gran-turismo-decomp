@@ -418,10 +418,11 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, u32 self)) {
         const float f23 = f0 * f21_record;
         float f21 = std::bit_cast<float>(word(game, (world + 0x6C4u)));
         const u32 s4 = func_088C50C4(game, iterator, s5);
+        const u32 ahead = word(game, self + 0x14u);
         const u32 phase = func_088B1A0C(game, word(game, self));
         u32 phase_mode = 1u;
         if (phase != 2u) phase_mode = (phase ^ 3u) != 0u ? 0u : 2u;
-        float f20 = func_088BD288(game, s4, pair_value, record, follower, phase_mode, f21, reach);
+        float f20 = func_088BD288(game, s4, pair_value, record, ahead, phase_mode, f21, reach);
         world = word(game, pair_value + 4u);
         if (s8_at(game, world + 3u) != 2 && u8_at(game, world + 0xEu) == 0u) f20 = f20 + std::bit_cast<float>(word(game, (world + 0x6C4u)));
         const u32 target = func_088C50C4(game, iterator, s5);

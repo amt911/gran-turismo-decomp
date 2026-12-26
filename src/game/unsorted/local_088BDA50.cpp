@@ -60,8 +60,8 @@ GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, u32 self, u32 first,
     if (!(next < count)) next -= count;
     const u32 high = func_088C5324(game, keys, static_cast<u32>(next));
     const u32 holder_block = word(game, holder);
+    const float step = float_at(game, holder_block + 0x1360u);
     const u32 low_key = func_088C50C4(game, keys, static_cast<u32>(low));
-    const float step = float_at(game, holder_block + 0x1360u);  // the delay slot of the call above
     const float near_answer = own_call_float(game, 0x088BD8F8u, {low_key, first, holder, second}, {step});
     const u32 high_key = func_088C50C4(game, keys, high);
     const float far_answer = own_call_float(game, 0x088BD8F8u, {high_key, first, holder, second}, {step});

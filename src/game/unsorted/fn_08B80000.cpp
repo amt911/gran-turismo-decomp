@@ -554,7 +554,7 @@ GT_FUNCTION(0x08B82420u, func_08B82420, Word, (Game &game)) {
         if (static_cast<s32>(block) < 0) {
             for (s32 release = static_cast<s32>(index) - 1; release >= 0; --release)
                 call_address(game, 0x08C7ABB8u, {static_cast<u32>(release)});
-            call_address(game, 0x08C7ABB8u, {first});
+            call_address(game, 0x08C7ABB8u, {word(game, 0x08D740D4u + 4u)});
             return kFailure;
         }
         if (index + 1u >= 3u) break;

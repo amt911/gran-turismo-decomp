@@ -93,14 +93,14 @@ GT_FUNCTION(0x089699D8u, func_089699D8, Word, (Game &game, u32 self, u32 item)) 
         if (opacity.f0 <= 0.0f) return opacity.v0;
         mode = func_089A91CC(game, item);
         if (mode == 2u) {
-            call_virtual(game, item, 0x11Cu, {item});
+            call_slot(game, item, 0x11Cu, {item});
             const bool front = (word(game, self + 0xE0u) & 0x2000u) != 0u;
             call_virtual(game, item, front ? 0x128u : 0x130u, {item});
             call_virtual(game, self, front ? 0x218u : 0x214u, {self, item});
             call_virtual(game, item, front ? 0x12Cu : 0x134u, {item});
         }
     }
-    if (mode == 2u) return call_virtual(game, item, 0x120u, {item}).v0;
+    if (mode == 2u) return call_slot(game, item, 0x120u, {item}).v0;
     if (mode != 1u) return 2u;  // v0 still holds the 2 it was compared with
     if ((word(game, self + 0xE0u) & 0x8000u) == 0u) return 0u;
     return call_slot(game, self, 0x210u, {self, item}).v0;

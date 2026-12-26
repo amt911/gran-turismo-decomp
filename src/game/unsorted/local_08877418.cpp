@@ -94,10 +94,7 @@ u32 scaled_vector_sum(Game &game, u32 self, u32 a1, u32 first, u32 offset, u32 s
     put(game, frame.at(0x1Cu), word(game, frame.at(0x10u)));
     put(game, frame.at(0x20u), word(game, frame.at(0x14u)));
     (void)func_08B4AA34(game, frame.at(0x18u), frame.at(0x18u), frame.at(0u));
-    (void)func_08BADADC(game, frame.at(0x30u), frame.at(0x18u));
-    // func_08BADADC leaves in v0 the word it read last through its a0: the slot's own word (it is registered as Void, so its v0 is not read from the call; the slot is in
-    // this function's new frame, which nothing the callee stores to can alias).
-    return word(game, frame.at(0x30u));
+    return func_08BADADC(game, frame.at(0x30u), frame.at(0x18u));
 }
 
 // For each node of a list, call a member function (59 instructions): a0 = out, a1 = the address of the begin node pointer, a2 = the address of the end node pointer, a3 = a functor

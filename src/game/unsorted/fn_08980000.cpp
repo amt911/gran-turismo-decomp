@@ -19,7 +19,6 @@ using namespace structured;
 
 // Event handler: forwards to the child if there is one; otherwise swallows it in a small window around zero.
 GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, u32 self, u32 event)) {
-    u32 result = 0u;
     u32 next = 0x08982BA4u;
     u32 receiver = self;
     {
@@ -33,17 +32,12 @@ GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, u32 self, u32 event))
         } else {
             const s32 state = s8_at(game, self + 0x206u);
             const float difference = float_at(game, self + 0x218u) - float_at(game, self + 0x230u);
-            result = state < 4 ? 1u : 0u;
             if (state >= 4 && std::bit_cast<float>(0xBDCCCCCDu) < difference && difference < std::bit_cast<float>(0x3DCCCCCDu)) {
                 const u32 flags = word(game, event + 0x70u);
                 const u32 pad = word(game, event + 0x14u);
-                bool held = false;
-                if ((flags & 1u) != 0u) held = ((result = func_08977270(game, pad, 0u)) & 0x400u) != 0u;
-                if ((flags & 2u) != 0u && ((result = func_08977270(game, pad, 1u)) & 0x400u) != 0u) {
-                    return 0x400u;
-                }
-                low_word_before(game, 0u);
-                if (held) return result;
+                const bool held = (flags & 1u) != 0u && (func_08977270(game, pad, 0u) & 0x400u) != 0u;
+                if ((flags & 2u) != 0u && (func_08977270(game, pad, 1u) & 0x400u) != 0u) return 0x400u;
+                if (held) return 0u;
             }
         }
     }

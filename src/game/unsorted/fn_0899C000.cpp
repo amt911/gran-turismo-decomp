@@ -753,13 +753,14 @@ GT_FUNCTION(0x0899F8F4u, func_0899F8F4, Void, (Game &game, u32 self, u32 x)) {
     }
     const u32 track = word(game, self + 344u);
     if (track == 0u || word(game, self + 348u) == 0u) return;
-    const auto length = [&](u32 widget) {
-        const bool horizontal = func_0899D3CC(game, self) != 0u;
+    const auto length = [&](bool horizontal, u32 widget) {
         (void)func_0896A35C(game, widget, 0u, 0u, horizontal ? frame.at(0u) : 0u, horizontal ? 0u : frame.at(0u));
         return float_at(game, frame.at(0u));
     };
-    const float track_length = length(track);
-    const float thumb_length = length(word(game, self + 348u));
+    const bool track_horizontal = func_0899D3CC(game, self) != 0u;
+    const float track_length = length(track_horizontal, track);
+    const bool thumb_horizontal = func_0899D3CC(game, self) != 0u;
+    const float thumb_length = length(thumb_horizontal, word(game, self + 348u));
     (void)func_08B29034(game, self + 320u, float_at(game, self + 288u), std::bit_cast<float>(0x3E99999Au));
     const float low = float_at(game, self + 300u);
     const float range = float_at(game, self + 304u) - low;

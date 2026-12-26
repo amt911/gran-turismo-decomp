@@ -829,12 +829,11 @@ GT_FUNCTION(0x08B0A744u, func_08B0A744, DoubleWord, (Game &game, u32 a0)) {
     if (object == 0u) {
         low_word_before(game, 0xFFFFFFFFu); return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    const u32 vtable = word(game, object);
-    const u32 result = call_pointer(game, word(game, vtable + 0x8Cu), {object, 0u}).v0;
-    if ((result | vtable) == 0u) {
+    const GuestResult found = call_virtual(game, object, 0x8Cu, {object, 0u});  // a 64-bit value
+    if ((found.v0 | found.v1) == 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    return pair(result, vtable);
+    return pair(found.v0, found.v1);
 }
 
 GT_FUNCTION(0x08B0A988u, func_08B0A988, Word, (Game &game, u32 a0)) {
