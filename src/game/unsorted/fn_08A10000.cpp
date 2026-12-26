@@ -1111,10 +1111,10 @@ GT_FUNCTION(0x08A13BE0u, func_08A13BE0, Word, (Game &game, u32 self)) {
             (void)func_08ACCD2C(game, player);
             (void)func_08ACE9DC(game, player, 0u, size);
             (void)func_08ACCDFC(game);
-            if (func_08ACCC60(game, word(game, self + 0x784u)) != 0u) {
+            if (func_08ACCC60(game, player) != 0u) {
                 (void)func_08ACEB40(game, player, word(game, self + 0x784u), self + 0xA0u);
                 (void)func_08ACCC50(game);
-                const u32 state = func_08ACCC60(game, word(game, self + 0x784u));
+                const u32 state = func_08ACCC60(game, player);
                 put8(game, request + 0x15u, state);
             }
             (void)func_08B34888(game, lock);
