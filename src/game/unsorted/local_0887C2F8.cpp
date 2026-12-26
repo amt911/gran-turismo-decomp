@@ -52,11 +52,12 @@ u32 extract_value(Game &game, u32 stream, u32 tag) {
 // halfword. At the limit it answers 0.
 GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, u32 object, u32 argument1, u32 argument2)) {
     Frame frame(game, 0x20u);
-    if (static_cast<s32>(sext(u16_at(game, object + 0x366u), 16)) >= 0x30) {
+    const u32 index = sext(u16_at(game, object + 0x366u), 16);
+    if (static_cast<s32>(index) >= 0x30) {
         return 0u;
     }
     const u32 answer = call_pointer(game, word(game, word(game, argument1) + 0x10u), {argument1}).v0;
-    put(game, object + 0x124u + sext(u16_at(game, object + 0x366u), 16) * 12u, answer);
+    put(game, object + 0x124u + index * 12u, answer);
     put(game, object + 0x128u + sext(u16_at(game, object + 0x366u), 16) * 12u, argument1);
     put(game, object + 0x12Cu + sext(u16_at(game, object + 0x366u), 16) * 12u, word(game, argument2));
     const u32 count = u16_at(game, object + 0x366u) + 1u;

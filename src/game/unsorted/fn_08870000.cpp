@@ -543,9 +543,11 @@ GT_FUNCTION(0x088733F4u, func_088733F4, Word, (Game &game, u32 self)) {
     put(game, self + 0xCu, 0x08CBFA2Cu);
     put(game, self, 0x08CBFA00u);
     const u32 member = word(game, self + 0x5Cu + 4u);
-    if (member != 0u) call_virtual(game, member, 0u, {member, word(game, self + 0x5Cu)});
-    put(game, self + 0x5Cu + 4u, 0u);
-    put(game, self + 0x5Cu, 0u);
+    if (member != 0u) {
+        call_virtual(game, member, 0u, {member, word(game, self + 0x5Cu)});
+        put(game, self + 0x5Cu + 4u, 0u);
+        put(game, self + 0x5Cu, 0u);
+    }
     put(game, self + 0xCu, 0x08CD7310u);
     func_08AF484C(game, self + 0xCu);
     put(game, self, 0x08CBF428u);

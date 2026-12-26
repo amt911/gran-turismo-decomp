@@ -564,7 +564,7 @@ GT_FUNCTION(0x08A2FB84u, MPDINetwork_sendAdHocMatchingData, Void, (Game &game, u
     u32 object = word(game, record);
     require(object);
     high_word_before(game, word(game, object));  // v1 = the vtable at the jalr: a method with no high word leaves it
-    const GuestResult first = call_address(game, word(game, word(game, object) + 0x50u), {object});
+    const GuestResult first = call_pointer(game, word(game, word(game, object) + 0x50u), {object});
     const u32 arg_a2 = first.v0;
     const u32 arg_a3 = first.v1;
     u32 arg_t2 = 0u;

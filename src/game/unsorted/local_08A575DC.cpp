@@ -28,6 +28,7 @@ GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, u32 self)) {
     const u32 method = word(game, item_vtable + 0x58u);
     low_word_before(game, item_vtable);
     high_word_before(game, last.v1);
+    low_word_before(game, item_vtable);
     const GuestResult called = call_address(game, method, {item, method});
     gt_core_holder_destroy(game, frame.at(0u));
     return pair(called.v0, called.v1);

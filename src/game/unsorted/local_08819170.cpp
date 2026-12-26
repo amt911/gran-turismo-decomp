@@ -159,7 +159,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
     put(game, frame.at(0x30u), named);
     release_cell(game, word(game, frame.at(0x18u)), frame.at(0x12u));
     object = checked(1u);
-    const GuestResult pair = call_address(game, word(game, word(game, object) + 0x50u), {object});
+    const GuestResult pair = call_pointer(game, word(game, word(game, object) + 0x50u), {object});
     const u32 low = pair.v0, high = pair.v1;
     object = checked(2u);
     const u32 flags = call_pointer(game, word(game, word(game, object) + 0x4Cu), {object}).v0;

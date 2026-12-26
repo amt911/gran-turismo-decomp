@@ -89,10 +89,10 @@ GT_FUNCTION(0x08AB3690u, func_08AB3690, DoubleWord, (Game &game, u32 object)) {
 GT_FUNCTION(0x08AB370Cu, func_08AB370C, Float, (Game &game, u32 object)) {
     float result = 0.0f;
     Frame frame(game, 0x10u);
-    result = 0.0f;
     u32 index = word(game, object + 0x2Cu);
     const u32 entry = word(game, word(game, object + 0x28u) + index * 4u);
     if (entry != 0u && signed_of(index) < s32_at(game, object + 0x24u)) {
+        float_before(game, 0.0f);
         result = call_slot(game, entry, 0x54u, {entry, index}).f0;
         index = word(game, object + 0x2Cu);
     }

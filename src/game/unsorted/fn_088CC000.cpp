@@ -426,15 +426,18 @@ GT_FUNCTION(0x088CDCFCu, func_088CDCFC, Void, (Game &game, u32 self, u32 other))
         Frame frame(game, 0x10u);
         func_088CDE3C(game, self, other);
         u32 slot = word(game, word(game, other) + 0x24u);
-        result = call_address(game, slot, {other});
+        result = call_pointer(game, slot, {other});
         put8(game, self + 0x44u, static_cast<u8>(result.v0));
         slot = word(game, word(game, other) + 0x28u);
+        low_word_before(game, word(game, other));
         result = call_address(game, slot, {other});
         put(game, self + 0x48u, std::bit_cast<u32>(result.f0));
         slot = word(game, word(game, other) + 0x2Cu);
+        low_word_before(game, word(game, other));
         result = call_address(game, slot, {other});
         put(game, self + 0x4Cu, std::bit_cast<u32>(result.f0));
         slot = word(game, word(game, other) + 0x30u);
+        low_word_before(game, word(game, other));
         result = call_address(game, slot, {other});
         put(game, self + 0x50u, std::bit_cast<u32>(result.f0));
     }
@@ -445,15 +448,15 @@ GT_FUNCTION(0x088CDCFCu, func_088CDCFC, Void, (Game &game, u32 self, u32 other))
 // Branches: none, the function is straight-line.
 GT_FUNCTION(0x088CDD7Cu, func_088CDD7C, Void, (Game &game, u32 self, u32 object)) {
     Frame frame(game, 0x10u);
-    GuestResult result = call_address(game, word(game, word(game, object) + 8u), {object});
+    GuestResult result = call_pointer(game, word(game, word(game, object) + 8u), {object});
     put_float(game, self, result.f0);
-    result = call_address(game, word(game, word(game, object) + 0x10u), {object});
+    result = call_slot(game, object, 0x10u, {object});
     put_float(game, self + 4u, result.f0);
-    result = call_address(game, word(game, word(game, object) + 0x14u), {object});
+    result = call_slot(game, object, 0x14u, {object});
     put_float(game, self + 8u, result.f0);
-    result = call_address(game, word(game, word(game, object) + 0xCu), {object});
+    result = call_slot(game, object, 0xCu, {object});
     put_float(game, self + 0xCu, result.f0);
-    result = call_address(game, word(game, word(game, object) + 0x1Cu), {object});
+    result = call_slot(game, object, 0x1Cu, {object});
     put_float(game, self + 0x10u, result.f0);
     call_address(game, word(game, word(game, object) + 0x18u), {object, self + 0x14u});
     const u32 vtable = word(game, object);

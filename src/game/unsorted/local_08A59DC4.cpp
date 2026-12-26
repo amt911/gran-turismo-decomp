@@ -43,6 +43,7 @@ GT_FUNCTION(0x08A59DC4u, func_08A59DC4, Word, (Game &game, u32, u32 holder, u32 
     const u32 method = word(game, table + 0x54u);
     low_word_before(game, table);
     high_word_before(game, method);
+    low_word_before(game, table);
     const GuestResult result = call_address(game, method, {object});
     put_float(game, slot, result.f0);
     return result.v0;

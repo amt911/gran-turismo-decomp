@@ -935,7 +935,8 @@ GT_FUNCTION(0x08A76EF0u, func_08A76EF0, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0xCu);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 

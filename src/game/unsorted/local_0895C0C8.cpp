@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A63A6Cu, func_08A63A6C, Word, (Game &game, u32 self)) {
         const u32 remaining = static_cast<u32>(signed_of(end - word(game, self + 0x24u)) >> 2);
         if (remaining == 0u) break;
         const u32 element = word(game, end - 4u);
-        const GuestResult first = call_virtual(game, element, 0xCu, {element, self});
+        const GuestResult first = call_slot(game, element, 0xCu, {element, self});
         const u32 left = first.a1;
         call_virtual(game, element, 4u, {element, left});
         put(game, vector + 4u, word(game, vector + 4u) - 4u);

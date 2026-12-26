@@ -87,9 +87,9 @@ GT_FUNCTION(0x088A84B0u, func_088A84B0, Void, (Game &game, u32 self, u32 object)
     } else {
         put(game, self + 0xACu, word(game, self + 0xACu) & ~1u);
     }
-    GuestResult result = call_address(game, word(game, word(game, object) + 0x34u), {object});
+    GuestResult result = call_pointer(game, word(game, word(game, object) + 0x34u), {object});
     put_float(game, self + 0xB0u, result.f0);
-    result = call_address(game, word(game, word(game, object) + 0x38u), {object});
+    result = call_slot(game, object, 0x38u, {object});
     put_float(game, self + 0xB4u, result.f0);
 }
 

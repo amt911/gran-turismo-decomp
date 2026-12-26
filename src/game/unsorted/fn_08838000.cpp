@@ -203,7 +203,7 @@ GT_FUNCTION(0x08839FDCu, MRaceSpec_initialize, Void, (Game &game, u32 out, u32 k
         if (table == 0u) gt_core_null_object_check(game);
         object = word(game, args);
         if (object == 0u) gt_core_null_object_check(game);
-        const GuestResult both = call_pointer(game, word(game, word(game, object) + 0x50u), {object});
+        const GuestResult both = call_virtual(game, object, 0x50u, {object});
         const u32 low = both.v0;
         const u32 high = both.v1;
         text = func_08838E68(game, table, key, low, high);

@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result
         const u32 object = word(game, argv);
         if (object == 0u) check_null_object(game);
         const u32 base = to_int(game, object);
-        const GuestResult value = call_address(game, func_08A6C248_address, {string, base});
+        const GuestResult value = call_pointer(game, func_08A6C248_address, {string, base});
         return_signed_long(game, result, frame.at(0x4u), value.v0, value.v1);
         destroy_holder(game, self);
     }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A6CE98u, adhoc_init_26B010_toULong, Void, (Game &game, u32 resul
         const u32 object = word(game, argv);
         if (object == 0u) check_null_object(game);
         const u32 base = to_int(game, object);
-        const GuestResult value = call_address(game, func_08A6BFBC_address, {string, base});
+        const GuestResult value = call_pointer(game, func_08A6BFBC_address, {string, base});
         return_long(game, result, frame.at(0x4u), value.v0, value.v1);
         destroy_holder(game, self);
     }

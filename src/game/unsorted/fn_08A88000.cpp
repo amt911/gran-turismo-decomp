@@ -1003,7 +1003,8 @@ GT_FUNCTION(0x08A8B858u, func_08A8B858, Word, (Game &game, u32 a0, u32 destinati
     if (callable == 0u) gt_core_null_object_check(game);
     const u32 vtable = word(game, callable);
     const u32 slot = word(game, vtable + 0x58u);
-    const GuestResult both = call_pointer(game, slot, {callable, slot});
+    low_word_before(game, vtable);
+    const GuestResult both = call_address(game, slot, {callable, slot});
     const u32 answer = both.v0;
     const u32 left_v1 = both.v1;
     const u32 compared = func_08B71B30(game, first, second, answer, left_v1);

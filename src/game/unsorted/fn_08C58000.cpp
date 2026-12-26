@@ -39,7 +39,8 @@ GT_FUNCTION(0x08C5894Cu, func_08C5894C, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x10u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -47,7 +48,8 @@ GT_FUNCTION(0x08C5897Cu, func_08C5897C, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x14u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -55,7 +57,8 @@ GT_FUNCTION(0x08C589ACu, func_08C589AC, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x18u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -63,7 +66,8 @@ GT_FUNCTION(0x08C589DCu, func_08C589DC, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x1Cu);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -157,7 +161,8 @@ GT_FUNCTION(0x08C58BE4u, func_08C58BE4, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x10u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -165,7 +170,8 @@ GT_FUNCTION(0x08C58C14u, func_08C58C14, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x14u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -173,7 +179,8 @@ GT_FUNCTION(0x08C58C44u, func_08C58C44, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x18u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -181,7 +188,8 @@ GT_FUNCTION(0x08C58C74u, func_08C58C74, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x1Cu);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -350,7 +358,8 @@ GT_FUNCTION(0x08C59514u, func_08C59514, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x10u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -358,7 +367,8 @@ GT_FUNCTION(0x08C59544u, func_08C59544, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x14u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -366,7 +376,8 @@ GT_FUNCTION(0x08C59574u, func_08C59574, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0x18u);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -597,7 +608,8 @@ GT_FUNCTION(0x08C5A5B4u, func_08C5A5B4, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0xCu);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 
@@ -748,7 +760,8 @@ GT_FUNCTION(0x08C5A9F0u, func_08C5A9F0, Word, (Game &game, u32 self, u32 a1)) {
     const u32 table = word(game, a1);
     const u32 target = word(game, table + 0xCu);
     Frame frame(game, 0x10u);
-    const GuestResult result = call_pointer(game, target, {self});
+    low_word_before(game, table);
+    const GuestResult result = call_address(game, target, {self});
     return self;
 }
 

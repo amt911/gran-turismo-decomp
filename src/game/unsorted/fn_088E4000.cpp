@@ -776,10 +776,9 @@ GT_FUNCTION(0x088E6D00u, func_088E6D00, Word, (Game &game, u32 a0, u32 a1)) {
     u32 count = 0u;
     {
         Frame frame(game, 0x10u);
+        gt_libc_page_heap_heap_lock(game, word(game, a0) + 0xECu);
         const u32 obj = word(game, a0);
-        gt_libc_page_heap_heap_lock(game, obj + 0xECu);
-        const u32 method = word(game, word(game, obj) + 0x50u);
-        const u32 answer = call_pointer(game, method, {obj, a1}).v0;
+        const u32 answer = call_pointer(game, word(game, word(game, obj) + 0x50u), {obj, a1}).v0;
         if (answer != 0u) {
             for (u32 i = 0; i < 4u; ++i) {
                 if (u8_at(game, answer + i) != 0u) ++count;
