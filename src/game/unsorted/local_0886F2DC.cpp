@@ -45,9 +45,8 @@ GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, u32 object, u32 key))
     const u32 tag = func_08AC2690(game, key);
     if (tag == 0x52455346u) {
         func_08AC2730(game, slot12, key, 0u);
-        func_08AC2900(game, slot12);
+        const u32 path = func_08AC2900(game, slot12);
         func_08AC26DC(game);
-        const u32 path = low_word_left(game);
         const u32 other = static_cast<u32>(func_08B7B8C4(game, path, 0x08C9F7B0u));
         if (other == 0u) {
             func_08AC2730(game, slot8, key, 2u);
