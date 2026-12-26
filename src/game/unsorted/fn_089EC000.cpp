@@ -716,11 +716,9 @@ GT_FUNCTION(0x089EE49Cu, func_089EE49C, Word, (Game &game, u32 self, u32 object)
 
     for (u32 slot = temporary; slot != frame.at(0x38u); slot += 4u) func_089E4BB8(game, slot);
     func_089E0570(game, frame.at(0x04u), self);
-    {
-        u32 temporary = frame.at(0x04u);
-        if (temporary != temporary) gt_core_holder_reset(game, temporary, word(game, temporary));
-        gt_core_holder_destroy(game, temporary);
-    }
+    const u32 fetched = frame.at(0x04u);
+    if (temporary != fetched) gt_core_holder_reset(game, temporary, word(game, fetched));
+    gt_core_holder_destroy(game, fetched);
 
     if (frame.at(0x30u) != self + 0x240u)
         gt_core_holder_reset(game, frame.at(0x30u), word(game, self + 0x240u));

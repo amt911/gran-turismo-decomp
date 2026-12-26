@@ -776,12 +776,9 @@ GT_FUNCTION(0x0880B34Cu, func_0880B34C, Word, (Game &game, u32 self)) {
     const u32 inner = self + 0xE8u;
     put(game, inner, allocated);
     u32 result = 0x08D70000u;
-    if (u8_at(game, 0x08D74FF8u) == 0u) {
-        result = static_cast<u32>(func_08B6441C(game, 0x08D74FF8u));
-        if (result != 0u) {
-            put(game, 0x08D75000u, 0x08CBCBD0u);
-            result = static_cast<u32>(func_08B64494(game, 0x08D74FF8u));
-        }
+    if (u8_at(game, 0x08D74FF8u) == 0u && static_cast<u32>(func_08B6441C(game, 0x08D74FF8u)) != 0u) {
+        put(game, 0x08D75000u, 0x08CBCBD0u);
+        result = static_cast<u32>(func_08B64494(game, 0x08D74FF8u));
     }
     put(game, inner + 4u, 0x08D75000u);
     return result;

@@ -878,8 +878,7 @@ GT_FUNCTION(0x08A72AF4u, func_08A72AF4, Void, (Game &game, u32 list)) {
         gt_core_holder_destroy(game, frame.at(0));
         count = word(game, list + 0xCu);
         ++index;
-          // the loop's slt leaves 0 in v0 on the exit path
-    } while (index < count);
+    } while (static_cast<s32>(index) < static_cast<s32>(count));
 }
 
 // func_08A72B94(this): func_08A72AF4(this), then frees the 32 + 4 * count bytes (count at +0x4).

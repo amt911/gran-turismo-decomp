@@ -621,9 +621,10 @@ GT_FUNCTION(0x0888A0F4u, func_0888A0F4, Word, (Game &game, u32 self, u32 a, u32 
         }
     }
     const u32 handler = word(game, word(game, self) + 16u);
-    low_word_before(game, handler);
-    if (handler != 0u) return call_address(game, word(game, word(game, handler) + 8u), {handler, a, object, b}).v0;
-    return handler;
+    if (handler == 0u) return handler;
+    const u32 table = word(game, handler);
+    low_word_before(game, table);
+    return call_address(game, word(game, table + 8u), {handler, a, object, b}).v0;
 }
 
 // func_0888A24C(this) -> func_08BAA56C(&{the first word, 0}, &{0, the second word}, &{28, 1}, *this) for

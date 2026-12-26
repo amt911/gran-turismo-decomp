@@ -1,6 +1,7 @@
 // Functions whose saved registers a callee lets out: it stores them in its frame, and that stack is read later as if it had been
 // filled in. What the caller held in s0..s7 (or, in 0x08AF54BC, what it saved in its own frame) is then part of the result, so
-// these four keep the form that works on the registers. Seen in the scenes: with real parameters each of them left other bytes.
+// these five keep the form that works on the registers. Seen in the scenes (0x0899CB44: in the played routes): with real parameters
+// each of them left other bytes.
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -97,6 +98,82 @@ void func_088A61A4(Runtime &rt, AllegrexContext &ctx) {
     held.s(1u, last);
     call(rt, ctx, 0x08951304u, {block, block + 0x1C30u, last, word(rt, holder) + 0xCu});
     put_float(rt, block + 0x1CACu, call_float(rt, ctx, 0x08948D04u, {middle, last}));
+}
+
+// Behind a virtual guard (slot 0x10C) and a non-null object at self+0x24: builds a scratch word vector holding self+0x1C followed by the
+// elements of the container at self+0x28, hands it to slot 0xCC of the object at self+0x24, then frees it. Always returns 1. What that
+// slot stores of its caller's registers reaches an object in the heap.
+void func_0899CB44(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kNullContainer = 0x08CA483Cu;
+    constexpr u32 kNullObject = 0x08CA47D4u;
+    const u32 self = argument(ctx, 0);
+    GuestFrame frame(ctx, 0x50u);
+    HeldRegisters held(ctx);
+    held.s(5u, self);
+    if (call_virtual(rt, ctx, self, 0x10Cu, {self}) == 0u || word(rt, self + 0x24u) == 0u) {
+        give(ctx, 1u);
+        return;
+    }
+    const u32 source = self + 0x28u;
+    const u32 container = word(rt, source);
+    held.s(7u, source);
+    held.s(0u, container);
+    if (container == 0u) call(rt, ctx, 0x08A5BB7Cu, {kNullContainer});
+    const s32 elements = signed_of(word(rt, container + 0x18u) - word(rt, container + 0x14u)) >> 2;
+    const u32 count = static_cast<u32>(elements) + 1u;
+    const u32 bytes = count << 2;
+    held.s(1u, frame.at(4u));
+    held.s(2u, bytes);
+    held.s(3u, count);
+    held.s(4u, static_cast<u32>(elements));
+    held.s(6u, frame.at(0xCu));
+    put(rt, frame.at(0x14u), 0u);
+    put(rt, frame.at(0x18u), 0u);
+    put(rt, frame.at(0x1Cu), 0u);
+    const u32 block = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+    held.s(0u, block);
+    put(rt, frame.at(0x1Cu), block + bytes);
+    put(rt, frame.at(0x14u), block);
+    put(rt, frame.at(0x18u), block);
+    call(rt, ctx, 0x08A76AA0u, {frame.at(4u)});
+    call(rt, ctx, 0x08B85AF4u, {block, count, frame.at(4u), frame.at(1u)});
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
+
+    const u32 begin = word(rt, frame.at(0x14u));
+    held.s(0u, begin);
+    held.s(2u, begin + bytes);
+    put(rt, frame.at(0x18u), begin + bytes);
+    put(rt, frame.at(8u), word(rt, self + 0x1Cu));
+    call(rt, ctx, 0x08A76AACu, {frame.at(0xCu), frame.at(8u)});
+    if (begin != frame.at(0xCu)) call(rt, ctx, 0x08A5BAD8u, {begin, word(rt, frame.at(0xCu))});
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
+
+    for (u32 index = 0u; index < static_cast<u32>(elements); ++index) {
+        const u32 to = word(rt, frame.at(0x14u)) + (index + 1u) * 4u;
+        const u32 from = word(rt, word(rt, source) + 0x14u) + index * 4u;
+        held.s(1u, index + 1u);
+        held.s(0u, (index + 2u) * 4u);
+        if (to != from) call(rt, ctx, 0x08A5BAD8u, {to, word(rt, from)});
+    }
+
+    const u32 holder = frame.at(0x10u);
+    held.s(1u, holder);
+    call(rt, ctx, 0x08A76AA0u, {holder});
+    const u32 object = word(rt, self + 0x24u);
+    held.s(0u, object);
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {kNullObject});
+    const u32 table = word(rt, object);
+    const u32 first = word(rt, frame.at(0x14u));
+    const u32 size = static_cast<u32>(signed_of(word(rt, frame.at(0x18u)) - first) >> 2);
+    give_pair(ctx, table, first);
+    call(rt, ctx, word(rt, table + 0xCCu), {object, holder, size, first});
+    call(rt, ctx, 0x08A5B9ECu, {holder});
+    call(rt, ctx, 0x08B856B0u, {word(rt, frame.at(0x14u)), word(rt, frame.at(0x18u)), frame.at(0u)});
+
+    const u32 storage = word(rt, frame.at(0x14u));
+    const u32 storage_bytes = static_cast<u32>(signed_of(word(rt, frame.at(0x1Cu)) - storage) >> 2) << 2;
+    if (storage != 0u) call(rt, ctx, 0x08A5BC54u, {storage, storage_bytes, 4u});
+    give(ctx, 1u);
 }
 
 // Lays out object `object` for `self`: six helpers fill position, size, margins and flags into the frame; the child at self[0]
@@ -244,5 +321,6 @@ void func_08AF54BC(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x0882D838u, gt::game::held_registers::func_0882D838, gt::ReturnKind::Word);
 GT_DECOMP(0x088A61A4u, gt::game::held_registers::func_088A61A4, gt::ReturnKind::Word);
+GT_DECOMP(0x0899CB44u, gt::game::held_registers::func_0899CB44, gt::ReturnKind::Word);
 GT_DECOMP(0x08A18494u, gt::game::held_registers::func_08A18494, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF54BCu, gt::game::held_registers::func_08AF54BC, gt::ReturnKind::Word);

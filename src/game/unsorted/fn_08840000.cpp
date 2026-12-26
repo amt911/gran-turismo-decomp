@@ -44,10 +44,8 @@ GT_FUNCTION(0x08840C7Cu, MSpecDB_extractTableNumber, Void, (Game &game, u32 self
     Frame frame(game, 0x20u);
     const u32 object = word(game, a2);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 raw = call_pointer(game, word(game, table + 0x50u), {object}).v0;
-    const u32 day = SpecDB_extract_table_number(game, raw, table);
-    func_08A5FA8C(game, frame.at(0u), day);
+    const GuestResult code = call_virtual(game, object, 0x50u, {object});  // 64 bits: the id and the table number
+    func_08A5FA8C(game, frame.at(0u), SpecDB_extract_table_number(game, code.v0, code.v1));
     if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
     gt_core_holder_destroy(game, frame.at(0u));
 }
@@ -57,10 +55,8 @@ GT_FUNCTION(0x08840D00u, MSpecDB_extractID, Void, (Game &game, u32 self, u32 a1,
     Frame frame(game, 0x20u);
     const u32 object = word(game, a2);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 table = word(game, object);
-    const u32 raw = call_pointer(game, word(game, table + 0x50u), {object}).v0;
-    const u32 day = SpecDB_extract_id(game, raw);
-    func_08A5FA8C(game, frame.at(0u), day);
+    const u32 code = call_virtual(game, object, 0x50u, {object}).v0;  // the low word of 64 bits: the id
+    func_08A5FA8C(game, frame.at(0u), SpecDB_extract_id(game, code));
     if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
     gt_core_holder_destroy(game, frame.at(0u));
 }

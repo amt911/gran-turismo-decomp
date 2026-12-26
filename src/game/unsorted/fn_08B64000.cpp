@@ -853,11 +853,12 @@ GT_FUNCTION(0x08B66D54u, func_08B66D54, Float, (Game &game, float f20)) {
     put(game, frame.at(0u), 1u);
     put(game, frame.at(4u), 0x08CB5E3Cu);
     put(game, frame.at(0x20u), 0u);
-    const u32 request = static_cast<u32>(func_08B70F28(game, f20));
-    put(game, frame.at(8u), request);
-    put(game, frame.at(0x10u), request);
-    put(game, frame.at(0xCu), 1u);
-    put(game, frame.at(0x14u), 1u);
+    const u64 argument = func_08B70F28(game, f20);  // as a double
+    const u32 low = static_cast<u32>(argument), high = static_cast<u32>(argument >> 32);
+    put(game, frame.at(8u), low);
+    put(game, frame.at(0xCu), high);
+    put(game, frame.at(0x10u), low);
+    put(game, frame.at(0x14u), high);
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0x1Cu), 0u);
     bool skipped = mode == 2u;

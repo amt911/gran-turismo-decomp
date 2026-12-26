@@ -230,8 +230,10 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, u32 self, u32 matrix)
         const float pitch_in = hot::psp_mul(lateral, std::bit_cast<float>(0xC0060A92u));
         float yaw_in = 0.0f;
         // A filter that does not write f0 hands on the last constant loaded into it (0.5, or 2 pi / 3 in the branch).
+        float_before(game, 0.5f);
         if (std::fabs(lateral) < 0.5f) {
             yaw_in = hot::psp_mul(float_at(game, at(0u)), std::bit_cast<float>(0x40060A92u));
+            float_before(game, std::bit_cast<float>(0x40060A92u));
         }
         func_08B4F2E4(game, matrix, call_virtual_float(game, self + 0x40u, 0x14u, pitch_in));
         func_08B4F47C(game, matrix, call_virtual_float(game, self + 0x98u, 0x14u, yaw_in));
@@ -247,7 +249,7 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, u32 self, u32 matrix)
         for (const u32 zero : {0xE0u, 0xF0u, 0x100u, 0xD4u, 0xF4u, 0xD8u, 0xE8u, 0xDCu, 0xECu, 0xFCu}) put(game, at(zero), 0u);
         func_08B4E9D4(game, matrix, local);
     };
-     // left in f0 for a filter that does not write it
+    float_before(game, std::bit_cast<float>(0xBE19999Au));  // for a filter that does not write f0
     offset(0xBE19999Au, 0x3D75C28Fu);
     func_08B4F2E4(game, matrix, call_virtual_float(game, self + 0x148u, 0x14u, pitch_in));
     func_08B4F47C(game, matrix, call_virtual_float(game, self + 0x1A0u, 0x14u, hot::psp_mul(side, std::bit_cast<float>(0x3FB2B8C2u))));

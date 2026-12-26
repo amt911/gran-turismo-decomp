@@ -735,8 +735,7 @@ GT_FUNCTION(0x0892FA50u, func_0892FA50, Word, (Game &game, u32 self, u32 argumen
     if (first != 1u) {
         return 1u;
     }
-    const u32 g = static_cast<u32>(func_0892F95C(game, self, argument_value, 0u));
-    return g != 0xFFFFFFFFu ? g : 0u;
+    return func_0892F95C(game, self, argument_value, 0u) == ~u64{0} ? 1u : 0u;
 }
 
 // 0x0892FABC (a0, a1, a2): 0x0892F95C's v0:v1 pair; v0 = 1 unless both are 0xFFFFFFFF (then 0).

@@ -434,7 +434,7 @@ GT_DECLARE(0x0899C97Cu, func_0899C97C, Void, (Game &game, u32 self, u32 a, u32 b
 GT_DECLARE(0x0899CA0Cu, func_0899CA0C, Word, (Game &game, u32 slot, u32 arg1, u32 arg2, u32 arg3, u32 arg4), (game, slot, arg1, arg2, arg3, arg4))
 GT_DECLARE(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x0899CAF0u, func_0899CAF0, Word, (Game &game, u32 self), (game, self))
-GT_DECLARE(0x0899CB44u, func_0899CB44, Word, (Game &game, u32 self), (game, self))
+GT_DECLARE_GUEST(0x0899CB44u, func_0899CB44, Word, (Game &game, u32 a0), (game, a0))
 GT_DECLARE(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out), (game, out))
 GT_DECLARE(0x0899CE20u, func_0899CE20, Word, (Game &game, u32 a0, u32 a1, s32 count, u32 values), (game, a0, a1, count, values))
 GT_DECLARE(0x0899D000u, func_0899D000, Word, (Game &game), (game))

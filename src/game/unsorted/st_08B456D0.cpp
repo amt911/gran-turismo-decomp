@@ -116,7 +116,8 @@ GT_FUNCTION(0x08B47CE0u, func_08B47CE0, Word, (Game &game, u32 self, u32 argumen
     Frame frame(game, 0x10u);
     const u32 function = word(game, self + 0x20u);
     if (function == 0u) return 1u;
-    return call_pointer(game, function, {argument1, word(game, self + 0x24u)}).v0;
+    low_word_before(game, 1u);
+    return call_address(game, function, {argument1, word(game, self + 0x24u)}).v0;
 }
 
 } // namespace gt::game
