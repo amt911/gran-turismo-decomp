@@ -17,6 +17,48 @@ GT_FUNCTION(0x088BC0BCu, func_088BC0BC, Word, (Game &game, u32 a0, float f0)) {
     return func_088BC000(game, a0, f0);
 }
 
+// Samples the curve of `self` for (mode, lane) from t in steps of 0.5 (at most 10 more samples) until the point has moved away from the first one,
+// writes the first point to `output` (if not null) and returns func_08B4A430 of the direction.
+GT_FUNCTION(0x088BC0C4u, func_088BC0C4, Float, (Game &game, u32 self, u32 mode, u32 lane, u32 output, float start)) {
+    Frame frame(game, 0xA0u);
+    const SavedAndReloaded saved(game, frame, {{31u, 0x70u}, {19u, 0x6Cu}, {18u, 0x68u}, {17u, 0x64u}, {16u, 0x60u}});
+    const SavedFloats floats(game, frame, 0x80u, 6u);
+    put(game, frame.at(0xCu), lane);
+    put(game, frame.at(4u), mode == 4u ? 2u : 0u);
+    put(game, frame.at(8u), mode);
+    put_float(game, frame.at(0x10u), start);
+    put(game, frame.at(0u), 1u);
+    put(game, frame.at(0x14u), 0u);
+    const u32 curve = call_virtual(game, self, 0x1Cu, {self, mode, lane, output}, {start}).v0;
+    call_virtual(game, curve, 8u, {curve, self, frame.at(0u), output}, {start});
+    const float first_x = float_at(game, frame.at(0x28u));
+    const float first_y = float_at(game, frame.at(0x2Cu));
+    const float first_z = float_at(game, frame.at(0x30u));
+    float t = start + 0.5f;
+    float dx = start;
+    float dy = 0.0f;
+    for (u32 samples = 10u;;) {
+        put_float(game, frame.at(0x10u), t);
+        if (samples == 10u) {
+            call_virtual(game, curve, 8u, {curve, self, frame.at(0u), output}, {dx});
+        } else {
+            call_virtual(game, curve, 8u, {curve, self, frame.at(0u), output}, {dx, dy});
+        }
+        samples -= 1u;
+        dx = float_at(game, frame.at(0x28u)) - first_x;
+        dy = float_at(game, frame.at(0x2Cu)) - first_y;
+        if (std::bit_cast<float>(0x3D23D70Bu) <= psp_mul(dx, dx) + psp_mul(dy, dy)) break;
+        if (samples == 0u) break;
+        t += 0.5f;
+    }
+    if (output != 0u) {
+        put_float(game, output + 8u, first_z);
+        put_float(game, output, first_x);
+        put_float(game, output + 4u, first_y);
+    }
+    return func_08B4A430(game, -dx, dy);
+}
+
 // A float from the state record at word(self+0x24): state 3/9 gives 5.0; state 4 with +0x14 set compares word(self+8)+0x6C4
 // with 5.6666; modes +0x0F/+0x6D tail-call 0x088BB704/0x088BB780 with that float and object=self+0x18; otherwise the +0x08
 // countdown and +0x0E kind add a bonus, and a nonzero +0x52 byte accepted by 0x088B1A18 adds byte * 0.33333f.

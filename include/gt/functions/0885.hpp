@@ -534,7 +534,7 @@ GT_DECLARE(0x0885F80Cu, func_0885F80C, Word, (Game &game, u32 a0, u32 a1), (game
 GT_DECLARE(0x0885F82Cu, func_0885F82C, Void, (Game &game, u32 a0, u32 a1, u32 a2), (game, a0, a1, a2))
 GT_DECLARE(0x0885F838u, func_0885F838, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
 GT_DECLARE(0x0885F844u, func_0885F844, Void, (Game &game, u32 self, u32 value), (game, self, value))
-GT_DECLARE_GUEST(0x0885F938u, func_0885F938, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6), (game, a0, a1, a2, a3, a4, a5, a6))
+GT_DECLARE(0x0885F938u, func_0885F938, Void, (Game &game, u32 self, u32 index, u32 records, u32 value, u32 count_input, u32 first, u32 second), (game, self, index, records, value, count_input, first, second))
 GT_DECLARE(0x0885FAA4u, func_0885FAA4, Word, (Game &game, u32 self, u32 index, u32 selection), (game, self, index, selection))
 GT_DECLARE(0x0885FC2Cu, func_0885FC2C, Word, (Game &game, u32 self, u32 a1), (game, self, a1))
 GT_DECLARE(0x0885FC4Cu, Organizer_enter_course, Void, (Game &game, u32 holder), (game, holder))

@@ -11,54 +11,6 @@ namespace st_08B42E74 {
 
 using namespace gt::game::structured;
 
-// Registers a request record on this: a virtual +0x98 check, a 0x08B3EBD0 lookup at this + 0x154, then a variable block on
-// the stack filled with the arguments (a0 = this, a1-a3 = shorts, t0/t1, t2 = size or 0, t3 = byte, seventh = a7) is sent to
-// 0x08B42A90 (negative seventh) or 0x08B411D4. Returns 1 on success, 0 when rejected.
-void func_08B42E74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = static_cast<u32>(static_cast<s32>(static_cast<s16>(argument(ctx, 1))));
-    const u32 second = static_cast<u32>(static_cast<s32>(static_cast<s16>(argument(ctx, 2))));
-    const u32 third = static_cast<u32>(static_cast<s32>(static_cast<s16>(argument(ctx, 3))));
-    const u32 fourth = argument(ctx, 4);
-    const u32 fifth = argument(ctx, 5);
-    const u32 payload = argument(ctx, 6);
-    const u32 byte_arg = argument(ctx, 7) & 0xFFu;
-    GuestVarFrame frame(ctx, 0x50u);
-    const u32 seventh = word(rt, frame.at(0x50u));
-    const u32 answer = call_virtual(rt, ctx, self, 0x98u, {self, first, second, third, fourth, fifth, payload, byte_arg});
-    if (signed_of(answer) < 2) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 record = call(rt, ctx, 0x08B3EBD0u, {self + 0x154u, second});
-    if (record == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 size = payload == 0u ? 0x18u : word(rt, record) + 0x18u;
-    const u32 block = frame.alloca_bytes(size, 0x1Eu, 4u);
-    call(rt, ctx, guest::memset, {block, 0u, size});
-    const u32 sign = seventh >> 31;
-    const u32 flag = payload != 0u ? 1u : 0u;
-    put(rt, block + 0x10u, fourth);
-    put16(rt, block + 8u, first);
-    put(rt, block + 0x14u, fifth);
-    put16(rt, block + 0xAu, second);
-    put16(rt, block + 0xCu, third);
-    put8(rt, block + 0xEu, flag);
-    put(rt, block + 4u, 0xFFFFFFFFu);
-    put8(rt, block, sign);
-    put8(rt, block + 0xFu, byte_arg);
-    if (flag != 0u) call(rt, ctx, guest::memcpy, {block + 0x18u, payload, word(rt, record)});
-    u32 status;
-    if (sign != 0u) {
-        status = call(rt, ctx, 0x08B42A90u, {self, 0x4E27u, block, size, 0u, 1u, 0u, 0u});
-    } else {
-        status = call(rt, ctx, 0x08B411D4u, {self, seventh, 0x4E27u, block, size, 1u});
-    }
-    give(ctx, status != 0u ? 1u : 0u);
-}
-
 } // namespace st_08B42E74
 } // namespace gt::game
 
@@ -167,4 +119,3 @@ GT_FUNCTION(0x08B44698u, func_08B44698, Word, (Game &game, u32 self, u32 request
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B42E74u, gt::game::st_08B42E74::func_08B42E74, gt::ReturnKind::Word);

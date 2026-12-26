@@ -210,6 +210,79 @@ GT_FUNCTION(0x08B471FCu, func_08B471FC, Void, (Game &game, u32 self, u32 holder,
     }
 }
 
+// Sends one queue record {table[0], 0xB0E, state} per flagged node of the list at self + 0x2C (func_08C7AE18; both arrays are on the stack),
+// then handles each answered record by its state bits: virtuals 0x94 / 0xA4 of self, or func_08B46AA0 / 08B471FC / 08B4665C.
+GT_FUNCTION(0x08B472ACu, func_08B472AC, Void, (Game &game, u32 self)) {
+    Frame frame(game, 0x40u);
+    const SavedAndReloaded saved(game, frame,
+                                 {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
+                                  {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
+    VariableFrame arrays(game, 0u);
+    VisibleRegisters visible(game);
+    const u32 list = self + 0x2Cu;
+    visible.set(0u, list);
+    visible.set(1u, self);
+    visible.set(7u, frame.at(0u));
+    visible.set(8u, frame.at(0u));
+    const u32 count = func_08B1FDB0(game, list);
+    if (count == 0u) return;
+    const u32 records = arrays.alloca_bytes(count * 0xCu, 0x1Eu, 4u);
+    const u32 pointers = arrays.alloca_bytes(count * 4u, 0x1Eu, 4u);
+
+    u32 filled = 0u;
+    for (u32 node = word(game, list + 4u); node != 0u; node = word(game, node + 8u)) {
+        const u32 table = word(game, node);
+        if (u8_at(game, table + 0x30u) == 0u) continue;
+        const u32 record = records + 0xCu * filled;
+        put(game, pointers + 4u * filled, table);
+        ++filled;
+        put(game, record + 4u, 0xB0Eu);
+        put(game, record, word(game, table));
+        put(game, record + 8u, 0u);
+        if (filled == count) break;
+    }
+
+    visible.set(0u, pointers);
+    visible.set(2u, records);
+    visible.set(5u, filled);
+    const u32 answer = call_address(game, 0x08C7AE18u, {records, filled, 0u, 1u}).v0;
+    if (answer == 0u) return;
+    if (answer != 0x80410717u && signed_of(answer) < 0) return;
+
+    for (u32 index = 0u; index != filled; ++index) {
+        const u32 record = records + 0xCu * index;
+        visible.set(2u, index);
+        visible.set(3u, record);
+        visible.set(4u, pointers + 4u * index);
+        const u32 state = word(game, record + 8u);
+        if (state == 0u) continue;
+        if ((state & 0xB0Eu) == 0u) continue;
+        const u32 object = word(game, pointers + 4u * index);
+        visible.set(0u, object);
+        if ((state & 0xB00u) != 0u) {
+            visible.set(2u, index + 1u);
+            call_virtual(game, self, 0x94u, {self, object});
+            call_virtual(game, self, 0xA4u, {self, word(game, object)});
+            continue;
+        }
+        const u32 name = object + 0x1Au;
+        visible.set(6u, name);
+        if (u8_at(game, object + 0x31u) != 0u) {
+            func_08B46AA0(game, self, object);
+            continue;
+        }
+        u32 mark = 0u;
+        if (func_08B3F910(game, name) != 0u) mark = func_08B463D4(game, self, name) != 0u ? 1u : 0u;
+        visible.set(6u, mark);
+        if (u8_at(game, object + 0x32u) != 0u) func_08B471FC(game, self, object, mark);
+        else func_08B4665C(game, self, object, mark);
+        if (mark == 0u) continue;
+        visible.set(2u, index + 1u);
+        call_virtual(game, self, 0x94u, {self, object, mark});
+        call_virtual(game, self, 0xA4u, {self, word(game, object)});
+    }
+}
+
 // Runs the object's two virtuals around a setup call and counts it.
 GT_FUNCTION(0x08B47530u, func_08B47530, Word, (Game &game, u32 self)) {
     Frame frame(game, 0x10u);

@@ -15,9 +15,6 @@ using namespace gt::game::structured;
 
 namespace {
 
-// add.s / mul.s keep the first operand's NaN (quieted) when both are NaN, so the host compiler must not commute them.
-static float add_ordered_r2007(float a, float b) { return std::isnan(a) ? float_of(bits_of(a) | 0x00400000u) : a + b; }
-static float mul_ordered_r2007(float a, float b) { return std::isnan(a) ? float_of(bits_of(a) | 0x00400000u) : psp_mul(a, b); }
 
 // Puts values into the saved registers (and the frame pointer) that the callees store on their stacks; restores them at the end.
 struct HeldRegisters_r2007 {
@@ -36,50 +33,6 @@ struct HeldRegisters_r2007 {
 };
 
 } // namespace
-
-// Builds a frame from an origin and two points: first axis = normalize(first - origin), third = normalize(cross of it with
-// second - origin) through 088996D8, middle = cross(third, first); translation = origin, w = 1.
-void func_0889B0B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 origin = argument(ctx, 1);
-    const u32 first_point = argument(ctx, 2);
-    const u32 second_point = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    put_float(rt, frame.at(0x20u), float_argument(ctx, 8u));  // the caller's f20, saved by the prologue
-    const float one = 1.0f;
-    const float ox = float_at(rt, origin), oy = float_at(rt, origin + 4u), oz = float_at(rt, origin + 8u);
-    const float ax = float_at(rt, first_point) - ox;
-    const float ay = float_at(rt, first_point + 4u) - oy;
-    const float az = float_at(rt, first_point + 8u) - oz;
-    const float bx = float_at(rt, second_point) - ox;
-    const float by = float_at(rt, second_point + 4u) - oy;
-    const float bz = float_at(rt, second_point + 8u) - oz;
-    put_float(rt, frame.at(8u), bz);
-    put_float(rt, frame.at(0u), bx);
-    put_float(rt, frame.at(4u), by);
-    const float length = add_ordered_r2007(add_ordered_r2007(psp_mul(ax, ax), psp_mul(ay, ay)), psp_mul(az, az));
-    const float scale = one / std::sqrt(length);
-    put_float(rt, self + 8u, mul_ordered_r2007(az, scale));
-    put_float(rt, self, mul_ordered_r2007(ax, scale));
-    put_float(rt, self + 4u, mul_ordered_r2007(ay, scale));
-    const u32 third = self + 0x20u;
-    call(rt, ctx, 0x088996D8u, {third, self, frame.at(0u)});
-    const float tx = float_at(rt, third), ty = float_at(rt, third + 4u), tz = float_at(rt, third + 8u);
-    const float third_length = add_ordered_r2007(add_ordered_r2007(psp_mul(tx, tx), psp_mul(ty, ty)), psp_mul(tz, tz));
-    const float third_scale = one / std::sqrt(third_length);
-    put_float(rt, third + 8u, mul_ordered_r2007(third_scale, tz));
-    put_float(rt, third + 4u, mul_ordered_r2007(third_scale, ty));
-    put_float(rt, third, mul_ordered_r2007(third_scale, tx));
-    call(rt, ctx, 0x088996D8u, {self + 0x10u, third, self});
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    put_float(rt, self + 0x30u, float_at(rt, origin));
-    put_float(rt, self + 0x34u, float_at(rt, origin + 4u));
-    const float origin_z = float_at(rt, origin + 8u);
-    put_float(rt, self + 0x3Cu, one);
-    put_float(rt, self + 0x38u, origin_z);
-}
 
 } // namespace st_08892C28
 } // namespace gt::game
@@ -143,4 +96,3 @@ GT_FUNCTION(0x088A117Cu, func_088A117C, Word, (Game &game, u32 self)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x0889B0B0u, gt::game::st_08892C28::func_0889B0B0, gt::ReturnKind::Word);

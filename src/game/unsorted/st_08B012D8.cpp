@@ -22,43 +22,6 @@ static u32 record_index_r11(u32 offset) {
 
 } // namespace
 
-// Collects the non-empty records of the 16 slots at this+0x928 (stride 0x98; a record is three words) into a stack list
-// (first word = count, then 0x10 bytes per entry), up to word(this+0x10) of them, under the lock at this+0x8FC; then
-// 0x08B308FC(this, list, size, 4, 1, 1) takes them. v0 is left by that call or by the unlock.
-void func_08B3120C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestVarFrame frame(ctx, 0x30u);
-    const u32 count = word(rt, self + 0x10u);
-    const u32 entry_size = count * 0x10u + 4u;
-    const u32 base = frame.alloca_bytes(count * 0x10u, 0x20u, 4u);
-    call(rt, ctx, guest::memset, {base, 0u, entry_size});
-    put(rt, base, word(rt, self + 0x10u));
-    const u32 lock = self + 0x8FCu;
-    call(rt, ctx, guest::heap_lock, {lock});
-    u32 collected = 0u;
-    u32 cursor = base + 4u;
-    for (u32 slot = 0u; slot < 16u; ++slot) {
-        const u32 record = self + 0x928u + slot * 0x98u;
-        const u32 first = word(rt, record);
-        const u32 second = word(rt, record + 4u);
-        if ((first | second) == 0u) continue;
-        const u32 limit = word(rt, self + 0x10u);
-        const u32 third = word(rt, record + 8u);
-        ++collected;
-        put(rt, cursor, first);
-        put(rt, cursor + 4u, second);
-        put(rt, cursor + 8u, third);
-        cursor += 0x10u;
-        if (collected == limit) break;
-    }
-    call(rt, ctx, guest::heap_unlock, {lock});
-    if (collected > 0u) {
-        const u32 size = entry_size - (word(rt, self + 0x10u) - collected) * 0x10u;
-        put(rt, base, collected);
-        call(rt, ctx, 0x08B308FCu, {self, base, size, 4u, 1u, 1u});
-    }
-}
-
 } // namespace st_08B012D8
 } // namespace gt::game
 
@@ -266,4 +229,3 @@ GT_FUNCTION(0x08B32DA0u, func_08B32DA0, Void, (Game &game, u32 selector, u32 val
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B3120Cu, gt::game::st_08B012D8::func_08B3120C, gt::ReturnKind::Word);

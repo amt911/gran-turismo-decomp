@@ -16,71 +16,6 @@ namespace st_08AC79B0 {
 
 using namespace gt::game::structured;
 
-// a0 = this, a1 = four floats (w, x, y, z): fills a 4x4 matrix with the four rows from 0x08B4A6A0, adds 1 to the diagonal,
-// zeros the upper-right terms and the bottom row's first three, stores it at this + 0x40 and passes it to
-// 0x08B4E994(this, this + 0x40, this + 0x80 + this[+0x1C0] * 80). Returns the last call's v0.
-void func_08AD17C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x60u);
-    const Saved saved(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {31u, 0x4Cu}});
-    put_float(rt, frame.at(0x50u), float_argument(ctx, 8));  // the caller's f20
-    const u32 matrix = self + 0x40u;
-    const float w = float_at(rt, source);
-    const float x = float_at(rt, source + 4u);
-    const float y = float_at(rt, source + 8u);
-    const float z = float_at(rt, source + 0xCu);
-    put_float(rt, frame.at(0x34u), x);
-    put_float(rt, frame.at(0x38u), y);
-    put_float(rt, frame.at(0x3Cu), z);
-    put_float(rt, frame.at(0x00u), w);
-    put_float(rt, frame.at(0x04u), x);
-    put_float(rt, frame.at(0x08u), y);
-    put_float(rt, frame.at(0x0Cu), z);
-    put_float(rt, frame.at(0x10u), w);
-    put_float(rt, frame.at(0x14u), x);
-    put_float(rt, frame.at(0x18u), y);
-    put_float(rt, frame.at(0x1Cu), z);
-    put_float(rt, frame.at(0x20u), w);
-    put_float(rt, frame.at(0x24u), x);
-    put_float(rt, frame.at(0x28u), y);
-    put_float(rt, frame.at(0x2Cu), z);
-    put_float(rt, frame.at(0x30u), w);
-    call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x00u)}, {psp_mul(w, -2.0f)});
-    call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x10u)}, {psp_mul(float_at(rt, source + 4u), -2.0f)});
-    call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x20u)}, {psp_mul(float_at(rt, source + 8u), -2.0f)});
-    call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x30u)}, {psp_mul(float_at(rt, source + 0xCu), -2.0f)});
-    const float m00 = float_at(rt, frame.at(0x00u)) + 1.0f;
-    const float m11 = float_at(rt, frame.at(0x14u)) + 1.0f;
-    const float m22 = float_at(rt, frame.at(0x28u)) + 1.0f;
-    put_float(rt, matrix + 0x00u, m00);
-    put_float(rt, matrix + 0x04u, float_at(rt, frame.at(0x04u)));
-    put_float(rt, matrix + 0x08u, float_at(rt, frame.at(0x08u)));
-    put_float(rt, matrix + 0x0Cu, 0.0f);
-    put_float(rt, matrix + 0x10u, float_at(rt, frame.at(0x10u)));
-    put_float(rt, matrix + 0x14u, m11);
-    put_float(rt, matrix + 0x18u, float_at(rt, frame.at(0x18u)));
-    put_float(rt, matrix + 0x1Cu, 0.0f);
-    put_float(rt, matrix + 0x20u, float_at(rt, frame.at(0x20u)));
-    put_float(rt, matrix + 0x24u, float_at(rt, frame.at(0x24u)));
-    put_float(rt, matrix + 0x28u, m22);
-    put_float(rt, matrix + 0x2Cu, 0.0f);
-    put_float(rt, matrix + 0x30u, float_at(rt, frame.at(0x30u)));
-    put_float(rt, matrix + 0x34u, float_at(rt, frame.at(0x34u)));
-    put_float(rt, matrix + 0x38u, float_at(rt, frame.at(0x38u)));
-    put_float(rt, matrix + 0x3Cu, 1.0f);
-    put_float(rt, frame.at(0x00u), m00);
-    put_float(rt, frame.at(0x14u), m11);
-    put_float(rt, frame.at(0x28u), m22);
-    put_float(rt, frame.at(0x3Cu), 1.0f);
-    put(rt, frame.at(0x0Cu), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    const u32 index = word(rt, self + 0x1C0u);
-    give(ctx, index * 64u);
-    call(rt, ctx, 0x08B4E994u, {self, matrix, self + index * 80u + 0x80u});
-}
-
 } // namespace st_08AC79B0
 } // namespace gt::game
 
@@ -216,4 +151,3 @@ GT_FUNCTION(0x08AD9E74u, func_08AD9E74, Word, (Game &game, u32 index, u32 compla
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD17C4u, gt::game::st_08AC79B0::func_08AD17C4, gt::ReturnKind::Word);

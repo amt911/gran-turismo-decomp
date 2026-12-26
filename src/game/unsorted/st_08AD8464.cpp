@@ -13,48 +13,7 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Takes `node` out of the ring it links itself into (a node that links to itself is alone).
-static void unlink_node_393(Runtime &rt, u32 node) {
-    const u32 first = word(rt, node);
-    if (first == node) return;
-    const u32 next = word(rt, node + 4u);
-    put(rt, first + 4u, next);
-    const u32 previous = word(rt, node + 4u);
-    put(rt, node + 4u, node);
-    put(rt, previous, first);
-    put(rt, node, node);
-}
-
-// Links the (already unlinked) `node` in before the sentinel `ring`.
-static void insert_before_393(Runtime &rt, u32 node, u32 ring) {
-    const u32 head = word(rt, ring);
-    put(rt, node + 4u, ring);
-    put(rt, head + 4u, node);
-    const u32 back = word(rt, node + 4u);
-    put(rt, node, head);
-    put(rt, back, node);
-}
-
 } // namespace
-
-// Formats the seven variadic argument registers after `format` with 0x08B373EC into a 0x400-byte buffer on the stack and
-// hands the buffer to the function pointer stored at 0x08CDFB30.
-void func_08AD8464(Runtime &rt, AllegrexContext &ctx) {
-    const u32 format = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x430u);
-    const u32 arguments = frame.at(0x414u);
-    put(rt, arguments, argument(ctx, 1));
-    put(rt, arguments + 4u, argument(ctx, 2));
-    put(rt, arguments + 8u, argument(ctx, 3));
-    put(rt, arguments + 0xCu, argument(ctx, 4));
-    put(rt, arguments + 0x10u, argument(ctx, 5));
-    put(rt, arguments + 0x14u, argument(ctx, 6));
-    put(rt, arguments + 0x18u, argument(ctx, 7));
-    call(rt, ctx, 0x08B373ECu, {frame.at(0u), format, arguments});
-    const u32 sink = word(rt, 0x08CDFB30u);
-    give(ctx, sink);
-    call_pointer(rt, ctx, sink, {frame.at(0u)});
-}
 
 } // namespace st_08AD8464
 } // namespace gt::game
@@ -114,4 +73,3 @@ GT_FUNCTION(0x08ADABE0u, func_08ADABE0, Word, (Game &game, u32 owner, u32 source
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AD8464u, gt::game::st_08AD8464::func_08AD8464, gt::ReturnKind::Word);

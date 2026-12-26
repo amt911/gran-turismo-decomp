@@ -19,100 +19,6 @@ namespace st_08A29724 {
 
 using namespace gt::game::structured;
 
-// Fills the holder at frame+0x2C (0x08A98A70), stores it into `self` if different, lists up to 0x40 ids of wait
-// records (0x08C7A8F0) into frame+0x30, builds a name string (0x08A6BA44) for each in an alloca'd array, looks up
-// each record (0x08C7A8F8) and adds its fields to the list at frame+0x2C+0x14 as (key, integer object) entries
-// through 0x08A6BBE8; stores the holder into `self` on success, frees the names, destroys the holder.
-void func_08A2BDF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestVarFrame frame(ctx, 0x120u);
-    const u32 holder = frame.at(0x2Cu);
-    put(rt, frame.at(0xD4u), frame.at(0x120u));  // the original stores sp before the alloca
-    call(rt, ctx, 0x08A98A70u, {holder});
-    const u32 initial = word(rt, holder);
-    if (self != holder) call(rt, ctx, guest::holder_reset, {self, initial});
-
-    const u32 ids = frame.at(0x30u);
-    const s32 listed = signed_of(call(rt, ctx, 0x08C7A8F0u, {ids, 0x40u, frame.at(0x28u)}));
-    u32 count = word(rt, frame.at(0x28u));
-    if (listed >= 0) {
-        const u32 names_bytes = (count - 1u) * 4u;
-        put(rt, frame.at(0xD8u), names_bytes);
-        const u32 names = frame.alloca_bytes(names_bytes, 0x22u, 4u);
-        if (count != 0u) {
-            u32 name = names;
-            u32 built = 0u;
-            do {
-                call(rt, ctx, 0x08A6BA44u, {name});
-                ++built;
-                name += 4u;
-            } while (count != built);
-            count = word(rt, frame.at(0x28u));
-        }
-
-        bool failed = false;
-        if (signed_of(count) > 0) {
-            u32 id = ids;
-            u32 name = names;
-            put(rt, frame.at(0xD0u), 0u);
-            do {
-                put(rt, frame.at(0x70u), 0x60u);
-                if (signed_of(call(rt, ctx, 0x08C7A8F8u, {word(rt, id), frame.at(0x70u)})) < 0) {
-                    failed = true;
-                    break;
-                }
-                const auto store = [&](u32 key, u32 slot, u32 value) {
-                    const u32 field = call(rt, ctx, 0x08A6BBE8u, {name, key});
-                    call(rt, ctx, guest::new_integer_object, {frame.at(slot), value});
-                    if (field != frame.at(slot)) call(rt, ctx, guest::holder_reset, {field, word(rt, frame.at(slot))});
-                    call(rt, ctx, guest::holder_destroy, {frame.at(slot)});
-                };
-                const u32 field_id = call(rt, ctx, 0x08A6BBE8u, {name, 0x08CAC04Cu});
-                call(rt, ctx, guest::new_integer_object, {frame.at(0x24u), word(rt, id)});
-                if (field_id != frame.at(0x24u)) call(rt, ctx, guest::holder_reset, {field_id, word(rt, frame.at(0x24u))});
-                call(rt, ctx, guest::holder_destroy, {frame.at(0x24u)});
-                store(0x08CAC050u, 0x20u, static_cast<u32>(s8_at(rt, frame.at(0x74u))));
-                store(0x08CAC058u, 0x1Cu, word(rt, frame.at(0x78u)));
-                store(0x08CAC060u, 0x18u, word(rt, frame.at(0x7Cu)));
-                store(0x08CAC068u, 0x14u, word(rt, frame.at(0x88u)));
-                store(0x08CAC070u, 0x10u, word(rt, frame.at(0x8Cu)));
-                store(0x08CAC078u, 0xCu, word(rt, frame.at(0xA4u)));
-                store(0x08CAC080u, 0x8u, word(rt, frame.at(0xA8u)));
-                store(0x08CAC088u, 0x4u, word(rt, frame.at(0xACu)));
-
-                u32 list = word(rt, holder);
-                if (list == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC044u});
-                list += 0x14u;
-                call(rt, ctx, 0x08A76ABCu, {frame.at(0u), name});
-                const u32 end = word(rt, list + 4u);
-                if (end == word(rt, list + 8u)) {
-                    call(rt, ctx, 0x08B8A03Cu, {list, end, frame.at(0u)});
-                } else {
-                    if (end != 0u) {
-                        call(rt, ctx, 0x08A76ABCu, {end, frame.at(0u)});
-                        put(rt, list + 4u, word(rt, list + 4u) + 4u);
-                    } else {
-                        put(rt, list + 4u, 4u);
-                    }
-                }
-                call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-                const u32 index = word(rt, frame.at(0xD0u)) + 1u;
-                put(rt, frame.at(0xD0u), index);
-                id += 4u;
-                name += 4u;
-                if (!(signed_of(index) < signed_of(word(rt, frame.at(0x28u))))) break;
-            } while (true);
-        }
-
-        if (!failed && self != holder) call(rt, ctx, guest::holder_reset, {self, word(rt, holder)});
-        for (u32 name = names + names_bytes + 4u; name != names;) {
-            name -= 4u;
-            call(rt, ctx, guest::holder_destroy, {name});
-        }
-    }
-    call(rt, ctx, guest::holder_destroy, {holder});
-}
-
 } // namespace st_08A29724
 } // namespace gt::game
 
@@ -220,4 +126,3 @@ GT_FUNCTION(0x08A2DFD8u, MPDINetwork_startUpdate, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A2BDF0u, gt::game::st_08A29724::func_08A2BDF0, gt::ReturnKind::Void);

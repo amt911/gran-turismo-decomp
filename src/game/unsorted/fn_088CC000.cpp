@@ -4,6 +4,7 @@
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0891.hpp"
+#include "gt/functions/0895.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B5.hpp"
@@ -231,6 +232,78 @@ GT_FUNCTION(0x088CC95Cu, func_088CC95C, Word, (Game &game)) {
 GT_FUNCTION(0x088CC970u, func_088CC970, Word, (Game &game)) {
     put(game, 0x08CE9BB8u, 0x08CC1730u);
     return func_08AF20E8(game, 0x08CE9BB8u);
+}
+
+// Fills entry index (40 bytes each) of object with a placement for mode and descriptor
+// (scale = f12, height = f13); adjuster, when not null, may adjust the matrix.
+// first_tag and second_tag are stored in the entry and returned as a pair.
+GT_FUNCTION(0x088CC988u, func_088CC988, DoubleWord, (Game &game, u32 obj, u32 md, u32 dsc, u32 ix, u32 tg1, u32 tg2, u32 adj, float scl, float hgt)) {
+    Frame frame(game, 0xF0u);
+    SavedAndReloaded saved(game, frame, {{16u, 0xA0u}, {17u, 0xA4u}, {18u, 0xA8u}, {19u, 0xACu}, {20u, 0xB0u},
+                                          {21u, 0xB4u}, {22u, 0xB8u}, {23u, 0xBCu}, {30u, 0xC0u}, {31u, 0xC4u}});
+    save_floats(game, frame, 0xD0u, 6u);
+    auto &context = (&game)->ctx;
+    const u32 unit = frame.at(0x0u);
+    const u32 matrix = frame.at(0x10u);
+    const u32 request = frame.at(0x48u);
+    const float raised = hgt + 1.0f;
+    const u32 state = word(game, obj + 0x63Cu);
+    put_float(game, request + 0x10u, scl);
+    put(game, request + 0xCu, dsc);
+    put(game, request + 0x8u, md);
+    put(game, request, 3u);
+    put(game, request + 0x4u, md == 4u ? 2u : 0u);
+    put(game, request + 0x14u, 0u);
+    const u32 inner = call_virtual(game, state, 0x1Cu, {state}).v0;
+    call_virtual(game, inner, 0x8u, {inner, word(game, obj + 0x63Cu), request});
+    const float mirrored = -float_at(game, request + 0x2Cu);
+    const float across = float_at(game, request + 0x28u);
+    const float upward = float_at(game, request + 0x30u);
+    func_089545BC(game, matrix);
+    const u32 offset = ix * 40u;
+    const u32 entry = obj + offset + 0x30u;
+    const u32 record = obj + offset;
+    const u32 position = entry + 0x8u;
+    const u32 direction = entry + 0x14u;
+    put8(game, frame.at(0x3Cu), 1u);
+    put_float(game, matrix + 0x4u, raised);
+    put_float(game, matrix, across);
+    put_float(game, matrix + 0x8u, mirrored);
+    put_float(game, position, across);
+    put_float(game, position + 0x8u, mirrored);
+    put_float(game, record + 0x58u, scl);
+    put(game, frame.at(0x40u), tg1);
+    put(game, frame.at(0x44u), tg2);
+    if (adj != 0u) call_virtual(game, adj, 0x18u, {adj, matrix});
+    if (u8_at(game, frame.at(0x3Cu)) != 0u) {
+        put_float(game, position + 0x4u, upward);
+        put(game, record + 0x50u, tg1);
+        put(game, record + 0x54u, tg2);
+        put(game, direction, 0u);
+        put_float(game, direction + 0x4u, 1.0f);
+        put(game, direction + 0x8u, 0u);
+    } else {
+        put_float(game, position + 0x4u, float_at(game, matrix + 0xCu));
+        tg1 = word(game, frame.at(0x40u));
+        tg2 = word(game, frame.at(0x44u));
+        const float y = float_at(game, frame.at(0x2Cu));
+        const float z = float_at(game, frame.at(0x30u));
+        const float x = float_at(game, frame.at(0x28u));
+        put(game, record + 0x50u, tg1);
+        put(game, record + 0x54u, tg2);
+        put_float(game, direction, x);
+        put_float(game, direction + 0x4u, y);
+        put_float(game, direction + 0x8u, z);
+        const float squared = func_08B4A720(game, direction);
+        func_08B4A5E8(game, direction, 1.0f / std::sqrt(squared));
+    }
+    put_float(game, unit, float_at(game, direction));
+    put_float(game, unit + 0x4u, float_at(game, direction + 0x4u));
+    put_float(game, unit + 0x8u, float_at(game, direction + 0x8u));
+    func_08B4A5E8(game, unit, float_of(0x3D23D70Au));
+    func_08B4AA34(game, position, position, unit);
+    for (unsigned n = 0u; n < 6u; ++n) context.fpr[20u + n] = float_at(game, frame.at(0xD0u + 4u * n));
+    return pair(tg1, tg2);
 }
 
 // Stepped setup of self: two virtual calls on object (slots 0x18, 0x1C) give a source and a target; 36 steps of the source's

@@ -202,6 +202,57 @@ GT_FUNCTION(0x08C75218u, func_08C75218, Word, (Game &game, u32 holder, u32 posit
     return refreshed + offset;
 }
 
+// String insert: puts `count` characters from `source` at `position` of the string at `self` (data pointer at +0, length at data - 0xC,
+// reference count at data - 4). The source may lie inside the string's own buffer. Returns the string.
+GT_FUNCTION(0x08C752BCu, func_08C752BC, Word, (Game &game, u32 self, u32 position, u32 source, u32 count)) {
+    {
+        Frame frame(game, 0x20u);
+        const u32 data = word(game, self);
+        const u32 length = word(game, data - 0xCu);
+        if (length < position) {
+            // The reports are not expected to return, but the code falls through into a copy with the a0 and a1 they leave.
+            func_08B5AEDC(game, 0x08CB58F0u);
+            func_08B5ADDC(game, later_argument(game, 0u) + 0x18F0u);
+            gt_libc_memcpy(game, later_argument(game, 0u), later_argument(game, 1u), count);
+            return self;
+        }
+        if (0x3FFFFFFCu - length < count) {
+            func_08B5ADDC(game, 0x08CB58F0u);
+            gt_libc_memcpy(game, later_argument(game, 0u), later_argument(game, 1u), count);
+            return self;
+        }
+        const bool outside = source < data || data + length < source;
+        if (!outside && s32_at(game, data - 4u) <= 0) {
+            const u32 offset = source - data;
+            func_08C74B68(game, self, position, 0u, count);
+            const u32 buffer = word(game, self);
+            const u32 moved = buffer + offset;
+            const u32 moved_end = moved + count;
+            const u32 destination = buffer + position;
+            if (destination >= moved_end) {
+                // The source lies wholly before the gap.
+                if (count != 1u) gt_libc_memcpy(game, destination, moved, count);
+                else put8(game, destination, u8_at(game, moved));
+            } else if (moved < destination) {
+                // The source straddles the gap: the part before it, then the part that moved past it.
+                const u32 head = destination - moved;
+                if (head != 1u) gt_libc_memcpy(game, destination, moved, head);
+                else put8(game, destination, u8_at(game, moved));
+                const u32 rest = count - head;
+                if (rest != 1u) gt_libc_memcpy(game, destination + head, destination + count, rest);
+                else put8(game, destination + head, u8_at(game, destination + count));
+            } else {
+                // The source moved along with the tail: it now starts at moved_end.
+                if (count != 1u) gt_libc_memcpy(game, destination, moved_end, count);
+                else put8(game, destination, u8_at(game, moved_end));
+            }
+            return self;
+        }
+    }
+    // Outside source or shared buffer.
+    return func_08C74D38(game, self, position, 0u, source, count);
+}
+
 // 0x08C75504 (a2 = holder): a2 = *a2, a3 = *(a2 - 0xC); j 0x08C752BC — a0-a1 pass through, a2 is the unwrapped
 // object and a3 the word before it (the load is the delay slot).
 GT_FUNCTION(0x08C75504u, func_08C75504, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
@@ -546,6 +597,65 @@ GT_FUNCTION(0x08C76DF8u, func_08C76DF8, Void, (Game &game, u32 self, s32 length)
     put(game, self + 0x18u, 0u);
     put(game, self + 0x14u, 0u);
     put(game, self + 0x10u, 0u);
+}
+
+// Puts a character back into the stream buffer `self` (-1: only steps back one); returns that character (0 when stepping back), or -1 on failure.
+// At the start of the buffer it seeks back through the table; when the character differs, it switches to the one-byte buffer at +0x83.
+GT_FUNCTION(0x08C76E74u, func_08C76E74, Word, (Game &game, u32 self, u32 character)) {
+    Frame frame(game, 0x60u);
+    const Saved saved(game, frame, {{17u, 0x44u}, {16u, 0x40u}, {31u, 0x50u}, {19u, 0x4Cu}, {18u, 0x48u}});
+    constexpr u32 failure = 0xFFFFFFFFu;
+    if ((word(game, self + 0x2Cu) & 8u) == 0u || u8_at(game, self + 0x82u) != 0u) return failure;
+    VisibleRegisters visible(game);
+    visible.set(0u, self);
+    visible.set(1u, character);
+    const u32 begin = word(game, self + 4u);
+    const u32 position = word(game, self + 8u);
+    const u32 pushback_active = u8_at(game, self + 0x8Cu);
+    visible.set(3u, pushback_active);
+    u32 previous;
+    if (begin < position) {
+        put(game, self + 8u, position - 1u);
+        previous = u8_at(game, position - 1u);
+    } else {
+        call_slot(game, self, 0x10u, {frame.at(0x20u), self, failure, failure, 1u, 0x18u});
+        // the seek result (eight words) is copied to the bottom of the frame before it is checked
+        const u32 low = word(game, frame.at(0x20u));
+        put(game, frame.at(0x8u), word(game, frame.at(0x28u)));
+        visible.set(2u, failure);
+        put(game, frame.at(0xCu), word(game, frame.at(0x2Cu)));
+        const u32 high = word(game, frame.at(0x24u));
+        put(game, frame.at(0x10u), word(game, frame.at(0x30u)));
+        put(game, frame.at(0x14u), word(game, frame.at(0x34u)));
+        put(game, frame.at(0x0u), low);
+        put(game, frame.at(0x18u), word(game, frame.at(0x38u)));
+        put(game, frame.at(0x1Cu), word(game, frame.at(0x3Cu)));
+        put(game, frame.at(0x4u), high);
+        if (low == failure && high == failure) return failure;
+        previous = call_virtual(game, self, 0x24u, {self}).v0;
+        if (previous == failure) return failure;
+    }
+    if (character == failure) return 0u;
+    if (character == previous) return character;
+    if (pushback_active != 0u) return failure;
+    if (u8_at(game, self + 0x8Cu) != 0u) {
+        const u32 target = word(game, self + 8u);
+        put8(game, self + 0x81u, 1u);
+        put8(game, target, character);
+        return character;
+    }
+    const u32 read_position = word(game, self + 8u);
+    const u32 saved_limit = word(game, self + 0xCu);
+    const u32 buffer = self + 0x83u;
+    put(game, self + 0x88u, saved_limit);
+    put(game, self + 0x84u, read_position);
+    put(game, self + 0xCu, self + 0x84u);
+    put8(game, self + 0x8Cu, 1u);
+    put(game, self + 4u, buffer);
+    put(game, self + 8u, buffer);
+    put8(game, self + 0x81u, 1u);
+    put8(game, buffer, character);
+    return character;
 }
 
 // Writes one character to the output buffer object and hands the written part to its sink; -1 as the character only flushes.

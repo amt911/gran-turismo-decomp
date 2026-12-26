@@ -39,29 +39,6 @@ struct KeptRegisters_r343 {
 
 } // namespace
 
-// If object (a0) passes 0x08965CE8 and child (a2) passes 0x08966168, only 0x08968CCC(child, a1) and 0x0896A8F8(child) run;
-// otherwise a qualifying child first gets its position (0x0896B7AC) applied through 0x0896A9C4.
-void func_08A01B7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 child = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x20u);
-    const Saved saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
-    const KeptRegisters_r343 kept(ctx, child, value);
-    if (call(rt, ctx, 0x08965CE8u, {object, value}) == 0u || call(rt, ctx, 0x08966168u, {child}) == 0u) {
-        if (call(rt, ctx, 0x08965CE8u, {child}) != 0u && call(rt, ctx, 0x08968C38u, {child}) != 0u) {
-            call(rt, ctx, 0x0896B7ACu, {child, frame.at(0u), frame.at(4u)});
-            const float x = float_at(rt, frame.at(0u));
-            const float y = float_at(rt, frame.at(4u));
-            put_float(rt, frame.at(0xCu), x);
-            put_float(rt, frame.at(8u), y);
-            call(rt, ctx, 0x0896A9C4u, {child, 0u, 0u, frame.at(0xCu), frame.at(8u)});
-        }
-    }
-    call(rt, ctx, 0x08968CCCu, {child, value});
-    call(rt, ctx, 0x0896A8F8u, {child});
-}
-
 } // namespace st_089DBCE8_r343
 } // namespace gt::game
 
@@ -197,4 +174,3 @@ GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, u32 object, u32 recor
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A01B7Cu, gt::game::st_089DBCE8_r343::func_08A01B7C, gt::ReturnKind::Void);

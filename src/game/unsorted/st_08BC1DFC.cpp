@@ -16,24 +16,6 @@ namespace st_08BC1DFC {
 
 using namespace gt::game::structured;
 
-// Stores the arguments a2 to t3 where the callee 0x08BC4D2C reads its stack arguments, calls it with (this, a1), and keeps its answer
-// at +0 of this, a1 at +4 and a zero byte at +8. Answers the callee's result.
-void func_08BC4DDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x18u), argument(ctx, 2));
-    put(rt, frame.at(0x1Cu), argument(ctx, 3));
-    put(rt, frame.at(0x20u), argument(ctx, 4));
-    put(rt, frame.at(0x24u), argument(ctx, 5));
-    put(rt, frame.at(0x28u), argument(ctx, 6));
-    put(rt, frame.at(0x2Cu), argument(ctx, 7));
-    const u32 answer = call(rt, ctx, 0x08BC4D2Cu, {self, value});
-    put(rt, self, answer);
-    put(rt, self + 4u, value);
-    put8(rt, self + 8u, 0u);
-}
-
 } // namespace st_08BC1DFC
 } // namespace gt::game
 
@@ -241,4 +223,3 @@ GT_FUNCTION(0x08BC62ECu, func_08BC62EC, Word, (Game &game, u32 record)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08BC4DDCu, gt::game::st_08BC1DFC::func_08BC4DDC, gt::ReturnKind::Word);

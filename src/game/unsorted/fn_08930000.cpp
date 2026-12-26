@@ -1045,6 +1045,27 @@ GT_FUNCTION(0x089335E0u, func_089335E0, Word, (Game &game, u32 a0)) {
     return value != 0u ? value : 0xFFFFFFFFu;
 }
 
+// Checks the fifteen (first, second) word pairs at +0x18, +0x20, +0x28, +0x30, +0x38, +0x40, +0x48, +0x50,
+// +0x58, +0x60, +0x68, +0x78, +0xA8, +0xD8 and +0xE0 of the object through func_089368DC, passing on the caller's a1;
+// the first false answer gives 0, all fifteen true give 1.
+GT_FUNCTION(0x089335F0u, func_089335F0, Word, (Game &game, u32 object)) {
+    Frame frame(game, 0x10u);
+    const u32 caller = later_argument(game, 1);
+    static constexpr u32 kOffsets[] = {0x18u, 0x20u, 0x28u, 0x30u, 0x38u, 0x40u, 0x48u, 0x50u,
+                                       0x58u, 0x60u, 0x68u, 0x78u, 0xA8u, 0xD8u, 0xE0u};
+    u32 answer = 1u;
+    for (const u32 offset : kOffsets) {
+        const u32 first = word(game, object + offset);
+        const u32 second = word(game, object + offset + 4u);
+        const u32 table = func_089363FC(game);
+        if (func_089368DC(game, table, caller, first, second) == 0u) {
+            answer = 0u;
+            break;
+        }
+    }
+    return answer;
+}
+
 // 0x0893389C: v0 = the word at +0xC0 and v1 = the word at +0xC4 of the object the global pointer 0x08CF2968 holds.
 GT_FUNCTION(0x0893389Cu, func_0893389C, DoubleWord, (Game &game)) {
     constexpr u32 kSession = 0x08CF2968u;

@@ -22,81 +22,6 @@ static u32 peek_char_r366(Runtime &rt, AllegrexContext &ctx, u32 stream) {
 
 } // namespace
 
-// Money put of a floating value: prints t2:t3 with the format at 0x08CB5810, widens the text, makes a string of it and formats it
-// through 0x08C6500C (international, a2) or 0x08C65724. a0 = result iterator, a1 = {buffer, failed}, a3 = ios_base, t0 = fill.
-void func_08C65F04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 iterator = argument(ctx, 1);
-    const u32 international = argument(ctx, 2) & 0xFFu;
-    const u32 ios = argument(ctx, 3);
-    const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 4))));
-    const u32 value_low = argument(ctx, 6);
-    const u32 value_high = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x190u);
-    // The fixed frame's base: the blocks taken below lower sp, and frame.at() follows sp.
-    const u32 base = frame.at(0u);
-    const u32 iterator_failed = u8_at(rt, iterator + 4u);
-    const u32 iterator_buffer = word(rt, iterator);
-    put(rt, base + 0x138u, result);
-    put8(rt, base + 0x1Cu, iterator_failed);
-    put(rt, base + 0x13Cu, international);
-    put(rt, base + 0x18u, iterator_buffer);
-    put(rt, base + 0x140u, fill);
-    const u32 locale = base + 8u;
-    call(rt, ctx, 0x08B5C450u, {locale, ios + 0x6Cu});
-    const u32 ctype = call(rt, ctx, 0x08B64C80u, {locale});
-    {
-        GuestFrame printed_frame(ctx, 0x150u);
-        const u32 printed = printed_frame.at(0u);
-        const u32 c_locale = call(rt, ctx, 0x08B5C230u);
-        put(rt, base + 4u, c_locale);
-        // a3 is not set for this call: it goes as the previous callee left it.
-        const u32 length = call(rt, ctx, 0x08C6F354u,
-                                {printed, 0u, 0x08CB5810u, argument(ctx, 3), value_low, value_high, base + 4u, 0u});
-        put(rt, base + 0x134u, length);
-        put(rt, base + 0x130u, printed + length);
-        GuestFrame wide_frame(ctx, 0x150u);
-        const u32 wide = wide_frame.at(0u);
-        // The ctype cache: state at +0x1C (1 copies), table at +0x1D. State 0 builds the identity table and marks the state 1
-        // (2 if the tables differ), then converts through the facet's virtual +0x1C.
-        const s32 state = s8_at(rt, ctype + 0x1Cu);
-        if (state == 1) {
-            call(rt, ctx, 0x08B79A88u, {wide, printed, word(rt, base + 0x130u) - printed});
-        } else {
-            if (state == 0) {
-                for (u32 value = 0u; value != 0x100u; ++value) put8(rt, base + 0x20u + value, value);
-                const u32 table = ctype + 0x1Du;
-                call_virtual(rt, ctx, ctype, 0x1Cu, {ctype, base + 0x20u, base + 0x120u, table});
-                put8(rt, ctype + 0x1Cu, 1u);
-                if (call(rt, ctx, 0x08B36170u, {base + 0x20u, table, 0x100u}) != 0u) put8(rt, ctype + 0x1Cu, 2u);
-            }
-            call_virtual(rt, ctx, ctype, 0x1Cu, {ctype, printed, word(rt, base + 0x130u), wide});
-        }
-        const u32 digits_string = base + 0xCu;
-        call(rt, ctx, 0x08C749D0u, {digits_string, wide, word(rt, base + 0x134u), base + 1u});
-        const u32 put_money = word(rt, base + 0x13Cu) != 0u ? 0x08C6500Cu : 0x08C65724u;
-        const GuestResult written = call_full(rt, ctx, put_money,
-                                             {word(rt, base + 0x138u), base + 0x18u, ios, word(rt, base + 0x140u), digits_string});
-        put(rt, base + 0x124u, written.v1);
-        const u32 data = word(rt, digits_string);
-        const u32 failed = u8_at(rt, base + 0x124u);
-        put(rt, base + 0x10u, written.v0);
-        put(rt, base + 0x120u, written.v0);
-        put8(rt, base + 0x14u, failed);
-        // Drop the counted string: the shared empty representation 0x08D77498 is left alone, otherwise 0x08B60804 drops a
-        // reference on data-4 and, when it was the last, 0x08C74884 frees the representation.
-        const u32 header = data - 0xCu;
-        give(ctx, 0x08D77498u);
-        if (header != 0x08D77498u) {
-            if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-                call(rt, ctx, 0x08C74884u, {header, base});
-            }
-        }
-        call(rt, ctx, 0x08B5D34Cu, {locale});
-        give_pair(ctx, word(rt, base + 0x10u), word(rt, base + 0x14u));
-    }
-}
-
 } // namespace st_08C5BD6C_r366
 } // namespace gt::game
 
@@ -174,4 +99,3 @@ GT_FUNCTION(0x08C5BD6Cu, func_08C5BD6C, DoubleWord, (Game &game, u32, u32 a1, u3
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C65F04u, gt::game::st_08C5BD6C_r366::func_08C65F04, gt::ReturnKind::DoubleWord);

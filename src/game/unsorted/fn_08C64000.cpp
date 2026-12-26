@@ -1,13 +1,157 @@
 // Functions from 08C64000 on, in address order.
+#include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C6.hpp"
+#include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
 
 using namespace structured;
+
+// Has 0x08C637BC (flag set) or 0x08C61C54 (clear) build a text from the word pairs at first and second, converts it through the
+// character cache of the context's locale into a stack block, appends that to the string `target` and releases the text.
+// Returns the builder's pair.
+GT_FUNCTION(0x08C64D48u, func_08C64D48, DoubleWord, (Game &game, u32 self, u32 first, u32 second, u32 flag, u32 context, u32 scratch, u32 target)) {
+    Frame frame(game, 0x190u);
+    const SavedAndReloaded saved(game, frame,
+                      {{16u, 0x160u}, {17u, 0x164u}, {18u, 0x168u}, {19u, 0x16Cu}, {20u, 0x170u}, {21u, 0x174u}, {22u, 0x178u}, {23u, 0x17Cu},
+                       {30u, 0x180u}, {31u, 0x184u}});
+    VariableFrame stack(game, 0u);  // the alloca below the frame; its at() stays put when sp is lowered
+    const u32 text_slot = stack.at(4u);
+    const u32 first_copy = stack.at(0x18u);
+    const u32 second_copy = stack.at(0x10u);
+
+    const u32 first_high = word(game, first + 4u);
+    const u32 first_low = word(game, first);
+    const u32 second_low = word(game, second);
+    const u32 second_high = word(game, second + 4u);
+    put(game, stack.at(0x144u), target);
+    put(game, first_copy + 4u, first_high);
+    put(game, first_copy, first_low);
+    put(game, second_copy + 4u, second_high);
+    put(game, second_copy, second_low);
+
+    const u32 cache = func_08B64C80(game, context + 0x6Cu);
+    constexpr u32 empty_header = 0x08D77498u;
+    put(game, text_slot, empty_header + 0xCu);
+    const u64 answer = (flag & 0xFFu) != 0u ? func_08C637BC(game, self, first_copy, second_copy, context, scratch, text_slot)
+                                            : func_08C61C54(game, self, first_copy, second_copy, context, scratch, text_slot);
+    put(game, stack.at(0x20u), static_cast<u32>(answer));
+    put(game, stack.at(0x24u), static_cast<u32>(answer >> 32));
+    put(game, stack.at(0x130u), static_cast<u32>(answer));
+    put(game, stack.at(0x134u), static_cast<u32>(answer >> 32));
+    u32 text = word(game, text_slot);
+
+    const u32 length = word(game, text - 0xCu);
+    if (length != 0u) {
+        const s32 state = s8_at(game, cache + 0x1Cu);
+        const u32 block = stack.alloca_bytes(length, 0x1Eu, 4u);
+        const u32 text_end = text + length;
+        put(game, stack.at(0x140u), text_end);
+        if (state == 1) {
+            gt_libc_memcpy(game, block, text, word(game, stack.at(0x140u)) - text);
+        } else {
+            if (state == 0) {
+                const u32 identity = stack.at(0x28u);
+                const u32 table = cache + 0x1Du;
+                for (u32 index = 0u; index < 0x100u; ++index) put8(game, identity + index, index);
+                call_virtual(game, cache, 0x1Cu, {cache, identity, identity + 0x100u, table});
+                put8(game, cache + 0x1Cu, 1u);
+                if (gt_libc_memcmp(game, identity, table, 0x100u) != 0u) put8(game, cache + 0x1Cu, 2u);
+            }
+            call_virtual(game, cache, 0x1Cu, {cache, text, word(game, stack.at(0x140u)), block});
+        }
+        func_08C74DD8(game, word(game, stack.at(0x144u)), block, length);
+        text = word(game, text_slot);
+    }
+
+    const u32 low = word(game, stack.at(0x20u));
+    const u32 high = word(game, stack.at(0x24u));
+    const u32 header = text - 0xCu;
+    put(game, stack.at(8u), low);
+    put(game, stack.at(0xCu), high);
+    if (header != empty_header && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
+    const u32 result_low = word(game, stack.at(8u));
+    return pair(result_low, word(game, stack.at(0xCu)));
+}
+
+// Money put of a floating value: formats t2:t3 with the format at 0x08CB5810, widens the text, makes a string of it and formats it
+// through 0x08C6500C (international, a2) or 0x08C65724. a0 = result iterator, a1 = {buffer, failed}, a3 = ios_base, t0 = fill.
+GT_FUNCTION(0x08C65F04u, func_08C65F04, DoubleWord, (Game &game, u32 result, u32 iterator, u32 international, u32 ios, u32 fill,
+                                                      u32 unused, u32 value_low, u32 value_high)) {
+    const u32 international_byte = international & 0xFFu;
+    const u32 fill_byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill)));
+    Frame frame(game, 0x190u);
+    const SavedAndReloaded saved(game, frame,
+                                 {{16u, 0x160u}, {17u, 0x164u}, {18u, 0x168u}, {19u, 0x16Cu}, {20u, 0x170u},
+                                  {21u, 0x174u}, {22u, 0x178u}, {23u, 0x17Cu}, {30u, 0x180u}, {31u, 0x184u}});
+    const u32 base = frame.at(0u);
+    const u32 iterator_failed = u8_at(game, iterator + 4u);
+    const u32 iterator_buffer = word(game, iterator);
+    put(game, base + 0x138u, result);
+    put8(game, base + 0x1Cu, iterator_failed);
+    put(game, base + 0x13Cu, international_byte);
+    put(game, base + 0x18u, iterator_buffer);
+    put(game, base + 0x140u, fill_byte);
+    const u32 locale = base + 8u;
+    func_08B5C450(game, locale, ios + 0x6Cu);
+    const u32 ctype = func_08B64C80(game, locale);
+    {
+        Frame printed_frame(game, 0x150u);
+        const u32 printed = printed_frame.at(0u);
+        const u32 c_locale = func_08B5C230(game);
+        put(game, base + 4u, c_locale);
+        // a3 is not set for this call: it goes as the previous callee left it.
+        const u32 leftover_a3 = later_argument(game, 3u);
+        const u32 length = func_08C6F354(game, printed, 0u, 0x08CB5810u, leftover_a3, value_low, value_high, base + 4u, 0u);
+        put(game, base + 0x134u, length);
+        put(game, base + 0x130u, printed + length);
+        Frame wide_frame(game, 0x150u);
+        const u32 wide = wide_frame.at(0u);
+        // The ctype cache: state at +0x1C (1 copies), table at +0x1D. State 0 builds the identity table and marks the state 1
+        // (2 if the tables differ), then converts through the facet's virtual +0x1C.
+        const s32 state = s8_at(game, ctype + 0x1Cu);
+        if (state == 1) {
+            gt_libc_memcpy(game, wide, printed, word(game, base + 0x130u) - printed);
+        } else {
+            if (state == 0) {
+                for (u32 value = 0u; value != 0x100u; ++value) put8(game, base + 0x20u + value, value);
+                const u32 table = ctype + 0x1Du;
+                call_virtual(game, ctype, 0x1Cu, {ctype, base + 0x20u, base + 0x120u, table});
+                put8(game, ctype + 0x1Cu, 1u);
+                if (gt_libc_memcmp(game, base + 0x20u, table, 0x100u) != 0u) put8(game, ctype + 0x1Cu, 2u);
+            }
+            call_virtual(game, ctype, 0x1Cu, {ctype, printed, word(game, base + 0x130u), wide});
+        }
+        const u32 digits_string = base + 0xCu;
+        func_08C749D0(game, digits_string, wide, word(game, base + 0x134u), base + 1u);
+        const u32 put_money = word(game, base + 0x13Cu) != 0u ? 0x08C6500Cu : 0x08C65724u;
+        const GuestResult written = call_address(game, put_money,
+                                                 {word(game, base + 0x138u), base + 0x18u, ios,
+                                                  word(game, base + 0x140u), digits_string});
+        put(game, base + 0x124u, written.v1);
+        const u32 data = word(game, digits_string);
+        const u32 failed = u8_at(game, base + 0x124u);
+        put(game, base + 0x10u, written.v0);
+        put(game, base + 0x120u, written.v0);
+        put8(game, base + 0x14u, failed);
+        // Drop the counted string: the shared empty representation 0x08D77498 is left alone, otherwise 0x08B60804 drops a
+        // reference on data-4 and, when it was the last, 0x08C74884 frees the representation.
+        const u32 header = data - 0xCu;
+        low_word_before(game, 0x08D77498u);
+        if (header != 0x08D77498u) {
+            if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+                func_08C74884(game, header);
+            }
+        }
+        func_08B5D34C(game, locale);
+        return pair(word(game, base + 0x10u), word(game, base + 0x14u));
+    }
+}
 
 // Writes an integer to a stream buffer. self is a word handed to the formatters, iterator is {stream, u8 failed},
 // format is the format state (+8 width, +0xC flags, +0x6C locale), fill is the fill character, value is the number.

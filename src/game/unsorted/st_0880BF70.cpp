@@ -43,80 +43,6 @@ static void spill_registers_r17(Runtime &rt, const AllegrexContext &ctx, u32 at)
 
 } // namespace
 
-// Binds `self` to `source`: sets up the members at +0x28 and +0x30, records the source at +0x204 and resets +0x200.
-void func_0880BF70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        // A callee stores the caller's saved registers ($s0 = self, $s1 = source), so they hold what the original keeps there.
-        KeptRegisters_r17 kept(ctx);
-        kept.saved(0, self);
-        kept.saved(1, source);
-        call(rt, ctx, 0x08B28DCCu, {self, source});
-        const u32 value = call(rt, ctx, 0x089BD4DCu, {source});
-        call(rt, ctx, 0x0880BEC4u, {self + 0x28u, value});
-        call(rt, ctx, 0x08869988u, {self + 0x30u});
-        put(rt, self + 0x204u, source);
-        put(rt, self + 0x200u, 0u);
-    }
-    tail_call(ctx, 0x08A76AA0u, {self + 0x208u});
-}
-
-// Fills the container `self` (a0) from the input `source` (a1) and `count` (a2, looked up from the source when <= 0):
-// 0x089304D0 splits the source into count 8-byte pairs and 4-byte values, each pair is turned into an element of the
-// container's table (+0x14) and released. Returns `self`.
-void func_0883F508(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    u32 count = argument(ctx, 2);
-    KeptRegisters_r17 kept(ctx);  // callees store the caller's saved registers, so they hold the original's values
-    gt::GuestVarFrame frame(ctx, 0x50u);
-    kept.frame_pointer(frame.base());
-    kept.saved(5, self);
-    kept.saved(3, source);
-    kept.saved(2, count);
-    if (static_cast<s32>(count) <= 0) count = call(rt, ctx, 0x08931784u, {source});
-    kept.saved(2, count);
-    call(rt, ctx, 0x08A98C1Cu, {self, count});
-    if (count == 0u) {
-        give(ctx, self);
-        return;
-    }
-    // Both arrays are stack allocations below the frame, sized by the count.
-    const u32 pairs = frame.alloca_bytes(count * 8u, 0x1Eu, 4u);
-    const u32 values = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);
-    kept.saved(1, pairs);
-    if (call(rt, ctx, 0x089304D0u, {source, pairs, values, count, 0u}) == 0u || static_cast<s32>(count) <= 0) {
-        give(ctx, self);
-        return;
-    }
-    const u32 temporary = frame.at(0u);
-    u32 index = 0u;
-    u32 pair = pairs;
-    u32 value = values;
-    kept.saved(6, temporary);
-    for (;;) {
-        const u32 first = word(rt, pair);
-        const u32 second = word(rt, pair + 4u);
-        const u32 slot = word(rt, word(rt, self) + 0x14u) + index * 4u;
-        kept.saved(0, slot);
-        kept.saved(1, index);
-        kept.saved(4, pair);
-        kept.saved(3, value);
-        call(rt, ctx, 0x0884CC18u, {temporary, pair, first, second, word(rt, value)});
-        kept.saved(1, ++index);
-        if (slot != temporary) call(rt, ctx, 0x08A5BAD8u, {slot, word(rt, temporary)});
-        pair += 8u;
-        value += 4u;
-        kept.saved(4, pair);
-        kept.saved(3, value);
-        call(rt, ctx, 0x08A5B9ECu, {temporary});
-        if (count == index) break;
-    }
-    give(ctx, self);
-}
-
 } // namespace st_0880BF70
 } // namespace gt::game
 
@@ -242,5 +168,3 @@ GT_FUNCTION(0x088955D4u, func_088955D4, Word, (Game &game, u32 object, u32 wante
 
 } // namespace gt::game
 
-GT_DECOMP(0x0880BF70u, gt::game::st_0880BF70::func_0880BF70, gt::ReturnKind::Word);
-GT_DECOMP(0x0883F508u, gt::game::st_0880BF70::func_0883F508, gt::ReturnKind::Word);

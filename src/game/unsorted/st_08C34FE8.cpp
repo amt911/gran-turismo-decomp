@@ -28,26 +28,6 @@ static u32 read_keys_r192(Runtime &rt, AllegrexContext &ctx, u32 left, u32 right
 
 } // namespace
 
-// Heap sort of the 8-byte pairs in [first, last): the top goes to the end and 0x08C3E380 sifts the pair it displaced into
-// the smaller heap.
-void func_08C3E450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    u32 last = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    s32 bytes = signed_of(last - first);
-    while (bytes >= 16) {
-        last -= 8u;
-        const u32 top_low = word(rt, first), top_high = word(rt, first + 4u);
-        const u32 low = word(rt, last), high = word(rt, last + 4u);
-        put(rt, last, top_low);
-        bytes -= 8;
-        put(rt, last + 4u, top_high);
-        // The fourth argument is never set here: it goes on as the previous call left it.
-        call(rt, ctx, 0x08C3E380u, {first, 0u, static_cast<u32>(bytes >> 3), argument(ctx, 3), low, high, last});
-    }
-    give(ctx, 1u);  // the failed `size < 16` test
-}
-
 } // namespace st_08C34FE8
 } // namespace gt::game
 
@@ -280,4 +260,3 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, u32 first, u32 middle
 
 } // namespace gt::game
 
-GT_DECOMP(0x08C3E450u, gt::game::st_08C34FE8::func_08C3E450, gt::ReturnKind::Word);

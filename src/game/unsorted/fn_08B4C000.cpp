@@ -357,6 +357,19 @@ GT_FUNCTION(0x08B4D204u, func_08B4D204, Void, (Game &game, u32 base, u32 a1, u32
     put_float(game, second, held + hot::psp_mul(scale, next));
 }
 
+// dst = B * A for two 3x3 float matrices (row-major): dst[3r+c] = B[3r]*A[c] + B[3r+1]*A[3+c] + B[3r+2]*A[6+c], summed left to right.
+// Entries are stored column by column, each read just before its store, so dst may overlap a or b. Only NaN bits may differ.
+GT_FUNCTION(0x08B4D24Cu, func_08B4D24C, Void, (Game &game, u32 dst, u32 a, u32 b)) {
+    for (u32 column = 0u; column < 3u; ++column) {
+        for (u32 row = 0u; row < 3u; ++row) {
+            const float first = psp_mul(float_at(game, a + 4u * column), float_at(game, b + 4u * (3u * row)));
+            const float second = psp_mul(float_at(game, a + 4u * (3u + column)), float_at(game, b + 4u * (3u * row + 1u)));
+            const float third = psp_mul(float_at(game, a + 4u * (6u + column)), float_at(game, b + 4u * (3u * row + 2u)));
+            put_float(game, dst + 4u * (3u * row + column), (first + second) + third);
+        }
+    }
+}
+
 // Transposes the 3x3 part of a matrix with 4-word rows.
 GT_FUNCTION(0x08B4D400u, func_08B4D400, Void, (Game &game, u32 self)) {
     const u32 at_0c = word(game, self + 0xCu);
@@ -378,7 +391,6 @@ GT_FUNCTION(0x08B4D434u, func_08B4D434, Void, (Game &game, u32 destination, u32 
         for (unsigned row = 0u; row < 3u; ++row) {
             const float value = float_at(game, source + column * 0xCu + row * 4u);
             put_float(game, destination + row * 0xCu + column * 4u, value);
-            if (((column * 3u + row) & 1u) == 0u) ;
         }
     }
 }

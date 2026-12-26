@@ -44,12 +44,6 @@ private:
     u32 addresses_[10] = {};
     unsigned count_ = 0u;
 };
-// ra as the last `jal` of a function leaves it, when the epilogue loaded ra before that call.
-static void leave_return_address_r2179(AllegrexContext &ctx, u32 address) { ctx.gpr[31] = address; }
-// The caller's f20-f23, reloaded from the frame.
-static void reload_floats_r2179(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame) {
-    for (u32 i = 0u; i < 4u; ++i) ctx.fpr[20u + i] = float_at(rt, frame.at(0xD0u + i * 4u));
-}
 // Copies size bytes in blocks of 16: four words are read before any of them is written.
 static void copy_blocks_r2179(Runtime &rt, u32 destination, u32 source, u32 size) {
     const bool unaligned = ((destination | source) & 3u) != 0u;
@@ -68,111 +62,6 @@ static void copy_blocks_r2179(Runtime &rt, u32 destination, u32 source, u32 size
 }
 
 } // namespace
-
-// Contact probe of the world object at self + 0xC, offered to the listener at self + 0x14 with up to three candidate pairs (low/high first).
-// On acceptance point_out (and normal_out, when given) receive the hit; returns the last candidate pair in v0:v1.
-void func_088CA2BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 kind = argument(ctx, 1);
-    u32 low = argument(ctx, 2);
-    u32 high = argument(ctx, 3);
-    const float radius = float_argument(ctx, 0);
-    const float extra = float_argument(ctx, 1);
-    const u32 point_out = argument(ctx, 4);
-    const u32 normal_out = argument(ctx, 5);
-    GuestFrame frame(ctx, 0xE0u);
-    const SavedRegisters_r2179 saved(rt, ctx, frame,
-                                     {{31u, 0xC4u}, {30u, 0xC0u}, {23u, 0xBCu}, {22u, 0xB8u}, {21u, 0xB4u}, {20u, 0xB0u},
-                                      {19u, 0xACu}, {18u, 0xA8u}, {17u, 0xA4u}, {16u, 0xA0u}});
-    // The caller's f20-f23 (float argument n is f12 + n), saved in the frame.
-    put_float(rt, frame.at(0xD0u), float_argument(ctx, 8u));
-    put_float(rt, frame.at(0xD4u), float_argument(ctx, 9u));
-    put_float(rt, frame.at(0xD8u), float_argument(ctx, 10u));
-    put_float(rt, frame.at(0xDCu), float_argument(ctx, 11u));
-    put(rt, frame.at(0x38u), 3u);
-    put(rt, frame.at(0x3Cu), kind == 4u ? 2u : 0u);
-    const u32 world = word(rt, self + 0xCu);
-    if (call_virtual(rt, ctx, world, 0x18u, {world}) != 0u) {
-        const u32 queried = word(rt, self + 0xCu);
-        put(rt, frame.at(0x40u), call_virtual(rt, ctx, queried, 0x24u, {queried, kind}));
-    } else {
-        put(rt, frame.at(0x40u), 6u);
-    }
-    const u32 querier = word(rt, self + 0xCu);
-    put(rt, frame.at(0x48u), bits_of(extra));
-    put(rt, frame.at(0x44u), 0u);
-    put(rt, frame.at(0x4Cu), 0u);
-    const u32 helper = call_virtual(rt, ctx, querier, 0x1Cu, {querier});
-    call_virtual(rt, ctx, helper, 8u, {helper, word(rt, self + 0xCu), frame.at(0x38u)});
-    const float y = -float_at(rt, frame.at(0x64u));
-    const float x = float_at(rt, frame.at(0x60u));
-    const float z = float_at(rt, frame.at(0x68u));
-    const u32 first_low = word(rt, frame.at(0x50u));
-    const u32 first_high = word(rt, frame.at(0x54u));
-    const u32 second_low = word(rt, frame.at(0x58u));
-    const u32 second_high = word(rt, frame.at(0x5Cu));
-    put(rt, frame.at(0x90u), first_low);
-    put(rt, frame.at(0x94u), first_high);
-    call(rt, ctx, 0x089545BCu, {frame.at(0u)});
-    put8(rt, frame.at(0x2Cu), 1u);
-    put_float(rt, frame.at(4u), radius);
-    put_float(rt, point_out, x);
-    put_float(rt, point_out + 8u, y);
-    put_float(rt, frame.at(0u), x);
-    put_float(rt, frame.at(8u), y);
-    for (u32 attempt = 0u; attempt < 3u; ++attempt) {
-        if (attempt == 1u) {
-            put(rt, frame.at(0x30u), second_low);
-            put(rt, frame.at(0x34u), second_high);
-        } else if (attempt == 2u) {
-            const u32 saved_low = word(rt, frame.at(0x90u));
-            const u32 saved_high = word(rt, frame.at(0x94u));
-            put(rt, frame.at(0x30u), saved_low);
-            put(rt, frame.at(0x34u), saved_high);
-        } else {
-            put(rt, frame.at(0x30u), low);
-            put(rt, frame.at(0x34u), high);
-        }
-        const u32 listener = word(rt, self + 0x14u);
-        if (listener != 0u) call_virtual(rt, ctx, listener, 0x18u, {listener, frame.at(0u)});
-        if (u8_at(rt, frame.at(0x2Cu)) == 0u) {
-            const u32 reflect_y = word(rt, frame.at(0xCu));
-            low = word(rt, frame.at(0x30u));
-            high = word(rt, frame.at(0x34u));
-            put(rt, point_out + 4u, reflect_y);
-            if (normal_out != 0u) {
-                const u32 normal_y = word(rt, frame.at(0x1Cu));
-                const u32 normal_x = word(rt, frame.at(0x18u));
-                put(rt, frame.at(0x3Cu), normal_y);
-                const u32 normal_z = word(rt, frame.at(0x20u));
-                put(rt, frame.at(0x38u), normal_x);
-                put(rt, frame.at(0x40u), normal_z);
-                put(rt, frame.at(0x44u), 0u);
-                const float squared = call_float(rt, ctx, 0x08B4A744u, {frame.at(0x38u)});
-                const float scale = 1.0f / std::sqrt(squared);
-                call_float(rt, ctx, 0x08B4A6A0u, {frame.at(0x38u)}, {scale});
-                const float unit_y = float_at(rt, frame.at(0x3Cu));
-                const float unit_z = float_at(rt, frame.at(0x40u));
-                const float unit_x = float_at(rt, frame.at(0x38u));
-                put_float(rt, normal_out + 4u, unit_y);
-                put_float(rt, normal_out, unit_x);
-                put_float(rt, normal_out + 8u, unit_z);
-            }
-            break;
-        }
-        if (attempt == 2u) {
-            put_float(rt, point_out + 4u, z);
-            if (normal_out != 0u) {
-                put_float(rt, normal_out + 4u, 1.0f);
-                put(rt, normal_out + 8u, 0u);
-                put(rt, normal_out, 0u);
-            }
-        }
-    }
-    give_pair(ctx, low, high);
-    saved.restore_all();
-    reload_floats_r2179(rt, ctx, frame);
-}
 
 } // namespace st_088CA2BC_r2179
 } // namespace gt::game
@@ -315,4 +204,3 @@ GT_FUNCTION(0x08B08B60u, func_08B08B60, Void, (Game &game, u32 destination, u32 
 
 } // namespace gt::game
 
-GT_DECOMP(0x088CA2BCu, gt::game::st_088CA2BC_r2179::func_088CA2BC, gt::ReturnKind::DoubleWord);

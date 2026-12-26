@@ -1,0 +1,99 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/08A7.hpp"
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B9.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Formats text with the variadic arguments (a2-t3, spilled at frame + 0x428 and passed as frame + 0) into the buffer at
+// frame + 4, prefixed by word(object) << 2 spaces when the flag byte at +4 is set, passes the buffer to
+// func_08A7677C(object, buffer), sets the flag to whether the last formatted byte is a newline and returns the end of text.
+GT_FUNCTION(0x08A767ECu, func_08A767EC, Word, (Game &game, u32 object, u32 text)) {
+    Frame frame(game, 0x440u);
+    for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x428u + 4u * (n - 2u)), later_argument(game, n));
+    put(game, frame.at(0u), frame.at(0x428u));
+    const u32 buffer = frame.at(4u);
+    u32 start = buffer;
+    if (u8_at(game, object + 4u) != 0u) {
+        const s32 count = signed_of(word(game, object) << 2);
+        if (count > 0) {
+            s32 index = 0;
+            do {
+                put8(game, buffer + static_cast<u32>(index), 0x20u);
+                ++index;
+            } while (index < count);
+            start = buffer + static_cast<u32>(index);
+        }
+    }
+    (void)gt_libc_vsprintf(game, start, text, word(game, frame.at(0u)));
+    func_08A7677C(game, object, buffer);
+    const u32 end = text + gt_libc_strlen(game, text);
+    put8(game, object + 4u, s8_at(game, end - 1u) == 0xA ? 1u : 0u);
+    return end;
+}
+
+// Looks up the current thread's record (key at +0x37C of $k0's object) in the 32-bucket table 0x08D72D1C and returns its
+// +4 word; with no context or no record it reports through 0x08C7A960 and returns the global 0x08CE0E60.
+GT_FUNCTION(0x08B79E68u, func_08B79E68, Word, (Game &game)) {
+    const u32 kernel = thread_block(game);
+    Frame frame(game, 0x10u);
+    const u32 thread = kernel != 0u ? word(game, kernel + 4u) : 0u;
+    u32 message = 0x08CB5E9Cu;
+    if (thread != 0u) {
+        const u32 token = call_address(game, 0x08C7A888u, {}).v0;
+        const u32 key = word(game, thread + 0x37Cu);
+        const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
+        u32 chain = 0x08D72D1Cu;
+        do {
+            const u32 entry = chain + offset;
+            if (word(game, entry + 0x84u) == key) {
+                const u32 record = word(game, entry + 4u);
+                (void)call_address(game, 0x08C7A8A8u, {token});
+                return record;
+            }
+            chain = word(game, chain);
+        } while (chain != 0u);
+        (void)call_address(game, 0x08C7A8A8u, {token});
+        message = 0x08CB5EBCu;
+    }
+    (void)call_address(game, 0x08C7A960u, {message, 0x08C96E90u});
+    return word(game, 0x08CE0E60u);
+}
+
+// Formats (list, format, up to six variadic words) into a temporary, makes a string of it and appends that string to the
+// list (cursor at +4, end at +8), then releases the temporary.
+GT_FUNCTION(0x08B96B54u, func_08B96B54, Void, (Game &game, u32 list, u32 format)) {
+    Frame frame(game, 0x440u);
+    const u32 string = frame.at(4u);
+    const u32 text = frame.at(0xCu);
+    const u32 variadic = frame.at(0x428u);
+    for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x428u + 4u * (n - 2u)), later_argument(game, n));
+    put(game, frame.at(8u), variadic);  // the va_list
+    (void)gt_libc_vsprintf(game, text, format, variadic);
+    func_08B93CD8(game, string, text, frame.at(1u));
+    u32 cursor = word(game, list + 4u);
+    if (cursor != word(game, list + 8u)) {
+        if (cursor != 0u) {
+            func_08B9432C(game, cursor, string);
+            cursor = word(game, list + 4u);
+        }
+        put(game, list + 4u, cursor + 4u);
+    } else {
+        func_08B96974(game, list, cursor, string);
+    }
+    // Drop one use of the temporary string; the shared empty body (0x08D75298) is never counted.
+    const u32 data = word(game, string);
+    const u32 rep = data - 0xCu;
+    low_word_before(game, 0x08D75298u);
+    if (rep != 0x08D75298u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        func_08B93554(game, rep);
+    }
+}
+
+} // namespace gt::game

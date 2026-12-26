@@ -1018,6 +1018,161 @@ GT_FUNCTION(0x08B22DB8u, func_08B22DB8, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
+// func_08B22E94(out, object, params) -> out: builds a derived state from object in two programs, then hands it to
+// func_08B215B8(out, object+2, values, bits, func_08B218A4(object)). Values are 16-bit lists {+2 count, +4 values};
+// bit arrays are {+2 tag, +4 bit count, +5 bits}. The flag func_08C19BEC(0x08D68C74) picks bit 5 / 6 for targets 0xFE
+// and 0xFF.
+// Program params+0 (when present) fills a local value list (sp+0x24, cleared by func_08B36018) with words
+// {op:4, source:8, target:8, channel:8}: the input (object's value `source`, or for op 4 the local `target`) is
+// sign-extended at the channel's bit (params+8, 4-byte {bit, key table}) and mapped through the channel's key table
+// (params+0xC, 8-byte {x0, x1, y0, y1} rows up to an all-zero row; the last row whose [x0, x1] holds the input wins:
+// identity, constant, or linear with a rounding half span); ops 1/4 store, 2 add, 3 subtract the result, all of them
+// extend the local count. Without it the object's own list is used.
+// Program params+4 (when present) rewrites a local copy (sp+0) of the bit array func_08B21894 returns, with words
+// {op:5, source:8, target:8, extra:8}: op 3 copies `extra` input bits; ops 1/2 clear/set the target bit; ops 4-9
+// combine it (and, or, xor, and-not, or-not, xnor; the jump table at 0x08C93780) with an input bit, 10-15 with a local
+// bit, 0x10-0x15 / 0x16-0x1B with "object / local value `source` lies within the range params+0x10[extra] (default
+// 0x80..0xFF)". Every op extends the local bit count.
+GT_FUNCTION(0x08B22E94u, func_08B22E94, Void, (Game &game, u32 out, u32 object, u32 params)) {
+    Frame frame(game, 0xE0u);
+    // The saved registers' slots: a local value list of more than 63 entries runs into them, and func_08B215B8 copies it all.
+    const SavedAndReloaded saved(game, frame, {{16u, 0xB0u}, {17u, 0xB4u}, {18u, 0xB8u}, {19u, 0xBCu},
+                                              {20u, 0xC0u}, {21u, 0xC4u}, {22u, 0xC8u}, {23u, 0xCCu},
+                                              {30u, 0xD0u}, {31u, 0xD4u}});
+    const u32 bits = frame.at(0u);
+    const u32 locals = frame.at(0x24u);
+    const u32 values = object + 4u;
+    const auto half_s = [&](u32 address) { return s16_at(game, address); };
+    const auto value_of = [&](u32 list, u32 index) { return half_s(list + 4u + index * 2u); };
+    const bool flag = func_08C19BEC(game, 0x08D68C74u) != 0u;
+    u32 used_values = values;
+    if (u32 command = word(game, params); command != 0u) {
+        const u32 channels = word(game, params + 8u);
+        const u32 keys = word(game, params + 0xCu);
+        gt_libc_memset(game, locals, 0u, 0x82u);
+        for (u32 op = word(game, command); (op & 0xFu) != 0u; command += 4u, op = word(game, command)) {
+            const u32 kind = op & 0xFu;
+            const u32 source = (op >> 4) & 0xFFu;
+            const u32 target = (op >> 12) & 0xFFu;
+            const u32 channel = channels + ((op >> 20) & 0xFFu) * 4u;
+            s32 input = 0;
+            if (kind == 4u) {
+                input = value_of(locals, target);
+            } else if (source < u16_at(game, values + 2u)) {
+                input = value_of(values, source);
+            }
+            const s32 sign_bit = half_s(channel);
+            if (static_cast<u32>(sign_bit) < 16u) {
+                const s32 mask = 1 << sign_bit;
+                if ((input & mask) != 0) input |= -mask;
+            }
+            s32 output = 0;
+            for (u32 row = keys + static_cast<u32>(half_s(channel + 2u)) * 8u;; row += 8u) {
+                const s32 x0 = half_s(row);
+                const s32 x1 = half_s(row + 2u);
+                const s32 y0 = half_s(row + 4u);
+                const s32 y1 = half_s(row + 6u);
+                if ((x0 | x1 | y0 | y1) == 0) break;
+                if (input < x0 || x1 < input) continue;
+                if (x0 == y0 && x1 == y1) {
+                    output = input;
+                } else if (y0 == y1) {
+                    output = y1;
+                } else {
+                    const s32 span = x1 - x0;
+                    const u32 scaled = static_cast<u32>(span >> 1) +
+                                       static_cast<u32>(y1 - y0) * static_cast<u32>(input - x0);
+                    output = y0 + quotient(signed_of(scaled), span);
+                }
+            }
+            const u32 slot = locals + 4u + target * 2u;
+            if (kind == 1u || kind == 4u) {
+                put16(game, slot, static_cast<u32>(output));
+            } else if (kind == 2u) {
+                put16(game, slot, u16_at(game, slot) + static_cast<u32>(output));
+            } else if (kind == 3u) {
+                put16(game, slot, u16_at(game, slot) - static_cast<u32>(output));
+            }
+            if (target >= u16_at(game, locals + 2u)) put16(game, locals + 2u, target + 1u);
+        }
+        used_values = locals;
+    }
+    u32 program = word(game, params + 4u);
+    const u32 input_bits = func_08B21894(game, object);
+    const u32 ranges = word(game, params + 0x10u);
+    u32 used_bits = input_bits;
+    if (program != 0u) {
+        for (u32 offset = 0u; offset < 0x24u; offset += 4u) put(game, bits + offset, 0u);
+        put16(game, bits + 2u, u16_at(game, input_bits + 2u));
+        for (u32 op = word(game, program); (op & 0x1Fu) != 0u; program += 4u, op = word(game, program)) {
+            const u32 kind = op & 0x1Fu;
+            const u32 source = (op >> 8) & 0xFFu;
+            u32 target = (op >> 16) & 0xFFu;
+            const u32 extra = op >> 24;
+            if (kind == 3u) {
+                const u32 input_count = u8_at(game, input_bits + 4u);
+                for (u32 step = 0u; step < extra; ++step) {
+                    const u32 from = source + step;
+                    const u32 to = target + step;
+                    const u32 bit = from < input_count ? (u8_at(game, input_bits + 5u + (from >> 3)) >> (from & 7u)) & 1u : 0u;
+                    const u32 cell = bits + 5u + (to >> 3);
+                    put8(game, cell, (u8_at(game, cell) & ~(1u << (to & 7u))) | (bit << (to & 7u)));
+                    if (to >= u8_at(game, bits + 4u)) put8(game, bits + 4u, to + 1u);
+                }
+                continue;
+            }
+            u32 cell = bits + 5u + (target >> 3);
+            u32 bit = target & 7u;
+            if (target == 0xFEu || target == 0xFFu) {
+                target = (target == 0xFEu) == flag ? 6u : 5u;
+                cell = bits + 5u;
+                bit = target;
+            }
+            const u32 count = u8_at(game, bits + 4u);
+            u32 operation;
+            u32 operand = 0u;
+            if (kind == 1u) {
+                operation = 4u;
+            } else if (kind == 2u) {
+                operation = 5u;
+                operand = 1u;
+            } else if (kind < 0x10u) {
+                const u32 array = kind < 0xAu ? input_bits : bits;
+                operation = kind < 0xAu ? kind : kind - 6u;
+                // the shifted byte, unmasked: only its bit 0 survives the operation
+                if (source < u8_at(game, array + 4u)) operand = u8_at(game, array + 5u + (source >> 3)) >> (source & 7u);
+            } else {
+                const u32 list = kind < 0x16u ? values : locals;
+                operation = kind < 0x16u ? kind - 0xCu : kind - 0x12u;
+                if (source < u16_at(game, list + 2u)) {
+                    const s32 value = value_of(list, source);
+                    const s32 low = ranges != 0u ? half_s(ranges + extra * 4u) : 0x80;
+                    const s32 high = ranges != 0u ? half_s(ranges + extra * 4u + 2u) : 0xFF;
+                    operand = low <= value && value <= high ? 1u : 0u;
+                }
+            }
+            const u32 old = u8_at(game, cell);
+            u32 current = old >> bit;
+            switch (operation) {
+            case 4u: current &= operand; break;
+            case 5u: current |= operand; break;
+            case 6u: current ^= operand; break;
+            case 7u: current &= ~operand; break;
+            case 8u: current |= ~operand; break;
+            case 9u: current ^= ~operand; break;
+            default: break;
+            }
+            const u32 mask = 1u << bit;
+            put8(game, cell, (current & 1u) != 0u ? old | mask : old & ~mask);
+            if (target >= count) put8(game, bits + 4u, target + 1u);
+        }
+        used_bits = bits;
+    }
+    const u32 tag = u16_at(game, object + 2u);
+    const u32 extra = func_08B218A4(game, object);
+    func_08B215B8(game, out, tag, used_values, used_bits, extra);
+}
+
 // func_08B23778(path) -> path past its leading '/' characters; func_08B237A0(path) -> the next '/' or
 // the terminator.
 GT_FUNCTION(0x08B23778u, func_08B23778, Word, (Game &game, u32 p)) {

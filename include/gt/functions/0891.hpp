@@ -9,7 +9,7 @@ namespace gt::game {
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-GT_DECLARE_GUEST(0x089101F0u, func_089101F0, Void, (Game &game, u32 a0, u32 a1, u32 a2), (game, a0, a1, a2))
+GT_DECLARE(0x089101F0u, func_089101F0, Void, (Game &game, u32 view, u32 records, u32 count), (game, view, records, count))
 GT_DECLARE(0x089104C8u, func_089104C8, Word, (Game &game, u32 s3, u32 s2, u32 s6), (game, s3, s2, s6))
 GT_DECLARE(0x089106A4u, func_089106A4, Void, (Game &game), (game))
 GT_DECLARE(0x089107A0u, func_089107A0, Void, (Game &game, u32 self, u32 index, float f0), (game, self, index, f0))

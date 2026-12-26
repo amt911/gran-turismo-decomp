@@ -29,41 +29,6 @@ private:
 
 } // namespace
 
-// Searches the entries of the array at word(table + 4) + 0x30 for the one whose range [running, running + count) holds index;
-// copies the index-th element to destination with 0x08B7C830 and returns 1, or clears destination and returns 0.
-void func_08AC972C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 1);
-    const u32 size = argument(ctx, 2);
-    const u32 table = argument(ctx, 3);
-    const s32 index = signed_of(argument(ctx, 4));
-    GuestVarFrame frame(ctx, 0x40u);
-    const u32 array = word(rt, table + 4u);
-    const u32 begin = array + 0x30u;
-    const u32 end = word(rt, begin + 4u);
-    const u32 end_byte = destination + size;
-    s32 running = 0;
-    for (u32 cursor = word(rt, begin); cursor != end; cursor += 4u) {
-        const u32 element = word(rt, cursor);
-        if (element == 0u) continue;
-        const u32 inner = word(rt, element + 0x10u);
-        const u32 count = call(rt, ctx, 0x08ADC988u, {inner, 0u});
-        const s32 stop = static_cast<s32>(count) + running;
-        if (index < running || index >= stop) {
-            running = stop;
-            continue;
-        }
-        const u32 buffer = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);
-        call(rt, ctx, 0x08ADC988u, {inner, buffer});
-        const u32 chosen = word(rt, buffer + static_cast<u32>(index - running) * 4u);
-        call(rt, ctx, 0x08B7C830u, {destination, chosen, size});
-        put8(rt, end_byte - 1u, 0u);
-        give(ctx, 1u);
-        return;
-    }
-    put8(rt, destination, 0u);
-    give(ctx, 0u);
-}
-
 } // namespace st_08AAAB6C_r494
 } // namespace gt::game
 
@@ -109,4 +74,3 @@ GT_FUNCTION(0x08AD23E4u, func_08AD23E4, Float, (Game &game, u32 self, float x, f
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AC972Cu, gt::game::st_08AAAB6C_r494::func_08AC972C, gt::ReturnKind::Word);

@@ -13,64 +13,8 @@ using namespace gt::game::structured;
 
 namespace {
 
-static void save_float_regs_870(AllegrexContext &ctx, Runtime &rt, u32 base) {
-    for (u32 i = 0; i < 12u; ++i) put(rt, base + 0xEF0u + 4u * i, ctx.fpr_bits(20u + i));
-}
-static u32 saved_register_870(AllegrexContext &ctx, unsigned index) { return ctx.gpr[index]; }
-static void restore_float_regs_870(AllegrexContext &ctx, Runtime &rt, u32 base) {
-    for (u32 i = 0; i < 12u; ++i) ctx.set_fpr_bits(20u + i, word(rt, base + 0xEF0u + 4u * i));
-}
 
 } // namespace
-
-// Runs a pass over the 0xF20-byte block at sp: a0 = callback, a1 = callback argument. Calls 0x08B7470C(sp, sp+0xF20, ra) once, then
-// loops 0x08B7394C(sp, sp+0x4E8); a status other than 0/5 returns 3, otherwise calls the callback(sp, a1) (non-zero returns 3),
-// returns the stored status when it is 5, else 0x08B75204(sp, sp+0x4E8) and again.
-void func_08B7527C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry_callback = argument(ctx, 0);
-    const u32 entry_argument = argument(ctx, 1);
-    const u32 return_address = saved_register_870(ctx, 31u);
-    GuestFrame frame(ctx, 0xF20u);
-    const u32 state = frame.at(0u);
-    put(rt, state + 0xEB4u, entry_callback);
-    put(rt, state + 0xEB8u, entry_argument);
-    put(rt, state + 0xEE4u, return_address);
-    {
-        Saved keep(rt, ctx, frame, {{30u, 0xEE0u}, {23u, 0xEDCu}, {22u, 0xED8u}, {21u, 0xED4u}, {20u, 0xED0u},
-                                    {19u, 0xECCu}, {18u, 0xEC8u}, {17u, 0xEC4u}, {16u, 0xEC0u}});
-        save_float_regs_870(ctx, rt, state);
-    }
-    const auto restore_saved = [&] {
-        restore_float_regs_870(ctx, rt, state);
-    };
-    call(rt, ctx, 0x08B7470Cu, {state, state + 0xF20u, return_address});
-    for (;;) {
-        const u32 status = call(rt, ctx, 0x08B7394Cu, {state, state + 0x4E8u});
-        put(rt, state + 0xEB0u, status);
-        if (status != 0u && status != 5u) {
-            put(rt, state + 0xEB0u, 3u);
-            give(ctx, word(rt, state + 0xEB0u));
-            restore_saved();
-            return;
-        }
-        const u32 argument = word(rt, state + 0xEB8u);
-        const u32 callback = word(rt, state + 0xEB4u);
-        const u32 result = call(rt, ctx, callback, {state, argument});
-        if (result != 0u) {
-            put(rt, state + 0xEB0u, 3u);
-            give(ctx, word(rt, state + 0xEB0u));
-            restore_saved();
-            return;
-        }
-        const u32 answer = word(rt, state + 0xEB0u);
-        give(ctx, answer);
-        if (answer == 5u) {
-            restore_saved();
-            return;
-        }
-        call(rt, ctx, 0x08B75204u, {state, state + 0x4E8u});
-    }
-}
 
 } // namespace st_08B6E4FC
 } // namespace gt::game
@@ -309,4 +253,3 @@ GT_FUNCTION(0x08B785B0u, func_08B785B0, Word, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B7527Cu, gt::game::st_08B6E4FC::func_08B7527C, gt::ReturnKind::Word);

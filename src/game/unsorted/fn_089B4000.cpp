@@ -971,4 +971,85 @@ GT_FUNCTION(0x089B796Cu, func_089B796C, Void, (Game &game, u32 a0, u32 a1)) {
     func_089B7574(game, a0, a1);
 }
 
+// Takes a handle for (object, value) from 0x089B5E10 (zero ends it). With byte +0x15A of the object set,
+// builds and configures a child item, hands it to the object's virtuals +0x234/+0x230, releases temporaries
+// and ends with 0x089B5C4C(object, handle).
+GT_FUNCTION(0x089B7A08u, func_089B7A08, Void, (Game &game, u32 object, u32 value)) {
+    VisibleRegisters visible(game);
+    Frame frame(game, 0x50u);
+    const Saved saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
+                                    {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
+    visible.set(3u, object);
+    visible.set(6u, value);
+    const u32 handle = func_089B5E10(game, object);
+    visible.set(4u, handle);
+    if (handle == 0u) return;
+
+    if (u8_at(game, object + 0x15Au) != 0u) {
+        const u32 text = frame.at(4u), item = frame.at(8u), name = frame.at(0xCu);
+        const u32 holder = frame.at(0x10u), child_slot = frame.at(0x14u);
+        visible.set(7u, holder);
+        visible.set(1u, name);
+        visible.set(5u, 0x08CA0000u);
+        func_08969160(game, holder);
+        func_08A69B3C(game, name, 0x08CA59BCu);
+        func_08A7BFD0(game, object, holder, name);
+        visible.set(0u, item);
+        func_08A69D68(game, name);
+        visible.set(8u, child_slot);
+        func_08A77444(game, item, handle);
+        func_08969244(game, child_slot, item);
+        gt_core_holder_destroy(game, item);
+
+        const u32 labelled = word(game, child_slot);
+        visible.set(2u, labelled);
+        if (labelled == 0u) gt_core_null_object_check(game);
+        const u32 label_table = word(game, labelled);
+        const u32 set_text = word(game, label_table + 0x108u);
+        visible.set(0u, text);
+        visible.set(1u, set_text);
+        low_word_before(game, label_table);
+        func_08B85EB8(game, text, 0x08CA59BCu, frame.at(1u));
+        call_address(game, set_text, {labelled, text});
+
+        const u32 characters = word(game, text);
+        const u32 block = characters - 0xCu;
+        visible.set(0u, block);
+        low_word_before(game, 0x08D74FD0u);
+        if (block != 0x08D74FD0u) {
+            if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, block);
+        }
+
+        auto child_of_slot = [&]() -> u32 {
+            const u32 child = word(game, child_slot);
+            visible.set(0u, child);
+            if (child == 0u) gt_core_null_object_check(game);
+            return child;
+        };
+
+        u32 child = child_of_slot();
+        put(game, frame.at(0x1Cu), 0u);
+        put(game, frame.at(0x18u), 0u);
+        func_0896A9C4(game, child, frame.at(0x1Cu), frame.at(0x18u), 0u, 0u);
+        child = child_of_slot();
+        func_089687D8(game, child, 0u);
+        child = child_of_slot();
+        const u32 flags = with_bit_field(word(game, child + 0xE0u), 0u, 17u, 1u);
+        put(game, child + 0xE0u, flags);
+        low_word_before(game, flags);
+        child = child_of_slot();
+        func_0896A824(game, child, 1u);
+        child = child_of_slot();
+        func_089663BC(game, child, 1u);
+
+        const u32 pending = word(game, holder);
+        if (pending != 0u) call_virtual(game, object, 0x234u, {object, value, pending});
+        call_slot(game, object, 0x230u, {object, value, word(game, child_slot), word(game, object + 0x120u)});
+        func_089B6344(game, word(game, child_slot));
+        gt_core_holder_destroy(game, child_slot);
+        gt_core_holder_destroy(game, holder);
+    }
+    func_089B5C4C(game, object, handle);
+}
+
 } // namespace gt::game

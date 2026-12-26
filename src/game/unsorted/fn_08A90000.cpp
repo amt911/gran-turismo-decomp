@@ -5,8 +5,10 @@
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
+#include "gt/functions/08C0.hpp"
 #include "gt/functions/08C2.hpp"
 #include "gt/game/typed.hpp"
 
@@ -365,6 +367,101 @@ GT_FUNCTION(0x08A91A38u, func_08A91A38, Void, (Game &game, u32 self, u32 x, u32 
     (void)func_08A919F4(game, object, x, y);
     put(game, frame.at(0u), object);
     func_08A5D40C(game, self, frame.at(0u));
+}
+
+// Copies self's name into `out`, collects a list for self's class (+0x14) and walks it: members owned by that class are
+// applied to `out` (virtual +0x28); others with a live owner are looked up by name, applied if missing, and registered.
+GT_FUNCTION(0x08A91AECu, func_08A91AEC, Void, (Game &game, u32 self, u32 out)) {
+    VisibleRegisters visible(game);
+    Frame frame(game, 0x80u);
+    const Saved callers(game, frame, {{16u, 0x50u}, {17u, 0x54u}, {18u, 0x58u}, {19u, 0x5Cu}, {20u, 0x60u},
+                                      {21u, 0x64u}, {22u, 0x68u}, {23u, 0x6Cu}, {30u, 0x70u}, {31u, 0x74u}});
+    visible.set(7u, self);
+    visible.set(4u, out);
+    const u32 header = frame.at(0x34u);
+    const u32 tree = frame.at(0x30u);
+    const u32 owner_ref = frame.at(8u);
+    const u32 owner_slot = frame.at(4u);
+    const u32 text = frame.at(0xCu);
+    const u32 found = frame.at(0x10u);
+    const u32 wrapper = frame.at(0x14u);
+    const u32 entry_name = frame.at(0x18u);
+    const u32 lookup_name = frame.at(0x24u);
+
+    const u32 name = func_08A5D444(game, self);
+    func_08A8DB4C(game, out, name);
+    const u32 klass = word(game, self + 0x14u);
+    put(game, frame.at(0x44u), 0u);
+    put(game, header, 0u);
+    put(game, frame.at(0x38u), 0u);
+    put(game, frame.at(0x3Cu), header);
+    put(game, frame.at(0x40u), header);
+    visible.set(0u, klass);
+    if (klass == 0u) gt_core_null_object_check(game);
+    func_08A7D1F8(game, klass, tree);
+
+    u32 node = word(game, frame.at(0x3Cu));
+    for (;;) {
+        visible.set(1u, node);
+        if (node == header) break;
+        u32 member = word(game, node + 0x14u);
+        visible.set(0u, member);
+        if (member == 0u) gt_core_null_object_check(game);
+        const u32 owner_pointer = word(game, member + 0x10u);
+        u32 owner_class = 0u;
+        if (owner_pointer != 0u && word(game, owner_pointer + 4u) != 0u) owner_class = owner_pointer;
+        const u32 own_class = word(game, self + 0x14u);
+        member = word(game, node + 0x14u);
+        if (owner_class == own_class) {
+            if (member == 0u) gt_core_null_object_check(game);
+            call_virtual(game, member, 0x28u, {member, out});
+        } else {
+            if (member == 0u) gt_core_null_object_check(game);
+            const u32 owner = word(game, member + 0x10u);
+            if (owner != 0u && word(game, owner + 4u) != 0u) {
+                const u32 current = word(game, node + 0x14u);
+                if (current == 0u) gt_core_null_object_check(game);
+                const u32 owner_now = word(game, current + 0x10u);
+                u32 owner_value = 0u;
+                if (owner_now != 0u && word(game, owner_now + 4u) != 0u) owner_value = owner_now;
+                put(game, owner_slot, owner_value);
+                func_08A7C0E0(game, owner_ref, owner_slot);
+                const u32 resolved = word(game, owner_ref);
+                if (resolved == 0u) gt_core_null_object_check(game);
+                func_08A7F8E8(game, text, resolved, 0u, 0x08CB1EE0u);
+                func_08A76724(game, lookup_name, text);
+                func_08A8CE2C(game, found, out, lookup_name);
+                func_08A75A88(game, lookup_name);
+                if (word(game, found) == 0u) {
+                    const u32 registered = word(game, owner_ref);
+                    if (registered == 0u) gt_core_null_object_check(game);
+                    const u32 owner_name = func_08A7BCC0(game, registered);
+                    func_08A7B544(game, wrapper, owner_name, owner_ref);
+                    const u32 object = word(game, wrapper);
+                    if (object == 0u) gt_core_null_object_check(game);
+                    call_virtual(game, object, 0x28u, {object, out});
+                    gt_core_holder_destroy(game, wrapper);
+                }
+                func_08A76724(game, entry_name, text);
+                const u32 member_now = word(game, node + 0x14u);
+                if (member_now == 0u) gt_core_null_object_check(game);
+                const u32 member_name = func_08A5D444(game, member_now);
+                func_08A9032C(game, out, entry_name, member_name, node + 0x10u);
+                func_08A75A88(game, entry_name);
+                gt_core_holder_destroy(game, found);
+                const u32 data = word(game, text);
+                const u32 rep = data - 0xCu;
+                if (rep != 0x08D74FD0u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+                    func_08B8542C(game, rep);
+                }
+                gt_core_holder_destroy(game, owner_ref);
+            }
+        }
+        node = func_08B5F100(game, node);
+    }
+
+    func_08A8C1BC(game, out);
+    func_08C00860(game, tree, word(game, frame.at(0x38u)));
 }
 
 // func_08A7B604 with other constants:

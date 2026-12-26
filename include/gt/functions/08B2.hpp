@@ -154,7 +154,7 @@ GT_DECLARE(0x08B22DB8u, func_08B22DB8, Word, (Game &game, u32 phase, u32 priorit
 GT_DECLARE(0x08B22E08u, func_08B22E08, Word, (Game &game), (game))
 GT_DECLARE(0x08B22E14u, func_08B22E14, Word, (Game &game), (game))
 GT_DECLARE(0x08B22E20u, func_08B22E20, Void, (Game &game, u32 self, u32 first, u32 second, u32 out, u32 records, u32 a5), (game, self, first, second, out, records, a5))
-GT_DECLARE_GUEST(0x08B22E94u, func_08B22E94, Void, (Game &game, u32 a0, u32 a1, u32 a2), (game, a0, a1, a2))
+GT_DECLARE(0x08B22E94u, func_08B22E94, Void, (Game &game, u32 out, u32 object, u32 params), (game, out, object, params))
 GT_DECLARE(0x08B23454u, func_08B23454, Word, (Game &game, u32 destination, u32 source), (game, destination, source))
 GT_DECLARE(0x08B23778u, func_08B23778, Word, (Game &game, u32 p), (game, p))
 GT_DECLARE(0x08B237A0u, func_08B237A0, Word, (Game &game, u32 p), (game, p))

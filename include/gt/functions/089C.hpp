@@ -404,7 +404,7 @@ GT_DECLARE(0x089CD978u, func_089CD978, Float, (Game &game, u32 object), (game, o
 GT_DECLARE(0x089CD9C0u, func_089CD9C0, Float, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x089CDA4Cu, func_089CDA4C, Void, (Game &game, u32 object, u32 listener, u32 next), (game, object, listener, next))
 GT_DECLARE(0x089CDC0Cu, func_089CDC0C, Void, (Game &game, u32 self, u32 object, u32 key), (game, self, object, key))
-GT_DECLARE_GUEST(0x089CDD40u, MListBox_setItemTemplate, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
+GT_DECLARE(0x089CDD40u, MListBox_setItemTemplate, Void, (Game &game, u32 source, u32 a1, u32 count, u32 arguments), (game, source, a1, count, arguments))
 GT_DECLARE(0x089CDDF8u, func_089CDDF8, Void, (Game &game, u32 self, u32 handle, u32 text), (game, self, handle, text))
 GT_DECLARE(0x089CDFC4u, func_089CDFC4, Word, (Game &game, u32 object), (game, object))
 GT_DECLARE(0x089CDFF0u, func_089CDFF0, Word, (Game &game, u32 object), (game, object))

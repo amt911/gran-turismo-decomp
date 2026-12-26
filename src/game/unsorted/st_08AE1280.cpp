@@ -23,97 +23,6 @@ static u32 live_node_111(Runtime &rt, AllegrexContext &ctx, u32 node) {
 
 } // namespace
 
-// Lists the entries of `object` in a stack buffer (0x08ADE3A8) and hands them to 0x08AE0F64 with the amount, clamped to
-// [-0x80, 0x80] and converted, and the float scale.
-void func_08AE1280(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const s32 amount = signed_of(argument(ctx, 1));
-    const float scale = float_argument(ctx, 0);
-    GuestVarFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08AEB808u, {object, static_cast<u32>(amount)}, {scale});
-    const u32 entries = frame.alloca_bytes(word(rt, 0x08D4069Cu) * 4u, 0xFu, 4u);
-    const u32 count = call(rt, ctx, 0x08ADE3A8u, {entries, object, 0u});
-    call(rt, ctx, 0x08AEB82Cu);
-    const s32 clamped = amount < -0x80 ? -0x80 : (amount < 0x80 ? amount : 0x80);
-    const u32 converted = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(clamped)});
-    call(rt, ctx, 0x08AE0F64u, {entries, count, converted}, {scale});
-}
-
-// Lists the entries of `object` in a stack buffer (0x08ADE4AC) and hands them to 0x08AE0F64 with the amount, clamped to
-// [-0x80, 0x80] and converted, and the float scale.
-void func_08AE1554(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const s32 amount = signed_of(argument(ctx, 1));
-    const float scale = float_argument(ctx, 0);
-    GuestVarFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08AEB808u, {object, static_cast<u32>(amount)}, {scale});
-    const u32 entries = frame.alloca_bytes(word(rt, 0x08D4069Cu) * 4u, 0xFu, 4u);
-    const u32 count = call(rt, ctx, 0x08ADE4ACu, {entries, object, 0u});
-    call(rt, ctx, 0x08AEB82Cu);
-    const s32 clamped = amount < -0x80 ? -0x80 : (amount < 0x80 ? amount : 0x80);
-    const u32 converted = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(clamped)});
-    call(rt, ctx, 0x08AE0F64u, {entries, count, converted}, {scale});
-}
-
-// Lists entries in a stack buffer (0x08ADE2B4) and hands them to 0x08AE0F64 with the level, clamped to [-0x80, 0x80]
-// and converted, and the float scale.
-void func_08AE16EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const float scale = float_argument(ctx, 0);
-    GuestVarFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08AEB808u, {object}, {scale});
-    const u32 entries = frame.alloca_bytes(word(rt, 0x08D4069Cu) * 4u, 0xFu, 4u);
-    const u32 count = call(rt, ctx, 0x08ADE2B4u, {entries, 0u});
-    call(rt, ctx, 0x08AEB82Cu);
-    const s32 level = signed_of(object);
-    const s32 clamped = level < -0x80 ? -0x80 : (level < 0x80 ? level : 0x80);
-    const u32 converted = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(clamped)});
-    call(rt, ctx, 0x08AE0F64u, {entries, count, converted}, {scale});
-}
-
-// Sets the two levels (a1, a2, clamped to [-0x1000, 0x1000]) of category a0 (< 0x20) and, when they change, calls
-// 0x08ADDF88 on every listed object of that category. A bad category is reported when the debug flag is set.
-void func_08AE22E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 category = argument(ctx, 0);
-    s32 first = signed_of(argument(ctx, 1));
-    s32 second = signed_of(argument(ctx, 2));
-    GuestVarFrame frame(ctx, 0x30u);
-    if (category >= 0x20u) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) == 0u) {
-            give(ctx, 0x08CE0000u);
-            return;
-        }
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90FE4u, 0xCF5u, 0x08C9140Cu, category});
-        return;
-    }
-    first = first < -0x1000 ? -0x1000 : (first < 0x1000 ? first : 0x1000);
-    second = second < -0x1000 ? -0x1000 : (second < 0x1000 ? second : 0x1000);
-    const u32 settings = 0x08D40674u;
-    const u32 entry = settings + category * 8u;
-    if (word(rt, entry + 0x34u) == static_cast<u32>(first)) {
-        const u32 current = word(rt, entry + 0x38u);
-        give(ctx, current);
-        if (current == static_cast<u32>(second)) return;
-    }
-    put(rt, entry + 0x38u, static_cast<u32>(second));
-    put(rt, entry + 0x34u, static_cast<u32>(first));
-    call(rt, ctx, 0x08AEB808u, {category, static_cast<u32>(first), static_cast<u32>(second)});
-    const u32 objects = frame.alloca_bytes(word(rt, settings + 0x28u) * 4u, 0xFu, 4u);
-    const s32 count = signed_of(call(rt, ctx, 0x08ADE268u, {objects}));
-    call(rt, ctx, 0x08AEB82Cu);
-    if (count <= 0) return;
-    u32 slot = objects;
-    s32 remaining = count;
-    do {
-        const u32 object = word(rt, slot);
-        --remaining;
-        slot += 4u;
-        const s32 object_category = s16_at(rt, object + 0x20u);
-        give(ctx, static_cast<u32>(object_category));
-        if (static_cast<u32>(object_category) == category) call(rt, ctx, 0x08ADDF88u, {object, 1u});
-    } while (remaining != 0);
-}
-
 } // namespace st_08AE1280
 } // namespace gt::game
 
@@ -313,7 +222,3 @@ GT_FUNCTION(0x08AE4568u, func_08AE4568, Void, (Game &game, u32 object, u32 messa
 
 } // namespace gt::game
 
-GT_DECOMP(0x08AE1280u, gt::game::st_08AE1280::func_08AE1280, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE1554u, gt::game::st_08AE1280::func_08AE1554, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE16ECu, gt::game::st_08AE1280::func_08AE16EC, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE22E8u, gt::game::st_08AE1280::func_08AE22E8, gt::ReturnKind::Word);

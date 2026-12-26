@@ -1,0 +1,96 @@
+// Functions that share the helpers of this file.
+#include "gt/functions/0883.hpp"
+#include "gt/functions/0884.hpp"
+#include "gt/functions/0893.hpp"
+#include "gt/functions/08A5.hpp"
+#include "gt/functions/08A9.hpp"
+#include "gt/functions/08B4.hpp"
+#include "gt/game/typed.hpp"
+
+
+namespace gt::game {
+
+using namespace structured;
+
+// Fills the container `self` from `source` with `count` entries (asked from the source when <= 0): the source is split into
+// 8-byte pairs and 4-byte values on the stack, and each becomes an element of the container's table (+0x14).
+GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, u32 self, u32 source, u32 requested)) {
+    u32 count = requested;
+    Frame prologue(game, 0x50u);
+    // The prologue stores the caller's registers and the epilogue reads them back, whatever a callee has written there.
+    const SavedAndReloaded saved(game, prologue,
+                                 {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u}, {21u, 0x34u}, {22u, 0x38u}, {30u, 0x3Cu},
+                                  {31u, 0x40u}});
+    VisibleRegisters visible(game);  // callees store the caller's saved registers, so they hold the original's values
+    VariableFrame frame(game, 0u);   // the same frame, which the arrays below lower further
+    visible.set(8u, frame.base());
+    visible.set(5u, self);
+    visible.set(3u, source);
+    visible.set(2u, count);
+    if (static_cast<s32>(count) <= 0) count = func_08931784(game, source);
+    visible.set(2u, count);
+    func_08A98C1C(game, self, count);
+    if (count == 0u) return;
+    // Both arrays are stack allocations below the frame, sized by the count.
+    const u32 pairs = frame.alloca_bytes(count * 8u, 0x1Eu, 4u);
+    const u32 values = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);
+    visible.set(1u, pairs);
+    if (func_089304D0(game, source, pairs, values, static_cast<s32>(count), 0u) == 0u || static_cast<s32>(count) <= 0) return;
+    const u32 temporary = frame.at(0u);
+    u32 index = 0u;
+    u32 entry = pairs;
+    u32 value = values;
+    visible.set(6u, temporary);
+    do {
+        const u32 first = word(game, entry);
+        const u32 second = word(game, entry + 4u);
+        const u32 slot = word(game, word(game, self) + 0x14u) + index * 4u;
+        visible.set(0u, slot);
+        visible.set(1u, index);
+        visible.set(4u, entry);
+        visible.set(3u, value);
+        func_0884CC18(game, temporary, entry, first, second, word(game, value));
+        visible.set(1u, ++index);
+        if (slot != temporary) gt_core_holder_reset(game, slot, word(game, temporary));
+        entry += 8u;
+        value += 4u;
+        visible.set(4u, entry);
+        visible.set(3u, value);
+        gt_core_holder_destroy(game, temporary);
+    } while (count != index);
+}
+
+// Writes to `out` (four floats: x, y, z, w) the rotation made of the three angles; each is halved and turned into its sine and cosine.
+// The products are plain host multiplies, as before: the bits of a NaN result may differ from the console's.
+GT_FUNCTION(0x08B4C6BCu, func_08B4C6BC, Word, (Game &game, u32 out, float first, float second, float third)) {
+    const float half = 0.5f;
+    Frame frame(game, 0x40u);
+    func_08B498AC(game, frame.at(0u), frame.at(4u), first * half);
+    func_08B498AC(game, frame.at(8u), frame.at(0xCu), second * half);
+    const u32 left = func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), third * half);
+    const float sin_x = float_at(game, frame.at(0u));
+    const float cos_x = float_at(game, frame.at(4u));
+    const float sin_y = float_at(game, frame.at(8u));
+    const float cos_y = float_at(game, frame.at(0xCu));
+    const float sin_z = float_at(game, frame.at(0x10u));
+    const float cos_z = float_at(game, frame.at(0x14u));
+    const float sx_cy = sin_x * cos_y;
+    const float cy_cx = cos_y * cos_x;
+    const float sx_sy = sin_x * sin_y;
+    const float cx_sy = cos_x * sin_y;
+    const float cz_cycx = cos_z * cy_cx;
+    const float cz_cxsy = cos_z * cx_sy;
+    const float sxcy_sz = sx_cy * sin_z;
+    const float sz_sxsy = sin_z * sx_sy;
+    const float sxcy_cz = sx_cy * cos_z;
+    const float cxsy_sz = cx_sy * sin_z;
+    const float cz_sxsy = cos_z * sx_sy;
+    const float sz_cycx = sin_z * cy_cx;
+    put_float(game, out + 4u, cz_cxsy + sxcy_sz);
+    put_float(game, out + 0xCu, cz_cycx + sz_sxsy);
+    put_float(game, out, sxcy_cz - cxsy_sz);
+    put_float(game, out + 8u, sz_cycx - cz_sxsy);
+    return left;
+}
+
+} // namespace gt::game

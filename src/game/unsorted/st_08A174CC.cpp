@@ -34,31 +34,6 @@ struct KeptRegisters_r19 {
 
 } // namespace
 
-// (self, a1, six words a2..t3): unless bit 0x200 of self->flags (+0x58) is set, clears +0x28, calls 0x08A4D79C on a stacked
-// copy of the six words and restores +0x3C; f0 is then self +0x28. v0 is the flag bit when skipped, else the call's result.
-void func_08A4DAA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 block = frame.at(0x28u);
-    for (u32 i = 0u; i < 6u; ++i) put(rt, block + i * 4u, argument(ctx, 2u + i));
-    const u32 skip = word(rt, self + 0x58u) & 0x200u;
-    give(ctx, skip);
-    if (skip != 0u) {
-        give_float(ctx, 0.0f);
-        return;
-    }
-    KeptRegisters_r19 kept(ctx);
-    const u32 saved = word(rt, self + 0x3Cu);
-    kept.hold(0u, saved);
-    kept.hold(1u, self);
-    put_float(rt, self + 0x28u, 0.0f);
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08A4D79Cu, {self, first, block, 0u, 1u, argument(ctx, 5), argument(ctx, 6), argument(ctx, 7)});
-    give_float(ctx, float_at(rt, self + 0x28u));
-    put(rt, self + 0x3Cu, saved);
-}
-
 } // namespace st_08A174CC
 } // namespace gt::game
 
@@ -131,4 +106,3 @@ GT_FUNCTION(0x08A4F4D8u, func_08A4F4D8, Void, (Game &game)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x08A4DAA0u, gt::game::st_08A174CC::func_08A4DAA0, gt::ReturnKind::Word);

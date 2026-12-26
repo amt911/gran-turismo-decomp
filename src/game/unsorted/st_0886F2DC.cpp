@@ -29,46 +29,6 @@ static void release_text_514(Runtime &rt, AllegrexContext &ctx, u32 data, u32 sc
 
 } // namespace
 
-// Reads the resource tagged 0x52455346 ("FSER") named by `key` (a1) through the handle slots in the frame of `object`
-// (a0): when the tagged text 0x08C9F7B0 is missing, builds a record from the object's field at +0x1C, binds it and
-// releases it through 0x08B60804 / 0x08B93554. The slot at frame+0x10 is destroyed on every path.
-void func_0886F2DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved saved(rt, ctx, frame,
-                      {{31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    const u32 slot0 = frame.at(0x0u);
-    const u32 slot4 = frame.at(0x4u);
-    const u32 slot8 = frame.at(0x8u);
-    const u32 slot12 = frame.at(0xCu);
-    const u32 slot16 = frame.at(0x10u);
-    const u32 slot20 = frame.at(0x14u);
-    call(rt, ctx, 0x08AC26D4u, {slot16, 0u});
-    const u32 tag = call(rt, ctx, 0x08AC2690u, {key});
-    if (tag == 0x52455346u) {
-        call(rt, ctx, 0x08AC2730u, {slot12, key, 0u});
-        call(rt, ctx, 0x08AC2900u, {slot12});
-        const u32 path = call(rt, ctx, 0x08AC26DCu, {slot12});
-        const u32 other = call(rt, ctx, 0x08B7B8C4u, {path, 0x08C9F7B0u});
-        if (other == 0u) {
-            call(rt, ctx, 0x08AC2730u, {slot8, key, 2u});
-            put(rt, slot16, word(rt, slot8));
-            call(rt, ctx, 0x08AC26DCu, {slot8});
-            const u32 field = word(rt, object + 0x1Cu);
-            const u32 size = call(rt, ctx, 0x08AC2900u, {slot16});
-            call(rt, ctx, 0x0886C798u, {slot20, field, size, 0u, 0u});
-            const u32 record = word(rt, slot20);
-            call(rt, ctx, 0x08AC2730u, {slot4, key, 1u});
-            const u32 value = call(rt, ctx, 0x08AC28B8u, {slot4});
-            call(rt, ctx, 0x0886EB48u, {object, record, value});
-            call(rt, ctx, 0x08AC26DCu, {slot4});
-            release_text_514(rt, ctx, word(rt, slot20), slot0);
-        }
-    }
-    call(rt, ctx, 0x08AC26DCu, {slot16});
-}
-
 } // namespace st_0886F2DC
 } // namespace gt::game
 
@@ -168,4 +128,3 @@ GT_FUNCTION(0x08877354u, func_08877354, Void, (Game &game, u32 factory, u32 a1))
 
 } // namespace gt::game
 
-GT_DECOMP(0x0886F2DCu, gt::game::st_0886F2DC::func_0886F2DC, gt::ReturnKind::Word);

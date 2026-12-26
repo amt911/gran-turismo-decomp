@@ -37,30 +37,6 @@ static void walk_records_134(Runtime &rt, AllegrexContext &ctx, u32 node, u32 ca
 
 } // namespace
 
-// Formats into the buffer `a0` with the format `a1` and the variable arguments from `a2` on: builds a string stream over the
-// buffer's current length and hands it to 0x08B7F220.
-void func_08B7B5D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 buffer = argument(ctx, 0);
-    const u32 format = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 va_list_slot = frame.at(0u);
-    const u32 stream = frame.at(4u);
-    const u32 variadic = frame.at(0x78u);
-    for (u32 n = 0u; n < 6u; ++n) put(rt, variadic + n * 4u, argument(ctx, 2u + n));
-    put(rt, stream + 0x10u, buffer);
-    put(rt, stream, buffer);
-    put16(rt, stream + 0xCu, 4u);
-    const u32 length = call(rt, ctx, guest::strlen, {buffer});
-    put(rt, stream + 0x20u, 0x08B7B5D0u);
-    put(rt, va_list_slot, variadic);
-    put(rt, stream + 0x14u, length);
-    put(rt, stream + 4u, length);
-    put(rt, stream + 0x30u, 0u);
-    put(rt, stream + 0x44u, 0u);
-    const u32 reent = call(rt, ctx, 0x08B796C4u, {variadic});
-    call(rt, ctx, 0x08B7F220u, {reent, stream, format, word(rt, va_list_slot)});
-}
-
 } // namespace st_08B7450C
 } // namespace gt::game
 
@@ -236,4 +212,3 @@ GT_FUNCTION(0x08B7B6F0u, func_08B7B6F0, Word, (Game &game, u32 file, u32 buffer,
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B7B5D8u, gt::game::st_08B7450C::func_08B7B5D8, gt::ReturnKind::Word);

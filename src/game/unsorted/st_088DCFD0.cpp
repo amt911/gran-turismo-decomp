@@ -14,62 +14,6 @@ namespace st_088DCFD0 {
 
 using namespace gt::game::structured;
 
-// Steps every 0x2F8-byte slot of the object: accepted slots advance by their state (+0x2C8: 1 starts, 3 and others step),
-// rejected ones may get an answer recorded while the object is online. Ends in 0x088DD8E0(object).
-void func_088DEF1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x30u);
-        const bool waiting = call(rt, ctx, guest::online_on, {object + 4u}) != 0u && u8_at(rt, object + 0x5BCu) == 0u;
-        for (s32 index = 0; index < signed_of(call(rt, ctx, 0x088D9F80u, {object})); ++index) {
-            const u32 number = static_cast<u32>(index);
-            const u32 slot = word(rt, object + 0xC0u) + number * 0x2F8u;
-            const u32 field_90 = word(rt, object + 0x90u);
-            const u32 field_94 = word(rt, object + 0x94u);
-            const bool unused = word(rt, slot + 0x1Cu) < 1u;
-            if (call(rt, ctx, 0x088E88C4u, {slot, argument(ctx, 1), field_90, field_94}) != 0u) {
-                const u32 state = word(rt, slot + 0x2C8u);
-                if (state == 1u) {
-                    if (call(rt, ctx, 0x088DE24Cu, {object, 0u, 0u}) == 0u) continue;
-                    const u32 listener = word(rt, object + 0x5CCu);
-                    if (listener != 0u) call_virtual(rt, ctx, listener, 0x18u, {listener, number});
-                    const bool accepted = call(rt, ctx, 0x088E85E8u, {slot}) != 0u;
-                    u32 handler = word(rt, object + 0x148u);
-                    if (accepted) {
-                        call_virtual(rt, ctx, handler, 0x38u, {handler, number});
-                        handler = word(rt, object + 0x148u);
-                    }
-                    call_virtual(rt, ctx, handler, 0x28u, {handler, number});
-                    const u32 observer = word(rt, object + 0x14Cu);
-                    call_virtual(rt, ctx, observer, 0xCu, {observer, number});
-                    call(rt, ctx, 0x088E82ACu, {slot});
-                    call(rt, ctx, 0x088D9BBCu, {object, 0u, 0u});
-                } else if (state == 3u) {
-                    if (call(rt, ctx, 0x088DEDE0u, {object, number, unused ? 1u : 0u}) == 0u) continue;
-                } else {
-                    if (call(rt, ctx, 0x088DE3F0u, {object, number}) == 0u) continue;
-                }
-                put(rt, slot + 0x2D0u, 0u);
-                put(rt, slot + 0x2D4u, 0u);
-                put8(rt, slot + 0x2B4u, 1u);
-            } else if (waiting && call(rt, ctx, 0x088D9E58u, {object}) == 0u && word(rt, slot + 4u) != 3u) {
-                call(rt, ctx, guest::heap_lock, {object + 0xC8u});
-                if (u8_at(rt, slot + 0x2B4u) != 0u) {
-                    put(rt, slot + 0x2C8u, 3u);
-                    const GuestResult answer = call_full(
-                        rt, ctx, 0x088D9C24u, {object, argument(ctx, 1), word(rt, object + 0x90u), word(rt, object + 0x94u)});
-                    put(rt, slot + 0x2D0u, answer.v0);
-                    put(rt, slot + 0x2D4u, answer.v1);
-                    put8(rt, slot + 0x2B4u, 0u);
-                }
-                call(rt, ctx, guest::heap_unlock, {object + 0xC8u});
-            }
-        }
-    }
-    give(ctx, 0u);  // the failed `index < count` test
-    tail_call(ctx, 0x088DD8E0u, {object});
-}
-
 } // namespace st_088DCFD0
 } // namespace gt::game
 
@@ -280,4 +224,3 @@ GT_FUNCTION(0x088E48B0u, func_088E48B0, Word, (Game &game, u32 a0, u32 out)) {
 
 } // namespace gt::game
 
-GT_DECOMP(0x088DEF1Cu, gt::game::st_088DCFD0::func_088DEF1C, gt::ReturnKind::Word);

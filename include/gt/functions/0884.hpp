@@ -224,7 +224,7 @@ GT_DECLARE(0x088479B0u, MRaceParameter_clearGridList, Word, (Game &game, u32 a0,
 GT_DECLARE(0x08847A08u, func_08847A08, Word, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08847A68u, func_08847A68, Word, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08847AC8u, func_08847AC8, Void, (Game &game, u32 self), (game, self))
-GT_DECLARE_GUEST(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
+GT_DECLARE(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32 a0, u32 collection, u32 count, u32 object), (game, a0, collection, count, object))
 GT_DECLARE(0x08847C90u, func_08847C90, Word, (Game &game, u32 object), (game, object))
 GT_DECLARE(0x0884838Cu, func_0884838C, Word, (Game &game), (game))
 GT_DECLARE(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game &game, u32 a0, u32 key, s32 count, u32 source), (game, a0, key, count, source))
