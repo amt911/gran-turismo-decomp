@@ -43,7 +43,6 @@ void global_getter(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Batch 138 (2026-10-25): the rest of these families, which no route reaches — verified by synthetic cases
 // (tools.decomp_gate synth); rows generated from each member's own words by tools.family_members. A commented row
 // had no comparable synthetic case (every one faulted in the original), so nothing verifies it yet.
-GT_DECOMP_EMPTY(0x08804514u);
 
 // Batch 139 (2026-10-25): the rest of these families, which no route reaches — verified by synthetic cases
 // (tools.decomp_gate synth); rows from tools.family_rows (each argument mapped from the template's own row). A commented row had no

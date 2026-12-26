@@ -34,6 +34,9 @@ GT_FUNCTION(0x088044E4u, func_088044E4, Word, (Game &game)) {
     return 0u;
 }
 
+// Nothing at all: whoever calls it gets back what v0 held.
+GT_FUNCTION(0x08804514u, func_08804514, Word, (Game &game)) { return low_word_left(game); }
+
 GT_FUNCTION(0x08804578u, func_08804578, Word, (Game &game, u32 construct, u32 priority)) {
     // Static constructor/destructor pair for two globals (a0: 1 construct, 0 destroy; a1: 0xFFFF priority).
     Frame frame(game, 0x10u);
