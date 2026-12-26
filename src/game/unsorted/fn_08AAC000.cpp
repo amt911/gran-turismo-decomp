@@ -716,7 +716,8 @@ GT_FUNCTION(0x08AAE994u, func_08AAE994, Void, (Game &game, u32 self)) {
 // func_08B85EB8 key copy and a node from func_08A5BC20 / func_08A5B828 (vtable 0x08CD5E58) built with
 // func_08B88F44 and func_08AB6F54; the temporaries are then released (func_08A5B9EC / func_08AB70EC / func_08B5C094
 // / func_08A5BC54 / func_08B60804 / func_08B8542C) and the element is flagged. Null pointers reach the library's
-// diagnostic at 0x08A5BB7C with the message addresses 0x08CB39CC / 0x08CB39D8 / 0x08CB39A4.
+// diagnostic at 0x08A5BB7C with the message addresses 0x08CB39CC / 0x08CB39D8 / 0x08CB39A4. After an element's parent
+// is read, the list that is tested and appended to is the one held in the slot at frame +0x3C, in both branches.
 GT_FUNCTION(0x08AAEE04u, func_08AAEE04, Word, (Game &game, u32 a0, u32 s3, u32 s5)) {
     Frame frame(game, 0xA0u);
     const u32 sp = frame.at(0u);
@@ -760,10 +761,11 @@ GT_FUNCTION(0x08AAEE04u, func_08AAEE04, Word, (Game &game, u32 a0, u32 s3, u32 s
                 put(game, word_slot, word(game, table + 4u));
                 func_08AAE214(game, temp, s1 + 0x14u);
                 u32 node = word(game, s6 + 4u);
-                if (node == word(game, s6 + 8u)) {
+                const bool full = node == word(game, s6 + 8u);
+                put8(game, sp + 0x54u, 0u);  // the flag of the element being appended: C356C8 reads it too
+                if (full) {
                     func_08C356C8(game, s6, word(game, s3 + 0x40u), word_slot);
                 } else {
-                    put8(game, sp + 0x54u, 0u);
                     if (node != 0u) {
                         put(game, node, word(game, word_slot));
                         func_08AAE214(game, node + 4u, temp);
@@ -834,11 +836,16 @@ GT_FUNCTION(0x08AAEE04u, func_08AAEE04, Word, (Game &game, u32 a0, u32 s3, u32 s
             if (target == s3) {
                 u32 object = word(game, word(game, s3 + 0x3Cu) + offset + 4u);
                 if (object == 0u) (void)gt_core_null_object_check(game);
-                call_pointer(game, word(game, word(game, object) + 0x20u), {first_temp, object, s5});
-                if (word(game, first_temp) != 0u) (void)func_08AB70EC(game, object, first_temp);
+                call_slot(game, object, 0x20u, {first_temp, object, s5});
+                if (word(game, first_temp) != 0u) {
+                    const u32 held = word(game, slot);
+                    if (held == 0u) (void)gt_core_null_object_check(game);
+                    func_08AB70EC(game, held, first_temp);
+                }
             } else {
-                if (target == 0u) (void)gt_core_null_object_check(game);
-                if (word(game, target + 0x14u) != word(game, target + 0x18u)) {
+                const u32 held_list = word(game, slot);
+                if (held_list == 0u) (void)gt_core_null_object_check(game);
+                if (word(game, held_list + 0x14u) != word(game, held_list + 0x18u)) {
                     const u32 made = func_08A5BC20(game, 0xCu, 4u);
                     if (made + 8u != 0u) (void)func_08AB6F6C(game, made + 8u, slot);
                     func_08B5C078(game, made, s5);
@@ -848,7 +855,7 @@ GT_FUNCTION(0x08AAEE04u, func_08AAEE04, Word, (Game &game, u32 a0, u32 s3, u32 s
                 func_08AAE358(game, first_temp, object);
                 object = word(game, first_temp);
                 if (object == 0u) (void)gt_core_null_object_check(game);
-                call_pointer(game, word(game, word(game, object) + 0x20u), {sp + 0x44u, object, s5});
+                call_slot(game, object, 0x20u, {sp + 0x44u, object, s5});
                 if (word(game, sp + 0x44u) != 0u) {
                     const u32 made = func_08A5BC20(game, 0xCu, 4u);
                     if (made + 8u != 0u) (void)func_08AB6F6C(game, made + 8u, sp + 0x44u);
@@ -913,7 +920,7 @@ GT_FUNCTION(0x08AAEE04u, func_08AAEE04, Word, (Game &game, u32 a0, u32 s3, u32 s
     if (final == 0u) (void)gt_core_null_object_check(game);
     if (word(game, final + 0x14u) != word(game, final + 0x18u)) {
         const u32 out = word(game, sp + 0x60u);
-        if (out != slot) (void)gt_core_holder_reset(game, out, final);
+        if (out != slot) (void)gt_core_holder_reset(game, out, word(game, slot));
     }
     gt_core_holder_destroy(game, slot);
     return word(game, sp + 0x60u);

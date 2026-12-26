@@ -133,7 +133,7 @@ GT_FUNCTION(0x089AC2A8u, func_089AC2A8, Void, (Game &game, u32 self, u32 points,
 // 0x089A8C70 answered zero, from the +0x00 / +0x04 / +0x08 / +0x0C floats of 0x089A8B38..0x089A8B80(self). The
 // overlap rectangle's x / y and right / bottom edges are compared with the two floats 0x089AA95C(self, sp, sp + 4)
 // reads from self + 0xE4 / +0xE8; when the point lies inside, the object replaces self + 0x4C after 0x08A5BA08 /
-// 0x08A5B930 refcount it (self + 0x4C added one, the old one released). v0 is whatever the last call of the taken
+// 0x08A5B930 refcount it (the new one added first; the old one released before self + 0x4C is written). v0 is whatever the last call of the taken
 // path left.
 GT_FUNCTION(0x089ACEE8u, func_089ACEE8, Void, (Game &game, u32 self, u32 object)) {
     Frame frame(game, 0x30u);
@@ -191,8 +191,8 @@ GT_FUNCTION(0x089ACEE8u, func_089ACEE8, Void, (Game &game, u32 self, u32 object)
     if (!(point_y < bottom_edge)) return;
     if (object != 0u) gt_core_object_retain_weak(game, object);
     const u32 previous = word(game, self + 0x4Cu);
-    put(game, self + 0x4Cu, object);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
+    put(game, self + 0x4Cu, object);
 }
 
 // func_089AD0E0(self, car): advances the history ring self+0xB0 (64-byte entries, count self+0xB4) by one entry whose

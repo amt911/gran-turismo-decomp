@@ -299,10 +299,12 @@ GT_FUNCTION(0x08A9D2D8u, func_08A9D2D8, Word, (Game &game, u32 a0, u32 a1, u32 a
         func_08B8542C(game, header);
     };
 
-    if (word(game, other) == 0u) gt_core_null_object_check(game);
-    if (func_08A7BDBC(game, word(game, other)) == 0u) {
-        if (word(game, other) == 0u) gt_core_null_object_check(game);
-        func_08A7BE18(game, word(game, other), word(game, self + 0x34u));
+    u32 object = word(game, other); // s0: read before the null check, which only reports
+    if (object == 0u) gt_core_null_object_check(game);
+    if (func_08A7BDBC(game, object) == 0u) {
+        object = word(game, other);
+        if (object == 0u) gt_core_null_object_check(game);
+        func_08A7BE18(game, object, word(game, self + 0x34u));
     }
     if (func_08A9C778(game, self, name, other) != 0u) {
         return 1u;

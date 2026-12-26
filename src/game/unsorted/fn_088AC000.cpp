@@ -65,6 +65,7 @@ GT_FUNCTION(0x088AC6DCu, func_088AC6DC, Void, (Game &game, u32 self, u32 other))
         u32 a = self + 0x240u;
         u32 b = self + 0x64u;
         bool exhausted = true;
+        bool crossed = false;
         for (u32 inner = 0u; inner < 8u; ++inner) {
             const float a_x = float_at(game, a + 0x10u);
             const float a_y = float_at(game, a + 0x14u);
@@ -85,8 +86,8 @@ GT_FUNCTION(0x088AC6DCu, func_088AC6DC, Void, (Game &game, u32 self, u32 other))
                 exhausted = false;
                 break;
             }
-            if (second_cross < 0.0f) {
-                // The asm tests its "already crossing" flag here but both answers continue the walk.
+            // After the first crossing of this point only the inner-ring test goes on.
+            if (crossed || second_cross < 0.0f) {
                 a = b;
                 b += 0x44u;
                 continue;
@@ -103,6 +104,7 @@ GT_FUNCTION(0x088AC6DCu, func_088AC6DC, Void, (Game &game, u32 self, u32 other))
             const float scale = denominator != 0.0f ? second_cross / denominator : 0.0f;
             const float offset_y = scale * a_to_b_y - point_to_a_y;
             const float offset_x = scale * a_to_b_x - point_to_a_x;
+            crossed = true;
             near_y = offset_y;
             near_x = offset_x;
             near_distance = delta_z * offset_x + delta_x * offset_y;

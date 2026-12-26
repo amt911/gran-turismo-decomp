@@ -17,8 +17,10 @@ using namespace structured;
 // buffer, then terminates the string, sets the stream's flags through 0x08C54CFC and returns the stream (a0).
 GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, u32 self, u32 buffer_first, s32 size, u32 a3)) {
     const u32 delimiter = a3 & 0xFFu;
+    const u32 delimiter_arg = static_cast<u32>(static_cast<s32>(static_cast<s8>(a3)));
     Frame frame(game, 0x30u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
+    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
+                                                  {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
     put(game, self + 4u, 0u);
     func_08C55FDC(game, frame.at(0u), self, 1u);
     u32 buffer = buffer_first;
@@ -40,12 +42,12 @@ GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, u32 self, u32 buffer_
                     break;
                 }
                 if (delimiter == pending) {  // the delimiter is consumed, not stored
-                    put(game, self + 4u, next_count);
                     const u32 gptr = word(game, streambuf + 8u);
                     if (gptr < word(game, streambuf + 0xCu)) {
+                        put(game, self + 4u, next_count);
                         put(game, streambuf + 8u, gptr + 1u);
                     } else {
-                        call_virtual(game, streambuf, 0x28u, {streambuf, count, pending});
+                        call_virtual(game, streambuf, 0x28u, {streambuf, gptr, count});
                     }
                     flags = 0u;
                     break;
@@ -74,7 +76,7 @@ GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, u32 self, u32 buffer_
                             else pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
                         }
                     } else {
-                        pending = call_virtual(game, streambuf, 0x28u, {streambuf, stored, pending}).v0;
+                        pending = call_virtual(game, streambuf, 0x28u, {streambuf, char_ptr, stored}).v0;
                         if (pending + 1u == 0u) {
                             pending = 0xFFFFFFFFu;
                         } else {
@@ -85,7 +87,7 @@ GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, u32 self, u32 buffer_
                     }
                     continue;
                 }
-                const u32 found = func_08B79998(game, gptr, delimiter, take);
+                const u32 found = func_08B79998(game, gptr, delimiter_arg, take);
                 u32 copied = take;
                 if (found != 0u) copied = found - word(game, streambuf + 8u);
                 gt_libc_memcpy(game, buffer, word(game, streambuf + 8u), copied);
@@ -110,12 +112,12 @@ GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, u32 self, u32 buffer_
                 flags = 4u;
                 break;
             }
-            put(game, self + 4u, next_count);
             const u32 gptr = word(game, streambuf + 8u);
             if (gptr < word(game, streambuf + 0xCu)) {
+                put(game, self + 4u, next_count);
                 put(game, streambuf + 8u, gptr + 1u);
             } else {
-                call_virtual(game, streambuf, 0x28u, {streambuf, 0u, pending});
+                call_virtual(game, streambuf, 0x28u, {streambuf, gptr, 4u});
             }
             flags = 0u;
             break;

@@ -241,9 +241,10 @@ GT_FUNCTION(0x08AA4C64u, func_08AA4C64, Void, (Game &game, u32 out, u32 path)) {
                 if (order != 0u) difference = order;
                 release_text(literal, frame.at(6u));
                 if (difference != 0u) {
-                    // pop the last kept piece
-                    put(game, vec_b + 4u, kept_end - 4u);
-                    release_text(word(game, kept_end - 4u), frame.at(5u));
+                    // pop the last kept piece; the end is read again after the calls
+                    const u32 pop_end = word(game, vec_b + 4u);
+                    put(game, vec_b + 4u, pop_end - 4u);
+                    release_text(word(game, pop_end - 4u), frame.at(5u));
                     pop_done = true;
                 }
             }
@@ -252,15 +253,16 @@ GT_FUNCTION(0x08AA4C64u, func_08AA4C64, Void, (Game &game, u32 out, u32 path)) {
             ++index;
             continue;
         }
-        // element == "."?
+        // element == "."? (the vector's begin is read again, before the call)
+        const u32 current = word(game, vec_a) + (index << 2);
         func_08B85EB8(game, frame.at(0xCu), kDot, frame.at(4u));
         literal = word(game, frame.at(0xCu));
-        text_length = word(game, word(game, element) - 0xCu);
+        text_length = word(game, word(game, current) - 0xCu);
         put(game, length_slot, text_length);
         literal_length = word(game, literal - 0xCu);
         put(game, other_slot, literal_length);
         difference = text_length - literal_length;
-        order = gt_libc_memcmp(game, word(game, element), literal, literal_length < text_length ? literal_length : text_length);
+        order = gt_libc_memcmp(game, word(game, current), literal, literal_length < text_length ? literal_length : text_length);
         if (order != 0u) difference = order;
         release_text(literal, frame.at(3u));
         if (difference == 0u && static_cast<u32>(static_cast<s32>(word(game, vec_b + 4u) - word(game, vec_b)) >> 2) != 0u) {
